@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -243,89 +243,130 @@ static const struct dj_tests_imap_command_rule RULES[] =
 };
 
 /*
-d_tests_imap_state_name, d_tests_imap_security_name,
-d_tests_imap_backend_name, d_tests_imap_command_name,
-d_tests_imap_auth_name, d_tests_imap_capability_name,
-d_tests_imap_condition_name, d_tests_imap_code_name,
-d_tests_imap_flag_name, d_tests_imap_attribute_name,
-d_tests_imap_status_item_name
-  Each enumeration's name function, over an int, so that one table can hold
-them all.
+d_tests_imap_state_name
+  d_imap_state_name over an int, so that one table can hold every enumeration's
+name function.
 */
 static
-const char* d_tests_imap_state_name(
+const char*
+d_tests_imap_state_name(
     int _value
 )
 {
     return d_imap_state_name((enum dj_imap_state)_value);
 }
 
+/*
+d_tests_imap_security_name
+  d_imap_security_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_security_name(
+const char*
+d_tests_imap_security_name(
     int _value
 )
 {
     return d_imap_security_name((enum dj_imap_security)_value);
 }
 
+/*
+d_tests_imap_backend_name
+  d_imap_backend_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_backend_name(
+const char*
+d_tests_imap_backend_name(
     int _value
 )
 {
     return d_imap_backend_name((enum dj_imap_backend)_value);
 }
 
+/*
+d_tests_imap_command_name
+  d_imap_command_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_command_name(
+const char*
+d_tests_imap_command_name(
     int _value
 )
 {
     return d_imap_command_name((enum dj_imap_command)_value);
 }
 
+/*
+d_tests_imap_auth_name
+  d_imap_auth_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_auth_name(
+const char*
+d_tests_imap_auth_name(
     int _value
 )
 {
     return d_imap_auth_name((enum dj_imap_auth_mechanism)_value);
 }
 
+/*
+d_tests_imap_capability_name
+  d_imap_capability_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_capability_name(
+const char*
+d_tests_imap_capability_name(
     int _value
 )
 {
     return d_imap_capability_name((enum dj_imap_capability)_value);
 }
 
+/*
+d_tests_imap_condition_name
+  d_imap_condition_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_condition_name(
+const char*
+d_tests_imap_condition_name(
     int _value
 )
 {
     return d_imap_condition_name((enum dj_imap_condition)_value);
 }
 
+/*
+d_tests_imap_code_name
+  d_imap_code_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_code_name(
+const char*
+d_tests_imap_code_name(
     int _value
 )
 {
     return d_imap_code_name((enum dj_imap_code)_value);
 }
 
+/*
+d_tests_imap_flag_name
+  d_imap_flag_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_flag_name(
+const char*
+d_tests_imap_flag_name(
     int _value
 )
 {
     return d_imap_flag_name((enum dj_imap_flag)_value);
 }
 
+/*
+d_tests_imap_attribute_name
+  d_imap_mailbox_attribute_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_attribute_name(
+const char*
+d_tests_imap_attribute_name(
     int _value
 )
 {
@@ -333,8 +374,13 @@ const char* d_tests_imap_attribute_name(
                (enum dj_imap_mailbox_attribute)_value);
 }
 
+/*
+d_tests_imap_status_item_name
+  d_imap_status_item_name over an int, as d_tests_imap_state_name is.
+*/
 static
-const char* d_tests_imap_status_item_name(
+const char*
+d_tests_imap_status_item_name(
     int _value
 )
 {
@@ -342,28 +388,38 @@ const char* d_tests_imap_status_item_name(
 }
 
 /*
-d_tests_imap_command_find, d_tests_imap_condition_find,
-d_tests_imap_code_find
-  The lookups that answer with an enumerator, as an int.
+d_tests_imap_command_find
+  d_imap_command_from_name, its enumerator as an int.
 */
 static
-int d_tests_imap_command_find(
+int
+d_tests_imap_command_find(
     struct dj_pack_text _name
 )
 {
     return (int)d_imap_command_from_name(_name);
 }
 
+/*
+d_tests_imap_condition_find
+  d_imap_condition_from_name, its enumerator as an int.
+*/
 static
-int d_tests_imap_condition_find(
+int
+d_tests_imap_condition_find(
     struct dj_pack_text _name
 )
 {
     return (int)d_imap_condition_from_name(_name);
 }
 
+/*
+d_tests_imap_code_find
+  d_imap_code_from_name, its enumerator as an int.
+*/
 static
-int d_tests_imap_code_find(
+int
+d_tests_imap_code_find(
     struct dj_pack_text _name
 )
 {
@@ -371,14 +427,12 @@ int d_tests_imap_code_find(
 }
 
 /*
-d_tests_imap_auth_find, d_tests_imap_capability_find,
-d_tests_imap_flag_find, d_tests_imap_attribute_find,
-d_tests_imap_status_item_find
-  The lookups that answer whether they found a name, as an int: the value
-found, or -1.
+d_tests_imap_auth_find
+  d_imap_auth_from_name, as an int: the mechanism found, or -1.
 */
 static
-int d_tests_imap_auth_find(
+int
+d_tests_imap_auth_find(
     struct dj_pack_text _name
 )
 {
@@ -390,8 +444,13 @@ int d_tests_imap_auth_find(
                : -1;
 }
 
+/*
+d_tests_imap_capability_find
+  d_imap_capability_from_name, as an int: the capability found, or -1.
+*/
 static
-int d_tests_imap_capability_find(
+int
+d_tests_imap_capability_find(
     struct dj_pack_text _name
 )
 {
@@ -403,8 +462,13 @@ int d_tests_imap_capability_find(
                : -1;
 }
 
+/*
+d_tests_imap_flag_find
+  d_imap_flag_from_name, as an int: the flag found, or -1.
+*/
 static
-int d_tests_imap_flag_find(
+int
+d_tests_imap_flag_find(
     struct dj_pack_text _name
 )
 {
@@ -416,8 +480,13 @@ int d_tests_imap_flag_find(
                : -1;
 }
 
+/*
+d_tests_imap_attribute_find
+  d_imap_mailbox_attribute_from_name, as an int: the attribute found, or -1.
+*/
 static
-int d_tests_imap_attribute_find(
+int
+d_tests_imap_attribute_find(
     struct dj_pack_text _name
 )
 {
@@ -429,8 +498,13 @@ int d_tests_imap_attribute_find(
                : -1;
 }
 
+/*
+d_tests_imap_status_item_find
+  d_imap_status_item_from_name, as an int: the item found, or -1.
+*/
 static
-int d_tests_imap_status_item_find(
+int
+d_tests_imap_status_item_find(
     struct dj_pack_text _name
 )
 {
@@ -491,7 +565,8 @@ d_tests_imap_lower
 octets; a longer text is cut short.
 */
 static
-struct dj_pack_text d_tests_imap_lower(
+struct dj_pack_text
+d_tests_imap_lower(
     const char* _text,
     char*       _buffer
 )
@@ -521,7 +596,8 @@ d_tests_imap_vocabulary_check
 and in lower case, and a value and a name outside it.
 */
 static
-bool d_tests_imap_vocabulary_check(
+bool
+d_tests_imap_vocabulary_check(
     const struct dj_tests_imap_vocabulary* _vocabulary,
     struct dj_test_suite*                  _suite
 )
@@ -586,12 +662,17 @@ bool d_tests_imap_vocabulary_check(
 
 /*
 d_tests_imap_lookup_refusals
-  The lookups' particular refusals: the LOGIN command is no SASL mechanism,
-"AUTH=" and "=n" are not part of a name, a flag's name keeps its backslash,
-an empty code name is no code, and a NULL out-pointer finds nothing.
+  The lookups' particular refusals.
+  Tests the following:
+  - the LOGIN command is no SASL mechanism
+  - "AUTH=" and "=n" are not part of a name
+  - a flag's name keeps its backslash
+  - an empty code name is no code
+  - a NULL out-pointer finds nothing
 */
 static
-bool d_tests_imap_lookup_refusals(
+bool
+d_tests_imap_lookup_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -643,7 +724,8 @@ d_tests_imap_message_is_own
   Whether error `_index`'s message is a sentence unlike any other's.
 */
 static
-bool d_tests_imap_message_is_own(
+bool
+d_tests_imap_message_is_own(
     size_t _index
 )
 {
@@ -665,12 +747,16 @@ bool d_tests_imap_message_is_own(
 
 /*
 d_tests_imap_errors_outside
-  A value outside the enum is named and described "unknown", belongs to
-neither class and maps to D_NET_ERROR_UNKNOWN; and a condition becomes the
-error a command meeting it reports.
+  Errors outside the enum, and conditions.
+  Tests the following:
+  - a value outside the enum is named and described "unknown", belongs to
+    neither class, and maps to D_NET_ERROR_UNKNOWN
+  - NO, BAD and BYE become the error a command meeting them reports; nothing
+    else does
 */
 static
-bool d_tests_imap_errors_outside(
+bool
+d_tests_imap_errors_outside(
     struct dj_test_suite* _suite
 )
 {
@@ -725,11 +811,15 @@ bool d_tests_imap_errors_outside(
 
 /*
 d_tests_imap_backends
-  Neither NONE nor VMime, which is C++'s, is ever available to C, nor is a
-value outside the enum; the default is NONE or an available backend.
+  The backends available to C.
+  Tests the following:
+  - neither NONE nor VMime, which is C++'s, is ever available, nor a value
+    outside the enum
+  - the default is NONE or an available backend
 */
 static
-bool d_tests_imap_backends(
+bool
+d_tests_imap_backends(
     struct dj_test_suite* _suite
 )
 {
@@ -758,6 +848,7 @@ bool d_tests_imap_backends(
 
 /*
 d_tests_imap_errors
+  Errors and backends.
   Tests the following:
   - the table lists every error, in the enum's order
   - each error is named by its enumerator's suffix, in lower case
@@ -767,7 +858,8 @@ d_tests_imap_errors
   - each error's message is a sentence of its own
   - a value outside the enum, conditions, and the backends' availability
 */
-bool d_tests_imap_errors(
+bool
+d_tests_imap_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -828,13 +920,15 @@ bool d_tests_imap_errors(
 
 /*
 d_tests_imap_names
+  Names and lookups.
   Tests the following:
   - every enumeration's values are named as their RFCs spell them
   - each name looks up its value, as spelled and in lower case
   - a value or a name outside an enumeration reads as unknown
   - the lookups refuse what only resembles a name
 */
-bool d_tests_imap_names(
+bool
+d_tests_imap_names(
     struct dj_test_suite* _suite
 )
 {
@@ -855,12 +949,14 @@ bool d_tests_imap_names(
 
 /*
 d_tests_imap_command_states
+  Commands and states.
   Tests the following:
   - each command is valid in exactly the states RFC 9051 section 3 gives it
   - no command is valid before the greeting, after LOGOUT, or in a state
     outside the enum, and no command outside the enum is valid anywhere
 */
-bool d_tests_imap_command_states(
+bool
+d_tests_imap_command_states(
     struct dj_test_suite* _suite
 )
 {

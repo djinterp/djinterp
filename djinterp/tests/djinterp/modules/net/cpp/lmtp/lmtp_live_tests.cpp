@@ -17,10 +17,9 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
-
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
@@ -42,7 +41,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -50,11 +48,14 @@ namespace lmtp = ::djinterp::net::lmtp;
 
 NS_INTERNAL
 
-    // setting
-    //   function: an environment variable's value, or empty, through
-    // dstdlib.h's d_getenv_dup, the same on every platform.
+    /*
+    setting
+      An environment variable's value, or empty, through dstdlib.h's
+    d_getenv_dup, the same on every platform.
+    */
     static
-    std::string setting(
+    std::string
+    setting(
         const char* _name
     )
     {
@@ -75,15 +76,18 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_lmtp_live
-  Tests the following, against each server the environment names:
-  - an LMTP session to a real server: the mailbox that takes mail is
-    delivered to; one unknown is refused at RCPT; one full is refused
-    after the data, while the first is delivered
+  A real server, each one the environment names.
+  Tests the following:
+  - nothing named failing, as a program labelled needs-server tests nothing
+  - an LMTP session to each server, over a socket or a host and port
+  - the mailbox that takes mail delivered to
+  - an unknown one, when named, refused at RCPT
+  - a full one, when named, accepted at RCPT and refused after the data, alone
 */
-bool tests_lmtp_live()
+bool
+tests_lmtp_live()
 {
     const std::string accepts = internal::setting("DJINTERP_TEST_LMTP_ACCEPTS");
     const std::string refuses = internal::setting("DJINTERP_TEST_LMTP_REFUSES");
@@ -206,11 +210,13 @@ bool tests_lmtp_live()
 tests_lmtp_live_spec
   The program as DTest runs it: one block, of the one test.
 */
-const struct dj_test_module_spec* tests_lmtp_live_spec()
+const struct dj_test_module_spec*
+tests_lmtp_live_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_lmtp_live, "a real server")
+        D_TEST_CASE(tests_lmtp_live,
+                    "a real server")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

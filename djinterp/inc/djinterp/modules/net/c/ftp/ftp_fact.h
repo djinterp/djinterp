@@ -9,11 +9,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_fact.h"
+*     struct dj_ftp_time t;
+*     int64_t            seconds;
+*     if (d_ftp_time_parse(text, length, &t) == D_FTP_OK)
+*         d_ftp_time_to_unix(&t, &seconds);
+*   and d_ftp_parse_size for SIZE. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_fact.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -33,16 +54,16 @@ TABLE OF CONTENTS
     2.  Sizes
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_FACT_H
-#define DJINTERP_C_NET_FTP_FTP_FACT_H 1
+#ifndef DJINTERP_C_NET_FTP_FACT_H
+#define DJINTERP_C_NET_FTP_FACT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
-#include "../net_common.h"      // D_INTERNAL_NET_HAS_INT64
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
+#include "../net_common.h"           // D_INTERNAL_NET_HAS_INT64
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t, uint16_t,
                                               // uint64_t
@@ -112,9 +133,11 @@ struct dj_ftp_time
  * @param[in] _time the time; NULL is invalid.
  * @return true if valid.
  */
-bool d_ftp_time_is_valid(
+bool
+d_ftp_time_is_valid(
     const struct dj_ftp_time* _time
 );
+
 /**
  * @brief Parses an RFC 3659 time-val, "YYYYMMDDHHMMSS[.sss]", as MDTM and
  *        MLSx write it; surrounding blanks are ignored and fractions past
@@ -125,11 +148,13 @@ bool d_ftp_time_is_valid(
  * @param[out] _out    the time.
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED.
  */
-enum dj_ftp_error d_ftp_time_parse(
+enum dj_ftp_error
+d_ftp_time_parse(
     const char*         _text,
     size_t              _length,
     struct dj_ftp_time* _out
 );
+
 /**
  * @brief Appends a time-val, with or without milliseconds.
  *
@@ -139,11 +164,13 @@ enum dj_ftp_error d_ftp_time_parse(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_time_format(
+enum dj_ftp_error
+d_ftp_time_format(
     const struct dj_ftp_time* _time,
     bool                      _with_millisecond,
     struct dj_ftp_buffer*     _out
 );
+
 /**
  * @brief Converts a UTC time to seconds since 1970-01-01T00:00:00Z,
  *        milliseconds dropped.
@@ -152,10 +179,12 @@ enum dj_ftp_error d_ftp_time_format(
  * @param[out] _out_seconds the count; negative before 1970.
  * @return D_FTP_OK or D_FTP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_ftp_error d_ftp_time_to_unix(
+enum dj_ftp_error
+d_ftp_time_to_unix(
     const struct dj_ftp_time* _time,
     int64_t*                  _out_seconds
 );
+
 /**
  * @brief Converts seconds since 1970-01-01T00:00:00Z to a UTC time.
  *
@@ -164,7 +193,8 @@ enum dj_ftp_error d_ftp_time_to_unix(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT for a NULL `_out` or a
  *         date outside years 1 to 9999.
  */
-enum dj_ftp_error d_ftp_time_from_unix(
+enum dj_ftp_error
+d_ftp_time_from_unix(
     int64_t             _seconds,
     struct dj_ftp_time* _out
 );
@@ -181,7 +211,8 @@ enum dj_ftp_error d_ftp_time_from_unix(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED,
  *         overflow included.
  */
-enum dj_ftp_error d_ftp_parse_size(
+enum dj_ftp_error
+d_ftp_parse_size(
     const char* _text,
     size_t      _length,
     uint64_t*   _out_size
@@ -195,4 +226,4 @@ D_EXTERN_C_END
     #error "ftp_fact.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_FTP_FTP_FACT_H
+#endif  // DJINTERP_C_NET_FTP_FACT_H

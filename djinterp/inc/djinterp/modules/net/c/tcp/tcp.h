@@ -19,11 +19,34 @@
 * on first use.
 *   C99 or later; declarations have C linkage. Link tcp.c and net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/tcp/tcp.h"
+*     struct dj_tcp_connection c;
+*     d_tcp_connection_init(&c);
+*     if (d_tcp_connect(&c, &endpoint, NULL) == D_NET_OK)
+*         d_net_write_all(&c.base, data, size, &written);
+*     d_tcp_connection_close(&c);
+*   A server calls d_tcp_listener_init, d_tcp_listen and d_tcp_accept. Link
+* tcp.c and net_common.c.
+*
+* OPTIONS
+* -------
+*   Each connect's or listen's dj_tcp_options, NULL for d_tcp_options_init's
+* defaults; d_tcp_connection_set_timeout bounds a connection's reads and writes,
+* and d_tcp_accept_wait an accept.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tcp.h's: D_CFG_TCP 0, or no socket backend, and the functions compile to
+* stubs that report D_NET_ERROR_UNSUPPORTED; D_CFG_TCP_LISTEN_BACKLOG is
+* d_tcp_options_init's backlog.
+*
 *
 * path:      /inc/djinterp/modules/net/c/tcp/tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -62,15 +85,15 @@ TABLE OF CONTENTS
     3.  State and lifetime
 */
 
-#ifndef DJINTERP_C_NET_TCP_TCP_H
-#define DJINTERP_C_NET_TCP_TCP_H 1
+#ifndef DJINTERP_C_NET_TCP_H
+#define DJINTERP_C_NET_TCP_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"         // framework root
-#include "../../config/c/tcp/cfg_tcp.h"                    // D_INTERNAL_TCP_*
-#include "../net_common.h"                 // dj_net_connection, dj_net_endpoint
+#include "../../../../c/djinterp.h"      // framework root
+#include "../../config/c/tcp/cfg_tcp.h"  // D_INTERNAL_TCP_*
+#include "../net_common.h"               // dj_net_connection, dj_net_endpoint
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // intptr_t
 
@@ -173,7 +196,8 @@ struct dj_tcp_listener
 //------------------------------------------------------------------------------
 // d_tcp_available - whether a socket backend is compiled in and, under
 // Winsock, started; false for the stubs
-bool d_tcp_available(void);
+bool
+d_tcp_available(void);
 
 // 3.2    Native errors and sockets
 //------------------------------------------------------------------------------
@@ -189,17 +213,21 @@ bool d_tcp_available(void);
  * @return the matching error; D_NET_ERROR_UNKNOWN for a code without one,
  *         and from the stubs for any code but 0.
  */
-enum dj_net_error d_tcp_error_from_native(
+enum dj_net_error
+d_tcp_error_from_native(
     int _code
 );
 
 // socket preparation - close-on-exec (not inherited, under Winsock), and
 // no SIGPIPE where the socket itself can say so (SO_NOSIGPIPE); each does
 // nothing for D_TCP_SOCKET_INVALID, where it does not apply, and in the stubs
-void d_tcp_socket_cloexec(
+void
+d_tcp_socket_cloexec(
     dj_tcp_socket _socket
 );
-void d_tcp_socket_no_sigpipe(
+
+void
+d_tcp_socket_no_sigpipe(
     dj_tcp_socket _socket
 );
 
@@ -221,7 +249,8 @@ void d_tcp_socket_no_sigpipe(
  *         D_NET_ERROR_NETWORK_DOWN when Winsock cannot start; otherwise the
  *         mapped native error.
  */
-enum dj_net_error d_tcp_host_name(
+enum dj_net_error
+d_tcp_host_name(
     char*  _buffer,
     size_t _capacity
 );
@@ -239,7 +268,8 @@ enum dj_net_error d_tcp_host_name(
 // ignored. reuse_address does nothing under Winsock: Windows rebinds an
 // address its last listener left in TIME_WAIT without it, and Winsock's
 // SO_REUSEADDR would let a second listener take a port another holds.
-void d_tcp_options_init(
+void
+d_tcp_options_init(
     struct dj_tcp_options* _options
 );
 
@@ -255,7 +285,8 @@ void d_tcp_options_init(
 //------------------------------------------------------------------------------
 // d_tcp_connection_init - a closed connection: no socket, no endpoints, its
 // net.h view ready; a NULL argument is ignored
-void d_tcp_connection_init(
+void
+d_tcp_connection_init(
     struct dj_tcp_connection* _connection
 );
 
@@ -279,7 +310,8 @@ void d_tcp_connection_init(
  *         last address's error, the resolver's, or the error setting the
  *         I/O timeout, which closes the connection again.
  */
-enum dj_net_error d_tcp_connect(
+enum dj_net_error
+d_tcp_connect(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -299,7 +331,8 @@ enum dj_net_error d_tcp_connect(
  *         connection, an invalid socket, or an unknown protocol, the socket
  *         then being closed; D_NET_ERROR_UNSUPPORTED from the stubs.
  */
-enum dj_net_error d_tcp_connection_adopt(
+enum dj_net_error
+d_tcp_connection_adopt(
     struct dj_tcp_connection* _connection,
     dj_tcp_socket             _socket,
     enum dj_net_protocol      _protocol
@@ -320,7 +353,8 @@ enum dj_net_error d_tcp_connection_adopt(
  *         non-blocking socket with nothing to read; otherwise the mapped
  *         native error.
  */
-struct dj_net_io_result d_tcp_connection_read(
+struct dj_net_io_result
+d_tcp_connection_read(
     struct dj_tcp_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -337,7 +371,8 @@ struct dj_net_io_result d_tcp_connection_read(
  *         gone; D_NET_ERROR_TIMED_OUT when the connection's timeout expires
  *         with nothing written; otherwise the mapped native error.
  */
-struct dj_net_io_result d_tcp_connection_write(
+struct dj_net_io_result
+d_tcp_connection_write(
     struct dj_tcp_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -347,18 +382,25 @@ struct dj_net_io_result d_tcp_connection_write(
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the endpoints were recorded at opening,
 // and a query reports false, leaving _out alone, when one is unknown
-bool d_tcp_connection_is_open(
+bool
+d_tcp_connection_is_open(
     const struct dj_tcp_connection* _connection
 );
-bool d_tcp_connection_remote_endpoint(
+
+bool
+d_tcp_connection_remote_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
-bool d_tcp_connection_local_endpoint(
+
+bool
+d_tcp_connection_local_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
-dj_tcp_socket d_tcp_connection_native(
+
+dj_tcp_socket
+d_tcp_connection_native(
     const struct dj_tcp_connection* _connection
 );
 
@@ -371,7 +413,8 @@ dj_tcp_socket d_tcp_connection_native(
  *         a platform that cannot count (D_ENV_TCP_CAN_COUNT), a failed
  *         count, and the stubs.
  */
-bool d_tcp_connection_available(
+bool
+d_tcp_connection_available(
     const struct dj_tcp_connection* _connection,
     size_t*                         _out_count
 );
@@ -393,7 +436,8 @@ bool d_tcp_connection_available(
  *         D_NET_ERROR_INVALID_ARGUMENT for NULL; otherwise the mapped native
  *         error, which leaves the limit as it was.
  */
-enum dj_net_error d_tcp_connection_set_timeout(
+enum dj_net_error
+d_tcp_connection_set_timeout(
     struct dj_tcp_connection* _connection,
     long                      _timeout_ms
 );
@@ -407,7 +451,8 @@ enum dj_net_error d_tcp_connection_set_timeout(
  *         D_NET_ERROR_INVALID_ARGUMENT for NULL or an unknown mode;
  *         otherwise the mapped native error.
  */
-enum dj_net_error d_tcp_connection_shutdown(
+enum dj_net_error
+d_tcp_connection_shutdown(
     struct dj_tcp_connection* _connection,
     enum dj_net_shutdown      _mode
 );
@@ -418,7 +463,8 @@ enum dj_net_error d_tcp_connection_shutdown(
  * @param[in,out] _connection  the connection; NULL is ignored.
  * @post The connection is closed; its endpoints remain readable.
  */
-void d_tcp_connection_close(
+void
+d_tcp_connection_close(
     struct dj_tcp_connection* _connection
 );
 
@@ -430,7 +476,8 @@ void d_tcp_connection_close(
  *         NULL or a closed connection.
  * @post The connection is closed, and closing it again does nothing.
  */
-dj_tcp_socket d_tcp_connection_release(
+dj_tcp_socket
+d_tcp_connection_release(
     struct dj_tcp_connection* _connection
 );
 
@@ -443,7 +490,8 @@ dj_tcp_socket d_tcp_connection_release(
 // 6.1    Opening
 //------------------------------------------------------------------------------
 // d_tcp_listener_init - a closed listener; a NULL argument is ignored
-void d_tcp_listener_init(
+void
+d_tcp_listener_init(
     struct dj_tcp_listener* _listener
 );
 
@@ -472,7 +520,8 @@ void d_tcp_listener_init(
  *         have; D_NET_ERROR_ADDRESS_IN_USE; otherwise the mapped native or
  *         resolver error.
  */
-enum dj_net_error d_tcp_listen(
+enum dj_net_error
+d_tcp_listen(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -491,7 +540,8 @@ enum dj_net_error d_tcp_listen(
  *         wait; D_NET_ERROR_INVALID_ARGUMENT for NULL; otherwise the mapped
  *         native error, which leaves the listener usable.
  */
-enum dj_net_error d_tcp_accept(
+enum dj_net_error
+d_tcp_accept(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection
 );
@@ -511,7 +561,8 @@ enum dj_net_error d_tcp_accept(
  * @return what d_tcp_accept returns, and D_NET_ERROR_TIMED_OUT when no
  *         connection arrived in time, which leaves the listener usable.
  */
-enum dj_net_error d_tcp_accept_wait(
+enum dj_net_error
+d_tcp_accept_wait(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
     long                      _wait_ms
@@ -521,14 +572,19 @@ enum dj_net_error d_tcp_accept_wait(
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the local endpoint was recorded when the
 // listener bound
-bool d_tcp_listener_is_open(
+bool
+d_tcp_listener_is_open(
     const struct dj_tcp_listener* _listener
 );
-bool d_tcp_listener_local_endpoint(
+
+bool
+d_tcp_listener_local_endpoint(
     const struct dj_tcp_listener* _listener,
     struct dj_net_endpoint*       _out
 );
-dj_tcp_socket d_tcp_listener_native(
+
+dj_tcp_socket
+d_tcp_listener_native(
     const struct dj_tcp_listener* _listener
 );
 
@@ -542,7 +598,8 @@ dj_tcp_socket d_tcp_listener_native(
  * @param[in,out] _listener  the listener; NULL is ignored.
  * @post The listener is closed, and a unix-domain path it created is gone.
  */
-void d_tcp_listener_close(
+void
+d_tcp_listener_close(
     struct dj_tcp_listener* _listener
 );
 
@@ -550,4 +607,4 @@ void d_tcp_listener_close(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_TCP_TCP_H
+#endif  // DJINTERP_C_NET_TCP_H

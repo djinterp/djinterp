@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/config/cpp/cfg_test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -66,8 +66,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../config/cfg_common.h"  // root first
-#include "../../../../config/cpp/util/output/cfg_output_packaging.h"
-                                            // the library's defaults
+#include "../../../../config/cpp/util/output/cfg_output_packaging.h"  // the library's defaults
 
 
 //==============================================================================

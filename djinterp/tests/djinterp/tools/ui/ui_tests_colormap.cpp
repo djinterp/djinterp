@@ -27,32 +27,73 @@ tests_colormap_stops
   - coincident stops do not divide by zero; no stops gives black
   - the alpha overload carries the opacity
 */
-bool tests_colormap_stops()
+bool
+tests_colormap_stops()
 {
-    const ui::colormap cm{ { { 0.0, ui::rgb(0.0f, 0.0f, 0.0f) },
-                             { 0.5, ui::rgb(1.0f, 0.0f, 0.0f) },
-                             { 1.0, ui::rgb(1.0f, 1.0f, 1.0f) } } };
+    const ui::DColormap cm{ { { 0.0, ui::DRgb(0.0f,
+                                              0.0f,
+                                              0.0f) },
+                              { 0.5, ui::DRgb(1.0f,
+                                              0.0f,
+                                              0.0f) },
+                              { 1.0, ui::DRgb(1.0f,
+                                              1.0f,
+                                              1.0f) } } };
 
-    if ( (!same_rgb(cm.sample(0.0), ui::rgb(0.0f, 0.0f, 0.0f)))  ||
-         (!same_rgb(cm.sample(0.25), ui::rgb(0.5f, 0.0f, 0.0f))) ||
-         (!same_rgb(cm.sample(0.5), ui::rgb(1.0f, 0.0f, 0.0f)))  ||
-         (!same_rgb(cm.sample(0.75), ui::rgb(1.0f, 0.5f, 0.5f))) ||
-         (!same_rgb(cm.sample(-3.0), ui::rgb(0.0f, 0.0f, 0.0f))) ||
-         (!same_rgb(cm.sample(9.0), ui::rgb(1.0f, 1.0f, 1.0f))) )
+    // a stop's own colour, the colours between, the ends held, and no stops
+    if ( (!same_rgb(cm.sample(0.0),
+                    ui::DRgb(0.0f,
+                             0.0f,
+                             0.0f))) ||
+         (!same_rgb(cm.sample(0.25),
+                    ui::DRgb(0.5f,
+                             0.0f,
+                             0.0f))) ||
+         (!same_rgb(cm.sample(0.5),
+                    ui::DRgb(1.0f,
+                             0.0f,
+                             0.0f))) ||
+         (!same_rgb(cm.sample(0.75),
+                    ui::DRgb(1.0f,
+                             0.5f,
+                             0.5f))) ||
+         (!same_rgb(cm.sample(-3.0),
+                    ui::DRgb(0.0f,
+                             0.0f,
+                             0.0f))) ||
+         (!same_rgb(cm.sample(9.0),
+                    ui::DRgb(1.0f,
+                             1.0f,
+                             1.0f))) )
     {
         return false;
     }
 
-    const ui::colormap step{ { { 0.5, ui::rgb(0.0f, 0.0f, 1.0f) },
-                               { 0.5, ui::rgb(0.0f, 1.0f, 0.0f) } } };
-    const ui::rgba     half = cm.sample(0.5, 0.25);
+    const ui::DColormap step{ { { 0.5, ui::DRgb(0.0f,
+                                                0.0f,
+                                                1.0f) },
+                                { 0.5, ui::DRgb(0.0f,
+                                                1.0f,
+                                                0.0f) } } };
+    const ui::DRgba half = cm.sample(0.5,
+                                     0.25);
 
-    return ( (same_rgb(step.sample(0.5), ui::rgb(0.0f, 0.0f, 1.0f))) &&
-             (same_rgb(step.sample(0.6), ui::rgb(0.0f, 1.0f, 0.0f))) &&
-             (same_rgb(ui::colormap{}.sample(0.5),
-                       ui::rgb(0.0f, 0.0f, 0.0f))) &&
-             (near(half.a, 0.25)) &&
-             (near(half.r, 1.0)) );
+    return ( (same_rgb(step.sample(0.5),
+                       ui::DRgb(0.0f,
+                                0.0f,
+                                1.0f))) &&
+             (same_rgb(step.sample(0.6),
+                       ui::DRgb(0.0f,
+                                1.0f,
+                                0.0f))) &&
+             (same_rgb(ui::DColormap{}.sample(0.5),
+                       ui::DRgb(0.0f,
+                                0.0f,
+                                0.0f))) &&
+             (near(half.a,
+                   0.25))               &&
+             (near(half.r,
+                   1.0)) );
 }
 
 /*
@@ -63,38 +104,55 @@ tests_colormap_presets
   - a default config colours with cool_warm
   - yellow_orange_red darkens monotonically, as a light-background ramp must
 */
-bool tests_colormap_presets()
+bool
+tests_colormap_presets()
 {
-    const ui::colormap cw = ui::colormap::cool_warm();
+    const ui::DColormap cw = ui::DColormap::cool_warm();
 
-    if ( (!same_rgb(cw.sample(0.0), ui::rgb(0.20f, 0.30f, 0.90f))) ||
-         (!same_rgb(cw.sample(1.0), ui::rgb(0.90f, 0.25f, 0.20f))) )
+    // cool_warm's endpoints
+    if ( (!same_rgb(cw.sample(0.0),
+                    ui::DRgb(0.20f,
+                             0.30f,
+                             0.90f))) ||
+         (!same_rgb(cw.sample(1.0),
+                    ui::DRgb(0.90f,
+                             0.25f,
+                             0.20f))) )
     {
         return false;
     }
 
-    const ui::rgba legacy = ui::internal::heat_color(0.3, 0.7);
-    const ui::rgba now    = cw.sample(0.3, 0.7);
+    const ui::DRgba legacy = ui::internal::heat_color(0.3,
+                                                      0.7);
+    const ui::DRgba now    = cw.sample(0.3,
+                                       0.7);
 
-    if ( (!same_rgb(legacy.to_rgb(), now.to_rgb())) ||
-         (!near(legacy.a, now.a)) )
+    // heat_color is cool_warm, opacity and all
+    if ( (!same_rgb(legacy.to_rgb(),
+                    now.to_rgb())) ||
+         (!near(legacy.a,
+                now.a)) )
     {
         return false;
     }
 
-    if (!same_rgb(ui::config{}.colors.sample(0.4), cw.sample(0.4)))
+    // the configuration's default ramp is cool_warm
+    if (!same_rgb(ui::DConfig{}.colors.sample(0.4),
+                  cw.sample(0.4)))
     {
         return false;
     }
 
-    const ui::colormap ylorrd = ui::colormap::yellow_orange_red();
-    double             last   = 2.0;
+    const ui::DColormap ylorrd = ui::DColormap::yellow_orange_red();
+    double              last   = 2.0;
 
+    // yellow_orange_red, sampled from 0 to 1
     for (int i = 0; i <= 20; ++i)
     {
-        const ui::rgb c = ylorrd.sample(static_cast<double>(i) / 20.0);
-        const double  y = (0.2126 * c.r) + (0.7152 * c.g) + (0.0722 * c.b);
+        const ui::DRgb c = ylorrd.sample(static_cast<double>(i) / 20.0);
+        const double   y = (0.2126 * c.r) + (0.7152 * c.g) + (0.0722 * c.b);
 
+        // its luminance never rises
         if (y > last + 1e-9)
         {
             return false;

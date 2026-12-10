@@ -40,11 +40,38 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/smtp/smtp.hpp"
+*     smtp::client_options o;
+*     o.host = "smtp.example.com";
+*     smtp::client c;
+*     smtp::void_result opened = c.open(o);
+*     smtp::reply_result authed = c.authenticate(credentials);
+*     smtp::report_result sent = c.send(envelope, message);
+*     c.quit();
+*   A server takes server_options and a server_handler, then listen or
+* listen_local, and runs each session on a thread of its own.
+*
+* OPTIONS
+* -------
+*   A client's client_options: host and port, mode (security::starttls by
+* default, starttls_optional, tls or none), tls, helo_domain, the two timeouts,
+* allow_insecure_auth, dialect and local. A server's server_options, and its
+* handler's on_mail, on_rcpt, on_message, on_auth and on_deliver.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the SMTP kernel's and the TLS kernel's (cfg_tls.h). Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -64,7 +91,7 @@ TABLE OF CONTENTS
     3.  Replies and failures
          1.  reply
          2.  failure
-         3.  results
+         3.  reply_result, report_result, port_result, void_result, result
 2.  CLIENT
     ------
     1.  Options
@@ -89,31 +116,32 @@ TABLE OF CONTENTS
          1.  server
 */
 
-#ifndef DJINTERP_NET_SMTP_SMTP_HPP
-#define DJINTERP_NET_SMTP_SMTP_HPP 1
+#ifndef DJINTERP_NET_SMTP_HPP
+#define DJINTERP_NET_SMTP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // net::connection
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // net::connection
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // the C kernel comes after net.hpp: in C++, GCC's <stdbool.h> defines _Bool
 // as a macro, which breaks the `_Bool` template parameter of
 // core/binary/decode.hpp (reached through net.hpp) if it is seen first
-#include "../../c/smtp/smtp.h"                                // the C SMTP kernel
-#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
-#include "../../c/tls/tls.h"                          // dj_tls_context
-#include "../tls/tls.hpp"      // tls_lease
+// djinterp
+#include "../../c/smtp/smtp.h"   // the C SMTP kernel
+#include "../../c/net_common.h"  // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"     // dj_tls_context
+#include "../tls/tls.hpp"        // tls_lease
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../../re_std/cpp/expected/expected.hpp"      // re_std::expected
-#include "../../../../../re_std/cpp/functional/function.hpp"    // re_std::function
+#include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
+#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 #include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
@@ -239,10 +267,15 @@ struct dialect
 
 // to_string - a short label for an error; O(1), never null. to_net - the
 // io_error an error maps to, by the rules net.h gives with dj_net_error
-D_NODISCARD const char* to_string(
+D_NODISCARD
+const char*
+to_string(
     error::value _error
 ) D_NOEXCEPT;
-D_NODISCARD io_error::value to_net(
+
+D_NODISCARD
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT;
 
@@ -254,6 +287,7 @@ D_NODISCARD io_error::value to_net(
 struct status : public ::dj_smtp_status
 {
     status() D_NOEXCEPT;
+
     explicit
     status(
         const ::dj_smtp_status& _status
@@ -261,8 +295,11 @@ struct status : public ::dj_smtp_status
 
     // present - whether the reply carried a status; to_string - "5.1.1",
     // or "" when absent
-    D_NODISCARD bool present() const D_NOEXCEPT;
-    D_NODISCARD std::string to_string() const;
+    D_NODISCARD
+    bool present() const D_NOEXCEPT;
+
+    D_NODISCARD
+    std::string to_string() const;
 };
 
 // 1.2.2
@@ -272,16 +309,20 @@ struct status : public ::dj_smtp_status
 struct capabilities : public ::dj_smtp_capabilities
 {
     capabilities() D_NOEXCEPT;
+
     explicit
     capabilities(
         const ::dj_smtp_capabilities& _capabilities
     ) D_NOEXCEPT;
 
     // queries - O(1), never fail
-    D_NODISCARD bool supports(
+    D_NODISCARD
+    bool supports(
         extension::value _extension
     ) const D_NOEXCEPT;
-    D_NODISCARD bool offers(
+
+    D_NODISCARD
+    bool offers(
         mechanism::value _mechanism
     ) const D_NOEXCEPT;
 };
@@ -294,16 +335,24 @@ struct capabilities : public ::dj_smtp_capabilities
 struct reply
 {
     reply();
+
     explicit
     reply(
         const ::dj_smtp_reply& _reply
     );
 
     // text - the lines joined by '\n'; classification by first digit
-    D_NODISCARD std::string text() const;
-    D_NODISCARD bool positive() const D_NOEXCEPT;
-    D_NODISCARD bool transient() const D_NOEXCEPT;
-    D_NODISCARD bool permanent() const D_NOEXCEPT;
+    D_NODISCARD
+    std::string text() const;
+
+    D_NODISCARD
+    bool positive() const D_NOEXCEPT;
+
+    D_NODISCARD
+    bool transient() const D_NOEXCEPT;
+
+    D_NODISCARD
+    bool permanent() const D_NOEXCEPT;
 
     unsigned int             code;
     smtp::status             status;
@@ -326,13 +375,13 @@ struct failure
     smtp::reply        server_reply;
 };
 
-// 1.3.3
-// results
-//   type: the value of an operation, or the failure that prevented it: one
-// name for each payload at every level, and from C++11 the alias template
-// result<T> as well, which names the same types.
 struct send_report;
 
+// 1.3.3
+// reply_result, report_result, port_result, void_result, result
+//   type: the value of an operation, or the failure that prevented it: one name
+// for each payload at every level, and from C++11 the alias template result<T>
+// as well, which names the same types.
 typedef ::re_std::expected<smtp::reply, failure>  reply_result;
 typedef ::re_std::expected<send_report, failure>  report_result;
 typedef ::re_std::expected<unsigned int, failure> port_result;
@@ -533,6 +582,7 @@ public:
     client(
         client&& _other
     ) D_NOEXCEPT;
+
     client& operator=(
         client&& _other
     ) D_NOEXCEPT;
@@ -546,7 +596,8 @@ public:
      * @param[in] _options  where and how to connect.
      * @return nothing, or the failure with the server's reply.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         const client_options& _options
     );
 
@@ -562,7 +613,8 @@ public:
      * @param[in] _helo_domain  the identity to announce.
      * @return nothing, or the failure.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         net::connection*   _connection,
         bool               _secure,
         const std::string& _helo_domain
@@ -580,7 +632,8 @@ public:
      *                         TLS.
      * @return nothing, or the failure.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         net::connection*      _connection,
         const attach_options& _options
     );
@@ -592,7 +645,9 @@ public:
      * @param[in] _options  where and how to connect.
      * @return the open session, or the failure with the server's reply.
      */
-    D_NODISCARD static result<client> connect(
+    D_NODISCARD
+    static
+    result<client> connect(
         const client_options& _options
     );
 
@@ -604,7 +659,9 @@ public:
      * @param[in] _helo_domain  the identity to announce.
      * @return the open session, or the failure.
      */
-    D_NODISCARD static result<client> attach(
+    D_NODISCARD
+    static
+    result<client> attach(
         std::unique_ptr<net::connection> _connection,
         bool                             _secure,
         const std::string&               _helo_domain
@@ -618,7 +675,9 @@ public:
      * @param[in] _options     as open() takes them.
      * @return the open session, or the failure.
      */
-    D_NODISCARD static result<client> attach(
+    D_NODISCARD
+    static
+    result<client> attach(
         std::unique_ptr<net::connection> _connection,
         const attach_options&            _options
     );
@@ -629,12 +688,23 @@ public:
     // that failed partway through LMTP's final replies, which recipients
     // the message was delivered to before it did. Like last_reply, it
     // outlives close(), until the next open()
-    D_NODISCARD bool is_open() const D_NOEXCEPT;
-    D_NODISCARD bool is_secure() const D_NOEXCEPT;
-    D_NODISCARD bool is_authenticated() const D_NOEXCEPT;
-    D_NODISCARD smtp::capabilities features() const D_NOEXCEPT;
-    D_NODISCARD smtp::reply last_reply() const;
-    D_NODISCARD send_report last_report() const;
+    D_NODISCARD
+    bool is_open() const D_NOEXCEPT;
+
+    D_NODISCARD
+    bool is_secure() const D_NOEXCEPT;
+
+    D_NODISCARD
+    bool is_authenticated() const D_NOEXCEPT;
+
+    D_NODISCARD
+    smtp::capabilities features() const D_NOEXCEPT;
+
+    D_NODISCARD
+    smtp::reply last_reply() const;
+
+    D_NODISCARD
+    send_report last_report() const;
 
     // commands - each returns the server's reply, or the failure; errors
     // are those of the d_smtp_client_* function of the same name. starttls
@@ -642,19 +712,73 @@ public:
     // the build has no engine to make it with, and error::tls when the
     // options' files will not load; its name defaults to the host open()
     // connected to
-    D_NODISCARD reply_result starttls(
+    /**
+     * @brief Upgrades the session with STARTTLS.
+     *
+     * @param[in] _options  the TLS options; the name defaults to the host
+     *                      open() connected to.
+     * @return the server's reply, or the failure: d_smtp_client_starttls's
+     *         errors, and error::unsupported when a context must be made and
+     *         the build has no engine, or error::tls when the options' files
+     *         will not load.
+     */
+    D_NODISCARD
+    reply_result starttls(
         const tls_options& _options
     );
-    D_NODISCARD reply_result authenticate(
+
+    /**
+     * @brief Authenticates with AUTH.
+     *
+     * @param[in] _credentials  the user, the secret, and the mechanism.
+     * @return the server's reply, or the failure, as
+     *         d_smtp_client_authenticate's errors.
+     */
+    D_NODISCARD
+    reply_result authenticate(
         const credentials& _credentials
     );
-    D_NODISCARD report_result send(
+
+    /**
+     * @brief Sends one message: MAIL, every RCPT, DATA and the body.
+     *
+     * @param[in] _envelope  the sender and the recipients.
+     * @param[in] _message   the message, headers and body, with CRLF line ends.
+     * @return the report: the recipients accepted and DATA's code, LMTP's reply
+     *         for each; or the failure, as d_smtp_client_send's errors.
+     */
+    D_NODISCARD
+    report_result send(
         const envelope&     _envelope,
         re_std::string_view _message
     );
-    D_NODISCARD reply_result reset();
-    D_NODISCARD reply_result noop();
-    D_NODISCARD reply_result quit();
+
+    /**
+     * @brief Sends RSET, ending the transaction in progress.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_reset's
+     *         errors.
+     */
+    D_NODISCARD
+    reply_result reset();
+
+    /**
+     * @brief Sends NOOP.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_noop's
+     *         errors.
+     */
+    D_NODISCARD
+    reply_result noop();
+
+    /**
+     * @brief Sends QUIT, ending the session.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_quit's
+     *         errors.
+     */
+    D_NODISCARD
+    reply_result quit();
 
     // close - releases the connection without QUIT; idempotent
     void close() D_NOEXCEPT;
@@ -678,7 +802,9 @@ private:
  * @param[in] _message      the message, headers included.
  * @return the report, or the first failure.
  */
-D_NODISCARD report_result send(
+D_NODISCARD
+report_result
+send(
     const client_options& _options,
     const credentials&    _credentials,
     const envelope&       _envelope,
@@ -791,6 +917,7 @@ public:
         const server_options& _options,
         const server_handler& _handler
     );
+
     ~server();
 
     /**
@@ -808,7 +935,8 @@ public:
      *         that is not this machine's; or error::transport when the
      *         address cannot be bound.
      */
-    D_NODISCARD port_result listen(
+    D_NODISCARD
+    port_result listen(
         const std::string& _host,
         unsigned int       _port
     );
@@ -826,7 +954,8 @@ public:
      *         context with; error::tls when the certificate or key will
      *         not load; or error::transport when the path cannot be bound.
      */
-    D_NODISCARD void_result listen_local(
+    D_NODISCARD
+    void_result listen_local(
         const std::string& _path
     );
 
@@ -837,13 +966,18 @@ public:
      * @pre listen() succeeded.
      * @return nothing, or the failure that stopped the accept loop.
      */
-    D_NODISCARD void_result run();
+    D_NODISCARD
+    void_result run();
 
     // control and state - stop() is safe from any thread, including a
     // handler; the queries are O(1)
     void stop() D_NOEXCEPT;
-    D_NODISCARD unsigned int port() const D_NOEXCEPT;
-    D_NODISCARD std::size_t active_sessions() const D_NOEXCEPT;
+
+    D_NODISCARD
+    unsigned int port() const D_NOEXCEPT;
+
+    D_NODISCARD
+    std::size_t active_sessions() const D_NOEXCEPT;
 
 private:
     D_DELETED_FN(server(const server&))
@@ -864,4 +998,4 @@ NS_END  // djinterp
     #error "smtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_SMTP_SMTP_HPP
+#endif  // DJINTERP_NET_SMTP_HPP

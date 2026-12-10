@@ -55,7 +55,7 @@ namespace
         }
 
         // bound_mediator : surfaces the protected mediator() accessor.
-        mediator_base* bound_mediator() const
+        DMediatorBase* bound_mediator() const
         {
             return this->mediator();
         }

@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/env/t_env_printer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf, std::fclose, std::fread, std::rewind
@@ -36,7 +36,9 @@
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
 #define D_TESTS_ENV_PRINTER_CHECK(expr)                                        \
-    check(((expr) ? true : false), #expr, __LINE__)
+    check(((expr) ? true : false),                                             \
+          #expr,                                                               \
+          __LINE__)
 
 namespace
 {
@@ -44,9 +46,15 @@ namespace
 unsigned long g_checks   = 0;
 unsigned long g_failures = 0;
 
-// check
-//   function: counts one check, and reports it when it failed.
-void check(
+/**
+ * @brief Counts one check, and reports it when it failed.
+ *
+ * @param[in] _ok          the check's outcome.
+ * @param[in] _expression  the expression checked, as written.
+ * @param[in] _line        its line.
+ */
+void
+check(
     bool        _ok,
     const char* _expression,
     int         _line
@@ -57,15 +65,22 @@ void check(
     if (!_ok)
     {
         ++g_failures;
-        std::printf("    FAILED line %d: %s\n", _line, _expression);
+        std::printf("    FAILED line %d: %s\n",
+                    _line,
+                    _expression);
     }
 
     return;
 }
 
-// lines
-//   function: how many lines a text has.
-std::size_t lines(
+/**
+ * @brief How many lines a text has: its newlines.
+ *
+ * @param[in] _text  the text.
+ * @return the count.
+ */
+std::size_t
+lines(
     const std::string& _text
 )
 {
@@ -79,8 +94,14 @@ std::size_t lines(
     return count;
 }
 
-// the feature section: its counts, from the report itself
-const struct dj_env_section* features_section()
+/**
+ * @brief The C++ unit's feature section, for its counts, from the report
+ *        itself.
+ *
+ * @return the section, or null when the report has none.
+ */
+const struct dj_env_section*
+features_section()
 {
     const struct dj_env_report& report = djinterp::env_report();
 
@@ -96,9 +117,15 @@ const struct dj_env_section* features_section()
 }
 
 // HideUnsupported
-//   functor: a filter that shows supported features and every entry.
+//   struct: a filter that shows supported features and every entry.
 struct HideUnsupported
 {
+    /**
+     * @brief Whether an item shows: an entry, or a supported feature.
+     *
+     * @param[in] _item  the item.
+     * @return true to show it.
+     */
     bool operator()(
         const struct dj_env_item& _item
     ) const
@@ -109,10 +136,18 @@ struct HideUnsupported
 };
 
 // Shout
-//   functor: a field hook that gives every label in capitals' place
+//   struct: a field hook that gives every label in capitals' place
 // "LABEL", and leaves the rest.
 struct Shout
 {
+    /**
+     * @brief An entry's label as "LABEL"; the rest left to the printer.
+     *
+     * @param[in]  _item   the part.
+     * @param[in]  _field  the field.
+     * @param[out] _value  the value, for an entry's label.
+     * @return 1 for an entry's label, else 0.
+     */
     int operator()(
         const struct dj_env_item& _item,
         uint32_t                  _field,
@@ -131,10 +166,15 @@ struct Shout
     }
 };
 
-// report
-//   test: the C++ unit's report: ten sections, the C++ summary, and the
-// feature table or its note.
-void report()
+/*
+report
+  The C++ unit's report.
+  Tests the following:
+  - ten sections, the C++ summary the ninth, with 17 entries
+  - the feature table whole, or its note where it is not built
+*/
+void
+report()
 {
     const struct dj_env_report&        env      = djinterp::env_report();
     const struct dj_env_section* const features = features_section();
@@ -160,9 +200,17 @@ void report()
     return;
 }
 
-// features
-//   test: the `features` variable, and the feature line's form.
-void features()
+/*
+features
+  The `features` variable, and the feature line's form.
+  Tests the following:
+  - all, supported and unsupported features, counted
+  - the text style's feature line, with and without standards and
+    descriptions
+  - markdown's features table, and JSON's feature object
+*/
+void
+features()
 {
     const struct dj_env_section* const section   = features_section();
     std::size_t                        supported = 0;
@@ -190,11 +238,14 @@ void features()
     std::string           no;
 
     D_TESTS_ENV_PRINTER_CHECK(printer.status() == D_OPTION_STATUS_OK);
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, all));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  all));
     D_TESTS_ENV_PRINTER_CHECK(printer.put("features=supported"));
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, yes));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  yes));
     D_TESTS_ENV_PRINTER_CHECK(printer.put("features=unsupported"));
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, no));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  no));
     D_TESTS_ENV_PRINTER_CHECK(lines(all) == section->feature_count);
     D_TESTS_ENV_PRINTER_CHECK(lines(yes) == supported);
     D_TESTS_ENV_PRINTER_CHECK(lines(no) == section->feature_count - supported);
@@ -205,7 +256,8 @@ void features()
 
     for (std::size_t i = 0; i < section->feature_count; ++i)
     {
-        if (std::strcmp(section->features[i].name, "__cpp_lambdas") == 0)
+        if (std::strcmp(section->features[i].name,
+                        "__cpp_lambdas") == 0)
         {
             lambdas = section->features[i].value;
         }
@@ -219,7 +271,8 @@ void features()
 
     expected << "\n  [" << sign << "] C++11  __cpp_lambdas  "
              << std::setw(6) << lambdas << "  Lambda expressions\n";
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text, line));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text,
+                                                  line));
     D_TESTS_ENV_PRINTER_CHECK(line.find(expected.str()) != std::string::npos);
     D_TESTS_ENV_PRINTER_CHECK(text.load("show_standards=0;"
                                         "show_descriptions=0; name_width=20"));
@@ -227,7 +280,8 @@ void features()
     expected.str("");
     expected << "\n  [" << sign << "] __cpp_lambdas         "
              << std::setw(6) << lambdas << "\n";
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text, line));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text,
+                                                  line));
     D_TESTS_ENV_PRINTER_CHECK(line.find(expected.str()) != std::string::npos);
 
     // markdown's features table, and JSON's feature object
@@ -236,7 +290,8 @@ void features()
     expected.str("");
     expected << "| `__cpp_lambdas` | " << lambdas << " | "
              << ((lambdas != 0L) ? "yes" : "no") << " |\n";
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text, line));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text,
+                                                  line));
     D_TESTS_ENV_PRINTER_CHECK(line.find("| Feature | Value | Supported |\n")
                               != std::string::npos);
     D_TESTS_ENV_PRINTER_CHECK(line.find(expected.str()) != std::string::npos);
@@ -246,34 +301,46 @@ void features()
     expected << "\"__cpp_lambdas\": { \"value\": " << lambdas
              << ", \"supported\": " << ((lambdas != 0L) ? "true" : "false")
              << ", \"standard\": \"C++11\" }";
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text, line));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(text,
+                                                  line));
     D_TESTS_ENV_PRINTER_CHECK(line.find(expected.str()) != std::string::npos);
 
     return;
 }
 
-// destinations
-//   test: every destination prints the same report; the array measures and
-// truncates as snprintf does.
-void destinations()
+/*
+destinations
+  Every destination prints the same report.
+  Tests the following:
+  - a std::string, a std::ostream and a DOutputStream
+  - a FILE*, read back
+  - an array, cut and measured as snprintf does
+  - one call, with and without a script, and a script refused
+*/
+void
+destinations()
 {
     djinterp::DEnvPrinter printer("sections=core,cpp_summary");
     std::string           text;
     std::ostringstream    stream;
-    char                  small[40];
+    char                  small[40] = {};
     std::size_t           needed = 0;
 
     std::printf("  destinations\n");
 
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, text));
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, stream));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  text));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  stream));
     D_TESTS_ENV_PRINTER_CHECK(stream.str() == text);
 
     std::string                       viastream;
     djinterp::DBufferedOutputStream<> out;
 
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::attach_std_string(out, viastream));
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, out));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::attach_std_string(out,
+                                                          viastream));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  out));
     D_TESTS_ENV_PRINTER_CHECK(out.close());
     D_TESTS_ENV_PRINTER_CHECK(viastream == text);
 
@@ -285,15 +352,20 @@ void destinations()
     if (file != D_NULLPTR)
     {
         std::string back;
-        char        chunk[256];
+        char        chunk[256] = {};
         std::size_t got = 0;
 
-        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, file));
+        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                      file));
         std::rewind(file);
 
-        while ((got = std::fread(chunk, 1, sizeof(chunk), file)) > 0)
+        while ((got = std::fread(chunk,
+                                 1,
+                                 sizeof(chunk),
+                                 file)) > 0)
         {
-            back.append(chunk, got);
+            back.append(chunk,
+                        got);
         }
 
         D_TESTS_ENV_PRINTER_CHECK(back == text);
@@ -301,10 +373,13 @@ void destinations()
     }
 
     // an array: cut, and measured
-    D_TESTS_ENV_PRINTER_CHECK(!printer.print(small, sizeof(small),
-                                             djinterp::env_report(), &needed));
+    D_TESTS_ENV_PRINTER_CHECK(!printer.print(small,
+                                             sizeof(small),
+                                             djinterp::env_report(),
+                                             &needed));
     D_TESTS_ENV_PRINTER_CHECK(needed == text.size());
-    D_TESTS_ENV_PRINTER_CHECK(std::string(small) == text.substr(0, 39));
+    D_TESTS_ENV_PRINTER_CHECK(std::string(small) == text.substr(0,
+                                                                39));
 
     // one call, with and without a script
     std::string once;
@@ -312,7 +387,8 @@ void destinations()
     D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(once,
                                                   "sections=core,cpp_summary"));
     D_TESTS_ENV_PRINTER_CHECK(once == text);
-    D_TESTS_ENV_PRINTER_CHECK(!djinterp::print_env(once, "style=yaml"));
+    D_TESTS_ENV_PRINTER_CHECK(!djinterp::print_env(once,
+                                                   "style=yaml"));
 
     std::string defaults;
 
@@ -323,10 +399,17 @@ void destinations()
     return;
 }
 
-// hooks
-//   test: a functor filter, a functor field hook, and - from C++11 - the
-// same from lambdas; the printer's errors and status.
-void hooks()
+/*
+hooks
+  Filters and field hooks.
+  Tests the following:
+  - a functor filter and a functor field hook
+  - the same from lambdas, from C++11
+  - the printer's errors and status: a statement and a template
+    refused
+*/
+void
+hooks()
 {
     djinterp::DEnvPrinter printer("sections=compiler,cpp_features;"
                                   "report_begin=\"\"; section_begin=\"\";"
@@ -342,7 +425,8 @@ void hooks()
 
     printer.set_filter(filter);
     printer.set_field(field);
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, text));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  text));
     D_TESTS_ENV_PRINTER_CHECK(text.find("LABEL\n") == 0);
     D_TESTS_ENV_PRINTER_CHECK(text.find("Compiler") == std::string::npos);
 
@@ -350,7 +434,8 @@ void hooks()
     std::size_t                        supported = 0;
 
     for (std::size_t i = 0;
-         (section != D_NULLPTR) && (i < section->feature_count);
+         ( (section != D_NULLPTR) &&
+           (i < section->feature_count) );
          ++i)
     {
         supported += (section->features[i].value != 0L) ? 1u : 0u;
@@ -369,16 +454,17 @@ void hooks()
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     int  asked  = 0;
     auto counts = djinterp::make_env_filter(
-                      [&asked](const struct dj_env_item& _item) -> bool
-                      {
-                          ++asked;
+        [&asked](const struct dj_env_item& _item) -> bool
+        {
+            ++asked;
 
-                          return (_item.entry != nullptr);
-                      });
+            return (_item.entry != nullptr);
+        });
 
     printer.set_filter(counts);
     text.clear();
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, text));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  text));
     D_TESTS_ENV_PRINTER_CHECK(asked > 0);
     D_TESTS_ENV_PRINTER_CHECK(text.find('+') == std::string::npos);
     printer.clear_hooks();
@@ -398,9 +484,15 @@ void hooks()
     return;
 }
 
-// dump
-//   test: a dump loaded into a new printer prints the same; reset.
-void dump()
+/*
+dump
+  A dump loaded into a new printer prints the same.
+  Tests the following:
+  - the round trip, a selection and a variable of a section included
+  - reset, after which the dump is empty
+*/
+void
+dump()
 {
     djinterp::DEnvPrinter printer("style=markdown; sections=all;"
                                   "select=-cpp_features.*,"
@@ -411,36 +503,45 @@ void dump()
 
     std::printf("  dumps\n");
 
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, first));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                  first));
 
     const std::string     script = printer.dump();
     djinterp::DEnvPrinter again(script.c_str());
 
     D_TESTS_ENV_PRINTER_CHECK(again.status() == D_OPTION_STATUS_OK);
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(again, second));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(again,
+                                                  second));
     D_TESTS_ENV_PRINTER_CHECK(first == second);
-    D_TESTS_ENV_PRINTER_CHECK(first.find("| C++26 | \xE2\x9C\x93 |")
-                              != std::string::npos ||
-                              first.find("| C++26 | no |")
-                              != std::string::npos);
+    D_TESTS_ENV_PRINTER_CHECK( (first.find("| C++26 | \xE2\x9C\x93 |")
+                                != std::string::npos) ||
+                               (first.find("| C++26 | no |")
+                                != std::string::npos) );
 
     again.reset();
     second.clear();
-    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(again, second));
+    D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(again,
+                                                  second));
     D_TESTS_ENV_PRINTER_CHECK(second.find("djinterp environment\n\n") == 0);
     D_TESTS_ENV_PRINTER_CHECK(again.dump().empty());
 
     return;
 }
 
-// djin
-//   test: a printer made in the djin reads its bindings, binds its own over
-// them from the same source, and lets go of it when it goes, so the djin can
-// be registered after.
-void djin()
+/*
+djin
+  A printer made in the djin.
+  Tests the following:
+  - it reads the djin's bindings, and binds its own over them from the
+    same source
+  - it lets go of the djin when it goes
+  - the djin can be registered after
+*/
+void
+djin()
 {
     struct dj_option_env* const   djin = d_env_printer_djin();
-    struct dj_option_env_registry registry;
+    struct dj_option_env_registry registry = {};
     std::string                   text;
 
     std::printf("  the djin\n");
@@ -451,19 +552,22 @@ void djin()
                               .is_ok);
 
     {
-        djinterp::DEnvPrinter printer(*djin, "sections=build");
+        djinterp::DEnvPrinter printer(*djin,
+                                      "sections=build");
 
         D_TESTS_ENV_PRINTER_CHECK(printer.status() ==
                                   static_cast<int32_t>(D_OPTION_STATUS_OK));
         D_TESTS_ENV_PRINTER_CHECK(djin->child_count == 1u);
-        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, text));
+        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                      text));
         D_TESTS_ENV_PRINTER_CHECK(text.find("Build\n") == 0);
         D_TESTS_ENV_PRINTER_CHECK(
             d_option_env_put_from(printer.env(),
                                   "show_title=1",
                                   D_OPTION_ENV_SOURCE_FILE).is_ok);
         text.clear();
-        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer, text));
+        D_TESTS_ENV_PRINTER_CHECK(djinterp::print_env(printer,
+                                                      text));
         D_TESTS_ENV_PRINTER_CHECK(text.find("djinterp environment\n") == 0);
     }
 
@@ -478,15 +582,22 @@ void djin()
     return;
 }
 
-// files
-//   test: every section as JSON and CSV, for the parsers.
-void files(
+/*
+files
+  Every section as JSON and CSV, for the parsers.
+  Tests the following:
+  - both files open, are written and close
+*/
+void
+files(
     const char* _json,
     const char* _csv
 )
 {
-    std::FILE* const json = d_file_open_stream(_json, "wb");
-    std::FILE* const csv  = d_file_open_stream(_csv, "wb");
+    std::FILE* const json = d_file_open_stream(_json,
+                                               "wb");
+    std::FILE* const csv  = d_file_open_stream(_csv,
+                                               "wb");
 
     std::printf("  files\n");
 
@@ -522,15 +633,18 @@ void files(
 
 }  // namespace
 
-
-// main
-//   function: every group, then the count.
-int main(
+/*
+main
+  Every group, then the count.
+*/
+int
+main(
     int    _argc,
     char** _argv
 )
 {
-    std::printf("t_env_printer (C++%ld)\n", static_cast<long>(__cplusplus));
+    std::printf("t_env_printer (C++%ld)\n",
+                static_cast<long>(__cplusplus));
 
     report();
     features();
@@ -541,7 +655,9 @@ int main(
     files((_argc > 1) ? _argv[1] : "t_env_printer_cpp.json",
           (_argc > 2) ? _argv[2] : "t_env_printer_cpp.csv");
 
-    std::printf("%lu checks, %lu failed\n", g_checks, g_failures);
+    std::printf("%lu checks, %lu failed\n",
+                g_checks,
+                g_failures);
 
     return (g_failures == 0) ? 0 : 1;
 }

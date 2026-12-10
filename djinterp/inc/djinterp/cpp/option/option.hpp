@@ -2,54 +2,73 @@
 * djinterp [cpp][option]                                              option.hpp
 *
 *   The core option<> type, its detection trait, and the C++20 concept
-* analogs - everything that speaks about a SINGLE option<>, in one header.
+* analogs: everything that speaks about a single option<>, in one header.
+* An option<Key, Args...> has a key that is a value, a non-type template
+* parameter, and after it any number of "arg" types, context-less by
+* default: option<> imposes no meaning on what an arg represents. Meaning is
+* layered on by the consumer - the context tags of option_tags.hpp, say -
+* never by option<> itself.
 *
-*     option<Key, Args...>
+*   In order, it gives DArgNotFound and arg_npos, the reserved sentinels of
+* an arg search; option<>, the core type, in its unary and its args forms;
+* is_option and is_option_v, the test of "is this some option<...>?"; and
+* Option, UnaryOption and ArgsOption, the concept analogs, compiled only
+* where the toolchain has concepts.
 *
-*   The key is a value (NTTP); everything after it is an "arg" type that is
-* context-less by default - option<> itself imposes no meaning on what an
-* arg represents.  Meaning is layered on top by the consumer (e.g. the
-* context tags in option_tags.hpp), never by option<> itself.
+*   Before 2026.05.27 a separate option_traits.hpp shipped a tag-driven
+* search of the args (find_arg, option_find_arg, option_has_arg, value<>,
+* option_from_tuple). All of that was retired: an option now carries a
+* non-type key followed by an opaque arg pack, and the build pipeline
+* (option_builder.hpp), not a per-slot tag search, places the slots. The
+* surviving is_option trait, formerly option_traits.hpp's, and the option
+* concepts, formerly option_concepts.hpp's, live here beside their type.
 *
-*   This header provides, in order:
-*     - DArgNotFound / arg_npos : reserved arg-search sentinels.
-*     - option<>                 : the core type (unary + args forms).
-*     - is_option / is_option_v  : "is this some option<...>?" detection.
-*     - Option / UnaryOption /
-*       ArgsOption               : C++20 concept analogs, compiled only
-*                                  where the toolchain supports concepts.
+* HOW TO USE
+* ----------
+*   option<my_key::width, slot_a> names an option; is_option_v<T> tests a
+* type; under C++20, Option<T> constrains a template to options.
 *
-*   HISTORY:
-*   The pre-2026.05.27 design shipped tag-driven args-search machinery
-* (find_arg, option_find_arg, option_has_arg, value<>, option_from_tuple)
-* in a separate option_traits.hpp.  All of that was retired; options now
-* carry an NTTP key followed by an OPAQUE arg pack, and slot positioning
-* is handled by the build pipeline (option_builder.hpp), not by per-slot
-* tag search.  The surviving is_option trait (formerly option_traits.hpp)
-* and the option concepts (formerly option_concepts.hpp) now live here,
-* alongside the type they describe.
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17, the floor of the whole option family, as
+* the comment above the include says; the concepts from C++20. Below
+* C++17, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    DArgNotFound / arg_npos            (reserved arg-search sentinels)
-      -------------------------------------------------------------------
-
-II.   option                              (core type)
-      -----------------------------------------------
-
-III.  is_option                           (option<> specialization detection)
-      -----------------------------------------------------------------------
-
-IV.   Option / UnaryOption / ArgsOption   (C++20 concept analogs)
-      -----------------------------------------------------------
+1.  SENTINELS
+    ---------
+    1.  Sentinels
+         1.  DArgNotFound
+         2.  arg_npos
+2.  THE OPTION TYPE
+    ---------------
+    1.  The option type
+         1.  option
+3.  DETECTION
+    ---------
+    1.  Detection
+         1.  is_option
+         2.  is_option<...>
+              1.  is_option_v
+4.  CONCEPTS
+    --------
+    1.  Concepts
+         1.  Option
+         2.  UnaryOption
+         3.  ArgsOption
 */
 
 #ifndef DJINTERP_OPTION_HPP
@@ -58,15 +77,15 @@ IV.   Option / UnaryOption / ArgsOption   (C++20 concept analogs)
 
 //   THE MODULE FLOOR.
 //
-//   C++17 rather than the framework floor of C++11, and it is not a
-// preference. option<> is declared `template<auto Key, typename... Args>`
-// (below, four times) and a deduced non-type template parameter is a C++17
-// feature. There is no C++11 or C++14 spelling of this type to fall back to,
-// so the floor is stated rather than worked around - by the tiers' rule, a
-// fallback here would be a second implementation nobody compiles. Below C++17 the header
-// degrades rather than errors (the owner's ruling of 2026.09.30): it
-// compiles to nothing, like every header of the family, each of which
-// gates itself the same way.
+//   C++17 rather than the framework floor of C++11, and it is not a preference.
+// option<> is declared `template<auto Key, typename... Args>` (below, four
+// times) and a deduced non-type template parameter is a C++17 feature. There is
+// no C++11 or C++14 spelling of this type to fall back to, so the floor is
+// stated rather than worked around - by the tiers' rule, a fallback here would
+// be a second implementation nobody compiles. Below C++17 the header degrades
+// rather than errors (the owner's ruling of 2026.09.30): it compiles to
+// nothing, like every header of the family, each of which gates itself the same
+// way.
 //
 //   The C++20 concept analogs further down are an ADDITION on top of this
 // floor, gated on D_ENV_LANG_IS_CPP20_OR_HIGHER, which is D1 working as
@@ -78,45 +97,54 @@ IV.   Option / UnaryOption / ArgsOption   (C++20 concept analogs)
 // C++17 construct of their own, so stating it here covers the family.
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::true_type, std::false_type
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
 
 
 NS_DJINTERP
 
 
-// ===========================================================================
-// I.   DArgNotFound / arg_npos sentinels
-// ===========================================================================
+//==============================================================================
+// 1.  SENTINELS
+//==============================================================================
 
+
+// 1.1    Sentinels
+//------------------------------------------------------------------------------
+// 1.1.1
 // DArgNotFound
-//   tag: reserved result type for an arg-search miss, distinguishable
+//   struct: reserved result type for an arg-search miss, distinguishable
 // from any real tag.  The framework's own tag-driven arg search was
 // retired (2026.05.27); this remains as a sentinel for user-defined
 // arg-search helpers.
 struct DArgNotFound
 {};
 
+// 1.1.2
 // arg_npos
-//   value: reserved sentinel index for an arg-search miss.  Mirrors
+//   constant: reserved sentinel index for an arg-search miss.  Mirrors
 // std::string::npos in spirit.
 D_CONSTEXPR_INLINE_VAR std::size_t arg_npos = static_cast<std::size_t>(-1);
 
 
-// ===========================================================================
-// II.  option
-// ===========================================================================
+//==============================================================================
+// 2.  THE OPTION TYPE
+//==============================================================================
 
+
+// 2.1    The option type
+//------------------------------------------------------------------------------
+// 2.1.1
 // option
 //   type: a key (NTTP) plus an opaque pack of "arg" types.  option<>
 // itself imposes no meaning on the args; consumers attach meaning via
@@ -130,7 +158,8 @@ template<auto        Key,
          typename... Args>
 struct option;
 
-// unary form
+// option<Key>
+//   type: the unary form: a key and no args.
 template<auto Key>
 struct option<Key>
 {
@@ -141,9 +170,10 @@ struct option<Key>
     static constexpr std::size_t arg_count = 0;
 };
 
-// args form (1+ args)
-//   Written as <Key, First, Rest...> so it is strictly more
-// specialized than the primary template.  <Key, Args...> would be
+// option<Key, First, Rest...>
+//   type: the args form, one arg or more. It is written <Key, First,
+// Rest...> so that it is strictly more specialized than the primary
+// template.  <Key, Args...> would be
 // identical to the primary's signature and rejected by the compiler
 // as a non-specialization.
 template<auto        Key,
@@ -160,10 +190,14 @@ struct option<Key, First, Rest...>
 };
 
 
-// ===========================================================================
-// III. is_option
-// ===========================================================================
+//==============================================================================
+// 3.  DETECTION
+//==============================================================================
 
+
+// 3.1    Detection
+//------------------------------------------------------------------------------
+// 3.1.1
 // is_option
 //   trait: true iff Type is some option<Key, Args...>
 // specialization.  Catches both the unary form (option<K>)
@@ -173,18 +207,25 @@ template<typename Type>
 struct is_option : std::false_type
 {};
 
+// 3.1.2
+// is_option<...>
+//   trait: the case of an option<>: true.
 template<auto        Key,
          typename... Args>
 struct is_option<option<Key, Args...>> : std::true_type
 {};
 
+// 3.1.2.1
+// is_option_v
+//   constant: is_option's value.
 template<typename Type>
 D_CONSTEXPR bool is_option_v = is_option<clean_t<Type>>::value;
 
 
-// ===========================================================================
-// IV.  Option / UnaryOption / ArgsOption   (C++20 concept analogs)
-// ===========================================================================
+//==============================================================================
+// 4.  CONCEPTS
+//==============================================================================
+// The C++20 analogs, where concepts compile.
 //
 //   Concept analogs of is_option_v, compiled only where the toolchain
 // provides concepts.  Pre-C++20 they are simply absent and the trait
@@ -194,8 +235,12 @@ D_CONSTEXPR bool is_option_v = is_option<clean_t<Type>>::value;
 // concepts do NOT depend on the args an option carries - args are opaque
 // to the subframework.
 
+
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
+// 4.1    Concepts
+//------------------------------------------------------------------------------
+// 4.1.1
 // Option
 //   concept: satisfied iff Type is some option<...> specialization.
 // Parallels is_option_v<Type>.
@@ -203,6 +248,7 @@ template<typename Type>
 concept Option = is_option_v<Type>;
 
 
+// 4.1.2
 // UnaryOption
 //   concept: satisfied iff Type is a unary option - option<K> with no
 // args.  Composite over Option + ::has_args == false.  A SHAPE
@@ -217,6 +263,7 @@ concept UnaryOption =
     };
 
 
+// 4.1.3
 // ArgsOption
 //   concept: satisfied iff Type is an option with at least one arg.
 // Complementary to UnaryOption.  Reports only that there ARE args, not

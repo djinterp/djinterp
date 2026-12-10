@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_concurrent_tests.hpp
+* djinterp [cpp][test.sync]                            test_concurrent_tests.hpp
 *
 *   DTest suite header for
 *   inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp - the

@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // the suite
 // std
@@ -20,10 +20,13 @@
 
 /*
 tests_reactor_without_epoll
-  A run with nothing to test: one test, skipped, saying why.
+  Without epoll: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
-bool tests_reactor_without_epoll()
+bool
+tests_reactor_without_epoll()
 {
     D_TEST_SKIP("no epoll: nothing to test");
 }
@@ -33,11 +36,13 @@ tests_reactor_without_epoll_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_reactor_without_epoll_spec()
+const struct dj_test_module_spec*
+tests_reactor_without_epoll_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_reactor_without_epoll, "epoll")
+        D_TEST_CASE(tests_reactor_without_epoll,
+                    "epoll")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -53,14 +58,14 @@ const struct dj_test_module_spec* tests_reactor_without_epoll_spec()
 
 #endif  // D_ENV_NET_HAS_EPOLL
 
-
 /*
 main
   Arms the watchdog, ignores SIGPIPE for the sockets, and runs the suite
 through DTest, which reports each test and the tally; without epoll there is
 nothing to test, and the run says so as a skipped test.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

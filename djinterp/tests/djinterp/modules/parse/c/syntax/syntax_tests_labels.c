@@ -2,23 +2,22 @@
 * djinterp [c][parse.syntax]                               syntax_tests_labels.c
 *
 * The syntax items' suite, block "labels": the levels of what a `case` or a
-* `default` holds (F24). A braced block right after a label is the label's
-* own body, on the label's level, its contents one in; a block further down
-* the label's statements is one of them, a level in, as they are. dawk
-* corrected the second until 11-11 (`d_internal_down_a_case`); parse gives
-* both.
+* `default` holds (the note of 11-10). A braced block right after a label is the
+* label's own body, on the label's level, its contents one in; a block further
+* down the label's statements is one of them, a level in, as they are. dawk
+* corrected the second until 11-11 (`d_internal_down_a_case`); parse gives both.
 *
 *
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_labels.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
+
 // the syntax items are built only where parse may allocate
 #if (D_INTERNAL_PARSE_HEAP == 1)
-
 
 /*
 d_tests_syntax_case_blocks
@@ -92,7 +91,10 @@ d_tests_syntax_case_blocks(void)
           D_TESTS_SYNTAX_ANY, 0u, 0u, 3u, NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, false, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       false,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;

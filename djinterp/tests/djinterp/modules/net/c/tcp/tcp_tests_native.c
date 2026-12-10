@@ -14,17 +14,8 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_native.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// POSIX.1-2008 (clock_gettime, nanosleep, gethostname) under a strict C
-// compiler; a feature-test macro must precede every include, so it sits
-// ahead of the suite's header. Winsock needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./tcp_tests.h"  // corresponding header
 // std
 #include <stdio.h>  // snprintf
@@ -59,7 +50,8 @@ static unsigned d_tests_tcp_watch_seconds = 0u;
 d_tests_tcp_pause_ms
   Sleeps for at least the time given.
 */
-void d_tests_tcp_pause_ms(
+void
+d_tests_tcp_pause_ms(
     long _milliseconds
 )
 {
@@ -73,7 +65,8 @@ d_tests_tcp_now_ms
   Milliseconds since the first reading, from the monotonic tick count; the
 origin keeps the value within a long, which Windows holds in 32 bits.
 */
-long d_tests_tcp_now_ms(void)
+long
+d_tests_tcp_now_ms(void)
 {
     static ULONGLONG origin = 0u;
     const ULONGLONG  now    = GetTickCount64();
@@ -93,7 +86,8 @@ d_tests_tcp_watchdog_wait
 alarm's signal would.
 */
 static
-DWORD WINAPI d_tests_tcp_watchdog_wait(
+DWORD WINAPI
+d_tests_tcp_watchdog_wait(
     LPVOID _unused
 )
 {
@@ -109,7 +103,8 @@ d_tests_tcp_watchdog
   Starts a thread that ends the process after `_seconds`, for a run that
 hangs: Windows has no alarm.
 */
-void d_tests_tcp_watchdog(
+void
+d_tests_tcp_watchdog(
     unsigned _seconds
 )
 {
@@ -135,7 +130,8 @@ void d_tests_tcp_watchdog(
 d_tests_tcp_descriptor_closed
   A socket getsockopt calls no socket is closed.
 */
-bool d_tests_tcp_descriptor_closed(
+bool
+d_tests_tcp_descriptor_closed(
     dj_tcp_socket _socket
 )
 {
@@ -155,7 +151,8 @@ d_tests_tcp_inheritable
   The socket itself, marked inheritable: a Winsock handle has no dup()
 whose copy starts inheritable.
 */
-dj_tcp_socket d_tests_tcp_inheritable(
+dj_tcp_socket
+d_tests_tcp_inheritable(
     dj_tcp_socket _socket
 )
 {
@@ -170,7 +167,8 @@ dj_tcp_socket d_tests_tcp_inheritable(
 d_tests_tcp_inherited
   Whether a child process would inherit the socket's handle.
 */
-bool d_tests_tcp_inherited(
+bool
+d_tests_tcp_inherited(
     dj_tcp_socket _socket
 )
 {
@@ -186,7 +184,8 @@ d_tests_tcp_drop
   Nothing: d_tests_tcp_inheritable's copy is the socket itself, which its
 connection closes.
 */
-void d_tests_tcp_drop(
+void
+d_tests_tcp_drop(
     dj_tcp_socket _copy
 )
 {
@@ -199,7 +198,8 @@ void d_tests_tcp_drop(
 d_tests_tcp_no_delay
   TCP_NODELAY as the socket reports it.
 */
-bool d_tests_tcp_no_delay(
+bool
+d_tests_tcp_no_delay(
     dj_tcp_socket _socket,
     bool*         _on
 )
@@ -223,7 +223,8 @@ bool d_tests_tcp_no_delay(
 d_tests_tcp_nonblocking
   Puts the socket in non-blocking mode, as FIONBIO does.
 */
-bool d_tests_tcp_nonblocking(
+bool
+d_tests_tcp_nonblocking(
     dj_tcp_socket _socket
 )
 {
@@ -239,7 +240,8 @@ d_tests_tcp_timeout_ms
   A SO_RCVTIMEO or SO_SNDTIMEO limit as the socket reports it: Winsock holds
 milliseconds where BSD sockets hold a timeval.
 */
-long d_tests_tcp_timeout_ms(
+long
+d_tests_tcp_timeout_ms(
     dj_tcp_socket _socket,
     bool          _receive
 )
@@ -265,7 +267,8 @@ d_tests_tcp_native_codes
   Winsock's codes for a call that would block, a refused connection, and a
 write after the connection's own shutdown.
 */
-struct dj_tests_tcp_codes d_tests_tcp_native_codes(void)
+struct dj_tests_tcp_codes
+d_tests_tcp_native_codes(void)
 {
     const struct dj_tests_tcp_codes codes = { WSAEWOULDBLOCK,
                                              WSAECONNREFUSED,
@@ -279,7 +282,8 @@ d_tests_tcp_system_name
   The machine's name as gethostname gives it, Winsock started around the
 call so that its count of starts is left as it was.
 */
-bool d_tests_tcp_system_name(
+bool
+d_tests_tcp_system_name(
     char*  _buffer,
     size_t _capacity
 )
@@ -307,7 +311,8 @@ d_tests_tcp_unix_path
 folder. Winsock's AF_UNIX is not used, so the tests use it only to see it
 refused.
 */
-bool d_tests_tcp_unix_path(
+bool
+d_tests_tcp_unix_path(
     char*       _buffer,
     size_t      _capacity,
     const char* _tag
@@ -335,7 +340,8 @@ bool d_tests_tcp_unix_path(
 d_tests_tcp_path_exists
   Whether anything is at a path.
 */
-bool d_tests_tcp_path_exists(
+bool
+d_tests_tcp_path_exists(
     const char* _path
 )
 {
@@ -348,7 +354,8 @@ bool d_tests_tcp_path_exists(
 d_tests_tcp_pause_ms
   Sleeps, resuming after signals, for at least the time given.
 */
-void d_tests_tcp_pause_ms(
+void
+d_tests_tcp_pause_ms(
     long _milliseconds
 )
 {
@@ -370,7 +377,8 @@ void d_tests_tcp_pause_ms(
 d_tests_tcp_now_ms
   A monotonic clock in milliseconds, for measuring how long a wait took.
 */
-long d_tests_tcp_now_ms(void)
+long
+d_tests_tcp_now_ms(void)
 {
     struct timespec now = { .tv_sec = 0 };
 
@@ -384,7 +392,8 @@ long d_tests_tcp_now_ms(void)
 d_tests_tcp_watchdog
   Arms alarm, whose signal ends a run that hangs.
 */
-void d_tests_tcp_watchdog(
+void
+d_tests_tcp_watchdog(
     unsigned _seconds
 )
 {
@@ -397,7 +406,8 @@ void d_tests_tcp_watchdog(
 d_tests_tcp_descriptor_closed
   A descriptor fcntl calls bad is closed.
 */
-bool d_tests_tcp_descriptor_closed(
+bool
+d_tests_tcp_descriptor_closed(
     dj_tcp_socket _socket
 )
 {
@@ -411,7 +421,8 @@ d_tests_tcp_inheritable
   A dup() of the socket, which starts without FD_CLOEXEC whatever the
 original carries.
 */
-dj_tcp_socket d_tests_tcp_inheritable(
+dj_tcp_socket
+d_tests_tcp_inheritable(
     dj_tcp_socket _socket
 )
 {
@@ -424,7 +435,8 @@ dj_tcp_socket d_tests_tcp_inheritable(
 d_tests_tcp_inherited
   Whether the descriptor lacks FD_CLOEXEC, so that a child would inherit it.
 */
-bool d_tests_tcp_inherited(
+bool
+d_tests_tcp_inherited(
     dj_tcp_socket _socket
 )
 {
@@ -439,7 +451,8 @@ bool d_tests_tcp_inherited(
 d_tests_tcp_drop
   Closes d_tests_tcp_inheritable's copy.
 */
-void d_tests_tcp_drop(
+void
+d_tests_tcp_drop(
     dj_tcp_socket _copy
 )
 {
@@ -456,7 +469,8 @@ void d_tests_tcp_drop(
 d_tests_tcp_no_delay
   TCP_NODELAY as the socket reports it.
 */
-bool d_tests_tcp_no_delay(
+bool
+d_tests_tcp_no_delay(
     dj_tcp_socket _socket,
     bool*         _on
 )
@@ -480,7 +494,8 @@ bool d_tests_tcp_no_delay(
 d_tests_tcp_nonblocking
   Adds O_NONBLOCK to the descriptor's status flags.
 */
-bool d_tests_tcp_nonblocking(
+bool
+d_tests_tcp_nonblocking(
     dj_tcp_socket _socket
 )
 {
@@ -498,7 +513,8 @@ d_tests_tcp_timeout_ms
   A SO_RCVTIMEO or SO_SNDTIMEO limit as the socket reports it, from the
 timeval BSD sockets hold.
 */
-long d_tests_tcp_timeout_ms(
+long
+d_tests_tcp_timeout_ms(
     dj_tcp_socket _socket,
     bool          _receive
 )
@@ -524,7 +540,8 @@ d_tests_tcp_native_codes
   errno's codes for a call that would block, a refused connection, and a
 write after the connection's own shutdown.
 */
-struct dj_tests_tcp_codes d_tests_tcp_native_codes(void)
+struct dj_tests_tcp_codes
+d_tests_tcp_native_codes(void)
 {
     const struct dj_tests_tcp_codes codes = { EAGAIN,
                                              ECONNREFUSED,
@@ -538,7 +555,8 @@ d_tests_tcp_system_name
   The machine's name as gethostname gives it, held to the buffer and
 terminated.
 */
-bool d_tests_tcp_system_name(
+bool
+d_tests_tcp_system_name(
     char*  _buffer,
     size_t _capacity
 )
@@ -561,7 +579,8 @@ bool d_tests_tcp_system_name(
 d_tests_tcp_unix_path
   A unix-domain path unique to this process and tag, under /tmp.
 */
-bool d_tests_tcp_unix_path(
+bool
+d_tests_tcp_unix_path(
     char*       _buffer,
     size_t      _capacity,
     const char* _tag
@@ -581,7 +600,8 @@ bool d_tests_tcp_unix_path(
 d_tests_tcp_path_exists
   Whether anything is at a path.
 */
-bool d_tests_tcp_path_exists(
+bool
+d_tests_tcp_path_exists(
     const char* _path
 )
 {

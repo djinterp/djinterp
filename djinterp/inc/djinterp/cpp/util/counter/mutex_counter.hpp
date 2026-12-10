@@ -11,10 +11,10 @@
 * to its parent, or the two could deadlock.
 *
 *   Any lock policy serves. Those of lock_policy.hpp and lock_policy_c.hpp:
-* null_lock_policy (nothing, for tests), exclusive_lock_policy (std::mutex),
-* shared_lock_policy (std::shared_mutex, concurrent reads), timed_lock_policy
-* (std::timed_mutex), shared_timed_lock_policy (std::shared_timed_mutex), and
-* c_exclusive, c_shared, c_recursive and c_spinlock.
+* DNullLockPolicy (nothing, for tests), DExclusiveLockPolicy (std::mutex),
+* DSharedLockPolicy (std::shared_mutex, concurrent reads), DTimedLockPolicy
+* (std::timed_mutex), DSharedTimedLockPolicy (std::shared_timed_mutex), and
+* DCExclusive, DCShared, DCRecursive and DCSpinlock.
 *
 *   Beside the others. counter.hpp holds the unsynchronized DCounter, and
 * atomic_counter.hpp the lock-free DAtomicCounter.
@@ -32,7 +32,7 @@
 *
 * OPTIONS
 * -------
-*   The lock policy, a template argument (default_lock_policy), and the initial
+*   The lock policy, a template argument (DDefaultLockPolicy), and the initial
 * value and bounds given to the constructor.
 *
 * CONFIGURATION
@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
-#include "../../sync/lock_policy.hpp"  // default_lock_policy
+#include "../../sync/lock_policy.hpp"  // DDefaultLockPolicy
 #include "../../sync/lock_guard.hpp"   // the scoped read, write and try locks
 #include "./counter.hpp"               // DCounter
 // re_std
@@ -99,7 +99,7 @@ NS_DJINTERP
 // an exclusive lock. Its children are DMutexCounters of the same policy, each
 // with its own mutex. `Policy` is a lock policy struct.
 template<typename ValueType = re_std::int64_t,
-         typename Policy    = default_lock_policy>
+         typename Policy    = DDefaultLockPolicy>
 class DMutexCounter
 {
     static_assert( (std::is_integral_v<ValueType>) &&
@@ -563,7 +563,7 @@ public:
 
     /**
      * @brief Gives the mutex, for synchronization outside the counter or a
-     *        portable_condvar.
+     *        DPortableCondvar.
      *
      * @return the mutex.
      */

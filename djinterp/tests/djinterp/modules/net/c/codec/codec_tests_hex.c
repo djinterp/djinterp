@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -28,7 +28,8 @@ to 255, is its place in a listing of the digits of either case, or -1, and
 d_net_hex_is_digit agrees.
 */
 static
-bool d_tests_codec_value_holds(
+bool
+d_tests_codec_value_holds(
     int _code
 )
 {
@@ -52,12 +53,14 @@ bool d_tests_codec_value_holds(
 
 /*
 d_tests_codec_hex_digits
+  hex digits.
   Tests the following:
   - every octet's value as a digit, of either case, or -1, and whether it is
     one
   - every value's digit in each case, and none past 15
 */
-bool d_tests_codec_hex_digits(
+bool
+d_tests_codec_hex_digits(
     struct dj_test_suite* _suite
 )
 {
@@ -100,12 +103,14 @@ bool d_tests_codec_hex_digits(
 
 /*
 d_tests_codec_hex_strings
+  hex strings.
   Tests the following:
   - every octet encodes, in each case, and decodes back from either
   - an odd count, or a character that is no digit, is refused, writing
     nothing
 */
-bool d_tests_codec_hex_strings(
+bool
+d_tests_codec_hex_strings(
     struct dj_test_suite* _suite
 )
 {
@@ -182,13 +187,15 @@ bool d_tests_codec_hex_strings(
 
 /*
 d_tests_codec_hex_buffers
+  hex buffers.
   Tests the following:
   - a call with no buffer measures, encoding and decoding
   - a buffer too small is refused, the length still reported, an encode's
     buffer left empty and a decode's untouched
   - missing arguments and unknown flags are refused
 */
-bool d_tests_codec_hex_buffers(
+bool
+d_tests_codec_hex_buffers(
     struct dj_test_suite* _suite
 )
 {
@@ -265,7 +272,8 @@ and one octet more refused. The octets are never read: a measure stops
 before them.
 */
 static
-bool d_tests_codec_hex_limits(void)
+bool
+d_tests_codec_hex_limits(void)
 {
     static const uint8_t      one     = 0x5au;
     const size_t              most    = (SIZE_MAX - 1u) / 2u;
@@ -297,7 +305,8 @@ small, is left an empty string, while one with room to spare keeps every byte
 past the NUL.
 */
 static
-bool d_tests_codec_hex_edges_encode(void)
+bool
+d_tests_codec_hex_edges_encode(void)
 {
     const struct dj_pack_bytes none    = { NULL,
                                           0 };
@@ -352,7 +361,8 @@ is said to have room, is refused; a stray first character is caught; and the
 first octet is written, and nothing past the last.
 */
 static
-bool d_tests_codec_hex_edges_decode(void)
+bool
+d_tests_codec_hex_edges_decode(void)
 {
     const struct dj_pack_text none     = { NULL,
                                           0 };
@@ -398,6 +408,7 @@ bool d_tests_codec_hex_edges_decode(void)
 
 /*
 d_tests_codec_hex_edges
+  hex edges.
   Tests the following:
   - no octets, and no text, are no error: an empty string, no octets
   - missing octets, text, or buffers said to have room are refused
@@ -405,7 +416,8 @@ d_tests_codec_hex_edges
   - a buffer of one byte is left an empty string; bytes past the NUL, or past
     the last octet, are never written; the first octet always is
 */
-bool d_tests_codec_hex_edges(
+bool
+d_tests_codec_hex_edges(
     struct dj_test_suite* _suite
 )
 {

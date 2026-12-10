@@ -21,11 +21,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/sftp/sftp_client.hpp"
+*     sftp::client c;
+*     std::string text;
+*     sftp::string_sink sink(text);
+*     if (c.open(session) == sftp::error::none)  // an authenticated
+*         c.get("/srv/file", sink);              // dj_ssh_session
+*   or open over any net.h connection to an SFTP server. Each call that produces
+* a value also returns it as re_std::expected.
+*
+* OPTIONS
+* -------
+*   None: the server's limits and the SSH session's options.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sftp.h's, through sftp_client.h. Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -56,8 +77,8 @@ TABLE OF CONTENTS
          1.  client
 */
 
-#ifndef DJINTERP_NET_SFTP_SFTP_CLIENT_HPP
-#define DJINTERP_NET_SFTP_SFTP_CLIENT_HPP 1
+#ifndef DJINTERP_NET_SFTP_CLIENT_HPP
+#define DJINTERP_NET_SFTP_CLIENT_HPP 1
 
 // std
 #include <algorithm>  // std::swap (C++98)
@@ -66,20 +87,20 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <utility>    // std::swap (C++11)
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"     // io_error
-#include "../../c/ssh/ssh_common.h"                     // dj_ssh_error
-#include "../../c/ssh/ssh_session.h"                    // dj_ssh_session
-#include "../../c/sftp/sftp_client.h"                         // the C client
-#include "../../c/sftp/sftp_common.h"                         // dj_sftp_error, records, flags
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // io_error
+#include "../../c/ssh/ssh_common.h"      // dj_ssh_error
+#include "../../c/ssh/ssh_session.h"     // dj_ssh_session
+#include "../../c/sftp/sftp_client.h"    // the C client
+#include "../../c/sftp/sftp_common.h"    // dj_sftp_error, records, flags
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // the value-returning forms, from C++14: re_std's expected.hpp is not valid
 // C++11 on every compiler, its expected<void, E> declaring constexpr
 // functions that return void
 #include "../../c/net_common.h"                    // D_INTERNAL_NET_HAS_INT64
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"     // uint32_t, uint64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
 #include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
@@ -90,9 +111,12 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 
-namespace djinterp {
-namespace net {
-namespace sftp {
+namespace djinterp
+{
+namespace net
+{
+namespace sftp
+{
 
 
 //==============================================================================
@@ -137,7 +161,8 @@ struct error
 // an error in a short static English phrase; to_net gives the io_error it
 // maps to, by the rules net.h gives with dj_net_error.
 inline
-::dj_sftp_error to_c(
+::dj_sftp_error
+to_c(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -145,7 +170,8 @@ inline
 }
 
 inline
-error::value from_c(
+error::value
+from_c(
     ::dj_sftp_error _error
 ) D_NOEXCEPT
 {
@@ -153,7 +179,8 @@ error::value from_c(
 }
 
 inline
-const char* error_string(
+const char*
+error_string(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -161,7 +188,8 @@ const char* error_string(
 }
 
 inline
-io_error::value to_net(
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -223,7 +251,8 @@ const uint32_t ATTR_ACMODTIME   = D_SFTP_ATTR_ACMODTIME;
 // sftp::name& entry)`. Each returns error::none to go on. Every member
 // taking one has a `const` overload too, so a callback written in place
 // binds as well as a named one.
-namespace internal {
+namespace internal
+{
 
     // 2.1.1
     // internal::string_sink
@@ -231,7 +260,8 @@ namespace internal {
     class string_sink
     {
     public:
-        explicit string_sink(
+        explicit
+        string_sink(
             std::string& _out
         ) D_NOEXCEPT
             : m_out(&_out)
@@ -259,7 +289,8 @@ namespace internal {
     class string_source
     {
     public:
-        explicit string_source(
+        explicit
+        string_source(
             const std::string& _data
         ) D_NOEXCEPT
             : m_data(&_data),
@@ -300,7 +331,8 @@ namespace internal {
     //   function: a callback's address as the C client's context, which is
     // never written through; const is restored by the trampoline's type.
     template<typename Callback>
-    void* context_of(
+    void*
+    context_of(
         Callback& _callback
     ) D_NOEXCEPT
     {
@@ -311,8 +343,17 @@ namespace internal {
     // internal::sink_call
     //   function: the dj_sftp_sink_fn for a Sink, whose address is the
     // context; Sink may be const-qualified.
+    /**
+     * @brief The dj_sftp_sink_fn for a Sink, whose address is the context.
+     *
+     * @param[in] _context  the Sink, which may be const.
+     * @param[in] _data     the bytes.
+     * @param[in] _size     how many.
+     * @return the Sink's error, as C's.
+     */
     template<typename Sink>
-    ::dj_sftp_error sink_call(
+    ::dj_sftp_error
+    sink_call(
         void*       _context,
         const void* _data,
         std::size_t _size
@@ -328,8 +369,18 @@ namespace internal {
     // internal::source_call
     //   function: the dj_sftp_source_fn for a Source, whose address is the
     // context; Source may be const-qualified.
+    /**
+     * @brief The dj_sftp_source_fn for a Source, whose address is the context.
+     *
+     * @param[in]  _context   the Source, which may be const.
+     * @param[out] _buffer    takes the next bytes.
+     * @param[in]  _capacity  its room.
+     * @param[out] _out_size  how many it took, 0 at the end.
+     * @return the Source's error, as C's.
+     */
     template<typename Source>
-    ::dj_sftp_error source_call(
+    ::dj_sftp_error
+    source_call(
         void*        _context,
         void*        _buffer,
         std::size_t  _capacity,
@@ -347,8 +398,16 @@ namespace internal {
     // internal::entry_call
     //   function: the dj_sftp_entry_fn for a Walker, whose address is the
     // context; Walker may be const-qualified.
+    /**
+     * @brief The dj_sftp_entry_fn for a Walker, whose address is the context.
+     *
+     * @param[in] _context  the Walker, which may be const.
+     * @param[in] _entry    the entry.
+     * @return the Walker's error, as C's.
+     */
     template<typename Walker>
-    ::dj_sftp_error entry_call(
+    ::dj_sftp_error
+    entry_call(
         void*                 _context,
         const ::dj_sftp_name* _entry
     ) D_NOEXCEPT
@@ -384,8 +443,12 @@ public:
         ::d_sftp_client_close(&m_client);
     }
 
-    // open - starts SFTP on an authenticated SSH session, which must
-    // outlive the client
+    /**
+     * @brief Starts SFTP on an authenticated SSH session.
+     *
+     * @param[in,out] _session  the session, which must outlive the client.
+     * @return error::none, or the error, as d_sftp_client_open's.
+     */
     error::value open(
         ::dj_ssh_session& _session
     ) D_NOEXCEPT
@@ -394,8 +457,13 @@ public:
                                            &_session));
     }
 
-    // open - starts SFTP over a connection already carrying it, which
-    // must outlive the client's use of it
+    /**
+     * @brief Starts SFTP over a connection already carrying it.
+     *
+     * @param[in,out] _connection  the connection, which must outlive the
+     *                             client's use of it.
+     * @return error::none, or the error, as d_sftp_client_open_connection's.
+     */
     error::value open(
         ::dj_net_connection* _connection
     ) D_NOEXCEPT
@@ -412,7 +480,13 @@ public:
         return;
     }
 
-    // realpath - the canonical absolute form of a path
+    /**
+     * @brief Asks for a path's canonical absolute form.
+     *
+     * @param[in]  _path  the path.
+     * @param[out] _out   the form.
+     * @return error::none, or the error, as d_sftp_client_realpath's.
+     */
     error::value realpath(
         const char*  _path,
         std::string& _out
@@ -423,7 +497,13 @@ public:
                        _out);
     }
 
-    // stat - a path's attributes, following a final link
+    /**
+     * @brief Reads a path's attributes, following a final link.
+     *
+     * @param[in]  _path  the path.
+     * @param[out] _out   the attributes.
+     * @return error::none, or the error, as d_sftp_client_stat's.
+     */
     error::value stat(
         const char* _path,
         attributes& _out
@@ -434,7 +514,13 @@ public:
                                            &_out));
     }
 
-    // lstat - a path's attributes, not following a final link
+    /**
+     * @brief Reads a path's attributes, not following a final link.
+     *
+     * @param[in]  _path  the path.
+     * @param[out] _out   the attributes.
+     * @return error::none, or the error, as d_sftp_client_lstat's.
+     */
     error::value lstat(
         const char* _path,
         attributes& _out
@@ -445,7 +531,13 @@ public:
                                             &_out));
     }
 
-    // setstat - sets the attributes whose flags are present
+    /**
+     * @brief Sets the attributes whose flags are present.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _attributes  the attributes.
+     * @return error::none, or the error, as d_sftp_client_setstat's.
+     */
     error::value setstat(
         const char*       _path,
         const attributes& _attributes
@@ -456,7 +548,12 @@ public:
                                               &_attributes));
     }
 
-    // remove - deletes a file
+    /**
+     * @brief Deletes a file.
+     *
+     * @param[in] _path  the path.
+     * @return error::none, or the error, as d_sftp_client_remove's.
+     */
     error::value remove(
         const char* _path
     ) D_NOEXCEPT
@@ -465,8 +562,15 @@ public:
                                              _path));
     }
 
-    // rename - moves a file; _replace overwrites an existing target where
-    // the server offers posix-rename@openssh.com
+    /**
+     * @brief Moves a file.
+     *
+     * @param[in] _from     the path.
+     * @param[in] _to       its new path.
+     * @param[in] _replace  whether to overwrite an existing target, where the
+     *                      server offers posix-rename@openssh.com.
+     * @return error::none, or the error, as d_sftp_client_rename's.
+     */
     error::value rename(
         const char* _from,
         const char* _to,
@@ -479,7 +583,13 @@ public:
                                              _replace));
     }
 
-    // readlink - a symbolic link's target
+    /**
+     * @brief Reads a symbolic link's target.
+     *
+     * @param[in]  _path  the path.
+     * @param[out] _out   the target.
+     * @return error::none, or the error, as d_sftp_client_readlink's.
+     */
     error::value readlink(
         const char*  _path,
         std::string& _out
@@ -490,7 +600,13 @@ public:
                        _out);
     }
 
-    // symlink - makes _link a symbolic link to _target
+    /**
+     * @brief Makes `_link` a symbolic link to `_target`.
+     *
+     * @param[in] _target  the link's target.
+     * @param[in] _link    the link's path.
+     * @return error::none, or the error, as d_sftp_client_symlink's.
+     */
     error::value symlink(
         const char* _target,
         const char* _link
@@ -501,7 +617,14 @@ public:
                                               _link));
     }
 
-    // mkdir - makes a directory, with the attributes given, if any
+    /**
+     * @brief Makes a directory.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _attributes  its attributes, or NULL for the server's
+     *                         defaults.
+     * @return error::none, or the error, as d_sftp_client_mkdir's.
+     */
     error::value mkdir(
         const char*       _path,
         const attributes* _attributes = NULL
@@ -512,7 +635,12 @@ public:
                                             _attributes));
     }
 
-    // rmdir - removes an empty directory
+    /**
+     * @brief Removes an empty directory.
+     *
+     * @param[in] _path  the path.
+     * @return error::none, or the error, as d_sftp_client_rmdir's.
+     */
     error::value rmdir(
         const char* _path
     ) D_NOEXCEPT
@@ -521,8 +649,14 @@ public:
                                             _path));
     }
 
-    // list - calls a walker for each entry of a directory, "." and ".."
-    // included, as the server sends them
+    /**
+     * @brief Calls a walker for each entry of a directory, "." and ".."
+     *        included, as the server sends them.
+     *
+     * @param[in]     _path    the path.
+     * @param[in,out] _walker  takes each entry; its error stops the listing.
+     * @return error::none, or the error, as d_sftp_client_list's.
+     */
     template<typename Walker>
     error::value list(
         const char* _path,
@@ -535,6 +669,14 @@ public:
                                            internal::context_of(_walker)));
     }
 
+    /**
+     * @brief Calls a const walker for each entry of a directory, "." and ".."
+     *        included, as the server sends them.
+     *
+     * @param[in] _path    the path.
+     * @param[in] _walker  takes each entry; its error stops the listing.
+     * @return error::none, or the error, as d_sftp_client_list's.
+     */
     template<typename Walker>
     error::value list(
         const char*   _path,
@@ -548,8 +690,16 @@ public:
                           internal::context_of(_walker)));
     }
 
-    // open_file - opens a file with OPEN_* flags; _attributes, if any,
-    // apply to a file OPEN_CREATE makes
+    /**
+     * @brief Opens a file with OPEN_* flags.
+     *
+     * @param[in]  _path        the path.
+     * @param[in]  _flags       OPEN_* flags.
+     * @param[in]  _attributes  for a file OPEN_CREATE makes, its attributes, or
+     *                          NULL.
+     * @param[out] _out         the handle, which close_file must close.
+     * @return error::none, or the error, as d_sftp_client_open_file's.
+     */
     error::value open_file(
         const char*       _path,
         uint32_t          _flags,
@@ -564,7 +714,12 @@ public:
                                                 &_out));
     }
 
-    // close_file - closes an open file
+    /**
+     * @brief Closes an open file.
+     *
+     * @param[in] _handle  the handle.
+     * @return error::none, or the error, as d_sftp_client_close_file's.
+     */
     error::value close_file(
         const handle& _handle
     ) D_NOEXCEPT
@@ -573,8 +728,17 @@ public:
                                                  &_handle));
     }
 
-    // read - reads up to _capacity bytes at an offset; error::eof past
-    // the end
+    /**
+     * @brief Reads up to `_capacity` bytes at an offset.
+     *
+     * @param[in]  _handle    the handle.
+     * @param[in]  _offset    where to read.
+     * @param[out] _buffer    where the bytes go.
+     * @param[in]  _capacity  its room.
+     * @param[out] _out_read  how many came.
+     * @return error::none; error::eof past the end; or the error, as
+     *         d_sftp_client_read's.
+     */
     error::value read(
         const handle& _handle,
         uint64_t      _offset,
@@ -591,7 +755,15 @@ public:
                                            &_out_read));
     }
 
-    // write - writes all of the data at an offset, pipelined
+    /**
+     * @brief Writes all of the data at an offset, pipelined.
+     *
+     * @param[in] _handle  the handle.
+     * @param[in] _offset  where to write.
+     * @param[in] _data    the bytes.
+     * @param[in] _size    how many.
+     * @return error::none, or the error, as d_sftp_client_write's.
+     */
     error::value write(
         const handle& _handle,
         uint64_t      _offset,
@@ -606,7 +778,13 @@ public:
                                             _size));
     }
 
-    // fstat - an open file's attributes
+    /**
+     * @brief Reads an open file's attributes.
+     *
+     * @param[in]  _handle  the handle.
+     * @param[out] _out     the attributes.
+     * @return error::none, or the error, as d_sftp_client_fstat's.
+     */
     error::value fstat(
         const handle& _handle,
         attributes&   _out
@@ -617,8 +795,13 @@ public:
                                             &_out));
     }
 
-    // fsync - flushes an open file to stable storage, where the server
-    // offers fsync@openssh.com
+    /**
+     * @brief Flushes an open file to stable storage, where the server offers
+     *        fsync@openssh.com.
+     *
+     * @param[in] _handle  the handle.
+     * @return error::none, or the error, as d_sftp_client_fsync's.
+     */
     error::value fsync(
         const handle& _handle
     ) D_NOEXCEPT
@@ -627,7 +810,13 @@ public:
                                             &_handle));
     }
 
-    // get - downloads a whole file into a sink, pipelined
+    /**
+     * @brief Downloads a whole file into a sink, pipelined.
+     *
+     * @param[in]     _path  the path.
+     * @param[in,out] _sink  takes the data, in order.
+     * @return error::none, or the error, as d_sftp_client_get's.
+     */
     template<typename Sink>
     error::value get(
         const char* _path,
@@ -640,6 +829,13 @@ public:
                                           internal::context_of(_sink)));
     }
 
+    /**
+     * @brief Downloads a whole file into a const sink, pipelined.
+     *
+     * @param[in] _path  the path.
+     * @param[in] _sink  takes the data, in order.
+     * @return error::none, or the error, as d_sftp_client_get's.
+     */
     template<typename Sink>
     error::value get(
         const char* _path,
@@ -652,7 +848,13 @@ public:
                                           internal::context_of(_sink)));
     }
 
-    // get - downloads a whole file onto the end of a string
+    /**
+     * @brief Downloads a whole file onto the end of a string.
+     *
+     * @param[in]     _path  the path.
+     * @param[in,out] _out   appended to.
+     * @return error::none, or the error, as d_sftp_client_get's.
+     */
     error::value get(
         const char*  _path,
         std::string& _out
@@ -664,8 +866,16 @@ public:
                    sink);
     }
 
-    // put - uploads a whole file from a source, pipelined, creating or
-    // truncating it; _attributes, if any, apply to a file it creates
+    /**
+     * @brief Uploads a whole file from a source, pipelined, creating or
+     *        truncating it.
+     *
+     * @param[in]     _path        the path.
+     * @param[in,out] _source      gives the data, in order.
+     * @param[in]     _attributes  for a file it creates, its attributes, or
+     *                             NULL.
+     * @return error::none, or the error, as d_sftp_client_put's.
+     */
     template<typename Source>
     error::value put(
         const char*       _path,
@@ -680,6 +890,15 @@ public:
                                           internal::context_of(_source)));
     }
 
+    /**
+     * @brief Uploads a whole file from a const source, pipelined, creating or
+     *        truncating it.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _source      gives the data, in order.
+     * @param[in] _attributes  for a file it creates, its attributes, or NULL.
+     * @return error::none, or the error, as d_sftp_client_put's.
+     */
     template<typename Source>
     error::value put(
         const char*       _path,
@@ -695,7 +914,14 @@ public:
                           internal::context_of(_source)));
     }
 
-    // put - uploads a string's bytes as a whole file
+    /**
+     * @brief Uploads a string's bytes as a whole file.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _data        the bytes.
+     * @param[in] _attributes  for a file it creates, its attributes, or NULL.
+     * @return error::none, or the error, as d_sftp_client_put's.
+     */
     error::value put(
         const char*        _path,
         const std::string& _data,
@@ -711,6 +937,15 @@ public:
 
     // a string that is not const binds here: to the template above it would
     // bind more tightly, as a callback
+    /**
+     * @brief Uploads a non-const string's bytes as a whole file: here, not as a
+     *        callback.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _data        the bytes.
+     * @param[in] _attributes  for a file it creates, its attributes, or NULL.
+     * @return error::none, or the error, as d_sftp_client_put's.
+     */
     error::value put(
         const char*       _path,
         std::string&      _data,
@@ -724,6 +959,12 @@ public:
 
     // value-returning forms - each returns what the reference form writes,
     // or the error, as re_std::expected at every level
+    /**
+     * @brief Asks for a path's canonical absolute form.
+     *
+     * @param[in] _path  the path.
+     * @return what the reference form writes, or its error.
+     */
     re_std::expected<std::string, error::value> realpath(
         const char* _path
     )
@@ -735,6 +976,12 @@ public:
                               out);
     }
 
+    /**
+     * @brief Reads a path's attributes, following a final link.
+     *
+     * @param[in] _path  the path.
+     * @return what the reference form writes, or its error.
+     */
     re_std::expected<attributes, error::value> stat(
         const char* _path
     ) D_NOEXCEPT
@@ -746,6 +993,12 @@ public:
                               out);
     }
 
+    /**
+     * @brief Reads a path's attributes, not following a final link.
+     *
+     * @param[in] _path  the path.
+     * @return what the reference form writes, or its error.
+     */
     re_std::expected<attributes, error::value> lstat(
         const char* _path
     ) D_NOEXCEPT
@@ -757,6 +1010,12 @@ public:
                               out);
     }
 
+    /**
+     * @brief Reads a symbolic link's target.
+     *
+     * @param[in] _path  the path.
+     * @return what the reference form writes, or its error.
+     */
     re_std::expected<std::string, error::value> readlink(
         const char* _path
     )
@@ -768,6 +1027,15 @@ public:
                               out);
     }
 
+    /**
+     * @brief Opens a file with OPEN_* flags.
+     *
+     * @param[in] _path        the path.
+     * @param[in] _flags       OPEN_* flags.
+     * @param[in] _attributes  for a file OPEN_CREATE makes, its attributes, or
+     *                         NULL.
+     * @return the handle, which close_file must close; or the error.
+     */
     re_std::expected<handle, error::value> open_file(
         const char*       _path,
         uint32_t          _flags,
@@ -783,6 +1051,15 @@ public:
                               out);
     }
 
+    /**
+     * @brief Reads up to `_capacity` bytes at an offset.
+     *
+     * @param[in]  _handle    the handle.
+     * @param[in]  _offset    where to read.
+     * @param[out] _buffer    where the bytes go.
+     * @param[in]  _capacity  its room.
+     * @return how many came, or the error: error::eof past the end.
+     */
     re_std::expected<std::size_t, error::value> read(
         const handle& _handle,
         uint64_t      _offset,
@@ -800,6 +1077,12 @@ public:
                               count);
     }
 
+    /**
+     * @brief Reads an open file's attributes.
+     *
+     * @param[in] _handle  the handle.
+     * @return what the reference form writes, or its error.
+     */
     re_std::expected<attributes, error::value> fstat(
         const handle& _handle
     ) D_NOEXCEPT
@@ -879,9 +1162,9 @@ private:
         std::string    room(4096u,
                             '\0');
         ::dj_sftp_error result = _call(&m_client,
-                                      _path,
-                                      &room[0],
-                                      room.size());
+                                       _path,
+                                       &room[0],
+                                       room.size());
 
         // a longer answer gets a larger room
         while ( (result == D_SFTP_ERROR_MESSAGE_TOO_LARGE) &&
@@ -903,8 +1186,13 @@ private:
         return from_c(result);
     }
 
-    // value_or_error - a value on success, the error otherwise; the value
-    // is swapped in, not copied, at every level
+    /**
+     * @brief A value on success, the error otherwise.
+     *
+     * @param[in]     _error  the reference form's error.
+     * @param[in,out] _value  the value, swapped in rather than copied.
+     * @return the value, or the error.
+     */
     template<typename Value>
     static
     re_std::expected<Value, error::value> value_or_error(
@@ -940,4 +1228,4 @@ private:
     #error "sftp_client.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_SFTP_SFTP_CLIENT_HPP
+#endif  // DJINTERP_NET_SFTP_CLIENT_HPP

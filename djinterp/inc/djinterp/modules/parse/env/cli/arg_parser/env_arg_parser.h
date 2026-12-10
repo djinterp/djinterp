@@ -17,11 +17,25 @@
 * is read only by cfg_arg_parser.h and the module's sources and C++
 * headers.
 *
+* HOW TO USE
+* ----------
+*   Included by cfg_arg_parser.h; nothing includes it directly. Each
+* D_ENV_ARG_PARSER_ value is detected for the platform and the compiler, and
+* may be defined beforehand to override the detection.
+*
+* OPTIONS
+* -------
+*   None: these are facts about the build's platform.
+*
+* CONFIGURATION
+* -------------
+*   Each detected value can be defined before the include to override it.
+*
 *
 * path:      /inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -85,18 +99,20 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_PARSE_CLI_ARG_PARSER_ENV_ARG_PARSER_H 1
 
 // djinterp
-#include "../../../../../env/env.h" // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_LANG_USING_CPP,
-                           // D_ENV_COMPILER_MSVC_FAMILY, D_ENV_C_HAS_UNISTD_H,
-                           // D_ENV_C_HAS_SYS_STAT_H
+#include "../../../../../env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_*,
+                                     // D_ENV_LANG_USING_CPP,
+                                     // D_ENV_COMPILER_MSVC_FAMILY,
+                                     // D_ENV_C_HAS_UNISTD_H,
+                                     // D_ENV_C_HAS_SYS_STAT_H
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-#include "../../../../../env/os/env_windows.h" // D_ENV_WIN_IS_MINGW
+#include "../../../../../env/os/env_windows.h"  // D_ENV_WIN_IS_MINGW
 #endif
 
 
 //==============================================================================
 // 1.  PLATFORM CONVENTIONS
 //==============================================================================
-// Conventions a command line follows on the build's platform. Each one only
+// conventions a command line follows on the build's platform. Each one only
 // chooses a default: the parser's run-time settings can still choose either
 // convention on any platform.
 
@@ -197,7 +213,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  PROCESS INTERFACE
 //==============================================================================
-// How the running process reaches its command line, its environment, the
+// how the running process reaches its command line, its environment, the
 // terminal it writes to, and its files. Each selection names an
 // implementation the module's sources contain; where none applies, the module
 // still builds, and the feature reports that it is unavailable.
@@ -380,7 +396,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  C RUNTIME
 //==============================================================================
-// Where the C runtime the build links falls short of what ISO C promises, in
+// where the C runtime the build links falls short of what ISO C promises, in
 // the few places the module depends on.
 
 
@@ -423,7 +439,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  LANGUAGE
 //==============================================================================
-// Facts about the language the including unit is compiled as.
+// facts about the language the including unit is compiled as.
 
 
 // 4.1    C++

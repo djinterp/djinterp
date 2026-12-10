@@ -17,11 +17,31 @@
 *   C99 or later; declarations have C linkage. Link net_memory.c and
 * net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/net_memory.h"
+*     struct dj_net_pipe pipe;
+*     char a[4096], b[4096];
+*     d_net_pipe_init(&pipe, a, sizeof(a), b, sizeof(b));
+*     client = d_net_pipe_connection(&pipe, D_NET_PIPE_A);
+*     server = d_net_pipe_connection(&pipe, D_NET_PIPE_B);
+*   or d_net_memory_init, to read scripted input and keep what is written. Link
+* net_memory.c and net_common.c.
+*
+* OPTIONS
+* -------
+*   d_net_pipe_set_chunk limits one side's reads and writes, so a test can force
+* short transfers.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/net_memory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -45,15 +65,15 @@ TABLE OF CONTENTS
     2.  Operations
 */
 
-#ifndef DJINTERP_C_NET_NET_MEMORY_H
-#define DJINTERP_C_NET_NET_MEMORY_H 1
+#ifndef DJINTERP_C_NET_MEMORY_H
+#define DJINTERP_C_NET_MEMORY_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"     // framework root
-#include "../../../c/util/sink_common.h" // dj_pack_sink
-#include "./net_common.h"           // dj_net_connection, dj_net_error
+#include "../../../c/djinterp.h"          // framework root
+#include "../../../c/util/sink_common.h"  // dj_pack_sink
+#include "./net_common.h"                 // dj_net_connection, dj_net_error
 
 
 D_EXTERN_C_BEGIN
@@ -158,7 +178,8 @@ struct dj_net_pipe
  * @return D_NET_OK, or D_NET_ERROR_INVALID_ARGUMENT for a NULL argument or a
  *         zero capacity, the pipe then left as it was.
  */
-enum dj_net_error d_net_pipe_init(
+enum dj_net_error
+d_net_pipe_init(
     struct dj_net_pipe* _pipe,
     void*               _buffer_a,
     size_t              _capacity_a,
@@ -170,11 +191,14 @@ enum dj_net_error d_net_pipe_init(
 // or NULL for a NULL pipe or an unknown side; d_net_pipe_set_chunk caps that
 // end's reads and writes at _chunk bytes, 0 lifting the cap, and ignores a
 // NULL pipe or an unknown side
-struct dj_net_connection* d_net_pipe_connection(
+struct dj_net_connection*
+d_net_pipe_connection(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side
 );
-void d_net_pipe_set_chunk(
+
+void
+d_net_pipe_set_chunk(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side,
     size_t                _chunk
@@ -224,7 +248,8 @@ struct dj_net_memory
 // borrows, as it does `_output`'s context, with no chunk limit and the end
 // of the stream at the input's end; a NULL `_input` reads as empty, and a
 // NULL `_memory` is ignored
-void d_net_memory_init(
+void
+d_net_memory_init(
     struct dj_net_memory* _memory,
     const void*           _input,
     size_t                _input_size,
@@ -235,4 +260,4 @@ void d_net_memory_init(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_NET_MEMORY_H
+#endif  // DJINTERP_C_NET_MEMORY_H

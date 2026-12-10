@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "./arg_common.h"                    // dj_arg_buffer, dj_arg_copy_fn,
                                              // dj_arg_release_fn
 #include "./arg_type.h"                      // dj_arg_type
@@ -122,7 +122,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  VALIDATION
 //==============================================================================
-// What a validator works on: one value, the value it may become, and the
+// what a validator works on: one value, the value it may become, and the
 // reason it is rejected, if it is.
 
 
@@ -145,7 +145,7 @@ struct dj_arg_validation
     struct dj_arg_buffer        storage;
     struct dj_arg_buffer        message;
     const struct dj_arg_option* option;
-    int                        integer_rule;
+    int                         integer_rule;
 };
 
 
@@ -155,16 +155,29 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.2.1
 // d_arg_validation_init / d_arg_validation_release
-//   lifetime: init starts a validation of `_value`, which it borrows, with no
-// option and the configured D_INTERNAL_ARG_PARSER_INTEGER_RULE; release
-// frees what the validation came to own - a replaced value, a message -
-// after which `value` must not be read. Neither fails, and release accepts
-// NULL.
-D_ARG_PARSER_API void d_arg_validation_init(
+/**
+ * @brief Starts a validation of a value, with no option and the configured
+ *        D_INTERNAL_ARG_PARSER_INTEGER_RULE.
+ *
+ * @param[out] _validation  the validation; ignored if NULL.
+ * @param[in]  _value       the value, borrowed.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validation_init(
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _value
 );
-D_ARG_PARSER_API void d_arg_validation_release(
+
+/**
+ * @brief Frees what a validation came to own: a replaced value, a message.
+ *
+ * @param[in,out] _validation  the validation; may be NULL.
+ * @post its `value` must not be read.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validation_release(
     struct dj_arg_validation* _validation
 );
 
@@ -174,17 +187,19 @@ D_ARG_PARSER_API void d_arg_validation_release(
  * @brief Replaces the value under validation, as a transformation does.
  *
  * @param[in,out] _validation  the validation.
- * @param[in]     _value       the new value, which is copied; it may span
- *                             the current value or a part of it.
+ * @param[in]     _value       the new value, which is copied; it may span the
+ *                             current value or a part of it.
  * @post   on success `_validation->value` spans the copy, which is kept
  *         NUL-terminated in `_validation->storage`; on failure the value is
  *         unchanged.
  * @retval D_ARG_OK                   replaced.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be stored.
- * @retval D_ARG_ERROR_BAD_ARGUMENT   `_validation` is NULL, or `_value` is
- *                                    NULL with a nonzero length.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_validation` is NULL, or `_value` is NULL
+ *                                    with a nonzero length.
  */
-D_ARG_PARSER_API int d_arg_validation_replace(
+D_ARG_PARSER_API
+int
+d_arg_validation_replace(
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _value
 );
@@ -208,10 +223,13 @@ D_ARG_PARSER_API int d_arg_validation_replace(
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the message could not be stored.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_validation` is NULL.
  */
-D_ARG_PARSER_API int d_arg_validation_reject(
+D_ARG_PARSER_API
+int
+d_arg_validation_reject(
     struct dj_arg_validation* _validation,
     const char*               _message
 );
+
 /**
  * @brief Records a `printf`-style reason, as d_arg_validation_reject.
  *
@@ -219,11 +237,14 @@ D_ARG_PARSER_API int d_arg_validation_reject(
  * @param[in]     _format      the reason's format string.
  * @return a status, as d_arg_validation_reject's.
  */
-D_ARG_PARSER_API int d_arg_validation_rejectf(
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(2, 3)
+int
+d_arg_validation_rejectf(
     struct dj_arg_validation* _validation,
     const char*               _format,
     ...
-) D_FORMAT_PRINTF(2, 3);
+);
 
 // 1.2.4
 // d_arg_validation_passed
@@ -235,7 +256,8 @@ D_ARG_PARSER_API int d_arg_validation_rejectf(
  *         NULL.
  */
 D_INLINE
-bool d_arg_validation_passed(
+bool
+d_arg_validation_passed(
     const struct dj_arg_validation* _validation
 )
 {
@@ -374,17 +396,17 @@ struct dj_arg_validator
     dj_arg_validate_fn           validate;
     dj_arg_describe_fn           describe;
     dj_arg_choices_fn            choices;
-    void*                       data;
+    void*                        data;
     dj_arg_copy_fn               copy;
     dj_arg_release_fn            release;
-    const void*                 parameter;
+    const void*                  parameter;
     union dj_arg_validator_value low;
     union dj_arg_validator_value high;
-    char*                       name;
-    char*                       description;
-    int                         application_index;
-    int                         status;
-    uint32_t                    flags;
+    char*                        name;
+    char*                        description;
+    int                          application_index;
+    int                          status;
+    uint32_t                     flags;
 };
 
 
@@ -394,14 +416,28 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 2.3.1
 // d_arg_validator_init / d_arg_validator_release
-//   lifetime: init makes CLI11's default Validator - active, modifying,
-// applying to every value, passing every value, describing nothing; release
-// frees whatever the validator owns and leaves it as init makes it. Neither
-// fails, and each accepts NULL.
-D_ARG_PARSER_API void d_arg_validator_init(
+/**
+ * @brief Makes CLI11's default Validator: active, modifying, applying to every
+ *        value, passing every value, describing nothing.
+ *
+ * @param[out] _validator  the validator; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_init(
     struct dj_arg_validator* _validator
 );
-D_ARG_PARSER_API void d_arg_validator_release(
+
+/**
+ * @brief Frees whatever a validator owns and leaves it as d_arg_validator_init
+ *        makes it.
+ *
+ * @param[in,out] _validator  the validator; may be NULL.
+ * @post any pointer into what it owned is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_release(
     struct dj_arg_validator* _validator
 );
 
@@ -417,7 +453,9 @@ D_ARG_PARSER_API void d_arg_validator_release(
  *         way to copy, D_ARG_ERROR_BAD_ARGUMENT for NULL, or `_source`'s
  *         own status when it had failed.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_copy(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_copy(
     const struct dj_arg_validator* _source
 );
 
@@ -435,39 +473,68 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_copy(
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_validator` is NULL.
  */
-D_ARG_PARSER_API int d_arg_validator_set_name(
+D_ARG_PARSER_API
+int
+d_arg_validator_set_name(
     struct dj_arg_validator* _validator,
     const char*              _name
 );
+
 /**
  * @brief Fixes a validator's description; CLI11's description().
  *
  * @param[in,out] _validator    the validator.
- * @param[in]     _description  the description, which is copied; NULL
- *                              returns the validator to the description it
- *                              works out for itself.
+ * @param[in]     _description  the description, which is copied; NULL returns
+ *                              the validator to the description it works out
+ *                              for itself.
  * @post   on failure the validator's `status` is the failure's.
  * @return a status, as d_arg_validator_set_name's.
  */
-D_ARG_PARSER_API int d_arg_validator_set_description(
+D_ARG_PARSER_API
+int
+d_arg_validator_set_description(
     struct dj_arg_validator* _validator,
     const char*              _description
 );
 
 // 2.4.2
 // d_arg_validator_set_active and kin
-//   settings: CLI11's active(), non_modifying() - with its sense reversed -
-// and application_index(), in which -1 means every value. None fails, and
-// each ignores NULL.
-D_ARG_PARSER_API void d_arg_validator_set_active(
+/**
+ * @brief Turns a validator on or off; CLI11's active().
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _active     whether it runs.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_active(
     struct dj_arg_validator* _validator,
     bool                     _active
 );
-D_ARG_PARSER_API void d_arg_validator_set_modifying(
+
+/**
+ * @brief Sets whether a validator may change the value; CLI11's
+ *        non_modifying(), with its sense reversed.
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _modifying  whether it may.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_modifying(
     struct dj_arg_validator* _validator,
     bool                     _modifying
 );
-D_ARG_PARSER_API void d_arg_validator_set_application_index(
+
+/**
+ * @brief Sets which value a validator applies to; CLI11's application_index().
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _index      the value's place, from 0; -1 for every value.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_application_index(
     struct dj_arg_validator* _validator,
     int                      _index
 );
@@ -484,14 +551,16 @@ D_ARG_PARSER_API void d_arg_validator_set_application_index(
  *       so its verdict is kept and its rewriting dropped.
  *
  * @param[in]     _validator   the validator.
- * @param[in,out] _validation  the value, which may be rewritten, and where
- *                             the verdict is recorded.
+ * @param[in,out] _validation  the value, which may be rewritten, and where the
+ *                             verdict is recorded.
  * @return D_ARG_OK when a verdict was reached - read it with
  *         d_arg_validation_passed - or the error status the validator
  *         stopped with; a failed validator's own status;
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL argument.
  */
-D_ARG_PARSER_API int d_arg_validator_run(
+D_ARG_PARSER_API
+int
+d_arg_validator_run(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 );
@@ -502,13 +571,15 @@ D_ARG_PARSER_API int d_arg_validator_run(
  * @brief Appends a validator's description; CLI11's get_description().
  *
  * @param[in]     _validator  the validator.
- * @param[in,out] _out        receives the description, appended: the fixed
- *                            one, or the one worked out; nothing for an
- *                            inactive or failed validator.
+ * @param[in,out] _out        receives the description, appended: the fixed one,
+ *                            or the one worked out; nothing for an inactive or
+ *                            failed validator.
  * @return D_ARG_OK, or the buffer's status; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL argument.
  */
-D_ARG_PARSER_API int d_arg_validator_describe(
+D_ARG_PARSER_API
+int
+d_arg_validator_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 );
@@ -528,7 +599,9 @@ D_ARG_PARSER_API int d_arg_validator_describe(
  * @return D_ARG_OK, or the first other status `_each` returned;
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL validator or function.
  */
-D_ARG_PARSER_API int d_arg_validator_each_choice(
+D_ARG_PARSER_API
+int
+d_arg_validator_each_choice(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -538,7 +611,7 @@ D_ARG_PARSER_API int d_arg_validator_each_choice(
 //==============================================================================
 // 3.  COMPOSITION
 //==============================================================================
-// Each operator consumes its operands, so composites nest as expressions do
+// each operator consumes its operands, so composites nest as expressions do
 // in CLI11 (`Range(0, 9) & !ExistingFile`). An operand is run through its
 // `validate` directly: its own active and modifying flags do not apply
 // inside a composite, whose flags are its own.
@@ -568,10 +641,13 @@ D_ARG_PARSER_API int d_arg_validator_each_choice(
  *         of the first operand that had failed or of the refused
  *         allocation, both operands released.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_and(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_and(
     struct dj_arg_validator _first,
     struct dj_arg_validator _second
 );
+
 /**
  * @brief Combines two validators so that a value must pass either; CLI11's
  *        `a | b`.
@@ -590,7 +666,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_and(
  * @param[in] _second  the second validator, which is consumed.
  * @return the combination, or a failed validator, as d_arg_validator_and.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_or(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_or(
     struct dj_arg_validator _first,
     struct dj_arg_validator _second
 );
@@ -610,7 +688,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_or(
  * @return the inversion; on failure, a failed validator, as
  *         d_arg_validator_and.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_not(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_not(
     struct dj_arg_validator _operand
 );
 
@@ -629,14 +709,16 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_not(
  *
  * @param[in] _validate     the function; NULL makes a validator that passes
  *                          every value.
- * @param[in] _context      the function's context, as the validator's
- *                          `data`; borrowed until d_arg_validator_own_context
- *                          gives it to the validator.
+ * @param[in] _context      the function's context, as the validator's `data`;
+ *                          borrowed until d_arg_validator_own_context gives it
+ *                          to the validator.
  * @param[in] _description  the description, which is copied; NULL for none.
  * @return the validator; on failure, a failed validator holding
  *         D_ARG_ERROR_OUT_OF_MEMORY.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_custom(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_custom(
     dj_arg_validate_fn _validate,
     void*              _context,
     const char*        _description
@@ -652,13 +734,15 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_custom(
  *
  * @param[in,out] _validator  the validator, whose `data` it now owns.
  * @param[in]     _copy       duplicates the context when the validator is
- *                            copied; NULL makes copying the validator fail
- *                            with D_ARG_ERROR_UNSUPPORTED, though it can
- *                            still be handed over.
- * @param[in]     _release    frees the context with the validator; NULL
- *                            leaves the context borrowed.
+ *                            copied; NULL makes copying the validator fail with
+ *                            D_ARG_ERROR_UNSUPPORTED, though it can still be
+ *                            handed over.
+ * @param[in]     _release    frees the context with the validator; NULL leaves
+ *                            the context borrowed.
  */
-D_ARG_PARSER_API void d_arg_validator_own_context(
+D_ARG_PARSER_API
+void
+d_arg_validator_own_context(
     struct dj_arg_validator* _validator,
     dj_arg_copy_fn           _copy,
     dj_arg_release_fn        _release
@@ -666,26 +750,46 @@ D_ARG_PARSER_API void d_arg_validator_own_context(
 
 // 4.1.3
 // d_arg_validator_set_describe
-//   setting: makes a validator work out its description with `_describe`
-// whenever no fixed description is set; NULL describes nothing. Does not
-// fail, and ignores a NULL validator.
-D_ARG_PARSER_API void d_arg_validator_set_describe(
+/**
+ * @brief Makes a validator work out its description with a function whenever no
+ *        fixed description is set.
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _describe   the function; NULL describes nothing.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_describe(
     struct dj_arg_validator* _validator,
     dj_arg_describe_fn       _describe
 );
 
 // 4.1.4
 // d_arg_validator_set_choices / d_arg_validator_set_value_kind
-//   settings: tell shell completion what a custom validator accepts -
-// `_choices` lists its values (NULL for none), and `_kind` is 0,
-// D_ARG_VALIDATOR_PATH, D_ARG_VALIDATOR_DIRECTORY, which sets the path flag
-// too, or D_ARG_VALIDATOR_NUMBER. Neither fails, and each ignores a NULL
-// validator.
-D_ARG_PARSER_API void d_arg_validator_set_choices(
+/**
+ * @brief Tells shell completion the values a custom validator accepts.
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _choices    lists the values; NULL for none.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_choices(
     struct dj_arg_validator* _validator,
     dj_arg_choices_fn        _choices
 );
-D_ARG_PARSER_API void d_arg_validator_set_value_kind(
+
+/**
+ * @brief Tells shell completion the kind of value a custom validator accepts.
+ *
+ * @param[in,out] _validator  the validator; ignored if NULL.
+ * @param[in]     _kind       0, D_ARG_VALIDATOR_PATH,
+ *                            D_ARG_VALIDATOR_DIRECTORY, which sets the path
+ *                            flag too, or D_ARG_VALIDATOR_NUMBER.
+ */
+D_ARG_PARSER_API
+void
+d_arg_validator_set_value_kind(
     struct dj_arg_validator* _validator,
     uint32_t                 _kind
 );
@@ -724,7 +828,9 @@ D_ARG_PARSER_API void d_arg_validator_set_value_kind(
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL argument, a type that is not
  *         arithmetic or has no conversion, or a container's.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_range(
     const struct dj_arg_type* _type,
     const void*               _low,
     const void*               _high
@@ -732,18 +838,47 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range(
 
 // 5.1.2
 // d_arg_validator_range_long and kin
-//   constructors: d_arg_validator_range over the built-in `long`, `unsigned
-// long` and `double` types, the ones CLI11's Range is most often given,
-// described as "INT", "UINT" and "FLOAT" ranges. None fails.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range_long(
+/**
+ * @brief Makes d_arg_validator_range over the built-in `long`, described as an
+ *        "INT" range.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_range_long(
     long _low,
     long _high
 );
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range_ulong(
+
+/**
+ * @brief Makes d_arg_validator_range over the built-in `unsigned long`,
+ *        described as a "UINT" range.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_range_ulong(
     unsigned long _low,
     unsigned long _high
 );
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range_double(
+
+/**
+ * @brief Makes d_arg_validator_range over the built-in `double`, described as a
+ *        "FLOAT" range.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_range_double(
     double _low,
     double _high
 );
@@ -752,17 +887,27 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_range_double(
 //------------------------------------------------------------------------------
 // 5.2.1
 // d_arg_validator_positive_number
-//   constructor: CLI11's PositiveNumber, a range over `double` from the
-// smallest positive value to the largest, described as "POSITIVE". Does not
-// fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_positive_number(void);
+/**
+ * @brief Makes CLI11's PositiveNumber, a range over `double` from the smallest
+ *        positive value to the largest, described as "POSITIVE".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_positive_number(void);
 
 // 5.2.2
 // d_arg_validator_non_negative_number
-//   constructor: CLI11's NonNegativeNumber, a range over `double` from 0 to
-// the largest value, described as "NONNEGATIVE". Does not fail.
+/**
+ * @brief Makes CLI11's NonNegativeNumber, a range over `double` from 0 to the
+ *        largest value, described as "NONNEGATIVE".
+ *
+ * @return the validator.
+ */
 D_ARG_PARSER_API
-struct dj_arg_validator d_arg_validator_non_negative_number(void);
+struct dj_arg_validator
+d_arg_validator_non_negative_number(void);
 
 // 5.3    Strings
 //------------------------------------------------------------------------------
@@ -787,7 +932,9 @@ struct dj_arg_validator d_arg_validator_non_negative_number(void);
  *
  * @return the validator, described by nothing. Does not fail.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_escaped_string(void);
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_escaped_string(void);
 
 D_EXTERN_C_END
 

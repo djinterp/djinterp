@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -51,18 +51,16 @@
  * does not convert.
  */
 D_STATIC
-int d_arg_internal_extra_type_validate(
+int
+d_arg_internal_extra_type_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
-    const struct dj_arg_type* const     type    =
+    const struct dj_arg_type* const type    =
         (const struct dj_arg_type*)_validator->parameter;
-    const struct dj_arg_convert_context context = { _validation->integer_rule,
-                                                   _validation->option,
-                                                   NULL };
-    union dj_arg_internal_scratch       scratch = { 0.0L };
-    void* const                        object  =
+    union dj_arg_internal_scratch   scratch = { 0.0L };
+    void* const                     object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        type->size);
 
@@ -71,6 +69,10 @@ int d_arg_internal_extra_type_validate(
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
+
+    const struct dj_arg_convert_context context = { _validation->integer_rule,
+                                                    _validation->option,
+                                                    NULL };
 
     const int status = d_arg_internal_lexical_cast(type,
                                                    _validation->value,
@@ -105,7 +107,8 @@ int d_arg_internal_extra_type_validate(
  * CLI11's TypeValidator description: the type's name.
  */
 D_STATIC
-int d_arg_internal_extra_type_describe(
+int
+d_arg_internal_extra_type_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -127,7 +130,8 @@ int d_arg_internal_extra_type_describe(
  * Number's description, as CLI11 names it.
  */
 D_STATIC
-int d_arg_internal_extra_number_describe(
+int
+d_arg_internal_extra_number_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -144,7 +148,8 @@ d_arg_validator_type
 must be plain data, converted into scratch storage and dropped. A number or
 a truth value completes as a number.
 */
-struct dj_arg_validator d_arg_validator_type(
+struct dj_arg_validator
+d_arg_validator_type(
     const struct dj_arg_type* _type
 )
 {
@@ -178,7 +183,8 @@ struct dj_arg_validator d_arg_validator_type(
 d_arg_validator_number
   The type validator of the built-in `double`, described as CLI11's Number.
 */
-struct dj_arg_validator d_arg_validator_number(void)
+struct dj_arg_validator
+d_arg_validator_number(void)
 {
     struct dj_arg_validator validator =
         d_arg_validator_type(d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE));
@@ -204,18 +210,15 @@ struct dj_arg_validator d_arg_validator_number(void)
  * which neither comparison catches, among it - stands.
  */
 D_STATIC
-int d_arg_internal_extra_bound_validate(
+int
+d_arg_internal_extra_bound_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
-    const struct dj_arg_type* const type   =
-        (const struct dj_arg_type*)_validator->parameter;
-    struct dj_arg_internal_number   value  = D_INTERNAL_ARG_NUMBER_INIT;
-    struct dj_arg_internal_number   low    = D_INTERNAL_ARG_NUMBER_INIT;
-    struct dj_arg_internal_number   high   = D_INTERNAL_ARG_NUMBER_INIT;
-    bool                           read   = false;
-    const int                      status =
+    struct dj_arg_internal_number value  = D_INTERNAL_ARG_NUMBER_INIT;
+    bool                          read   = false;
+    const int                     status =
         d_arg_internal_validator_read(_validator,
                                       _validation,
                                       &value,
@@ -232,6 +235,11 @@ int d_arg_internal_extra_bound_validate(
                                                  _validation->value,
                                                  " could not be converted");
     }
+
+    const struct dj_arg_type* const type =
+        (const struct dj_arg_type*)_validator->parameter;
+    struct dj_arg_internal_number   low  = D_INTERNAL_ARG_NUMBER_INIT;
+    struct dj_arg_internal_number   high = D_INTERNAL_ARG_NUMBER_INIT;
 
     d_arg_internal_validator_bounds(_validator,
                                     &low,
@@ -265,7 +273,8 @@ int d_arg_internal_extra_bound_validate(
  * bounds streamed as a range's are.
  */
 D_STATIC
-int d_arg_internal_extra_bound_describe(
+int
+d_arg_internal_extra_bound_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -287,15 +296,16 @@ d_arg_validator_bound
   A range - its checks on the arguments, its type and bounds kept in the
 validator - with Bound's functions in place of the range's.
 */
-struct dj_arg_validator d_arg_validator_bound(
+struct dj_arg_validator
+d_arg_validator_bound(
     const struct dj_arg_type* _type,
     const void*               _low,
     const void*               _high
 )
 {
     struct dj_arg_validator validator = d_arg_validator_range(_type,
-                                                             _low,
-                                                             _high);
+                                                              _low,
+                                                              _high);
 
     // Bound's functions on a range that could be made
     if (validator.status == D_ARG_OK)
@@ -311,7 +321,8 @@ struct dj_arg_validator d_arg_validator_bound(
 d_arg_validator_bound_long
   d_arg_validator_bound over the built-in `long`.
 */
-struct dj_arg_validator d_arg_validator_bound_long(
+struct dj_arg_validator
+d_arg_validator_bound_long(
     long _low,
     long _high
 )
@@ -325,7 +336,8 @@ struct dj_arg_validator d_arg_validator_bound_long(
 d_arg_validator_bound_ulong
   d_arg_validator_bound over the built-in `unsigned long`.
 */
-struct dj_arg_validator d_arg_validator_bound_ulong(
+struct dj_arg_validator
+d_arg_validator_bound_ulong(
     unsigned long _low,
     unsigned long _high
 )
@@ -340,7 +352,8 @@ struct dj_arg_validator d_arg_validator_bound_ulong(
 d_arg_validator_bound_double
   d_arg_validator_bound over the built-in `double`.
 */
-struct dj_arg_validator d_arg_validator_bound_double(
+struct dj_arg_validator
+d_arg_validator_bound_double(
     double _low,
     double _high
 )
@@ -360,7 +373,8 @@ struct dj_arg_validator d_arg_validator_bound_double(
  * Where a part of an address ends: at the next dot, or at the end.
  */
 D_STATIC
-size_t d_arg_internal_extra_ipv4_end(
+size_t
+d_arg_internal_extra_ipv4_end(
     struct dj_pack_text _value,
     size_t              _start
 )
@@ -393,14 +407,15 @@ size_t d_arg_internal_extra_ipv4_end(
  * CLI11's conversion to `int`, the word `true` is not an integer here.
  */
 D_STATIC
-int d_arg_internal_extra_ipv4_part(
+int
+d_arg_internal_extra_ipv4_part(
     struct dj_pack_text       _part,
     struct dj_arg_validation* _validation
 )
 {
     struct dj_arg_internal_integer number = D_INTERNAL_ARG_INTEGER_INIT;
-    const bool                    read   =
-        ( (_part.length > 0u)                                  &&
+    const bool                     read   =
+        ( (_part.length > 0u)                                &&
           (d_arg_internal_read_integer(_part,
                                        _validation->integer_rule,
                                        &number) == D_ARG_OK) &&
@@ -446,14 +461,15 @@ int d_arg_internal_extra_ipv4_part(
  * one among them, judged in turn until one is rejected.
  */
 D_STATIC
-int d_arg_internal_extra_ipv4_validate(
+int
+d_arg_internal_extra_ipv4_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_pack_text value = _validation->value;
-    size_t                   dots  = 0u;
-    size_t                   start = 0u;
+    size_t                    dots  = 0u;
+    size_t                    start = 0u;
 
     (void)_validator;
 
@@ -504,7 +520,8 @@ int d_arg_internal_extra_ipv4_validate(
  * ValidIPV4's description, as CLI11 names it.
  */
 D_STATIC
-int d_arg_internal_extra_ipv4_describe(
+int
+d_arg_internal_extra_ipv4_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -520,7 +537,8 @@ d_arg_validator_valid_ipv4
   The default validator with ValidIPV4's functions, completing as a number;
 it holds nothing.
 */
-struct dj_arg_validator d_arg_validator_valid_ipv4(void)
+struct dj_arg_validator
+d_arg_validator_valid_ipv4(void)
 {
     struct dj_arg_validator validator =
         d_arg_validator_custom(d_arg_internal_extra_ipv4_validate,

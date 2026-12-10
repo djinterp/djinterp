@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_list.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -32,7 +32,8 @@ d_arg_internal_text_reserve
   Grows only when the request exceeds the capacity, so a reserve before a
 run of pushes costs nothing when the room is there.
 */
-int d_arg_internal_text_reserve(
+int
+d_arg_internal_text_reserve(
     struct dj_arg_text_list* _list,
     size_t                   _count
 )
@@ -66,7 +67,8 @@ int d_arg_internal_text_reserve(
 d_arg_internal_text_push
   A reserve of one more, then the span.
 */
-int d_arg_internal_text_push(
+int
+d_arg_internal_text_push(
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _text
 )
@@ -91,7 +93,8 @@ d_arg_internal_text_append
   A reserve of all the spans, then the spans in one copy, so the list grows
 by all of them or by none.
 */
-int d_arg_internal_text_append(
+int
+d_arg_internal_text_append(
     struct dj_arg_text_list*       _list,
     const struct dj_arg_text_list* _source,
     size_t                         _first,
@@ -119,7 +122,8 @@ d_arg_internal_string_reserve
   Grows only when the request exceeds the capacity, as
 d_arg_internal_text_reserve does.
 */
-int d_arg_internal_string_reserve(
+int
+d_arg_internal_string_reserve(
     struct dj_arg_string_list* _list,
     size_t                     _count
 )
@@ -154,7 +158,8 @@ d_arg_internal_string_adopt
   A reserve of one more, then the string; the string freed when it cannot
 be kept, so a caller's every path past this call is free of it.
 */
-int d_arg_internal_string_adopt(
+int
+d_arg_internal_string_adopt(
     struct dj_arg_string_list* _list,
     char*                      _string
 )
@@ -186,7 +191,8 @@ int d_arg_internal_string_adopt(
 d_arg_internal_string_copy
   The copy first, then the adoption, which frees it again on failure.
 */
-int d_arg_internal_string_copy(
+int
+d_arg_internal_string_copy(
     struct dj_arg_string_list* _list,
     struct dj_pack_text        _text,
     const char**               _copy
@@ -210,7 +216,8 @@ int d_arg_internal_string_copy(
 d_arg_internal_string_truncate
   Frees from the end back to the count, keeping the array.
 */
-void d_arg_internal_string_truncate(
+void
+d_arg_internal_string_truncate(
     struct dj_arg_string_list* _list,
     size_t                     _count
 )
@@ -230,7 +237,8 @@ void d_arg_internal_string_truncate(
 d_arg_internal_find_member
   A linear search, each candidate compared without being copied.
 */
-long d_arg_internal_find_member(
+long
+d_arg_internal_find_member(
     struct dj_pack_text              _name,
     const struct dj_arg_string_list* _list,
     bool                             _case,
@@ -257,7 +265,8 @@ long d_arg_internal_find_member(
 d_arg_internal_option_push
   Grows by doubling, then appends the pointer.
 */
-int d_arg_internal_option_push(
+int
+d_arg_internal_option_push(
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
 )
@@ -294,7 +303,8 @@ d_arg_internal_option_insert
 makes the errors reported from them reproducible where std::set's pointer
 order is not.
 */
-int d_arg_internal_option_insert(
+int
+d_arg_internal_option_insert(
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
 )
@@ -314,7 +324,8 @@ int d_arg_internal_option_insert(
 d_arg_internal_option_has
   A linear search by pointer.
 */
-bool d_arg_internal_option_has(
+bool
+d_arg_internal_option_has(
     const struct dj_arg_option_list* _list,
     const struct dj_arg_option*      _option
 )
@@ -335,7 +346,8 @@ bool d_arg_internal_option_has(
 d_arg_internal_option_remove
   Closes the gap with memmove, so the entries after keep their order.
 */
-bool d_arg_internal_option_remove(
+bool
+d_arg_internal_option_remove(
     struct dj_arg_option_list*  _list,
     const struct dj_arg_option* _option
 )
@@ -361,7 +373,8 @@ bool d_arg_internal_option_remove(
 d_arg_internal_command_push
   As d_arg_internal_option_push, for commands.
 */
-int d_arg_internal_command_push(
+int
+d_arg_internal_command_push(
     struct dj_arg_command_list* _list,
     struct dj_arg_command*      _command
 )
@@ -396,7 +409,8 @@ int d_arg_internal_command_push(
 d_arg_internal_command_insert
   As d_arg_internal_option_insert, for commands.
 */
-int d_arg_internal_command_insert(
+int
+d_arg_internal_command_insert(
     struct dj_arg_command_list* _list,
     struct dj_arg_command*      _command
 )
@@ -416,7 +430,8 @@ int d_arg_internal_command_insert(
 d_arg_internal_command_has
   A linear search by pointer.
 */
-bool d_arg_internal_command_has(
+bool
+d_arg_internal_command_has(
     const struct dj_arg_command_list* _list,
     const struct dj_arg_command*      _command
 )
@@ -437,7 +452,8 @@ bool d_arg_internal_command_has(
 d_arg_internal_command_remove
   As d_arg_internal_option_remove, for commands.
 */
-bool d_arg_internal_command_remove(
+bool
+d_arg_internal_command_remove(
     struct dj_arg_command_list*  _list,
     const struct dj_arg_command* _command
 )
@@ -463,7 +479,8 @@ bool d_arg_internal_command_remove(
 d_arg_internal_extra_push
   Grows by doubling, then appends the argument and its classification.
 */
-int d_arg_internal_extra_push(
+int
+d_arg_internal_extra_push(
     struct dj_arg_extra_list* _list,
     struct dj_pack_text       _text,
     int                       _class
@@ -510,7 +527,8 @@ int d_arg_internal_extra_push(
  * way.
  */
 D_STATIC
-int d_arg_internal_validator_room(
+int
+d_arg_internal_validator_room(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator*      _validator
 )
@@ -546,7 +564,8 @@ int d_arg_internal_validator_room(
 d_arg_internal_validator_push
   The validator moves into the list by value; its owned parts move with it.
 */
-int d_arg_internal_validator_push(
+int
+d_arg_internal_validator_push(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator       _validator
 )
@@ -570,7 +589,8 @@ int d_arg_internal_validator_push(
 d_arg_internal_validator_insert
   CLI11's transform puts its validator first; the others move up by one.
 */
-int d_arg_internal_validator_insert(
+int
+d_arg_internal_validator_insert(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator       _validator
 )
@@ -597,7 +617,8 @@ int d_arg_internal_validator_insert(
 d_arg_internal_option_list_release
   The array only: the options belong to their commands.
 */
-void d_arg_internal_option_list_release(
+void
+d_arg_internal_option_list_release(
     struct dj_arg_option_list* _list
 )
 {
@@ -617,7 +638,8 @@ void d_arg_internal_option_list_release(
 d_arg_internal_command_list_release
   The array only: the commands belong to their parents.
 */
-void d_arg_internal_command_list_release(
+void
+d_arg_internal_command_list_release(
     struct dj_arg_command_list* _list
 )
 {
@@ -637,7 +659,8 @@ void d_arg_internal_command_list_release(
 d_arg_internal_extra_list_release
   The array only: the arguments' bytes belong to `argv` or the pool.
 */
-void d_arg_internal_extra_list_release(
+void
+d_arg_internal_extra_list_release(
     struct dj_arg_extra_list* _list
 )
 {
@@ -657,7 +680,8 @@ void d_arg_internal_extra_list_release(
 d_arg_internal_validator_list_release
   Each validator owns its parts, so each is released before the array.
 */
-void d_arg_internal_validator_list_release(
+void
+d_arg_internal_validator_list_release(
     struct dj_arg_validator_list* _list
 )
 {
@@ -685,7 +709,8 @@ void d_arg_internal_validator_list_release(
 d_arg_internal_context_release
   Only an owned context is freed; a borrowed one is merely forgotten.
 */
-void d_arg_internal_context_release(
+void
+d_arg_internal_context_release(
     void**             _context,
     dj_arg_release_fn* _release
 )
@@ -708,7 +733,8 @@ d_arg_internal_context_replace
   The old context released when it is not the new one - given again, it
 is only kept - then the new pair stored.
 */
-void d_arg_internal_context_replace(
+void
+d_arg_internal_context_replace(
     void**             _context,
     dj_arg_release_fn* _release,
     void*              _new_context,

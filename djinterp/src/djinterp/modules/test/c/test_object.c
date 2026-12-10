@@ -8,11 +8,15 @@
 * path:      /src/djinterp/modules/test/c/test_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_object.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_status
+#include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_object.h"  // the knobs
 
 
 D_EXTERN_C_BEGIN

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"  // corresponding header
 // std
@@ -20,10 +20,10 @@
 #include <stdio.h>    // snprintf
 #include <string.h>   // memchr, memcpy, strchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes, dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_*
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_is_digit
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_is_digit
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
@@ -90,7 +90,8 @@ d_internal_smtp_lookup
 Returns the matched entry's value, or `_fallback`.
 */
 static
-unsigned int d_internal_smtp_lookup(
+unsigned int
+d_internal_smtp_lookup(
     const struct dj_internal_smtp_name* _table,
     size_t                              _count,
     const char*                         _text,
@@ -335,7 +336,8 @@ d_smtp_buffer_init
   A NULL buffer is ignored, and NULL storage gets a capacity of 0, so
 every append on it fails cleanly; otherwise the text starts empty.
 */
-void d_smtp_buffer_init(
+void
+d_smtp_buffer_init(
     struct dj_smtp_buffer* _buffer,
     char*                  _data,
     size_t                 _capacity
@@ -368,8 +370,8 @@ anything, so a failed append leaves the buffer exactly as it was.
 enum dj_smtp_error
 d_smtp_buffer_append(
     struct dj_smtp_buffer* _buffer,
-    const void*           _data,
-    size_t                _length
+    const void*            _data,
+    size_t                 _length
 )
 {
     // parameter validation first
@@ -408,7 +410,7 @@ before it is measured.
 enum dj_smtp_error
 d_smtp_buffer_append_text(
     struct dj_smtp_buffer* _buffer,
-    const char*           _text
+    const char*            _text
 )
 {
     // parameter validation first
@@ -430,7 +432,7 @@ appends the digits.
 enum dj_smtp_error
 d_smtp_buffer_append_number(
     struct dj_smtp_buffer* _buffer,
-    size_t                _value
+    size_t                 _value
 )
 {
     char      digits[32] = { 0 };
@@ -455,7 +457,8 @@ d_smtp_reply_clear
   Zeroes every field and empties the text, so a cleared reply reads as
 no reply at all.
 */
-void d_smtp_reply_clear(
+void
+d_smtp_reply_clear(
     struct dj_smtp_reply* _reply
 )
 {
@@ -486,7 +489,8 @@ to three, then one to three. The class must equal the reply code's first digit
 number - and the status must end the text or be followed by a space.
 */
 static
-bool d_internal_smtp_parse_status(
+bool
+d_internal_smtp_parse_status(
     const char*            _text,
     size_t                 _length,
     unsigned int           _class,
@@ -552,7 +556,8 @@ d_internal_smtp_reply_store
 terminator is always preserved.
 */
 static
-void d_internal_smtp_reply_store(
+void
+d_internal_smtp_reply_store(
     struct dj_smtp_reply* _reply,
     const char*           _text,
     size_t                _length
@@ -601,8 +606,8 @@ from the first line, and requires later lines to repeat that code.
 enum dj_smtp_error
 d_smtp_reply_feed(
     struct dj_smtp_reply* _reply,
-    const char*          _line,
-    size_t               _length
+    const char*           _line,
+    size_t                _length
 )
 {
     // parameter validation first
@@ -671,7 +676,8 @@ d_smtp_reply_feed(
 d_smtp_reply_line
   Walks the stored text, counting line feeds to the requested line.
 */
-const char* d_smtp_reply_line(
+const char*
+d_smtp_reply_line(
     const struct dj_smtp_reply* _reply,
     size_t                      _index,
     size_t*                     _length
@@ -718,7 +724,8 @@ const char* d_smtp_reply_line(
 d_smtp_code_is_positive
   A range test on the code: 2yz.
 */
-bool d_smtp_code_is_positive(
+bool
+d_smtp_code_is_positive(
     unsigned int _code
 )
 {
@@ -730,7 +737,8 @@ bool d_smtp_code_is_positive(
 d_smtp_code_is_intermediate
   A range test on the code: 3yz.
 */
-bool d_smtp_code_is_intermediate(
+bool
+d_smtp_code_is_intermediate(
     unsigned int _code
 )
 {
@@ -742,7 +750,8 @@ bool d_smtp_code_is_intermediate(
 d_smtp_code_is_transient
   A range test on the code: 4yz.
 */
-bool d_smtp_code_is_transient(
+bool
+d_smtp_code_is_transient(
     unsigned int _code
 )
 {
@@ -754,7 +763,8 @@ bool d_smtp_code_is_transient(
 d_smtp_code_is_permanent
   A range test on the code: 5yz.
 */
-bool d_smtp_code_is_permanent(
+bool
+d_smtp_code_is_permanent(
     unsigned int _code
 )
 {
@@ -768,7 +778,8 @@ d_internal_smtp_reply_head
 status when there is one - returning its length, or 0 on a formatting error.
 */
 static
-size_t d_internal_smtp_reply_head(
+size_t
+d_internal_smtp_reply_head(
     char*                        _head,
     size_t                       _capacity,
     unsigned int                 _code,
@@ -802,18 +813,29 @@ size_t d_internal_smtp_reply_head(
     return (size_t)length;
 }
 
-/*
-d_internal_smtp_reply_append
-  Appends one reply line: its head, its text, and CRLF. A head of size 0, one
-d_internal_smtp_reply_head could not write, makes the reply invalid.
-*/
-static enum dj_smtp_error
+/**
+ * @brief Appends one reply line: its head, its text, and CRLF.
+ *
+ * @param[in,out] _buffer     the reply being written.
+ * @param[in]     _head       the line's head: its code, and a space or a
+ *                            hyphen.
+ * @param[in]     _head_size  the head's size; 0 when it could not be written.
+ * @param[in]     _text       the line's text.
+ * @param[in]     _length     the text's length.
+ * @return D_SMTP_OK, or the buffer's error; a head of size 0 makes the reply
+ *         invalid.
+ *
+ * Appends one reply line: its head, its text, and CRLF. A head of size 0, one
+ * d_internal_smtp_reply_head could not write, makes the reply invalid.
+ */
+static
+enum dj_smtp_error
 d_internal_smtp_reply_append(
     struct dj_smtp_buffer* _buffer,
-    const char*           _head,
-    size_t                _head_size,
-    const char*           _text,
-    size_t                _length
+    const char*            _head,
+    size_t                 _head_size,
+    const char*            _text,
+    size_t                 _length
 )
 {
     enum dj_smtp_error result = (_head_size > 0)
@@ -847,9 +869,9 @@ buffer back to its length on entry, so callers never send half a reply.
 enum dj_smtp_error
 d_smtp_reply_format(
     struct dj_smtp_buffer*       _buffer,
-    unsigned int                _code,
+    unsigned int                 _code,
     const struct dj_smtp_status* _status,
-    const char*                 _text
+    const char*                  _text
 )
 {
     // parameter validation first
@@ -914,7 +936,8 @@ d_smtp_capabilities_clear
   Back to what a server that never said EHLO offers: no extensions,
 no mechanisms, no size limit.
 */
-void d_smtp_capabilities_clear(
+void
+d_smtp_capabilities_clear(
     struct dj_smtp_capabilities* _capabilities
 )
 {
@@ -938,7 +961,8 @@ d_internal_smtp_decimal
 wrapping; 0 when the text does not start with a digit.
 */
 static
-size_t d_internal_smtp_decimal(
+size_t
+d_internal_smtp_decimal(
     const char* _text,
     size_t      _length
 )
@@ -973,7 +997,8 @@ d_internal_smtp_mechanisms
 are skipped.
 */
 static
-unsigned int d_internal_smtp_mechanisms(
+unsigned int
+d_internal_smtp_mechanisms(
     const char* _text,
     size_t      _length
 )
@@ -1012,7 +1037,8 @@ d_internal_smtp_capability
 latter accepting the pre-standard "AUTH=LOGIN PLAIN" some servers still send.
 */
 static
-void d_internal_smtp_capability(
+void
+d_internal_smtp_capability(
     struct dj_smtp_capabilities* _capabilities,
     const char*                  _line,
     size_t                       _length
@@ -1153,7 +1179,8 @@ The second byte's range is narrowed after E0, ED, F0 and F4, which is what
 rules out overlong forms, surrogates, and code points above U+10FFFF.
 */
 static
-size_t d_internal_smtp_utf8_sequence(
+size_t
+d_internal_smtp_utf8_sequence(
     const unsigned char* _text,
     size_t               _length
 )
@@ -1207,7 +1234,8 @@ d_internal_smtp_utf8_valid
   Whole-span UTF-8 well-formedness, one sequence at a time.
 */
 static
-bool d_internal_smtp_utf8_valid(
+bool
+d_internal_smtp_utf8_valid(
     const char* _text,
     size_t      _length
 )
@@ -1237,7 +1265,8 @@ d_internal_smtp_is_atext
 bytes of UTF-8 sequences (their well-formedness is checked separately).
 */
 static
-bool d_internal_smtp_is_atext(
+bool
+d_internal_smtp_is_atext(
     char _character,
     bool _allow_utf8
 )
@@ -1263,7 +1292,8 @@ included, or 0. qtextSMTP is printable ASCII except '"' and '\', and a
 backslash quotes exactly one printable ASCII character.
 */
 static
-size_t d_internal_smtp_quoted_local(
+size_t
+d_internal_smtp_quoted_local(
     const char* _text,
     size_t      _length,
     bool        _allow_utf8
@@ -1317,7 +1347,8 @@ d_internal_smtp_local_part
 dot-string of non-empty atoms - or 0 when it is malformed.
 */
 static
-size_t d_internal_smtp_local_part(
+size_t
+d_internal_smtp_local_part(
     const char* _text,
     size_t      _length,
     bool        _allow_utf8
@@ -1369,7 +1400,8 @@ d_internal_smtp_ipv4_literal
   Dotted-quad check: four decimal groups of 1 to 3 digits, each at most 255.
 */
 static
-bool d_internal_smtp_ipv4_literal(
+bool
+d_internal_smtp_ipv4_literal(
     const char* _text,
     size_t      _length
 )
@@ -1419,7 +1451,8 @@ digits, ':' and '.') rather than parsed in full; the peer that sent it is the
 authority on its own address.
 */
 static
-bool d_internal_smtp_address_literal(
+bool
+d_internal_smtp_address_literal(
     const char* _text,
     size_t      _length
 )
@@ -1468,7 +1501,8 @@ hyphens neither leading nor trailing - joined by single dots; with UTF-8
 allowed, bytes from 0x80 count as letters once the whole name has been
 checked as valid UTF-8.
 */
-bool d_smtp_domain_is_valid(
+bool
+d_smtp_domain_is_valid(
     const char* _domain,
     size_t      _length,
     bool        _allow_utf8
@@ -1538,7 +1572,8 @@ d_smtp_address_is_valid
 be followed by "@" and a domain that d_smtp_domain_is_valid() accepts.
 The path's limit leaves room for the angle brackets.
 */
-bool d_smtp_address_is_valid(
+bool
+d_smtp_address_is_valid(
     const char* _address,
     size_t      _length,
     bool        _allow_utf8
@@ -1584,8 +1619,8 @@ leading and trailing spaces removed.
 */
 enum dj_smtp_error
 d_smtp_command_parse(
-    const char*            _line,
-    size_t                 _length,
+    const char*             _line,
+    size_t                  _length,
     struct dj_smtp_command* _command
 )
 {
@@ -1638,7 +1673,8 @@ d_internal_smtp_path_end
 quotes, so the scan tracks quoting.
 */
 static
-size_t d_internal_smtp_path_end(
+size_t
+d_internal_smtp_path_end(
     const char* _text,
     size_t      _length,
     size_t      _start
@@ -1678,7 +1714,8 @@ section 4.1.1.3 says to accept and ignore, through its colon. False when a
 route has no colon before the closing bracket.
 */
 static
-bool d_internal_smtp_path_route(
+bool
+d_internal_smtp_path_route(
     const char* _argument,
     size_t      _close,
     size_t*     _address
@@ -1705,17 +1742,28 @@ bool d_internal_smtp_path_route(
     return true;
 }
 
-/*
-d_internal_smtp_path_store
-  Fills the path from the brackets' contents and what follows them: the
-parameters, separated from the path by at least one space, or none.
-*/
-static enum dj_smtp_error
+/**
+ * @brief Fills a path from its brackets' contents and the parameters after
+ *        them.
+ *
+ * @param[in]  _argument  the command's argument.
+ * @param[in]  _length    the argument's length.
+ * @param[in]  _address   the offset of the address, past '<'.
+ * @param[in]  _close     the offset of the closing '>'.
+ * @param[out] _path      takes the address and the parameters.
+ * @return D_SMTP_OK, or D_SMTP_ERROR_PROTOCOL when the parameters are not set
+ *         off by a space.
+ *
+ * Fills the path from the brackets' contents and what follows them: the
+ * parameters, separated from the path by at least one space, or none.
+ */
+static
+enum dj_smtp_error
 d_internal_smtp_path_store(
-    const char*         _argument,
-    size_t              _length,
-    size_t              _address,
-    size_t              _close,
+    const char*          _argument,
+    size_t               _length,
+    size_t               _address,
+    size_t               _close,
     struct dj_smtp_path* _path
 )
 {
@@ -1751,9 +1799,9 @@ inside it is skipped. What follows the brackets is the parameters.
 */
 enum dj_smtp_error
 d_smtp_path_parse(
-    const char*         _argument,
-    size_t              _length,
-    const char*         _keyword,
+    const char*          _argument,
+    size_t               _length,
+    const char*          _keyword,
     struct dj_smtp_path* _path
 )
 {
@@ -1817,7 +1865,8 @@ d_smtp_parameter_next
 "=", if any, splits keyword from value. The cursor stops after the word, so
 repeated calls walk the list; nothing is copied.
 */
-bool d_smtp_parameter_next(
+bool
+d_smtp_parameter_next(
     const char**              _cursor,
     const char*               _end,
     struct dj_smtp_parameter* _parameter
@@ -1878,8 +1927,8 @@ buffer is as it was.
 enum dj_smtp_error
 d_smtp_buffer_append_base64(
     struct dj_smtp_buffer* _buffer,
-    const void*           _data,
-    size_t                _length
+    const void*            _data,
+    size_t                 _length
 )
 {
     // parameter validation first
@@ -1927,8 +1976,8 @@ the whole text before writing, so a refusal leaves the buffer untouched.
 enum dj_smtp_error
 d_smtp_buffer_append_from_base64(
     struct dj_smtp_buffer* _buffer,
-    const char*           _text,
-    size_t                _length
+    const char*            _text,
+    size_t                 _length
 )
 {
     // parameter validation first
@@ -1978,7 +2027,8 @@ d_smtp_buffer_append_from_base64(
 d_smtp_data_encoder_init
   A new message starts at the beginning of a line, after no CR.
 */
-void d_smtp_data_encoder_init(
+void
+d_smtp_data_encoder_init(
     struct dj_smtp_data_encoder* _encoder
 )
 {
@@ -2002,7 +2052,8 @@ dot that begins a line is doubled (RFC 5321 section 4.5.2). The caller
 guarantees two free bytes.
 */
 static
-void d_internal_smtp_encode_byte(
+void
+d_internal_smtp_encode_byte(
     struct dj_smtp_data_encoder* _encoder,
     char                         _character,
     struct dj_smtp_buffer*       _buffer
@@ -2055,7 +2106,8 @@ d_smtp_data_encode
 byte can become plus the terminator; what is left is for the next call,
 and the encoder's state carries line starts across calls.
 */
-size_t d_smtp_data_encode(
+size_t
+d_smtp_data_encode(
     struct dj_smtp_data_encoder* _encoder,
     const char*                  _input,
     size_t                       _length,
@@ -2110,7 +2162,7 @@ d_smtp_data_finish(
     // an unterminated last line gets its CRLF before the lone dot
     const char* marker = (_encoder->line_start) ? ".\r\n" : "\r\n.\r\n";
     const enum dj_smtp_error result = d_smtp_buffer_append_text(_buffer,
-                                                               marker);
+                                                                marker);
 
     if (result == D_SMTP_OK)
     {
@@ -2125,7 +2177,8 @@ d_smtp_data_unstuff
   A lone "." ends the data; otherwise one leading dot is the sender's
 stuffing, dropped from the payload, which points into the line.
 */
-bool d_smtp_data_unstuff(
+bool
+d_smtp_data_unstuff(
     const char*  _line,
     size_t       _length,
     const char** _payload,

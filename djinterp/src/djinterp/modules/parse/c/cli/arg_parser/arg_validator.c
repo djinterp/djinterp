@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // corresponding header
 // std
@@ -37,7 +37,8 @@ d_arg_validation_init
   The value borrowed, both buffers empty, no option, and the configured
 integer rule.
 */
-void d_arg_validation_init(
+void
+d_arg_validation_init(
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _value
 )
@@ -62,7 +63,8 @@ d_arg_validation_release
   Frees both buffers; the value, which may have pointed into the storage,
 becomes the empty text.
 */
-void d_arg_validation_release(
+void
+d_arg_validation_release(
     struct dj_arg_validation* _validation
 )
 {
@@ -85,7 +87,8 @@ d_arg_validation_replace
   The new value is copied into a buffer of its own before the old storage
 goes, since it may lie inside it.
 */
-int d_arg_validation_replace(
+int
+d_arg_validation_replace(
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _value
 )
@@ -99,8 +102,8 @@ int d_arg_validation_replace(
     }
 
     struct dj_arg_buffer copy   = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_buffer_append_text(&copy,
-                                                          _value);
+    const int            status = d_arg_buffer_append_text(&copy,
+                                                           _value);
 
     // the old value stands when the copy could not be made
     if (status != D_ARG_OK)
@@ -122,7 +125,8 @@ d_arg_validation_reject
   Replaces whatever reason was recorded; an empty one records nothing, as
 CLI11's empty string is a pass.
 */
-int d_arg_validation_reject(
+int
+d_arg_validation_reject(
     struct dj_arg_validation* _validation,
     const char*               _message
 )
@@ -151,7 +155,8 @@ d_arg_validation_rejectf
   As d_arg_validation_reject, the reason formatted straight into the
 message; an empty expansion records nothing.
 */
-int d_arg_validation_rejectf(
+int
+d_arg_validation_rejectf(
     struct dj_arg_validation* _validation,
     const char*               _format,
     ...
@@ -185,7 +190,8 @@ d_arg_internal_validator_reject
 survive whole; a failed append is reported by the last, since a failed
 buffer refuses every append after it.
 */
-int d_arg_internal_validator_reject(
+int
+d_arg_internal_validator_reject(
     struct dj_arg_validation* _validation,
     const char*               _before,
     struct dj_pack_text       _text,
@@ -207,7 +213,8 @@ d_arg_internal_validator_stop
   A rejection returned as the validation error CLI11 throws, which the
 option's judging reads back as the rejection and a composite stops at.
 */
-int d_arg_internal_validator_stop(
+int
+d_arg_internal_validator_stop(
     struct dj_arg_validation* _validation,
     const char*               _before,
     struct dj_pack_text       _text,
@@ -229,16 +236,17 @@ d_arg_internal_validator_replace
   The object written into a buffer of its own, which then replaces the
 value; a writing that fails leaves the value as it was.
 */
-int d_arg_internal_validator_replace(
+int
+d_arg_internal_validator_replace(
     struct dj_arg_validation* _validation,
     const struct dj_arg_type* _type,
     const void*               _object
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_number_write(_type,
-                                                             _object,
-                                                             &text);
+    int                  status = d_arg_internal_number_write(_type,
+                                                              _object,
+                                                              &text);
 
     // the written object replaces the value
     if (status == D_ARG_OK)
@@ -282,7 +290,8 @@ d_arg_internal_validator_failed
   A validator holding only a failure: its status and, when one is given and
 can be kept, the reason as its description.
 */
-struct dj_arg_validator d_arg_internal_validator_failed(
+struct dj_arg_validator
+d_arg_internal_validator_failed(
     int         _status,
     const char* _reason
 )
@@ -301,7 +310,8 @@ struct dj_arg_validator d_arg_internal_validator_failed(
 d_arg_validator_init
   A copy of the default validator.
 */
-void d_arg_validator_init(
+void
+d_arg_validator_init(
     struct dj_arg_validator* _validator
 )
 {
@@ -321,7 +331,8 @@ d_arg_validator_release
   An owned context through its release function, then both texts, then the
 default validator in its place.
 */
-void d_arg_validator_release(
+void
+d_arg_validator_release(
     struct dj_arg_validator* _validator
 )
 {
@@ -359,7 +370,8 @@ void d_arg_validator_release(
  * nothing.
  */
 D_STATIC
-int d_arg_internal_validator_raw_describe(
+int
+d_arg_internal_validator_raw_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -404,7 +416,8 @@ struct dj_arg_internal_validator_pair
  * else whichever is, else nothing.
  */
 D_STATIC
-int d_arg_internal_validator_merge(
+int
+d_arg_internal_validator_merge(
     struct dj_pack_text   _first,
     struct dj_pack_text   _second,
     const char*           _merger,
@@ -456,7 +469,8 @@ int d_arg_internal_validator_merge(
  * is, with its message, for the composite to stop with too.
  */
 D_STATIC
-int d_arg_internal_validator_operand(
+int
+d_arg_internal_validator_operand(
     const struct dj_arg_validator* _operand,
     struct dj_arg_validation*      _validation,
     struct dj_arg_buffer*          _message
@@ -492,7 +506,8 @@ int d_arg_internal_validator_operand(
  * of the value, their rejections moved into `_first` and `_second`.
  */
 D_STATIC
-int d_arg_internal_validator_both(
+int
+d_arg_internal_validator_both(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation,
     struct dj_arg_buffer*          _first,
@@ -525,17 +540,18 @@ int d_arg_internal_validator_both(
  * there is.
  */
 D_STATIC
-int d_arg_internal_validator_and_validate(
+int
+d_arg_internal_validator_and_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_buffer first  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer second = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_validator_both(_validator,
-                                                               _validation,
-                                                               &first,
-                                                               &second);
+    int                  status = d_arg_internal_validator_both(_validator,
+                                                                _validation,
+                                                                &first,
+                                                                &second);
 
     // the verdict, written where a rejection is read
     if (status == D_ARG_OK)
@@ -565,17 +581,18 @@ int d_arg_internal_validator_and_validate(
  * otherwise rejected with both reasons in parentheses.
  */
 D_STATIC
-int d_arg_internal_validator_or_validate(
+int
+d_arg_internal_validator_or_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_buffer first  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer second = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_validator_both(_validator,
-                                                               _validation,
-                                                               &first,
-                                                               &second);
+    int                  status = d_arg_internal_validator_both(_validator,
+                                                                _validation,
+                                                                &first,
+                                                                &second);
 
     // rejected only when both rejected
     if ( (status == D_ARG_OK)     &&
@@ -608,18 +625,20 @@ int d_arg_internal_validator_or_validate(
  * <description> succeeded improperly", its rejection a pass.
  */
 D_STATIC
-int d_arg_internal_validator_not_validate(
+int
+d_arg_internal_validator_not_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_arg_internal_validator_pair* const pair =
         (const struct dj_arg_internal_validator_pair*)_validator->data;
+
     struct dj_arg_buffer rejection = D_ARG_BUFFER_INIT;
-    int                 status    = d_arg_internal_validator_operand(
-                                        &pair->first,
-                                        _validation,
-                                        &rejection);
+    int                  status    =
+        d_arg_internal_validator_operand(&pair->first,
+                                         _validation,
+                                         &rejection);
 
     // a pass is the inversion's rejection, each part's failure the status
     if ( (status == D_ARG_OK) &&
@@ -628,9 +647,8 @@ int d_arg_internal_validator_not_validate(
         status = d_arg_buffer_append_cstr(&_validation->message,
                                           "check ");
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_validator_raw_describe(
-                       &pair->first,
-                       &_validation->message)
+                 ? d_arg_internal_validator_raw_describe(&pair->first,
+                                                         &_validation->message)
                  : status;
         status = (status == D_ARG_OK)
                  ? d_arg_buffer_append_cstr(&_validation->message,
@@ -658,7 +676,8 @@ int d_arg_internal_validator_not_validate(
  * not passed off as a whole one.
  */
 D_STATIC
-int d_arg_internal_validator_describe_pair(
+int
+d_arg_internal_validator_describe_pair(
     const struct dj_arg_validator* _validator,
     const char*                    _merger,
     struct dj_arg_buffer*          _out
@@ -666,11 +685,12 @@ int d_arg_internal_validator_describe_pair(
 {
     const struct dj_arg_internal_validator_pair* const pair =
         (const struct dj_arg_internal_validator_pair*)_validator->data;
+
     struct dj_arg_buffer first  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer second = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_validator_raw_describe(
-                                     &pair->first,
-                                     &first);
+    int                  status =
+        d_arg_internal_validator_raw_describe(&pair->first,
+                                              &first);
 
     // the second operand's, once the first's is whole
     if (status == D_ARG_OK)
@@ -707,7 +727,8 @@ int d_arg_internal_validator_describe_pair(
  * The operands' descriptions joined by " AND ".
  */
 D_STATIC
-int d_arg_internal_validator_and_describe(
+int
+d_arg_internal_validator_and_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -727,7 +748,8 @@ int d_arg_internal_validator_and_describe(
  * The operands' descriptions joined by " OR ".
  */
 D_STATIC
-int d_arg_internal_validator_or_describe(
+int
+d_arg_internal_validator_or_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -750,17 +772,19 @@ int d_arg_internal_validator_or_describe(
  * description could not be worked out fails it, with its status.
  */
 D_STATIC
-int d_arg_internal_validator_not_describe(
+int
+d_arg_internal_validator_not_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
 {
     const struct dj_arg_internal_validator_pair* const pair =
         (const struct dj_arg_internal_validator_pair*)_validator->data;
+
     struct dj_arg_buffer operand = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_internal_validator_raw_describe(
-                                      &pair->first,
-                                      &operand);
+    int                  status  =
+        d_arg_internal_validator_raw_describe(&pair->first,
+                                              &operand);
 
     // NOT before a description; nothing without one
     if ( (status == D_ARG_OK) &&
@@ -795,7 +819,8 @@ int d_arg_internal_validator_not_describe(
  * The values of the first operand that lists any.
  */
 D_STATIC
-int d_arg_internal_validator_and_choices(
+int
+d_arg_internal_validator_and_choices(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -829,7 +854,8 @@ int d_arg_internal_validator_and_choices(
  * The values of both operands, the first's first.
  */
 D_STATIC
-int d_arg_internal_validator_or_choices(
+int
+d_arg_internal_validator_or_choices(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -863,7 +889,8 @@ int d_arg_internal_validator_or_choices(
  * Both operands, then the pair.
  */
 D_STATIC
-void d_arg_internal_validator_pair_release(
+void
+d_arg_internal_validator_pair_release(
     void* _context
 )
 {
@@ -897,21 +924,22 @@ void d_arg_internal_validator_pair_release(
  * whatever was made of the copy released.
  */
 D_STATIC
-int d_arg_internal_validator_pair_clone(
+int
+d_arg_internal_validator_pair_clone(
     const struct dj_arg_internal_validator_pair* _pair,
     void**                                       _out
 )
 {
-    struct dj_arg_internal_validator_pair copy   =
+    struct dj_arg_internal_validator_pair copy =
     {
         d_arg_validator_copy(&_pair->first),
         d_arg_validator_copy(&_pair->second)
     };
-    const int                            status =
+    const int                                    status =
         (copy.first.status != D_ARG_OK)
         ? copy.first.status
         : copy.second.status;
-    struct dj_arg_internal_validator_pair* const pair =
+    struct dj_arg_internal_validator_pair* const pair   =
         (status == D_ARG_OK)
         ? (struct dj_arg_internal_validator_pair*)malloc(sizeof(*pair))
         : NULL;
@@ -944,7 +972,8 @@ int d_arg_internal_validator_pair_clone(
  * composite itself, to report the status a failed operand copy had.
  */
 D_STATIC
-void* d_arg_internal_validator_pair_copy(
+void*
+d_arg_internal_validator_pair_copy(
     const void* _context
 )
 {
@@ -975,7 +1004,8 @@ void* d_arg_internal_validator_pair_copy(
  * when either takes directories.
  */
 D_STATIC
-uint32_t d_arg_internal_validator_kind_and(
+uint32_t
+d_arg_internal_validator_kind_and(
     uint32_t _first,
     uint32_t _second
 )
@@ -1002,11 +1032,18 @@ uint32_t d_arg_internal_validator_kind_and(
  * when every operand that takes paths takes directories.
  */
 D_STATIC
-uint32_t d_arg_internal_validator_kind_or(
+uint32_t
+d_arg_internal_validator_kind_or(
     uint32_t _first,
     uint32_t _second
 )
 {
+    // numbers on both sides
+    if ((_first & _second & D_ARG_VALIDATOR_NUMBER) != 0u)
+    {
+        return D_ARG_VALIDATOR_NUMBER;
+    }
+
     const uint32_t path      = D_ARG_VALIDATOR_PATH;
     const uint32_t directory = D_ARG_VALIDATOR_DIRECTORY;
     const bool     any       = ( ((_first & path) != 0u) ||
@@ -1015,12 +1052,6 @@ uint32_t d_arg_internal_validator_kind_or(
                                    ((_first & directory) != 0u) ) &&
                                  ( ((_second & path) == 0u) ||
                                    ((_second & directory) != 0u) ) );
-
-    // numbers on both sides
-    if ((_first & _second & D_ARG_VALIDATOR_NUMBER) != 0u)
-    {
-        return D_ARG_VALIDATOR_NUMBER;
-    }
 
     return (!any)
            ? 0u
@@ -1044,7 +1075,8 @@ uint32_t d_arg_internal_validator_kind_or(
  * pair is its context, freed and copied with it. A NOT passes a NULL second.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_validator_compose(
+struct dj_arg_validator
+d_arg_internal_validator_compose(
     struct dj_arg_validator  _first,
     struct dj_arg_validator* _second,
     dj_arg_validate_fn       _validate,
@@ -1052,15 +1084,15 @@ struct dj_arg_validator d_arg_internal_validator_compose(
     dj_arg_choices_fn        _choices
 )
 {
-    struct dj_arg_validator               spare  = VALIDATOR_DEFAULT;
-    struct dj_arg_validator* const        second = (_second != NULL)
-                                                  ? _second
-                                                  : &spare;
-    const struct dj_arg_validator* const  failed =
+    struct dj_arg_validator                      spare  = VALIDATOR_DEFAULT;
+    struct dj_arg_validator* const               second = (_second != NULL)
+                                                        ? _second
+                                                        : &spare;
+    const struct dj_arg_validator* const         failed =
         (_first.status != D_ARG_OK)
         ? &_first
         : ( (second->status != D_ARG_OK) ? second : NULL );
-    struct dj_arg_internal_validator_pair* const pair =
+    struct dj_arg_internal_validator_pair* const pair   =
         (!failed)
         ? (struct dj_arg_internal_validator_pair*)malloc(sizeof(*pair))
         : NULL;
@@ -1068,9 +1100,10 @@ struct dj_arg_validator d_arg_internal_validator_compose(
     // a failed operand, or no room for the pair
     if (!pair)
     {
-        struct dj_arg_validator result = d_arg_internal_validator_failed(
-            (failed != NULL) ? failed->status : D_ARG_ERROR_OUT_OF_MEMORY,
-            (failed != NULL) ? failed->description : NULL);
+        struct dj_arg_validator result =
+            d_arg_internal_validator_failed(
+                (failed != NULL) ? failed->status : D_ARG_ERROR_OUT_OF_MEMORY,
+                (failed != NULL) ? failed->description : NULL);
 
         d_arg_validator_release(&_first);
         d_arg_validator_release(second);
@@ -1111,7 +1144,8 @@ struct dj_arg_validator d_arg_internal_validator_compose(
  * without one cannot be copied.
  */
 D_STATIC
-int d_arg_internal_validator_copy_context(
+int
+d_arg_internal_validator_copy_context(
     const struct dj_arg_validator* _source,
     void**                         _data
 )
@@ -1158,7 +1192,8 @@ int d_arg_internal_validator_copy_context(
  * A copy of an owned text field; NULL stays NULL.
  */
 D_STATIC
-int d_arg_internal_validator_copy_text(
+int
+d_arg_internal_validator_copy_text(
     const char* _text,
     char**      _copy
 )
@@ -1179,7 +1214,8 @@ d_arg_validator_copy
 copies it, then the two texts; a failure releases what was made and
 returns a validator holding only the failure.
 */
-struct dj_arg_validator d_arg_validator_copy(
+struct dj_arg_validator
+d_arg_validator_copy(
     const struct dj_arg_validator* _source
 )
 {
@@ -1195,10 +1231,10 @@ struct dj_arg_validator d_arg_validator_copy(
     }
 
     struct dj_arg_validator copy   = *_source;
-    void*                  data   = NULL;
-    int                    status = d_arg_internal_validator_copy_context(
-                                        _source,
-                                        &data);
+    void*                   data   = NULL;
+    int                     status =
+        d_arg_internal_validator_copy_context(_source,
+                                              &data);
 
     copy.data        = data;
     copy.name        = NULL;
@@ -1241,7 +1277,8 @@ struct dj_arg_validator d_arg_validator_copy(
  * fails the validator and leaves the field as it was.
  */
 D_STATIC
-int d_arg_internal_validator_set_text(
+int
+d_arg_internal_validator_set_text(
     struct dj_arg_validator* _validator,
     char**                   _field,
     const char*              _text
@@ -1269,7 +1306,8 @@ int d_arg_internal_validator_set_text(
 d_arg_validator_set_name
   d_arg_internal_validator_set_text on the name.
 */
-int d_arg_validator_set_name(
+int
+d_arg_validator_set_name(
     struct dj_arg_validator* _validator,
     const char*              _name
 )
@@ -1290,7 +1328,8 @@ d_arg_validator_set_description
   d_arg_internal_validator_set_text on the description; NULL lets the
 describe function speak again.
 */
-int d_arg_validator_set_description(
+int
+d_arg_validator_set_description(
     struct dj_arg_validator* _validator,
     const char*              _description
 )
@@ -1316,7 +1355,8 @@ int d_arg_validator_set_description(
  * Sets or clears one of a validator's flags.
  */
 D_STATIC
-void d_arg_internal_validator_switch(
+void
+d_arg_internal_validator_switch(
     struct dj_arg_validator* _validator,
     uint32_t                 _flag,
     bool                     _on
@@ -1339,7 +1379,8 @@ void d_arg_internal_validator_switch(
 d_arg_validator_set_active
   CLI11's active(): the ACTIVE flag.
 */
-void d_arg_validator_set_active(
+void
+d_arg_validator_set_active(
     struct dj_arg_validator* _validator,
     bool                     _active
 )
@@ -1355,7 +1396,8 @@ void d_arg_validator_set_active(
 d_arg_validator_set_modifying
   CLI11's non_modifying(), reversed: the MODIFYING flag.
 */
-void d_arg_validator_set_modifying(
+void
+d_arg_validator_set_modifying(
     struct dj_arg_validator* _validator,
     bool                     _modifying
 )
@@ -1371,7 +1413,8 @@ void d_arg_validator_set_modifying(
 d_arg_validator_set_application_index
   CLI11's application_index(): the position the validator applies to.
 */
-void d_arg_validator_set_application_index(
+void
+d_arg_validator_set_application_index(
     struct dj_arg_validator* _validator,
     int                      _index
 )
@@ -1405,16 +1448,17 @@ void d_arg_validator_set_application_index(
  * whatever it made of the value is dropped.
  */
 D_STATIC
-int d_arg_internal_validator_run_on_copy(
+int
+d_arg_internal_validator_run_on_copy(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_validation copy = { { NULL, 0u },
-                                     D_ARG_BUFFER_INIT,
-                                     D_ARG_BUFFER_INIT,
-                                     NULL,
-                                     0 };
+                                      D_ARG_BUFFER_INIT,
+                                      D_ARG_BUFFER_INIT,
+                                      NULL,
+                                      0 };
 
     d_arg_validation_init(&copy,
                           _validation->value);
@@ -1439,7 +1483,8 @@ d_arg_validator_run
 one, or one with no function, passes; a modifying one works on the
 validation itself, any other on a copy.
 */
-int d_arg_validator_run(
+int
+d_arg_validator_run(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1476,7 +1521,8 @@ d_arg_validator_describe
   CLI11's get_description: nothing while inactive - or failed - else the
 raw description.
 */
-int d_arg_validator_describe(
+int
+d_arg_validator_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1508,7 +1554,8 @@ int d_arg_validator_describe(
 d_arg_validator_each_choice
   The choices function, for an active validator that has one.
 */
-int d_arg_validator_each_choice(
+int
+d_arg_validator_each_choice(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -1543,25 +1590,25 @@ d_arg_validator_and
   A composite of both: active when both are, applying where the first does,
 modifying, completing as d_arg_internal_validator_kind_and says.
 */
-struct dj_arg_validator d_arg_validator_and(
+struct dj_arg_validator
+d_arg_validator_and(
     struct dj_arg_validator _first,
     struct dj_arg_validator _second
 )
 {
-    const int      application = _first.application_index;
-    const bool     active      =
+    const int               application = _first.application_index;
+    const bool              active      =
         ( ((_first.flags & D_ARG_VALIDATOR_ACTIVE) != 0u) &&
           ((_second.flags & D_ARG_VALIDATOR_ACTIVE) != 0u) );
-    const uint32_t kind        = d_arg_internal_validator_kind_and(
-                                     _first.flags,
-                                     _second.flags);
-    struct dj_arg_validator composite =
-        d_arg_internal_validator_compose(
-            _first,
-            &_second,
-            d_arg_internal_validator_and_validate,
-            d_arg_internal_validator_and_describe,
-            d_arg_internal_validator_and_choices);
+    const uint32_t          kind        =
+        d_arg_internal_validator_kind_and(_first.flags,
+                                          _second.flags);
+    struct dj_arg_validator composite   =
+        d_arg_internal_validator_compose(_first,
+                                         &_second,
+                                         d_arg_internal_validator_and_validate,
+                                         d_arg_internal_validator_and_describe,
+                                         d_arg_internal_validator_and_choices);
 
     composite.application_index = application;
     composite.flags             = D_ARG_VALIDATOR_MODIFYING |
@@ -1576,25 +1623,25 @@ d_arg_validator_or
   As d_arg_validator_and, combining as CLI11's OR and completing as
 d_arg_internal_validator_kind_or says.
 */
-struct dj_arg_validator d_arg_validator_or(
+struct dj_arg_validator
+d_arg_validator_or(
     struct dj_arg_validator _first,
     struct dj_arg_validator _second
 )
 {
-    const int      application = _first.application_index;
-    const bool     active      =
+    const int               application = _first.application_index;
+    const bool              active      =
         ( ((_first.flags & D_ARG_VALIDATOR_ACTIVE) != 0u) &&
           ((_second.flags & D_ARG_VALIDATOR_ACTIVE) != 0u) );
-    const uint32_t kind        = d_arg_internal_validator_kind_or(
-                                     _first.flags,
-                                     _second.flags);
-    struct dj_arg_validator composite =
-        d_arg_internal_validator_compose(
-            _first,
-            &_second,
-            d_arg_internal_validator_or_validate,
-            d_arg_internal_validator_or_describe,
-            d_arg_internal_validator_or_choices);
+    const uint32_t          kind        =
+        d_arg_internal_validator_kind_or(_first.flags,
+                                         _second.flags);
+    struct dj_arg_validator composite   =
+        d_arg_internal_validator_compose(_first,
+                                         &_second,
+                                         d_arg_internal_validator_or_validate,
+                                         d_arg_internal_validator_or_describe,
+                                         d_arg_internal_validator_or_choices);
 
     composite.application_index = application;
     composite.flags             = D_ARG_VALIDATOR_MODIFYING |
@@ -1609,20 +1656,20 @@ d_arg_validator_not
   The inversion: active when the operand is, applying where it does,
 modifying, listing nothing and completing as nothing.
 */
-struct dj_arg_validator d_arg_validator_not(
+struct dj_arg_validator
+d_arg_validator_not(
     struct dj_arg_validator _operand
 )
 {
-    const int              application = _operand.application_index;
-    const bool             active      =
+    const int               application = _operand.application_index;
+    const bool              active      =
         ((_operand.flags & D_ARG_VALIDATOR_ACTIVE) != 0u);
     struct dj_arg_validator composite   =
-        d_arg_internal_validator_compose(
-            _operand,
-            NULL,
-            d_arg_internal_validator_not_validate,
-            d_arg_internal_validator_not_describe,
-            NULL);
+        d_arg_internal_validator_compose(_operand,
+                                         NULL,
+                                         d_arg_internal_validator_not_validate,
+                                         d_arg_internal_validator_not_describe,
+                                         NULL);
 
     composite.application_index = application;
     composite.flags             = D_ARG_VALIDATOR_MODIFYING |
@@ -1640,7 +1687,8 @@ d_arg_validator_custom
   The default validator with the function, its borrowed context, and a copy
 of the description.
 */
-struct dj_arg_validator d_arg_validator_custom(
+struct dj_arg_validator
+d_arg_validator_custom(
     dj_arg_validate_fn _validate,
     void*              _context,
     const char*        _description
@@ -1667,7 +1715,8 @@ struct dj_arg_validator d_arg_validator_custom(
 d_arg_validator_own_context
   The two functions that free and copy the context.
 */
-void d_arg_validator_own_context(
+void
+d_arg_validator_own_context(
     struct dj_arg_validator* _validator,
     dj_arg_copy_fn           _copy,
     dj_arg_release_fn        _release
@@ -1689,7 +1738,8 @@ void d_arg_validator_own_context(
 d_arg_validator_set_describe
   The function the description is worked out with.
 */
-void d_arg_validator_set_describe(
+void
+d_arg_validator_set_describe(
     struct dj_arg_validator* _validator,
     dj_arg_describe_fn       _describe
 )
@@ -1709,7 +1759,8 @@ void d_arg_validator_set_describe(
 d_arg_validator_set_choices
   The function the accepted values are listed with.
 */
-void d_arg_validator_set_choices(
+void
+d_arg_validator_set_choices(
     struct dj_arg_validator* _validator,
     dj_arg_choices_fn        _choices
 )
@@ -1729,20 +1780,21 @@ void d_arg_validator_set_choices(
 d_arg_validator_set_value_kind
   The completion flags: a directory is a path too; a number is neither.
 */
-void d_arg_validator_set_value_kind(
+void
+d_arg_validator_set_value_kind(
     struct dj_arg_validator* _validator,
     uint32_t                 _kind
 )
 {
-    const uint32_t all = D_ARG_VALIDATOR_PATH      |
-                         D_ARG_VALIDATOR_DIRECTORY |
-                         D_ARG_VALIDATOR_NUMBER;
-
     // nothing to set without a validator
     if (!_validator)
     {
         return;
     }
+
+    const uint32_t all = D_ARG_VALIDATOR_PATH      |
+                         D_ARG_VALIDATOR_DIRECTORY |
+                         D_ARG_VALIDATOR_NUMBER;
 
     _validator->flags &= ~all;
 
@@ -1772,7 +1824,8 @@ d_arg_internal_validator_bounds
   A range's bounds, loaded through its type from where the validator keeps
 them.
 */
-void d_arg_internal_validator_bounds(
+void
+d_arg_internal_validator_bounds(
     const struct dj_arg_validator* _validator,
     struct dj_arg_internal_number* _low,
     struct dj_arg_internal_number* _high
@@ -1795,7 +1848,8 @@ void d_arg_internal_validator_bounds(
 d_arg_internal_validator_interval
   "[<low> - <high>]", the bounds streamed as CLI11 streams them.
 */
-int d_arg_internal_validator_interval(
+int
+d_arg_internal_validator_interval(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1837,20 +1891,18 @@ object, as d_arg_internal_lexical_cast converts it, and widened. A
 conversion that fails is no reading; one that stops - a refused allocation
 -- stops the validator too.
 */
-int d_arg_internal_validator_read(
+int
+d_arg_internal_validator_read(
     const struct dj_arg_validator*  _validator,
     const struct dj_arg_validation* _validation,
     struct dj_arg_internal_number*  _value,
     bool*                           _read
 )
 {
-    const struct dj_arg_type* const     type    =
+    const struct dj_arg_type* const type    =
         (const struct dj_arg_type*)_validator->parameter;
-    const struct dj_arg_convert_context context = { _validation->integer_rule,
-                                                   _validation->option,
-                                                   NULL };
-    union dj_arg_internal_scratch       scratch = { 0.0L };
-    void* const                        object  =
+    union dj_arg_internal_scratch   scratch = { 0.0L };
+    void* const                     object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        type->size);
 
@@ -1859,6 +1911,10 @@ int d_arg_internal_validator_read(
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
+
+    const struct dj_arg_convert_context context = { _validation->integer_rule,
+                                                    _validation->option,
+                                                    NULL };
 
     const int status = d_arg_internal_lexical_cast(type,
                                                    _validation->value,
@@ -1893,7 +1949,8 @@ int d_arg_internal_validator_read(
  * - <high>]"; a NaN, which neither comparison catches, passes, as in CLI11.
  */
 D_STATIC
-int d_arg_internal_validator_range_validate(
+int
+d_arg_internal_validator_range_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1901,8 +1958,8 @@ int d_arg_internal_validator_range_validate(
     struct dj_arg_internal_number value  = D_INTERNAL_ARG_NUMBER_INIT;
     struct dj_arg_internal_number low    = D_INTERNAL_ARG_NUMBER_INIT;
     struct dj_arg_internal_number high   = D_INTERNAL_ARG_NUMBER_INIT;
-    bool                         read   = false;
-    const int                    status =
+    bool                          read   = false;
+    const int                     status =
         d_arg_internal_validator_read(_validator,
                                       _validation,
                                       &value,
@@ -1914,7 +1971,7 @@ int d_arg_internal_validator_range_validate(
 
     // a refused allocation, or a value in range
     if ( (status != D_ARG_OK) ||
-         ( (read) &&
+         ( (read)                                      &&
            (d_arg_internal_number_compare(&value,
                                           &low) != -1) &&
            (d_arg_internal_number_compare(&value,
@@ -1946,7 +2003,8 @@ int d_arg_internal_validator_range_validate(
  * by its descriptor.
  */
 D_STATIC
-int d_arg_internal_validator_range_describe(
+int
+d_arg_internal_validator_range_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1973,7 +2031,8 @@ int d_arg_internal_validator_range_describe(
  * PositiveNumber's description, as CLI11 names it.
  */
 D_STATIC
-int d_arg_internal_validator_positive_describe(
+int
+d_arg_internal_validator_positive_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1994,7 +2053,8 @@ int d_arg_internal_validator_positive_describe(
  * NonNegativeNumber's description, as CLI11 names it.
  */
 D_STATIC
-int d_arg_internal_validator_non_negative_describe(
+int
+d_arg_internal_validator_non_negative_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -2012,7 +2072,8 @@ nothing is allocated; the type must be arithmetic, convert into a scratch
 object - which a container's does not, whatever its flags and size say -
 and fit the bounds' room. Its values complete as numbers.
 */
-struct dj_arg_validator d_arg_validator_range(
+struct dj_arg_validator
+d_arg_validator_range(
     const struct dj_arg_type* _type,
     const void*               _low,
     const void*               _high
@@ -2025,7 +2086,7 @@ struct dj_arg_validator d_arg_validator_range(
     if ( (!d_arg_internal_type_convertible(_type))            ||
          (!_low)                                              ||
          (!_high)                                             ||
-         (_type->size > sizeof(union dj_arg_validator_value))  ||
+         (_type->size > sizeof(union dj_arg_validator_value)) ||
          (d_arg_internal_number_of(_type) ==
           (int)D_ARG_INTERNAL_NUMBER_NONE) )
     {
@@ -2052,7 +2113,8 @@ struct dj_arg_validator d_arg_validator_range(
 d_arg_validator_range_long
   d_arg_validator_range over the built-in `long`.
 */
-struct dj_arg_validator d_arg_validator_range_long(
+struct dj_arg_validator
+d_arg_validator_range_long(
     long _low,
     long _high
 )
@@ -2066,7 +2128,8 @@ struct dj_arg_validator d_arg_validator_range_long(
 d_arg_validator_range_ulong
   d_arg_validator_range over the built-in `unsigned long`.
 */
-struct dj_arg_validator d_arg_validator_range_ulong(
+struct dj_arg_validator
+d_arg_validator_range_ulong(
     unsigned long _low,
     unsigned long _high
 )
@@ -2081,7 +2144,8 @@ struct dj_arg_validator d_arg_validator_range_ulong(
 d_arg_validator_range_double
   d_arg_validator_range over the built-in `double`.
 */
-struct dj_arg_validator d_arg_validator_range_double(
+struct dj_arg_validator
+d_arg_validator_range_double(
     double _low,
     double _high
 )
@@ -2097,7 +2161,8 @@ d_arg_validator_positive_number
 -- the least subnormal, DBL_MIN * DBL_EPSILON, CLI11's denorm_min - to the
 largest.
 */
-struct dj_arg_validator d_arg_validator_positive_number(void)
+struct dj_arg_validator
+d_arg_validator_positive_number(void)
 {
     struct dj_arg_validator validator =
         d_arg_validator_range_double(DBL_MIN * DBL_EPSILON,
@@ -2112,7 +2177,8 @@ struct dj_arg_validator d_arg_validator_positive_number(void)
 d_arg_validator_non_negative_number
   CLI11's NonNegativeNumber: a `double` range from 0 to the largest value.
 */
-struct dj_arg_validator d_arg_validator_non_negative_number(void)
+struct dj_arg_validator
+d_arg_validator_non_negative_number(void)
 {
     struct dj_arg_validator validator =
         d_arg_validator_range_double(0.0,
@@ -2139,21 +2205,22 @@ struct dj_arg_validator d_arg_validator_non_negative_number(void)
  * within; single or back quotes come off, nothing more.
  */
 D_STATIC
-int d_arg_internal_validator_unquote(
+int
+d_arg_internal_validator_unquote(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
 )
 {
-    const struct dj_pack_text inner = d_arg_internal_span(_value.data + 1,
-                                                         _value.length - 2u);
-
     // a binary string
     if (d_arg_internal_is_binary_string(_value))
     {
         return d_arg_internal_extract_binary(_value,
                                              _out);
     }
+
+    const struct dj_pack_text inner = d_arg_internal_span(_value.data + 1,
+                                                          _value.length - 2u);
 
     // double quotes, with escapes
     if ( (_value.data[0] == '"') &&
@@ -2185,21 +2252,22 @@ int d_arg_internal_validator_unquote(
  * invalid_argument's what().
  */
 D_STATIC
-int d_arg_internal_validator_escaped_validate(
+int
+d_arg_internal_validator_escaped_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_pack_text value  = _validation->value;
-    const bool               quoted = ( (value.length > 1u)                 &&
-                                        (memchr("\"'`",
-                                                value.data[0],
-                                                3u) != NULL)                &&
-                                        (value.data[0] ==
-                                         value.data[value.length - 1u]) );
+    const bool                quoted = ( (value.length > 1u)                 &&
+                                         (memchr("\"'`",
+                                                 value.data[0],
+                                                 3u) != NULL)                &&
+                                         (value.data[0] ==
+                                          value.data[value.length - 1u]) );
     struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer      error  = D_ARG_BUFFER_INIT;
-    int                      status = D_ARG_OK;
+    int                       status = D_ARG_OK;
 
     (void)_validator;
 
@@ -2247,7 +2315,8 @@ d_arg_validator_escaped_string
   The default validator with the EscapedString function, described by
 nothing.
 */
-struct dj_arg_validator d_arg_validator_escaped_string(void)
+struct dj_arg_validator
+d_arg_validator_escaped_string(void)
 {
     struct dj_arg_validator validator = VALIDATOR_DEFAULT;
 

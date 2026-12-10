@@ -11,11 +11,27 @@
 * peer and drains the other toward the peer, and the library never sees a
 * transport.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/tls/tls_openssl.h"
+*     const struct dj_tls_engine* e = d_tls_engine_openssl();
+*   and hand it to d_tls_context_init (tls.h). Link tls_openssl.c and the
+* library where it is compiled.
+*
+* OPTIONS
+* -------
+*   None of its own: a context's dj_tls_config.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tls.h's D_CFG_TLS_OPENSSL: off, or no library, and d_tls_engine_openssl
+* returns NULL.
+*
 *
 * path:      /inc/djinterp/modules/net/c/tls/tls_openssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -26,12 +42,12 @@ TABLE OF CONTENTS
     1.  OpenSSL
 */
 
-#ifndef DJINTERP_C_NET_TLS_TLS_OPENSSL_H
-#define DJINTERP_C_NET_TLS_TLS_OPENSSL_H 1
+#ifndef DJINTERP_C_NET_TLS_OPENSSL_H
+#define DJINTERP_C_NET_TLS_OPENSSL_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./tls.h"             // dj_tls_engine
+#include "../../../../c/djinterp.h"  // framework root
+#include "./tls.h"                   // dj_tls_engine
 
 
 D_EXTERN_C_BEGIN
@@ -69,10 +85,12 @@ D_EXTERN_C_BEGIN
  *
  * @return the engine, or `NULL` if D_INTERNAL_TLS_OPENSSL is 0.
  */
-D_NODISCARD const struct dj_tls_engine* d_tls_engine_openssl(void);
+D_NODISCARD
+const struct dj_tls_engine*
+d_tls_engine_openssl(void);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_TLS_TLS_OPENSSL_H
+#endif  // DJINTERP_C_NET_TLS_OPENSSL_H

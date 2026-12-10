@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_formatter_tests.h"  // corresponding header
 // std
@@ -1809,8 +1809,8 @@ static const size_t COLUMNS_COUNT =
  * @param[in]     _tag   the case's tag.
  * @param[in]     _text  the text.
  */
-static
-void d_tests_arg_formatter_put(
+static void
+d_tests_arg_formatter_put(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     struct dj_pack_text      _text
@@ -1863,8 +1863,8 @@ void d_tests_arg_formatter_put(
  * @param[in]     _prefix   the words before the command's name.
  * @param[in]     _mode     a dj_arg_help_mode value.
  */
-static
-void d_tests_arg_formatter_help(
+static void
+d_tests_arg_formatter_help(
     struct dj_tests_arg_run*     _run,
     const char*                  _tag,
     const struct dj_arg_command* _command,
@@ -1873,10 +1873,10 @@ void d_tests_arg_formatter_help(
 )
 {
     struct dj_arg_buffer help   = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_help(_command,
-                                            d_pack_text_from_cstr(_prefix),
-                                            _mode,
-                                            d_arg_buffer_sink(&help));
+    const int            status = d_arg_help(_command,
+                                             d_pack_text_from_cstr(_prefix),
+                                             _mode,
+                                             d_arg_buffer_sink(&help));
 
     // the help, or what stopped it
     if (status == D_ARG_OK)
@@ -1909,8 +1909,8 @@ void d_tests_arg_formatter_help(
  * @param[in]     _description  the option's description.
  * @return the option; NULL when it was not made, which fails the run.
  */
-static
-struct dj_arg_option* d_tests_arg_formatter_bound(
+static struct dj_arg_option*
+d_tests_arg_formatter_bound(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     const char*              _names,
@@ -1918,9 +1918,9 @@ struct dj_arg_option* d_tests_arg_formatter_bound(
     const char*              _description
 )
 {
-    void* const variable = d_tests_arg_keep(
-                               _run,
-                               sizeof(union dj_tests_arg_formatter_variable));
+    void* const variable =
+        d_tests_arg_keep(_run,
+                         sizeof(union dj_tests_arg_formatter_variable));
 
     // a variable that could not be kept has failed the run
     if (!variable)
@@ -1952,8 +1952,8 @@ struct dj_arg_option* d_tests_arg_formatter_bound(
  * @param[in]     _description  the flag's description.
  * @return the flag; NULL when it was not made, which fails the run.
  */
-static
-struct dj_arg_option* d_tests_arg_formatter_bound_flag(
+static struct dj_arg_option*
+d_tests_arg_formatter_bound_flag(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     const char*              _names,
@@ -1961,9 +1961,9 @@ struct dj_arg_option* d_tests_arg_formatter_bound_flag(
     const char*              _description
 )
 {
-    void* const variable = d_tests_arg_keep(
-                               _run,
-                               sizeof(union dj_tests_arg_formatter_variable));
+    void* const variable =
+        d_tests_arg_keep(_run,
+                         sizeof(union dj_tests_arg_formatter_variable));
 
     // a variable that could not be kept has failed the run
     if (!variable)
@@ -1994,8 +1994,8 @@ struct dj_arg_option* d_tests_arg_formatter_bound_flag(
  * @param[in]     _description  the option's description.
  * @return the option; NULL when it was not made.
  */
-static
-struct dj_arg_option* d_tests_arg_formatter_vector(
+static struct dj_arg_option*
+d_tests_arg_formatter_vector(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _type_name,
@@ -2003,8 +2003,8 @@ struct dj_arg_option* d_tests_arg_formatter_vector(
 )
 {
     struct dj_arg_option* const option = d_arg_command_add_option(_command,
-                                                                 _names,
-                                                                 _description);
+                                                                  _names,
+                                                                  _description);
 
     (void)d_arg_option_set_type_name(option,
                                      _type_name);
@@ -2023,8 +2023,8 @@ struct dj_arg_option* d_tests_arg_formatter_vector(
  * @param[in] _context  the text.
  * @return the sink's status.
  */
-static
-int d_tests_arg_formatter_text(
+static int
+d_tests_arg_formatter_text(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -2044,8 +2044,8 @@ int d_tests_arg_formatter_text(
  * @param[in]     _line  the line, without the program's name.
  * @return the parse's status.
  */
-static
-int d_tests_arg_formatter_parse(
+static int
+d_tests_arg_formatter_parse(
     struct dj_tests_arg_run* _run,
     const char*              _line
 )
@@ -2066,8 +2066,8 @@ int d_tests_arg_formatter_parse(
  * @param[in]     _error_output  whether the error output is added rather
  *                               than the output.
  */
-static
-void d_tests_arg_formatter_ended(
+static void
+d_tests_arg_formatter_ended(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _status,
@@ -2097,8 +2097,8 @@ void d_tests_arg_formatter_ended(
  * @param[in]     _tag   the case's tag.
  * @param[in]     _line  the line, without the program's name.
  */
-static
-void d_tests_arg_formatter_failed(
+static void
+d_tests_arg_formatter_failed(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _line
@@ -2125,8 +2125,8 @@ void d_tests_arg_formatter_failed(
  * @param[in]     _tag    the case's tag.
  * @param[in]     _ratio  the ratio.
  */
-static
-void d_tests_arg_formatter_ratio(
+static void
+d_tests_arg_formatter_ratio(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app,
     const char*              _tag,
@@ -2171,8 +2171,8 @@ void d_tests_arg_formatter_ratio(
  * @param[out] _out        what the step appends to.
  * @return D_ARG_OK, or the status that stopped the step.
  */
-static
-int d_tests_arg_formatter_desc(
+static int
+d_tests_arg_formatter_desc(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -2203,8 +2203,8 @@ int d_tests_arg_formatter_desc(
  * @param[out] _out         what the step appends to.
  * @return D_ARG_OK, or the status that stopped the step.
  */
-static
-int d_tests_arg_formatter_name(
+static int
+d_tests_arg_formatter_name(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
@@ -2232,8 +2232,8 @@ int d_tests_arg_formatter_name(
  * @param[out] _out        what the step appends to.
  * @return D_ARG_OK, or the buffer's status.
  */
-static
-int d_tests_arg_formatter_footer(
+static int
+d_tests_arg_formatter_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -2257,8 +2257,8 @@ int d_tests_arg_formatter_footer(
  * @param[out] _out         what the step appends to.
  * @return D_ARG_OK, or the status that stopped the step.
  */
-static
-int d_tests_arg_formatter_group(
+static int
+d_tests_arg_formatter_group(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
@@ -2274,7 +2274,8 @@ int d_tests_arg_formatter_group(
 
     // each option, while each is written
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _options->count);
+         ( (status == D_ARG_OK) &&
+           (index < _options->count) );
          ++index)
     {
         status = d_arg_format_option(_formatter,
@@ -2294,8 +2295,8 @@ int d_tests_arg_formatter_group(
  * @param[out] _out        what the step appends to.
  * @return D_ARG_OK, or the buffer's status.
  */
-static
-int d_tests_arg_formatter_subcommand(
+static int
+d_tests_arg_formatter_subcommand(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -2319,8 +2320,8 @@ int d_tests_arg_formatter_subcommand(
  * @param[out] _out        what the step appends to.
  * @return D_ARG_OK, or the buffer's status.
  */
-static
-int d_tests_arg_formatter_whole(
+static int
+d_tests_arg_formatter_whole(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -2347,8 +2348,8 @@ int d_tests_arg_formatter_whole(
  * @return the formatter, as d_arg_formatter_init makes it but for its
  *         steps; NULL when it could not be kept, which fails the run.
  */
-static
-struct dj_arg_formatter* d_tests_arg_formatter_kept(
+static struct dj_arg_formatter*
+d_tests_arg_formatter_kept(
     struct dj_tests_arg_run*              _run,
     const struct dj_arg_formatter_vtable* _vtable
 )
@@ -2378,8 +2379,8 @@ struct dj_arg_formatter* d_tests_arg_formatter_kept(
  * @return the formatter; NULL when it could not be kept, which fails the
  *         run.
  */
-static
-struct dj_arg_formatter* d_tests_arg_formatter_custom(
+static struct dj_arg_formatter*
+d_tests_arg_formatter_custom(
     struct dj_tests_arg_run* _run
 )
 {
@@ -2406,8 +2407,8 @@ struct dj_arg_formatter* d_tests_arg_formatter_custom(
  * @return the formatter; NULL when it could not be kept, which fails the
  *         run.
  */
-static
-struct dj_arg_formatter* d_tests_arg_formatter_lambda(
+static struct dj_arg_formatter*
+d_tests_arg_formatter_lambda(
     struct dj_tests_arg_run* _run
 )
 {
@@ -2430,8 +2431,8 @@ struct dj_arg_formatter* d_tests_arg_formatter_lambda(
  * @param[out] _out      the buffer.
  * @return d_arg_help's status.
  */
-static
-int d_tests_arg_formatter_make(
+static int
+d_tests_arg_formatter_make(
     const struct dj_arg_command* _command,
     int                          _mode,
     struct dj_arg_buffer*        _out
@@ -2453,8 +2454,8 @@ int d_tests_arg_formatter_make(
  * @param[in] _text  the text.
  * @return the length, 0 for a text of no such line.
  */
-static
-size_t d_tests_arg_formatter_longest(
+static size_t
+d_tests_arg_formatter_longest(
     struct dj_pack_text _text
 )
 {
@@ -2501,8 +2502,8 @@ size_t d_tests_arg_formatter_longest(
  *
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_build_group(
+static void
+d_tests_arg_formatter_build_group(
     struct dj_arg_command* _app
 )
 {
@@ -2551,8 +2552,8 @@ void d_tests_arg_formatter_build_group(
  *
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_build(
+static void
+d_tests_arg_formatter_build(
     struct dj_arg_command* _app
 )
 {
@@ -2600,8 +2601,8 @@ void d_tests_arg_formatter_build(
  * @param[in] _context  unused.
  * @return D_ARG_ERROR_CONVERSION.
  */
-static
-int d_tests_arg_formatter_unusable(
+static int
+d_tests_arg_formatter_unusable(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -2623,8 +2624,8 @@ int d_tests_arg_formatter_unusable(
  * @param[in] _size     unused.
  * @return 0.
  */
-static
-size_t d_tests_arg_formatter_refuse(
+static size_t
+d_tests_arg_formatter_refuse(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -2644,8 +2645,8 @@ size_t d_tests_arg_formatter_refuse(
  * @param[in] _what  what it is, printed when it did not.
  * @return `_held`.
  */
-static
-bool d_tests_arg_formatter_held(
+static bool
+d_tests_arg_formatter_held(
     bool        _held,
     const char* _what
 )
@@ -2667,8 +2668,8 @@ bool d_tests_arg_formatter_held(
  * @param[in] _text  the text.
  * @return whether the two are the same.
  */
-static
-bool d_tests_arg_formatter_is(
+static bool
+d_tests_arg_formatter_is(
     struct dj_pack_text _span,
     const char*         _text
 )
@@ -2690,8 +2691,8 @@ bool d_tests_arg_formatter_is(
  * @param[in] _text       the label expected.
  * @return whether d_arg_formatter_label gives the text.
  */
-static
-bool d_tests_arg_formatter_labelled(
+static bool
+d_tests_arg_formatter_labelled(
     const struct dj_arg_formatter* _formatter,
     const char*                    _key,
     const char*                    _text
@@ -2713,8 +2714,8 @@ bool d_tests_arg_formatter_labelled(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h01(
+static void
+d_tests_arg_formatter_h01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2738,8 +2739,8 @@ void d_tests_arg_formatter_h01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h02(
+static void
+d_tests_arg_formatter_h02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2771,8 +2772,8 @@ void d_tests_arg_formatter_h02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h03(
+static void
+d_tests_arg_formatter_h03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2809,10 +2810,11 @@ void d_tests_arg_formatter_h03(
                                        "INT",
                                        "Values");
 
-    struct dj_arg_option* const two = d_tests_arg_formatter_vector(_app,
-                                                                  "--two",
-                                                                  "INT",
-                                                                  "Two values");
+    struct dj_arg_option* const two =
+        d_tests_arg_formatter_vector(_app,
+                                     "--two",
+                                     "INT",
+                                     "Two values");
 
     d_arg_option_set_expected(two,
                               2);
@@ -2865,8 +2867,8 @@ void d_tests_arg_formatter_h03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h04(
+static void
+d_tests_arg_formatter_h04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2891,8 +2893,8 @@ void d_tests_arg_formatter_h04(
                                            "Count");
 
     struct dj_arg_option* const variable = d_arg_command_add_flag(_app,
-                                                                 "--env-flag",
-                                                                 "env");
+                                                                  "--env-flag",
+                                                                  "env");
 
     (void)d_arg_option_set_env_name(variable,
                                     "MY_FLAG");
@@ -2919,8 +2921,8 @@ void d_tests_arg_formatter_h04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h05(
+static void
+d_tests_arg_formatter_h05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2929,14 +2931,14 @@ void d_tests_arg_formatter_h05(
                                         "Links");
 
     struct dj_arg_option* const bravo   = d_arg_command_add_flag(_app,
-                                                                "-b,--bravo",
-                                                                "Bravo");
+                                                                 "-b,--bravo",
+                                                                 "Bravo");
     struct dj_arg_option* const charlie = d_arg_command_add_flag(_app,
-                                                                "-c",
-                                                                "Charlie");
+                                                                 "-c",
+                                                                 "Charlie");
     struct dj_arg_option* const zulu    = d_arg_command_add_flag(_app,
-                                                                "--zulu",
-                                                                "Zulu");
+                                                                 "--zulu",
+                                                                 "Zulu");
     struct dj_arg_option* const alpha   =
         d_tests_arg_formatter_bound(_run,
                                     _app,
@@ -2954,8 +2956,8 @@ void d_tests_arg_formatter_h05(
                              charlie);
 
     struct dj_arg_option* const delta = d_arg_command_add_flag(_app,
-                                                              "--delta",
-                                                              "Delta");
+                                                               "--delta",
+                                                               "Delta");
 
     (void)d_arg_option_excludes(delta,
                                 bravo);
@@ -2995,7 +2997,8 @@ d_tests_arg_formatter_basics
     the flags' values left out
   - needs, excludes and an environment variable
 */
-bool d_tests_arg_formatter_basics(void)
+bool
+d_tests_arg_formatter_basics(void)
 {
     return d_tests_arg_steps("BASICS",
                              BASIC_STEPS,
@@ -3015,8 +3018,8 @@ bool d_tests_arg_formatter_basics(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h06(
+static void
+d_tests_arg_formatter_h06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3051,7 +3054,7 @@ void d_tests_arg_formatter_h06(
                                     D_ARG_BUILTIN_INT,
                                     "In range");
     const struct dj_arg_validator in_range = d_arg_validator_range_long(1,
-                                                                       10);
+                                                                        10);
 
     (void)d_arg_option_check(range,
                              in_range,
@@ -3064,7 +3067,7 @@ void d_tests_arg_formatter_h06(
                                     D_ARG_BUILTIN_INT,
                                     "Two checks");
     const struct dj_arg_validator again    = d_arg_validator_range_long(1,
-                                                                       10);
+                                                                        10);
     const struct dj_arg_validator positive = d_arg_validator_positive_number();
 
     (void)d_arg_option_check(both,
@@ -3074,10 +3077,11 @@ void d_tests_arg_formatter_h06(
                              positive,
                              NULL);
 
-    struct dj_arg_option* const list = d_tests_arg_formatter_vector(_app,
-                                                                   "--list",
-                                                                   "TEXT",
-                                                                   "Delimited");
+    struct dj_arg_option* const list =
+        d_tests_arg_formatter_vector(_app,
+                                     "--list",
+                                     "TEXT",
+                                     "Delimited");
 
     d_arg_option_set_delimiter(list,
                                ',');
@@ -3147,8 +3151,8 @@ void d_tests_arg_formatter_h06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h07(
+static void
+d_tests_arg_formatter_h07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3157,29 +3161,29 @@ void d_tests_arg_formatter_h07(
                                         "Groups");
 
     struct dj_arg_option* const first = d_arg_command_add_flag(_app,
-                                                              "--first",
-                                                              "First");
+                                                               "--first",
+                                                               "First");
 
     (void)d_arg_option_set_group(first,
                                  "Group A");
 
     struct dj_arg_option* const second = d_arg_command_add_flag(_app,
-                                                               "--second",
-                                                               "Second");
+                                                                "--second",
+                                                                "Second");
 
     (void)d_arg_option_set_group(second,
                                  "Group B");
 
     struct dj_arg_option* const third = d_arg_command_add_flag(_app,
-                                                              "--third",
-                                                              "Third");
+                                                               "--third",
+                                                               "Third");
 
     (void)d_arg_option_set_group(third,
                                  "Group A");
 
     struct dj_arg_option* const hidden = d_arg_command_add_flag(_app,
-                                                               "--hidden",
-                                                               "Hidden");
+                                                                "--hidden",
+                                                                "Hidden");
 
     (void)d_arg_option_set_group(hidden,
                                  "");
@@ -3223,8 +3227,8 @@ void d_tests_arg_formatter_h07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h26(
+static void
+d_tests_arg_formatter_h26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3233,18 +3237,19 @@ void d_tests_arg_formatter_h26(
                                         "Sizes");
 
     struct dj_arg_option* const pair = d_arg_command_add_option(_app,
-                                                               "--pair",
-                                                               "A pair");
+                                                                "--pair",
+                                                                "A pair");
 
     (void)d_arg_option_set_type_name(pair,
                                      "[INT,INT]");
     d_arg_option_set_type_size(pair,
                                2);
 
-    struct dj_arg_option* const pairs = d_tests_arg_formatter_vector(_app,
-                                                                    "--pairs",
-                                                                    "[INT,INT]",
-                                                                    "Pairs");
+    struct dj_arg_option* const pairs =
+        d_tests_arg_formatter_vector(_app,
+                                     "--pairs",
+                                     "[INT,INT]",
+                                     "Pairs");
 
     d_arg_option_set_type_size(pairs,
                                2);
@@ -3293,8 +3298,8 @@ void d_tests_arg_formatter_h26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h34(
+static void
+d_tests_arg_formatter_h34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3302,9 +3307,10 @@ void d_tests_arg_formatter_h34(
     (void)d_arg_command_set_description(_app,
                                         "Flag text");
 
-    struct dj_arg_option* const must = d_arg_command_add_flag(_app,
-                                                             "--must",
-                                                             "A required flag");
+    struct dj_arg_option* const must =
+        d_arg_command_add_flag(_app,
+                               "--must",
+                               "A required flag");
 
     d_arg_option_set_required(must,
                               true);
@@ -3363,7 +3369,8 @@ d_tests_arg_formatter_option_text
   - flags, which show REQUIRED and a default, and an option of no type size,
     which shows neither its type nor its default
 */
-bool d_tests_arg_formatter_option_text(void)
+bool
+d_tests_arg_formatter_option_text(void)
 {
     return d_tests_arg_steps("OPTION_TEXT",
                              OPTION_TEXT_STEPS,
@@ -3382,8 +3389,8 @@ bool d_tests_arg_formatter_option_text(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h08(
+static void
+d_tests_arg_formatter_h08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3442,32 +3449,32 @@ void d_tests_arg_formatter_h08(
                                     D_ARG_BUILTIN_INT,
                                     "range");
     const struct dj_arg_validator in_range = d_arg_validator_range_long(1,
-                                                                       10);
+                                                                        10);
 
     (void)d_arg_option_check(range,
                              in_range,
                              NULL);
 
     struct dj_arg_option* const x = d_arg_command_add_flag(_app,
-                                                          "-x",
-                                                          "X");
+                                                           "-x",
+                                                           "X");
     struct dj_arg_option* const y = d_arg_command_add_flag(_app,
-                                                          "-y",
-                                                          "Y");
+                                                           "-y",
+                                                           "Y");
 
     (void)d_arg_option_needs(y,
                              x);
 
     struct dj_arg_option* const w = d_arg_command_add_flag(_app,
-                                                          "-w",
-                                                          "W");
+                                                           "-w",
+                                                           "W");
 
     (void)d_arg_option_excludes(w,
                                 x);
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "A sub");
+                                                                    "sub",
+                                                                    "A sub");
 
     d_arg_command_set_required(sub,
                                true);
@@ -3508,7 +3515,8 @@ d_tests_arg_formatter_labels
   - every word help shows translated, and a type name with its validator's
   - the usage word, after the root loses its name
 */
-bool d_tests_arg_formatter_labels(void)
+bool
+d_tests_arg_formatter_labels(void)
 {
     return d_tests_arg_steps("LABELS",
                              LABEL_STEPS,
@@ -3526,8 +3534,8 @@ bool d_tests_arg_formatter_labels(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h09(
+static void
+d_tests_arg_formatter_h09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3593,8 +3601,8 @@ void d_tests_arg_formatter_h09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h25(
+static void
+d_tests_arg_formatter_h25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3633,8 +3641,8 @@ void d_tests_arg_formatter_h25(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h25b(
+static void
+d_tests_arg_formatter_h25b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3661,8 +3669,8 @@ void d_tests_arg_formatter_h25b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h29(
+static void
+d_tests_arg_formatter_h29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3722,7 +3730,8 @@ right_column_width.
   - columns too narrow for anything, and none at all
   - an option group's aliases, at the default width and a narrow one
 */
-bool d_tests_arg_formatter_widths(void)
+bool
+d_tests_arg_formatter_widths(void)
 {
     return d_tests_arg_steps("WIDTHS",
                              WIDTH_STEPS,
@@ -3740,8 +3749,8 @@ bool d_tests_arg_formatter_widths(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10a(
+static void
+d_tests_arg_formatter_h10a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3760,8 +3769,8 @@ void d_tests_arg_formatter_h10a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10b(
+static void
+d_tests_arg_formatter_h10b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3780,8 +3789,8 @@ void d_tests_arg_formatter_h10b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10c(
+static void
+d_tests_arg_formatter_h10c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3800,8 +3809,8 @@ void d_tests_arg_formatter_h10c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10d(
+static void
+d_tests_arg_formatter_h10d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3820,8 +3829,8 @@ void d_tests_arg_formatter_h10d(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10e(
+static void
+d_tests_arg_formatter_h10e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3840,8 +3849,8 @@ void d_tests_arg_formatter_h10e(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10f(
+static void
+d_tests_arg_formatter_h10f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3860,8 +3869,8 @@ void d_tests_arg_formatter_h10f(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10g(
+static void
+d_tests_arg_formatter_h10g(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3880,8 +3889,8 @@ void d_tests_arg_formatter_h10g(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h10h(
+static void
+d_tests_arg_formatter_h10h(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3922,7 +3931,8 @@ ends.
   - ratios of 6/30, 0, 1/2, 2, -1/4, -4, 1 and 0.7, over options and flags of
     many short and long names
 */
-bool d_tests_arg_formatter_alignment(void)
+bool
+d_tests_arg_formatter_alignment(void)
 {
     return d_tests_arg_steps("ALIGNMENT",
                              ALIGNMENT_STEPS,
@@ -3942,8 +3952,8 @@ bool d_tests_arg_formatter_alignment(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h11a(
+static void
+d_tests_arg_formatter_h11a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4012,8 +4022,8 @@ void d_tests_arg_formatter_h11a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h12(
+static void
+d_tests_arg_formatter_h12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4052,8 +4062,8 @@ void d_tests_arg_formatter_h12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h24(
+static void
+d_tests_arg_formatter_h24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4108,7 +4118,8 @@ tabs and UTF-8.
     description
   - UTF-8 text wrapped by its bytes, as CLI11 counts it
 */
-bool d_tests_arg_formatter_paragraphs(void)
+bool
+d_tests_arg_formatter_paragraphs(void)
 {
     return d_tests_arg_steps("PARAGRAPHS",
                              PARAGRAPH_STEPS,
@@ -4126,8 +4137,8 @@ bool d_tests_arg_formatter_paragraphs(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13a(
+static void
+d_tests_arg_formatter_h13a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4151,8 +4162,8 @@ void d_tests_arg_formatter_h13a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13b(
+static void
+d_tests_arg_formatter_h13b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4176,8 +4187,8 @@ void d_tests_arg_formatter_h13b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13c(
+static void
+d_tests_arg_formatter_h13c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4202,8 +4213,8 @@ void d_tests_arg_formatter_h13c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13d(
+static void
+d_tests_arg_formatter_h13d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4228,8 +4239,8 @@ void d_tests_arg_formatter_h13d(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13e(
+static void
+d_tests_arg_formatter_h13e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4254,8 +4265,8 @@ void d_tests_arg_formatter_h13e(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13f(
+static void
+d_tests_arg_formatter_h13f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4279,8 +4290,8 @@ void d_tests_arg_formatter_h13f(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13g(
+static void
+d_tests_arg_formatter_h13g(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4306,8 +4317,8 @@ void d_tests_arg_formatter_h13g(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h13h(
+static void
+d_tests_arg_formatter_h13h(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4329,8 +4340,8 @@ void d_tests_arg_formatter_h13h(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14b(
+static void
+d_tests_arg_formatter_h14b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4357,8 +4368,8 @@ void d_tests_arg_formatter_h14b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14c(
+static void
+d_tests_arg_formatter_h14c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4386,8 +4397,8 @@ void d_tests_arg_formatter_h14c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14d(
+static void
+d_tests_arg_formatter_h14d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4439,7 +4450,8 @@ d_tests_arg_formatter_requirements
     without a description
   - subcommand counts exact, ranged and open
 */
-bool d_tests_arg_formatter_requirements(void)
+bool
+d_tests_arg_formatter_requirements(void)
 {
     return d_tests_arg_steps("REQUIREMENTS",
                              REQUIREMENT_STEPS,
@@ -4457,8 +4469,8 @@ bool d_tests_arg_formatter_requirements(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14(
+static void
+d_tests_arg_formatter_h14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4500,16 +4512,17 @@ void d_tests_arg_formatter_h14(
     (void)d_arg_command_set_group(admin2,
                                   "admin");
 
-    struct dj_arg_command* const hidden = d_arg_command_add_subcommand(_app,
-                                                                      "hidden",
-                                                                      "Hidden");
+    struct dj_arg_command* const hidden =
+        d_arg_command_add_subcommand(_app,
+                                     "hidden",
+                                     "Hidden");
 
     (void)d_arg_command_set_group(hidden,
                                   "");
 
     struct dj_arg_command* const off = d_arg_command_add_subcommand(_app,
-                                                                   "off",
-                                                                   "Disabled");
+                                                                    "off",
+                                                                    "Disabled");
 
     d_arg_command_set_disabled(off,
                                true);
@@ -4539,8 +4552,8 @@ void d_tests_arg_formatter_h14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14e(
+static void
+d_tests_arg_formatter_h14e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4549,8 +4562,8 @@ void d_tests_arg_formatter_h14e(
                                         "Subs");
 
     struct dj_arg_command* const one = d_arg_command_add_subcommand(_app,
-                                                                   "one",
-                                                                   "One");
+                                                                    "one",
+                                                                    "One");
 
     d_arg_command_set_disabled(one,
                                true);
@@ -4569,8 +4582,8 @@ void d_tests_arg_formatter_h14e(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h14f(
+static void
+d_tests_arg_formatter_h14f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4579,8 +4592,8 @@ void d_tests_arg_formatter_h14f(
                                         "Subs");
 
     struct dj_arg_command* const one = d_arg_command_add_subcommand(_app,
-                                                                   "one",
-                                                                   "One");
+                                                                    "one",
+                                                                    "One");
 
     (void)d_arg_command_set_group(one,
                                   "");
@@ -4599,8 +4612,8 @@ void d_tests_arg_formatter_h14f(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h17(
+static void
+d_tests_arg_formatter_h17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4629,8 +4642,8 @@ void d_tests_arg_formatter_h17(
                                       "positional");
 
     struct dj_arg_command* const sub3 = d_arg_command_add_subcommand(_app,
-                                                                    "",
-                                                                    "Grouped");
+                                                                     "",
+                                                                     "Grouped");
 
     (void)d_arg_command_add_flag(sub3,
                                  "--insub3",
@@ -4655,8 +4668,8 @@ void d_tests_arg_formatter_h17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h27a(
+static void
+d_tests_arg_formatter_h27a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4668,8 +4681,8 @@ void d_tests_arg_formatter_h27a(
                                           "all");
 
     struct dj_arg_command* const g = d_arg_command_add_option_group(_app,
-                                                                   "G",
-                                                                   "group g");
+                                                                    "G",
+                                                                    "group g");
 
     (void)d_arg_command_add_flag(g,
                                  "--gf",
@@ -4706,8 +4719,8 @@ void d_tests_arg_formatter_h27a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h28a(
+static void
+d_tests_arg_formatter_h28a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4731,8 +4744,8 @@ void d_tests_arg_formatter_h28a(
                                  "x");
 
     struct dj_arg_command* const beta = d_arg_command_add_subcommand(_app,
-                                                                    "beta",
-                                                                    "");
+                                                                     "beta",
+                                                                     "");
 
     (void)d_arg_command_add_flag(beta,
                                  "--y",
@@ -4779,7 +4792,8 @@ d_tests_arg_formatter_subcommands
   - a subcommand moved into an option group, in plain and expanded help
   - requirements and aliases in expanded help
 */
-bool d_tests_arg_formatter_subcommands(void)
+bool
+d_tests_arg_formatter_subcommands(void)
 {
     return d_tests_arg_steps("SUBCOMMANDS",
                              SUBCOMMAND_STEPS,
@@ -4798,8 +4812,8 @@ bool d_tests_arg_formatter_subcommands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h15a(
+static void
+d_tests_arg_formatter_h15a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4813,23 +4827,23 @@ void d_tests_arg_formatter_h15a(
                                           "Expand all help");
 
     struct dj_arg_command* const one = d_arg_command_add_subcommand(_app,
-                                                                   "one",
-                                                                   "First");
+                                                                    "one",
+                                                                    "First");
 
     (void)d_arg_command_add_flag(one,
                                  "--in-one",
                                  "Flag in one");
 
     struct dj_arg_command* const two = d_arg_command_add_subcommand(_app,
-                                                                   "two",
-                                                                   "Second");
+                                                                    "two",
+                                                                    "Second");
 
     (void)d_arg_command_set_footer(two,
                                    "Two footer");
 
     struct dj_arg_command* const deep = d_arg_command_add_subcommand(two,
-                                                                    "deep",
-                                                                    "Deep");
+                                                                     "deep",
+                                                                     "Deep");
 
     (void)d_tests_arg_formatter_bound(_run,
                                       deep,
@@ -4850,8 +4864,8 @@ void d_tests_arg_formatter_h15a(
                                   "2");
 
     struct dj_arg_command* const three = d_arg_command_add_subcommand(_app,
-                                                                     "three",
-                                                                     "Third");
+                                                                      "three",
+                                                                      "Third");
 
     (void)d_arg_command_set_footer(three,
                                    "");
@@ -4919,7 +4933,8 @@ AppFormatMode::Sub.
     and a deeper one's
   - footers, an alias and a required positional on the way
 */
-bool d_tests_arg_formatter_expanded(void)
+bool
+d_tests_arg_formatter_expanded(void)
 {
     return d_tests_arg_steps("EXPANDED",
                              EXPANDED_STEPS,
@@ -4938,8 +4953,8 @@ bool d_tests_arg_formatter_expanded(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h16a(
+static void
+d_tests_arg_formatter_h16a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5078,7 +5093,8 @@ subcommand among them.
   - groups in plain and expanded help
   - a group's own help, and a required group's as a subcommand's
 */
-bool d_tests_arg_formatter_option_groups(void)
+bool
+d_tests_arg_formatter_option_groups(void)
 {
     return d_tests_arg_steps("OPTION_GROUPS",
                              OPTION_GROUP_STEPS,
@@ -5097,8 +5113,8 @@ bool d_tests_arg_formatter_option_groups(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h18a(
+static void
+d_tests_arg_formatter_h18a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5107,16 +5123,17 @@ void d_tests_arg_formatter_h18a(
                                         "Parsed");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "The sub");
+                                                                    "sub",
+                                                                    "The sub");
 
     (void)d_arg_command_add_flag(sub,
                                  "--sf",
                                  "Sub flag");
 
-    struct dj_arg_command* const deeper = d_arg_command_add_subcommand(sub,
-                                                                      "deeper",
-                                                                      "Deeper");
+    struct dj_arg_command* const deeper =
+        d_arg_command_add_subcommand(sub,
+                                     "deeper",
+                                     "Deeper");
 
     (void)d_arg_command_add_flag(deeper,
                                  "--df",
@@ -5191,7 +5208,8 @@ help an exit writes.
   - help and help of everything from exit()
   - the help failure message after an option not found
 */
-bool d_tests_arg_formatter_parsed(void)
+bool
+d_tests_arg_formatter_parsed(void)
 {
     return d_tests_arg_steps("PARSED",
                              PARSED_STEPS,
@@ -5209,8 +5227,8 @@ bool d_tests_arg_formatter_parsed(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h19(
+static void
+d_tests_arg_formatter_h19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5225,15 +5243,15 @@ void d_tests_arg_formatter_h19(
                                  "Parent's shared");
 
     struct dj_arg_option* const other = d_arg_command_add_flag(_app,
-                                                              "--other",
-                                                              "Other group");
+                                                               "--other",
+                                                               "Other group");
 
     (void)d_arg_option_set_group(other,
                                  "Other");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "Sub");
+                                                                    "sub",
+                                                                    "Sub");
 
     d_arg_command_set_fallthrough(sub,
                                   true);
@@ -5255,8 +5273,8 @@ void d_tests_arg_formatter_h19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h33(
+static void
+d_tests_arg_formatter_h33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5268,8 +5286,8 @@ void d_tests_arg_formatter_h33(
                                  "Parent's shared");
 
     struct dj_arg_option* const other = d_arg_command_add_flag(_app,
-                                                              "--pf",
-                                                              "parent other");
+                                                               "--pf",
+                                                               "parent other");
 
     (void)d_arg_option_set_group(other,
                                  "Other");
@@ -5280,15 +5298,15 @@ void d_tests_arg_formatter_h33(
                                       "parent positional");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "Sub");
+                                                                    "sub",
+                                                                    "Sub");
 
     d_arg_command_set_fallthrough(sub,
                                   true);
 
     struct dj_arg_option* const shared = d_arg_command_add_flag(sub,
-                                                               "--shared",
-                                                               "Sub's shared");
+                                                                "--shared",
+                                                                "Sub's shared");
 
     (void)d_arg_option_set_group(shared,
                                  "Other");
@@ -5332,7 +5350,8 @@ beside its own.
   - the parent's options, but those the subcommand has by name
   - the parent's groups and positionals beside the subcommand's own
 */
-bool d_tests_arg_formatter_fallthrough(void)
+bool
+d_tests_arg_formatter_fallthrough(void)
 {
     return d_tests_arg_steps("FALLTHROUGH",
                              FALLTHROUGH_STEPS,
@@ -5350,8 +5369,8 @@ bool d_tests_arg_formatter_fallthrough(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20a(
+static void
+d_tests_arg_formatter_h20a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5375,8 +5394,8 @@ void d_tests_arg_formatter_h20a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20b(
+static void
+d_tests_arg_formatter_h20b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5402,8 +5421,8 @@ void d_tests_arg_formatter_h20b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20c(
+static void
+d_tests_arg_formatter_h20c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5431,8 +5450,8 @@ void d_tests_arg_formatter_h20c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20d(
+static void
+d_tests_arg_formatter_h20d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5458,8 +5477,8 @@ void d_tests_arg_formatter_h20d(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20e(
+static void
+d_tests_arg_formatter_h20e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5487,8 +5506,8 @@ void d_tests_arg_formatter_h20e(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h20f(
+static void
+d_tests_arg_formatter_h20f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5533,7 +5552,8 @@ footer().
   - a footer written by a function, and with text after it
   - a usage function that writes nothing
 */
-bool d_tests_arg_formatter_usage_and_footer(void)
+bool
+d_tests_arg_formatter_usage_and_footer(void)
 {
     return d_tests_arg_steps("USAGE_AND_FOOTER",
                              USAGE_STEPS,
@@ -5551,8 +5571,8 @@ bool d_tests_arg_formatter_usage_and_footer(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h21(
+static void
+d_tests_arg_formatter_h21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5583,8 +5603,8 @@ void d_tests_arg_formatter_h21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h21b(
+static void
+d_tests_arg_formatter_h21b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5611,8 +5631,8 @@ void d_tests_arg_formatter_h21b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h22a(
+static void
+d_tests_arg_formatter_h22a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5637,8 +5657,8 @@ void d_tests_arg_formatter_h22a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h22b(
+static void
+d_tests_arg_formatter_h22b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5668,8 +5688,8 @@ void d_tests_arg_formatter_h22b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h22c(
+static void
+d_tests_arg_formatter_h22c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5681,8 +5701,8 @@ void d_tests_arg_formatter_h22c(
                                       NULL);
 
     struct dj_arg_option* const hidden = d_arg_command_add_flag(_app,
-                                                               "--h",
-                                                               "hidden");
+                                                                "--h",
+                                                                "hidden");
 
     (void)d_arg_option_set_group(hidden,
                                  "");
@@ -5701,8 +5721,8 @@ void d_tests_arg_formatter_h22c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h23(
+static void
+d_tests_arg_formatter_h23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5771,7 +5791,8 @@ and retired options.
   - no help flag: alone, with a positional, with a hidden flag
   - deprecated and retired options
 */
-bool d_tests_arg_formatter_special_options(void)
+bool
+d_tests_arg_formatter_special_options(void)
 {
     return d_tests_arg_steps("SPECIAL_OPTIONS",
                              SPECIAL_STEPS,
@@ -5789,8 +5810,8 @@ bool d_tests_arg_formatter_special_options(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h30a(
+static void
+d_tests_arg_formatter_h30a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5819,16 +5840,16 @@ void d_tests_arg_formatter_h30a(
                                       "A positional");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "A sub");
+                                                                    "sub",
+                                                                    "A sub");
 
     (void)d_arg_command_add_flag(sub,
                                  "--sf",
                                  "sub flag");
 
     struct dj_arg_command* const g = d_arg_command_add_option_group(_app,
-                                                                   "G",
-                                                                   "group");
+                                                                    "G",
+                                                                    "group");
 
     (void)d_arg_command_add_flag(g,
                                  "--gf",
@@ -5854,8 +5875,8 @@ void d_tests_arg_formatter_h30a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h31a(
+static void
+d_tests_arg_formatter_h31a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5898,8 +5919,8 @@ void d_tests_arg_formatter_h31a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_h32a(
+static void
+d_tests_arg_formatter_h32a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5911,8 +5932,8 @@ void d_tests_arg_formatter_h32a(
                                           "all");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "A sub");
+                                                                    "sub",
+                                                                    "A sub");
 
     (void)d_arg_command_add_flag(sub,
                                  "--sf",
@@ -5963,7 +5984,8 @@ a function in place of the whole, and a subcommand's own formatter.
   - the whole of help replaced, with words of the caller's, and after a parse
   - a subcommand's own formatter, in its parent's expanded help and its own
 */
-bool d_tests_arg_formatter_replaced(void)
+bool
+d_tests_arg_formatter_replaced(void)
 {
     return d_tests_arg_steps("REPLACED",
                              REPLACED_STEPS,
@@ -5981,8 +6003,8 @@ bool d_tests_arg_formatter_replaced(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_l01(
+static void
+d_tests_arg_formatter_l01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6014,8 +6036,8 @@ void d_tests_arg_formatter_l01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_formatter_l02(
+static void
+d_tests_arg_formatter_l02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6062,7 +6084,8 @@ that help keeps within it.
   - help 40 wide, a name that cannot fit kept whole on its line
   - help 20 wide, narrower than the left column: a word to a line
 */
-bool d_tests_arg_formatter_line_width(void)
+bool
+d_tests_arg_formatter_line_width(void)
 {
     return d_tests_arg_steps("LINE_WIDTH",
                              LINE_WIDTH_STEPS,
@@ -6084,14 +6107,14 @@ bool d_tests_arg_formatter_line_width(void)
  * @param[in]     _command    the command.
  * @return whether every help was made, each line within its width.
  */
-static
-bool d_tests_arg_formatter_each_width(
+static bool
+d_tests_arg_formatter_each_width(
     struct dj_arg_formatter*     _formatter,
     const struct dj_arg_command* _command
 )
 {
     struct dj_arg_buffer help = D_ARG_BUFFER_INIT;
-    bool                held = true;
+    bool                 held = true;
 
     // each width, in plain and in expanded help
     for (size_t width = 40u; width < 80u; ++width)
@@ -6137,7 +6160,8 @@ the paragraphs narrowed, at every width.
     nested option groups included, but a word longer than its room
   - help leaves the formatter's own widths as they were
 */
-bool d_tests_arg_formatter_fitting(void)
+bool
+d_tests_arg_formatter_fitting(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
@@ -6168,9 +6192,9 @@ bool d_tests_arg_formatter_fitting(void)
                                               plain.data);
     const bool wraps       = (d_tests_arg_formatter_longest(
                                   d_arg_buffer_text(&plain)) > 60u);
-    const bool widths      = d_tests_arg_formatter_each_width(
-                                 &run.parser.formatter,
-                                 app);
+    const bool widths      =
+        d_tests_arg_formatter_each_width(&run.parser.formatter,
+                                         app);
     const bool untouched   =
         ( (run.parser.formatter.right_column_width == right)              &&
           (run.parser.formatter.description_paragraph_width == paragraph) );
@@ -6212,8 +6236,8 @@ bool d_tests_arg_formatter_fitting(void)
  * @param[in]     _own        the formatter's own line width; 0 for none.
  * @return whether the two were made, and the same.
  */
-static
-bool d_tests_arg_formatter_as_terminal(
+static bool
+d_tests_arg_formatter_as_terminal(
     const char*                  _what,
     struct dj_arg_formatter*     _formatter,
     const struct dj_arg_command* _command,
@@ -6222,13 +6246,13 @@ bool d_tests_arg_formatter_as_terminal(
 {
     struct dj_arg_buffer measured = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer expected = D_ARG_BUFFER_INIT;
-    const size_t        terminal = d_arg_terminal_width();
-    const size_t        limit    = (terminal > 0u) ? (terminal - 1u) : 0u;
-    const size_t        width    = ( (_own == 0u)    ||
-                                     ( (limit > 0u) &&
-                                       (limit < _own) ) )
-                                   ? limit
-                                   : _own;
+    const size_t         terminal = d_arg_terminal_width();
+    const size_t         limit    = (terminal > 0u) ? (terminal - 1u) : 0u;
+    const size_t         width    = ( (_own == 0u)    ||
+                                      ( (limit > 0u) &&
+                                        (limit < _own) ) )
+                                    ? limit
+                                    : _own;
 
     d_arg_formatter_set_flag(_formatter,
                              D_ARG_FORMAT_TERMINAL_WIDTH,
@@ -6271,8 +6295,8 @@ bool d_tests_arg_formatter_as_terminal(
  * @param[in,out] _run  the run, its root built.
  * @return whether every help was made and as expected.
  */
-static
-bool d_tests_arg_formatter_switching(
+static bool
+d_tests_arg_formatter_switching(
     struct dj_tests_arg_run* _run
 )
 {
@@ -6280,34 +6304,34 @@ bool d_tests_arg_formatter_switching(
     const struct dj_arg_command* const app       = &_run->parser.command;
     struct dj_arg_buffer               plain     = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer               off       = D_ARG_BUFFER_INIT;
-    const bool                        unset     = d_tests_arg_setenv("COLUMNS",
-                                                                     NULL);
-    const int                         made      =
+    const bool                         unset     = d_tests_arg_setenv("COLUMNS",
+                                                                      NULL);
+    const int                          made      =
         d_tests_arg_formatter_make(app,
                                    D_ARG_HELP_ALL,
                                    &plain);
-    const bool                        bare      =
+    const bool                         bare      =
         d_tests_arg_formatter_as_terminal("help, COLUMNS unset",
                                           formatter,
                                           app,
                                           0u);
-    const bool                        sixty     = d_tests_arg_setenv("COLUMNS",
-                                                                     "60");
-    const bool                        measured  =
+    const bool                         sixty     = d_tests_arg_setenv("COLUMNS",
+                                                                      "60");
+    const bool                         measured  =
         d_tests_arg_formatter_as_terminal("help, COLUMNS=60",
                                           formatter,
                                           app,
                                           0u);
-    const bool                        narrower  =
+    const bool                         narrower  =
         d_tests_arg_formatter_as_terminal("help, COLUMNS=60, 45 wide",
                                           formatter,
                                           app,
                                           45u);
-    const int                         remade    =
+    const int                          remade    =
         d_tests_arg_formatter_make(app,
                                    D_ARG_HELP_ALL,
                                    &off);
-    const bool                        ignored   =
+    const bool                         ignored   =
         d_tests_arg_same("help, the switch off",
                          d_arg_buffer_text(&off),
                          plain.data);
@@ -6332,8 +6356,8 @@ bool d_tests_arg_formatter_switching(
  *
  * @return whether every value was read as it should be.
  */
-static
-bool d_tests_arg_formatter_columns(void)
+static bool
+d_tests_arg_formatter_columns(void)
 {
     const bool first  = ( (d_tests_arg_setenv("COLUMNS",
                                               "60")) &&
@@ -6341,7 +6365,6 @@ bool d_tests_arg_formatter_columns(void)
     const bool second = ( (d_tests_arg_setenv("COLUMNS",
                                               "77")) &&
                           (d_arg_terminal_width() == 77u) );
-    bool       held   = true;
 
     // standard output a terminal, measured rather than read
     if ( (!first) ||
@@ -6351,6 +6374,8 @@ bool d_tests_arg_formatter_columns(void)
 
         return true;
     }
+
+    bool held = true;
 
     // each value, and the width read from it
     for (size_t index = 0u; index < COLUMNS_COUNT; ++index)
@@ -6388,12 +6413,13 @@ at the end.
   - where standard output is not a terminal, COLUMNS read when it is digits
     alone from 1 to 10000, and ignored otherwise
 */
-bool d_tests_arg_formatter_terminal(void)
+bool
+d_tests_arg_formatter_terminal(void)
 {
     struct dj_tests_arg_run      run      = { 0 };
     struct dj_arg_command* const app      = d_tests_arg_begin(&run);
-    const char* const           original = getenv("COLUMNS");
-    const bool                  had      = (original != NULL);
+    const char* const            original = getenv("COLUMNS");
+    const bool                   had      = (original != NULL);
     struct dj_arg_buffer         saved    = D_ARG_BUFFER_INIT;
 
     (void)d_arg_buffer_append_cstr(&saved,
@@ -6437,8 +6463,8 @@ bool d_tests_arg_formatter_terminal(void)
  * @param[in] _count     how many.
  * @return whether every call refused so.
  */
-static
-bool d_tests_arg_formatter_refused(
+static bool
+d_tests_arg_formatter_refused(
     const char* _what,
     const int*  _statuses,
     size_t      _count
@@ -6470,8 +6496,8 @@ bool d_tests_arg_formatter_refused(
  * @param[in,out] _run  the run, whose output help would be written to.
  * @return whether every call refused with D_ARG_ERROR_BAD_ARGUMENT.
  */
-static
-bool d_tests_arg_formatter_help_refusals(
+static bool
+d_tests_arg_formatter_help_refusals(
     struct dj_tests_arg_run* _run
 )
 {
@@ -6479,7 +6505,7 @@ bool d_tests_arg_formatter_help_refusals(
     const struct dj_pack_text          empty      = d_pack_text_from_cstr("");
     const struct dj_pack_sink          sink       =
         d_arg_buffer_sink(&_run->out);
-    const int                         refusals[] =
+    const int                          refusals[] =
     {
         d_arg_help(NULL,
                    empty,
@@ -6509,15 +6535,15 @@ bool d_tests_arg_formatter_help_refusals(
  * @param[in,out] _run  the run, whose output the steps would write to.
  * @return whether every call refused with D_ARG_ERROR_BAD_ARGUMENT.
  */
-static
-bool d_tests_arg_formatter_step_refusals(
+static bool
+d_tests_arg_formatter_step_refusals(
     struct dj_tests_arg_run* _run
 )
 {
     const struct dj_arg_command* const   app        = &_run->parser.command;
     const struct dj_arg_formatter* const formatter  = &_run->parser.formatter;
     const struct dj_pack_text            empty      = d_pack_text_from_cstr("");
-    const int                           refusals[] =
+    const int                            refusals[] =
     {
         d_arg_format_help(formatter,
                           app,
@@ -6567,12 +6593,13 @@ be written.
   - a usage function that fails: its status, nothing written
   - a sink that refuses the text: D_ARG_ERROR_FILE
 */
-bool d_tests_arg_formatter_refusals(void)
+bool
+d_tests_arg_formatter_refusals(void)
 {
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
     const struct dj_pack_text    empty = d_pack_text_from_cstr("");
-    const bool                  bad   =
+    const bool                   bad   =
         ( (app != NULL)                                    &&
           (d_tests_arg_formatter_help_refusals(&run))      &&
           (d_tests_arg_formatter_step_refusals(&run))      &&
@@ -6599,12 +6626,12 @@ bool d_tests_arg_formatter_refusals(void)
                                NULL);
 
     const struct dj_pack_sink refusing = { d_tests_arg_formatter_refuse,
-                                          NULL };
-    const int                refused  = d_arg_help(app,
-                                                   empty,
-                                                   (int)D_ARG_HELP_NORMAL,
-                                                   refusing);
-    const bool               held     =
+                                           NULL };
+    const int                 refused  = d_arg_help(app,
+                                                    empty,
+                                                    (int)D_ARG_HELP_NORMAL,
+                                                    refusing);
+    const bool                held     =
         ( (bad)                                &&
           (unusable == D_ARG_ERROR_CONVERSION) &&
           (quiet)                              &&
@@ -6626,8 +6653,8 @@ bool d_tests_arg_formatter_refusals(void)
  * @param[in,out] _formatter  an initialized formatter without labels.
  * @return whether every check held.
  */
-static
-bool d_tests_arg_formatter_labelling(
+static bool
+d_tests_arg_formatter_labelling(
     struct dj_arg_formatter* _formatter
 )
 {
@@ -6643,12 +6670,12 @@ bool d_tests_arg_formatter_labelling(
     const int  no_value = d_arg_formatter_set_label(_formatter,
                                                     "x",
                                                     NULL);
-    const bool set      = d_tests_arg_formatter_held(
-                              ( (first == D_ARG_OK)                    &&
-                                (replaced == D_ARG_OK)                 &&
-                                (_formatter->label_keys.count == 1u)   &&
-                                (_formatter->label_values.count == 1u) ),
-                              "a label set, then replaced, held once");
+    const bool set      =
+        d_tests_arg_formatter_held(( (first == D_ARG_OK)                    &&
+                                     (replaced == D_ARG_OK)                 &&
+                                     (_formatter->label_keys.count == 1u)   &&
+                                     (_formatter->label_values.count == 1u) ),
+                                   "a label set, then replaced, held once");
     const bool found    = d_tests_arg_formatter_held(
                               ( (d_tests_arg_formatter_labelled(_formatter,
                                                                 "REQUIRED",
@@ -6660,10 +6687,10 @@ bool d_tests_arg_formatter_labelling(
                                                                 "X",
                                                                 "X")) ),
                               "a label, a word without one, no formatter");
-    const bool refused  = d_tests_arg_formatter_held(
-                              ( (no_key == D_ARG_ERROR_BAD_ARGUMENT)   &&
-                                (no_value == D_ARG_ERROR_BAD_ARGUMENT) ),
-                              "a label without a word or a text");
+    const bool refused  =
+        d_tests_arg_formatter_held(( (no_key == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                                     (no_value == D_ARG_ERROR_BAD_ARGUMENT) ),
+                                   "a label without a word or a text");
 
     return ( (set)   &&
              (found) &&
@@ -6680,8 +6707,8 @@ bool d_tests_arg_formatter_labelling(
  *                         is set to 12.
  * @return whether every check held.
  */
-static
-bool d_tests_arg_formatter_copies(
+static bool
+d_tests_arg_formatter_copies(
     struct dj_arg_formatter* _source
 )
 {
@@ -6700,25 +6727,25 @@ bool d_tests_arg_formatter_copies(
                                                _source);
     const bool one      = ( (copy.label_keys.count == 1u)   &&
                             (copy.label_values.count == 1u) );
-    const bool own      = d_tests_arg_formatter_held(
-                              ( (labelled == D_ARG_OK)          &&
-                                (copied == D_ARG_OK)            &&
-                                (copy.column_width == 12u)      &&
-                                (one)                           &&
-                                (copy.label_keys.items !=
-                                 _source->label_keys.items)     &&
-                                (strcmp(copy.label_values.items[0],
-                                        "(must)") == 0) ),
-                              "a copy of the settings and the labels");
+    const bool own      =
+        d_tests_arg_formatter_held(( (labelled == D_ARG_OK)          &&
+                                     (copied == D_ARG_OK)            &&
+                                     (copy.column_width == 12u)      &&
+                                     (one)                           &&
+                                     (copy.label_keys.items !=
+                                      _source->label_keys.items)     &&
+                                     (strcmp(copy.label_values.items[0],
+                                             "(must)") == 0) ),
+                                   "a copy of the settings and the labels");
     const int  onto     = d_arg_formatter_copy(&copy,
                                                &copy);
     const int  nowhere  = d_arg_formatter_copy(NULL,
                                                &copy);
-    const bool itself   = d_tests_arg_formatter_held(
-                              ( (onto == D_ARG_OK)              &&
-                                (copy.label_keys.count == 1u)   &&
-                                (nowhere == D_ARG_ERROR_BAD_ARGUMENT) ),
-                              "a copy into itself, and into nothing");
+    const bool itself   =
+        d_tests_arg_formatter_held(( (onto == D_ARG_OK)              &&
+                                     (copy.label_keys.count == 1u)   &&
+                                     (nowhere == D_ARG_ERROR_BAD_ARGUMENT) ),
+                                   "a copy into itself, and into nothing");
 
     d_arg_formatter_release(&copy);
 
@@ -6740,8 +6767,8 @@ bool d_tests_arg_formatter_copies(
  * @param[in,out] _formatter  the formatter.
  * @return whether every ratio was stored so.
  */
-static
-bool d_tests_arg_formatter_ratios(
+static bool
+d_tests_arg_formatter_ratios(
     struct dj_arg_formatter* _formatter
 )
 {
@@ -6779,8 +6806,8 @@ bool d_tests_arg_formatter_ratios(
  *                            this runs.
  * @return whether every check held.
  */
-static
-bool d_tests_arg_formatter_resolution(
+static bool
+d_tests_arg_formatter_resolution(
     struct dj_tests_arg_run* _run,
     struct dj_arg_formatter* _formatter
 )
@@ -6795,7 +6822,7 @@ bool d_tests_arg_formatter_resolution(
         d_arg_command_add_subcommand(sub,
                                      "deep",
                                      NULL);
-    const bool                          parsers =
+    const bool                           parsers =
         (d_arg_command_formatter(deep) == parser);
 
     d_arg_command_set_formatter(sub,
@@ -6827,8 +6854,8 @@ bool d_tests_arg_formatter_resolution(
  *                            this runs.
  * @return whether help placed the long names as the stored ratio would.
  */
-static
-bool d_tests_arg_formatter_written(
+static bool
+d_tests_arg_formatter_written(
     struct dj_tests_arg_run* _run,
     struct dj_arg_formatter* _formatter
 )
@@ -6870,7 +6897,8 @@ d_tests_arg_formatter_settings
   - the formatter a command's help uses
   - a ratio written to the field, read as the setter would store it
 */
-bool d_tests_arg_formatter_settings(void)
+bool
+d_tests_arg_formatter_settings(void)
 {
     struct dj_tests_arg_run      run       = { 0 };
     struct dj_arg_command* const app       = d_tests_arg_begin(&run);
@@ -6881,7 +6909,7 @@ bool d_tests_arg_formatter_settings(void)
     const bool labels     = d_tests_arg_formatter_labelling(&formatter);
     const bool copies     = d_tests_arg_formatter_copies(&formatter);
     const bool ratios     = d_tests_arg_formatter_ratios(&formatter);
-    const bool resolution = ( (app != NULL)                              &&
+    const bool resolution = ( (app != NULL)                                  &&
                               (d_tests_arg_formatter_resolution(&run,
                                                                 &formatter)) &&
                               (d_tests_arg_formatter_written(&run,

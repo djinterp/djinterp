@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_process.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -47,7 +47,8 @@
  * returns without describing is recorded against the command.
  */
 D_STATIC
-int d_arg_internal_process_call(
+int
+d_arg_internal_process_call(
     struct dj_arg_command* _command,
     dj_arg_command_fn      _function,
     void*                  _context
@@ -60,7 +61,7 @@ int d_arg_internal_process_call(
     }
 
     struct dj_arg_internal_watch watch = { NULL,
-                                          D_ARG_ERROR_INIT };
+                                           D_ARG_ERROR_INIT };
 
     d_arg_internal_watch_begin(&watch,
                                _command->parser);
@@ -87,7 +88,8 @@ int d_arg_internal_process_call(
  * group that was used.
  */
 D_STATIC
-int d_arg_internal_process_run_subcommands(
+int
+d_arg_internal_process_run_subcommands(
     struct dj_arg_command* _command,
     bool                   _suppress_final
 )
@@ -96,7 +98,8 @@ int d_arg_internal_process_run_subcommands(
 
     // each subcommand received, whose parent this is
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->parsed_subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->parsed_subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const sub =
@@ -112,7 +115,8 @@ int d_arg_internal_process_run_subcommands(
 
     // each option group that was used
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const group = _command->subcommands.items[index];
@@ -137,7 +141,8 @@ subcommands' and option groups' callbacks; then, unless suppressed, the
 final callback of a command that was used - a named one, one given
 anything, or the root.
 */
-int d_arg_internal_run_callback(
+int
+d_arg_internal_run_callback(
     struct dj_arg_command* _command,
     bool                   _final_mode,
     bool                   _suppress_final
@@ -151,10 +156,9 @@ int d_arg_internal_run_callback(
     if ( (status == D_ARG_OK) &&
          (!_final_mode) )
     {
-        status = d_arg_internal_process_call(
-                     _command,
-                     _command->parse_complete_fn,
-                     _command->parse_complete_context);
+        status = d_arg_internal_process_call(_command,
+                                             _command->parse_complete_fn,
+                                             _command->parse_complete_context);
     }
 
     status = (status == D_ARG_OK)
@@ -193,7 +197,8 @@ int d_arg_internal_run_callback(
  * which - an option group's turn - calls it again.
  */
 D_STATIC
-int d_arg_internal_process_callbacks(
+int
+d_arg_internal_process_callbacks(
     struct dj_arg_command* _command,
     int                    _priority
 );
@@ -212,7 +217,8 @@ int d_arg_internal_process_callbacks(
  * run, and, at the normal priority, its own.
  */
 D_STATIC
-int d_arg_internal_process_groups_first(
+int
+d_arg_internal_process_groups_first(
     struct dj_arg_command* _command,
     int                    _priority
 )
@@ -221,7 +227,8 @@ int d_arg_internal_process_groups_first(
 
     // each used option group with a parse-complete callback
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const group = _command->subcommands.items[index];
@@ -258,13 +265,14 @@ int d_arg_internal_process_groups_first(
  * asks for the version, the text it gives the report's message.
  */
 D_STATIC
-int d_arg_internal_process_version(
+int
+d_arg_internal_process_version(
     const struct dj_arg_command* _command,
     int                          _priority
 )
 {
     const struct dj_arg_option* const version = _command->version;
-    bool                             trigger = false;
+    bool                              trigger = false;
 
     // the flag given at the priority, and true
     if ( (!version)                                           ||
@@ -280,9 +288,9 @@ int d_arg_internal_process_version(
     }
 
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_command_version(
-                                     _command,
-                                     d_arg_buffer_sink(&text));
+    int                  status =
+        d_arg_command_version(_command,
+                              d_arg_buffer_sink(&text));
 
     // a buffer that could not grow refuses what is written to it: the
     // refusal is the memory's, not a file's
@@ -313,7 +321,8 @@ int d_arg_internal_process_version(
  * priority that was given - or is forced - and has not been called back.
  */
 D_STATIC
-int d_arg_internal_process_options(
+int
+d_arg_internal_process_options(
     struct dj_arg_command* _command,
     int                    _priority
 )
@@ -322,7 +331,8 @@ int d_arg_internal_process_options(
 
     // each option at the priority, given and not yet called back
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         struct dj_arg_option* const option = _command->options.items[index];
@@ -342,12 +352,12 @@ int d_arg_internal_process_options(
 d_arg_internal_process_callbacks
   CLI11's _process_callbacks for a priority: the option groups with
 parse-complete callbacks first, then the version flag, then the command's
-options, then each subcommand without a parse-complete callback, used or
-not - one with such a callback runs its own completion callbacks as its
-parse ends.
+options, then each subcommand without a parse-complete callback, used or not -
+one with such a callback runs its own completion callbacks as its parse ends.
 */
 D_STATIC
-int d_arg_internal_process_callbacks(
+int
+d_arg_internal_process_callbacks(
     struct dj_arg_command* _command,
     int                    _priority
 )
@@ -366,7 +376,8 @@ int d_arg_internal_process_callbacks(
 
     // each subcommand without a parse-complete callback
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const sub = _command->subcommands.items[index];
@@ -397,7 +408,8 @@ int d_arg_internal_process_callbacks(
  * and calls back at that priority.
  */
 D_STATIC
-bool d_arg_internal_process_asks(
+bool
+d_arg_internal_process_asks(
     const struct dj_arg_option* _flag,
     int                         _priority
 )
@@ -424,7 +436,8 @@ bool d_arg_internal_process_asks(
  * the first to ask winning, so the last command named answers.
  */
 D_STATIC
-int d_arg_internal_process_help(
+int
+d_arg_internal_process_help(
     const struct dj_arg_command* _command,
     int                          _priority,
     bool                         _help,
@@ -443,8 +456,8 @@ int d_arg_internal_process_help(
     if (_command->parsed_subcommands.count > 0u)
     {
         for (size_t index = 0u;
-             (status == D_ARG_OK) &&
-             (index < _command->parsed_subcommands.count);
+             ( (status == D_ARG_OK) &&
+               (index < _command->parsed_subcommands.count) );
              ++index)
         {
             status = d_arg_internal_process_help(
@@ -492,7 +505,8 @@ int d_arg_internal_process_help(
  * that stops with another error ends the parse with it.
  */
 D_STATIC
-int d_arg_internal_process_env_option(
+int
+d_arg_internal_process_env_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -506,11 +520,11 @@ int d_arg_internal_process_env_option(
     }
 
     struct dj_arg_buffer value  = D_ARG_BUFFER_INIT;
-    bool                valid  = false;
-    int                 status = d_arg_internal_parse_stored(
-                                     _command,
-                                     d_arg_internal_getenv(_option->env_name,
-                                                           &value));
+    bool                 valid  = false;
+    int                  status =
+        d_arg_internal_parse_stored(_command,
+                                    d_arg_internal_getenv(_option->env_name,
+                                                          &value));
 
     // a value the validators accept
     if ( (status == D_ARG_OK) &&
@@ -546,7 +560,8 @@ int d_arg_internal_process_env_option(
  * Without the environment built in, nothing to read.
  */
 D_STATIC
-int d_arg_internal_process_env_option(
+int
+d_arg_internal_process_env_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -571,7 +586,8 @@ int d_arg_internal_process_env_option(
  * callback, whose environment is read as its own parse ends.
  */
 D_STATIC
-int d_arg_internal_process_env(
+int
+d_arg_internal_process_env(
     struct dj_arg_command* _command
 )
 {
@@ -579,17 +595,19 @@ int d_arg_internal_process_env(
 
     // each option
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
-        status = d_arg_internal_process_env_option(
-                     _command,
-                     _command->options.items[index]);
+        status =
+            d_arg_internal_process_env_option(_command,
+                                              _command->options.items[index]);
     }
 
     // the option groups, and the subcommands used without such a callback
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const sub = _command->subcommands.items[index];
@@ -628,7 +646,8 @@ struct dj_arg_internal_process_named
  * last of which - a subcommand's own - calls it again.
  */
 D_STATIC
-int d_arg_internal_process_requirements(
+int
+d_arg_internal_process_requirements(
     struct dj_arg_command* _command
 );
 
@@ -644,7 +663,8 @@ int d_arg_internal_process_requirements(
  * command's display name, or nothing.
  */
 D_STATIC
-int d_arg_internal_process_name(
+int
+d_arg_internal_process_name(
     struct dj_arg_internal_process_named _named,
     struct dj_arg_buffer*                _out
 )
@@ -681,7 +701,8 @@ int d_arg_internal_process_name(
  * is a second - CLI11's RequiredError, RequiresError and ExcludesError.
  */
 D_STATIC
-int d_arg_internal_process_refuse(
+int
+d_arg_internal_process_refuse(
     const struct dj_arg_command*         _command,
     int                                  _status,
     struct dj_arg_internal_process_named _first,
@@ -690,8 +711,8 @@ int d_arg_internal_process_refuse(
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_process_name(_first,
-                                                             &text);
+    int                  status = d_arg_internal_process_name(_first,
+                                                              &text);
 
     (void)d_arg_buffer_append_char(&text,
                                    ' ');
@@ -740,15 +761,16 @@ int d_arg_internal_process_refuse(
  * check, `_excluded` telling the caller.
  */
 D_STATIC
-int d_arg_internal_process_excluded(
+int
+d_arg_internal_process_excluded(
     const struct dj_arg_command* _command,
     bool*                        _excluded
 )
 {
     const struct dj_arg_internal_process_named self = { _command,
-                                                       NULL };
+                                                        NULL };
     struct dj_arg_internal_process_named       by   = { NULL,
-                                                       NULL };
+                                                        NULL };
 
     // the last excluding option given
     for (size_t index = 0u; index < _command->exclude_options.count; ++index)
@@ -800,15 +822,16 @@ int d_arg_internal_process_excluded(
  * itself - CLI11's RequiresError - and otherwise spared every other check.
  */
 D_STATIC
-int d_arg_internal_process_needed(
+int
+d_arg_internal_process_needed(
     const struct dj_arg_command* _command,
     bool*                        _missing
 )
 {
     const struct dj_arg_internal_process_named self = { _command,
-                                                       NULL };
+                                                        NULL };
     struct dj_arg_internal_process_named       need = { NULL,
-                                                       NULL };
+                                                        NULL };
 
     // the last needed option not given
     for (size_t index = 0u; index < _command->need_options.count; ++index)
@@ -855,13 +878,14 @@ int d_arg_internal_process_needed(
  * was not given, then the first it excludes that was, refused.
  */
 D_STATIC
-int d_arg_internal_process_links(
+int
+d_arg_internal_process_links(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
 )
 {
     const struct dj_arg_internal_process_named self = { NULL,
-                                                       _option };
+                                                        _option };
 
     // what it needs
     for (size_t index = 0u; index < _option->needs.count; ++index)
@@ -913,24 +937,26 @@ int d_arg_internal_process_links(
  * given one's links; the options given counted in `_used`.
  */
 D_STATIC
-int d_arg_internal_process_option_rules(
+int
+d_arg_internal_process_option_rules(
     const struct dj_arg_command* _command,
     size_t*                      _used
 )
 {
     const struct dj_arg_internal_process_named none   = { NULL,
-                                                         NULL };
-    int                                       status = D_ARG_OK;
+                                                          NULL };
+    int                                        status = D_ARG_OK;
 
     // each option in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         const struct dj_arg_internal_process_named self  =
             { NULL,
               _command->options.items[index] };
-        const bool                                given =
+        const bool                                 given =
             (d_arg_option_count(self.option) > 0u);
 
         *_used += (given) ? 1u : 0u;
@@ -966,7 +992,8 @@ int d_arg_internal_process_option_rules(
  * "A subcommand is required", or its "Requires at least <n> subcommands".
  */
 D_STATIC
-int d_arg_internal_process_subcommand_minimum(
+int
+d_arg_internal_process_subcommand_minimum(
     const struct dj_arg_command* _command
 )
 {
@@ -1001,7 +1028,8 @@ int d_arg_internal_process_subcommand_minimum(
  * as one option toward its option requirement.
  */
 D_STATIC
-size_t d_arg_internal_process_groups_used(
+size_t
+d_arg_internal_process_groups_used(
     const struct dj_arg_command* _command
 )
 {
@@ -1038,7 +1066,8 @@ size_t d_arg_internal_process_groups_used(
  * empty element at the start leaves nothing, and a later one two commas.
  */
 D_STATIC
-int d_arg_internal_process_join_step(
+int
+d_arg_internal_process_join_step(
     struct dj_arg_buffer* _out,
     size_t*               _mark
 )
@@ -1070,7 +1099,8 @@ int d_arg_internal_process_join_step(
  * nothing at all when it has none.
  */
 D_STATIC
-int d_arg_internal_process_group_list(
+int
+d_arg_internal_process_group_list(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -1081,7 +1111,8 @@ int d_arg_internal_process_group_list(
 
     // each enabled option group
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* const group =
@@ -1127,7 +1158,8 @@ int d_arg_internal_process_group_list(
  * then the option groups.
  */
 D_STATIC
-int d_arg_internal_process_option_list(
+int
+d_arg_internal_process_option_list(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -1137,7 +1169,8 @@ int d_arg_internal_process_option_list(
 
     // each option's names, the help flags' empty
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         const struct dj_arg_option* const option =
@@ -1176,14 +1209,14 @@ int d_arg_internal_process_option_list(
  * n when too few were, at most one, or at most n.
  */
 D_STATIC
-int d_arg_internal_process_option_bound(
+int
+d_arg_internal_process_option_bound(
     const struct dj_arg_command* _command,
     size_t                       _used,
     const char*                  _names
 )
 {
     const size_t min = _command->require_option_min;
-    const size_t max = _command->require_option_max;
 
     // none given where one was needed
     if ( (min == 1u) &&
@@ -1208,6 +1241,8 @@ int d_arg_internal_process_option_bound(
                                    _used,
                                    _names);
     }
+
+    const size_t max = _command->require_option_max;
 
     return (max == 1u)
            ? d_arg_internal_fail(_command,
@@ -1239,17 +1274,18 @@ int d_arg_internal_process_option_bound(
  * not met: exactly one, at least one, at least n, at most one, at most n.
  */
 D_STATIC
-int d_arg_internal_process_option_count(
+int
+d_arg_internal_process_option_count(
     const struct dj_arg_command* _command,
     size_t                       _used
 )
 {
-    const size_t        min    = _command->require_option_min;
-    const size_t        max    = _command->require_option_max;
+    const size_t         min    = _command->require_option_min;
+    const size_t         max    = _command->require_option_max;
     struct dj_arg_buffer list   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_process_option_list(_command,
-                                                                    &list);
-    const char* const   names  = (list.data != NULL) ? list.data : "";
+    int                  status = d_arg_internal_process_option_list(_command,
+                                                                     &list);
+    const char* const    names  = (list.data != NULL) ? list.data : "";
 
     // each of CLI11's wordings
     if (status != D_ARG_OK)
@@ -1300,7 +1336,8 @@ int d_arg_internal_process_option_count(
  * each option group used counting one.
  */
 D_STATIC
-int d_arg_internal_process_option_minimum(
+int
+d_arg_internal_process_option_minimum(
     const struct dj_arg_command* _command,
     size_t                       _used
 )
@@ -1330,7 +1367,8 @@ int d_arg_internal_process_option_minimum(
  * and unused, when the command's option requirement is met without it.
  */
 D_STATIC
-bool d_arg_internal_process_skipped(
+bool
+d_arg_internal_process_skipped(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _group,
     size_t                       _used
@@ -1362,24 +1400,26 @@ bool d_arg_internal_process_skipped(
  * group - and a required one that was not used is refused.
  */
 D_STATIC
-int d_arg_internal_process_sub_requirements(
+int
+d_arg_internal_process_sub_requirements(
     struct dj_arg_command* _command,
     size_t                 _used
 )
 {
     const struct dj_arg_internal_process_named none   = { NULL,
-                                                         NULL };
-    int                                       status = D_ARG_OK;
+                                                          NULL };
+    int                                        status = D_ARG_OK;
 
     // each enabled subcommand not passed over
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         struct dj_arg_command* const               sub  =
             _command->subcommands.items[index];
         const struct dj_arg_internal_process_named self = { sub,
-                                                           NULL };
+                                                            NULL };
 
         if ( (!d_arg_command_has_flag(sub,
                                       D_ARG_COMMAND_DISABLED))      &&
@@ -1391,7 +1431,7 @@ int d_arg_internal_process_sub_requirements(
                        (d_arg_command_name(sub)[0] == '\0') )
                      ? d_arg_internal_process_requirements(sub)
                      : D_ARG_OK;
-            status = ( (status == D_ARG_OK)                        &&
+            status = ( (status == D_ARG_OK)                             &&
                        (d_arg_command_has_flag(sub,
                                                D_ARG_COMMAND_REQUIRED)) &&
                        (d_arg_command_count_all(sub) == 0u) )
@@ -1409,13 +1449,14 @@ int d_arg_internal_process_sub_requirements(
 
 /*
 d_arg_internal_process_requirements
-  CLI11's _process_requirements: a command excluded, or missing what it
-needs, is refused if it was used and otherwise left unchecked; then its
-options, its count of subcommands, its option requirement - the option
-groups used counting as options - and its subcommands' requirements.
+  CLI11's _process_requirements: a command excluded, or missing what it needs,
+is refused if it was used and otherwise left unchecked; then its options, its
+count of subcommands, its option requirement - the option groups used counting
+as options - and its subcommands' requirements.
 */
 D_STATIC
-int d_arg_internal_process_requirements(
+int
+d_arg_internal_process_requirements(
     struct dj_arg_command* _command
 )
 {
@@ -1470,7 +1511,8 @@ int d_arg_internal_process_requirements(
  * priority, the help flags where asked, then the callbacks after help.
  */
 D_STATIC
-int d_arg_internal_process_tier(
+int
+d_arg_internal_process_tier(
     struct dj_arg_command* _command,
     int                    _priority,
     bool                   _with_help
@@ -1508,14 +1550,15 @@ int d_arg_internal_process_tier(
  * raised once the normal callbacks have run.
  */
 D_STATIC
-int d_arg_internal_process_sources(
+int
+d_arg_internal_process_sources(
     struct dj_arg_command* _command,
     struct dj_arg_error*   _deferred
 )
 {
     struct dj_arg_parser* const parser = _command->parser;
-    int                        status = d_arg_internal_process_config(
-                                            _command);
+    int                         status = d_arg_internal_process_config(
+                                             _command);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_env(_command)
@@ -1546,14 +1589,13 @@ int d_arg_internal_process_sources(
  * failure came first, which stands, the one set aside dropped.
  */
 D_STATIC
-int d_arg_internal_process_rethrow(
+int
+d_arg_internal_process_rethrow(
     struct dj_arg_command* _command,
     struct dj_arg_error*   _deferred,
     int                    _status
 )
 {
-    struct dj_arg_parser* const parser = _command->parser;
-
     // nothing set aside, or another failure first
     if ( (_deferred->status == D_ARG_OK) ||
          (_status != D_ARG_OK) )
@@ -1562,6 +1604,8 @@ int d_arg_internal_process_rethrow(
 
         return _status;
     }
+
+    struct dj_arg_parser* const parser = _command->parser;
 
     d_arg_error_release(&parser->error);
     parser->error = *_deferred;
@@ -1577,25 +1621,25 @@ everything; the configuration files and the environment; the tier before
 the requirements; the requirements; the normal tier; a file's failure, if
 one waits; the last tier.
 */
-int d_arg_internal_process(
+int
+d_arg_internal_process(
     struct dj_arg_command* _command
 )
 {
     struct dj_arg_error deferred = D_ARG_ERROR_INIT;
-    int                status   = d_arg_internal_process_tier(
-                                      _command,
-                                      (int)D_ARG_PRIORITY_FIRST,
-                                      true);
+    int                 status   =
+        d_arg_internal_process_tier(_command,
+                                    (int)D_ARG_PRIORITY_FIRST,
+                                    true);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_sources(_command,
                                               &deferred)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_process_tier(
-                   _command,
-                   (int)D_ARG_PRIORITY_PRE_REQUIREMENTS,
-                   true)
+             ? d_arg_internal_process_tier(_command,
+                                           (int)D_ARG_PRIORITY_PRE_REQUIREMENTS,
+                                           true)
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_requirements(_command)
@@ -1623,7 +1667,8 @@ the default extras mode, unless it is a prefix command - or, under
 SEPARATOR_ONLY, unless they start with `--`; then each subcommand used, in
 turn.
 */
-int d_arg_internal_process_extras(
+int
+d_arg_internal_process_extras(
     struct dj_arg_command* _command
 )
 {
@@ -1632,15 +1677,13 @@ int d_arg_internal_process_extras(
                            (int)D_ARG_EXTRAS_ERROR)                     &&
                           (d_arg_command_remaining_size(_command,
                                                         false) > 0u) );
-    int        status = D_ARG_OK;
 
     // unused arguments not allowed
     if ( (unused)                                                     &&
          ( (prefix == (int)D_ARG_PREFIX_OFF) ||
            ( (prefix == (int)D_ARG_PREFIX_SEPARATOR_ONLY) &&
-             (!d_arg_internal_equal_cstr(
-                   _command->missing.items[0].text,
-                   "--")) ) ) )
+             (!d_arg_internal_equal_cstr(_command->missing.items[0].text,
+                                         "--")) ) ) )
     {
         return d_arg_internal_parse_extras_error(_command,
                                                  NULL,
@@ -1648,9 +1691,12 @@ int d_arg_internal_process_extras(
                                                  _command->missing.count);
     }
 
+    int status = D_ARG_OK;
+
     // each subcommand used
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         if (_command->subcommands.items[index]->parsed > 0u)
@@ -1671,7 +1717,8 @@ section closes, without the help flags or the environment: the four tiers
 around the environment and the requirements, then its callbacks, its final
 one held back while the parse goes on.
 */
-int d_arg_internal_process_completion_callbacks(
+int
+d_arg_internal_process_completion_callbacks(
     struct dj_arg_command* _command,
     bool                   _full
 )
@@ -1685,10 +1732,9 @@ int d_arg_internal_process_completion_callbacks(
              ? d_arg_internal_process_env(_command)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_process_tier(
-                   _command,
-                   (int)D_ARG_PRIORITY_PRE_REQUIREMENTS,
-                   _full)
+             ? d_arg_internal_process_tier(_command,
+                                           (int)D_ARG_PRIORITY_PRE_REQUIREMENTS,
+                                           _full)
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_requirements(_command)

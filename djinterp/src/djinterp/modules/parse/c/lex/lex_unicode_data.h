@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode_data.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H

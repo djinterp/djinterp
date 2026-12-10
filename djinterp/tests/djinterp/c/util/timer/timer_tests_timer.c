@@ -15,7 +15,38 @@
 
 // std
 #include <string.h>  // memset
+// djinterp
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
+
+// D_INTERNAL_TESTS_ZERO
+//   macro: makes d_tests_timer_zero_<t>, the test of d_tests_timer_zero for one
+// type.
+#define D_INTERNAL_TESTS_ZERO(SFX, U, TYPE, CLASS, CLOCK, MAX)                \
+static                                                                        \
+bool                                                                          \
+d_tests_timer_zero_##SFX(void)                                                \
+{                                                                             \
+    struct dj_timer_##SFX timer;                                              \
+                                                                              \
+    memset(&timer,                                                            \
+           0,                                                                 \
+           sizeof(timer));                                                    \
+    D_TEST_REQUIRE(!d_timer_##SFX##_running(&timer));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 0u);                    \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer,                           \
+                                            (U)7));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer,                            \
+                                           (U)19));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 12u);                   \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_ZERO)
 
 /*
 d_tests_timer_zero
@@ -24,25 +55,6 @@ d_tests_timer_zero
   - it is stopped, at zero
   - it starts, and measures, as an initialized one does
 */
-
-#define D_INTERNAL_TESTS_ZERO(SFX, U, TYPE, CLASS, CLOCK, MAX)                \
-static bool                                                                   \
-d_tests_timer_zero_##SFX(void)                                                \
-{                                                                             \
-    struct dj_timer_##SFX timer;                                              \
-                                                                              \
-    memset(&timer, 0, sizeof(timer));                                         \
-    D_TEST_REQUIRE(!d_timer_##SFX##_running(&timer));                         \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 0u);                    \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer, (U)7));                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer, (U)19));                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 12u);                   \
-                                                                              \
-    return true;                                                              \
-}
-
-D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_ZERO)
-
 bool
 d_tests_timer_zero(void)
 {
@@ -51,6 +63,8 @@ d_tests_timer_zero(void)
     // the brace form the header shows
     D_TEST_REQUIRE(!d_timer_ns64_running(&brace));
 
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_zero_##SFX());
 
@@ -61,6 +75,42 @@ d_tests_timer_zero(void)
     return true;
 }
 
+// D_INTERNAL_TESTS_START_STOP
+//   macro: makes d_tests_timer_start_stop_<t>, the test of
+// d_tests_timer_start_stop for one type.
+#define D_INTERNAL_TESTS_START_STOP(SFX, U, TYPE, CLASS, CLOCK, MAX)          \
+static                                                                        \
+bool                                                                          \
+d_tests_timer_start_stop_##SFX(void)                                          \
+{                                                                             \
+    struct dj_timer_##SFX timer = { 0 };                                      \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer,                           \
+                                            (U)100));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_running(&timer));                          \
+    D_TEST_REQUIRE(!d_timer_##SFX##_start_at(&timer,                          \
+                                             (U)120));                        \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer,                         \
+                                              (U)150) == 50u);                \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer,                            \
+                                           (U)350));                          \
+    D_TEST_REQUIRE(!d_timer_##SFX##_running(&timer));                         \
+    D_TEST_REQUIRE(!d_timer_##SFX##_stop_at(&timer,                           \
+                                            (U)400));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer,                         \
+                                              (U)999) == 250u);               \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer,                           \
+                                            (U)1000));                        \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer,                            \
+                                           (U)1010));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 260u);                  \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_START_STOP)
+
 /*
 d_tests_timer_start_stop
   Intervals.
@@ -70,34 +120,11 @@ d_tests_timer_start_stop
   - a second start, or a stop when stopped, is refused and changes nothing
   - intervals accumulate
 */
-
-#define D_INTERNAL_TESTS_START_STOP(SFX, U, TYPE, CLASS, CLOCK, MAX)          \
-static bool                                                                   \
-d_tests_timer_start_stop_##SFX(void)                                          \
-{                                                                             \
-    struct dj_timer_##SFX timer = { 0 };                                      \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer, (U)100));                 \
-    D_TEST_REQUIRE(d_timer_##SFX##_running(&timer));                          \
-    D_TEST_REQUIRE(!d_timer_##SFX##_start_at(&timer, (U)120));                \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer, (U)150) == 50u);        \
-    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer, (U)350));                  \
-    D_TEST_REQUIRE(!d_timer_##SFX##_running(&timer));                         \
-    D_TEST_REQUIRE(!d_timer_##SFX##_stop_at(&timer, (U)400));                 \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer, (U)999) == 250u);       \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer, (U)1000));                \
-    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer, (U)1010));                 \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 260u);                  \
-                                                                              \
-    return true;                                                              \
-}
-
-D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_START_STOP)
-
 bool
 d_tests_timer_start_stop(void)
 {
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_start_stop_##SFX());
 
@@ -123,19 +150,80 @@ d_tests_timer_readings(void)
     struct dj_timer_us32 small = { 0 };
     struct dj_timer_ns64 large = { 0 };
 
-    D_TEST_REQUIRE(d_timer_us32_start_at(&small, 0xFFFFFF00u));
-    D_TEST_REQUIRE(d_timer_us32_elapsed_at(&small, 0x00000100u) == 0x200u);
-    D_TEST_REQUIRE(d_timer_us32_stop_at(&small, 0x00000100u));
+    D_TEST_REQUIRE(d_timer_us32_start_at(&small,
+                                         0xFFFFFF00u));
+    D_TEST_REQUIRE(d_timer_us32_elapsed_at(&small,
+                                           0x00000100u) == 0x200u);
+    D_TEST_REQUIRE(d_timer_us32_stop_at(&small,
+                                        0x00000100u));
     D_TEST_REQUIRE(d_timer_us32_elapsed(&small) == 0x200u);
 
-    D_TEST_REQUIRE(d_timer_ns64_start_at(&large, 5000u));
-    D_TEST_REQUIRE(d_timer_ns64_elapsed_at(&large, 4000u) == 0u);
-    D_TEST_REQUIRE(d_timer_ns64_stop_at(&large, 4000u));
+    D_TEST_REQUIRE(d_timer_ns64_start_at(&large,
+                                         5000u));
+    D_TEST_REQUIRE(d_timer_ns64_elapsed_at(&large,
+                                           4000u) == 0u);
+    D_TEST_REQUIRE(d_timer_ns64_stop_at(&large,
+                                        4000u));
     D_TEST_REQUIRE(!d_timer_ns64_running(&large));
     D_TEST_REQUIRE(d_timer_ns64_elapsed(&large) == 0u);
 
     return true;
 }
+
+// D_INTERNAL_TESTS_STEPS
+//   macro: makes d_tests_timer_steps_<t>, the test of d_tests_timer_steps for
+// one type.
+#define D_INTERNAL_TESTS_STEPS(SFX, U, TYPE, CLASS, CLOCK, MAX)               \
+static                                                                        \
+bool                                                                          \
+d_tests_timer_steps_##SFX(void)                                               \
+{                                                                             \
+    struct dj_timer_##SFX timer = { 0 };                                      \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer,                                \
+                                       (U)40));                               \
+    D_TEST_REQUIRE(d_timer_##SFX##_sub(&timer,                                \
+                                       (U)15));                               \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 25u);                   \
+    D_TEST_REQUIRE(!d_timer_##SFX##_sub(&timer,                               \
+                                        (U)30));                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 0u);                    \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer,                                \
+                                       (U)((MAX) - 5u)));                     \
+    D_TEST_REQUIRE(!d_timer_##SFX##_add(&timer,                               \
+                                        (U)10));                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == (U)(MAX));              \
+                                                                              \
+    d_timer_##SFX##_reset(&timer);                                            \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer,                                \
+                                       (U)10));                               \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer,                           \
+                                            (U)100));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer,                                \
+                                       (U)5));                                \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer,                         \
+                                              (U)120) == 35u);                \
+    D_TEST_REQUIRE(!d_timer_##SFX##_sub(&timer,                               \
+                                        (U)20));                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer,                         \
+                                              (U)120) == 20u);                \
+                                                                              \
+    d_timer_##SFX##_reset(&timer);                                            \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer,                                \
+                                       (U)((MAX) - 5u)));                     \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer,                           \
+                                            (U)0));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer,                         \
+                                              (U)50) == (U)(MAX));            \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer,                            \
+                                           (U)50));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == (U)(MAX));              \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_STEPS)
 
 /*
 d_tests_timer_steps
@@ -147,46 +235,11 @@ d_tests_timer_steps
     counted on top
   - a stop past the maximum saturates too
 */
-
-#define D_INTERNAL_TESTS_STEPS(SFX, U, TYPE, CLASS, CLOCK, MAX)               \
-static bool                                                                   \
-d_tests_timer_steps_##SFX(void)                                               \
-{                                                                             \
-    struct dj_timer_##SFX timer = { 0 };                                      \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer, (U)40));                       \
-    D_TEST_REQUIRE(d_timer_##SFX##_sub(&timer, (U)15));                       \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 25u);                   \
-    D_TEST_REQUIRE(!d_timer_##SFX##_sub(&timer, (U)30));                      \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == 0u);                    \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer, (U)((MAX) - 5u)));             \
-    D_TEST_REQUIRE(!d_timer_##SFX##_add(&timer, (U)10));                      \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == (U)(MAX));              \
-                                                                              \
-    d_timer_##SFX##_reset(&timer);                                            \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer, (U)10));                       \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer, (U)100));                 \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer, (U)5));                        \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer, (U)120) == 35u);        \
-    D_TEST_REQUIRE(!d_timer_##SFX##_sub(&timer, (U)20));                      \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer, (U)120) == 20u);        \
-                                                                              \
-    d_timer_##SFX##_reset(&timer);                                            \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&timer, (U)((MAX) - 5u)));             \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&timer, (U)0));                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&timer, (U)50) == (U)(MAX));    \
-    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&timer, (U)50));                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&timer) == (U)(MAX));              \
-                                                                              \
-    return true;                                                              \
-}
-
-D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_STEPS)
-
 bool
 d_tests_timer_steps(void)
 {
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_steps_##SFX());
 
@@ -196,6 +249,73 @@ d_tests_timer_steps(void)
 
     return true;
 }
+
+// D_INTERNAL_TESTS_MERGE
+//   macro: makes d_tests_timer_merge_<t>, the test of d_tests_timer_merge for
+// one type.
+#define D_INTERNAL_TESTS_MERGE(SFX, U, TYPE, CLASS, CLOCK, MAX)               \
+static                                                                        \
+bool                                                                          \
+d_tests_timer_merge_##SFX(void)                                               \
+{                                                                             \
+    struct dj_timer_##SFX total = { 0 };                                      \
+    struct dj_timer_##SFX part  = { 0 };                                      \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&total,                                \
+                                       (U)3));                                \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&part,                            \
+                                            (U)10));                          \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&part,                             \
+                                           (U)17));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_merge(&total,                              \
+                                         &part));                             \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 10u);                   \
+    D_TEST_REQUIRE(d_timer_##SFX##_merge(&total,                              \
+                                         &total));                            \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 20u);                   \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare(&total,                            \
+                                           &part) == 1);                      \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare(&part,                             \
+                                           &total) == -1);                    \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare(&part,                             \
+                                           &part) == 0);                      \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare(NULL,                              \
+                                           &part) == -1);                     \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_add(&total,                                \
+                                       (U)((MAX) - 25u)));                    \
+    D_TEST_REQUIRE(!d_timer_##SFX##_merge(&total,                             \
+                                          &part));                            \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == (U)(MAX));              \
+                                                                              \
+    d_timer_##SFX##_reset(&total);                                            \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&part,                            \
+                                            (U)100));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_merge_at(&total,                           \
+                                            &part,                            \
+                                            (U)115));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 22u);                   \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total,                         \
+                                              &part,                          \
+                                              (U)114) == 1);                  \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total,                         \
+                                              &part,                          \
+                                              (U)115) == 0);                  \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total,                         \
+                                              &part,                          \
+                                              (U)116) == -1);                 \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&total,                           \
+                                            (U)1));                           \
+    d_timer_##SFX##_reset(&total);                                            \
+    D_TEST_REQUIRE(!d_timer_##SFX##_running(&total));                         \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 0u);                    \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_MERGE)
 
 /*
 d_tests_timer_merge
@@ -209,52 +329,11 @@ d_tests_timer_merge
   - compare orders by time so far, NULL as zero
   - reset stops the timer at zero
 */
-
-#define D_INTERNAL_TESTS_MERGE(SFX, U, TYPE, CLASS, CLOCK, MAX)               \
-static bool                                                                   \
-d_tests_timer_merge_##SFX(void)                                               \
-{                                                                             \
-    struct dj_timer_##SFX total = { 0 };                                      \
-    struct dj_timer_##SFX part  = { 0 };                                      \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&total, (U)3));                        \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&part, (U)10));                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&part, (U)17));                    \
-    D_TEST_REQUIRE(d_timer_##SFX##_merge(&total, &part));                     \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 10u);                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_merge(&total, &total));                    \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 20u);                   \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare(&total, &part) == 1);              \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare(&part, &total) == -1);             \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare(&part, &part) == 0);               \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare(NULL, &part) == -1);               \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_add(&total, (U)((MAX) - 25u)));            \
-    D_TEST_REQUIRE(!d_timer_##SFX##_merge(&total, &part));                    \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == (U)(MAX));              \
-                                                                              \
-    d_timer_##SFX##_reset(&total);                                            \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&part, (U)100));                  \
-    D_TEST_REQUIRE(d_timer_##SFX##_merge_at(&total, &part, (U)115));          \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 22u);                   \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total, &part, (U)114) == 1);   \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total, &part, (U)115) == 0);   \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare_at(&total, &part, (U)116) == -1);  \
-                                                                              \
-    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&total, (U)1));                   \
-    d_timer_##SFX##_reset(&total);                                            \
-    D_TEST_REQUIRE(!d_timer_##SFX##_running(&total));                         \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed(&total) == 0u);                    \
-                                                                              \
-    return true;                                                              \
-}
-
-D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_MERGE)
-
 bool
 d_tests_timer_merge(void)
 {
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_merge_##SFX());
 
@@ -297,7 +376,8 @@ d_tests_timer_clock(void)
     before = d_clock_ns();
     micro  = d_clock_us();
     now    = d_clock_ns();
-    D_TEST_REQUIRE( (micro >= before / 1000u) && (micro <= now / 1000u) );
+    D_TEST_REQUIRE( (micro >= before / 1000u) &&
+                    (micro <= now / 1000u) );
 
     D_TEST_REQUIRE(d_timer_ns64_start(&fine));
     D_TEST_REQUIRE(d_timer_us32_start(&coarse));
@@ -314,33 +394,36 @@ d_tests_timer_clock(void)
     return true;
 }
 
-/*
-d_tests_timer_null
-  NULL everywhere.
-  Tests the following:
-  - start, stop, add, sub and merge fail, with NULL on either side
-  - elapsed answers 0 and running false; reset ignores NULL
-  - _ref of NULL is no timer
-*/
-
+// D_INTERNAL_TESTS_NULL
+//   macro: makes d_tests_timer_null_<t>, the test of d_tests_timer_null for one
+// type.
 #define D_INTERNAL_TESTS_NULL(SFX, U, TYPE, CLASS, CLOCK, MAX)                \
-static bool                                                                   \
+static                                                                        \
+bool                                                                          \
 d_tests_timer_null_##SFX(void)                                                \
 {                                                                             \
     struct dj_timer_##SFX timer = { 0 };                                      \
                                                                               \
     D_TEST_REQUIRE(!d_timer_##SFX##_start(NULL));                             \
-    D_TEST_REQUIRE(!d_timer_##SFX##_start_at(NULL, (U)1));                    \
+    D_TEST_REQUIRE(!d_timer_##SFX##_start_at(NULL,                            \
+                                             (U)1));                          \
     D_TEST_REQUIRE(!d_timer_##SFX##_stop(NULL));                              \
-    D_TEST_REQUIRE(!d_timer_##SFX##_stop_at(NULL, (U)1));                     \
-    D_TEST_REQUIRE(!d_timer_##SFX##_add(NULL, (U)1));                         \
-    D_TEST_REQUIRE(!d_timer_##SFX##_sub(NULL, (U)1));                         \
-    D_TEST_REQUIRE(!d_timer_##SFX##_merge(NULL, &timer));                     \
-    D_TEST_REQUIRE(!d_timer_##SFX##_merge(&timer, NULL));                     \
+    D_TEST_REQUIRE(!d_timer_##SFX##_stop_at(NULL,                             \
+                                            (U)1));                           \
+    D_TEST_REQUIRE(!d_timer_##SFX##_add(NULL,                                 \
+                                        (U)1));                               \
+    D_TEST_REQUIRE(!d_timer_##SFX##_sub(NULL,                                 \
+                                        (U)1));                               \
+    D_TEST_REQUIRE(!d_timer_##SFX##_merge(NULL,                               \
+                                          &timer));                           \
+    D_TEST_REQUIRE(!d_timer_##SFX##_merge(&timer,                             \
+                                          NULL));                             \
     D_TEST_REQUIRE(d_timer_##SFX##_elapsed(NULL) == 0u);                      \
-    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(NULL, (U)9) == 0u);             \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(NULL,                           \
+                                              (U)9) == 0u);                   \
     D_TEST_REQUIRE(!d_timer_##SFX##_running(NULL));                           \
-    D_TEST_REQUIRE(d_timer_##SFX##_compare(NULL, NULL) == 0);                 \
+    D_TEST_REQUIRE(d_timer_##SFX##_compare(NULL,                              \
+                                           NULL) == 0);                       \
     d_timer_##SFX##_reset(NULL);                                              \
     D_TEST_REQUIRE(!d_timer_ref_is_valid(d_timer_##SFX##_ref(NULL)));         \
                                                                               \
@@ -349,9 +432,19 @@ d_tests_timer_null_##SFX(void)                                                \
 
 D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_NULL)
 
+/*
+d_tests_timer_null
+  NULL everywhere.
+  Tests the following:
+  - start, stop, add, sub and merge fail, with NULL on either side
+  - elapsed answers 0 and running false; reset ignores NULL
+  - _ref of NULL is no timer
+*/
 bool
 d_tests_timer_null(void)
 {
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_null_##SFX());
 

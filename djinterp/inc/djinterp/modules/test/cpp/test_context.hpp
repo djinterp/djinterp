@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_context.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -77,6 +77,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
+#include "../../../env/env.h"         // D_ENV_LANG_*
 #include "./output/test_report.hpp"   // the report the focus points into
 
 

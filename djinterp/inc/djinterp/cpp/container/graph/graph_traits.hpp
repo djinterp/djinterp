@@ -821,7 +821,7 @@ private:
 public:
     static D_CONSTEXPR bool value =
         ( !std::is_same<ep, void>::value &&
-          !std::is_same<ep, no_property>::value );
+          !std::is_same<ep, DNoProperty>::value );
 };
 
 // is_vertex_propertied_t
@@ -835,7 +835,7 @@ private:
 public:
     static D_CONSTEXPR bool value =
         ( !std::is_same<vp, void>::value &&
-          !std::is_same<vp, no_property>::value );
+          !std::is_same<vp, DNoProperty>::value );
 };
 
 // is_propertied_graph_t

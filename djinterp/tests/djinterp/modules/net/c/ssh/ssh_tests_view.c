@@ -11,9 +11,10 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp, memset
@@ -21,6 +22,7 @@
 
 /*
 d_tests_ssh_view_transfers
+  View transfers.
   Tests the following:
   - write_all crosses a window three bytes wide whole and in order, the
     channel looping on the window beneath one write through the view
@@ -28,7 +30,8 @@ d_tests_ssh_view_transfers
     read per read through the view
   - a frame written through the view, echoed, reads back whole
 */
-bool d_tests_ssh_view_transfers(
+bool
+d_tests_ssh_view_transfers(
     struct dj_test_suite* _suite
 )
 {
@@ -103,13 +106,15 @@ bool d_tests_ssh_view_transfers(
 
 /*
 d_tests_ssh_view_ends
+  View ends.
   Tests the following:
   - the server's EOF is a read of nothing without an error, on every read,
     changing neither the channel, the session, nor `failure`
   - the view stays open past it
   - the view knows no endpoints and counts nothing available
 */
-bool d_tests_ssh_view_ends(
+bool
+d_tests_ssh_view_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -157,14 +162,14 @@ bool d_tests_ssh_view_ends(
 
     d_tests_ssh_fixture_close(&fixture);
 
-    return ( D_TESTS_NET_ASSERT(ended,
-                                "channel views",
-                                "the server's EOF reads as the end, open",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(unknown,
-                                "channel views",
-                                "no endpoints, nothing counted",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(ended,
+                                 "channel views",
+                                 "the server's EOF reads as the end, open",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(unknown,
+                                 "channel views",
+                                 "no endpoints, nothing counted",
+                                 _suite)) );
 }
 
 /*
@@ -173,7 +178,8 @@ d_tests_ssh_view_half_close
 script holds "reply": the shutdowns, then a write and a read past EOF.
 */
 static
-bool d_tests_ssh_view_half_close(
+bool
+d_tests_ssh_view_half_close(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -216,7 +222,8 @@ d_tests_ssh_view_closed
 shutting down nothing, in either direction.
 */
 static
-bool d_tests_ssh_view_closed(
+bool
+d_tests_ssh_view_closed(
     struct dj_net_connection* _base
 )
 {
@@ -243,6 +250,7 @@ bool d_tests_ssh_view_closed(
 
 /*
 d_tests_ssh_view_closing
+  View closing.
   Tests the following:
   - shutdown(READ) asks nothing of the server; WRITE sends EOF, once, and
     BOTH after it nothing more
@@ -253,7 +261,8 @@ d_tests_ssh_view_closing
   - destroy through the view closes the channel and leaves its storage to
     d_ssh_channel_free, after which the view is still a closed connection
 */
-bool d_tests_ssh_view_closing(
+bool
+d_tests_ssh_view_closing(
     struct dj_test_suite* _suite
 )
 {
@@ -306,14 +315,14 @@ bool d_tests_ssh_view_closing(
 
     d_tests_ssh_fixture_close(&fixture);
 
-    return ( D_TESTS_NET_ASSERT(again,
-                                "channel views",
-                                "half and full closes, each once",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(freed,
-                                "channel views",
-                                "destroy closes and leaves the storage",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(again,
+                                 "channel views",
+                                 "half and full closes, each once",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(freed,
+                                 "channel views",
+                                 "destroy closes and leaves the storage",
+                                 _suite)) );
 }
 
 // dj_tests_ssh_failure
@@ -344,7 +353,8 @@ d_tests_ssh_view_failed
 shutdown either way through its view with `_reported`, asking the engine
 nothing more, with the status kept and the session failed too.
 */
-static bool
+static
+bool
 d_tests_ssh_view_failed(
     struct dj_tests_ssh_fixture* _fixture,
     enum dj_ssh_error            _status,
@@ -389,7 +399,8 @@ d_tests_ssh_view_reads_on
 its script on through its view, open, in a session untouched.
 */
 static
-bool d_tests_ssh_view_reads_on(
+bool
+d_tests_ssh_view_reads_on(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -413,7 +424,8 @@ reads through the view: whether the read reported what it should, keeping
 the status, and the channel was left as the status leaves it.
 */
 static
-bool d_tests_ssh_view_read_fails(
+bool
+d_tests_ssh_view_read_fails(
     const struct dj_tests_ssh_failure* _failure
 )
 {
@@ -453,12 +465,13 @@ fail with `_status`, then writes or shuts down through the view: whether
 that reported `_reported`, keeping the status, and whether the channel is
 then failed or still writes, as `_fatal` says it should be.
 */
-static bool
+static
+bool
 d_tests_ssh_view_write_fails(
     enum dj_ssh_error _status,
     enum dj_net_error _reported,
-    bool             _fatal,
-    bool             _eof
+    bool              _fatal,
+    bool              _eof
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
@@ -500,6 +513,7 @@ d_tests_ssh_view_write_fails(
 
 /*
 d_tests_ssh_view_failures
+  View failures.
   Tests the following:
   - a read failing with a fatal status reports its d_ssh_error_to_net and
     fails the channel and session, which then answer every read, write and
@@ -508,7 +522,8 @@ d_tests_ssh_view_failures
     D_SSH_ERROR_STATE from the engine, a channel it has closed, is CLOSED
   - a write or an EOF failing does the same, kept as a read's is
 */
-bool d_tests_ssh_view_failures(
+bool
+d_tests_ssh_view_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -536,14 +551,14 @@ bool d_tests_ssh_view_failures(
                                         true,
                                         true)) );
 
-    return ( D_TESTS_NET_ASSERT(reads,
-                                "channel views",
-                                "reads fail as their statuses say",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(writes,
-                                "channel views",
-                                "writes and EOFs fail likewise",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(reads,
+                                 "channel views",
+                                 "reads fail as their statuses say",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(writes,
+                                 "channel views",
+                                 "writes and EOFs fail likewise",
+                                 _suite)) );
 }
 
 /*
@@ -554,7 +569,8 @@ closed connection, its own state untouched, and closed through its view had
 no exit status to report.
 */
 static
-bool d_tests_ssh_view_gone(void)
+bool
+d_tests_ssh_view_gone(void)
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       other    = { .exit_status = 0 };
@@ -591,6 +607,7 @@ bool d_tests_ssh_view_gone(void)
 
 /*
 d_tests_ssh_view_elsewhere
+  Failures elsewhere.
   Tests the following:
   - a channel failed outside its view answers through it with the status
     that failed it
@@ -599,7 +616,8 @@ d_tests_ssh_view_elsewhere
   - so is a channel whose session was disconnected, which the engine
     released with the session
 */
-bool d_tests_ssh_view_elsewhere(
+bool
+d_tests_ssh_view_elsewhere(
     struct dj_test_suite* _suite
 )
 {
@@ -637,26 +655,28 @@ bool d_tests_ssh_view_elsewhere(
     const bool released = ( (ended) &&
                             (!fixture.toy.channels[0].freed) );
 
-    return ( D_TESTS_NET_ASSERT(kept,
-                                "channel views",
-                                "a channel failed elsewhere says why",
-                                _suite) &&
-             D_TESTS_NET_ASSERT( (d_tests_ssh_view_gone()) &&
-                                 (released),
+    return ( (D_TESTS_NET_ASSERT(kept,
                                  "channel views",
-                                 "a session gone leaves a closed connection",
-                                 _suite) );
+                                 "a channel failed elsewhere says why",
+                                 _suite))  &&
+             (D_TESTS_NET_ASSERT( (d_tests_ssh_view_gone()) &&
+                                  (released),
+                                  "channel views",
+                                  "a session gone leaves a closed connection",
+                                  _suite)) );
 }
 
 /*
 d_tests_ssh_view_unopened
+  Unopened views.
   Tests the following:
   - a channel whose open the engine refused is a complete connection, and
     a closed one, which closes asking the engine nothing
   - so is one refused for a session not authenticated
   - a zeroed channel is no connection until freed, and a closed one after
 */
-bool d_tests_ssh_view_unopened(
+bool
+d_tests_ssh_view_unopened(
     struct dj_test_suite* _suite
 )
 {
@@ -703,17 +723,17 @@ bool d_tests_ssh_view_unopened(
                          (d_net_connection_is_complete(&zeroed.base)) &&
                          (d_tests_ssh_view_closed(&zeroed.base)) );
 
-    return ( D_TESTS_NET_ASSERT( (refused) &&
-                                 (asked_nothing),
+    return ( (D_TESTS_NET_ASSERT( (refused) &&
+                                  (asked_nothing),
+                                  "channel views",
+                                  "a refused channel is a closed connection",
+                                  _suite)) &&
+             (D_TESTS_NET_ASSERT(unauthenticated,
                                  "channel views",
-                                 "a refused channel is a closed connection",
-                                 _suite) &&
-             D_TESTS_NET_ASSERT(unauthenticated,
-                                "channel views",
-                                "so is one refused for its session",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(freed,
-                                "channel views",
-                                "a zeroed channel freed is one too",
-                                _suite) );
+                                 "so is one refused for its session",
+                                 _suite))  &&
+             (D_TESTS_NET_ASSERT(freed,
+                                 "channel views",
+                                 "a zeroed channel freed is one too",
+                                 _suite)) );
 }

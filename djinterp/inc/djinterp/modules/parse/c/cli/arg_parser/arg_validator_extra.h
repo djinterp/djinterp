@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #include <stddef.h>                          // size_t
 // djinterp
 #include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "./arg_common.h"                    // dj_arg_buffer, dj_arg_copy_fn,
                                              // dj_arg_release_fn
 #include "./arg_type.h"                      // dj_arg_type
@@ -129,16 +129,23 @@ D_EXTERN_C_BEGIN
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL descriptor, one without a
  *         conversion, or a container's, whose objects are not plain data.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_type(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_type(
     const struct dj_arg_type* _type
 );
 
 // 1.1.2
 // d_arg_validator_number
-//   constructor: CLI11's Number, the type validator of the built-in `double`
-// described as "NUMBER" (and so rejecting with "... as a FLOAT"). Does not
-// fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_number(void);
+/**
+ * @brief Makes CLI11's Number, the type validator of the built-in `double`
+ *        described as "NUMBER", and so rejecting with "... as a FLOAT".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_number(void);
 
 // 1.2    Bounds
 //------------------------------------------------------------------------------
@@ -161,7 +168,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_number(void);
  * @return the validator; on failure, a failed validator holding
  *         D_ARG_ERROR_BAD_ARGUMENT, as d_arg_validator_range's.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_bound(
     const struct dj_arg_type* _type,
     const void*               _low,
     const void*               _high
@@ -169,17 +178,44 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound(
 
 // 1.2.2
 // d_arg_validator_bound_long and kin
-//   constructors: d_arg_validator_bound over the built-in `long`, `unsigned
-// long` and `double` types. None fails.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound_long(
+/**
+ * @brief Makes d_arg_validator_bound over the built-in `long`.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_bound_long(
     long _low,
     long _high
 );
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound_ulong(
+
+/**
+ * @brief Makes d_arg_validator_bound over the built-in `unsigned long`.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_bound_ulong(
     unsigned long _low,
     unsigned long _high
 );
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound_double(
+
+/**
+ * @brief Makes d_arg_validator_bound over the built-in `double`.
+ *
+ * @param[in] _low   the lower bound.
+ * @param[in] _high  the upper bound.
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_bound_double(
     double _low,
     double _high
 );
@@ -201,7 +237,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_bound_double(
  *
  * @return the validator. Does not fail.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_valid_ipv4(void);
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_valid_ipv4(void);
 
 D_EXTERN_C_END
 
@@ -257,9 +295,9 @@ typedef int (*dj_arg_filter_fn)(struct dj_pack_text   _value,
 // `release` ignored, when `copy` is NULL.
 struct dj_arg_filter
 {
-    uint32_t         flags;
+    uint32_t          flags;
     dj_arg_filter_fn  function;
-    void*            context;
+    void*             context;
     dj_arg_copy_fn    copy;
     dj_arg_release_fn release;
 };
@@ -314,7 +352,9 @@ D_EXTERN_C_BEGIN
  *         convert to the type, or a type it cannot compare as: a container,
  *         or one neither arithmetic nor writing its values.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_is_member(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_is_member(
     const struct dj_arg_type*   _as,
     const char* const*          _values,
     size_t                      _count,
@@ -339,7 +379,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_is_member(
  * @return the validator, or a failed validator, as
  *         d_arg_validator_is_member's.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_transformer(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_transformer(
     const struct dj_arg_type*    _as,
     const struct dj_arg_mapping* _pairs,
     size_t                       _count,
@@ -365,7 +407,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_transformer(
  * @return the validator, or a failed validator, as
  *         d_arg_validator_is_member's.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_checked_transformer(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_checked_transformer(
     const struct dj_arg_type*    _as,
     const struct dj_arg_mapping* _pairs,
     size_t                       _count,
@@ -456,7 +500,9 @@ D_EXTERN_C_BEGIN
  *         not arithmetic, or a factor that does not convert;
  *         D_ARG_ERROR_OUT_OF_MEMORY when the units could not be copied.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_as_number_with_unit(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_as_number_with_unit(
     const struct dj_arg_type*    _number,
     const struct dj_arg_mapping* _units,
     size_t                       _count,
@@ -480,7 +526,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_as_number_with_unit(
  * @param[in] _kb_is_1000  whether `kb` is 1000 bytes rather than 1024.
  * @return the validator. Does not fail.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_as_size_value(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_as_size_value(
     bool _kb_is_1000
 );
 

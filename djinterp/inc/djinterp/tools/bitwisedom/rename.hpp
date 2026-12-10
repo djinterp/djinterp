@@ -39,6 +39,7 @@ TABLE OF CONTENTS
 1.  RENAMING
     --------
     1.  renamed
+         1.  DRenamed
     2.  rename_row
 */
 
@@ -55,7 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./sheet.hpp"  // sheet
+#include "./sheet.hpp"  // DSheet
 
 
 namespace bitwisedom
@@ -70,10 +71,10 @@ namespace bitwisedom
 // 1.1    renamed
 //------------------------------------------------------------------------------
 // 1.1.1
-// renamed
+// DRenamed
 //   struct: what a rename did: whether it was made, why not when it was
 // not, and how many references it rewrote, in which rows.
-struct renamed
+struct DRenamed
 {
     bool             ok         = false;
     std::string      error;
@@ -95,8 +96,9 @@ struct renamed
  * @param[in]     _name   its new name, its own: without the affixes.
  * @return what was done, or why nothing was.
  */
-renamed rename_row(
-    sheet&             _sheet,
+DRenamed
+rename_row(
+    DSheet&            _sheet,
     int                _id,
     const std::string& _name
 );

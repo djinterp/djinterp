@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests_peer.h"  // corresponding header
 // std
@@ -30,7 +30,8 @@ d_tests_net_peer_find
 offset just past its first occurrence, in *_end.
 */
 static
-bool d_tests_net_peer_find(
+bool
+d_tests_net_peer_find(
     const unsigned char* _bytes,
     size_t               _size,
     const char*          _text,
@@ -40,7 +41,8 @@ bool d_tests_net_peer_find(
     const size_t length = strlen(_text);
 
     // every position the text could start at
-    for (size_t at = 0; (length <= _size) && (at <= (_size - length)); ++at)
+    for (size_t at = 0; ( (length <= _size)        &&
+                          (at <= (_size - length)) ); ++at)
     {
         if (memcmp(_bytes + at,
                    _text,
@@ -62,7 +64,8 @@ turn waits for its text after the point where the turn before it matched,
 and an empty `after` comes with the turn before.
 */
 static
-void d_tests_net_peer_release(
+void
+d_tests_net_peer_release(
     struct dj_tests_net_peer* _peer
 )
 {
@@ -94,7 +97,8 @@ d_tests_net_peer_waiting
   The bytes released and not yet read.
 */
 static
-size_t d_tests_net_peer_waiting(
+size_t
+d_tests_net_peer_waiting(
     struct dj_tests_net_peer* _peer
 )
 {
@@ -117,7 +121,8 @@ d_tests_net_peer_read
 no more than one turn's worth.
 */
 static
-struct dj_net_io_result d_tests_net_peer_read(
+struct dj_net_io_result
+d_tests_net_peer_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -184,7 +189,8 @@ call, and fails a write that would pass `fail_after`, or that `output` has
 no room for.
 */
 static
-struct dj_net_io_result d_tests_net_peer_write(
+struct dj_net_io_result
+d_tests_net_peer_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -232,7 +238,8 @@ d_tests_net_peer_is_open
   Open until closed once.
 */
 static
-bool d_tests_net_peer_is_open(
+bool
+d_tests_net_peer_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -244,7 +251,8 @@ d_tests_net_peer_close
   Counted; closing again is harmless.
 */
 static
-void d_tests_net_peer_close(
+void
+d_tests_net_peer_close(
     struct dj_net_connection* _connection
 )
 {
@@ -259,7 +267,8 @@ d_tests_net_peer_destroy
 d_tests_net_peer_free.
 */
 static
-void d_tests_net_peer_destroy(
+void
+d_tests_net_peer_destroy(
     struct dj_net_connection* _connection
 )
 {
@@ -273,7 +282,8 @@ d_tests_net_peer_available
   Every byte released and unread, unless the peer will not count.
 */
 static
-bool d_tests_net_peer_available(
+bool
+d_tests_net_peer_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -330,10 +340,11 @@ d_tests_net_peer_new
   Zeroed, so nothing is scripted and every limit is off but `fail_after`,
 which starts out unreachable; its connection counts.
 */
-struct dj_tests_net_peer* d_tests_net_peer_new(void)
+struct dj_tests_net_peer*
+d_tests_net_peer_new(void)
 {
     struct dj_tests_net_peer* peer = calloc(1,
-                                           sizeof(*peer));
+                                            sizeof(*peer));
 
     if (peer)
     {
@@ -349,7 +360,8 @@ struct dj_tests_net_peer* d_tests_net_peer_new(void)
 d_tests_net_peer_free
   free(), for symmetry with d_tests_net_peer_new.
 */
-void d_tests_net_peer_free(
+void
+d_tests_net_peer_free(
     struct dj_tests_net_peer* _peer
 )
 {
@@ -363,7 +375,8 @@ d_tests_net_peer_connection
   One of the two operation tables, by whether the test wants the connection
 to count what is waiting.
 */
-struct dj_net_connection* d_tests_net_peer_connection(
+struct dj_net_connection*
+d_tests_net_peer_connection(
     struct dj_tests_net_peer* _peer,
     bool                      _counts
 )
@@ -379,7 +392,8 @@ struct dj_net_connection* d_tests_net_peer_connection(
 d_tests_net_peer_say_bytes
   Appends a turn; false if the script or the turn is full.
 */
-bool d_tests_net_peer_say_bytes(
+bool
+d_tests_net_peer_say_bytes(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const void*               _bytes,
@@ -412,7 +426,8 @@ bool d_tests_net_peer_say_bytes(
 d_tests_net_peer_say
   A text turn.
 */
-bool d_tests_net_peer_say(
+bool
+d_tests_net_peer_say(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
@@ -429,7 +444,8 @@ d_tests_net_peer_say_sealed
   A turn the toy engine will read: the text and what releases it are both
 sealed, since both travel under the toy cipher.
 */
-bool d_tests_net_peer_say_sealed(
+bool
+d_tests_net_peer_say_sealed(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
@@ -460,7 +476,8 @@ bool d_tests_net_peer_say_sealed(
 d_tests_net_peer_sent
   Whether the session has sent exactly `_expected`, and nothing more.
 */
-bool d_tests_net_peer_sent(
+bool
+d_tests_net_peer_sent(
     const struct dj_tests_net_peer* _peer,
     const char*                     _expected
 )
@@ -506,7 +523,8 @@ d_tests_net_toy_byte
 applying it twice restores the byte; everything else is left alone.
 */
 static
-unsigned char d_tests_net_toy_byte(
+unsigned char
+d_tests_net_toy_byte(
     unsigned char _byte
 )
 {
@@ -535,7 +553,8 @@ unsigned char d_tests_net_toy_byte(
 d_tests_net_toy_seal
   The toy cipher on a string, truncated to fit `_capacity`.
 */
-void d_tests_net_toy_seal(
+void
+d_tests_net_toy_seal(
     char*       _out,
     size_t      _capacity,
     const char* _text
@@ -544,7 +563,8 @@ void d_tests_net_toy_seal(
     size_t i = 0;
 
     // every byte that fits, then the terminator
-    for (; (_text[i] != '\0') && ((i + 1) < _capacity); ++i)
+    for (; ( (_text[i] != '\0')    &&
+             ((i + 1) < _capacity) ); ++i)
     {
         _out[i] = (char)d_tests_net_toy_byte((unsigned char)_text[i]);
     }
@@ -559,7 +579,8 @@ d_tests_net_toy_queue
   Appends to what a session has queued; false if it does not fit.
 */
 static
-bool d_tests_net_toy_queue(
+bool
+d_tests_net_toy_queue(
     struct dj_tests_net_toy_session* _session,
     const void*                      _data,
     size_t                           _size
@@ -583,7 +604,8 @@ d_tests_net_toy_consume
   Drops the first `_size` bytes fed to a session.
 */
 static
-void d_tests_net_toy_consume(
+void
+d_tests_net_toy_consume(
     struct dj_tests_net_toy_session* _session,
     size_t                           _size
 )
@@ -600,11 +622,12 @@ void d_tests_net_toy_consume(
 d_tests_net_toy_context_create
   The context is the record being made over, which learns its role here.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_context_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
-    void**                     _out_context
+    void**                      _out_context
 )
 {
     (void)_config;
@@ -626,7 +649,8 @@ d_tests_net_toy_context_destroy
   Counts; the record is the test's own.
 */
 static
-void d_tests_net_toy_context_destroy(
+void
+d_tests_net_toy_context_destroy(
     void* _context
 )
 {
@@ -639,7 +663,8 @@ void d_tests_net_toy_context_destroy(
 d_tests_net_toy_session_create
   Records the names it was given, then makes a session unless told not to.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_session_create(
     void*       _context,
     const char* _host,
@@ -684,7 +709,8 @@ d_tests_net_toy_session_destroy
   Counts, then frees.
 */
 static
-void d_tests_net_toy_session_destroy(
+void
+d_tests_net_toy_session_destroy(
     void* _session
 )
 {
@@ -700,7 +726,8 @@ void d_tests_net_toy_session_destroy(
 d_tests_net_toy_feed
   Keeps the ciphertext until a step consumes it.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_feed(
     void*       _session,
     const void* _data,
@@ -726,7 +753,8 @@ d_tests_net_toy_feed(
 d_tests_net_toy_drain
   Hands over what is queued, from the front.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_drain(
     void*   _session,
     void*   _buffer,
@@ -757,7 +785,8 @@ d_tests_net_toy_handshake
 hello and replies. Anything else where the other's step belongs is a failed
 handshake.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_handshake(
     void* _session
 )
@@ -819,7 +848,8 @@ d_tests_net_toy_read
   Unseals what was fed, up to the toy close_notify, which ends the data;
 or reports the failure the record asks for instead.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_read(
     void*   _session,
     void*   _buffer,
@@ -876,7 +906,8 @@ d_tests_net_toy_read(
 d_tests_net_toy_write
   Seals and queues as much as fits.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_write(
     void*       _session,
     const void* _data,
@@ -914,7 +945,8 @@ d_tests_net_toy_write(
 d_tests_net_toy_close
   Queues the toy close_notify, once, and counts it.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_net_toy_close(
     void* _session
 )
@@ -935,7 +967,8 @@ d_tests_net_toy_describe
 client's chain as the record says, and a server's as unchecked.
 */
 static
-void d_tests_net_toy_describe(
+void
+d_tests_net_toy_describe(
     void*               _session,
     struct dj_tls_info* _out
 )
@@ -971,7 +1004,8 @@ d_tests_net_toy_peer_name
   A client's peer has one name: the record's, or the suite's server name.
 */
 static
-bool d_tests_net_toy_peer_name(
+bool
+d_tests_net_toy_peer_name(
     void*                    _session,
     size_t                   _index,
     struct dj_tls_peer_name* _out
@@ -1001,7 +1035,8 @@ d_tests_net_toy_peer_certificate
   A client's peer presents a token certificate, enough to fingerprint.
 */
 static
-bool d_tests_net_toy_peer_certificate(
+bool
+d_tests_net_toy_peer_certificate(
     void*                 _session,
     struct dj_pack_bytes* _out_der
 )
@@ -1062,7 +1097,7 @@ d_tests_net_toy_context(
     struct dj_tls_context*   _out,
     struct dj_tests_net_toy* _toy,
     enum dj_tls_role         _role,
-    bool                    _verify
+    bool                     _verify
 )
 {
     static const char CERT_PEM[] = "-----BEGIN CERTIFICATE-----\n"
@@ -1098,8 +1133,8 @@ d_tests_net_toy_context(
     d_tests_net_toy_making = _toy;
 
     const enum dj_tls_error made = d_tls_context_init(_out,
-                                                     &TOY_ENGINE,
-                                                     &config);
+                                                      &TOY_ENGINE,
+                                                      &config);
 
     d_tests_net_toy_making = NULL;
 

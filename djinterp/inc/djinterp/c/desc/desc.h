@@ -27,11 +27,29 @@
 * d_desc_enter names the level and d_desc_leave closes it, and the sink
 * refuses past its limit, so a cycle ends.
 *
+* HOW TO USE
+* ----------
+*   Include desc.h to describe a type or to write a machine. A fact describer is
+* a fn_desc_describer: it calls d_desc_emit for each fact, after d_desc_wants
+* where a fact costs work, and d_desc_enter and d_desc_leave around a level. A
+* caller sets a sink up with d_desc_sink_init over a machine and its state, then
+* runs the describer with d_desc_run, or a text describer with d_desc_run_text.
+*
+* OPTIONS
+* -------
+*   None: a sink's layers, importance and depth are the caller's, set on the
+* sink; desc's run-time choices are desc_options.h's.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_ENABLED and D_CFG_DESC_TEXT (cfg_desc.h): whether desc is built,
+* and whether text describers are.
+*
 *
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -39,32 +57,32 @@ TABLE OF CONTENTS
 =================
 1.  FACTS
     -----
-    1.  dj_desc_layer
-    2.  dj_desc_truth
-    3.  dj_desc_fact
+    1.  Layers and truths
+         1.  dj_desc_layer
+         2.  dj_desc_truth
+    2.  The fact
+         1.  dj_desc_fact
 2.  MACHINES
     --------
-    1.  fn_desc_begin
-    2.  fn_desc_fact
-    3.  fn_desc_enter
-    4.  fn_desc_leave
-    5.  fn_desc_text
-    6.  fn_desc_end
-    7.  dj_desc_machine
+    1.  The operations
+         1.  fn_desc_begin
+         2.  fn_desc_fact
+         3.  fn_desc_enter
+         4.  fn_desc_leave
+         5.  fn_desc_text
+         6.  fn_desc_end
+    2.  The machine
+         1.  dj_desc_machine
 3.  SINKS AND DESCRIBERS
     --------------------
-    1.  dj_desc_sink
-    2.  fn_desc_describer
-    3.  fn_desc_put
-    4.  fn_desc_text_describer
-    5.  d_desc_sink_init
-    6.  d_desc_wants
-    7.  d_desc_emit
-    8.  d_desc_text
-    9.  d_desc_enter
-    10. d_desc_leave
-    11. d_desc_run
-    12. d_desc_run_text
+    1.  The sink and the describers
+         1.  dj_desc_sink
+         2.  fn_desc_describer
+         3.  fn_desc_put
+         4.  fn_desc_text_describer
+    2.  Setting up and filtering
+    3.  Emitting and nesting
+    4.  Running a describer
 */
 
 #ifndef DJINTERP_C_DESC_H
@@ -74,7 +92,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // NULL
 // djinterp
 #include "../djinterp.h"                // framework root
-#include "../text/ostream_template.h"  // struct dj_ostream_value
+#include "../text/ostream_template.h"   // struct dj_ostream_value
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t
 
@@ -86,7 +104,10 @@ D_EXTERN_C_BEGIN
 // 1.  FACTS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Layers and truths
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_desc_layer
 //   enum: what a fact is about. A reader selects layers; a module adds keys to
 // them, not layers of its own.
@@ -109,7 +130,7 @@ enum dj_desc_layer
 #define D_DESC_LAYERS_ALL                                                      \
     ( ((uint32_t)1u << (uint32_t)D_DESC_LAYER_COUNT) - 1u )
 
-// 1.2
+// 1.1.2
 // dj_desc_truth
 //   enum: what kind of truth a fact is, so a careful description can say so.
 enum dj_desc_truth
@@ -121,7 +142,10 @@ enum dj_desc_truth
     D_DESC_TRUTH_OBSERVED       = 4   // the state now
 };
 
-// 1.3
+
+// 1.2    The fact
+//------------------------------------------------------------------------------
+// 1.2.1
 // dj_desc_fact
 //   struct: one fact. The key is a path part ("element_count"); the label is
 // prose's ("elements") and may be null. Every string is borrowed, for the
@@ -148,18 +172,21 @@ struct dj_desc_fact
 // sink. desc's own machines (text, JSON, collecting, a log record's) are
 // built on this table, and a program writes any other on it.
 
-// 2.1
+
+// 2.1    The operations
+//------------------------------------------------------------------------------
+// 2.1.1
 // fn_desc_begin
 //   function pointer: a description starts, before its first fact.
 typedef int (*fn_desc_begin)(void* _context);
 
-// 2.2
+// 2.1.2
 // fn_desc_fact
 //   function pointer: one fact the sink wanted, at the sink's depth.
 typedef int (*fn_desc_fact)(void*                      _context,
                             const struct dj_desc_fact* _fact);
 
-// 2.3
+// 2.1.3
 // fn_desc_enter
 //   function pointer: a level opens, named by a key and a label, at the depth
 // of the facts that name it: a JSON machine writes "key": { here.
@@ -168,14 +195,14 @@ typedef int (*fn_desc_enter)(void*       _context,
                              const char* _label,
                              uint32_t    _depth);
 
-// 2.4
+// 2.1.4
 // fn_desc_leave
 //   function pointer: the level opened last closes; _depth is the depth
 // returned to.
 typedef int (*fn_desc_leave)(void*    _context,
                              uint32_t _depth);
 
-// 2.5
+// 2.1.5
 // fn_desc_text
 //   function pointer: words from a text describer, as written. A machine
 // without this operation receives them as a fact instead (d_desc_text).
@@ -183,12 +210,15 @@ typedef int (*fn_desc_text)(void*       _context,
                             const char* _text,
                             size_t      _size);
 
-// 2.6
+// 2.1.6
 // fn_desc_end
 //   function pointer: the description is over, stopped or not.
 typedef void (*fn_desc_end)(void* _context);
 
-// 2.7
+
+// 2.2    The machine
+//------------------------------------------------------------------------------
+// 2.2.1
 // dj_desc_machine
 //   struct: a machine's operations. Usually a static const table, shared by
 // every sink that writes to that kind of machine.
@@ -207,7 +237,10 @@ struct dj_desc_machine
 // 3.  SINKS AND DESCRIBERS
 //==============================================================================
 
-// 3.1
+
+// 3.1    The sink and the describers
+//------------------------------------------------------------------------------
+// 3.1.1
 // dj_desc_sink
 //   struct: where a describer puts its facts, and what the reader wants. The
 // caller owns it, usually on the stack; d_desc_sink_init sets it up to want
@@ -224,7 +257,7 @@ struct dj_desc_sink
     uint16_t                      reserved;    // 0
 };
 
-// 3.2
+// 3.1.2
 // fn_desc_describer
 //   function pointer: a type's fact describer, one level of it. It emits the
 // object's facts into the sink, nests through d_desc_enter and d_desc_leave,
@@ -232,7 +265,7 @@ struct dj_desc_sink
 typedef int (*fn_desc_describer)(const void*          _object,
                                  struct dj_desc_sink* _sink);
 
-// 3.3
+// 3.1.3
 // fn_desc_put
 //   function pointer: where a text describer's words go. It returns 0 to go
 // on, and anything else to stop.
@@ -240,7 +273,7 @@ typedef int (*fn_desc_put)(void*       _context,
                            const char* _text,
                            size_t      _size);
 
-// 3.4
+// 3.1.4
 // fn_desc_text_describer
 //   function pointer: a type's text describer: it writes words through put,
 // and returns nonzero once put has asked to stop.
@@ -248,6 +281,9 @@ typedef int (*fn_desc_text_describer)(const void* _object,
                                       fn_desc_put _put,
                                       void*       _context);
 
+
+// 3.2    Setting up and filtering
+//------------------------------------------------------------------------------
 /**
  * @brief Sets a sink up to want every layer and importance, eight levels
  *        deep, writing to a machine.
@@ -256,7 +292,8 @@ typedef int (*fn_desc_text_describer)(const void* _object,
  * @param[in]  _machine  the machine; null makes a sink that wants nothing.
  * @param[in]  _context  the machine's own.
  */
-D_INLINE void
+D_INLINE
+void
 d_desc_sink_init(
     struct dj_desc_sink*          _sink,
     const struct dj_desc_machine* _machine,
@@ -284,7 +321,8 @@ d_desc_sink_init(
  * @param[in] _importance  0 the headline .. 3 the detail.
  * @return 1 or 0; 0 once the sink has stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_wants(
     const struct dj_desc_sink* _sink,
     uint32_t                   _layer,
@@ -297,6 +335,9 @@ d_desc_wants(
              (_importance <= (uint32_t)_sink->importance) ) ? 1 : 0;
 }
 
+
+// 3.3    Emitting and nesting
+//------------------------------------------------------------------------------
 /**
  * @brief Emits one fact, at the sink's depth, if the sink wants it.
  *
@@ -309,7 +350,8 @@ d_desc_wants(
  * @param[in]     _truth       enum dj_desc_truth.
  * @return 0 to go on, a fact unwanted included; 1 once the sink has stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_emit(
     struct dj_desc_sink*    _sink,
     const char*             _key,
@@ -320,9 +362,11 @@ d_desc_emit(
     uint32_t                _truth
 )
 {
-    struct dj_desc_fact fact;
+    struct dj_desc_fact fact;  // filled below before it is read
 
-    if (d_desc_wants(_sink, _layer, _importance) == 0)
+    if (d_desc_wants(_sink,
+                     _layer,
+                     _importance) == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -341,7 +385,8 @@ d_desc_emit(
     fact.importance = (uint8_t)_importance;
     fact.truth      = (uint8_t)_truth;
 
-    if (_sink->machine->fact(_sink->context, &fact) != 0)
+    if (_sink->machine->fact(_sink->context,
+                             &fact) != 0)
     {
         _sink->stopped = 1u;
     }
@@ -359,7 +404,8 @@ d_desc_emit(
  * @param[in]     _size  their length.
  * @return 0 to go on; 1 once the sink has stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_text(
     struct dj_desc_sink* _sink,
     const char*          _text,
@@ -369,14 +415,22 @@ d_desc_text(
     if ( (_sink->machine == NULL) ||
          (_sink->machine->text == NULL) )
     {
-        return d_desc_emit(_sink, "text", NULL,
-                           d_ostream_value_text_n(_text, _size),
-                           (uint32_t)D_DESC_LAYER_INTENT, 0u,
+        return d_desc_emit(_sink,
+                           "text",
+                           NULL,
+                           d_ostream_value_text_n(_text,
+                                                  _size),
+                           (uint32_t)D_DESC_LAYER_INTENT,
+                           0u,
                            (uint32_t)D_DESC_TRUTH_OBSERVED);
     }
 
-    if ( (d_desc_wants(_sink, (uint32_t)D_DESC_LAYER_INTENT, 0u) != 0) &&
-         (_sink->machine->text(_sink->context, _text, _size) != 0) )
+    if ( (d_desc_wants(_sink,
+                       (uint32_t)D_DESC_LAYER_INTENT,
+                       0u) != 0) &&
+         (_sink->machine->text(_sink->context,
+                               _text,
+                               _size) != 0) )
     {
         _sink->stopped = 1u;
     }
@@ -394,14 +448,16 @@ d_desc_text(
  * @return 1 when the caller may describe the next level, then call
  *         d_desc_leave; 0 when it may not, and must not leave.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_enter(
     struct dj_desc_sink* _sink,
     const char*          _key,
     const char*          _label
 )
 {
-    if ( (d_desc_wants(_sink, (uint32_t)D_DESC_LAYER_CONTENTS,
+    if ( (d_desc_wants(_sink,
+                       (uint32_t)D_DESC_LAYER_CONTENTS,
                        0u) == 0)                    ||
          (_sink->depth >= _sink->max_depth) )
     {
@@ -410,7 +466,9 @@ d_desc_enter(
 
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->enter != NULL) &&
-         (_sink->machine->enter(_sink->context, _key, _label,
+         (_sink->machine->enter(_sink->context,
+                                _key,
+                                _label,
                                 _sink->depth) != 0) )
     {
         _sink->stopped = 1u;
@@ -428,7 +486,8 @@ d_desc_enter(
  *
  * @param[in,out] _sink  the sink.
  */
-D_INLINE void
+D_INLINE
+void
 d_desc_leave(
     struct dj_desc_sink* _sink
 )
@@ -442,7 +501,8 @@ d_desc_leave(
 
     if ( (_sink->machine != NULL)        &&
          (_sink->machine->leave != NULL) &&
-         (_sink->machine->leave(_sink->context, _sink->depth) != 0) )
+         (_sink->machine->leave(_sink->context,
+                                _sink->depth) != 0) )
     {
         _sink->stopped = 1u;
     }
@@ -450,6 +510,9 @@ d_desc_leave(
     return;
 }
 
+
+// 3.4    Running a describer
+//------------------------------------------------------------------------------
 /**
  * @brief Describes an object with a fact describer: the machine's begin, the
  *        describer, then its end, which is called whenever begin was.
@@ -459,7 +522,8 @@ d_desc_leave(
  * @param[in]     _object     the object.
  * @return 0 when the description ran to its end; 1 when the sink stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_run(
     struct dj_desc_sink* _sink,
     fn_desc_describer    _describer,
@@ -479,7 +543,8 @@ d_desc_run(
 
     if (_sink->stopped == 0u)
     {
-        (void)_describer(_object, _sink);
+        (void)_describer(_object,
+                         _sink);
     }
 
     if (_sink->machine->end != NULL)
@@ -493,15 +558,23 @@ d_desc_run(
 /**
  * @brief A text describer's put, writing to a sink: d_desc_run_text's
  *        adapter, so a text describer reaches every machine.
+ *
+ * @param[in,out] _context  the sink, a struct dj_desc_sink.
+ * @param[in]     _text     the words.
+ * @param[in]     _size     the words' length in bytes.
+ * @return what d_desc_text says: 0 to go on; 1 when the sink has stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_internal_desc_put_text(
     void*       _context,
     const char* _text,
     size_t      _size
 )
 {
-    return d_desc_text((struct dj_desc_sink*)_context, _text, _size);
+    return d_desc_text((struct dj_desc_sink*)_context,
+                       _text,
+                       _size);
 }
 
 /**
@@ -513,7 +586,8 @@ d_internal_desc_put_text(
  * @param[in]     _object     the object.
  * @return 0 when the description ran to its end; 1 when the sink stopped.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_run_text(
     struct dj_desc_sink*   _sink,
     fn_desc_text_describer _describer,
@@ -533,7 +607,9 @@ d_desc_run_text(
 
     if (_sink->stopped == 0u)
     {
-        (void)_describer(_object, d_internal_desc_put_text, _sink);
+        (void)_describer(_object,
+                         d_internal_desc_put_text,
+                         _sink);
     }
 
     if (_sink->machine->end != NULL)

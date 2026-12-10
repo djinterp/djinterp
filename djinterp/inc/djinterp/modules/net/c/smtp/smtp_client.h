@@ -31,11 +31,41 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_client.h"
+*     struct dj_smtp_client_options o;
+*     d_smtp_client_options_init(&o);
+*     o.host = "smtp.example.com";
+*     o.tls  = &context;  // a client dj_tls_context
+*     d_smtp_client_init(&client);
+*     if (d_smtp_client_connect(&client, &o) == D_SMTP_OK &&
+*         d_smtp_client_authenticate(&client, &credentials) == D_SMTP_OK)
+*         d_smtp_client_send(&client, &envelope, message, length, &report);
+*     d_smtp_client_quit(&client);
+*     d_smtp_client_close(&client);
+*   d_smtp_client_attach adopts a connection the caller opened instead, and
+* leaves the greeting, EHLO and STARTTLS to the caller.
+*
+* OPTIONS
+* -------
+*   Each connect's dj_smtp_client_options: host and port, security
+* (D_SMTP_SECURITY_STARTTLS, the default, STARTTLS_OPTIONAL, TLS or NONE), tls
+* and server_name, helo_domain, connect_timeout_ms and io_timeout_ms,
+* allow_insecure_auth, dialect and local. An attached client's
+* dj_smtp_client_attach_options.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -67,20 +97,20 @@ TABLE OF CONTENTS
     5.  Queries
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_CLIENT_H
-#define DJINTERP_C_NET_SMTP_SMTP_CLIENT_H 1
+#ifndef DJINTERP_C_NET_SMTP_CLIENT_H
+#define DJINTERP_C_NET_SMTP_CLIENT_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_connection
-#include "../tls/tls.h"        // dj_tls_context, dj_tls_session
-#include "../tcp/tcp.h"        // dj_tcp_connection
-#include "./smtp_common.h"     // replies, capabilities, errors
-#include "./smtp_reader.h"     // dj_smtp_reader
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "../tls/tls.h"              // dj_tls_context, dj_tls_session
+#include "../tcp/tcp.h"              // dj_tcp_connection
+#include "./smtp_common.h"           // replies, capabilities, errors
+#include "./smtp_reader.h"           // dj_smtp_reader
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
@@ -298,10 +328,13 @@ struct dj_smtp_client
 // initialization - neither fails; NULL is ignored. Options default to
 // SMTP over TCP, STARTTLS and the D_SMTP_CLIENT_*_TIMEOUT_MS limits,
 // without a context.
-void d_smtp_client_options_init(
+void
+d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
-void d_smtp_client_init(
+
+void
+d_smtp_client_init(
     struct dj_smtp_client* _client
 );
 
@@ -336,7 +369,8 @@ void d_smtp_client_init(
  *         D_SMTP_ERROR_CONNECT; D_SMTP_ERROR_TIMED_OUT; any error of
  *         d_smtp_client_starttls(); or D_SMTP_ERROR_REJECTED.
  */
-enum dj_smtp_error d_smtp_client_connect(
+enum dj_smtp_error
+d_smtp_client_connect(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options
 );
@@ -354,7 +388,8 @@ enum dj_smtp_error d_smtp_client_connect(
  * @param[in]     _secure      whether the stream is already encrypted.
  * @return D_SMTP_OK, D_SMTP_ERROR_INVALID_ARGUMENT, or D_SMTP_ERROR_STATE.
  */
-enum dj_smtp_error d_smtp_client_attach(
+enum dj_smtp_error
+d_smtp_client_attach(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
     bool                      _secure
@@ -366,7 +401,8 @@ enum dj_smtp_error d_smtp_client_attach(
  *
  * @param[out] _options  the options; NULL is ignored.
  */
-void d_smtp_client_attach_options_init(
+void
+d_smtp_client_attach_options_init(
     struct dj_smtp_client_attach_options* _options
 );
 
@@ -386,7 +422,8 @@ void d_smtp_client_attach_options_init(
  *         `helo_domain`, leaving the client as it was; or
  *         D_SMTP_ERROR_STATE for a client not closed.
  */
-enum dj_smtp_error d_smtp_client_attach_with(
+enum dj_smtp_error
+d_smtp_client_attach_with(
     struct dj_smtp_client*                      _client,
     struct dj_net_connection*                   _connection,
     const struct dj_smtp_client_attach_options* _options
@@ -399,7 +436,8 @@ enum dj_smtp_error d_smtp_client_attach_with(
  * @return D_SMTP_OK on 220; D_SMTP_ERROR_REJECTED otherwise; or a transport
  *         or protocol error.
  */
-enum dj_smtp_error d_smtp_client_greeting(
+enum dj_smtp_error
+d_smtp_client_greeting(
     struct dj_smtp_client* _client
 );
 
@@ -413,7 +451,8 @@ enum dj_smtp_error d_smtp_client_greeting(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT for a malformed or missing
  *         identity; D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_hello(
+enum dj_smtp_error
+d_smtp_client_hello(
     struct dj_smtp_client* _client,
     const char*            _domain
 );
@@ -447,7 +486,8 @@ enum dj_smtp_error d_smtp_client_hello(
  *         D_SMTP_ERROR_TIMED_OUT; D_SMTP_ERROR_OUT_OF_MEMORY; or
  *         D_SMTP_ERROR_TRANSPORT.
  */
-enum dj_smtp_error d_smtp_client_starttls(
+enum dj_smtp_error
+d_smtp_client_starttls(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _tls,
     const char*                  _server_name
@@ -464,7 +504,8 @@ enum dj_smtp_error d_smtp_client_starttls(
  *         D_SMTP_ERROR_LINE_TOO_LONG for oversized credentials; or a transport
  *         error.
  */
-enum dj_smtp_error d_smtp_client_authenticate(
+enum dj_smtp_error
+d_smtp_client_authenticate(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
 );
@@ -482,7 +523,8 @@ enum dj_smtp_error d_smtp_client_authenticate(
  *         D_SMTP_ERROR_LINE_TOO_LONG above the server's declared SIZE;
  *         D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_mail(
+enum dj_smtp_error
+d_smtp_client_mail(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
     size_t                         _size
@@ -496,7 +538,8 @@ enum dj_smtp_error d_smtp_client_mail(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT; D_SMTP_ERROR_REJECTED; or a
  *         transport error.
  */
-enum dj_smtp_error d_smtp_client_rcpt(
+enum dj_smtp_error
+d_smtp_client_rcpt(
     struct dj_smtp_client* _client,
     const char*            _recipient
 );
@@ -514,7 +557,8 @@ enum dj_smtp_error d_smtp_client_rcpt(
  * @return D_SMTP_OK; D_SMTP_ERROR_LINE_TOO_LONG for a line over 998 bytes;
  *         D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_data(
+enum dj_smtp_error
+d_smtp_client_data(
     struct dj_smtp_client* _client,
     const char*            _message,
     size_t                 _length
@@ -543,7 +587,8 @@ enum dj_smtp_error d_smtp_client_data(
  *         D_SMTP_ERROR_STATE; D_SMTP_ERROR_LINE_TOO_LONG for a line over
  *         998 bytes; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_data_replies(
+enum dj_smtp_error
+d_smtp_client_data_replies(
     struct dj_smtp_client*           _client,
     const char*                      _message,
     size_t                           _length,
@@ -573,7 +618,8 @@ enum dj_smtp_error d_smtp_client_data_replies(
  * @return D_SMTP_OK, or any error of d_smtp_client_mail(),
  *         d_smtp_client_rcpt() or d_smtp_client_data().
  */
-enum dj_smtp_error d_smtp_client_send(
+enum dj_smtp_error
+d_smtp_client_send(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
     const char*                    _message,
@@ -586,21 +632,55 @@ enum dj_smtp_error d_smtp_client_send(
 // RSET, NOOP and QUIT - each returns D_SMTP_OK on a 2yz reply,
 // D_SMTP_ERROR_REJECTED otherwise, D_SMTP_ERROR_STATE out of sequence, or a
 // transport error. QUIT leaves the client in D_SMTP_CLIENT_QUIT either way.
-enum dj_smtp_error d_smtp_client_reset(
-    struct dj_smtp_client* _client
-);
-enum dj_smtp_error d_smtp_client_noop(
-    struct dj_smtp_client* _client
-);
-enum dj_smtp_error d_smtp_client_quit(
+/**
+ * @brief Sends RSET, ending the transaction in progress.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
+enum dj_smtp_error
+d_smtp_client_reset(
     struct dj_smtp_client* _client
 );
 
-// d_smtp_client_close - ends the session without QUIT: the TLS session the
-// client made sends close_notify and is released, and a connection
-// connect() opened is closed, while an attached one is left to its owner.
-// The last reply is kept. Idempotent; NULL is ignored.
-void d_smtp_client_close(
+/**
+ * @brief Sends NOOP.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
+enum dj_smtp_error
+d_smtp_client_noop(
+    struct dj_smtp_client* _client
+);
+
+/**
+ * @brief Sends QUIT, ending the session.
+ *
+ * @param[in,out] _client  the client; in D_SMTP_CLIENT_QUIT after, whatever the
+ *                         reply.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
+enum dj_smtp_error
+d_smtp_client_quit(
+    struct dj_smtp_client* _client
+);
+
+/**
+ * @brief Ends the session without QUIT.
+ *
+ * @note The TLS session the client made sends close_notify and is released, and
+ *       a connection connect() opened is closed; an attached one is left to its
+ *       owner. The last reply is kept.
+ *
+ * @param[in,out] _client  the client; NULL is ignored, and closing twice is
+ *                         harmless.
+ */
+void
+d_smtp_client_close(
     struct dj_smtp_client* _client
 );
 
@@ -609,7 +689,8 @@ void d_smtp_client_close(
 // d_smtp_client_tls_session - the TLS session this client made, which tells
 // what was negotiated and, after D_SMTP_ERROR_TLS, why it failed; NULL
 // before one was made, after close, or for NULL
-const struct dj_tls_session* d_smtp_client_tls_session(
+const struct dj_tls_session*
+d_smtp_client_tls_session(
     const struct dj_smtp_client* _client
 );
 
@@ -625,7 +706,8 @@ const struct dj_tls_session* d_smtp_client_tls_session(
  *         the connection knows no local address; or
  *         D_SMTP_ERROR_LINE_TOO_LONG.
  */
-enum dj_smtp_error d_smtp_client_identity(
+enum dj_smtp_error
+d_smtp_client_identity(
     const struct dj_net_connection* _connection,
     struct dj_smtp_buffer*          _buffer
 );
@@ -638,4 +720,4 @@ D_EXTERN_C_END
     #error "smtp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_CLIENT_H
+#endif  // DJINTERP_C_NET_SMTP_CLIENT_H

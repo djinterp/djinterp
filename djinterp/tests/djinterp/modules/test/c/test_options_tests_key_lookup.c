@@ -129,8 +129,8 @@ d_tests_options_key_from_string_null(
     d_test_suite_test(_suite,
                       "config_key_from_string_null");
 
-    bool                      result = true;
-    const enum DTestConfigKey key    = d_test_options_key_from_string(NULL);
+    bool                          result = true;
+    const enum dj_test_config_key key    = d_test_options_key_from_string(NULL);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_null",
@@ -160,7 +160,7 @@ d_tests_options_key_from_string_invalid(
     bool result = true;
 
     // test 1: non-existent key
-    enum DTestConfigKey key = d_test_options_key_from_string(
+    enum dj_test_config_key key = d_test_options_key_from_string(
         "this-key-does-not-exist");
 
     result = D_TEST_CHECK_MSG(_suite,

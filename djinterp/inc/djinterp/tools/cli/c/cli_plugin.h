@@ -194,7 +194,8 @@ struct dj_cli_plugin_host
 //   constant: the host record's size as ABI 1 first made it, before
 // `flags`: the least a module's program accepts.
 #define D_CLI_PLUGIN_HOST_FIRST_SIZE                                           \
-    offsetof(struct dj_cli_plugin_host, flags)
+    offsetof(struct dj_cli_plugin_host,                                        \
+             flags)
 
 // 1.2.3
 // dj_cli_plugin_run_fn
@@ -240,16 +241,16 @@ typedef const struct dj_cli_plugin* (*dj_cli_plugin_entry_fn)(void);
                      name,                                                     \
                      summary,                                                  \
                      run)                                                      \
-    D_EXTERN_C D_EXPORT const struct dj_cli_plugin*                             \
+    D_EXTERN_C D_EXPORT const struct dj_cli_plugin*                            \
         d_cli_plugin_entry(void);                                              \
                                                                                \
-    D_EXTERN_C D_EXPORT const struct dj_cli_plugin*                             \
+    D_EXTERN_C D_EXPORT const struct dj_cli_plugin*                            \
     d_cli_plugin_entry(void)                                                   \
     {                                                                          \
-        static const struct dj_cli_plugin plugin =                              \
+        static const struct dj_cli_plugin plugin =                             \
         {                                                                      \
             D_CLI_PLUGIN_ABI,                                                  \
-            sizeof(struct dj_cli_plugin),                                       \
+            sizeof(struct dj_cli_plugin),                                      \
             (program),                                                         \
             (version),                                                         \
             (name),                                                            \
@@ -268,8 +269,8 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-// 2.1.1
-// d_cli_executable_path
+// 2.1    d_cli_executable_path
+//------------------------------------------------------------------------------
 /**
  * @brief Finds the file the running program was started from.
  *
@@ -286,7 +287,9 @@ D_EXTERN_C_BEGIN
  * @return 0 when found, or an errno value: EINVAL for a NULL `_path`,
  *         ENOENT when no way of asking found it, ENOMEM.
  */
-D_CLI_API int d_cli_executable_path(
+D_CLI_API
+int
+d_cli_executable_path(
     const char* _argv0,
     char**      _path
 );
@@ -367,7 +370,9 @@ enum dj_cli_plugin_privileged
  *         D_ARG_ERROR_OUT_OF_MEMORY; D_ARG_ERROR_BAD_ARGUMENT for a NULL
  *         name or buffer.
  */
-D_CLI_API int d_cli_plugin_find(
+D_CLI_API
+int
+d_cli_plugin_find(
     const char*           _program,
     const char*           _name,
     const char*           _executable,
@@ -400,7 +405,9 @@ D_CLI_API int d_cli_plugin_find(
  *                             line each; may be NULL.
  * @return as d_cli_plugin_find.
  */
-D_CLI_API int d_cli_plugin_find_with(
+D_CLI_API
+int
+d_cli_plugin_find_with(
     const char*           _program,
     const char*           _name,
     const char*           _executable,
@@ -434,7 +441,9 @@ D_CLI_API int d_cli_plugin_find_with(
  *         loader; D_ARG_ERROR_OUT_OF_MEMORY; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL module, path or program.
  */
-D_CLI_API int d_cli_module_load(
+D_CLI_API
+int
+d_cli_module_load(
     struct dj_cli_module* _module,
     const char*           _path,
     const char*           _program,
@@ -455,7 +464,9 @@ D_CLI_API int d_cli_module_load(
  * @param[in,out] _module  the module; none, or NULL, is ignored.
  * @post   `_module` is none; the module's record and code are invalid.
  */
-D_CLI_API void d_cli_module_unload(
+D_CLI_API
+void
+d_cli_module_unload(
     struct dj_cli_module* _module
 );
 
@@ -492,7 +503,9 @@ D_CLI_API void d_cli_module_unload(
  * @param[in]     _description  what it does, as the command list shows it.
  * @return the command; NULL on failure, as d_cli_program_add_command.
  */
-D_CLI_API struct dj_arg_command* d_cli_program_add_plugin(
+D_CLI_API
+struct dj_arg_command*
+d_cli_program_add_plugin(
     struct dj_cli_program* _program,
     struct dj_arg_command* _parent,
     const char*            _name,
@@ -513,7 +526,9 @@ D_CLI_API struct dj_arg_command* d_cli_program_add_plugin(
  *         end in trouble and say why; D_ARG_ERROR_BAD_ARGUMENT for a NULL
  *         program.
  */
-D_CLI_API int d_cli_program_set_plugin_path(
+D_CLI_API
+int
+d_cli_program_set_plugin_path(
     struct dj_cli_program* _program,
     const char*            _path
 );
@@ -528,7 +543,9 @@ D_CLI_API int d_cli_program_set_plugin_path(
  * @param[in]     _versions  a dj_cli_plugin_versions; any other value is
  *                           D_CLI_PLUGIN_VERSIONS_DEFAULT, the build's.
  */
-D_CLI_API void d_cli_program_set_plugin_versions(
+D_CLI_API
+void
+d_cli_program_set_plugin_versions(
     struct dj_cli_program* _program,
     int                    _versions
 );
@@ -552,7 +569,9 @@ D_CLI_API void d_cli_program_set_plugin_versions(
  * @return true when the say will be followed; false when it came too late,
  *         or this build does not take it.
  */
-D_CLI_API bool d_cli_program_set_plugin_privileged(
+D_CLI_API
+bool
+d_cli_program_set_plugin_privileged(
     struct dj_cli_program* _program,
     int                    _privileged
 );
@@ -586,7 +605,9 @@ D_CLI_API bool d_cli_program_set_plugin_privileged(
  *         too, or one of another ABI or smaller than
  *         D_CLI_PLUGIN_HOST_FIRST_SIZE.
  */
-D_CLI_API int d_cli_program_init_plugin(
+D_CLI_API
+int
+d_cli_program_init_plugin(
     struct dj_cli_program*           _program,
     struct dj_arg_parser*            _parser,
     const struct dj_cli_plugin_host* _host,

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/option/t_option_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -35,7 +35,8 @@ static int g_failures = 0;
  * @param[in] _ok    the check's outcome.
  * @param[in] _what  what was checked, for the report.
  */
-static void
+static
+void
 d_tests_option_expect(
     bool        _ok,
     const char* _what

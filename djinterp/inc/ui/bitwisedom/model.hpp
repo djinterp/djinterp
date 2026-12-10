@@ -57,11 +57,11 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // generated
-#include <djinterp/tools/bitwisedom/history.hpp>  // history
-#include <djinterp/tools/bitwisedom/ops.hpp>      // op_preview
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // resolution
-#include <djinterp/tools/bitwisedom/sheet.hpp>    // sheet
+#include <djinterp/tools/bitwisedom/codegen.hpp>  // DGenerated
+#include <djinterp/tools/bitwisedom/history.hpp>  // DHistory
+#include <djinterp/tools/bitwisedom/ops.hpp>      // DOpPreview
+#include <djinterp/tools/bitwisedom/resolve.hpp>  // DResolution
+#include <djinterp/tools/bitwisedom/sheet.hpp>    // DSheet
 
 
 namespace bitwisedom
@@ -106,13 +106,13 @@ int cursor_special(
 // is typed.
 struct node_draft
 {
-    row                  draft;
+    DRow                 draft;
     int                  parent  = 0;
     bool                 first   = false;
     bool                 bits_set = false;   // the user chose its bits
-    resolved_row         resolved;
+    DResolvedRow         resolved;
     bool                 resolves = false;
-    std::vector<issue>   issues;
+    std::vector<DIssue>  issues;
     std::string          refused;
     std::string          fresh;
     int                  added   = 0;   // how many it has added so far
@@ -238,10 +238,10 @@ struct ui_state
 struct model
 {
     int         id            = 0;
-    sheet       doc;
-    look        shown;          // doc's colours, as the window draws them
-    resolution  res;
-    history     steps;
+    DSheet      doc;
+    DLook       shown;          // doc's colours, as the window draws them
+    DResolution res;
+    DHistory    steps;
 
     // the rows as the grid and the tree show them, sorted as the grid's
     // sort_by says: indices into res.rows; and each row's place among them,
@@ -250,9 +250,9 @@ struct model
     std::vector<std::size_t> place;
 
     ui_state    ui;
-    op_preview  preview;
+    DOpPreview  preview;
     bool        preview_valid = false;
-    generated   header;
+    DGenerated  header;
     bool        header_valid  = false;
     int         version       = 0;
     std::string today         = "2026.10.04";
@@ -281,12 +281,12 @@ void sort_rows(
 //   a model's rows, in the order the grid and the tree show them - the
 // sheet's own, while the order is out of step with the resolution.
 inline
-std::vector<const resolved_row*> shown_rows(
+std::vector<const DResolvedRow*> shown_rows(
     const model& _model
 )
 {
-    const std::vector<resolved_row>& rows = _model.res.rows;
-    std::vector<const resolved_row*> out;
+    const std::vector<DResolvedRow>& rows = _model.res.rows;
+    std::vector<const DResolvedRow*> out;
 
     out.reserve(rows.size());
 
@@ -299,7 +299,7 @@ std::vector<const resolved_row*> shown_rows(
     }
     else
     {
-        for (const resolved_row& each : rows)
+        for (const DResolvedRow& each : rows)
         {
             out.push_back(&each);
         }
@@ -332,7 +332,7 @@ std::size_t place_of(
 // inspected
 //   the row the inspector shows, or nullptr.
 inline
-const row* inspected(
+const DRow* inspected(
     const model& _model
 )
 {

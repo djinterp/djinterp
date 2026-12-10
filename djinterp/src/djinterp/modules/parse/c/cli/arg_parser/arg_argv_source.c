@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -52,7 +52,8 @@ static const size_t NPOS = (size_t)-1;
  * after `_from`, or NPOS.
  */
 D_STATIC
-size_t d_arg_internal_program_space(
+size_t
+d_arg_internal_program_space(
     struct dj_pack_text _line,
     size_t              _from
 )
@@ -84,7 +85,8 @@ size_t d_arg_internal_program_space(
  * is not a directory, into `*_is_file`; a refused copy is the failure.
  */
 D_STATIC
-int d_arg_internal_program_is_file(
+int
+d_arg_internal_program_is_file(
     struct dj_pack_text   _line,
     size_t                _end,
     struct dj_arg_buffer* _scratch,
@@ -120,20 +122,21 @@ int d_arg_internal_program_is_file(
  * `*_found` whether a file was named.
  */
 D_STATIC
-int d_arg_internal_program_find(
+int
+d_arg_internal_program_find(
     struct dj_pack_text _line,
     size_t*             _end,
     bool*               _found
 )
 {
     struct dj_arg_buffer scratch = D_ARG_BUFFER_INIT;
-    size_t              end     = d_arg_internal_program_space(_line,
-                                                               1u);
-    bool                found   = false;
-    int                 status  = d_arg_internal_program_is_file(_line,
-                                                                 end,
-                                                                 &scratch,
-                                                                 &found);
+    size_t               end     = d_arg_internal_program_space(_line,
+                                                                1u);
+    bool                 found   = false;
+    int                  status  = d_arg_internal_program_is_file(_line,
+                                                                  end,
+                                                                  &scratch,
+                                                                  &found);
 
     // each longer run of words, until one is a file or the line ends
     while ( (status == D_ARG_OK) &&
@@ -169,7 +172,8 @@ int d_arg_internal_program_find(
  * the bound only keeps the look at the next byte within the name.
  */
 D_STATIC
-int d_arg_internal_program_unescape(
+int
+d_arg_internal_program_unescape(
     struct dj_pack_text   _name,
     char                  _key,
     struct dj_arg_buffer* _out
@@ -213,7 +217,8 @@ int d_arg_internal_program_unescape(
  * quote, stays within it.
  */
 D_STATIC
-int d_arg_internal_program_quoted(
+int
+d_arg_internal_program_quoted(
     struct dj_pack_text   _line,
     struct dj_arg_buffer* _name,
     size_t*               _end
@@ -231,10 +236,9 @@ int d_arg_internal_program_quoted(
     while ( (close != NPOS) &&
             (_line.data[close - 1u] == '\\') )
     {
-        const char* const next = (const char*)memchr(
-                                     _line.data + close + 1u,
-                                     key,
-                                     _line.length - close - 1u);
+        const char* const next = (const char*)memchr(_line.data + close + 1u,
+                                                     key,
+                                                     _line.length - close - 1u);
 
         close = (next != NULL) ? (size_t)(next - _line.data) : NPOS;
     }
@@ -247,11 +251,10 @@ int d_arg_internal_program_quoted(
         return D_ARG_OK;
     }
 
-    return d_arg_internal_program_unescape(
-               d_arg_internal_span(_line.data + 1u,
-                                   close - 1u),
-               key,
-               _name);
+    return d_arg_internal_program_unescape(d_arg_internal_span(_line.data + 1u,
+                                                               close - 1u),
+                                           key,
+                                           _name);
 }
 
 /**
@@ -271,7 +274,8 @@ int d_arg_internal_program_quoted(
  * position CLI11 continues from.
  */
 D_STATIC
-int d_arg_internal_program_name(
+int
+d_arg_internal_program_name(
     struct dj_pack_text   _line,
     bool                  _found,
     struct dj_arg_buffer* _name,
@@ -320,7 +324,8 @@ d_arg_split_program_name
 its fallbacks give; then the rest, one byte after the name dropped, less
 its leading whitespace. On failure the name buffer is as it was.
 */
-int d_arg_split_program_name(
+int
+d_arg_split_program_name(
     struct dj_pack_text   _line,
     struct dj_arg_buffer* _name,
     struct dj_pack_text*  _rest
@@ -336,16 +341,16 @@ int d_arg_split_program_name(
     }
 
     const struct dj_pack_text line   = d_arg_internal_trim(
-                                          (_line.data != NULL)
-                                          ? _line
-                                          : d_arg_internal_span("",
-                                                                0u));
-    const size_t             before = _name->length;
-    size_t                   end    = NPOS;
-    bool                     found  = false;
-    int                      status = d_arg_internal_program_find(line,
-                                                                  &end,
-                                                                  &found);
+                                           (_line.data != NULL)
+                                           ? _line
+                                           : d_arg_internal_span("",
+                                                                 0u));
+    const size_t              before = _name->length;
+    size_t                    end    = NPOS;
+    bool                      found  = false;
+    int                       status = d_arg_internal_program_find(line,
+                                                                   &end,
+                                                                   &found);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_program_name(line,
@@ -393,18 +398,20 @@ int d_arg_split_program_name(
  * byte at the end U+FFFD too.
  */
 D_STATIC
-int d_arg_internal_response_utf16(
+int
+d_arg_internal_response_utf16(
     struct dj_pack_text   _bytes,
     bool                  _big_endian,
     struct dj_arg_buffer* _out
 )
 {
     struct dj_arg_internal_utf16 state  = { 0u };
-    int                         status = D_ARG_OK;
+    int                          status = D_ARG_OK;
 
     // each unit in turn
     for (size_t at = 0u;
-         (status == D_ARG_OK) && ((at + 1u) < _bytes.length);
+         ( (status == D_ARG_OK) &&
+           ((at + 1u) < _bytes.length) );
          at += 2u)
     {
         const uint32_t first  = (unsigned char)_bytes.data[at];
@@ -443,19 +450,14 @@ int d_arg_internal_response_utf16(
  * conversion.
  */
 D_STATIC
-int d_arg_internal_response_text(
+int
+d_arg_internal_response_text(
     struct dj_pack_text   _bytes,
     struct dj_arg_buffer* _converted,
     struct dj_pack_text*  _text
 )
 {
-    const unsigned char* const mark   = (const unsigned char*)_bytes.data;
-    const bool                 little = ( (_bytes.length >= 2u) &&
-                                          (mark[0] == 0xFFu)    &&
-                                          (mark[1] == 0xFEu) );
-    const bool                 big    = ( (_bytes.length >= 2u) &&
-                                          (mark[0] == 0xFEu)    &&
-                                          (mark[1] == 0xFFu) );
+    const unsigned char* const mark = (const unsigned char*)_bytes.data;
 
     // UTF-8's mark, skipped
     if ( (_bytes.length >= 3u) &&
@@ -469,6 +471,13 @@ int d_arg_internal_response_text(
         return D_ARG_OK;
     }
 
+    const bool little = ( (_bytes.length >= 2u) &&
+                          (mark[0] == 0xFFu)    &&
+                          (mark[1] == 0xFEu) );
+    const bool big    = ( (_bytes.length >= 2u) &&
+                          (mark[0] == 0xFEu)    &&
+                          (mark[1] == 0xFFu) );
+
     // no UTF-16 mark: the bytes as they are
     if ( (!little) &&
          (!big) )
@@ -478,11 +487,11 @@ int d_arg_internal_response_text(
         return D_ARG_OK;
     }
 
-    const int status = d_arg_internal_response_utf16(
-                           d_arg_internal_span(_bytes.data + 2u,
-                                               _bytes.length - 2u),
-                           big,
-                           _converted);
+    const int status =
+        d_arg_internal_response_utf16(d_arg_internal_span(_bytes.data + 2u,
+                                                          _bytes.length - 2u),
+                                      big,
+                                      _converted);
 
     *_text = d_arg_buffer_text(_converted);
 
@@ -506,7 +515,8 @@ int d_arg_internal_response_text(
  * be read described as CLI11 describes a missing one.
  */
 D_STATIC
-int d_arg_internal_response_words(
+int
+d_arg_internal_response_words(
     const char*                         _path,
     int                                 _quoting,
     const struct dj_arg_internal_words* _words,
@@ -524,10 +534,10 @@ int d_arg_internal_response_words(
     struct dj_arg_buffer bytes     = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer converted = D_ARG_BUFFER_INIT;
     struct dj_pack_text  text      = d_arg_internal_span("",
-                                                        0u);
-    int                 status    = d_arg_internal_read_file(_path,
-                                                             false,
-                                                             &bytes);
+                                                         0u);
+    int                  status    = d_arg_internal_read_file(_path,
+                                                              false,
+                                                              &bytes);
 
     // a file that cannot be read
     if ( (status == D_ARG_ERROR_FILE) &&
@@ -560,7 +570,8 @@ int d_arg_internal_response_words(
 d_arg_read_response_file
   d_arg_internal_response_words into a string list alone.
 */
-int d_arg_read_response_file(
+int
+d_arg_read_response_file(
     const char*                _path,
     int                        _quoting,
     struct dj_arg_string_list* _out,
@@ -568,7 +579,7 @@ int d_arg_read_response_file(
 )
 {
     const struct dj_arg_internal_words words = { _out,
-                                                NULL };
+                                                 NULL };
 
     return d_arg_internal_response_words(_path,
                                          _quoting,
@@ -586,7 +597,7 @@ struct dj_arg_internal_response_walk
     struct dj_arg_parser*   parser;
     struct dj_arg_text_list words;
     struct dj_arg_text_list out;
-    bool                   ended;
+    bool                    ended;
 };
 
 /**
@@ -602,7 +613,8 @@ struct dj_arg_internal_response_walk
  * file, whose words come back to it one level deeper.
  */
 D_STATIC
-int d_arg_internal_response_word(
+int
+d_arg_internal_response_word(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
@@ -621,7 +633,8 @@ int d_arg_internal_response_word(
  * came from; a refused copy recorded bare.
  */
 D_STATIC
-int d_arg_internal_response_refuse(
+int
+d_arg_internal_response_refuse(
     const struct dj_arg_parser* _parser,
     const char*                 _path,
     int                         _status,
@@ -658,32 +671,33 @@ int d_arg_internal_response_refuse(
  * file's rules a failure.
  */
 D_STATIC
-int d_arg_internal_response_read(
+int
+d_arg_internal_response_read(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     bool*                                 _read
 )
 {
     struct dj_arg_parser* const        parser = _walk->parser;
-    const char* const                 path   = _word.data + 1;
+    const char* const                  path   = _word.data + 1;
     const struct dj_arg_internal_words words  = { &parser->pool,
-                                                 &_walk->words };
+                                                  &_walk->words };
     struct dj_arg_buffer               error  = D_ARG_BUFFER_INIT;
-    int                               status = d_arg_internal_response_words(
-                                                   path,
-                                                   parser->response_quoting,
-                                                   &words,
-                                                   &error);
+    int                                status =
+        d_arg_internal_response_words(path,
+                                      parser->response_quoting,
+                                      &words,
+                                      &error);
 
     *_read = (status == D_ARG_OK);
 
     // unreadable: the argument as it is; broken: the failure
     if (status == D_ARG_ERROR_FILE)
     {
-        status = d_arg_internal_parse_stored(
-                     &parser->command,
-                     d_arg_internal_text_push(&_walk->out,
-                                              _word));
+        status =
+            d_arg_internal_parse_stored(&parser->command,
+                                        d_arg_internal_text_push(&_walk->out,
+                                                                 _word));
     }
     else if (status != D_ARG_OK)
     {
@@ -711,17 +725,18 @@ int d_arg_internal_response_read(
  * expanded one level deeper, in place; a file too deep a failure.
  */
 D_STATIC
-int d_arg_internal_response_file(
+int
+d_arg_internal_response_file(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
 )
 {
-    struct dj_arg_parser* const parser = _walk->parser;
-
     // nested too deeply
     if (_depth >= (int)D_INTERNAL_ARG_PARSER_RESPONSE_DEPTH)
     {
+        struct dj_arg_parser* const parser = _walk->parser;
+
         return d_arg_internal_fail(&parser->command,
                                    NULL,
                                    D_ARG_ERROR_TOO_DEEP,
@@ -741,7 +756,8 @@ int d_arg_internal_response_file(
     // each of the file's own words, expanded in turn; the words of files
     // they name land past `last`, and are this loop's no more
     for (size_t index = first;
-         (status == D_ARG_OK) && (index < last);
+         ( (status == D_ARG_OK) &&
+           (index < last) );
          ++index)
     {
         status = d_arg_internal_response_word(_walk,
@@ -754,12 +770,13 @@ int d_arg_internal_response_file(
 
 /*
 d_arg_internal_response_word
-  One argument met in order: one starting with `@` before any `--` stands
-for its file's words - unless it holds a NUL byte, which no path can;
-anything else, the `--` included, is kept.
+  One argument met in order: one starting with `@` before any `--` stands for
+its file's words - unless it holds a NUL byte, which no path can; anything else,
+the `--` included, is kept.
 */
 D_STATIC
-int d_arg_internal_response_word(
+int
+d_arg_internal_response_word(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
@@ -780,10 +797,9 @@ int d_arg_internal_response_word(
            ? d_arg_internal_response_file(_walk,
                                           _word,
                                           _depth)
-           : d_arg_internal_parse_stored(
-                 &_walk->parser->command,
-                 d_arg_internal_text_push(&_walk->out,
-                                          _word));
+           : d_arg_internal_parse_stored(&_walk->parser->command,
+                                         d_arg_internal_text_push(&_walk->out,
+                                                                  _word));
 }
 
 /*
@@ -792,20 +808,22 @@ d_arg_internal_expand_responses
 expanded into a list in argument order, which then replaces the stack, the
 first argument on top again.
 */
-int d_arg_internal_expand_responses(
+int
+d_arg_internal_expand_responses(
     struct dj_arg_parser* _parser
 )
 {
     struct dj_arg_text_list* const       pending = &_parser->pending;
     struct dj_arg_internal_response_walk walk    = { _parser,
-                                                    D_ARG_LIST_INIT,
-                                                    D_ARG_LIST_INIT,
-                                                    false };
-    int                                 status  = D_ARG_OK;
+                                                     D_ARG_LIST_INIT,
+                                                     D_ARG_LIST_INIT,
+                                                     false };
+    int                                  status  = D_ARG_OK;
 
     // each argument, the next one first
     for (size_t index = pending->count;
-         (status == D_ARG_OK) && (index > 0u);
+         ( (status == D_ARG_OK) &&
+           (index > 0u) );
          --index)
     {
         status = d_arg_internal_response_word(&walk,
@@ -821,7 +839,8 @@ int d_arg_internal_expand_responses(
                                                      walk.out.count);
 
         for (size_t index = walk.out.count;
-             (status == D_ARG_OK) && (index > 0u);
+             ( (status == D_ARG_OK) &&
+               (index > 0u) );
              --index)
         {
             status = d_arg_internal_text_push(pending,
@@ -853,7 +872,8 @@ d_arg_utf8_from_wide
   Wide text where `wchar_t` has 16 bits, as on Windows: UTF-16, each
 unpaired surrogate U+FFFD, as Windows converts one.
 */
-int d_arg_utf8_from_wide(
+int
+d_arg_utf8_from_wide(
     const wchar_t*        _text,
     size_t                _length,
     struct dj_arg_buffer* _out
@@ -868,11 +888,12 @@ int d_arg_utf8_from_wide(
     }
 
     struct dj_arg_internal_utf16 state  = { 0u };
-    int                         status = D_ARG_OK;
+    int                          status = D_ARG_OK;
 
     // each unit in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _length);
+         ( (status == D_ARG_OK) &&
+           (index < _length) );
          ++index)
     {
         status = d_arg_internal_utf16_feed(&state,
@@ -893,7 +914,8 @@ d_arg_utf8_from_wide
   Wide text where `wchar_t` has more than 16 bits: UTF-32, a surrogate or a
 value past U+10FFFF - a negative one too - U+FFFD.
 */
-int d_arg_utf8_from_wide(
+int
+d_arg_utf8_from_wide(
     const wchar_t*        _text,
     size_t                _length,
     struct dj_arg_buffer* _out
@@ -911,7 +933,8 @@ int d_arg_utf8_from_wide(
 
     // each code point in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _length);
+         ( (status == D_ARG_OK) &&
+           (index < _length) );
          ++index)
     {
         status = d_arg_internal_utf8_append(_out,
@@ -933,7 +956,8 @@ int d_arg_utf8_from_wide(
  * has 16 bits; the first sequence that does not decode ends the count.
  */
 D_STATIC
-size_t d_arg_internal_wide_units(
+size_t
+d_arg_internal_wide_units(
     struct dj_pack_text _text
 )
 {
@@ -971,7 +995,8 @@ size_t d_arg_internal_wide_units(
  * bits, and stays whole where it has more.
  */
 D_STATIC
-void d_arg_internal_wide_write(
+void
+d_arg_internal_wide_write(
     struct dj_pack_text _text,
     wchar_t*            _out
 )
@@ -1006,7 +1031,8 @@ d_arg_wide_from_utf8
   Checked and counted first, so that a refusal writes nothing; then, when
 the units fit, written.
 */
-int d_arg_wide_from_utf8(
+int
+d_arg_wide_from_utf8(
     const char* _text,
     size_t      _length,
     wchar_t*    _out,
@@ -1025,7 +1051,7 @@ int d_arg_wide_from_utf8(
     }
 
     const struct dj_pack_text text  = { _text, _length };
-    const size_t             units = d_arg_internal_wide_units(text);
+    const size_t              units = d_arg_internal_wide_units(text);
 
     // text that is not UTF-8 converts to nothing
     if (units == NPOS)

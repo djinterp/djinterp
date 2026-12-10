@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                        test_deadlock_tests_lock_order.cpp
+* djinterp [cpp][test.sync]                   test_deadlock_tests_lock_order.cpp
 *
 *   Section TU: DLockOrderTracker - the acquisition-order graph, immediate
 * AB-BA detection, and full cycle analysis.

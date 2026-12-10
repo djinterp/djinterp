@@ -8,11 +8,24 @@
 * buffer can size one and a second fill it. The digests report no error
 * code: they refuse only missing arguments, and say so with a bool.
 *
+* HOW TO USE
+* ----------
+*   Included by each codec header, for dj_net_codec_error;
+* d_net_codec_error_to_net maps one onto net.h's dj_net_error.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -25,12 +38,12 @@ TABLE OF CONTENTS
     2.  Error queries
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_COMMON_H
-#define DJINTERP_C_NET_CODEC_CODEC_COMMON_H 1
+#ifndef DJINTERP_C_NET_CODEC_COMMON_H
+#define DJINTERP_C_NET_CODEC_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"      // dj_net_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_error
 
 
 D_EXTERN_C_BEGIN
@@ -65,7 +78,8 @@ enum dj_net_codec_error
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-enum dj_net_error d_net_codec_error_to_net(
+enum dj_net_error
+d_net_codec_error_to_net(
     enum dj_net_codec_error _error
 );
 
@@ -73,4 +87,4 @@ enum dj_net_error d_net_codec_error_to_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_COMMON_H
+#endif  // DJINTERP_C_NET_CODEC_COMMON_H

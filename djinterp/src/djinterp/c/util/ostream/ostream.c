@@ -17,16 +17,15 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINVAL, ENOSPC
 #include <limits.h>  // CHAR_BIT
 #include <stddef.h>  // offsetof, size_t
 #include <string.h>  // memcpy, memchr, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/util/sink_common.h"
-                                                     // struct dj_pack_sink
+#include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -34,7 +33,6 @@
 #if !defined(INT64_MAX)
     #error "ostream.c needs a 64-bit integer type; every C99 build has one"
 #endif  // INT64_MAX
-
 
 // D_INTERNAL_OSTREAM_CLOSED
 //   constant: flags bit: d_ostream_close has run.
@@ -55,7 +53,8 @@
 //   macro: whether a table of `_ops->size` bytes reaches the whole of `_slot`.
 // The only way to ask that of a member by name, which is why it is a macro.
 #define D_INTERNAL_OSTREAM_HAS_SLOT(_ops, _slot)                               \
-    ( (_ops)->size >= ( offsetof(struct dj_ostream_ops, _slot) +               \
+    ( (_ops)->size >= ( offsetof(struct dj_ostream_ops,                        \
+                                 _slot) +                                      \
                         sizeof((_ops)->_slot) ) )
 
 // D_INTERNAL_OSTREAM_FILL_BLOCK
@@ -97,9 +96,8 @@ static const char HEX_DIGITS[17] = "0123456789abcdef";
 // empty window has no room, and the inline path writes only into room.
 static unsigned char d_internal_ostream_none[1];
 
-
 //==============================================================================
-// FILE-LOCAL DEFINITIONS
+// 1.  FILE-LOCAL DEFINITIONS
 //==============================================================================
 
 /**
@@ -111,7 +109,8 @@ static unsigned char d_internal_ostream_none[1];
  * d_ostream_init refuses a table too small to hold grow, so the slot can be
  * read directly from any table a stream keeps.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_is_storage(
     const struct dj_ostream* _os
 )
@@ -126,7 +125,8 @@ d_internal_ostream_is_storage(
  * @param[in] _os  the stream.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_is_made(
     const struct dj_ostream* _os
 )
@@ -144,7 +144,8 @@ d_internal_ostream_is_made(
  * reaches the slow path, which looks for the newline; anything else may write
  * up to the window's limit.
  */
-static void
+static
+void
 d_internal_ostream_settle_end(
     struct dj_ostream* _os
 )
@@ -168,7 +169,8 @@ d_internal_ostream_settle_end(
  * consequences. The window collapses, so the inline path sends every later
  * write here, where it is refused.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_mark(
     struct dj_ostream* _os,
     int32_t            _status,
@@ -194,7 +196,8 @@ d_internal_ostream_mark(
  *
  * A write to a closed stream is itself recorded, as D_OSTREAM_CLOSED.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_ready(
     struct dj_ostream* _os
 )
@@ -206,7 +209,9 @@ d_internal_ostream_ready(
 
     if ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) != 0)
     {
-        return d_internal_ostream_mark(_os, D_OSTREAM_CLOSED, 0);
+        return d_internal_ostream_mark(_os,
+                                       D_OSTREAM_CLOSED,
+                                       0);
     }
 
     return (_os->status == D_OSTREAM_OK) ? 1 : 0;
@@ -221,7 +226,8 @@ d_internal_ostream_ready(
  * The count wraps like the size_t it is, and the wraps are counted too, for
  * d_ostream_written64.
  */
-static void
+static
+void
 d_internal_ostream_account(
     struct dj_ostream* _os,
     size_t             _count
@@ -244,7 +250,8 @@ d_internal_ostream_account(
  *
  * @return the caller's errno, for d_internal_ostream_settle to put back.
  */
-static int
+static
+int
 d_internal_ostream_errno_clear(void)
 {
     const int saved = errno;
@@ -265,7 +272,8 @@ d_internal_ostream_errno_clear(void)
  * On success errno is put back; on failure the destination's errno is
  * recorded and left in place.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_settle(
     struct dj_ostream* _os,
     int32_t            _ok,
@@ -283,7 +291,9 @@ d_internal_ostream_settle(
 
     errno = (reason != 0) ? reason : _saved;
 
-    return d_internal_ostream_mark(_os, D_OSTREAM_FAILED, (int32_t)reason);
+    return d_internal_ostream_mark(_os,
+                                   D_OSTREAM_FAILED,
+                                   (int32_t)reason);
 }
 
 /**
@@ -297,7 +307,8 @@ d_internal_ostream_settle(
  * Anything short of all of them is a failure: a producer that cannot rewind
  * has no meaningful way to continue from one.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_deliver(
     struct dj_ostream* _os,
     const void*        _data,
@@ -305,9 +316,13 @@ d_internal_ostream_deliver(
 )
 {
     const int    saved = d_internal_ostream_errno_clear();
-    const size_t taken = _os->sink.write(_os->sink.context, _data, _size);
+    const size_t taken = _os->sink.write(_os->sink.context,
+                                         _data,
+                                         _size);
 
-    return d_internal_ostream_settle(_os, (taken == _size) ? 1 : 0, saved);
+    return d_internal_ostream_settle(_os,
+                                     (taken == _size) ? 1 : 0,
+                                     saved);
 }
 
 /**
@@ -319,7 +334,8 @@ d_internal_ostream_deliver(
  * The window is emptied either way: if the sink refused, the stream has
  * failed and the bytes have nowhere to go.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_drain(
     struct dj_ostream* _os
 )
@@ -332,10 +348,13 @@ d_internal_ostream_drain(
     }
 
     _os->cur = _os->base;
-    d_internal_ostream_account(_os, pending);
+    d_internal_ostream_account(_os,
+                               pending);
     d_internal_ostream_settle_end(_os);
 
-    return d_internal_ostream_deliver(_os, _os->base, pending);
+    return d_internal_ostream_deliver(_os,
+                                      _os->base,
+                                      pending);
 }
 
 /**
@@ -350,20 +369,25 @@ d_internal_ostream_drain(
  * never counted twice - not even when the grow failed and left the window
  * where it was.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_grow(
     struct dj_ostream* _os,
     size_t             _need
 )
 {
-    d_internal_ostream_account(_os, (size_t)(_os->cur - _os->base));
+    d_internal_ostream_account(_os,
+                               (size_t)(_os->cur - _os->base));
 
     const int     saved = d_internal_ostream_errno_clear();
-    const int32_t ok    = _os->ops->grow(_os, _need);
+    const int32_t ok    = _os->ops->grow(_os,
+                                         _need);
 
     _os->base = _os->cur;
 
-    return d_internal_ostream_settle(_os, (ok != 0) ? 1 : 0, saved);
+    return d_internal_ostream_settle(_os,
+                                     (ok != 0) ? 1 : 0,
+                                     saved);
 }
 
 /**
@@ -373,13 +397,15 @@ d_internal_ostream_grow(
  * @param[in,out] _os  the stream.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_push(
     struct dj_ostream* _os
 )
 {
     return (d_internal_ostream_is_storage(_os) != 0)
-               ? d_internal_ostream_grow(_os, 0u)
+               ? d_internal_ostream_grow(_os,
+                                         0u)
                : d_internal_ostream_drain(_os);
 }
 
@@ -398,21 +424,24 @@ d_internal_ostream_push(
  * window's size: a fixed array holds that text, terminated. A delivery that
  * fails here is the first failure, and kept.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_refuse(
     struct dj_ostream* _os,
     int32_t            _status,
     int32_t            _error
 )
 {
-    if ( (_os->status == D_OSTREAM_OK) &&
+    if ( (_os->status == D_OSTREAM_OK)                   &&
          ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0) &&
          (d_internal_ostream_is_made(_os) != 0) )
     {
         (void)d_internal_ostream_push(_os);
     }
 
-    return d_internal_ostream_mark(_os, _status, _error);
+    return d_internal_ostream_mark(_os,
+                                   _status,
+                                   _error);
 }
 
 /**
@@ -426,7 +455,8 @@ d_internal_ostream_refuse(
  * A destination that can grow makes room for all of it at once; one that
  * cannot - a fixed array - gives what it has, and is asked again.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_store(
     struct dj_ostream* _os,
     const void*        _data,
@@ -443,7 +473,8 @@ d_internal_ostream_store(
         // not enough room: commit, and ask for all of what is left
         if (room < left)
         {
-            if (d_internal_ostream_grow(_os, left) == 0)
+            if (d_internal_ostream_grow(_os,
+                                        left) == 0)
             {
                 return 0;
             }
@@ -452,13 +483,17 @@ d_internal_ostream_store(
 
             if (room == 0u)
             {
-                return d_internal_ostream_mark(_os, D_OSTREAM_FAILED, ENOSPC);
+                return d_internal_ostream_mark(_os,
+                                               D_OSTREAM_FAILED,
+                                               ENOSPC);
             }
         }
 
         const size_t chunk = (room < left) ? room : left;
 
-        memcpy(_os->cur, at, chunk);
+        memcpy(_os->cur,
+               at,
+               chunk);
         _os->cur += chunk;
         at       += chunk;
         left     -= chunk;
@@ -481,7 +516,8 @@ d_internal_ostream_store(
  * is kept and nothing is copied twice. A line-buffered stream drains after a
  * write that holds a newline.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_transport(
     struct dj_ostream* _os,
     const void*        _data,
@@ -498,17 +534,24 @@ d_internal_ostream_transport(
         // too large to buffer: straight on, uncopied
         if (_size >= _os->capacity)
         {
-            d_internal_ostream_account(_os, _size);
+            d_internal_ostream_account(_os,
+                                       _size);
 
-            return d_internal_ostream_deliver(_os, _data, _size);
+            return d_internal_ostream_deliver(_os,
+                                              _data,
+                                              _size);
         }
     }
 
-    memcpy(_os->cur, _data, _size);
+    memcpy(_os->cur,
+           _data,
+           _size);
     _os->cur += _size;
 
     if ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
-         (memchr(_data, '\n', _size) != NULL) )
+         (memchr(_data,
+                 '\n',
+                 _size) != NULL) )
     {
         return d_internal_ostream_drain(_os);
     }
@@ -525,7 +568,8 @@ d_internal_ostream_transport(
  * A comparison tree: at most four comparisons, and no multiplication, for
  * the values almost every write sees.
  */
-static size_t
+static
+size_t
 d_internal_ostream_decimal_digits32(
     uint32_t _value
 )
@@ -567,7 +611,8 @@ d_internal_ostream_decimal_digits32(
  * Above ten digits, ten at a time come off by one division, which a 32-bit
  * target does in a library call - but only for values that large.
  */
-static size_t
+static
+size_t
 d_internal_ostream_decimal_digits(
     uint64_t _value
 )
@@ -599,7 +644,8 @@ d_internal_ostream_decimal_digits(
  * 32-bit, which a 32-bit target does in hardware rather than in a library
  * call - and almost every value written is below it.
  */
-static void
+static
+void
 d_internal_ostream_decimal_fill(
     char*    _end,
     uint64_t _value
@@ -614,7 +660,9 @@ d_internal_ostream_decimal_fill(
         const size_t   pair     = (size_t)(wide - (quotient * 100u));
 
         at -= 2;
-        memcpy(at, DIGIT_PAIRS + (2u * pair), 2u);
+        memcpy(at,
+               DIGIT_PAIRS + (2u * pair),
+               2u);
         wide = quotient;
     }
 
@@ -626,14 +674,18 @@ d_internal_ostream_decimal_fill(
         const size_t   pair     = (size_t)(narrow - (quotient * 100u));
 
         at -= 2;
-        memcpy(at, DIGIT_PAIRS + (2u * pair), 2u);
+        memcpy(at,
+               DIGIT_PAIRS + (2u * pair),
+               2u);
         narrow = quotient;
     }
 
     if (narrow >= 10u)
     {
         at -= 2;
-        memcpy(at, DIGIT_PAIRS + (2u * (size_t)narrow), 2u);
+        memcpy(at,
+               DIGIT_PAIRS + (2u * (size_t)narrow),
+               2u);
     }
     else
     {
@@ -654,7 +706,8 @@ d_internal_ostream_decimal_fill(
  *
  * In place when the window has room for it; otherwise through a local array.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_write_decimal(
     struct dj_ostream* _os,
     uint64_t           _magnitude,
@@ -663,25 +716,30 @@ d_internal_ostream_write_decimal(
 {
     const size_t sign   = (_negative != 0) ? 1u : 0u;
     const size_t length = sign + d_internal_ostream_decimal_digits(_magnitude);
-    char* const  room   = d_ostream_reserve(_os, length);
+    char* const  room   = d_ostream_reserve(_os,
+                                            length);
 
     // in place
     if (room != NULL)
     {
         room[0] = '-';
-        d_internal_ostream_decimal_fill(room + length, _magnitude);
+        d_internal_ostream_decimal_fill(room + length,
+                                        _magnitude);
 
-        return d_ostream_commit(_os, length);
+        return d_ostream_commit(_os,
+                                length);
     }
 
     char local[D_INTERNAL_OSTREAM_DIGITS];
 
     local[0] = '-';
-    d_internal_ostream_decimal_fill(local + length, _magnitude);
+    d_internal_ostream_decimal_fill(local + length,
+                                    _magnitude);
 
-    return d_ostream_write(_os, local, length);
+    return d_ostream_write(_os,
+                           local,
+                           length);
 }
-
 
 //==============================================================================
 // 2.  LIFECYCLE
@@ -721,19 +779,19 @@ d_ostream_init(
     _os->reserved   = 0;
 
     const int32_t versioned = ( (_ops == NULL) ||
-                                (D_INTERNAL_OSTREAM_HAS_SLOT(_ops, query)) )
-                                  ? 1 : 0;
+                                (D_INTERNAL_OSTREAM_HAS_SLOT(_ops,
+                                                             query)) ) ? 1 : 0;
     const int32_t storage   = ( (versioned != 0) &&
-                                (_ops != NULL) &&
+                                (_ops != NULL)   &&
                                 (_ops->grow != NULL) ) ? 1 : 0;
 
     // exactly one of a write and a grow, a close slot for what is owned, and
     // one choice for invalid UTF-8 at most
-    if ( (versioned == 0) ||
+    if ( (versioned == 0)                          ||
          ((_sink.write != NULL) == (storage != 0)) ||
          ( ((_os->flags & D_OSTREAM_OWNS_CONTEXT) != 0) &&
            ( (_ops == NULL) ||
-             (_ops->close == NULL) ) ) ||
+             (_ops->close == NULL) ) )             ||
          ((_os->flags & D_INTERNAL_OSTREAM_UTF8) == D_INTERNAL_OSTREAM_UTF8) )
     {
         _os->sink.write   = NULL;
@@ -741,7 +799,9 @@ d_ostream_init(
         _os->ops          = NULL;
         _os->flags        = 0;
 
-        return d_internal_ostream_mark(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_internal_ostream_mark(_os,
+                                       D_OSTREAM_INVALID,
+                                       EINVAL);
     }
 
     // a storage destination's first window comes from its grow
@@ -749,7 +809,8 @@ d_ostream_init(
     {
         _os->flags &= ~D_OSTREAM_LINE_BUFFERED;
 
-        if (d_internal_ostream_grow(_os, 0u) == 0)
+        if (d_internal_ostream_grow(_os,
+                                    0u) == 0)
         {
             _os->sink.context = NULL;
             _os->ops          = NULL;
@@ -775,7 +836,7 @@ d_ostream_set_buffer(
     size_t             _capacity
 )
 {
-    if ( (d_internal_ostream_ready(_os) == 0) ||
+    if ( (d_internal_ostream_ready(_os) == 0)      ||
          (d_internal_ostream_is_storage(_os) != 0) ||
          (d_internal_ostream_drain(_os) == 0) )
     {
@@ -794,7 +855,9 @@ d_ostream_set_buffer(
 
     _os->buffer   = (unsigned char*)_buffer;
     _os->capacity = _capacity;
-    d_ostream_window_set(_os, _buffer, _capacity);
+    d_ostream_window_set(_os,
+                         _buffer,
+                         _capacity);
 
     return 1;
 }
@@ -821,7 +884,9 @@ d_ostream_flush(
         const int     saved = d_internal_ostream_errno_clear();
         const int32_t ok    = _os->ops->flush(_os->sink.context);
 
-        return d_internal_ostream_settle(_os, (ok != 0) ? 1 : 0, saved);
+        return d_internal_ostream_settle(_os,
+                                         (ok != 0) ? 1 : 0,
+                                         saved);
     }
 
     return 1;
@@ -860,29 +925,34 @@ d_ostream_close(
              (_os->ops->close != NULL) )
         {
             const int     saved = d_internal_ostream_errno_clear();
-            const int32_t ok    = _os->ops->close(_os->sink.context, release);
+            const int32_t ok    = _os->ops->close(_os->sink.context,
+                                                  release);
 
-            (void)d_internal_ostream_settle(_os, (ok != 0) ? 1 : 0, saved);
+            (void)d_internal_ostream_settle(_os,
+                                            (ok != 0) ? 1 : 0,
+                                            saved);
         }
         else if ( (_os->status == D_OSTREAM_OK) &&
-                  (_os->ops != NULL) &&
+                  (_os->ops != NULL)            &&
                   (_os->ops->flush != NULL) )
         {
             const int     saved = d_internal_ostream_errno_clear();
             const int32_t ok    = _os->ops->flush(_os->sink.context);
 
-            (void)d_internal_ostream_settle(_os, (ok != 0) ? 1 : 0, saved);
+            (void)d_internal_ostream_settle(_os,
+                                            (ok != 0) ? 1 : 0,
+                                            saved);
         }
     }
 
     // the count is final: nothing pending is left in an emptied window
-    d_internal_ostream_account(_os, (size_t)(_os->cur - _os->base));
+    d_internal_ostream_account(_os,
+                               (size_t)(_os->cur - _os->base));
     d_ostream_window_clear(_os);
     _os->flags |= D_INTERNAL_OSTREAM_CLOSED;
 
     return (_os->status == D_OSTREAM_OK) ? 1 : 0;
 }
-
 
 //==============================================================================
 // 3.  OUTPUT
@@ -914,12 +984,18 @@ d_ostream_write_slow(
 
     if (_data == NULL)
     {
-        return d_internal_ostream_refuse(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_internal_ostream_refuse(_os,
+                                         D_OSTREAM_INVALID,
+                                         EINVAL);
     }
 
     const int32_t ok = (d_internal_ostream_is_storage(_os) != 0)
-                           ? d_internal_ostream_store(_os, _data, _size)
-                           : d_internal_ostream_transport(_os, _data, _size);
+                           ? d_internal_ostream_store(_os,
+                                                      _data,
+                                                      _size)
+                           : d_internal_ostream_transport(_os,
+                                                          _data,
+                                                          _size);
 
     if (ok != 0)
     {
@@ -952,7 +1028,8 @@ d_ostream_reserve_slow(
     if (d_internal_ostream_is_storage(_os) != 0)
     {
         if ( ((size_t)(_os->end - _os->cur) < need) &&
-             (d_internal_ostream_grow(_os, need) == 0) )
+             (d_internal_ostream_grow(_os,
+                                      need) == 0) )
         {
             return NULL;
         }
@@ -962,7 +1039,7 @@ d_ostream_reserve_slow(
     }
 
     if ( ((size_t)(_os->limit - _os->cur) < need) &&
-         (_os->capacity >= need) &&
+         (_os->capacity >= need)                  &&
          (d_internal_ostream_drain(_os) == 0) )
     {
         return NULL;
@@ -998,7 +1075,9 @@ d_ostream_commit_slow(
     const size_t added = (size_t)(_os->cur - _os->end);
 
     if ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
-         (memchr(_os->end, '\n', added) != NULL) &&
+         (memchr(_os->end,
+                 '\n',
+                 added) != NULL)                       &&
          (d_internal_ostream_drain(_os) == 0) )
     {
         return 0;
@@ -1036,7 +1115,9 @@ d_ostream_cursor_write_slow(
     if ( (_os->cur <= _os->end) ||
          (d_ostream_commit_slow(_os) != 0) )
     {
-        (void)d_ostream_write_slow(_os, _data, _size);
+        (void)d_ostream_write_slow(_os,
+                                   _data,
+                                   _size);
     }
 
     return d_ostream_cursor_take(_os);
@@ -1055,7 +1136,9 @@ d_ostream_write_char_slow(
 {
     const unsigned char c = (unsigned char)_c;
 
-    return d_ostream_write_slow(_os, &c, 1u);
+    return d_ostream_write_slow(_os,
+                                &c,
+                                1u);
 }
 
 /*
@@ -1071,7 +1154,10 @@ d_ostream_cursor_put_slow(
 {
     const unsigned char c = (unsigned char)_c;
 
-    return d_ostream_cursor_write_slow(_os, _cursor, &c, 1u);
+    return d_ostream_cursor_write_slow(_os,
+                                       _cursor,
+                                       &c,
+                                       1u);
 }
 
 /*
@@ -1102,7 +1188,9 @@ d_ostream_fill(
     {
         const size_t chunk = (left < sizeof(block)) ? left : sizeof(block);
 
-        if (d_ostream_write(_os, block, chunk) == 0)
+        if (d_ostream_write(_os,
+                            block,
+                            chunk) == 0)
         {
             return 0;
         }
@@ -1110,7 +1198,9 @@ d_ostream_fill(
         left -= chunk;
     }
 
-    return d_ostream_write_slow(_os, NULL, 0u);
+    return d_ostream_write_slow(_os,
+                                NULL,
+                                0u);
 }
 
 /*
@@ -1133,10 +1223,12 @@ d_ostream_fail(
 
     const int32_t status = ( (_status == D_OSTREAM_INVALID) ||
                              (_status == D_OSTREAM_UNSUPPORTED) )
-                               ? _status
-                               : D_OSTREAM_FAILED;
+                             ? _status
+                             : D_OSTREAM_FAILED;
 
-    return d_internal_ostream_refuse(_os, status, _error);
+    return d_internal_ostream_refuse(_os,
+                                     status,
+                                     _error);
 }
 
 /*
@@ -1149,7 +1241,8 @@ d_ostream_write_int(
     int                _value
 )
 {
-    return d_ostream_write_int64(_os, (int64_t)_value);
+    return d_ostream_write_int64(_os,
+                                 (int64_t)_value);
 }
 
 /*
@@ -1162,7 +1255,9 @@ d_ostream_write_uint(
     unsigned int       _value
 )
 {
-    return d_internal_ostream_write_decimal(_os, (uint64_t)_value, 0);
+    return d_internal_ostream_write_decimal(_os,
+                                            (uint64_t)_value,
+                                            0);
 }
 
 /*
@@ -1175,7 +1270,8 @@ d_ostream_write_long(
     long               _value
 )
 {
-    return d_ostream_write_int64(_os, (int64_t)_value);
+    return d_ostream_write_int64(_os,
+                                 (int64_t)_value);
 }
 
 /*
@@ -1188,7 +1284,9 @@ d_ostream_write_ulong(
     unsigned long      _value
 )
 {
-    return d_internal_ostream_write_decimal(_os, (uint64_t)_value, 0);
+    return d_internal_ostream_write_decimal(_os,
+                                            (uint64_t)_value,
+                                            0);
 }
 
 /*
@@ -1201,7 +1299,9 @@ d_ostream_write_size(
     size_t             _value
 )
 {
-    return d_internal_ostream_write_decimal(_os, (uint64_t)_value, 0);
+    return d_internal_ostream_write_decimal(_os,
+                                            (uint64_t)_value,
+                                            0);
 }
 
 /*
@@ -1244,7 +1344,9 @@ d_ostream_write_hex(
         }
     }
 
-    return d_ostream_write(_os, text + at, most - at);
+    return d_ostream_write(_os,
+                           text + at,
+                           most - at);
 }
 
 /*
@@ -1276,9 +1378,10 @@ d_ostream_write_uint64(
     uint64_t           _value
 )
 {
-    return d_internal_ostream_write_decimal(_os, _value, 0);
+    return d_internal_ostream_write_decimal(_os,
+                                            _value,
+                                            0);
 }
-
 
 //==============================================================================
 // 4.  STATE
@@ -1318,9 +1421,9 @@ d_ostream_is_ok(
     const struct dj_ostream* _os
 )
 {
-    return ( (_os != NULL) &&
+    return ( (_os != NULL)                          &&
              (d_internal_ostream_is_made(_os) != 0) &&
-             (_os->status == D_OSTREAM_OK) &&
+             (_os->status == D_OSTREAM_OK)          &&
              ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0) ) ? 1 : 0;
 }
 
@@ -1368,7 +1471,8 @@ d_ostream_written64(
  *
  * @param[out] _out  the description.
  */
-static void
+static
+void
 d_internal_ostream_info_clear(
     struct dj_ostream_info* _out
 )
@@ -1398,16 +1502,17 @@ d_ostream_query(
 
     d_internal_ostream_info_clear(_out);
 
-    if ( (_os == NULL) ||
-         (d_internal_ostream_is_made(_os) == 0) ||
+    if ( (_os == NULL)                                   ||
+         (d_internal_ostream_is_made(_os) == 0)          ||
          ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) != 0) ||
-         (_os->ops == NULL) ||
+         (_os->ops == NULL)                              ||
          (_os->ops->query == NULL) )
     {
         return 0;
     }
 
-    if (_os->ops->query(_os->sink.context, _out) == 0)
+    if (_os->ops->query(_os->sink.context,
+                        _out) == 0)
     {
         d_internal_ostream_info_clear(_out);
 
@@ -1430,7 +1535,7 @@ d_ostream_set_utf8(
 )
 {
     if ( (_os == NULL) ||
-         ( (_policy != 0) &&
+         ( (_policy != 0)                      &&
            (_policy != D_OSTREAM_UTF8_REPLACE) &&
            (_policy != D_OSTREAM_UTF8_REFUSE) ) )
     {
@@ -1454,7 +1559,6 @@ d_ostream_utf8(
     return (_os != NULL) ? (_os->flags & D_INTERNAL_OSTREAM_UTF8) : 0;
 }
 
-
 //==============================================================================
 // 5.  DESTINATIONS
 //==============================================================================
@@ -1467,14 +1571,17 @@ d_ostream_utf8(
  * @param[in] _size     how many.
  * @return _size, or 0 when the stream refused.
  */
-static size_t
+static
+size_t
 d_internal_ostream_sink_write(
     void*       _context,
     const void* _data,
     size_t      _size
 )
 {
-    return (d_ostream_write((struct dj_ostream*)_context, _data, _size) != 0)
+    return (d_ostream_write((struct dj_ostream*)_context,
+                            _data,
+                            _size) != 0)
                ? _size
                : 0u;
 }
@@ -1502,7 +1609,8 @@ d_ostream_as_sink(
  * @param[in] _fixed  the state.
  * @return its capacity, less the terminator's byte when it keeps one.
  */
-static size_t
+static
+size_t
 d_internal_ostream_fixed_usable(
     const struct dj_ostream_fixed* _fixed
 )
@@ -1532,7 +1640,8 @@ d_internal_ostream_fixed_usable(
  * the stored prefix is as long as it can be. The stream has already counted
  * the scratch's bytes, so spilling discards them.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fixed_grow(
     struct dj_ostream* _os,
     size_t             _need
@@ -1579,7 +1688,9 @@ d_internal_ostream_fixed_grow(
         fixed->truncated = 1;
     }
 
-    d_ostream_window_set(_os, fixed->scratch, sizeof(fixed->scratch));
+    d_ostream_window_set(_os,
+                         fixed->scratch,
+                         sizeof(fixed->scratch));
 
     return 1;
 }
@@ -1591,7 +1702,8 @@ d_internal_ostream_fixed_grow(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fixed_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -1637,7 +1749,10 @@ d_ostream_init_fixed(
 
     if (_fixed == NULL)
     {
-        return d_ostream_init(_os, sink, NULL, 0);
+        return d_ostream_init(_os,
+                              sink,
+                              NULL,
+                              0);
     }
 
     _fixed->data      = (unsigned char*)_data;
@@ -1654,7 +1769,10 @@ d_ostream_init_fixed(
         _fixed->data[0] = '\0';
     }
 
-    return d_ostream_init(_os, sink, &d_internal_ostream_fixed_ops, 0);
+    return d_ostream_init(_os,
+                          sink,
+                          &d_internal_ostream_fixed_ops,
+                          0);
 }
 
 /*
@@ -1688,7 +1806,8 @@ d_ostream_fixed_truncated(
  * @param[in] _healthy  how many targets succeeded.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fanout_verdict(
     const struct dj_ostream_fanout* _fanout,
     size_t                          _healthy
@@ -1714,7 +1833,8 @@ d_internal_ostream_fanout_verdict(
  * Whatever the policy, one dead target never starves the healthy ones; the
  * policy decides only what the fan-out itself reports.
  */
-static size_t
+static
+size_t
 d_internal_ostream_fanout_write(
     void*       _context,
     const void* _data,
@@ -1727,13 +1847,16 @@ d_internal_ostream_fanout_write(
 
     for (size_t i = 0u; i < fanout->count; ++i)
     {
-        if (d_ostream_write(fanout->targets[i], _data, _size) != 0)
+        if (d_ostream_write(fanout->targets[i],
+                            _data,
+                            _size) != 0)
         {
             ++healthy;
         }
     }
 
-    return (d_internal_ostream_fanout_verdict(fanout, healthy) != 0)
+    return (d_internal_ostream_fanout_verdict(fanout,
+                                              healthy) != 0)
                ? _size
                : 0u;
 }
@@ -1747,7 +1870,8 @@ d_internal_ostream_fanout_write(
  * Closing a fan-out comes here too: the targets are borrowed, so they are
  * finished but never closed.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fanout_flush(
     void* _context
 )
@@ -1764,7 +1888,8 @@ d_internal_ostream_fanout_flush(
         }
     }
 
-    return d_internal_ostream_fanout_verdict(fanout, healthy);
+    return d_internal_ostream_fanout_verdict(fanout,
+                                             healthy);
 }
 
 /**
@@ -1777,7 +1902,8 @@ d_internal_ostream_fanout_flush(
  * A capability holds only when it holds for all of them: escape sequences
  * meant for a terminal would litter a log file.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fanout_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -1794,7 +1920,8 @@ d_internal_ostream_fanout_query(
     {
         struct dj_ostream_info each;
 
-        (void)d_ostream_query(fanout->targets[i], &each);
+        (void)d_ostream_query(fanout->targets[i],
+                              &each);
 
         _out->is_terminal    = _out->is_terminal & each.is_terminal;
         _out->has_vt         = _out->has_vt & each.has_vt;
@@ -1824,15 +1951,16 @@ static const struct dj_ostream_ops d_internal_ostream_fanout_ops =
  * @return 1 when it has targets, none null, none the stream being made, and
  *         a policy this file knows; 0 otherwise.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_fanout_is_valid(
     const struct dj_ostream*        _os,
     const struct dj_ostream_fanout* _fanout
 )
 {
-    if ( (_fanout == NULL) ||
+    if ( (_fanout == NULL)          ||
          (_fanout->targets == NULL) ||
-         (_fanout->count == 0u) ||
+         (_fanout->count == 0u)     ||
          ( (_fanout->policy != D_OSTREAM_FANOUT_ALL) &&
            (_fanout->policy != D_OSTREAM_FANOUT_ANY) ) )
     {
@@ -1866,13 +1994,17 @@ d_ostream_init_fanout(
     sink.write   = NULL;
     sink.context = NULL;
 
-    if (d_internal_ostream_fanout_is_valid(_os, _fanout) != 0)
+    if (d_internal_ostream_fanout_is_valid(_os,
+                                           _fanout) != 0)
     {
         sink.write   = &d_internal_ostream_fanout_write;
         sink.context = _fanout;
     }
 
-    return d_ostream_init(_os, sink, &d_internal_ostream_fanout_ops, 0);
+    return d_ostream_init(_os,
+                          sink,
+                          &d_internal_ostream_fanout_ops,
+                          0);
 }
 
 /*

@@ -12,9 +12,10 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // strcmp
@@ -271,11 +272,14 @@ static const struct dj_tests_imap_auth_case CHOICES[] =
 
 /*
 d_tests_imap_tags_counter
-  The counter: zero-padded to four digits, widening past 9999, and wrapping
-after 4294967295 to 1.
+  The tagger's counter.
+  Tests the following:
+  - tags are zero-padded to four digits, widening past 9999
+  - the counter wraps after 4294967295 to 1
 */
 static
-bool d_tests_imap_tags_counter(
+bool
+d_tests_imap_tags_counter(
     struct dj_test_suite* _suite
 )
 {
@@ -326,10 +330,14 @@ bool d_tests_imap_tags_counter(
 
 /*
 d_tests_imap_tags_refusals
-  Prefixes a tag may not hold, and NULL or corrupt arguments.
+  What a tagger refuses.
+  Tests the following:
+  - prefixes a tag may not hold: ASTRING-CHARs but +, up to eight
+  - NULL and a corrupt tagger
 */
 static
-bool d_tests_imap_tags_refusals(
+bool
+d_tests_imap_tags_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -384,13 +392,15 @@ bool d_tests_imap_tags_refusals(
 
 /*
 d_tests_imap_tags
+  Tags.
   Tests the following:
   - an empty prefix is "A", and tags count from 0001
   - the counter widens past 9999 and wraps after 4294967295
   - prefixes a tag may not hold, NULL and corrupt arguments are refused
   - a tag's text is a view of it, and a tag matches only its exact echo
 */
-bool d_tests_imap_tags(
+bool
+d_tests_imap_tags(
     struct dj_test_suite* _suite
 )
 {
@@ -449,7 +459,8 @@ bool d_tests_imap_tags(
 d_tests_imap_options_row
   The block a row describes, validated.
 */
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_options_row(
     const struct dj_tests_imap_options_case* _row
 )
@@ -471,16 +482,20 @@ d_tests_imap_options_row(
 
 /*
 d_tests_imap_options_credentials
-  A NUL in any of the four credentials, and a NULL block, are refused.
+  The options' credentials.
+  Tests the following:
+  - a NUL in any of the four credentials is refused
+  - a NULL block is refused
 */
 static
-bool d_tests_imap_options_credentials(
+bool
+d_tests_imap_options_credentials(
     struct dj_test_suite* _suite
 )
 {
     struct dj_imap_options    options = { .literal_limit = 0u };
     const struct dj_pack_text nul     = d_pack_text_from_span("a\0b",
-                                                             3u);
+                                                              3u);
     bool                     refused = true;
 
     // each credential in turn holds the NUL
@@ -509,11 +524,15 @@ bool d_tests_imap_options_credentials(
 
 /*
 d_tests_imap_options_ports
-  The port to connect to, explicit or the mode's default, and 0 for what is
-out of range; and the modes' default ports.
+  The port to connect to.
+  Tests the following:
+  - an explicit port, else the mode's default
+  - 0 for a port or a mode out of range
+  - the modes' defaults: 993 for implicit TLS, 143 otherwise
 */
 static
-bool d_tests_imap_options_ports(
+bool
+d_tests_imap_options_ports(
     struct dj_test_suite* _suite
 )
 {
@@ -568,13 +587,15 @@ bool d_tests_imap_options_ports(
 
 /*
 d_tests_imap_options
+  Options.
   Tests the following:
   - init zeroes every field, the secure defaults, and ignores NULL
   - validate's every check, one change at a time
   - a NUL in a credential, and a NULL block, are refused
   - the port resolves to the explicit one or the mode's default
 */
-bool d_tests_imap_options(
+bool
+d_tests_imap_options(
     struct dj_test_suite* _suite
 )
 {
@@ -621,7 +642,8 @@ d_tests_imap_auth_row
 mechanism chosen compared with the row's.
 */
 static
-bool d_tests_imap_auth_row(
+bool
+d_tests_imap_auth_row(
     const struct dj_tests_imap_auth_case* _row
 )
 {
@@ -655,6 +677,7 @@ bool d_tests_imap_auth_row(
 
 /*
 d_tests_imap_auth_select
+  Choosing a mechanism.
   Tests the following:
   - the strongest permitted, supported and advertised mechanism the
     credentials serve is chosen, in imap.h's order
@@ -664,7 +687,8 @@ d_tests_imap_auth_select
   - GSSAPI, EXTERNAL, ANONYMOUS and the weak mechanisms need naming
   - NULL arguments are refused
 */
-bool d_tests_imap_auth_select(
+bool
+d_tests_imap_auth_select(
     struct dj_test_suite* _suite
 )
 {

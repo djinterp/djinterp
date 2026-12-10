@@ -17,11 +17,32 @@
 * missing or repeated Host in HTTP/1.1 are all refused, since request
 * smuggling lives in the gaps between parsers that would accept them.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/http/http1.h"
+*     struct dj_http1_parser  p;
+*     struct dj_http1_request req;
+*     d_http1_parser_init(&p);
+*     // each time more bytes arrive, all of them so far:
+*     e = d_http1_parse_request(&p, received, &req, &consumed);
+*   D_HTTP_ERROR_INCOMPLETE asks for more bytes; on D_HTTP_OK the head ends at
+* `consumed`, and its parts are views into `received`, which must outlive them.
+* d_http1_fields_index finds a field by name.
+*
+* OPTIONS
+* -------
+*   Each parser's start_line_max and head_max, set after d_http1_parser_init;
+* cfg_http.h's knobs are their defaults.
+*
+* CONFIGURATION
+* -------------
+*   cfg_http.h's D_CFG_HTTP_START_LINE_MAX and D_CFG_HTTP_HEAD_MAX.
+*
 *
 * path:      /inc/djinterp/modules/net/c/http/http1.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -55,9 +76,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./http.h"                    // dj_http_error, methods, versions
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./http.h"                          // dj_http_error, methods, versions
 
 
 D_EXTERN_C_BEGIN
@@ -155,10 +176,19 @@ struct dj_http1_response
 // init - cfg_http.h's limits, and nothing scanned; reset - nothing
 // scanned, limits kept, to parse a head that begins elsewhere, or the same
 // bytes after they have moved
-void d_http1_parser_init(
+void
+d_http1_parser_init(
     struct dj_http1_parser* _parser
 );
-void d_http1_parser_reset(
+
+/**
+ * @brief Forgets what was scanned and keeps the limits, to parse a head that
+ *        begins elsewhere, or the same bytes after they have moved.
+ *
+ * @param[in,out] _parser  the parser.
+ */
+void
+d_http1_parser_reset(
     struct dj_http1_parser* _parser
 );
 
@@ -192,7 +222,8 @@ void d_http1_parser_reset(
  *         field name or value refused; too many fields; or, in HTTP/1.1, not
  *         exactly one Host holding an authority without userinfo.
  */
-enum dj_http_error d_http1_parse_request(
+enum dj_http_error
+d_http1_parse_request(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
     struct dj_http1_request* _out,
@@ -216,7 +247,8 @@ enum dj_http_error d_http1_parse_request(
  *         as for requests, with a status code refused in place of a method or
  *         target, and no Host rule.
  */
-enum dj_http_error d_http1_parse_response(
+enum dj_http_error
+d_http1_parse_response(
     struct dj_http1_parser*   _parser,
     struct dj_pack_text       _data,
     struct dj_http1_response* _out,
@@ -234,7 +266,8 @@ enum dj_http_error d_http1_parse_response(
 // d_http1_fields_index - the index of the first field at or after _from
 // whose name matches, ASCII case ignored, or count if none does; call again
 // from the index after a match to find the next
-size_t d_http1_fields_index(
+size_t
+d_http1_fields_index(
     const struct dj_http1_fields* _fields,
     struct dj_pack_text           _name,
     size_t                        _from

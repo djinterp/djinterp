@@ -30,40 +30,63 @@ namespace bitwisedom
 namespace
 {
 
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
+
 // GOLDEN
 //   constant: the golden ratio's fractional part, which spreads successive
 // hues as far apart as they can be.
 const float GOLDEN = 0.61803398875f;
 
-// to_byte
-//   a channel in [0, 1] as a byte.
-re_std::uint32_t to_byte(
+/**
+ * @brief Takes a channel in [0, 1] as a byte.
+ *
+ * @param[in] _channel  the channel.
+ * @return the byte.
+ *
+ * a channel in [0, 1] as a byte.
+ */
+re_std::uint32_t
+to_byte(
     float _channel
 )
 {
-    const float clamped = std::clamp(_channel, 0.0f, 1.0f);
+    const float clamped = std::clamp(_channel,
+                                     0.0f,
+                                     1.0f);
 
     return static_cast<re_std::uint32_t>(clamped * 255.0f + 0.5f);
 }
 
-// hex_value
-//   one hexadecimal digit's value, or -1.
-int hex_value(
+/**
+ * @brief Says one hexadecimal digit's value.
+ *
+ * @param[in] _digit  the digit.
+ * @return the value, or -1.
+ *
+ * one hexadecimal digit's value, or -1.
+ */
+int
+hex_value(
     char _digit
 )
 {
+    // a decimal digit
     if ( (_digit >= '0') &&
          (_digit <= '9') )
     {
         return _digit - '0';
     }
 
+    // a lower-case hex digit
     if ( (_digit >= 'a') &&
          (_digit <= 'f') )
     {
         return _digit - 'a' + 10;
     }
 
+    // an upper-case one
     if ( (_digit >= 'A') &&
          (_digit <= 'F') )
     {
@@ -73,40 +96,63 @@ int hex_value(
     return -1;
 }
 
-// assign_ids
-//   gives a row and all of its descendants fresh ids.
-void assign_ids(
-    sheet& _sheet,
-    row&   _row
+/**
+ * @brief Gives a row and all of its descendants fresh ids.
+ *
+ * @param[in,out] _sheet  the sheet, which counts the ids.
+ * @param[in,out] _row    the row.
+ *
+ * gives a row and all of its descendants fresh ids.
+ */
+void
+assign_ids(
+    DSheet& _sheet,
+    DRow&   _row
 )
 {
     _row.id = _sheet.next_id++;
 
-    for (row& child : _row.children)
+    // each child, and its own
+    for (DRow& child : _row.children)
     {
-        assign_ids(_sheet, child);
+        assign_ids(_sheet,
+                   child);
     }
 
     return;
 }
 
-// find_in
-//   the row with an id below (or at) a row, and its parent.
-row* find_in(
-    row&  _at,
-    int   _id,
-    row** _parent
+/**
+ * @brief Finds the row with an id at or below a row.
+ *
+ * @param[in,out] _at      the row to search from, itself included.
+ * @param[in]     _id      the id.
+ * @param[out]    _parent  the found row's parent, when it is below `_at`; may
+ *                         be `nullptr`.
+ * @return the row, or `nullptr` if none below `_at` has the id.
+ *
+ * Depth first: each child is checked, then searched below, before the next.
+ */
+DRow*
+find_in(
+    DRow&  _at,
+    int    _id,
+    DRow** _parent
 )
 {
+    // the row itself
     if (_at.id == _id)
     {
         return &_at;
     }
 
-    for (row& child : _at.children)
+    // each child
+    for (DRow& child : _at.children)
     {
+        // a child: its parent is this row
         if (child.id == _id)
         {
+            // the parent asked for
             if (_parent != nullptr)
             {
                 *_parent = &_at;
@@ -115,8 +161,11 @@ row* find_in(
             return &child;
         }
 
-        row* found = find_in(child, _id, _parent);
+        DRow* found = find_in(child,
+                              _id,
+                              _parent);
 
+        // below the child
         if (found != nullptr)
         {
             return found;
@@ -126,38 +175,61 @@ row* find_in(
     return nullptr;
 }
 
-// walk_from
-//   the depth-first walk below one row.
-void walk_from(
-    const row& _parent,
-    int        _depth,
-    const std::function<void(const row&, const row&, int)>& _visit
+/**
+ * @brief Walks depth first below one row.
+ *
+ * @param[in] _parent  the row.
+ * @param[in] _depth   its children's depth.
+ * @param[in] _visit   called with each row, its parent and its depth.
+ *
+ * the depth-first walk below one row.
+ */
+void
+walk_from(
+    const DRow&                                               _parent,
+    int                                                       _depth,
+    const std::function<void(const DRow&, const DRow&, int)>& _visit
 )
 {
-    for (const row& child : _parent.children)
+    // each child, then its own children, one deeper
+    for (const DRow& child : _parent.children)
     {
-        _visit(child, _parent, _depth);
-        walk_from(child, _depth + 1, _visit);
+        _visit(child,
+               _parent,
+               _depth);
+        walk_from(child,
+                  _depth + 1,
+                  _visit);
     }
 
     return;
 }
 
-// contains
-//   whether a row's subtree holds an id.
-bool contains(
-    const row& _row,
-    int        _id
+/**
+ * @brief Whether a row's subtree holds an id.
+ *
+ * @param[in] _row  the subtree's top.
+ * @param[in] _id   the id.
+ * @return `true` if the row, or one below it, has the id.
+ */
+bool
+contains(
+    const DRow& _row,
+    int         _id
 )
 {
+    // the row itself
     if (_row.id == _id)
     {
         return true;
     }
 
-    for (const row& child : _row.children)
+    // each child
+    for (const DRow& child : _row.children)
     {
-        if (contains(child, _id))
+        // below the child
+        if (contains(child,
+                     _id))
         {
             return true;
         }
@@ -166,48 +238,73 @@ bool contains(
     return false;
 }
 
-// open_within
-//   _row, unless it is the root, and every group within it, opened or
-// closed; how many of them changed.
-int open_within(
-    row& _row,
-    bool _open,
-    bool _root
+/**
+ * @brief Opens or closes a row, unless it is the root, and every group within
+ *        it.
+ *
+ * @param[in,out] _row   the row.
+ * @param[in]     _open  whether they are opened.
+ * @param[in]     _root  whether it is the root.
+ * @return how many of them changed.
+ *
+ * _row, unless it is the root, and every group within it, opened or closed; how
+ * many of them changed.
+ */
+int
+open_within(
+    DRow& _row,
+    bool  _open,
+    bool  _root
 )
 {
     int changed = 0;
 
     // a group not yet as asked; the root is shown open, whatever it says
-    if ( (!_root) &&
-         (can_contain(_row)) &&
-         ((_row.kind == row_kind::group) || !_row.children.empty()) &&
+    if ( (!_root)                     &&
+         (can_contain(_row))          &&
+         ( (_row.kind == DRowKind::group) ||
+           (!_row.children.empty()) ) &&
          (_row.collapsed == _open) )
     {
         _row.collapsed = !_open;
         ++changed;
     }
 
-    for (row& child : _row.children)
+    // each child that can hold rows
+    for (DRow& child : _row.children)
     {
+        // one that can
         if (can_contain(child))
         {
-            changed += open_within(child, _open, false);
+            changed += open_within(child,
+                                   _open,
+                                   false);
         }
     }
 
     return changed;
 }
 
-// line
-//   a line_spec, for the defaults below.
-line_spec line(
+/**
+ * @brief Makes a DLineSpec, for the defaults below.
+ *
+ * @param[in] _show       whether the line is shown.
+ * @param[in] _thickness  its thickness.
+ * @param[in] _colour     its colour.
+ * @param[in] _style      its style.
+ * @return the spec.
+ *
+ * a DLineSpec, for the defaults below.
+ */
+DLineSpec
+line(
     bool       _show,
     float      _thickness,
-    rgba       _colour,
-    line_style _style
+    DRgba      _colour,
+    DLineStyle _style
 )
 {
-    line_spec spec;
+    DLineSpec spec;
     spec.show      = _show;
     spec.thickness = _thickness;
     spec.colour    = _colour;
@@ -216,9 +313,21 @@ line_spec line(
     return spec;
 }
 
-// make_template
-//   one macro template, for the defaults below.
-macro_template make_template(
+/**
+ * @brief Makes one macro template, for the defaults below.
+ *
+ * @param[in] _enabled  whether it is on.
+ * @param[in] _applies  the kinds it applies to, as applies_bit's bits.
+ * @param[in] _name     its name.
+ * @param[in] _params   its parameters.
+ * @param[in] _body     its body.
+ * @param[in] _note     its note.
+ * @return the template.
+ *
+ * one macro template, for the defaults below.
+ */
+DMacroTemplate
+make_template(
     bool               _enabled,
     int                _applies,
     const std::string& _name,
@@ -227,7 +336,7 @@ macro_template make_template(
     const std::string& _note
 )
 {
-    macro_template made;
+    DMacroTemplate made;
     made.enabled = _enabled;
     made.applies = _applies;
     made.name    = _name;
@@ -240,10 +349,17 @@ macro_template make_template(
 
 }  // anonymous namespace
 
+//==============================================================================
+// 2.  COLOURS
+//==============================================================================
 
-// ------------------------------------------------------------------ colours
-
-rgba make_rgba(
+/*
+make_rgba
+  Each channel clamped to [0, 1] and rounded to a byte, red in the top byte and
+alpha in the lowest.
+*/
+DRgba
+make_rgba(
     float _r,
     float _g,
     float _b,
@@ -256,25 +372,43 @@ rgba make_rgba(
            to_byte(_a);
 }
 
-float channel(
-    rgba _colour,
-    int  _index
+/*
+channel
+  A byte by its place from the top, red at 0; an index outside 0 to 3 is held to
+the nearer end.
+*/
+float
+channel(
+    DRgba _colour,
+    int   _index
 )
 {
-    const int shift = 24 - 8 * std::clamp(_index, 0, 3);
+    const int shift = 24 - 8 * std::clamp(_index,
+                                          0,
+                                          3);
 
     return static_cast<float>((_colour >> shift) & 0xFFu) / 255.0f;
 }
 
-rgba with_alpha(
-    rgba  _colour,
+/*
+with_alpha
+  The lowest byte replaced, the colour kept.
+*/
+DRgba
+with_alpha(
+    DRgba _colour,
     float _alpha
 )
 {
     return (_colour & 0xFFFFFF00u) | to_byte(_alpha);
 }
 
-rgba from_hsv(
+/*
+from_hsv
+  The usual six sectors of the hue circle; the hue wraps, so any real is one.
+*/
+DRgba
+from_hsv(
     float _h,
     float _s,
     float _v,
@@ -289,14 +423,33 @@ rgba from_hsv(
     const float q      = _v * (1.0f - _s * f);
     const float t      = _v * (1.0f - _s * (1.0f - f));
 
+    // the hue's sector
     switch (index)
     {
-        case 0:  return make_rgba(_v, t, p, _a);
-        case 1:  return make_rgba(q, _v, p, _a);
-        case 2:  return make_rgba(p, _v, t, _a);
-        case 3:  return make_rgba(p, q, _v, _a);
-        case 4:  return make_rgba(t, p, _v, _a);
-        default: return make_rgba(_v, p, q, _a);
+        case 0:  return make_rgba(_v,
+                                  t,
+                                  p,
+                                  _a);
+        case 1:  return make_rgba(q,
+                                  _v,
+                                  p,
+                                  _a);
+        case 2:  return make_rgba(p,
+                                  _v,
+                                  t,
+                                  _a);
+        case 3:  return make_rgba(p,
+                                  q,
+                                  _v,
+                                  _a);
+        case 4:  return make_rgba(t,
+                                  p,
+                                  _v,
+                                  _a);
+        default: return make_rgba(_v,
+                                  p,
+                                  q,
+                                  _a);
     }
 }
 
@@ -309,7 +462,8 @@ half, neon pins the saturation to full. The colour-blind-safe palette is
 Okabe and Ito's seven, which stay distinct to the common colour-vision
 deficiencies; past the seventh it goes round again darker, then lighter.
 */
-rgba palette_colour(
+DRgba
+palette_colour(
     int   _palette,
     int   _index,
     float _saturation,
@@ -319,64 +473,95 @@ rgba palette_colour(
     const float hue = std::fmod(0.08f + static_cast<float>(_index) * GOLDEN,
                                 1.0f);
 
+    // the palette's way of bending the hue
     switch (_palette)
     {
         case 1:  // pastel
-            return from_hsv(hue, _saturation * 0.45f, _value, 1.0f);
+
+            return from_hsv(hue,
+                            _saturation * 0.45f,
+                            _value,
+                            1.0f);
 
         case 2:  // earth
+
             return from_hsv(0.02f + hue * 0.36f,
                             _saturation * 0.75f,
                             _value * 0.78f,
                             1.0f);
 
         case 3:  // neon
-            return from_hsv(hue, 1.0f, _value, 1.0f);
+
+            return from_hsv(hue,
+                            1.0f,
+                            _value,
+                            1.0f);
 
         case 4:  // colour-blind safe
         {
-            static const rgba okabe_ito[7] = {
+            static const DRgba okabe_ito[7] = {
                 0xE69F00FFu, 0x56B4E9FFu, 0x009E73FFu, 0xF0E442FFu,
                 0x0072B2FFu, 0xD55E00FFu, 0xCC79A7FFu };
 
-            const int  index = (_index < 0) ? -_index : _index;
-            const rgba base  = okabe_ito[index % 7];
-            const int  round = (index / 7) % 3;
+            const int   index = (_index < 0) ? -_index : _index;
+            const DRgba base  = okabe_ito[index % 7];
+            const int   round = (index / 7) % 3;
 
             // round 0 as it is, 1 toward black, 2 toward white; and the
             // whole held to the scheme's brightness
+            // filled before it is read
             float channels[3];
 
+            // each of red, green and blue
             for (int i = 0; i < 3; ++i)
             {
-                const float c = channel(base, i);
+                const float c = channel(base,
+                                        i);
 
                 channels[i] = ( (round == 1) ? c * 0.70f
                               : (round == 2) ? c + (1.0f - c) * 0.35f
                                              : c ) * _value;
             }
 
-            return make_rgba(channels[0], channels[1], channels[2], 1.0f);
+            return make_rgba(channels[0],
+                             channels[1],
+                             channels[2],
+                             1.0f);
         }
 
         default: // vivid
-            return from_hsv(hue, _saturation, _value, 1.0f);
+
+            return from_hsv(hue,
+                            _saturation,
+                            _value,
+                            1.0f);
     }
 }
 
-rgba or_else(
-    rgba _colour,
-    rgba _automatic
+/*
+or_else
+  0 is the automatic colour, so it is the one replaced.
+*/
+DRgba
+or_else(
+    DRgba _colour,
+    DRgba _automatic
 )
 {
     return (_colour != 0) ? _colour
                           : _automatic;
 }
 
+//==============================================================================
+// 3.  THEMES AND SCHEMES
+//==============================================================================
 
-// ------------------------------------------------------- themes and schemes
-
-const char* theme_name(
+/*
+theme_name
+  1 is light; anything else is dark, the default.
+*/
+const char*
+theme_name(
     int _theme
 )
 {
@@ -384,14 +569,21 @@ const char* theme_name(
                          : "Dark";
 }
 
-const char* scheme_name(
+/*
+scheme_name
+  By index, held to the schemes there are.
+*/
+const char*
+scheme_name(
     int _scheme
 )
 {
     static const char* const names[SCHEME_COUNT] = {
         "Vivid", "Pastel", "Earth", "Neon", "Colour-blind safe" };
 
-    return names[std::clamp(_scheme, 0, SCHEME_COUNT - 1)];
+    return names[std::clamp(_scheme,
+                            0,
+                            SCHEME_COUNT - 1)];
 }
 
 /*
@@ -402,23 +594,27 @@ the surfaces and the lines, neon cools and deepens them, and the
 colour-blind-safe scheme takes its collision and probe colours from its
 own palette. A light theme's palettes are darker and more saturated than a
 dark one's, to stand out against white.
+  Long on purpose: it is a table of each scheme's colours, role by role.
 */
-scheme_colours scheme_for(
+DSchemeColours
+scheme_for(
     int _theme,
     int _scheme
 )
 {
     const bool     light  = (_theme == 1);
-    const int      scheme = std::clamp(_scheme, 0, SCHEME_COUNT - 1);
-    scheme_colours out;
+    const int      scheme = std::clamp(_scheme,
+                                       0,
+                                       SCHEME_COUNT - 1);
+    DSchemeColours out;
 
     // the neutral base: the window's surfaces, the roles, the lines
     if (light)
     {
-        out.window   = 0xF2F5F7FFu;
-        out.panel    = 0xFCFCFFFFu;
-        out.frame    = 0xE6E8F0FFu;
-        out.text     = 0x1A1C21FFu;
+        out.window             = 0xF2F5F7FFu;
+        out.panel              = 0xFCFCFFFFu;
+        out.frame              = 0xE6E8F0FFu;
+        out.text               = 0x1A1C21FFu;
         out.colours.accent     = 0x2F6FE0FFu;
         out.colours.empty_cell = 0xEEF0F4FFu;
         out.colours.collision  = 0xE03131FFu;
@@ -427,18 +623,18 @@ scheme_colours scheme_for(
         out.colours.ghost      = 0x202020C0u;
         out.colours.saturation = 0.70f;
         out.colours.value      = 0.82f;
-        out.minor    = 0xC9CED8FFu;
-        out.major    = 0x7A8294FFu;
-        out.rows     = 0xDDE1E8FFu;
-        out.groups   = 0x9AA1B0FFu;
-        out.border   = 0x9AA1B0FFu;
+        out.minor              = 0xC9CED8FFu;
+        out.major              = 0x7A8294FFu;
+        out.rows               = 0xDDE1E8FFu;
+        out.groups             = 0x9AA1B0FFu;
+        out.border             = 0x9AA1B0FFu;
     }
     else
     {
-        out.window   = 0x1C1F24FFu;
-        out.panel    = 0x171A1FFFu;
-        out.frame    = 0x2B2E36FFu;
-        out.text     = 0xE3E6EBFFu;
+        out.window             = 0x1C1F24FFu;
+        out.panel              = 0x171A1FFFu;
+        out.frame              = 0x2B2E36FFu;
+        out.text               = 0xE3E6EBFFu;
         out.colours.accent     = 0x4C8DFFFFu;
         out.colours.empty_cell = 0x2A2E36FFu;
         out.colours.collision  = 0xFF4D4DFFu;
@@ -447,13 +643,14 @@ scheme_colours scheme_for(
         out.colours.ghost      = 0xFFFFFFC0u;
         out.colours.saturation = 0.62f;
         out.colours.value      = 0.92f;
-        out.minor    = 0x3B4252FFu;
-        out.major    = 0x7B8499FFu;
-        out.rows     = 0x2E333DFFu;
-        out.groups   = 0x5A6275FFu;
-        out.border   = 0x5A6275FFu;
+        out.minor              = 0x3B4252FFu;
+        out.major              = 0x7B8499FFu;
+        out.rows               = 0x2E333DFFu;
+        out.groups             = 0x5A6275FFu;
+        out.border             = 0x5A6275FFu;
     }
 
+    // what makes each scheme itself
     switch (scheme)
     {
         case 1:  // pastel
@@ -465,31 +662,32 @@ scheme_colours scheme_for(
         case 2:  // earth
             out.colours.accent = light ? 0xB5651DFFu : 0xE0A050FFu;
 
+            // a light theme's warm surfaces
             if (light)
             {
-                out.window = 0xF2EDE0FFu;
-                out.panel  = 0xFAF7EDFFu;
-                out.frame  = 0xE6DECCFFu;
-                out.text   = 0x29241CFFu;
+                out.window             = 0xF2EDE0FFu;
+                out.panel              = 0xFAF7EDFFu;
+                out.frame              = 0xE6DECCFFu;
+                out.text               = 0x29241CFFu;
                 out.colours.empty_cell = 0xEDE6D6FFu;
-                out.minor  = 0xD9CFBCFFu;
-                out.major  = 0x8C7B6BFFu;
-                out.rows   = 0xE6DECFFFu;
-                out.groups = 0xB3A68FFFu;
-                out.border = 0xB3A68FFFu;
+                out.minor              = 0xD9CFBCFFu;
+                out.major              = 0x8C7B6BFFu;
+                out.rows               = 0xE6DECFFFu;
+                out.groups             = 0xB3A68FFFu;
+                out.border             = 0xB3A68FFFu;
             }
             else
             {
-                out.window = 0x221D19FFu;
-                out.panel  = 0x1B1714FFu;
-                out.frame  = 0x3A322BFFu;
-                out.text   = 0xEDE4D8FFu;
+                out.window             = 0x221D19FFu;
+                out.panel              = 0x1B1714FFu;
+                out.frame              = 0x3A322BFFu;
+                out.text               = 0xEDE4D8FFu;
                 out.colours.empty_cell = 0x2E2823FFu;
-                out.minor  = 0x4A4038FFu;
-                out.major  = 0x8C7B6BFFu;
-                out.rows   = 0x362F29FFu;
-                out.groups = 0x6B5D50FFu;
-                out.border = 0x6B5D50FFu;
+                out.minor              = 0x4A4038FFu;
+                out.major              = 0x8C7B6BFFu;
+                out.rows               = 0x362F29FFu;
+                out.groups             = 0x6B5D50FFu;
+                out.border             = 0x6B5D50FFu;
             }
 
             break;
@@ -498,31 +696,32 @@ scheme_colours scheme_for(
             out.colours.accent = light ? 0x3B5BDBFFu : 0x7AA2F7FFu;
             out.colours.value  = light ? 0.85f : 1.0f;
 
+            // a light theme's cool surfaces
             if (light)
             {
-                out.window = 0xEEF1F8FFu;
-                out.panel  = 0xF8FAFFFFu;
-                out.frame  = 0xDFE5F2FFu;
-                out.text   = 0x151A2BFFu;
+                out.window             = 0xEEF1F8FFu;
+                out.panel              = 0xF8FAFFFFu;
+                out.frame              = 0xDFE5F2FFu;
+                out.text               = 0x151A2BFFu;
                 out.colours.empty_cell = 0xE4E9F5FFu;
-                out.minor  = 0xCBD3E6FFu;
-                out.major  = 0x7480A0FFu;
-                out.rows   = 0xDCE2F0FFu;
-                out.groups = 0xA3AEC9FFu;
-                out.border = 0xA3AEC9FFu;
+                out.minor              = 0xCBD3E6FFu;
+                out.major              = 0x7480A0FFu;
+                out.rows               = 0xDCE2F0FFu;
+                out.groups             = 0xA3AEC9FFu;
+                out.border             = 0xA3AEC9FFu;
             }
             else
             {
-                out.window = 0x0F121AFFu;
-                out.panel  = 0x0A0D14FFu;
-                out.frame  = 0x1C212EFFu;
-                out.text   = 0xCCD6F2FFu;
+                out.window             = 0x0F121AFFu;
+                out.panel              = 0x0A0D14FFu;
+                out.frame              = 0x1C212EFFu;
+                out.text               = 0xCCD6F2FFu;
                 out.colours.empty_cell = 0x161A24FFu;
-                out.minor  = 0x262C3AFFu;
-                out.major  = 0x6B7899FFu;
-                out.rows   = 0x1F2430FFu;
-                out.groups = 0x3D4660FFu;
-                out.border = 0x3D4660FFu;
+                out.minor              = 0x262C3AFFu;
+                out.major              = 0x6B7899FFu;
+                out.rows               = 0x1F2430FFu;
+                out.groups             = 0x3D4660FFu;
+                out.border             = 0x3D4660FFu;
             }
 
             break;
@@ -548,74 +747,117 @@ scheme_colours scheme_for(
     return out;
 }
 
-look make_look(
-    const colour_settings& _colours,
-    const grid_settings&   _grid,
+/*
+make_look
+  The scheme's colours, under what the sheet sets: a palette, saturation or
+brightness below 0, or a colour of 0, is automatic. The selection and the
+segment lines are the accent at the theme's alpha, unless the sheet sets them
+too.
+*/
+DLook
+make_look(
+    const DColourSettings& _colours,
+    const DGridSettings&   _grid,
     int                    _theme,
     int                    _scheme
 )
 {
-    const scheme_colours base = scheme_for(_theme, _scheme);
-    look                 out;
+    const DSchemeColours base = scheme_for(_theme,
+                                           _scheme);
+    DLook                out;
 
     out.colours       = _colours;
     out.colours.theme = base.colours.theme;
     out.grid          = _grid;
 
-    colour_settings& c = out.colours;
+    DColourSettings& c = out.colours;
 
-    c.palette    = (c.palette >= 0) ? std::min(c.palette, SCHEME_COUNT - 1)
+    c.palette    = (c.palette >= 0) ? std::min(c.palette,
+                                               SCHEME_COUNT - 1)
                                     : base.colours.palette;
     c.saturation = (c.saturation >= 0.0f) ? c.saturation
                                           : base.colours.saturation;
     c.value      = (c.value >= 0.0f) ? c.value
                                      : base.colours.value;
-    c.accent     = or_else(c.accent, base.colours.accent);
-    c.empty_cell = or_else(c.empty_cell, base.colours.empty_cell);
-    c.collision  = or_else(c.collision, base.colours.collision);
-    c.probe      = or_else(c.probe, base.colours.probe);
-    c.hover      = or_else(c.hover, base.colours.hover);
-    c.ghost      = or_else(c.ghost, base.colours.ghost);
+    c.accent     = or_else(c.accent,
+                           base.colours.accent);
+    c.empty_cell = or_else(c.empty_cell,
+                           base.colours.empty_cell);
+    c.collision  = or_else(c.collision,
+                           base.colours.collision);
+    c.probe      = or_else(c.probe,
+                           base.colours.probe);
+    c.hover      = or_else(c.hover,
+                           base.colours.hover);
+    c.ghost      = or_else(c.ghost,
+                           base.colours.ghost);
 
     // a sheet's own accent tints its selection and segment edges, unless
     // it sets those too
-    const bool  light = (base.colours.theme == 1);
+    const bool light = (base.colours.theme == 1);
     c.selection = or_else(c.selection,
-                          with_alpha(c.accent, light ? 0.19f : 0.25f));
+                          with_alpha(c.accent,
+                                     light ? 0.19f : 0.25f));
 
-    grid_settings& g = out.grid;
+    DGridSettings& g = out.grid;
 
-    g.minor.colour    = or_else(g.minor.colour, base.minor);
-    g.major.colour    = or_else(g.major.colour, base.major);
-    g.rows.colour     = or_else(g.rows.colour, base.rows);
-    g.groups.colour   = or_else(g.groups.colour, base.groups);
+    g.minor.colour    = or_else(g.minor.colour,
+                                base.minor);
+    g.major.colour    = or_else(g.major.colour,
+                                base.major);
+    g.rows.colour     = or_else(g.rows.colour,
+                                base.rows);
+    g.groups.colour   = or_else(g.groups.colour,
+                                base.groups);
     g.segments.colour = or_else(g.segments.colour,
                                 with_alpha(c.accent,
                                            light ? 0.69f : 0.63f));
-    g.border.colour   = or_else(g.border.colour, base.border);
+    g.border.colour   = or_else(g.border.colour,
+                                base.border);
 
     return out;
 }
 
-look make_look(
-    const sheet& _sheet,
-    int          _theme,
-    int          _scheme
+/*
+make_look
+  The sheet's colours and grid, to the overload that takes them.
+*/
+DLook
+make_look(
+    const DSheet& _sheet,
+    int           _theme,
+    int           _scheme
 )
 {
-    return make_look(_sheet.colours, _sheet.grid, _theme, _scheme);
+    return make_look(_sheet.colours,
+                     _sheet.grid,
+                     _theme,
+                     _scheme);
 }
 
-std::string rgba_text(
-    rgba _colour
+/*
+rgba_text
+  Eight hex digits after #, alpha last, as a sheet file writes a colour.
+*/
+std::string
+rgba_text(
+    DRgba _colour
 )
 {
-    return "#" + format_hex(_colour, 8, true);
+    return "#" + format_hex(_colour,
+                            8,
+                            true);
 }
 
-bool parse_rgba(
+/*
+parse_rgba
+  Six or eight hex digits, with or without #: six are opaque. _colour is set
+only when every digit is one.
+*/
+bool
+parse_rgba(
     const std::string& _text,
-    rgba&              _colour
+    DRgba&             _colour
 )
 {
     const std::string digits = ( (!_text.empty()) &&
@@ -629,18 +871,20 @@ bool parse_rgba(
         return false;
     }
 
-    rgba value = 0;
+    DRgba value = 0;
 
+    // each digit
     for (char each : digits)
     {
         const int digit = hex_value(each);
 
+        // not a hex digit
         if (digit < 0)
         {
             return false;
         }
 
-        value = (value << 4) | static_cast<rgba>(digit);
+        value = (value << 4) | static_cast<DRgba>(digit);
     }
 
     _colour = (digits.size() == 6) ? ((value << 8) | 0xFFu)
@@ -649,39 +893,76 @@ bool parse_rgba(
     return true;
 }
 
+//==============================================================================
+// 4.  CONSTRUCTION
+//==============================================================================
 
-// ------------------------------------------------------------- construction
-
-int applies_bit(
-    def_kind _kind
+/*
+applies_bit
+  Each kind's bit, by its place in DDefKind, so the kinds a template applies to
+are one int.
+*/
+int
+applies_bit(
+    DDefKind _kind
 )
 {
     return 1 << static_cast<int>(_kind);
 }
 
-std::vector<macro_template> default_templates()
+/*
+default_templates
+  The narrow templates a new sheet starts with: a range's shift, width, getter
+and setter; a bit's place and test; a value's test; and a bit's width.
+*/
+std::vector<DMacroTemplate>
+default_templates()
 {
-    const int range = applies_bit(def_kind::range);
-    const int bit   = applies_bit(def_kind::bit);
-    const int value = applies_bit(def_kind::field_value);
+    const int range = applies_bit(DDefKind::range);
+    const int bit   = applies_bit(DDefKind::bit);
+    const int value = applies_bit(DDefKind::field_value);
 
     return {
-        make_template(true, range, "{NAME}_SHIFT", "", "{SHIFT}",
+        make_template(true,
+                      range,
+                      "{NAME}_SHIFT",
+                      "",
+                      "{SHIFT}",
                       "the lowest bit of {LOCAL}"),
-        make_template(true, range, "{NAME}_WIDTH", "", "{WIDTH}",
+        make_template(true,
+                      range,
+                      "{NAME}_WIDTH",
+                      "",
+                      "{WIDTH}",
                       "how many bits {LOCAL} spans"),
-        make_template(true, range, "{NAME}_GET", "x",
+        make_template(true,
+                      range,
+                      "{NAME}_GET",
+                      "x",
                       "(((x) & {NAME}) >> {SHIFT})",
                       "the value of {LOCAL} in x"),
-        make_template(true, range, "{NAME}_SET", "x, v",
+        make_template(true,
+                      range,
+                      "{NAME}_SET",
+                      "x, v",
                       "(((x) & ~{NAME}) | (((v) << {SHIFT}) & {NAME}))",
                       "x with {LOCAL} replaced by v"),
-        make_template(false, bit, "{NAME}_BIT", "", "{BIT}",
+        make_template(false,
+                      bit,
+                      "{NAME}_BIT",
+                      "",
+                      "{BIT}",
                       "the bit {LOCAL} occupies"),
-        make_template(false, bit, "{NAME}_IS_SET", "x",
+        make_template(false,
+                      bit,
+                      "{NAME}_IS_SET",
+                      "x",
                       "(((x) & {NAME}) != 0)",
                       "whether {LOCAL} is set in x"),
-        make_template(false, value, "{NAME}_IS", "x",
+        make_template(false,
+                      value,
+                      "{NAME}_IS",
+                      "x",
                       "(((x) & {MASK}) == {NAME})",
                       "whether x holds {LOCAL}")
     };
@@ -695,38 +976,78 @@ and its value read from and written into an array; a bit's word and mask,
 and a test of it; a value compared with its field. Only the ranges' are
 on to begin with, as the narrow sheet's are.
 */
-std::vector<macro_template> default_wide_templates()
+std::vector<DMacroTemplate>
+default_wide_templates()
 {
-    const int range = applies_bit(def_kind::range);
-    const int bit   = applies_bit(def_kind::bit);
-    const int value = applies_bit(def_kind::field_value);
+    const int range = applies_bit(DDefKind::range);
+    const int bit   = applies_bit(DDefKind::bit);
+    const int value = applies_bit(DDefKind::field_value);
 
-    std::vector<macro_template> out = {
-        make_template(true, range, "{NAME}_WIDTH", "", "{WIDTH}",
+    std::vector<DMacroTemplate> out = {
+        make_template(true,
+                      range,
+                      "{NAME}_WIDTH",
+                      "",
+                      "{WIDTH}",
                       "how many bits {LOCAL} spans"),
-        make_template(true, range, "{NAME}_WORD", "", "{WORD}",
+        make_template(true,
+                      range,
+                      "{NAME}_WORD",
+                      "",
+                      "{WORD}",
                       "the word {LOCAL} begins in"),
-        make_template(true, range, "{NAME}_SHIFT", "", "{WORD_SHIFT}",
+        make_template(true,
+                      range,
+                      "{NAME}_SHIFT",
+                      "",
+                      "{WORD_SHIFT}",
                       "where in that word {LOCAL} begins"),
-        make_template(true, range, "{NAME}_MASK", "", "{WORD_MASK}",
+        make_template(true,
+                      range,
+                      "{NAME}_MASK",
+                      "",
+                      "{WORD_MASK}",
                       "{LOCAL}'s bits in that word"),
-        make_template(true, range, "{NAME}_GET", "a", "{GET}",
+        make_template(true,
+                      range,
+                      "{NAME}_GET",
+                      "a",
+                      "{GET}",
                       "the value of {LOCAL} in the array a"),
-        make_template(true, range, "{NAME}_SET", "a, v", "{PUT}",
+        make_template(true,
+                      range,
+                      "{NAME}_SET",
+                      "a, v",
+                      "{PUT}",
                       "sets {LOCAL} in the array a to v"),
-        make_template(false, bit, "{NAME}_WORD", "", "{WORD}",
+        make_template(false,
+                      bit,
+                      "{NAME}_WORD",
+                      "",
+                      "{WORD}",
                       "the word {LOCAL} is in"),
-        make_template(false, bit, "{NAME}_MASK", "", "{WORD_MASK}",
+        make_template(false,
+                      bit,
+                      "{NAME}_MASK",
+                      "",
+                      "{WORD_MASK}",
                       "{LOCAL}'s bit in that word"),
-        make_template(false, bit, "{NAME}_IS_SET", "a",
+        make_template(false,
+                      bit,
+                      "{NAME}_IS_SET",
+                      "a",
                       "{BITSET}TEST(a, {NAME})",
                       "whether {LOCAL} is set in the array a"),
-        make_template(false, value, "{NAME}_IS", "a",
+        make_template(false,
+                      value,
+                      "{NAME}_IS",
+                      "a",
                       "({FIELD}_GET(a) == {NAME})",
                       "whether the array a holds {LOCAL}")
     };
 
-    for (macro_template& each : out)
+    // each, marked wide
+    for (DMacroTemplate& each : out)
     {
         each.wide = true;
     }
@@ -734,14 +1055,21 @@ std::vector<macro_template> default_wide_templates()
     return out;
 }
 
-int word_bits(
-    const sheet& _sheet
+/*
+word_bits
+  8, 16, 32 or 64; any other setting, 32.
+*/
+int
+word_bits(
+    const DSheet& _sheet
 )
 {
     const int word = _sheet.gen.word;
 
-    return ( (word == 8) || (word == 16) || (word == 64) ) ? word
-                                                         : 32;
+    return ( (word == 8)  ||
+             (word == 16) ||
+             (word == 64) ) ? word
+                            : 32;
 }
 
 /*
@@ -749,21 +1077,40 @@ reset_view
   The grid's lines and the colours as a new sheet has them: every colour
 automatic, so the theme and scheme it is shown with choose them.
 */
-void reset_view(
-    sheet& _sheet
+void
+reset_view(
+    DSheet& _sheet
 )
 {
-    grid_settings grid;
+    DGridSettings grid;
 
-    grid.minor    = line(true, 1.0f, 0, line_style::solid);
-    grid.major    = line(true, 2.0f, 0, line_style::solid);
-    grid.rows     = line(true, 1.0f, 0, line_style::solid);
-    grid.groups   = line(true, 1.5f, 0, line_style::solid);
-    grid.segments = line(true, 2.0f, 0, line_style::dashed);
-    grid.border   = line(true, 1.0f, 0, line_style::solid);
+    grid.minor    = line(true,
+                         1.0f,
+                         0,
+                         DLineStyle::solid);
+    grid.major    = line(true,
+                         2.0f,
+                         0,
+                         DLineStyle::solid);
+    grid.rows     = line(true,
+                         1.0f,
+                         0,
+                         DLineStyle::solid);
+    grid.groups   = line(true,
+                         1.5f,
+                         0,
+                         DLineStyle::solid);
+    grid.segments = line(true,
+                         2.0f,
+                         0,
+                         DLineStyle::dashed);
+    grid.border   = line(true,
+                         1.0f,
+                         0,
+                         DLineStyle::solid);
 
     _sheet.grid    = grid;
-    _sheet.colours = colour_settings();
+    _sheet.colours = DColourSettings();
 
     // the probe and the usage, hidden, pinned at the bottom
     (void)settle_specials(_sheet);
@@ -777,12 +1124,13 @@ automatic_colours
 the palette and its saturation and brightness, and the lines' colours. The
 rows' own colours, and everything that is not a colour, are left alone.
 */
-void automatic_colours(
-    sheet& _sheet
+void
+automatic_colours(
+    DSheet& _sheet
 )
 {
-    colour_settings& c = _sheet.colours;
-    grid_settings&   g = _sheet.grid;
+    DColourSettings& c = _sheet.colours;
+    DGridSettings&   g = _sheet.grid;
 
     c.palette    = -1;
     c.saturation = -1.0f;
@@ -805,22 +1153,28 @@ void automatic_colours(
     return;
 }
 
-sheet make_sheet(
+DSheet
+make_sheet(
     const std::string& _title,
     int                _width
 )
 {
-    sheet made;
-    made.title     = _title;
-    made.width     = std::clamp(_width, 1, MAX_WIDTH);
-    made.root.id   = 0;
-    made.root.kind = row_kind::group;
+    DSheet made;
+
+    made.title         = _title;
+    made.width         = std::clamp(_width,
+                                    1,
+                                    MAX_WIDTH);
+    made.root.id       = 0;
+    made.root.kind     = DRowKind::group;
     made.gen.templates = default_templates();
 
-    for (macro_template& each : default_wide_templates())
+    // each wide template, after the narrow ones
+    for (DMacroTemplate& each : default_wide_templates())
     {
         made.gen.templates.push_back(std::move(each));
     }
+
     made.gen.file_name = _title + ".h";
 
     reset_view(made);
@@ -828,70 +1182,96 @@ sheet make_sheet(
     return made;
 }
 
-
 /*
 make_document
-  A new document starts with one full-width, nestable range, with no fill
--- it spans every bit, and a fill across all of them would say nothing -
+  A new document starts with one full-width, nestable range, with no fill -
+it spans every bit, and a fill across all of them would say nothing -
 holding one bit, bit 0, the 0x...01 a sheet's first flag usually is.
 make_sheet stays empty, for the importers, the examples and the other
 callers that fill a sheet themselves.
 */
-sheet make_document(
+DSheet
+make_document(
     const std::string& _title,
     int                _width
 )
 {
-    sheet made = make_sheet(_title, _width);
-    row   root;
-    row   first;
+    DSheet made = make_sheet(_title,
+                             _width);
+    DRow   root;
+    DRow   first;
 
-    root.kind          = row_kind::symbol;
-    root.def           = def_kind::range;
+    root.kind          = DRowKind::symbol;
+    root.def           = DDefKind::range;
     root.name          = "root";
     root.lsb           = 0;
     root.width         = made.width;
     root.name_children = false;
     root.transparent   = true;
 
-    first.kind = row_kind::symbol;
-    first.def  = def_kind::bit;
+    first.kind = DRowKind::symbol;
+    first.def  = DDefKind::bit;
     first.name = "FLAG";
     first.bit  = 0;
     root.children.push_back(first);
 
-    (void)insert_row(made, made.root.id, -1, root);
+    (void)insert_row(made,
+                     made.root.id,
+                     -1,
+                     root);
 
     return made;
 }
 
+//==============================================================================
+// 5.  LOOKUP
+//==============================================================================
 
-// ------------------------------------------------------------------- lookup
-
-row* find_row(
-    sheet& _sheet,
-    int    _id
+/*
+find_row
+  find_in from the root, with no parent asked for.
+*/
+DRow*
+find_row(
+    DSheet& _sheet,
+    int     _id
 )
 {
-    return find_in(_sheet.root, _id, nullptr);
+    return find_in(_sheet.root,
+                   _id,
+                   nullptr);
 }
 
-const row* find_row(
-    const sheet& _sheet,
-    int          _id
+/*
+find_row
+  The other overload's walk; the row is handed back const, so casting the
+sheet's constness away to search it changes nothing.
+*/
+const DRow*
+find_row(
+    const DSheet& _sheet,
+    int           _id
 )
 {
-    return find_in(const_cast<row&>(_sheet.root), _id, nullptr);
+    return find_in(const_cast<DRow&>(_sheet.root),
+                   _id,
+                   nullptr);
 }
 
-row_index::row_index(
-    const sheet& _sheet
+/*
+DRowIndex::DRowIndex
+  One slot for every id the sheet has given out, filled in one walk. An id at or
+past next_id grows the index rather than being lost.
+*/
+DRowIndex::DRowIndex(
+    const DSheet& _sheet
 )
-    : m_rows(static_cast<std::size_t>(std::max(_sheet.next_id, 1)), nullptr)
+    : m_rows(static_cast<std::size_t>(std::max(_sheet.next_id,
+                                               1)),
+             nullptr)
 {
-    // put
-    //   one row, in the place its id gives it.
-    auto put = [this](const row& _row)
+    // put: one row, in the place its id gives it
+    auto put = [this](const DRow& _row)
     {
         // a negative id is no row's to be found by
         if (_row.id < 0)
@@ -905,7 +1285,8 @@ row_index::row_index(
         // all the same
         if (at >= m_rows.size())
         {
-            m_rows.resize(at + 1, nullptr);
+            m_rows.resize(at + 1,
+                          nullptr);
         }
 
         m_rows[at] = &_row;
@@ -915,7 +1296,7 @@ row_index::row_index(
 
     put(_sheet.root);
     walk(_sheet,
-         [&put](const row& _row, const row&, int)
+         [&put](const DRow& _row, const DRow&, int)
          {
              put(_row);
 
@@ -923,10 +1304,15 @@ row_index::row_index(
          });
 }
 
-const row* row_index::find(
+/*
+DRowIndex::find
+  A slot by id: no bounds to pass, and no search.
+*/
+const DRow* DRowIndex::find(
     int _id
 ) const
 {
+    // a negative id, or one past the index
     if ( (_id < 0) ||
          (static_cast<std::size_t>(_id) >= m_rows.size()) )
     {
@@ -936,12 +1322,17 @@ const row* row_index::find(
     return m_rows[static_cast<std::size_t>(_id)];
 }
 
-row* parent_of(
-    sheet& _sheet,
-    int    _id
+/*
+parent_of
+  find_in from the root, keeping the parent it passes.
+*/
+DRow*
+parent_of(
+    DSheet& _sheet,
+    int     _id
 )
 {
-    row* parent = nullptr;
+    DRow* parent = nullptr;
 
     // the root has no parent
     if (_id == _sheet.root.id)
@@ -949,33 +1340,52 @@ row* parent_of(
         return nullptr;
     }
 
-    (void)find_in(_sheet.root, _id, &parent);
+    (void)find_in(_sheet.root,
+                  _id,
+                  &parent);
 
     return parent;
 }
 
-void walk(
-    const sheet& _sheet,
-    const std::function<void(const row&, const row&, int)>& _visit
+/*
+walk
+  walk_from from the root, at depth 0; the root itself is not visited.
+*/
+void
+walk(
+    const DSheet&                                             _sheet,
+    const std::function<void(const DRow&, const DRow&, int)>& _visit
 )
 {
-    walk_from(_sheet.root, 0, _visit);
+    walk_from(_sheet.root,
+              0,
+              _visit);
 
     return;
 }
 
+//==============================================================================
+// 6.  MUTATION
+//==============================================================================
 
-// ---------------------------------------------------------------- mutation
-
-int insert_row(
-    sheet&     _sheet,
-    int        _parent,
-    int        _index,
-    const row& _row
+/*
+insert_row
+  The row and its children take fresh ids in the order they are written. A
+symbol cannot hold rows, so one asked to is replaced by its own parent, the new
+row going just after it. An index outside the rows, -1 among them, appends.
+*/
+int
+insert_row(
+    DSheet&     _sheet,
+    int         _parent,
+    int         _index,
+    const DRow& _row
 )
 {
-    row* target = find_row(_sheet, _parent);
+    DRow* target = find_row(_sheet,
+                            _parent);
 
+    // no row with that id
     if (target == nullptr)
     {
         return 0;
@@ -986,15 +1396,19 @@ int insert_row(
     // a symbol cannot hold rows: the new one goes beside it
     if (!can_contain(*target))
     {
-        row* parent = parent_of(_sheet, target->id);
+        DRow* parent = parent_of(_sheet,
+                                 target->id);
 
+        // a symbol with no parent: the root's, which cannot be
         if (parent == nullptr)
         {
             return 0;
         }
 
+        // the symbol's place among its parent's rows
         for (std::size_t i = 0; i < parent->children.size(); ++i)
         {
+            // the symbol: the new row goes after it
             if (parent->children[i].id == target->id)
             {
                 index = static_cast<int>(i) + 1;
@@ -1004,11 +1418,13 @@ int insert_row(
         target = parent;
     }
 
-    row added = _row;
-    assign_ids(_sheet, added);
+    DRow added = _row;
+    assign_ids(_sheet,
+               added);
 
     const int id = added.id;
 
+    // an index outside the rows: last
     if ( (index < 0) ||
          (static_cast<std::size_t>(index) > target->children.size()) )
     {
@@ -1023,20 +1439,30 @@ int insert_row(
     return id;
 }
 
-bool remove_row(
-    sheet& _sheet,
-    int    _id
+/*
+remove_row
+  From its parent's rows, with all of its own; the root, with no parent, is not
+removed.
+*/
+bool
+remove_row(
+    DSheet& _sheet,
+    int     _id
 )
 {
-    row* parent = parent_of(_sheet, _id);
+    DRow* parent = parent_of(_sheet,
+                             _id);
 
+    // the root, or no row with that id
     if (parent == nullptr)
     {
         return false;
     }
 
+    // the row's place among its parent's
     for (std::size_t i = 0; i < parent->children.size(); ++i)
     {
+        // the row
         if (parent->children[i].id == _id)
         {
             parent->children.erase(parent->children.begin() +
@@ -1049,23 +1475,34 @@ bool remove_row(
     return false;
 }
 
-int open_groups(
-    sheet& _sheet,
-    int    _id,
-    bool   _open
+/*
+open_groups
+  open_within from the row; the root is skipped, as it is always shown open. A
+symbol with no rows is nothing to open.
+*/
+int
+open_groups(
+    DSheet& _sheet,
+    int     _id,
+    bool    _open
 )
 {
-    row* top = find_row(_sheet, _id);
+    DRow* top = find_row(_sheet,
+                         _id);
 
-    // A group or a range with children is expandable; leaf symbols are not.
-    if ( (top == nullptr) ||
+    // a group, or a range with rows, opens and closes; a symbol with none
+    // does not
+    if ( (top == nullptr)     ||
          (!can_contain(*top)) ||
-         ((top->kind != row_kind::group) && top->children.empty()) )
+         ( (top->kind != DRowKind::group) &&
+           (top->children.empty()) ) )
     {
         return 0;
     }
 
-    return open_within(*top, _open, (top == &_sheet.root));
+    return open_within(*top,
+                       _open,
+                       (top == &_sheet.root));
 }
 
 /*
@@ -1074,50 +1511,61 @@ move_row
 move later within the same group counts its position before the removal, so
 the index the caller sees is the one the row ends up at.
 */
-bool move_row(
-    sheet& _sheet,
-    int    _id,
-    int    _parent,
-    int    _index
+bool
+move_row(
+    DSheet& _sheet,
+    int     _id,
+    int     _parent,
+    int     _index
 )
 {
-    const row* moving = find_row(_sheet, _id);
-    const row* target = find_row(_sheet, _parent);
+    const DRow* moving = find_row(_sheet,
+                                  _id);
+    const DRow* target = find_row(_sheet,
+                                  _parent);
 
     // nothing moves into itself, nor into its own subtree
-    if ( (moving == nullptr)                  ||
-         (target == nullptr)                  ||
-         (_id == _sheet.root.id)              ||
-         (!can_contain(*target))           ||
-         (contains(*moving, _parent)) )
+    if ( (moving == nullptr)     ||
+         (target == nullptr)     ||
+         (_id == _sheet.root.id) ||
+         (!can_contain(*target)) ||
+         (contains(*moving,
+                   _parent)) )
     {
         return false;
     }
 
-    row* old_parent = parent_of(_sheet, _id);
-    int  old_index  = -1;
+    DRow* old_parent = parent_of(_sheet,
+                                 _id);
+    int   old_index  = -1;
 
+    // the row's place in its old parent
     for (std::size_t i = 0; i < old_parent->children.size(); ++i)
     {
+        // the row
         if (old_parent->children[i].id == _id)
         {
             old_index = static_cast<int>(i);
         }
     }
 
-    row copy = *moving;
-    int index = _index;
+    DRow copy  = *moving;
+    int  index = _index;
 
+    // later in its own group: the index, before the row is taken out
     if ( (old_parent->id == _parent) &&
          (index > old_index) )
     {
         --index;
     }
 
-    (void)remove_row(_sheet, _id);
+    (void)remove_row(_sheet,
+                     _id);
 
-    row* destination = find_row(_sheet, _parent);
+    DRow* destination = find_row(_sheet,
+                                 _parent);
 
+    // an index outside the rows: last
     if ( (index < 0) ||
          (static_cast<std::size_t>(index) > destination->children.size()) )
     {
@@ -1132,65 +1580,87 @@ bool move_row(
     return true;
 }
 
+//==============================================================================
+// 7.  ALLOCATION
+//==============================================================================
 
-// --------------------------------------------------------------- allocation
-
-int next_free_bit(
-    const sheet& _sheet,
-    int          _group
+/*
+next_free_bit
+  A symbol stands for its group. The bits held by the symbols directly in the
+group, not by those in groups below it; then the lowest bit not among them,
+within the tightest range the group is in, however far up.
+*/
+int
+next_free_bit(
+    const DSheet& _sheet,
+    int           _group
 )
 {
-    const row* group = find_row(_sheet, _group);
-    wide       used;
+    const DRow* group = find_row(_sheet,
+                                 _group);
+    DWide       used;
 
     // a symbol stands for the group it is in
     if ( (group != nullptr) &&
          (!can_contain(*group)) )
     {
-        sheet&     mutable_sheet = const_cast<sheet&>(_sheet);
-        const row* parent        = parent_of(mutable_sheet, group->id);
-        group = parent;
+        group = parent_of(const_cast<DSheet&>(_sheet),
+                          group->id);
     }
 
+    // no row with that id
     if (group == nullptr)
     {
         return 0;
     }
 
-    for (const row& child : group->children)
+    // each of the group's own rows
+    for (const DRow& child : group->children)
     {
-        if (child.kind != row_kind::symbol)
+        // not a symbol: holds no bit
+        if (child.kind != DRowKind::symbol)
         {
             continue;
         }
 
-        if (child.def == def_kind::bit)
+        // a bit, or a range
+        if (child.def == DDefKind::bit)
         {
-            used |= wide::bit(child.bit);
+            used |= DWide::bit(child.bit);
         }
-        else if (child.def == def_kind::range)
+        else if (child.def == DDefKind::range)
         {
-            used |= wide::run(child.lsb, child.width);
+            used |= DWide::run(child.lsb,
+                               child.width);
         }
     }
 
-    // Respect the tightest enclosing range, even when there are
-    // ordinary groups between it and the selected node.
-    int low = 0;
-    int end = _sheet.width;
-    const row* ancestor = group;
+    int         low      = 0;
+    int         end      = _sheet.width;
+    const DRow* ancestor = group;
+
+    // the tightest range around the group bounds it, even with ordinary
+    // groups between them
     while (ancestor != nullptr)
     {
-        if ((ancestor->kind == row_kind::symbol) &&
-            (ancestor->def == def_kind::range))
+        // a range: its bits bound the group's
+        if ( (ancestor->kind == DRowKind::symbol) &&
+             (ancestor->def == DDefKind::range) )
         {
-            low = std::max(low, ancestor->lsb);
-            end = std::min(end, ancestor->lsb + ancestor->width);
+            low = std::max(low,
+                           ancestor->lsb);
+            end = std::min(end,
+                           ancestor->lsb + ancestor->width);
         }
-        ancestor = parent_of(const_cast<sheet&>(_sheet), ancestor->id);
+
+        ancestor = parent_of(const_cast<DSheet&>(_sheet),
+                             ancestor->id);
     }
-    for (int i = std::max(0, low); i < end; ++i)
+
+    // the lowest bit within those bounds that no symbol holds
+    for (int i = low; i < end; ++i)
     {
+        // a bit no symbol holds
         if (!used.test(i))
         {
             return i;
@@ -1200,8 +1670,13 @@ int next_free_bit(
     return -1;
 }
 
-bool function_like(
-    const row& _row
+/*
+function_like
+  Callable, or with parameters: either makes a function-like macro.
+*/
+bool
+function_like(
+    const DRow& _row
 )
 {
     return ( (_row.callable) ||
@@ -1214,113 +1689,157 @@ host_data_model
 64-bit pointer beside a 32-bit long is LLP64, and anything else is taken
 for a 32-bit target.
 */
-data_model host_data_model()
+DDataModel
+host_data_model()
 {
+    // a 64-bit long
     if constexpr (sizeof(long) == 8)
     {
-        return data_model::lp64;
+        return DDataModel::lp64;
     }
     else if constexpr (sizeof(void*) == 8)
     {
-        return data_model::llp64;
+        return DDataModel::llp64;
     }
     else
     {
-        return data_model::ilp32;
+        return DDataModel::ilp32;
     }
 }
 
+//==============================================================================
+// 8.  WHAT THE GRID SHOWS
+//==============================================================================
 
-// -------------------------------------------------------- what the grid shows
-
-int rule_part(
-    const display_rule& _rule,
-    shown_part          _part
+/*
+rule_part
+  A switch over the parts, for the rule's own field; -1 for a part there is not.
+*/
+int
+rule_part(
+    const DDisplayRule& _rule,
+    DShownPart          _part
 )
 {
+    // each part's field
     switch (_part)
     {
-        case shown_part::digits: return _rule.digits;
-        case shown_part::names:  return _rule.names;
-        case shown_part::colour: return _rule.colour;
+        case DShownPart::digits: return _rule.digits;
+        case DShownPart::names:  return _rule.names;
+        case DShownPart::colour: return _rule.colour;
     }
 
     return -1;
 }
 
-int& rule_part(
-    display_rule& _rule,
-    shown_part    _part
+/*
+rule_part
+  The field to set; colour also stands for a part there is not, so the function
+always has one to give.
+*/
+int&
+rule_part(
+    DDisplayRule& _rule,
+    DShownPart    _part
 )
 {
+    // each part's field
     switch (_part)
     {
-        case shown_part::digits: return _rule.digits;
-        case shown_part::names:  return _rule.names;
-        case shown_part::colour: break;
+        case DShownPart::digits: return _rule.digits;
+        case DShownPart::names:  return _rule.names;
+        case DShownPart::colour: break;
     }
 
     return _rule.colour;
 }
 
-bool grid_shows(
-    const grid_settings& _grid,
-    shown_part           _part
+/*
+grid_shows
+  A switch over the parts, for the grid's own flag; true for a part there is
+not.
+*/
+bool
+grid_shows(
+    const DGridSettings& _grid,
+    DShownPart           _part
 )
 {
+    // each part's flag
     switch (_part)
     {
-        case shown_part::digits: return _grid.show_digits;
-        case shown_part::names:  return _grid.show_labels;
-        case shown_part::colour: return _grid.show_colours;
+        case DShownPart::digits: return _grid.show_digits;
+        case DShownPart::names:  return _grid.show_labels;
+        case DShownPart::colour: return _grid.show_colours;
     }
 
     return true;
 }
 
-bool& grid_shows(
-    grid_settings& _grid,
-    shown_part     _part
+/*
+grid_shows
+  The flag to set; colour also stands for a part there is not, so the function
+always has one to give.
+*/
+bool&
+grid_shows(
+    DGridSettings& _grid,
+    DShownPart     _part
 )
 {
+    // each part's flag
     switch (_part)
     {
-        case shown_part::digits: return _grid.show_digits;
-        case shown_part::names:  return _grid.show_labels;
-        case shown_part::colour: break;
+        case DShownPart::digits: return _grid.show_digits;
+        case DShownPart::names:  return _grid.show_labels;
+        case DShownPart::colour: break;
     }
 
     return _grid.show_colours;
 }
 
-bool shows(
-    const cell_shows& _cell,
-    shown_part        _part
+/*
+shows
+  A switch over the parts; true for a part there is not.
+*/
+bool
+shows(
+    const DCellShows& _cell,
+    DShownPart        _part
 )
 {
+    // each part's flag
     switch (_part)
     {
-        case shown_part::digits: return _cell.digits;
-        case shown_part::names:  return _cell.names;
-        case shown_part::colour: return _cell.colour;
+        case DShownPart::digits: return _cell.digits;
+        case DShownPart::names:  return _cell.names;
+        case DShownPart::colour: return _cell.colour;
     }
 
     return true;
 }
 
-std::vector<int> lineage(
-    const sheet& _sheet,
-    int          _id
+/*
+lineage
+  Up through the parents, the row first; the root is not in it.
+*/
+std::vector<int>
+lineage(
+    const DSheet& _sheet,
+    int           _id
 )
 {
     std::vector<int> out;
-    const row*       at = find_row(_sheet, _id);
+    const DRow*      at = find_row(_sheet,
+                                   _id);
 
+    // up to the root, which is not in it
     while ( (at != nullptr) &&
             (at->id != _sheet.root.id) )
     {
         out.push_back(at->id);
-        at = parent_of(const_cast<sheet&>(_sheet), at->id);
+        at = parent_of(const_cast<DSheet&>(_sheet),
+                       at->id);
     }
 
     return out;
@@ -1329,22 +1848,34 @@ std::vector<int> lineage(
 namespace
 {
 
-// covers_row
-//   whether a rule's rows hold a row: every row, for a rule that names
-// none; else the row, or a group or range it is in.
-bool covers_row(
-    const display_rule&     _rule,
+/**
+ * @brief Whether a rule's rows hold a row.
+ *
+ * @param[in] _rule     the rule.
+ * @param[in] _lineage  the row and the groups and ranges it is in, from
+ *                      lineage.
+ * @return `true` for a rule that names no rows, which covers every row; else
+ *         `true` if it names the row or one of those it is in.
+ */
+bool
+covers_row(
+    const DDisplayRule&     _rule,
     const std::vector<int>& _lineage
 )
 {
+    // a rule that names no rows: every row
     if (_rule.rows.empty())
     {
         return true;
     }
 
+    // the row, then each group or range it is in
     for (int each : _lineage)
     {
-        if (std::find(_rule.rows.begin(), _rule.rows.end(), each) !=
+        // one the rule names
+        if (std::find(_rule.rows.begin(),
+                      _rule.rows.end(),
+                      each) !=
             _rule.rows.end())
         {
             return true;
@@ -1354,10 +1885,15 @@ bool covers_row(
     return false;
 }
 
-// sets_nothing
-//   whether a rule leaves every part as the sheet says.
-bool sets_nothing(
-    const display_rule& _rule
+/**
+ * @brief Whether a rule sets no part, and leaves every one as the grid says.
+ *
+ * @param[in] _rule  the rule.
+ * @return `true` if its digits, names and colour are all below 0.
+ */
+bool
+sets_nothing(
+    const DDisplayRule& _rule
 )
 {
     return ( (_rule.digits < 0) &&
@@ -1365,11 +1901,19 @@ bool sets_nothing(
              (_rule.colour < 0) );
 }
 
-// same_region
-//   whether a rule is over just these rows and bits: the rows sorted, and
-// every bit however it is written.
-bool same_region(
-    const display_rule&     _rule,
+/**
+ * @brief Whether a rule is over just these rows and bits.
+ *
+ * @param[in] _rule  the rule.
+ * @param[in] _rows  the rows, sorted.
+ * @param[in] _lsb   the lowest bit; with `_msb` below it, every bit.
+ * @param[in] _msb   the highest bit.
+ * @return `true` if the rule names those rows, and those bits however every bit
+ *         is written.
+ */
+bool
+same_region(
+    const DDisplayRule&     _rule,
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb
@@ -1377,11 +1921,13 @@ bool same_region(
 {
     std::vector<int> held = _rule.rows;
 
-    std::sort(held.begin(), held.end());
+    std::sort(held.begin(),
+              held.end());
 
     const bool every_a = (_rule.msb < _rule.lsb);
     const bool every_b = (_msb < _lsb);
 
+    // every bit against a run of bits
     if (every_a != every_b)
     {
         return false;
@@ -1395,17 +1941,24 @@ bool same_region(
 
 }  // anonymous namespace
 
-
-std::vector<const display_rule*> rules_over(
-    const grid_settings&    _grid,
+/*
+rules_over
+  The rules in the grid's order, the order they apply in.
+*/
+std::vector<const DDisplayRule*>
+rules_over(
+    const DGridSettings&    _grid,
     const std::vector<int>& _lineage
 )
 {
-    std::vector<const display_rule*> out;
+    std::vector<const DDisplayRule*> out;
 
-    for (const display_rule& each : _grid.rules)
+    // each rule, in order
+    for (const DDisplayRule& each : _grid.rules)
     {
-        if (covers_row(each, _lineage))
+        // one over the row
+        if (covers_row(each,
+                       _lineage))
         {
             out.push_back(&each);
         }
@@ -1414,20 +1967,27 @@ std::vector<const display_rule*> rules_over(
     return out;
 }
 
-cell_shows shown_at(
-    const grid_settings&                    _grid,
-    const std::vector<const display_rule*>& _over,
+/*
+shown_at
+  The grid's three flags, then each rule over the cell's bits in turn, so the
+last to set a part wins; -1 sets nothing.
+*/
+DCellShows
+shown_at(
+    const DGridSettings&                    _grid,
+    const std::vector<const DDisplayRule*>& _over,
     int                                     _lsb,
     int                                     _msb
 )
 {
-    cell_shows out;
+    DCellShows out;
 
     out.digits = _grid.show_digits;
     out.names  = _grid.show_labels;
     out.colour = _grid.show_colours;
 
-    for (const display_rule* each : _over)
+    // each rule over the row, in order
+    for (const DDisplayRule* each : _over)
     {
         // a rule over every bit, or over any of the cell's
         if ( (each->msb >= each->lsb) &&
@@ -1437,16 +1997,19 @@ cell_shows shown_at(
             continue;
         }
 
+        // the rule sets the digits
         if (each->digits >= 0)
         {
             out.digits = (each->digits != 0);
         }
 
+        // the rule sets the names
         if (each->names >= 0)
         {
             out.names = (each->names != 0);
         }
 
+        // the rule sets the colour
         if (each->colour >= 0)
         {
             out.colour = (each->colour != 0);
@@ -1456,35 +2019,51 @@ cell_shows shown_at(
     return out;
 }
 
-void set_shown(
-    grid_settings&          _grid,
+/*
+set_shown
+  One rule per region holds a part: a rule over just these rows and bits gives
+it up, and the last rule, if it is one of those, takes the value. Otherwise a
+new rule is added. With _only, the part is first turned off everywhere else.
+Rules left setting nothing are removed.
+*/
+void
+set_shown(
+    DGridSettings&          _grid,
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb,
-    shown_part              _part,
+    DShownPart              _part,
     int                     _value,
     bool                    _only
 )
 {
     std::vector<int> rows = _rows;
 
-    std::sort(rows.begin(), rows.end());
-    rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
+    std::sort(rows.begin(),
+              rows.end());
+    rows.erase(std::unique(rows.begin(),
+                           rows.end()),
+               rows.end());
 
     // every bit is written one way
     const bool every = (_msb < _lsb);
     const int  lsb   = every ? 0 : _lsb;
     const int  msb   = every ? -1 : _msb;
-    int        value = std::clamp(_value, -1, 1);
+    int        value = std::clamp(_value,
+                                  -1,
+                                  1);
 
     // only there: nowhere else first
     if (_only)
     {
-        grid_shows(_grid, _part) = false;
+        grid_shows(_grid,
+                   _part) = false;
 
-        for (display_rule& each : _grid.rules)
+        // each rule: it sets the part nowhere
+        for (DDisplayRule& each : _grid.rules)
         {
-            rule_part(each, _part) = -1;
+            rule_part(each,
+                      _part) = -1;
         }
 
         value = 1;
@@ -1494,30 +2073,39 @@ void set_shown(
     // keeps it, if it is the last rule there is
     for (std::size_t i = 0; i < _grid.rules.size(); ++i)
     {
-        display_rule& each = _grid.rules[i];
+        DDisplayRule& each = _grid.rules[i];
         const bool    last = (i + 1 == _grid.rules.size());
 
-        if (!same_region(each, rows, lsb, msb))
+        // not over just the region
+        if (!same_region(each,
+                         rows,
+                         lsb,
+                         msb))
         {
             continue;
         }
 
-        rule_part(each, _part) = (last) ? value : -1;
+        rule_part(each,
+                  _part) = (last) ? value : -1;
 
+        // the last rule: given the value
         if (last)
         {
             value = -2;   // given
         }
     }
 
+    // not given yet: a rule of its own
     if (value >= 0)
     {
-        display_rule made;
+        DDisplayRule made;
 
-        made.rows                = rows;
-        made.lsb                 = lsb;
-        made.msb                 = msb;
-        rule_part(made, _part)   = value;
+        made.rows = rows;
+        made.lsb  = lsb;
+        made.msb  = msb;
+
+        rule_part(made,
+                  _part) = value;
         _grid.rules.push_back(std::move(made));
     }
 
@@ -1529,17 +2117,24 @@ void set_shown(
     return;
 }
 
-int prune_rules(
-    sheet& _sheet
+/*
+prune_rules
+  Each rule's rows that are gone, or the root, are taken out; a rule left with
+none is removed, not kept naming none, which would cover every row.
+*/
+int
+prune_rules(
+    DSheet& _sheet
 )
 {
-    std::vector<display_rule>& rules   = _sheet.grid.rules;
-    std::vector<display_rule>  kept;
+    std::vector<DDisplayRule>& rules   = _sheet.grid.rules;
+    std::vector<DDisplayRule>  kept;
     int                        changed = 0;
 
     kept.reserve(rules.size());
 
-    for (display_rule& each : rules)
+    // each rule
+    for (DDisplayRule& each : rules)
     {
         // a rule over every row names none, and keeps naming none
         if (each.rows.empty())
@@ -1556,11 +2151,13 @@ int prune_rules(
                                        [&_sheet](int _id)
                                        {
                                            return ( (_id == _sheet.root.id) ||
-                                                    (find_row(_sheet, _id) ==
+                                                    (find_row(_sheet,
+                                                              _id) ==
                                                      nullptr) );
                                        }),
                         each.rows.end());
 
+        // a row taken out
         if (each.rows.size() != had)
         {
             ++changed;
@@ -1579,31 +2176,41 @@ int prune_rules(
     return changed;
 }
 
-
 //==============================================================================
-// 4.4  SPECIAL ROWS
+// 9.  SPECIAL ROWS
 //==============================================================================
 
-const char* special_name(
-    special_kind _kind
+/*
+special_name
+  The word a sheet file writes a kind as.
+*/
+const char*
+special_name(
+    DSpecialKind _kind
 )
 {
-    return (_kind == special_kind::usage) ? "usage" : "probe";
+    return (_kind == DSpecialKind::usage) ? "usage" : "probe";
 }
 
-const char* place_name(
-    special_place _place
+/*
+place_name
+  The word a sheet file writes a place as; any other is bottom.
+*/
+const char*
+place_name(
+    DSpecialPlace _place
 )
 {
+    // each place's word
     switch (_place)
     {
-        case special_place::top:
+        case DSpecialPlace::top:
             return "top";
 
-        case special_place::tree:
+        case DSpecialPlace::tree:
             return "tree";
 
-        case special_place::bottom:
+        case DSpecialPlace::bottom:
             break;
     }
 
@@ -1616,27 +2223,31 @@ settle_specials
 sheet has. A row of the tree that is gone is let go of: the row it came
 before, for the end of its parent; its parent, for the sheet's own rows.
 */
-bool settle_specials(
-    sheet& _sheet
+bool
+settle_specials(
+    DSheet& _sheet
 )
 {
-    std::vector<special_row>& specials = _sheet.grid.specials;
+    std::vector<DSpecialRow>& specials = _sheet.grid.specials;
     bool                      changed  = false;
 
     // a kind with none: one, at the bottom, the probe above the usage
     for (int kind = 0; kind < SPECIAL_KIND_COUNT; ++kind)
     {
-        const special_kind each  = static_cast<special_kind>(kind);
+        const DSpecialKind each  = static_cast<DSpecialKind>(kind);
         bool               found = false;
 
-        for (const special_row& one : specials)
+        // each special row
+        for (const DSpecialRow& one : specials)
         {
-            found = ( (found) || (one.kind == each) );
+            found = ( (found) ||
+                      (one.kind == each) );
         }
 
+        // none of this kind
         if (!found)
         {
-            special_row made;
+            DSpecialRow made;
 
             made.kind = each;
             specials.push_back(made);
@@ -1647,20 +2258,28 @@ bool settle_specials(
     // ids: every one its own, from 1
     int most = 0;
 
-    for (const special_row& one : specials)
+    // each, for the highest id
+    for (const DSpecialRow& one : specials)
     {
-        most = std::max(most, one.id);
+        most = std::max(most,
+                        one.id);
     }
 
+    // each special row
     for (std::size_t i = 0; i < specials.size(); ++i)
     {
         bool taken = (specials[i].id <= 0);
 
-        for (std::size_t j = 0; ( (!taken) && (j < i) ); ++j)
+        // each before it, until one has its id
+        for (std::size_t j = 0;
+             ( (!taken) &&
+               (j < i) );
+             ++j)
         {
             taken = (specials[j].id == specials[i].id);
         }
 
+        // an id of 0 or below, or one taken: a new one
         if (taken)
         {
             specials[i].id = ++most;
@@ -1670,19 +2289,24 @@ bool settle_specials(
 
     // the anchors: only rows the sheet has, and only a group or range to be
     // in
-    for (special_row& one : specials)
+    for (DSpecialRow& one : specials)
     {
+        // a row before it that is gone
         if ( (one.before != 0) &&
-             (find_row(_sheet, one.before) == nullptr) )
+             (find_row(_sheet,
+                       one.before) == nullptr) )
         {
             one.before = 0;
             changed    = true;
         }
 
+        // a group or range it is in
         if (one.parent != 0)
         {
-            const row* holder = find_row(_sheet, one.parent);
+            const DRow* holder = find_row(_sheet,
+                                          one.parent);
 
+            // gone, or no longer one that holds rows
             if ( (holder == nullptr) ||
                  (!can_contain(*holder)) )
             {
@@ -1695,13 +2319,20 @@ bool settle_specials(
     return changed;
 }
 
-special_row* find_special(
-    grid_settings& _grid,
+/*
+find_special
+  A walk along the special rows: they are few.
+*/
+DSpecialRow*
+find_special(
+    DGridSettings& _grid,
     int            _id
 )
 {
-    for (special_row& each : _grid.specials)
+    // each special row
+    for (DSpecialRow& each : _grid.specials)
     {
+        // the one asked for
         if (each.id == _id)
         {
             return &each;
@@ -1711,13 +2342,20 @@ special_row* find_special(
     return nullptr;
 }
 
-const special_row* find_special(
-    const grid_settings& _grid,
+/*
+find_special
+  The other overload's walk, const.
+*/
+const DSpecialRow*
+find_special(
+    const DGridSettings& _grid,
     int                  _id
 )
 {
-    for (const special_row& each : _grid.specials)
+    // each special row
+    for (const DSpecialRow& each : _grid.specials)
     {
+        // the one asked for
         if (each.id == _id)
         {
             return &each;
@@ -1732,18 +2370,21 @@ add_special
   A copy of where another is, just after it; or pinned at the bottom, last.
 Its id is one past the highest.
 */
-int add_special(
-    grid_settings& _grid,
-    special_kind   _kind,
+int
+add_special(
+    DGridSettings& _grid,
+    DSpecialKind   _kind,
     int            _like
 )
 {
-    special_row made;
+    DSpecialRow made;
     int         most = 0;
 
-    for (const special_row& each : _grid.specials)
+    // each, for the highest id
+    for (const DSpecialRow& each : _grid.specials)
     {
-        most = std::max(most, each.id);
+        most = std::max(most,
+                        each.id);
     }
 
     made.id   = most + 1;
@@ -1751,8 +2392,10 @@ int add_special(
 
     std::size_t at = _grid.specials.size();
 
+    // each special row, for the one to copy
     for (std::size_t i = 0; i < _grid.specials.size(); ++i)
     {
+        // the one to copy
         if (_grid.specials[i].id == _like)
         {
             made.place  = _grid.specials[i].place;
@@ -1776,45 +2419,50 @@ remove_special
   Gone - unless it is the last of its kind, which stays where it was and is
 hidden with its kind.
 */
-bool remove_special(
-    grid_settings& _grid,
+bool
+remove_special(
+    DGridSettings& _grid,
     int            _id
 )
 {
-    const special_row* found = find_special(_grid, _id);
+    const DSpecialRow* found = find_special(_grid,
+                                            _id);
 
+    // no special row with that id
     if (found == nullptr)
     {
         return false;
     }
 
-    const special_kind kind   = found->kind;
+    const DSpecialKind kind   = found->kind;
     int                others = 0;
 
-    for (const special_row& each : _grid.specials)
+    // each, for the others of its kind
+    for (const DSpecialRow& each : _grid.specials)
     {
-        others += ( (each.kind == kind) && (each.id != _id) ) ? 1 : 0;
+        others += ( (each.kind == kind) &&
+                    (each.id != _id) ) ? 1 : 0;
     }
 
+    // the last of its kind: hidden, not removed
     if (others == 0)
     {
-        bool& shown = (kind == special_kind::probe) ? _grid.show_probe
-                                                    : _grid.show_usage;
-        const bool was = shown;
+        bool&      shown = (kind == DSpecialKind::probe) ? _grid.show_probe
+                                                         : _grid.show_usage;
+        const bool was   = shown;
 
         shown = false;
 
         return was;
     }
 
-    _grid.specials.erase(
-        std::remove_if(_grid.specials.begin(),
-                       _grid.specials.end(),
-                       [_id](const special_row& _each)
-                       {
-                           return (_each.id == _id);
-                       }),
-        _grid.specials.end());
+    _grid.specials.erase(std::remove_if(_grid.specials.begin(),
+                                        _grid.specials.end(),
+                                        [_id](const DSpecialRow& _each)
+                                        {
+                                            return (_each.id == _id);
+                                        }),
+                         _grid.specials.end());
 
     return true;
 }
@@ -1824,20 +2472,23 @@ place_special
   Where it is shown, and where it stands in the specials' order: just
 before another, or last. Pinned, it is anchored to no row.
 */
-bool place_special(
-    grid_settings& _grid,
+bool
+place_special(
+    DGridSettings& _grid,
     int            _id,
-    special_place  _place,
+    DSpecialPlace  _place,
     int            _parent,
     int            _before,
     int            _ahead
 )
 {
-    std::vector<special_row>& specials = _grid.specials;
+    std::vector<DSpecialRow>& specials = _grid.specials;
     std::size_t               at       = specials.size();
 
+    // each special row, for the one to move
     for (std::size_t i = 0; i < specials.size(); ++i)
     {
+        // the one to move
         if (specials[i].id == _id)
         {
             at = i;
@@ -1846,24 +2497,27 @@ bool place_special(
         }
     }
 
+    // no special row with that id
     if (at == specials.size())
     {
         return false;
     }
 
-    special_row moved = specials[at];
-    const special_row was = moved;
+    DSpecialRow       moved = specials[at];
+    const DSpecialRow was   = moved;
 
     moved.place  = _place;
-    moved.parent = (_place == special_place::tree) ? _parent : 0;
-    moved.before = (_place == special_place::tree) ? _before : 0;
+    moved.parent = (_place == DSpecialPlace::tree) ? _parent : 0;
+    moved.before = (_place == DSpecialPlace::tree) ? _before : 0;
 
     specials.erase(specials.begin() + static_cast<std::ptrdiff_t>(at));
 
     std::size_t to = specials.size();
 
+    // each, for the one to go before
     for (std::size_t i = 0; i < specials.size(); ++i)
     {
+        // the one to go before
         if ( (_ahead != 0) &&
              (specials[i].id == _ahead) )
         {
@@ -1876,14 +2530,12 @@ bool place_special(
     specials.insert(specials.begin() + static_cast<std::ptrdiff_t>(to),
                     moved);
 
-    return ( (to != at)                  ||
+    return ( (to != at)                   ||
              (was.place  != moved.place)  ||
              (was.parent != moved.parent) ||
              (was.before != moved.before) );
 }
 
-
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

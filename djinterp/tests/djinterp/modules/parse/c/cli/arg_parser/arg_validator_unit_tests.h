@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_VALIDATOR_UNIT_TESTS_H
@@ -32,26 +32,40 @@
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 
 // 1.  NUMBERS WITH UNITS
-bool d_tests_arg_unit_integers(void);
-bool d_tests_arg_unit_others(void);
-bool d_tests_arg_unit_case(void);
-bool d_tests_arg_unit_maps(void);
+bool
+d_tests_arg_unit_integers(void);
+
+bool
+d_tests_arg_unit_others(void);
+
+bool
+d_tests_arg_unit_case(void);
+
+bool
+d_tests_arg_unit_maps(void);
 
 // 2.  SIZES
-bool d_tests_arg_unit_sizes(void);
+bool
+d_tests_arg_unit_sizes(void);
 
 // 3.  COMPOSITES
-bool d_tests_arg_unit_composites(void);
+bool
+d_tests_arg_unit_composites(void);
 
 // 4.  DEPARTURES FROM CLI11
-bool d_tests_arg_unit_departures(void);
+bool
+d_tests_arg_unit_departures(void);
 
 // 5.  CONSTRUCTION AND COMPLETION
-bool d_tests_arg_unit_construction(void);
-bool d_tests_arg_unit_value_kinds(void);
+bool
+d_tests_arg_unit_construction(void);
+
+bool
+d_tests_arg_unit_value_kinds(void);
 
 // 6.  IN A PARSE
-bool d_tests_arg_unit_in_a_parse(void);
+bool
+d_tests_arg_unit_in_a_parse(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_unit[];

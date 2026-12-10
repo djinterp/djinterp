@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -67,9 +67,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_PATH_H 1
 
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "./arg_common.h"                    // config knobs
-#include "./arg_validator.h"                 // dj_arg_validator
+#include "../../../../../c/djinterp.h"  // framework root
+#include "./arg_common.h"               // config knobs
+#include "./arg_validator.h"            // dj_arg_validator
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t, UINT64_MAX
 
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  PATH VALIDATORS
 //==============================================================================
-// None allocates but d_arg_validator_file_on_default_path, so none fails but
+// none allocates but d_arg_validator_file_on_default_path, so none fails but
 // for that one's copy of its path.
 
 
@@ -89,34 +89,59 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // d_arg_validator_existing_file
-//   constructor: CLI11's ExistingFile, described as "FILE": rejects an empty
-// value with "File name is missing.", a path that does not exist with "File
-// does not exist: <path>", and a directory with "File is actually a
-// directory: <path>". Does not fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_existing_file(void);
+/**
+ * @brief Makes CLI11's ExistingFile, described as "FILE".
+ *
+ * @note Rejects an empty value with "File name is missing.", a path that does
+ *       not exist with "File does not exist: <path>", and a directory with
+ *       "File is actually a directory: <path>".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_existing_file(void);
 
 // 1.1.2
 // d_arg_validator_existing_directory
-//   constructor: CLI11's ExistingDirectory, described as "DIR": rejects a
-// path that does not exist with "Directory does not exist: <path>" and one
-// that is not a directory with "Directory is actually a file: <path>". Does
-// not fail.
+/**
+ * @brief Makes CLI11's ExistingDirectory, described as "DIR".
+ *
+ * @note Rejects a path that does not exist with "Directory does not exist:
+ *       <path>" and one that is not a directory with "Directory is actually a
+ *       file: <path>".
+ *
+ * @return the validator.
+ */
 D_ARG_PARSER_API
-struct dj_arg_validator d_arg_validator_existing_directory(void);
+struct dj_arg_validator
+d_arg_validator_existing_directory(void);
 
 // 1.1.3
 // d_arg_validator_existing_path
-//   constructor: CLI11's ExistingPath, described as "PATH(existing)": rejects
-// a path that does not exist with "Path does not exist: <path>". Does not
-// fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_existing_path(void);
+/**
+ * @brief Makes CLI11's ExistingPath, described as "PATH(existing)".
+ *
+ * @note Rejects a path that does not exist with "Path does not exist: <path>".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_existing_path(void);
 
 // 1.1.4
 // d_arg_validator_nonexistent_path
-//   constructor: CLI11's NonexistentPath, described as "PATH(non-existing)":
-// rejects a path that exists with "Path already exists: <path>". Does not
-// fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_nonexistent_path(void);
+/**
+ * @brief Makes CLI11's NonexistentPath, described as "PATH(non-existing)".
+ *
+ * @note Rejects a path that exists with "Path already exists: <path>".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_nonexistent_path(void);
 
 // 1.2    Search
 //------------------------------------------------------------------------------
@@ -140,7 +165,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_nonexistent_path(void);
  *         D_ARG_ERROR_OUT_OF_MEMORY, or D_ARG_ERROR_BAD_ARGUMENT for a NULL
  *         path.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_file_on_default_path(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_file_on_default_path(
     const char* _default_path,
     bool        _error_return
 );
@@ -149,19 +176,45 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_file_on_default_path(
 //------------------------------------------------------------------------------
 // 1.3.1
 // d_arg_validator_read_permissions and kin
-//   constructors: CLI11's ReadPermissions, WritePermissions and
-// ExecPermissions, described as "Path with read permission" and so on:
-// each rejects a path that does not exist with "Path does not exist:
-// <path>", and one whose permission bits grant the access to no one - not
-// the owner, the group or others - with "Path does not have required
-// permissions: <path>". The bits are the file's, not the caller's effective
-// access, as in CLI11; on Windows read and execute are always granted and
-// write unless the file is read-only, as Microsoft's std::filesystem
-// reports them. None fails.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_read_permissions(void);
+/**
+ * @brief Makes CLI11's ReadPermissions, described as "Path with read
+ *        permission".
+ *
+ * @note Rejects a path that does not exist with "Path does not exist: <path>",
+ *       and one whose permission bits grant reading to no one - not the owner,
+ *       the group or others - with "Path does not have required permissions:
+ *       <path>". The bits are the file's, not the caller's effective access, as
+ *       in CLI11; on Windows read and execute are always granted and write
+ *       unless the file is read-only, as Microsoft's std::filesystem reports
+ *       them.
+ *
+ * @return the validator.
+ */
 D_ARG_PARSER_API
-struct dj_arg_validator d_arg_validator_write_permissions(void);
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_exec_permissions(void);
+struct dj_arg_validator
+d_arg_validator_read_permissions(void);
+
+/**
+ * @brief Makes CLI11's WritePermissions, described as "Path with write
+ *        permission"; it rejects as d_arg_validator_read_permissions does, for
+ *        writing.
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_write_permissions(void);
+
+/**
+ * @brief Makes CLI11's ExecPermissions, described as "Path with exec
+ *        permission"; it rejects as d_arg_validator_read_permissions does, for
+ *        executing.
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_exec_permissions(void);
 
 // 1.4    Size
 //------------------------------------------------------------------------------
@@ -190,7 +243,9 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_exec_permissions(void);
  * @param[in] _maximum  the greatest size in bytes; 0 for no maximum.
  * @return the validator. Does not fail.
  */
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_file_size(
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_file_size(
     uint64_t _minimum,
     uint64_t _maximum
 );
@@ -199,10 +254,15 @@ D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_file_size(
 
 // 1.4.2
 // d_arg_validator_non_empty_file
-//   constructor: CLI11's NonEmptyFile, the file-size validator with a minimum
-// of one byte and no maximum, described as "File size at least 1 bytes".
-// Does not fail.
-D_ARG_PARSER_API struct dj_arg_validator d_arg_validator_non_empty_file(void);
+/**
+ * @brief Makes CLI11's NonEmptyFile, the file-size validator with a minimum of
+ *        one byte and no maximum, described as "File size at least 1 bytes".
+ *
+ * @return the validator.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator
+d_arg_validator_non_empty_file(void);
 
 D_EXTERN_C_END
 

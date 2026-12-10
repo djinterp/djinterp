@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -32,7 +32,7 @@
     #include <unistd.h>  // getpid
     // djinterp
     #include "../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // tls_acceptor
-    #include "./tls/tls_test_certificate.hpp"          // the certificate
+    #include "./tls/tls_test_certificate.hpp"  // the certificate
 #endif  // D_INTERNAL_NET_HAS_INT64
 
 
@@ -44,7 +44,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -105,10 +104,13 @@ NS_INTERNAL
         bool                 started;
     };
 
-    // run_main
-    //   function: the server's thread.
+    /*
+    run_main
+      The server's thread.
+    */
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -119,11 +121,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: a server on loopback with small caps, running; then
-    // stopped, and its thread joined.
+    /*
+    start
+      Runs a server on loopback, with small caps on a request's head and body,
+    on a thread of its own; says whether it started.
+    */
     static
-    bool start(
+    bool
+    start(
         running& _live
     )
     {
@@ -140,8 +145,13 @@ NS_INTERNAL
         return _live.started;
     }
 
+    /*
+    finish
+      Stops the server, and joins its thread when start ran one.
+    */
     static
-    void finish(
+    void
+    finish(
         running& _live
     )
     {
@@ -157,10 +167,13 @@ NS_INTERNAL
         return;
     }
 
-    // dial
-    //   function: a TCP connection to the server.
+    /*
+    dial
+      A TCP connection to the server.
+    */
     static
-    bool dial(
+    bool
+    dial(
         running&          _live,
         net::open_result& _out
     )
@@ -189,10 +202,13 @@ NS_INTERNAL
         bool        complete;
     };
 
-    // field
-    //   function: a field's value in a response head, "" when absent.
+    /*
+    field
+      A field's value in a response head, "" when absent.
+    */
     static
-    std::string field(
+    std::string
+    field(
         const reply&       _reply,
         const std::string& _name
     )
@@ -213,18 +229,21 @@ NS_INTERNAL
                                                    from) - from);
     }
 
-    // receive
-    //   function: reads one response off a connection; a HEAD's body is
-    // not read. `_held` keeps bytes read past one response for the next.
+    /*
+    receive
+      Reads one response off a connection; a HEAD's body is not read. `_held`
+    keeps bytes read past one response for the next.
+    */
     static
-    reply receive(
+    reply
+    receive(
         net::connection& _connection,
         std::string&     _held,
         bool             _head
     )
     {
         reply got;
-        char  chunk[2048];
+        char  chunk[2048] = {};
 
         // the head, to its blank line
         while (_held.find("\r\n\r\n") == std::string::npos)
@@ -285,10 +304,13 @@ NS_INTERNAL
         return got;
     }
 
-    // closed_after
-    //   function: whether the server closes the connection next.
+    /*
+    closed_after
+      Whether the server closes the connection next.
+    */
     static
-    bool closed_after(
+    bool
+    closed_after(
         net::connection& _connection
     )
     {
@@ -300,10 +322,13 @@ NS_INTERNAL
                  (r.count == 0u) );
     }
 
-    // ask
-    //   function: sends a request's text.
+    /*
+    ask
+      Sends a request's text.
+    */
     static
-    bool ask(
+    bool
+    ask(
         net::connection&   _connection,
         const std::string& _text
     )
@@ -331,10 +356,13 @@ NS_INTERNAL
         bool                               started;
     };
 
-    // secure_main
-    //   function: the https server's thread.
+    /*
+    secure_main
+      The https server's thread.
+    */
     static
-    dj_thread_result_t secure_main(
+    dj_thread_result_t
+    secure_main(
         void* _secure
     )
     {
@@ -345,10 +373,13 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // pem_file
-    //   function: writes PEM text to a new file; whether it all went.
+    /*
+    pem_file
+      Writes PEM text to a new file; whether it all went.
+    */
     static
-    bool pem_file(
+    bool
+    pem_file(
         const std::string& _path,
         const char*        _text
     )
@@ -372,7 +403,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_server_requests
   Tests the following:
@@ -382,10 +412,9 @@ tests_server_requests
   - HEAD has the head and no body; a missing path is a 404
   - Connection: close, and an HTTP/1.0 request without keep-alive, are
     answered and then closed
-  It runs past 75 lines because one running server and its connections serve
-every check.
 */
-bool tests_server_requests()
+bool
+tests_server_requests()
 {
     internal::running live;
     net::open_result  kept;
@@ -462,8 +491,8 @@ bool tests_server_requests()
         (closer) ? internal::receive(*closing,
                                      held,
                                      false) : internal::reply();
-    const bool       ended  = (closer) &&
-                              (internal::closed_after(*closing));
+    const bool       ended  = ( (closer)                           &&
+                                (internal::closed_after(*closing)) );
 
     held.clear();
 
@@ -476,8 +505,8 @@ bool tests_server_requests()
         (older) ? internal::receive(*old,
                                     held,
                                     false) : internal::reply();
-    const bool      done  = (older) &&
-                            (internal::closed_after(*old));
+    const bool      done  = ( (older)                        &&
+                              (internal::closed_after(*old)) );
 
     internal::finish(live);
     result = D_TESTS_NET_CHECK( (hello.complete)                           &&
@@ -530,9 +559,9 @@ tests_server_refusals
   - a malformed request line is a 400, then the close
   - a header past the cap is a 413, as is a body past it
   - a chunked body with a bad size line is a 400
-  It runs past 75 lines because one running server serves every check.
 */
-bool tests_server_refusals()
+bool
+tests_server_refusals()
 {
     internal::running live;
     net::open_result  garbled;
@@ -554,8 +583,8 @@ bool tests_server_refusals()
                                           held,
                                           false)
                       : internal::reply();
-    const bool bad_closed = (sent_garble) &&
-                            (internal::closed_after(*garbled));
+    const bool bad_closed = ( (sent_garble)                      &&
+                              (internal::closed_after(*garbled)) );
 
     held.clear();
 
@@ -632,7 +661,8 @@ tests_server_concurrency
   - stop() ends run() with a connection still open and idle: its reading
     side is shut, the server closes it, and the client sees the end
 */
-bool tests_server_concurrency()
+bool
+tests_server_concurrency()
 {
     internal::running live;
     net::open_result  idle;
@@ -658,8 +688,8 @@ bool tests_server_concurrency()
     busy.reset();
     internal::finish(live);
 
-    const bool ended = (parked) &&
-                       (internal::closed_after(*idle));
+    const bool ended = ( (parked)                        &&
+                         (internal::closed_after(*idle)) );
 
     result = D_TESTS_NET_CHECK( (parked)          &&
                                 (served.complete) &&
@@ -682,7 +712,8 @@ tests_server_https
   Without the OpenSSL-family engine there is nothing to serve, and the
 test is skipped.
 */
-bool tests_server_https()
+bool
+tests_server_https()
 {
     // a build without the engine has no https to serve
     if (!net::tls_context(net::tls_context::role::server).is_valid())
@@ -691,10 +722,10 @@ bool tests_server_https()
     }
 
     internal::secure live;
-    char             pid[32];
-    const int        length = std::sprintf(pid,
-                                           "%ld",
-                                           static_cast<long>(::getpid()));
+    char             pid[32] = {};
+    const int        length  = std::sprintf(pid,
+                                            "%ld",
+                                            static_cast<long>(::getpid()));
     const std::string stem  = "/tmp/djinterp_server_https_" +
                               std::string(pid,
                                           static_cast<std::size_t>(length));
@@ -761,15 +792,20 @@ tests_server_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_server_spec()
+const struct dj_test_module_spec*
+tests_server_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_server_requests, "requests"),
-        D_TEST_CASE(tests_server_refusals, "refusals"),
-        D_TEST_CASE(tests_server_concurrency, "concurrency"),
+        D_TEST_CASE(tests_server_requests,
+                    "requests"),
+        D_TEST_CASE(tests_server_refusals,
+                    "refusals"),
+        D_TEST_CASE(tests_server_concurrency,
+                    "concurrency"),
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-        D_TEST_CASE(tests_server_https, "https"),
+        D_TEST_CASE(tests_server_https,
+                    "https"),
 #endif  // D_INTERNAL_NET_HAS_INT64
     };
     static const struct dj_test_block_spec BLOCKS[] =

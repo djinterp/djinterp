@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -58,10 +58,11 @@ static const char MANY_NOT_EXPECTED[] =
 
 /*
 d_arg_internal_parse_stored
-  A status from storage - a list that grew, or could not - recorded
-against the command when it is a refusal.
+  D_ARG_OK passes through; anything else goes to d_arg_internal_fail with no
+format, so the status's own message is used.
 */
-int d_arg_internal_parse_stored(
+int
+d_arg_internal_parse_stored(
     const struct dj_arg_command* _command,
     int                          _status
 )
@@ -78,7 +79,8 @@ int d_arg_internal_parse_stored(
 d_arg_internal_pending_push
   The argument on top of the stack, borrowed.
 */
-int d_arg_internal_pending_push(
+int
+d_arg_internal_pending_push(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 )
@@ -92,7 +94,8 @@ d_arg_internal_pending_push_copy
   A copy kept in the parser's pool, then its span on top of the stack; a
 copy whose span cannot be pushed stays in the pool until the next parse.
 */
-int d_arg_internal_pending_push_copy(
+int
+d_arg_internal_pending_push_copy(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 )
@@ -113,7 +116,8 @@ int d_arg_internal_pending_push_copy(
 d_arg_internal_parse_back
   The next argument: the top of the stack, which is not empty.
 */
-struct dj_pack_text d_arg_internal_parse_back(
+struct dj_pack_text
+d_arg_internal_parse_back(
     const struct dj_arg_command* _command
 )
 {
@@ -127,7 +131,8 @@ d_arg_internal_parse_pop
   The next argument taken off the stack; its bytes stay where they are, so
 a span of it taken before stays valid.
 */
-void d_arg_internal_parse_pop(
+void
+d_arg_internal_parse_pop(
     const struct dj_arg_command* _command
 )
 {
@@ -140,7 +145,8 @@ void d_arg_internal_parse_pop(
 d_arg_internal_parse_left
   How many arguments wait on the stack: CLI11's args.size().
 */
-size_t d_arg_internal_parse_left(
+size_t
+d_arg_internal_parse_left(
     const struct dj_arg_command* _command
 )
 {
@@ -153,7 +159,8 @@ d_arg_internal_parse_push_built
 short name, or "--" with a name and, when there is a value, "=" with it -
 written once into storage the pool then keeps, and its span pushed.
 */
-int d_arg_internal_parse_push_built(
+int
+d_arg_internal_parse_push_built(
     const struct dj_arg_command* _command,
     const char*                  _prefix,
     struct dj_pack_text          _name,
@@ -209,7 +216,8 @@ root: the last call's error, the setting hook's reason for it and the
 arguments stacked and kept for the hook forgotten, then a definition error,
 when there is one, reported as this call's, which ends it.
 */
-int d_arg_internal_parse_resume(
+int
+d_arg_internal_parse_resume(
     struct dj_arg_parser* _parser
 )
 {
@@ -238,7 +246,8 @@ so values added before the first parse stay, as CLI11 keeps them - then
 the last parse's storage and program name, the values borrowing from the
 storage being gone first; then the start every call that parses makes.
 */
-int d_arg_internal_parse_begin(
+int
+d_arg_internal_parse_begin(
     struct dj_arg_parser* _parser
 )
 {
@@ -257,23 +266,24 @@ int d_arg_internal_parse_begin(
 
 /*
 d_arg_internal_parse_name
-  The program's name kept, then CLI11's naming of the root from `argv[0]`:
-a root without a name, or one named so before, takes it again.
+  Both copies are made before anything changes, so running out of memory leaves
+the parser as it was.
 */
-int d_arg_internal_parse_name(
+int
+d_arg_internal_parse_name(
     struct dj_arg_parser* _parser,
     const char*           _name
 )
 {
     struct dj_arg_command* const root    = &_parser->command;
-    char* const                 program = d_arg_internal_copy_cstr(_name);
-    const bool                  own     =
+    char* const                  program = d_arg_internal_copy_cstr(_name);
+    const bool                   own     =
         ( (d_arg_command_name(root)[0] != '\0') &&
           (!d_arg_command_has_flag(root,
                                    D_ARG_COMMAND_AUTOMATIC_NAME)) );
-    char* const                 name    = (own)
-                                          ? NULL
-                                          : d_arg_internal_copy_cstr(_name);
+    char* const                  name    = (own)
+                                           ? NULL
+                                           : d_arg_internal_copy_cstr(_name);
 
     // check if memory allocation was successful
     if ( (!program) ||
@@ -317,7 +327,8 @@ int d_arg_internal_parse_name(
  * reads them: each `\@file` replaced by its file's words.
  */
 D_STATIC
-int d_arg_internal_parse_responses(
+int
+d_arg_internal_parse_responses(
     struct dj_arg_parser* _parser
 )
 {
@@ -337,7 +348,8 @@ int d_arg_internal_parse_responses(
  * Without response files built in, nothing to read.
  */
 D_STATIC
-int d_arg_internal_parse_responses(
+int
+d_arg_internal_parse_responses(
     struct dj_arg_parser* _parser
 )
 {
@@ -363,7 +375,8 @@ int d_arg_internal_parse_responses(
  * response files.
  */
 D_STATIC
-int d_arg_internal_parse_stack(
+int
+d_arg_internal_parse_stack(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -374,7 +387,8 @@ int d_arg_internal_parse_stack(
 
     // the last argument first
     for (int index = _argc - 1;
-         (status == D_ARG_OK) && (index > 0);
+         ( (status == D_ARG_OK) &&
+           (index > 0) );
          --index)
     {
         status = d_arg_internal_pending_push(_parser,
@@ -398,7 +412,8 @@ d_arg_parser_parse
 name from there, the rest stacked and parsed; no argument at all parses
 none, as CLI11's guard against an empty `argv` does.
 */
-int d_arg_parser_parse(
+int
+d_arg_parser_parse(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -457,7 +472,8 @@ int d_arg_parser_parse(
  * argument without bytes borrows the empty literal.
  */
 D_STATIC
-int d_arg_internal_parse_stack_args(
+int
+d_arg_internal_parse_stack_args(
     struct dj_arg_parser*      _parser,
     const struct dj_pack_text* _args,
     size_t                     _count,
@@ -471,16 +487,17 @@ int d_arg_internal_parse_stack_args(
 
     // the last argument first
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _count);
+         ( (status == D_ARG_OK) &&
+           (index < _count) );
          ++index)
     {
         const struct dj_pack_text given    = reversed
-                                            ? _args[index]
-                                            : _args[_count - 1u - index];
+                                           ? _args[index]
+                                           : _args[_count - 1u - index];
         const struct dj_pack_text argument = (given.data != NULL)
-                                            ? given
-                                            : d_arg_internal_span("",
-                                                                  0u);
+                                           ? given
+                                           : d_arg_internal_span("",
+                                                                 0u);
 
         status = copy
                  ? d_arg_internal_pending_push_copy(_parser,
@@ -506,7 +523,8 @@ as CLI11 reverses its vector - from `_first` on, which no caller gives past
 the words: a line stacks all of its, wmain's arguments all but the name -
 then the response files.
 */
-int d_arg_internal_parse_words(
+int
+d_arg_internal_parse_words(
     struct dj_arg_parser*          _parser,
     const struct dj_arg_text_list* _words,
     size_t                         _first
@@ -518,7 +536,8 @@ int d_arg_internal_parse_words(
 
     // the last word first
     for (size_t index = count;
-         (status == D_ARG_OK) && (index > _first);
+         ( (status == D_ARG_OK) &&
+           (index > _first) );
          --index)
     {
         status = d_arg_internal_pending_push(_parser,
@@ -540,7 +559,8 @@ d_arg_parser_parse_args
   CLI11's parse(vector): no program name, the arguments stacked as they come
 and parsed.
 */
-int d_arg_parser_parse_args(
+int
+d_arg_parser_parse_args(
     struct dj_arg_parser*      _parser,
     const struct dj_pack_text* _args,
     size_t                     _count,
@@ -595,7 +615,8 @@ int d_arg_parser_parse_args(
  * only - all of them, or only those not required.
  */
 D_STATIC
-size_t d_arg_internal_parse_unlimited(
+size_t
+d_arg_internal_parse_unlimited(
     const struct dj_arg_command* _command,
     bool                         _unrequired
 )
@@ -635,7 +656,8 @@ size_t d_arg_internal_parse_unlimited(
  * options, against its options and its nameless subcommands.
  */
 D_STATIC
-int d_arg_internal_parse_check_options(
+int
+d_arg_internal_parse_check_options(
     const struct dj_arg_command* _command,
     size_t                       _nameless
 )
@@ -675,12 +697,11 @@ when more than one of them is not required, cannot share the arguments;
 then each subcommand in turn, counting the nameless; then the option
 requirement.
 */
-int d_arg_internal_validate(
+int
+d_arg_internal_validate(
     const struct dj_arg_command* _command
 )
 {
-    size_t nameless = 0u;
-
     // two unlimited positionals cannot share the arguments
     if ( (d_arg_internal_parse_unlimited(_command,
                                          false) > 1u) &&
@@ -695,12 +716,15 @@ int d_arg_internal_validate(
                                    d_arg_command_name(_command));
     }
 
+    size_t nameless = 0u;
+
     // the subcommands, counting the nameless
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
         const struct dj_arg_command* const sub =
             _command->subcommands.items[index];
-        const int                         status = d_arg_internal_validate(sub);
+
+        const int status = d_arg_internal_validate(sub);
 
         if (status != D_ARG_OK)
         {
@@ -722,7 +746,8 @@ prefix command, so that nothing loops; and so on down. A subcommand never
 takes its name from `argv[0]` here, so CLI11's clearing of such a name has
 nothing to clear.
 */
-void d_arg_internal_configure(
+void
+d_arg_internal_configure(
     struct dj_arg_command* _command
 )
 {
@@ -765,12 +790,12 @@ void d_arg_internal_configure(
  * stack stays a tail of while the parse goes.
  */
 D_STATIC
-int d_arg_internal_parse_keep_args(
+int
+d_arg_internal_parse_keep_args(
     struct dj_arg_parser* _parser
 )
 {
-    struct dj_arg_text_list* const       kept    = &_parser->setting_args;
-    const struct dj_arg_text_list* const pending = &_parser->pending;
+    struct dj_arg_text_list* const kept = &_parser->setting_args;
 
     kept->count = 0u;
 
@@ -779,6 +804,8 @@ int d_arg_internal_parse_keep_args(
     {
         return D_ARG_OK;
     }
+
+    const struct dj_arg_text_list* const pending = &_parser->pending;
 
     int status = d_arg_internal_text_reserve(kept,
                                              pending->count + 1u);
@@ -791,7 +818,8 @@ int d_arg_internal_parse_keep_args(
 
     // the first on top, kept first
     for (size_t index = pending->count;
-         (status == D_ARG_OK) && (index > 0u);
+         ( (status == D_ARG_OK) &&
+           (index > 0u) );
          --index)
     {
         status = d_arg_internal_text_push(kept,
@@ -810,7 +838,8 @@ the checks run - so a failed check still clears at the next parse, as
 CLI11's does - and none once configured; then the root parses the stack,
 processing what it parsed, and the callbacks run.
 */
-int d_arg_internal_parse_run(
+int
+d_arg_internal_parse_run(
     struct dj_arg_parser* _parser
 )
 {
@@ -852,7 +881,8 @@ d_arg_internal_parse_at
 the name before it, and the value after it - empty, at the end of the
 text, when there is none.
 */
-void d_arg_internal_parse_at(
+void
+d_arg_internal_parse_at(
     struct dj_pack_text  _text,
     char                 _separator,
     struct dj_pack_text* _name,
@@ -882,7 +912,8 @@ d_arg_internal_parse_split_long
   CLI11's split_long: `--name` or `--name=value`, the name's first
 character valid.
 */
-bool d_arg_internal_parse_split_long(
+bool
+d_arg_internal_parse_split_long(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _value
@@ -911,7 +942,8 @@ d_arg_internal_parse_split_short
   CLI11's split_short: `-x` and whatever follows it, `x` a valid first
 character.
 */
-bool d_arg_internal_parse_split_short(
+bool
+d_arg_internal_parse_split_short(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _rest
@@ -935,9 +967,11 @@ bool d_arg_internal_parse_split_short(
 
 /*
 d_arg_internal_parse_split_windows
-  CLI11's split_windows_style: `/name` or `/name:value`.
+  The character after `/` must be one a name may start with, so `/` alone and
+`//` stay arguments; d_arg_internal_parse_at splits at the first `:`.
 */
-bool d_arg_internal_parse_split_windows(
+bool
+d_arg_internal_parse_split_windows(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _value
@@ -975,7 +1009,8 @@ bool d_arg_internal_parse_split_windows(
  * parent's.
  */
 D_STATIC
-bool d_arg_internal_parse_valid_subcommand(
+bool
+d_arg_internal_parse_valid_subcommand(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
@@ -1021,15 +1056,13 @@ bool d_arg_internal_parse_valid_subcommand(
  * unless an option answers to the dash and that first character.
  */
 D_STATIC
-bool d_arg_internal_parse_numeric(
+bool
+d_arg_internal_parse_numeric(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     struct dj_pack_text          _rest
 )
 {
-    const char short_name[2] = { '-',
-                                 _name.data[0] };
-
     // not a number
     if ( (!d_arg_internal_is_digit(_name.data[0]))   &&
          ( (_name.data[0] != '.')                  ||
@@ -1038,6 +1071,9 @@ bool d_arg_internal_parse_numeric(
     {
         return false;
     }
+
+    const char short_name[2] = { '-',
+                                 _name.data[0] };
 
     return (d_arg_internal_find_option(_command,
                                        d_arg_internal_span(short_name,
@@ -1061,16 +1097,17 @@ bool d_arg_internal_parse_numeric(
  * them, `_class` receiving which.
  */
 D_STATIC
-bool d_arg_internal_parse_option_form(
+bool
+d_arg_internal_parse_option_form(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     int*                         _class
 )
 {
     struct dj_pack_text name = d_arg_internal_span(_argument.data,
-                                                  0u);
+                                                   0u);
     struct dj_pack_text tail = d_arg_internal_span(_argument.data,
-                                                  0u);
+                                                   0u);
 
     // `--name`
     if (d_arg_internal_parse_split_long(_argument,
@@ -1118,7 +1155,8 @@ bool d_arg_internal_parse_option_form(
  * subcommand by which `rest` is recognized as a subcommand in turn.
  */
 D_STATIC
-bool d_arg_internal_parse_dotted(
+bool
+d_arg_internal_parse_dotted(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
@@ -1134,14 +1172,13 @@ bool d_arg_internal_parse_dotted(
         return false;
     }
 
-    const size_t                      at  = (size_t)(dot - _argument.data);
-    const struct dj_arg_command* const sub = d_arg_internal_find_subcommand(
-                                                _command,
-                                                d_arg_internal_span(
-                                                    _argument.data,
-                                                    at),
-                                                true,
-                                                _ignore_used);
+    const size_t                       at  = (size_t)(dot - _argument.data);
+    const struct dj_arg_command* const sub =
+        d_arg_internal_find_subcommand(_command,
+                                       d_arg_internal_span(_argument.data,
+                                                           at),
+                                       true,
+                                       _ignore_used);
 
     return ( (sub != NULL) &&
              (d_arg_internal_recognize(sub,
@@ -1158,14 +1195,13 @@ d_arg_internal_recognize
 option's form, the `++` that ends a named subcommand, a dotted subcommand;
 anything else is a positional.
 */
-int d_arg_internal_recognize(
+int
+d_arg_internal_recognize(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
 )
 {
-    int option_class = (int)D_ARG_CLASS_NONE;
-
     // the mark
     if (d_arg_internal_equal_cstr(_argument,
                                   "--"))
@@ -1180,6 +1216,8 @@ int d_arg_internal_recognize(
     {
         return (int)D_ARG_CLASS_SUBCOMMAND;
     }
+
+    int option_class = (int)D_ARG_CLASS_NONE;
 
     // an option
     if (d_arg_internal_parse_option_form(_command,
@@ -1221,7 +1259,8 @@ int d_arg_internal_recognize(
  * not recognize for remaining().
  */
 D_STATIC
-bool d_arg_internal_parse_capture(
+bool
+d_arg_internal_parse_capture(
     int _mode
 )
 {
@@ -1247,7 +1286,8 @@ bool d_arg_internal_parse_capture(
  * texts of unused arguments, in order.
  */
 D_STATIC
-void d_arg_internal_parse_extras_join(
+void
+d_arg_internal_parse_extras_join(
     struct dj_arg_buffer*      _text,
     const struct dj_pack_text* _stack,
     const struct dj_arg_extra* _unused,
@@ -1285,7 +1325,8 @@ expected: <arg>", or "arguments were" for several, joined as
 d_arg_internal_parse_extras_join joins them, the name's part left out for
 a command without a name; then the suggestions the parser asks for.
 */
-int d_arg_internal_parse_extras_error(
+int
+d_arg_internal_parse_extras_error(
     const struct dj_arg_command* _command,
     const struct dj_pack_text*   _stack,
     const struct dj_arg_extra*   _unused,
@@ -1293,7 +1334,7 @@ int d_arg_internal_parse_extras_error(
 )
 {
     struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-    const char* const   name = d_arg_command_name(_command);
+    const char* const    name = d_arg_command_name(_command);
 
     // the command's name, when it has one
     if (name[0] != '\0')
@@ -1323,9 +1364,8 @@ int d_arg_internal_parse_extras_error(
                                                   NULL,
                                                   D_ARG_ERROR_EXTRAS,
                                                   d_arg_buffer_text(&text))
-                       : d_arg_internal_parse_stored(
-                             _command,
-                             D_ARG_ERROR_OUT_OF_MEMORY);
+                       : d_arg_internal_parse_stored(_command,
+                                                     D_ARG_ERROR_OUT_OF_MEMORY);
 
     d_arg_buffer_release(&text);
 
@@ -1345,7 +1385,8 @@ int d_arg_internal_parse_extras_error(
  * taken to be.
  */
 D_STATIC
-int d_arg_internal_parse_keep(
+int
+d_arg_internal_parse_keep(
     struct dj_arg_command* _command,
     int                    _class,
     struct dj_pack_text    _argument
@@ -1365,7 +1406,8 @@ arguments, where it captures them, has no subcommands or is a prefix
 command; or those of its first option group that captures them; or the
 command's - each place but the error passed over when extras are ignored.
 */
-int d_arg_internal_parse_to_missing(
+int
+d_arg_internal_parse_to_missing(
     struct dj_arg_command* _command,
     int                    _class,
     struct dj_pack_text    _argument
@@ -1424,10 +1466,11 @@ int d_arg_internal_parse_to_missing(
 
 /*
 d_arg_internal_parse_rest_to_missing
-  Everything left on the stack kept among the command's unused arguments as
-positionals, whatever its extras mode, as CLI11's prefix commands keep it.
+  Takes each argument from the back of the stack, which is the next in
+command-line order, and stops at the first status that is not D_ARG_OK.
 */
-int d_arg_internal_parse_rest_to_missing(
+int
+d_arg_internal_parse_rest_to_missing(
     struct dj_arg_command* _command
 )
 {
@@ -1457,7 +1500,8 @@ d_arg_internal_parse_remaining
 positionals - the required ones only, when asked - still need to reach
 their minimums.
 */
-size_t d_arg_internal_parse_remaining(
+size_t
+d_arg_internal_parse_remaining(
     const struct dj_arg_command* _command,
     bool                         _required
 )
@@ -1467,11 +1511,11 @@ size_t d_arg_internal_parse_remaining(
     // each positional short of its minimum
     for (size_t index = 0u; index < _command->options.count; ++index)
     {
-        const struct dj_arg_option* const option =
+        const struct dj_arg_option* const option  =
             _command->options.items[index];
-        const int                        minimum =
+        const int                         minimum =
             d_arg_option_items_expected_min(option);
-        const int                        count   =
+        const int                         count   =
             (int)d_arg_option_count(option);
 
         if ( (d_arg_option_is_positional(option))               &&
@@ -1498,7 +1542,8 @@ size_t d_arg_internal_parse_remaining(
  * CLI11's _has_remaining_positionals: any positional short of its minimum.
  */
 D_STATIC
-bool d_arg_internal_parse_has_remaining(
+bool
+d_arg_internal_parse_has_remaining(
     const struct dj_arg_command* _command
 )
 {
@@ -1526,7 +1571,8 @@ an optional value: whether the option's validators accept the value as
 given. A validator that stops with another error ends the parse with it,
 as the exception escapes CLI11's.
 */
-int d_arg_internal_parse_judge(
+int
+d_arg_internal_parse_judge(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     struct dj_pack_text          _value,
@@ -1534,11 +1580,11 @@ int d_arg_internal_parse_judge(
 )
 {
     struct dj_arg_buffer message = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_internal_option_judge(_option,
-                                                              _value,
-                                                              0,
-                                                              &message,
-                                                              NULL);
+    int                  status  = d_arg_internal_option_judge(_option,
+                                                               _value,
+                                                               0,
+                                                               &message,
+                                                               NULL);
 
     *_accepted = ( (status == D_ARG_OK) &&
                    (message.length == 0u) );
@@ -1566,7 +1612,8 @@ callback ran: no values and PARSING - the values first set aside in
 until it is next cleared, so a value set aside, or a variable bound to one,
 outlives the restart.
 */
-void d_arg_internal_parse_restart(
+void
+d_arg_internal_parse_restart(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _set_aside
 )
@@ -1596,7 +1643,8 @@ d_arg_internal_parse_add
 option's values, added as given - split, perhaps - and the option
 PARSING.
 */
-int d_arg_internal_parse_add(
+int
+d_arg_internal_parse_add(
     struct dj_arg_option* _option,
     struct dj_pack_text   _value,
     int*                  _added
@@ -1615,10 +1663,11 @@ int d_arg_internal_parse_add(
 
 /*
 d_arg_internal_parse_separate
-  CLI11's separator between the values of two occurrences: an empty value,
-for an option that asks for one, after a last value that is not empty.
+  The flag is tested first, then the last value: an empty last value already
+separates, so two empty values never follow one another.
 */
-int d_arg_internal_parse_separate(
+int
+d_arg_internal_parse_separate(
     struct dj_arg_option* _option
 )
 {
@@ -1645,10 +1694,10 @@ int d_arg_internal_parse_separate(
 
 /*
 d_arg_internal_parse_below_max
-  Whether a command may take another subcommand: no maximum, or one not
-met.
+  A maximum of zero means none.
 */
-bool d_arg_internal_parse_below_max(
+bool
+d_arg_internal_parse_below_max(
     const struct dj_arg_command* _command
 )
 {
@@ -1659,10 +1708,11 @@ bool d_arg_internal_parse_below_max(
 
 /*
 d_arg_internal_parse_open_group
-  Whether a subcommand is an option group that takes arguments: nameless
-and enabled.
+  Namelessness is read through d_arg_command_name, which gives "" rather than
+NULL for a command with no name.
 */
-bool d_arg_internal_parse_open_group(
+bool
+d_arg_internal_parse_open_group(
     const struct dj_arg_command* _command
 )
 {
@@ -1673,10 +1723,11 @@ bool d_arg_internal_parse_open_group(
 
 /*
 d_arg_internal_parse_entered
-  CLI11's pre-parse step for an option group that took an argument: once,
-with the count of arguments left.
+  D_ARG_COMMAND_PRE_PARSE_CALLED, which d_arg_internal_trigger_pre_parse sets,
+keeps a group entered more than once to one pre-parse step.
 */
-int d_arg_internal_parse_entered(
+int
+d_arg_internal_parse_entered(
     struct dj_arg_command* _group
 )
 {
@@ -1690,10 +1741,11 @@ int d_arg_internal_parse_entered(
 
 /*
 d_arg_internal_parse_list
-  A subcommand listed among a command's parsed subcommands, unless it is
-silent.
+  A silent subcommand is skipped before the push, so it never shows among the
+parsed; a failed push is recorded through d_arg_internal_parse_stored.
 */
-int d_arg_internal_parse_list(
+int
+d_arg_internal_parse_list(
     struct dj_arg_command* _command,
     struct dj_arg_command* _sub
 )
@@ -1723,18 +1775,19 @@ int d_arg_internal_parse_list(
  * when neither names one.
  */
 D_STATIC
-struct dj_arg_command* d_arg_internal_parse_take_name(
+struct dj_arg_command*
+d_arg_internal_parse_take_name(
     struct dj_arg_command* _command
 )
 {
     struct dj_arg_text_list* const pending  = &_command->parser->pending;
     const struct dj_pack_text      argument = d_arg_internal_parse_back(
-                                                 _command);
-    struct dj_arg_command* const   whole    = d_arg_internal_find_subcommand(
-                                                 _command,
-                                                 argument,
-                                                 true,
-                                                 true);
+                                                  _command);
+    struct dj_arg_command* const   whole    =
+        d_arg_internal_find_subcommand(_command,
+                                       argument,
+                                       true,
+                                       true);
 
     // the whole argument names it
     if (whole != NULL)
@@ -1754,14 +1807,13 @@ struct dj_arg_command* d_arg_internal_parse_take_name(
         return NULL;
     }
 
-    const size_t                at     = (size_t)(dot - argument.data);
-    struct dj_arg_command* const dotted = d_arg_internal_find_subcommand(
-                                             _command,
-                                             d_arg_internal_span(
-                                                 argument.data,
-                                                 at),
-                                             true,
-                                             true);
+    const size_t                 at     = (size_t)(dot - argument.data);
+    struct dj_arg_command* const dotted =
+        d_arg_internal_find_subcommand(_command,
+                                       d_arg_internal_span(argument.data,
+                                                           at),
+                                       true,
+                                       true);
 
     // `sub.rest`: the rest stays, for the subcommand
     if (dotted != NULL)
@@ -1787,7 +1839,8 @@ struct dj_arg_command* d_arg_internal_parse_take_name(
  * pre-parse step and lists it too.
  */
 D_STATIC
-int d_arg_internal_parse_enter(
+int
+d_arg_internal_parse_enter(
     struct dj_arg_command* _command,
     struct dj_arg_command* _sub
 )
@@ -1838,7 +1891,8 @@ int d_arg_internal_parse_enter(
  * it to its parent.
  */
 D_STATIC
-int d_arg_internal_parse_subcommand(
+int
+d_arg_internal_parse_subcommand(
     struct dj_arg_command* _command,
     bool*                  _go_on
 )
@@ -1854,7 +1908,7 @@ int d_arg_internal_parse_subcommand(
 
     const struct dj_pack_text    argument = d_arg_internal_parse_back(_command);
     struct dj_arg_command* const sub      = d_arg_internal_parse_take_name(
-                                               _command);
+                                                _command);
 
     *_go_on = (sub != NULL);
 
@@ -1884,7 +1938,8 @@ d_arg_internal_increment_parsed
   CLI11's increment_parsed: the command, and its nameless subcommands in
 turn.
 */
-void d_arg_internal_increment_parsed(
+void
+d_arg_internal_increment_parsed(
     struct dj_arg_command* _command
 )
 {
@@ -1914,13 +1969,14 @@ void d_arg_internal_increment_parsed(
  * without recording is recorded.
  */
 D_STATIC
-int d_arg_internal_parse_preparse(
+int
+d_arg_internal_parse_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining
 )
 {
     struct dj_arg_internal_watch watch = { NULL,
-                                          D_ARG_ERROR_INIT };
+                                           D_ARG_ERROR_INIT };
 
     d_arg_internal_watch_begin(&watch,
                                _command->parser);
@@ -1946,11 +2002,12 @@ int d_arg_internal_parse_preparse(
  * step counted as done.
  */
 D_STATIC
-void d_arg_internal_parse_fresh(
+void
+d_arg_internal_parse_fresh(
     struct dj_arg_command* _command
 )
 {
-    const size_t                  parsed = _command->parsed;
+    const size_t                   parsed = _command->parsed;
     const struct dj_arg_extra_list extras = _command->missing;
     const struct dj_arg_extra_list none   = D_ARG_LIST_INIT;
 
@@ -1969,7 +2026,8 @@ d_arg_internal_trigger_pre_parse
 there is one, with the count of arguments left; met again, a named
 subcommand that calls back at once starts afresh.
 */
-int d_arg_internal_trigger_pre_parse(
+int
+d_arg_internal_trigger_pre_parse(
     struct dj_arg_command* _command,
     size_t                 _remaining
 )
@@ -2012,7 +2070,8 @@ int d_arg_internal_trigger_pre_parse(
  * its parent; anything else keeps it as an unused argument.
  */
 D_STATIC
-int d_arg_internal_parse_mark(
+int
+d_arg_internal_parse_mark(
     struct dj_arg_command* _command,
     struct dj_pack_text    _mark,
     bool*                  _go_on
@@ -2021,10 +2080,10 @@ int d_arg_internal_parse_mark(
     // a prefix command keeps the rest
     if (_command->prefix_command != (int)D_ARG_PREFIX_OFF)
     {
-        const int status = d_arg_internal_parse_keep(
-                               _command,
-                               (int)D_ARG_CLASS_POSITIONAL_MARK,
-                               _mark);
+        const int status =
+            d_arg_internal_parse_keep(_command,
+                                      (int)D_ARG_CLASS_POSITIONAL_MARK,
+                                      _mark);
 
         return (status == D_ARG_OK)
                ? d_arg_internal_parse_rest_to_missing(_command)
@@ -2061,7 +2120,8 @@ int d_arg_internal_parse_mark(
  * makes every later argument a positional.
  */
 D_STATIC
-int d_arg_internal_parse_lone(
+int
+d_arg_internal_parse_lone(
     struct dj_arg_command* _command,
     bool*                  _positional_only,
     bool*                  _go_on
@@ -2099,21 +2159,21 @@ int d_arg_internal_parse_lone(
  * subcommand is taken off the stack and ends it.
  */
 D_STATIC
-int d_arg_internal_parse_single(
+int
+d_arg_internal_parse_single(
     struct dj_arg_command* _command,
     bool*                  _positional_only,
     bool*                  _go_on
 )
 {
     const struct dj_pack_text argument   = d_arg_internal_parse_back(_command);
-    const int                classifier = (*_positional_only)
-                                          ? (int)D_ARG_CLASS_NONE
-                                          : d_arg_internal_recognize(
-                                                _command,
-                                                argument,
-                                                true);
-    int                      status     = D_ARG_OK;
-    bool                     setting    = false;
+    const int                 classifier = (*_positional_only)
+                                           ? (int)D_ARG_CLASS_NONE
+                                           : d_arg_internal_recognize(_command,
+                                                                      argument,
+                                                                      true);
+    int                       status     = D_ARG_OK;
+    bool                      setting    = false;
 
     *_go_on = true;
 
@@ -2150,6 +2210,7 @@ int d_arg_internal_parse_single(
                                                   false,
                                                   _go_on);
             }
+
             break;
 
         case D_ARG_CLASS_SHORT:
@@ -2178,7 +2239,8 @@ the root then processes what it parsed and reports what it did not use,
 and a subcommand with a parse-complete callback runs its completion
 callbacks.
 */
-int d_arg_internal_parse_command(
+int
+d_arg_internal_parse_command(
     struct dj_arg_command* _command
 )
 {
@@ -2187,9 +2249,9 @@ int d_arg_internal_parse_command(
 
     d_arg_internal_increment_parsed(_command);
 
-    int status = d_arg_internal_trigger_pre_parse(
-                     _command,
-                     d_arg_internal_parse_left(_command));
+    int status =
+        d_arg_internal_trigger_pre_parse(_command,
+                                         d_arg_internal_parse_left(_command));
 
     // one argument at a time, until they run out or one belongs elsewhere
     while ( (status == D_ARG_OK)                       &&

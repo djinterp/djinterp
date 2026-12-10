@@ -5,11 +5,29 @@
 *   Parses and formats the address-and-port encodings of RFC 959 and RFC 2428
 * for active and passive transfers, over IPv4 and IPv6.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_endpoint.h"
+*     struct dj_ftp_endpoint e;
+*     d_ftp_parse_epsv(reply.text.data, reply.text.length, &e);
+*   and d_ftp_parse_pasv, _port and _eprt for the others; the format calls write
+* the matching argument or reply. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -33,14 +51,14 @@ TABLE OF CONTENTS
     2.  Formatting
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_ENDPOINT_H
-#define DJINTERP_C_NET_FTP_FTP_ENDPOINT_H 1
+#ifndef DJINTERP_C_NET_FTP_ENDPOINT_H
+#define DJINTERP_C_NET_FTP_ENDPOINT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
@@ -146,11 +164,13 @@ struct dj_ftp_endpoint
  * @param[out] _out    the IPv4 endpoint.
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED.
  */
-enum dj_ftp_error d_ftp_parse_pasv(
+enum dj_ftp_error
+d_ftp_parse_pasv(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Extracts the port from the text of a 229 reply, "(|||port|)".
  *
@@ -160,11 +180,13 @@ enum dj_ftp_error d_ftp_parse_pasv(
  *                     the control connection's peer on that port.
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED.
  */
-enum dj_ftp_error d_ftp_parse_epsv(
+enum dj_ftp_error
+d_ftp_parse_epsv(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Parses a PORT argument, "h1,h2,h3,h4,p1,p2", for a server.
  *
@@ -173,11 +195,13 @@ enum dj_ftp_error d_ftp_parse_epsv(
  * @param[out] _out    the IPv4 endpoint.
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED.
  */
-enum dj_ftp_error d_ftp_parse_port(
+enum dj_ftp_error
+d_ftp_parse_port(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Parses an EPRT argument, "|proto|address|port|", for a server.
  *
@@ -188,7 +212,8 @@ enum dj_ftp_error d_ftp_parse_port(
  *         D_FTP_ERROR_PROTOCOL_UNSUPPORTED for a network protocol other
  *         than 1 or 2 (reply 522).
  */
-enum dj_ftp_error d_ftp_parse_eprt(
+enum dj_ftp_error
+d_ftp_parse_eprt(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_endpoint* _out
@@ -202,19 +227,62 @@ enum dj_ftp_error d_ftp_parse_eprt(
 // EPRT forms are command arguments; the PASV and EPSV forms are reply texts,
 // "Entering Passive Mode (h1,h2,h3,h4,p1,p2)." and
 // "Entering Extended Passive Mode (|||port|)".
-enum dj_ftp_error d_ftp_format_port(
+/**
+ * @brief Appends an endpoint as PORT's argument.
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port, or any family but IPv4; or
+ *         D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
+enum dj_ftp_error
+d_ftp_format_port(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
-enum dj_ftp_error d_ftp_format_eprt(
+
+/**
+ * @brief Appends an endpoint as EPRT's argument.
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port; or D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
+enum dj_ftp_error
+d_ftp_format_eprt(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
-enum dj_ftp_error d_ftp_format_pasv(
+
+/**
+ * @brief Appends an endpoint as PASV's reply text: "Entering Passive Mode
+ *        (h1,h2,h3,h4,p1,p2)."
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port, or any family but IPv4; or
+ *         D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
+enum dj_ftp_error
+d_ftp_format_pasv(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
-enum dj_ftp_error d_ftp_format_epsv(
+
+/**
+ * @brief Appends an endpoint as EPSV's reply text: "Entering Extended Passive
+ *        Mode (|||port|)"
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port; or D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
+enum dj_ftp_error
+d_ftp_format_epsv(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
@@ -223,4 +291,4 @@ enum dj_ftp_error d_ftp_format_epsv(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_ENDPOINT_H
+#endif  // DJINTERP_C_NET_FTP_ENDPOINT_H

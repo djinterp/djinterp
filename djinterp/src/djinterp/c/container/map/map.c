@@ -6,10 +6,10 @@
 *
 * path:      /src/djinterp/c/container/map/map.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.20
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/container/map/map.h"
+#include "../../../../../inc/djinterp/c/container/map/map.h"  // corresponding header
 
 
 /** This module is left intentionally blank (for the time being). **/

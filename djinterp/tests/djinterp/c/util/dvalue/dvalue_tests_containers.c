@@ -15,53 +15,77 @@
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcmp, strlen
+// djinterp
+#include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
-/*
-d_tests_dvalue_key
-  Writes "k<n>" into `_out`, giving its length.
-*/
-static size_t
+/**
+ * @brief Writes the key "k<n>".
+ *
+ * @param[out] _out       receives the key, terminated.
+ * @param[in]  _capacity  how many bytes _out holds.
+ * @param[in]  _n         the key's number.
+ * @return the key's length; 0 when snprintf fails.
+ */
+static
+size_t
 d_tests_dvalue_key(
     char*  _out,
     size_t _capacity,
     size_t _n
 )
 {
-    const int written = snprintf(_out, _capacity, "k%lu", (unsigned long)_n);
+    const int written = snprintf(_out,
+                                 _capacity,
+                                 "k%lu",
+                                 (unsigned long)_n);
 
     return (written > 0) ? (size_t)written : 0u;
 }
 
-/*
-d_tests_dvalue_put
-  Inserts a key, by strlen, whose value is an integer.
-*/
-static bool
+/**
+ * @brief Inserts a key, by strlen, whose value is an integer.
+ *
+ * @param[in,out] _table    the table.
+ * @param[in]     _key      the key.
+ * @param[in]     _integer  its value.
+ * @return true when it is inserted.
+ */
+static
+bool
 d_tests_dvalue_put(
     struct dj_value* _table,
     const char*      _key,
     int64_t          _integer
 )
 {
-    struct dj_value* value = d_value_table_insert(_table, _key, strlen(_key));
+    struct dj_value* value = d_value_table_insert(_table,
+                                                  _key,
+                                                  strlen(_key));
 
     if (!value)
     {
         return false;
     }
 
-    d_value_set_integer(value, _integer);
+    d_value_set_integer(value,
+                        _integer);
 
     return true;
 }
 
-/*
-d_tests_dvalue_order_is
-  Whether a walk gives exactly the keys of `_keys`, a space-separated list,
-in that order.
-*/
-static bool
+/**
+ * @brief Whether a walk gives exactly some keys, in order.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _keys   the keys expected, separated by spaces.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_dvalue_order_is(
     const struct dj_value* _table,
     const char*            _keys
@@ -73,7 +97,10 @@ d_tests_dvalue_order_is(
     const char*            at     = _keys;
     const struct dj_value* value  = NULL;
 
-    while ((value = d_value_table_walk(_table, &cursor, &key, &length)) != NULL)
+    while ((value = d_value_table_walk(_table,
+                                       &cursor,
+                                       &key,
+                                       &length)) != NULL)
     {
         const char* end = at;
 
@@ -84,7 +111,9 @@ d_tests_dvalue_order_is(
         }
 
         if ( ((size_t)(end - at) != length) ||
-             (memcmp(at, key, length) != 0) ||
+             (memcmp(at,
+                     key,
+                     length) != 0)          ||
              (key[length] != '\0') )
         {
             return false;
@@ -121,10 +150,11 @@ d_tests_dvalue_list_push(void)
     for (int64_t i = 0; i < 1000; ++i)
     {
         pushed = d_value_list_push(&list);
-        order  = ( (order) &&
+        order  = ( (order)          &&
                    (pushed != NULL) &&
                    (d_value_tag(pushed) == D_VALUE_NONE) );
-        d_value_set_integer(pushed, i);
+        d_value_set_integer(pushed,
+                            i);
     }
 
     D_TEST_REQUIRE(order);
@@ -133,10 +163,14 @@ d_tests_dvalue_list_push(void)
 
     for (size_t i = 0u; i < 1000u; ++i)
     {
-        order = ( (order) &&
-                  (d_value_get_integer(d_value_list_get(&list, i), &whole)) &&
-                  (whole == (int64_t)i) &&
-                  (d_value_list_at(&list, i) == d_value_list_get(&list, i)) );
+        order = ( (order)                       &&
+                  (d_value_get_integer(d_value_list_get(&list,
+                                                        i),
+                                       &whole)) &&
+                  (whole == (int64_t)i)         &&
+                  (d_value_list_at(&list,
+                                   i) == d_value_list_get(&list,
+                                                          i)) );
     }
 
     D_TEST_EXPECT(order);
@@ -145,7 +179,8 @@ d_tests_dvalue_list_push(void)
     D_TEST_REQUIRE( (pushed != NULL) &&
                     (d_value_set_list(pushed)) );
     D_TEST_REQUIRE(d_value_list_push(pushed) != NULL);
-    read = d_value_list_get(&list, 1000u);
+    read = d_value_list_get(&list,
+                            1000u);
     D_TEST_EXPECT( (d_value_tag(read) == D_VALUE_LIST) &&
                    (d_value_list_count(read) == 1u) );
 
@@ -176,18 +211,28 @@ d_tests_dvalue_list_remove(void)
         struct dj_value* pushed = d_value_list_push(&list);
 
         D_TEST_REQUIRE(pushed != NULL);
-        d_value_set_integer(pushed, i);
+        d_value_set_integer(pushed,
+                            i);
     }
 
-    D_TEST_REQUIRE(d_value_set_text(d_value_list_at(&list, 2u), "two", 3u));
-    D_TEST_EXPECT(d_value_list_remove(&list, 2u));
+    D_TEST_REQUIRE(d_value_set_text(d_value_list_at(&list,
+                                                    2u),
+                                    "two",
+                                    3u));
+    D_TEST_EXPECT(d_value_list_remove(&list,
+                                      2u));
     D_TEST_EXPECT(d_value_list_count(&list) == 4u);
-    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list, 2u), &whole)) &&
+    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list,
+                                                         2u),
+                                        &whole)) &&
                    (whole == 3) );
 
-    D_TEST_EXPECT(d_value_list_remove(&list, 3u));
+    D_TEST_EXPECT(d_value_list_remove(&list,
+                                      3u));
     D_TEST_EXPECT(d_value_list_count(&list) == 3u);
-    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list, 2u), &whole)) &&
+    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list,
+                                                         2u),
+                                        &whole)) &&
                    (whole == 3) );
 
     d_value_clear(&list);
@@ -209,22 +254,30 @@ d_tests_dvalue_list_refused(void)
     struct dj_value value;
 
     d_value_init(&value);
-    d_value_set_integer(&value, 1);
+    d_value_set_integer(&value,
+                        1);
 
     D_TEST_EXPECT(d_value_list_push(&value) == NULL);
-    D_TEST_EXPECT(d_value_list_at(&value, 0u) == NULL);
-    D_TEST_EXPECT(d_value_list_get(&value, 0u) == NULL);
-    D_TEST_EXPECT(!d_value_list_remove(&value, 0u));
+    D_TEST_EXPECT(d_value_list_at(&value,
+                                  0u) == NULL);
+    D_TEST_EXPECT(d_value_list_get(&value,
+                                   0u) == NULL);
+    D_TEST_EXPECT(!d_value_list_remove(&value,
+                                       0u));
     D_TEST_EXPECT(d_value_list_count(&value) == 0u);
     D_TEST_EXPECT(d_value_list_push(NULL) == NULL);
     D_TEST_EXPECT(d_value_list_count(NULL) == 0u);
 
     D_TEST_REQUIRE(d_value_set_list(&value));
-    D_TEST_EXPECT(d_value_list_at(&value, 0u) == NULL);
-    D_TEST_EXPECT(!d_value_list_remove(&value, 0u));
+    D_TEST_EXPECT(d_value_list_at(&value,
+                                  0u) == NULL);
+    D_TEST_EXPECT(!d_value_list_remove(&value,
+                                       0u));
     D_TEST_REQUIRE(d_value_list_push(&value) != NULL);
-    D_TEST_EXPECT(d_value_list_get(&value, 1u) == NULL);
-    D_TEST_EXPECT(d_value_tag(d_value_list_get(&value, 0u)) == D_VALUE_NONE);
+    D_TEST_EXPECT(d_value_list_get(&value,
+                                   1u) == NULL);
+    D_TEST_EXPECT(d_value_tag(d_value_list_get(&value,
+                                               0u)) == D_VALUE_NONE);
 
     d_value_clear(&value);
 
@@ -253,38 +306,64 @@ d_tests_dvalue_table_keys(void)
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
 
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "", 1));
-    value = d_value_table_insert(&table, "a\0b", 3u);
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "",
+                                      1));
+    value = d_value_table_insert(&table,
+                                 "a\0b",
+                                 3u);
     D_TEST_REQUIRE(value != NULL);
-    d_value_set_integer(value, 2);
-    value = d_value_table_insert(&table, "a\0c", 3u);
+    d_value_set_integer(value,
+                        2);
+    value = d_value_table_insert(&table,
+                                 "a\0c",
+                                 3u);
     D_TEST_REQUIRE(value != NULL);
-    d_value_set_integer(value, 3);
+    d_value_set_integer(value,
+                        3);
     D_TEST_EXPECT(d_value_table_count(&table) == 3u);
 
-    D_TEST_EXPECT( (d_value_get_integer(d_value_table_get(&table, "a\0b", 3u),
+    D_TEST_EXPECT( (d_value_get_integer(d_value_table_get(&table,
+                                                          "a\0b",
+                                                          3u),
                                         &whole)) &&
                    (whole == 2) );
-    D_TEST_EXPECT( (d_value_get_integer(d_value_table_get(&table, NULL, 0u),
+    D_TEST_EXPECT( (d_value_get_integer(d_value_table_get(&table,
+                                                          NULL,
+                                                          0u),
                                         &whole)) &&
                    (whole == 1) );
-    D_TEST_EXPECT(d_value_table_get(&table, "a", 1u) == NULL);
+    D_TEST_EXPECT(d_value_table_get(&table,
+                                    "a",
+                                    1u) == NULL);
 
-    value = d_value_table_insert(&table, "a\0c", 3u);
-    D_TEST_EXPECT( (d_value_get_integer(value, &whole)) &&
+    value = d_value_table_insert(&table,
+                                 "a\0c",
+                                 3u);
+    D_TEST_EXPECT( (d_value_get_integer(value,
+                                        &whole)) &&
                    (whole == 3) );
     D_TEST_EXPECT(d_value_table_count(&table) == 3u);
-    D_TEST_EXPECT(d_value_table_find(&table, "a\0c", 3u) ==
-                  d_value_table_get(&table, "a\0c", 3u));
+    D_TEST_EXPECT(d_value_table_find(&table,
+                                     "a\0c",
+                                     3u) ==
+                  d_value_table_get(&table,
+                                    "a\0c",
+                                    3u));
 
     for (size_t i = 0u; i < 5000u; ++i)
     {
-        const size_t length = d_tests_dvalue_key(key, sizeof(key), i);
+        const size_t length = d_tests_dvalue_key(key,
+                                                 sizeof(key),
+                                                 i);
 
-        value = d_value_table_insert(&table, key, length);
+        value = d_value_table_insert(&table,
+                                     key,
+                                     length);
         found = ( (found) &&
                   (value != NULL) );
-        d_value_set_integer(value, (int64_t)i);
+        d_value_set_integer(value,
+                            (int64_t)i);
     }
 
     D_TEST_REQUIRE(found);
@@ -293,19 +372,29 @@ d_tests_dvalue_table_keys(void)
 
     for (size_t i = 0u; i < 5000u; ++i)
     {
-        const size_t length = d_tests_dvalue_key(key, sizeof(key), i);
+        const size_t length = d_tests_dvalue_key(key,
+                                                 sizeof(key),
+                                                 i);
 
-        found = ( (found) &&
-                  (d_value_get_integer(d_value_table_get(&table, key, length),
+        found = ( (found)                       &&
+                  (d_value_get_integer(d_value_table_get(&table,
+                                                         key,
+                                                         length),
                                        &whole)) &&
                   (whole == (int64_t)i) );
     }
 
     D_TEST_EXPECT(found);
 
-    D_TEST_EXPECT(d_value_table_delete(&table, "a\0b", 3u));
-    D_TEST_EXPECT(d_value_table_get(&table, "a\0b", 3u) == NULL);
-    D_TEST_EXPECT(!d_value_table_delete(&table, "a\0b", 3u));
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "a\0b",
+                                       3u));
+    D_TEST_EXPECT(d_value_table_get(&table,
+                                    "a\0b",
+                                    3u) == NULL);
+    D_TEST_EXPECT(!d_value_table_delete(&table,
+                                        "a\0b",
+                                        3u));
     D_TEST_EXPECT(d_value_table_count(&table) == 5002u);
 
     d_value_clear(&table);
@@ -334,38 +423,84 @@ d_tests_dvalue_table_order(void)
 
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, ""));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          ""));
 
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "zeta", 1));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "alpha", 2));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "mid", 3));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, "zeta alpha mid"));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "zeta",
+                                      1));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "alpha",
+                                      2));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "mid",
+                                      3));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          "zeta alpha mid"));
 
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "zeta", 4));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, "zeta alpha mid"));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "zeta",
+                                      4));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          "zeta alpha mid"));
 
-    D_TEST_EXPECT(d_value_table_delete(&table, "zeta", 4u));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, "alpha mid"));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "zeta", 5));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, "alpha mid zeta"));
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "zeta",
+                                       4u));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          "alpha mid"));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "zeta",
+                                      5));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          "alpha mid zeta"));
 
-    value = d_value_table_next(&table, &cursor, &key, &length);
-    D_TEST_EXPECT( (value == d_value_table_find(&table, "alpha", 5u)) &&
-                   (length == 5u) &&
+    value = d_value_table_next(&table,
+                               &cursor,
+                               &key,
+                               &length);
+    D_TEST_EXPECT( (value == d_value_table_find(&table,
+                                                "alpha",
+                                                5u)) &&
+                   (length == 5u)                    &&
                    (key[5] == '\0') );
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, NULL, NULL) != NULL);
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, NULL, NULL) != NULL);
-    D_TEST_EXPECT(d_value_table_next(&table, &cursor, NULL, NULL) == NULL);
-    D_TEST_EXPECT(d_value_table_next(&table, &cursor, NULL, NULL) == NULL);
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      NULL,
+                                      NULL) != NULL);
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      NULL,
+                                      NULL) != NULL);
+    D_TEST_EXPECT(d_value_table_next(&table,
+                                     &cursor,
+                                     NULL,
+                                     NULL) == NULL);
+    D_TEST_EXPECT(d_value_table_next(&table,
+                                     &cursor,
+                                     NULL,
+                                     NULL) == NULL);
 
     // every key gone: the table walks as empty, and fills again in order
-    D_TEST_EXPECT(d_value_table_delete(&table, "alpha", 5u));
-    D_TEST_EXPECT(d_value_table_delete(&table, "mid", 3u));
-    D_TEST_EXPECT(d_value_table_delete(&table, "zeta", 4u));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, ""));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "b", 1));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "a", 1));
-    D_TEST_EXPECT(d_tests_dvalue_order_is(&table, "b a"));
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "alpha",
+                                       5u));
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "mid",
+                                       3u));
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "zeta",
+                                       4u));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          ""));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "b",
+                                      1));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "a",
+                                      1));
+    D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
+                                          "b a"));
 
     d_value_clear(&table);
 
@@ -394,27 +529,60 @@ d_tests_dvalue_table_walk_changing(void)
 
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "a", 1));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "b", 2));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "c", 3));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "d", 4));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "a",
+                                      1));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "b",
+                                      2));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "c",
+                                      3));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "d",
+                                      4));
 
     // on a: c deleted, e inserted
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, &key, &length) != NULL);
-    D_TEST_EXPECT( (length == 1u) && (key[0] == 'a') );
-    D_TEST_EXPECT(d_value_table_delete(&table, "c", 1u));
-    D_TEST_REQUIRE(d_tests_dvalue_put(&table, "e", 5));
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      &key,
+                                      &length) != NULL);
+    D_TEST_EXPECT( (length == 1u) &&
+                   (key[0] == 'a') );
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "c",
+                                       1u));
+    D_TEST_REQUIRE(d_tests_dvalue_put(&table,
+                                      "e",
+                                      5));
 
     // on b: b itself deleted
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, &key, &length) != NULL);
-    D_TEST_EXPECT( (length == 1u) && (key[0] == 'b') );
-    D_TEST_EXPECT(d_value_table_delete(&table, "b", 1u));
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      &key,
+                                      &length) != NULL);
+    D_TEST_EXPECT( (length == 1u) &&
+                   (key[0] == 'b') );
+    D_TEST_EXPECT(d_value_table_delete(&table,
+                                       "b",
+                                       1u));
 
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, &key, &length) != NULL);
-    D_TEST_EXPECT( (length == 1u) && (key[0] == 'd') );
-    D_TEST_REQUIRE(d_value_table_next(&table, &cursor, &key, &length) != NULL);
-    D_TEST_EXPECT( (length == 1u) && (key[0] == 'e') );
-    D_TEST_EXPECT(d_value_table_next(&table, &cursor, &key, &length) == NULL);
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      &key,
+                                      &length) != NULL);
+    D_TEST_EXPECT( (length == 1u) &&
+                   (key[0] == 'd') );
+    D_TEST_REQUIRE(d_value_table_next(&table,
+                                      &cursor,
+                                      &key,
+                                      &length) != NULL);
+    D_TEST_EXPECT( (length == 1u) &&
+                   (key[0] == 'e') );
+    D_TEST_EXPECT(d_value_table_next(&table,
+                                     &cursor,
+                                     &key,
+                                     &length) == NULL);
 
     // a walk on the 50th of 100 keys; the first 50 deleted, 200 inserted, so
     // the dead are squeezed out under it
@@ -423,10 +591,14 @@ d_tests_dvalue_table_walk_changing(void)
 
     for (size_t i = 0u; i < 100u; ++i)
     {
-        const size_t n = d_tests_dvalue_key(name, sizeof(name), i);
+        const size_t n = d_tests_dvalue_key(name,
+                                            sizeof(name),
+                                            i);
 
         right = ( (right) &&
-                  (d_value_table_insert(&table, name, n) != NULL) );
+                  (d_value_table_insert(&table,
+                                        name,
+                                        n) != NULL) );
     }
 
     cursor = 0u;
@@ -434,23 +606,34 @@ d_tests_dvalue_table_walk_changing(void)
     for (size_t i = 0u; i < 50u; ++i)
     {
         right = ( (right) &&
-                  (d_value_table_next(&table, &cursor, NULL, NULL) != NULL) );
+                  (d_value_table_next(&table,
+                                      &cursor,
+                                      NULL,
+                                      NULL) != NULL) );
     }
 
     for (size_t i = 0u; i < 50u; ++i)
     {
-        const size_t n = d_tests_dvalue_key(name, sizeof(name), i);
+        const size_t n = d_tests_dvalue_key(name,
+                                            sizeof(name),
+                                            i);
 
         right = ( (right) &&
-                  (d_value_table_delete(&table, name, n)) );
+                  (d_value_table_delete(&table,
+                                        name,
+                                        n)) );
     }
 
     for (size_t i = 100u; i < 300u; ++i)
     {
-        const size_t n = d_tests_dvalue_key(name, sizeof(name), i);
+        const size_t n = d_tests_dvalue_key(name,
+                                            sizeof(name),
+                                            i);
 
         right = ( (right) &&
-                  (d_value_table_insert(&table, name, n) != NULL) );
+                  (d_value_table_insert(&table,
+                                        name,
+                                        n) != NULL) );
     }
 
     D_TEST_REQUIRE(right);
@@ -458,19 +641,28 @@ d_tests_dvalue_table_walk_changing(void)
     // the walk goes on from k50, through k299
     for (size_t i = 50u; i < 300u; ++i)
     {
-        const size_t n = d_tests_dvalue_key(name, sizeof(name), i);
+        const size_t n = d_tests_dvalue_key(name,
+                                            sizeof(name),
+                                            i);
 
-        right = ( (right) &&
-                  (d_value_table_next(&table, &cursor, &key, &length)
-                       != NULL) &&
-                  (length == n) &&
-                  (memcmp(key, name, n) == 0) );
+        right = ( (right)                               &&
+                  (d_value_table_next(&table,
+                                      &cursor,
+                                      &key,
+                                      &length) != NULL) &&
+                  (length == n)                         &&
+                  (memcmp(key,
+                          name,
+                          n) == 0) );
         ++seen;
     }
 
     D_TEST_EXPECT(right);
     D_TEST_EXPECT(seen == 250u);
-    D_TEST_EXPECT(d_value_table_next(&table, &cursor, NULL, NULL) == NULL);
+    D_TEST_EXPECT(d_value_table_next(&table,
+                                     &cursor,
+                                     NULL,
+                                     NULL) == NULL);
 
     d_value_clear(&table);
 
@@ -501,19 +693,28 @@ d_tests_dvalue_table_churn(void)
 
     for (size_t i = 0u; i < 10000u; ++i)
     {
-        const size_t     n     = d_tests_dvalue_key(name, sizeof(name), i);
-        struct dj_value* value = d_value_table_insert(&table, name, n);
+        const size_t     n     = d_tests_dvalue_key(name,
+                                                    sizeof(name),
+                                                    i);
+        struct dj_value* value = d_value_table_insert(&table,
+                                                      name,
+                                                      n);
 
         right = ( (right) &&
                   (value != NULL) );
-        d_value_set_integer(value, (int64_t)i);
+        d_value_set_integer(value,
+                            (int64_t)i);
 
         if (i >= 8u)
         {
-            const size_t old = d_tests_dvalue_key(name, sizeof(name), i - 8u);
+            const size_t old = d_tests_dvalue_key(name,
+                                                  sizeof(name),
+                                                  i - 8u);
 
             right = ( (right) &&
-                      (d_value_table_delete(&table, name, old)) );
+                      (d_value_table_delete(&table,
+                                            name,
+                                            old)) );
         }
 
         right = ( (right) &&
@@ -528,18 +729,27 @@ d_tests_dvalue_table_churn(void)
                                                           sizeof(name),
                                                           i);
         const struct dj_value* value =
-            d_value_table_walk(&table, &cursor, &key, &length);
+            d_value_table_walk(&table,
+                               &cursor,
+                               &key,
+                               &length);
 
-        right = ( (right) &&
-                  (value != NULL) &&
-                  (length == n) &&
-                  (memcmp(key, name, n) == 0) &&
-                  (d_value_get_integer(value, &whole)) &&
+        right = ( (right)                       &&
+                  (value != NULL)               &&
+                  (length == n)                 &&
+                  (memcmp(key,
+                          name,
+                          n) == 0)              &&
+                  (d_value_get_integer(value,
+                                       &whole)) &&
                   (whole == (int64_t)i) );
     }
 
     D_TEST_EXPECT(right);
-    D_TEST_EXPECT(d_value_table_walk(&table, &cursor, NULL, NULL) == NULL);
+    D_TEST_EXPECT(d_value_table_walk(&table,
+                                     &cursor,
+                                     NULL,
+                                     NULL) == NULL);
 
     d_value_clear(&table);
 
@@ -563,19 +773,39 @@ d_tests_dvalue_table_refused(void)
     d_value_init(&value);
     D_TEST_REQUIRE(d_value_set_list(&value));
 
-    D_TEST_EXPECT(d_value_table_insert(&value, "k", 1u) == NULL);
-    D_TEST_EXPECT(d_value_table_find(&value, "k", 1u) == NULL);
-    D_TEST_EXPECT(d_value_table_get(&value, "k", 1u) == NULL);
-    D_TEST_EXPECT(!d_value_table_delete(&value, "k", 1u));
-    D_TEST_EXPECT(d_value_table_next(&value, &cursor, NULL, NULL) == NULL);
+    D_TEST_EXPECT(d_value_table_insert(&value,
+                                       "k",
+                                       1u) == NULL);
+    D_TEST_EXPECT(d_value_table_find(&value,
+                                     "k",
+                                     1u) == NULL);
+    D_TEST_EXPECT(d_value_table_get(&value,
+                                    "k",
+                                    1u) == NULL);
+    D_TEST_EXPECT(!d_value_table_delete(&value,
+                                        "k",
+                                        1u));
+    D_TEST_EXPECT(d_value_table_next(&value,
+                                     &cursor,
+                                     NULL,
+                                     NULL) == NULL);
     D_TEST_EXPECT(d_value_table_count(&value) == 0u);
     D_TEST_EXPECT(d_value_table_count(NULL) == 0u);
 
     D_TEST_REQUIRE(d_value_set_table(&value));
-    D_TEST_EXPECT(d_value_table_insert(&value, NULL, 1u) == NULL);
-    D_TEST_EXPECT(d_value_table_get(&value, NULL, 1u) == NULL);
-    D_TEST_EXPECT(!d_value_table_delete(&value, NULL, 1u));
-    D_TEST_EXPECT(d_value_table_walk(&value, NULL, NULL, NULL) == NULL);
+    D_TEST_EXPECT(d_value_table_insert(&value,
+                                       NULL,
+                                       1u) == NULL);
+    D_TEST_EXPECT(d_value_table_get(&value,
+                                    NULL,
+                                    1u) == NULL);
+    D_TEST_EXPECT(!d_value_table_delete(&value,
+                                        NULL,
+                                        1u));
+    D_TEST_EXPECT(d_value_table_walk(&value,
+                                     NULL,
+                                     NULL,
+                                     NULL) == NULL);
     D_TEST_EXPECT(d_value_table_count(&value) == 0u);
 
     d_value_clear(&value);

@@ -11,9 +11,10 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // strchr, strcmp, strlen
@@ -194,7 +195,8 @@ d_tests_http_text
   A view of a C string.
 */
 static
-struct dj_pack_text d_tests_http_text(
+struct dj_pack_text
+d_tests_http_text(
     const char* _text
 )
 {
@@ -206,13 +208,15 @@ struct dj_pack_text d_tests_http_text(
 
 /*
 d_tests_http_methods
+  Methods.
   Tests the following:
   - every case of METHOD_CASES: registered names, case-sensitivity,
     extension methods, and refusals
   - each registered name round-trips; D_HTTP_METHOD_OTHER has none
   - safe and idempotent, method by method, as RFC 9110 lists them
 */
-bool d_tests_http_methods(
+bool
+d_tests_http_methods(
     struct dj_test_suite* _suite
 )
 {
@@ -271,11 +275,13 @@ bool d_tests_http_methods(
 
 /*
 d_tests_http_versions
+  Versions.
   Tests the following:
   - every case of VERSION_CASES, the higher-minor rule included
   - each version's name, and none for unknown
 */
-bool d_tests_http_versions(
+bool
+d_tests_http_versions(
     struct dj_test_suite* _suite
 )
 {
@@ -324,7 +330,8 @@ d_tests_http_status_parses
   How many of STATUS_CASES parse as listed.
 */
 static
-size_t d_tests_http_status_parses(void)
+size_t
+d_tests_http_status_parses(void)
 {
     const size_t count = sizeof(STATUS_CASES) / sizeof(STATUS_CASES[0]);
     size_t       right = 0u;
@@ -352,12 +359,14 @@ size_t d_tests_http_status_parses(void)
 
 /*
 d_tests_http_status
+  Status codes.
   Tests the following:
   - every case of STATUS_CASES
   - validity and class at every boundary
   - which codes allow content, and which redirect
 */
-bool d_tests_http_status(
+bool
+d_tests_http_status(
     struct dj_test_suite* _suite
 )
 {
@@ -409,12 +418,14 @@ bool d_tests_http_status(
 
 /*
 d_tests_http_reasons
+  Reason phrases.
   Tests the following:
   - every registered code has a phrase, the first and last included
   - phrases RFC 9110 renamed read as it names them
   - codes with none registered get "", never NULL
 */
-bool d_tests_http_reasons(
+bool
+d_tests_http_reasons(
     struct dj_test_suite* _suite
 )
 {
@@ -467,7 +478,8 @@ d_tests_http_values_right
   How many of VALUE_CASES are judged as listed.
 */
 static
-size_t d_tests_http_values_right(void)
+size_t
+d_tests_http_values_right(void)
 {
     const size_t count = sizeof(VALUE_CASES) / sizeof(VALUE_CASES[0]);
     size_t       right = 0u;
@@ -490,12 +502,14 @@ size_t d_tests_http_values_right(void)
 
 /*
 d_tests_http_syntax
+  Field syntax.
   Tests the following:
   - tokens: every tchar, and the bytes no token holds
   - every case of VALUE_CASES: CR, LF, NUL, DEL, and edge whitespace refused
   - trimming, and field names compared without case
 */
-bool d_tests_http_syntax(
+bool
+d_tests_http_syntax(
     struct dj_test_suite* _suite
 )
 {
@@ -549,7 +563,8 @@ d_tests_http_media_is_type
   Whether a media type is a token, '/', and a token.
 */
 static
-bool d_tests_http_media_is_type(
+bool
+d_tests_http_media_is_type(
     const char* _media
 )
 {
@@ -572,11 +587,13 @@ bool d_tests_http_media_is_type(
 
 /*
 d_tests_http_names
+  Common names.
   Tests the following:
   - every field-name constant is a token
   - every media-type constant is a token, '/', and a token
 */
-bool d_tests_http_names(
+bool
+d_tests_http_names(
     struct dj_test_suite* _suite
 )
 {
@@ -614,11 +631,13 @@ bool d_tests_http_names(
 
 /*
 d_tests_http_errors
+  Error names.
   Tests the following:
   - every error has a name, and no two share one
   - an unknown value is named as unknown
 */
-bool d_tests_http_errors(
+bool
+d_tests_http_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -653,9 +672,9 @@ bool d_tests_http_errors(
         // no later name the same
         for (size_t j = i + 1u; j < count; ++j)
         {
-            unique = (unique) &&
-                     (strcmp(d_http_error_name(errors[i]),
-                             d_http_error_name(errors[j])) != 0);
+            unique = ( (unique)                                    &&
+                       (strcmp(d_http_error_name(errors[i]),
+                               d_http_error_name(errors[j])) != 0) );
         }
 
         distinct += (unique) ? 1u
@@ -681,11 +700,13 @@ struct dj_tests_http_mapping
 
 /*
 d_tests_http_errors_to_net
+  Errors to net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_http_errors_to_net(
+bool
+d_tests_http_errors_to_net(
     struct dj_test_suite* _suite
 )
 {

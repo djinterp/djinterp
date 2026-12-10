@@ -1,56 +1,44 @@
 /*******************************************************************************
 * djinterp [cpp][event]                                                event.hpp
 *
-* The event submodule umbrella:
-*   Single include for the entire event system. The submodule was refactored
-* to coincide with the formal "Definition of an Event": each module now ships
-* as one header carrying its own traits and concepts (the former *_traits.hpp
-* and *_concepts.hpp companions were absorbed), so this umbrella reduces to a
-* single include at the top of the dependency chain.
+*   The event system's umbrella: one include for all of it. Each header
+* carries its own traits and concepts (the former *_traits.hpp and
+* *_concepts.hpp companions were absorbed), each including the one below
+* it: event_dispatcher.hpp, the facade of a registry and a queue, over
+* event_registry.hpp, typed binding, dispatch, runs, merging and the
+* compiled step, over event_table.hpp, the type-erased store with its masks
+* and merge, over event_handler.hpp, the step, its verdict normalization,
+* its traits and the seq/skip monoid, over event_common.hpp, the alphabet:
+* the verdict, event_traits, the D_EVENT macros and the event concepts.
 *
-* INCLUDE CHAIN (each header includes the one below it):
+*   After the companion note "Definition of an Event": the alphabet, an
+* occurrence and its payload are event_common.hpp's, as is the verdict set
+* P = {pass, consume}; a handler h : S x A_e -> S x P and the sequencing
+* monoid are event_handler.hpp's; the erasure kappa, the mask m and the
+* merge are event_table.hpp's and event_registry.hpp's; dispatch, runs and
+* staging are event_registry.hpp's; the queue, its processing, deferral's
+* coherence and the fused path's coherence with the erased one are
+* event_dispatcher.hpp's.
 *
-*   events.hpp
-*     `- event_dispatcher.hpp   facade: registry + queue + fused bridge
-*                               (<- event_handler[_traits|_concepts].hpp)
-*          `- registry.hpp      typed bind / dispatch / run, merge, compile
-*                               (<- event_listener.hpp)
-*               `- event_table.hpp   erased storage: kappa, mask, merge
-*                               (<- DEventTable[_traits|_concepts].hpp)
-*                    `- handler.hpp  the step: verdict, traits, seq/skip
-*                               (<- event_listener_traits|_concepts.hpp)
-*                         `- event.hpp   foundations: the alphabet
-*                               (<- event[_traits|_concepts].hpp)
+* HOW TO USE
+* ----------
+*   #include "djinterp/cpp/event/event.hpp" for the whole system; each
+* header may be included alone for its part.
 *
-* WHAT EACH LAYER PROVIDES:
-*   event.hpp            verdict; event_traits; D_EVENT macros; event concepts
-*   handler.hpp          DHandlerId; handler_traits; the seq/skip monoid;
-*                        handler concepts
-*   event_table.hpp      DEventTable (type-erased store); event_table_traits;
-*                        DEventTable concepts
-*   registry.hpp         DEventRegistry; DDispatchResult; run_result;
-*                        DFusedStep
-*   event_dispatcher.hpp DEventDispatcher; DEventQueue; drive;
-*                        event_dispatcher_traits; dispatcher concepts
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   alphabet / occurrence / payload       - event.hpp
-*   verdict P = {pass, consume}           - event.hpp (verdict)
-*   handler h : S x A_e -> S x P          - handler.hpp
-*   sequencing monoid (seq, skip)         - handler.hpp
-*   erasure kappa; mask m; merge (+)      - event_table.hpp / registry.hpp
-*   dispatch delta_rho; run; staging      - registry.hpp
-*   queue q; process; deferral coherence  - event_dispatcher.hpp
-*   fused vs erased coherence law         - event_dispatcher.hpp (drive)
-*
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* CONFIGURATION
+* -------------
+*   The event system's (config/c/event/). From C++11; below it, the header
+* is empty.
 *
 *
 * path:      /inc/djinterp/cpp/event/event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_HPP
@@ -63,15 +51,14 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-// the whole submodule, pulled via the top of the dependency chain
-#include "../djinterp.hpp"
-#include "./event_common.hpp"
-#include "./event_registry.hpp"
-#include "./event_table.hpp"
-#include "./event_handler.hpp"
-#include "./event_dispatcher.hpp"
+#include "../djinterp.hpp"         // framework root
+#include "./event_common.hpp"      // the alphabet
+#include "./event_registry.hpp"    // the registry
+#include "./event_table.hpp"       // the erased store
+#include "./event_handler.hpp"     // the handler step
+#include "./event_dispatcher.hpp"  // the facade
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // DJINTERP_EVENT_HPP

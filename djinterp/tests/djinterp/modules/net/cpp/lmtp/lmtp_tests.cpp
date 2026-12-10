@@ -19,10 +19,9 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
-
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
@@ -34,11 +33,11 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_exists
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"        // d_thread_create
-#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h" // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <type_traits>  // std::is_same
@@ -53,7 +52,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -91,10 +89,8 @@ NS_INTERNAL
         dj_mutex_t                mutex;
     };
 
-    // refuse_rcpt, deliver
-    //   struct: the handlers, as function objects: RCPT refuses a local
-    // part of "reject" with 550; delivery refuses one of "full" with 452,
-    // as a mailbox over its quota would, and records the rest.
+    // refuse_rcpt
+    //   struct: the RCPT handler: refuses a local part of "reject" with 550.
     struct refuse_rcpt
     {
         unsigned int operator()(
@@ -104,10 +100,15 @@ NS_INTERNAL
         {
             (void)_session;
 
-            return (_recipient.compare(0u, 7u, "reject@") == 0) ? 550u : 0u;
+            return (_recipient.compare(0u,
+                                       7u,
+                                       "reject@") == 0) ? 550u : 0u;
         }
     };
 
+    // deliver
+    //   struct: the delivery handler: refuses a local part of "full" with 452,
+    // as a mailbox over its quota would, and records the rest in its seen.
     struct deliver
     {
         explicit
@@ -125,7 +126,9 @@ NS_INTERNAL
         ) const
         {
             // a full mailbox takes nothing
-            if (_recipient.compare(0u, 5u, "full@") == 0)
+            if (_recipient.compare(0u,
+                                   5u,
+                                   "full@") == 0)
             {
                 return 452u;
             }
@@ -166,10 +169,13 @@ NS_INTERNAL
         bool          started;
     };
 
-    // run_main
-    //   function: the accept loop's thread.
+    /*
+    run_main
+      The accept loop's thread.
+    */
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -181,12 +187,15 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: a server with the test handlers, listening on 127.0.0.1
-    // or, given a path, on a unix-domain socket, and running; then
-    // stopped, and its loop joined.
+    /*
+    start
+      Runs a server with the test handlers, listening on 127.0.0.1 or, given a
+    path, on a unix-domain socket, on a thread of its own; says whether it
+    started.
+    */
     static
-    bool start(
+    bool
+    start(
         running&           _server,
         const std::string& _path
     )
@@ -224,8 +233,13 @@ NS_INTERNAL
         return _server.started;
     }
 
+    /*
+    finish
+      Stops a running loop and joins its thread, then deletes the server.
+    */
     static
-    void finish(
+    void
+    finish(
         running& _server
     )
     {
@@ -243,10 +257,13 @@ NS_INTERNAL
         return;
     }
 
-    // smtp_main
-    //   function: an SMTP server's accept loop, on a thread.
+    /*
+    smtp_main
+      An SMTP server's accept loop, on a thread.
+    */
     static
-    dj_thread_result_t smtp_main(
+    dj_thread_result_t
+    smtp_main(
         void* _server
     )
     {
@@ -255,11 +272,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // options_for
-    //   function: a plain-text client to the running server, over TCP or,
-    // given a path, its socket.
+    /*
+    options_for
+      A plain-text client to the running server, over TCP or, given a path, its
+    socket.
+    */
     static
-    lmtp::client_options options_for(
+    lmtp::client_options
+    options_for(
         const running&     _server,
         const std::string& _path
     )
@@ -277,10 +297,13 @@ NS_INTERNAL
         return options;
     }
 
-    // letter
-    //   function: an envelope from alice to bob, reject, full and carol.
+    /*
+    letter
+      An envelope from alice to bob, reject, full and carol.
+    */
     static
-    lmtp::envelope letter()
+    lmtp::envelope
+    letter()
     {
         lmtp::envelope envelope;
 
@@ -296,13 +319,16 @@ NS_INTERNAL
     static const char* const BODY =
         "Subject: lmtp\r\n\r\n.dot\r\nend\r\n";
 
-    // delivered
-    //   function: whether a send's report and the server's records agree
-    // with the handlers: bob and carol delivered, reject refused at RCPT
-    // and given no final reply, full refused after the data, and each
-    // delivery asked with its place among the accepted recipients.
+    /*
+    delivered
+      Whether a send's report and the server's records agree with the handlers:
+    bob and carol delivered, reject refused at RCPT and given no final reply,
+    full refused after the data, and each delivery asked with its place among
+    the accepted recipients.
+    */
     static
-    bool delivered(
+    bool
+    delivered(
         const lmtp::send_report& _report,
         seen&                    _seen
     )
@@ -336,11 +362,14 @@ NS_INTERNAL
                   "2.0.0") );
     }
 
-    // round
-    //   function: one client session against a running server: open, send
-    // the letter, quit; whether every step and the report held.
+    /*
+    round
+      One client session against a running server: open, send the letter, quit;
+    whether every step and the report held.
+    */
     static
-    bool round(
+    bool
+    round(
         running&           _server,
         const std::string& _path,
         const char*        _message
@@ -368,22 +397,28 @@ NS_INTERNAL
                                   _message);
     }
 
-    // exists
-    //   function: whether a path names anything, a socket included.
+    /*
+    exists
+      Whether a path names anything, a socket included.
+    */
     static
-    bool exists(
+    bool
+    exists(
         const std::string& _path
     )
     {
         return (::d_file_exists(_path.c_str()) != 0);
     }
 
-    // socket_path
-    //   function: a unix-domain socket's path in the directory c/filesys
-    // gives for temporary files, made unlikely to be another run's; empty
-    // when it does not fit a socket's address.
+    /*
+    socket_path
+      A unix-domain socket's path in the directory c/filesys gives for temporary
+    files, made unlikely to be another run's; empty when it does not fit a
+    socket's address.
+    */
     static
-    std::string socket_path()
+    std::string
+    socket_path()
     {
         char base[160] = { 0 };
         char name[48]  = { 0 };
@@ -479,7 +514,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_lmtp_vocabulary
   Tests the following:
@@ -488,7 +522,8 @@ tests_lmtp_vocabulary
   - attach and server options are LMTP's too
   - the names LMTP shares are SMTP's own types (checked from C++11)
 */
-bool tests_lmtp_vocabulary()
+bool
+tests_lmtp_vocabulary()
 {
     const lmtp::client_options client;
     const lmtp::attach_options attach;
@@ -535,7 +570,8 @@ tests_lmtp_loopback
     among them, and sees the message unstuffed
   - lmtp::send() delivers in one call, as smtp::send() does
 */
-bool tests_lmtp_loopback()
+bool
+tests_lmtp_loopback()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -574,8 +610,9 @@ bool tests_lmtp_loopback()
                                 "lmtp::send() delivers in one call") && result;
     internal::finish(server);
 
-    return D_TESTS_NET_CHECK(server.outcome,
-                             "the accept loop ends cleanly") && result;
+    return ( (D_TESTS_NET_CHECK(server.outcome,
+                                "the accept loop ends cleanly")) &&
+             (result) );
 }
 
 /*
@@ -586,7 +623,8 @@ tests_lmtp_local
   - a server already listening is refused another listener, and an
     empty path is refused; the path is gone once the server is
 */
-bool tests_lmtp_local()
+bool
+tests_lmtp_local()
 {
 #if (D_ENV_TCP_HAS_UNIX == 1)
     const std::string path = internal::socket_path();
@@ -632,11 +670,12 @@ bool tests_lmtp_local()
                                 "refused") && result;
     internal::finish(server);
     result = D_TESTS_NET_CHECK(!internal::exists(path),
-                                "the socket's path goes with the server") &&
+                               "the socket's path goes with the server") &&
              result;
 
-    return D_TESTS_NET_CHECK(server.outcome,
-                             "the accept loop ends cleanly") && result;
+    return ( (D_TESTS_NET_CHECK(server.outcome,
+                                "the accept loop ends cleanly")) &&
+             (result) );
 #else
     D_TEST_SKIP("no unix-domain sockets here");
 #endif  // D_ENV_TCP_HAS_UNIX
@@ -651,7 +690,8 @@ tests_lmtp_held
   - an LMTP client against an SMTP server: LHLO refused with 500, and the
     open fails, rejected
 */
-bool tests_lmtp_held()
+bool
+tests_lmtp_held()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -709,7 +749,7 @@ bool tests_lmtp_held()
                                          smtp::server_handler());
     const smtp::port_result  bound = smtp_server.listen("127.0.0.1",
                                                         0u);
-    dj_thread_t               thread;
+    dj_thread_t               thread = dj_thread_t();
     const bool               looping = ( (bound.has_value()) &&
                                          (::d_thread_create(
                                               &thread,
@@ -737,8 +777,9 @@ bool tests_lmtp_held()
                               D_NULLPTR);
     }
 
-    return D_TESTS_NET_CHECK(looping,
-                             "an SMTP server to try") && result;
+    return ( (D_TESTS_NET_CHECK(looping,
+                                "an SMTP server to try")) &&
+             (result) );
 }
 
 /*
@@ -751,7 +792,8 @@ tests_lmtp_hang_up
     the other, a temporary failure (RFC 2033 section 5)
   - the report outlives close(), as last_reply() does
 */
-bool tests_lmtp_hang_up()
+bool
+tests_lmtp_hang_up()
 {
     const std::string script =
         "220 lmtp.example LMTP\r\n"
@@ -788,7 +830,8 @@ bool tests_lmtp_hang_up()
     const lmtp::send_report   report = session.last_report();
     bool                      result = true;
 
-    result = D_TESTS_NET_CHECK( (written.compare(0u, 16u,
+    result = D_TESTS_NET_CHECK( (written.compare(0u,
+                                                 16u,
                                                  "LHLO c.example\r\n") == 0) &&
                                 (written.find(
                                      "MAIL FROM:<alice@example.org>\r\n"
@@ -811,10 +854,11 @@ bool tests_lmtp_hang_up()
              result;
     session.close();
 
-    return D_TESTS_NET_CHECK( (!session.is_open()) &&
-                              (session.last_report().delivered == 1u),
-                              "the report outlives the session, as the last "
-                              "reply does") && result;
+    return ( (D_TESTS_NET_CHECK( (!session.is_open()) &&
+                                 (session.last_report().delivered == 1u),
+                                 "the report outlives the session, as the last "
+                                 "reply does")) &&
+             (result) );
 }
 
 #if (D_MOVE_ENABLED == 1)
@@ -824,7 +868,8 @@ tests_lmtp_moves
   - connect() returns an open LMTP client, which moves with its session
   - a moved-from client is closed; the moved-to one delivers
 */
-bool tests_lmtp_moves()
+bool
+tests_lmtp_moves()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -877,17 +922,24 @@ tests_lmtp_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_lmtp_spec()
+const struct dj_test_module_spec*
+tests_lmtp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_lmtp_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_lmtp_loopback, "loopback"),
-        D_TEST_CASE(tests_lmtp_local, "unix-domain"),
-        D_TEST_CASE(tests_lmtp_held, "held to LMTP"),
-        D_TEST_CASE(tests_lmtp_hang_up, "hung up on"),
+        D_TEST_CASE(tests_lmtp_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_lmtp_loopback,
+                    "loopback"),
+        D_TEST_CASE(tests_lmtp_local,
+                    "unix-domain"),
+        D_TEST_CASE(tests_lmtp_held,
+                    "held to LMTP"),
+        D_TEST_CASE(tests_lmtp_hang_up,
+                    "hung up on"),
 #if (D_MOVE_ENABLED == 1)
-        D_TEST_CASE(tests_lmtp_moves, "moves"),
+        D_TEST_CASE(tests_lmtp_moves,
+                    "moves"),
 #endif  // D_MOVE_ENABLED
     };
     static const struct dj_test_block_spec BLOCKS[] =

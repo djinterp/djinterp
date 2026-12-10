@@ -1,7 +1,9 @@
 # check_crt_calls.py: each file's calls of the C runtime that MSVC refuses
 # under /sdl, allowed until the file is moved onto the tree's portable forms;
 # a line comes down as its calls go, and goes at 0
-inc/djinterp/modules/math/c/interval_float.h	6
+inc/djinterp/modules/math/c/interval/interval_float_dbl.h	2
+inc/djinterp/modules/math/c/interval/interval_float_f.h	2
+inc/djinterp/modules/math/c/interval/interval_float_ldbl.h	2
 inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp	2
 inc/djinterp/modules/math/cpp/interval/interval_common.hpp	2
 inc/djinterp/modules/net/cpp/api/claude.hpp	2
@@ -53,14 +55,14 @@ tests/dawk/rules.c	1
 tests/dawk/test_dext.c	2
 tests/djinterp/c/dstring_tests_capacity.c	1
 tests/djinterp/modules/db/c/mongodb/mongodb_tests.c	1
-tests/djinterp/modules/math/c/t_decimal.c	6
-tests/djinterp/modules/math/c/t_interval.c	2
-tests/djinterp/modules/math/c/t_interval_float.c	2
-tests/djinterp/modules/math/c/t_literal.c	27
-tests/djinterp/modules/math/c/t_quaternion.c	1
-tests/djinterp/modules/math/c/t_value.c	6
-tests/djinterp/modules/math/c/t_value_boxed.c	10
-tests/djinterp/modules/math/c/t_value_wide.c	11
+tests/djinterp/modules/math/c/number/t_decimal.c	6
+tests/djinterp/modules/math/c/interval/t_interval.c	2
+tests/djinterp/modules/math/c/interval/t_interval_float.c	2
+tests/djinterp/modules/math/c/number/t_literal.c	27
+tests/djinterp/modules/math/c/quaternion/t_quaternion.c	1
+tests/djinterp/modules/math/c/number/t_value.c	6
+tests/djinterp/modules/math/c/number/t_value_boxed.c	10
+tests/djinterp/modules/math/c/number/t_value_wide.c	11
 tests/djinterp/modules/net/c/ftp/ftp_tests.c	3
 tests/djinterp/modules/net/c/ftps/ftps_tests.c	1
 tests/djinterp/modules/net/c/net_tests_ssh_toy.c	2

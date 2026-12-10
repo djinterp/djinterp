@@ -16,7 +16,7 @@
 * path:      /inc/djinterp/modules/parse/c/lang/c/lex_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -32,9 +32,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_LANG_C_LEX_C_H 1
 
 // djinterp
-#include "../../lex/lex_dialect.h"  // dj_lex_dialect
-#include "../../lex/lex_scan.h"     // dj_lexer
-#include "../../source/source_reader.h"
+#include "../../lex/lex_dialect.h"       // dj_lex_dialect
+#include "../../lex/lex_scan.h"          // dj_lexer
+#include "../../source/source_reader.h"  // dj_source
 
 
 //==============================================================================
@@ -44,15 +44,27 @@ TABLE OF CONTENTS
 
 // 1.1    Descriptors
 //------------------------------------------------------------------------------
-// d_lex_c_dialect returns the descriptor for one standard level, which is one
-// of the D_LEX_C* constants in lex_token.h.  An unrecognized level is answered
-// with the newest supported, rather than with NULL, because a scanner that
-// refuses to start is a worse diagnostic than one that scans a later C than
-// was asked for and reports the keyword it found.
-const struct dj_lex_dialect* d_lex_c_dialect(
+/**
+ * @brief The descriptor of one C standard level.
+ *
+ * @param[in] _level  one of the D_LEX_C* constants in lex_token.h.
+ * @return the descriptor; the newest supported for an unrecognized level,
+ *         rather than NULL, because a scanner that refuses to start is a worse
+ *         diagnostic than one that scans a later C than was asked for and
+ *         reports the keyword it found.
+ */
+const struct dj_lex_dialect*
+d_lex_c_dialect(
     unsigned _level
 );
-unsigned d_lex_c_default_level(void);
+
+/**
+ * @brief The level a scanner reads C at when it is given zero.
+ *
+ * @return the newest supported D_LEX_C* level.
+ */
+unsigned
+d_lex_c_default_level(void);
 
 // 1.2    Scanner construction
 //------------------------------------------------------------------------------
@@ -65,7 +77,8 @@ unsigned d_lex_c_default_level(void);
  * @post The scanner is released with d_lex_destroy.
  * @return the scanner, or `NULL` on failure.
  */
-struct dj_lexer* d_lex_c_create(
+struct dj_lexer*
+d_lex_c_create(
     const struct dj_source* _source,
     unsigned                _level,
     unsigned                _options

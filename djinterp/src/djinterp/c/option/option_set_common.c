@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_set_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // corresponding header
 
@@ -1193,7 +1193,8 @@ d_option_set_byte_size(
  * The lowest set bit of each is the largest power of two dividing it, and the
  * smaller of the two wins; an offset of 0 divides by anything.
  */
-static uint32_t
+static
+uint32_t
 d_internal_option_set_slot_align(
     uint32_t _offset,
     uint32_t _size

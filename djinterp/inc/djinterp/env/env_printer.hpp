@@ -1,14 +1,30 @@
 /*******************************************************************************
 * djinterp [cpp][env]                                            env_printer.hpp
 *
-* djinterp environment printer, the C++ face.
-*   DEnvPrinter is env_printer.h's machine as a C++ object: configured by
-* statements and scripts, by the process's environment, by its templates and
-* by C++ callables, and printing any report to any destination - a d_ostream
-* or DOutputStream, a FILE*, a std::ostream, a std::string, a caller's array.
+*   djinterp environment printer, the C++ face. DEnvPrinter is
+* env_printer.h's machine as a C++ object: configured by statements and
+* scripts, by the process's environment, by its templates and by C++
+* callables, and printing any report to any destination - a d_ostream or
+* DOutputStream, a FILE*, a std::ostream, a std::string, a caller's array.
 * djinterp::print_env does the same for the calling unit's own environment
 * in one call. Everything is env_printer.h's; this header lets C++ reach it.
-*   Usage:
+*
+*   The report is the calling unit's, so it is passed in. A class's inline
+* members are one definition across a program, and so cannot each call the
+* d_env_report_here of the unit they are compiled in; DEnvPrinter's members
+* take a report, and the print_env functions - internal linkage, as the
+* collector is - give them the calling unit's.
+*
+*   A filter or a field hook in C++ is an object deriving from DEnvFilter or
+* DEnvField, or any callable through make_env_filter and make_env_field; each
+* reaches the C machine through one extern "C" function, so the pointer the
+* machine holds has C linkage, as its type says.
+*
+*   Every member and function reports whether it succeeded; none throws.
+* C++98 and up, on the option core's 64-bit floor (env_printer.h).
+*
+* HOW TO USE
+* ----------
 *     djinterp::print_env(std::cout);                        // the defaults
 *     djinterp::print_env(std::cout, "style=json; sections=all");
 *
@@ -20,23 +36,22 @@
 *     djinterp::DEnvPrinter shared(*d_env_printer_djin());   // the program's
 *                                                            // settings
 *
-*   THE REPORT IS THE CALLER'S UNIT'S, SO IT IS PASSED IN. A class's inline
-* members are one definition across a program, and so cannot each call the
-* d_env_report_here of the unit they are compiled in; DEnvPrinter's members
-* take a report, and the print_env functions - internal linkage, as the
-* collector is - give them the calling unit's.
-*   A filter or a field hook in C++ is an object deriving from DEnvFilter or
-* DEnvField, or any callable through make_env_filter and make_env_field; each
-* reaches the C machine through one extern "C" function, so the pointer the
-* machine holds has C linkage, as its type says.
-*   Every member and function reports whether it succeeded; none throws.
-* C++98 and up, on the option core's 64-bit floor (env_printer.h).
+* OPTIONS
+* -------
+*   The printer's variables, as env_printer.h's: style, sections, select and
+* the rest, set by set(), put(), load() and import_environment(), or in the
+* program's djin through d_env_printer_djin().
+*
+* CONFIGURATION
+* -------------
+*   env_printer.h's (cfg_env_printer.h); D_CFG_ENV_PRINTER_CPP_FEATURES adds
+* the C++ features section.
 *
 *
 * path:      /inc/djinterp/env/env_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -84,6 +99,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, uint32_t
 
+
 #if RE_STD_HAS_INT64
 
 
@@ -105,9 +121,12 @@ NS_DJINTERP
 class DEnvFilter
 {
 public:
-    virtual ~DEnvFilter()
-    {
-    }
+    /**
+     * @brief Nothing to release: a hook owns nothing of the printer's.
+     */
+    virtual
+    ~DEnvFilter()
+    {}
 
     /**
      * @brief Whether an item shows.
@@ -139,8 +158,7 @@ public:
         const Callable& _callable
     )
         : m_callable(_callable)
-    {
-    }
+    {}
 
     /**
      * @brief Asks the callable.
@@ -160,10 +178,15 @@ private:
 };
 
 // 1.1.3
-// make_env_filter
-//   function: a DEnvFilterOf for a callable, its type deduced.
+/**
+ * @brief A DEnvFilterOf for a callable, its type deduced.
+ *
+ * @param[in] _callable  the callable, copied.
+ * @return the hook, to give the printer; it must outlive the printer's use.
+ */
 template<typename Callable>
-DEnvFilterOf<Callable> make_env_filter(
+DEnvFilterOf<Callable>
+make_env_filter(
     const Callable& _callable
 )
 {
@@ -180,9 +203,12 @@ DEnvFilterOf<Callable> make_env_filter(
 class DEnvField
 {
 public:
-    virtual ~DEnvField()
-    {
-    }
+    /**
+     * @brief Nothing to release: a hook owns nothing of the printer's.
+     */
+    virtual
+    ~DEnvField()
+    {}
 
     /**
      * @brief A field's value, ahead of the printer's.
@@ -219,8 +245,7 @@ public:
         const Callable& _callable
     )
         : m_callable(_callable)
-    {
-    }
+    {}
 
     /**
      * @brief Asks the callable.
@@ -236,7 +261,9 @@ public:
         struct dj_ostream_value&  _value
     )
     {
-        return static_cast<int>(m_callable(_item, _field, _value));
+        return static_cast<int>(m_callable(_item,
+                                           _field,
+                                           _value));
     }
 
 private:
@@ -244,10 +271,15 @@ private:
 };
 
 // 1.2.3
-// make_env_field
-//   function: a DEnvFieldOf for a callable, its type deduced.
+/**
+ * @brief A DEnvFieldOf for a callable, its type deduced.
+ *
+ * @param[in] _callable  the callable, copied.
+ * @return the hook, to give the printer; it must outlive the printer's use.
+ */
 template<typename Callable>
-DEnvFieldOf<Callable> make_env_field(
+DEnvFieldOf<Callable>
+make_env_field(
     const Callable& _callable
 )
 {
@@ -265,7 +297,9 @@ NS_INTERNAL
          * @param[in] _item     the item.
          * @return 1 to show it.
          */
-        inline int32_t d_internal_cxx_env_filter(
+        inline
+        int32_t
+        d_internal_cxx_env_filter(
             void*                     _context,
             const struct dj_env_item* _item
         )
@@ -282,7 +316,9 @@ NS_INTERNAL
          * @param[out] _value    the value.
          * @return the hook's answer.
          */
-        inline int32_t d_internal_cxx_env_field(
+        inline
+        int32_t
+        d_internal_cxx_env_field(
             void*                     _context,
             const struct dj_env_item* _item,
             uint32_t                  _field,
@@ -368,7 +404,8 @@ public:
     )
         : m_status(0)
     {
-        m_status = (d_env_printer_init_in(&m_printer, &_parent) != 0)
+        m_status = (d_env_printer_init_in(&m_printer,
+                                          &_parent) != 0)
                        ? static_cast<int32_t>(D_OPTION_STATUS_OK)
                        : static_cast<int32_t>(
                              D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -405,7 +442,9 @@ public:
         const char* _value
     )
     {
-        return keep(d_env_printer_set(&m_printer, _name, _value));
+        return keep(d_env_printer_set(&m_printer,
+                                      _name,
+                                      _value));
     }
 
     /**
@@ -418,7 +457,8 @@ public:
         const char* _statement
     )
     {
-        return keep(d_env_printer_put(&m_printer, _statement));
+        return keep(d_env_printer_put(&m_printer,
+                                      _statement));
     }
 
     /**
@@ -434,7 +474,9 @@ public:
         std::size_t* _error_offset = D_NULLPTR
     )
     {
-        return keep(d_env_printer_load(&m_printer, _script, _error_offset));
+        return keep(d_env_printer_load(&m_printer,
+                                       _script,
+                                       _error_offset));
     }
 
     /**
@@ -447,7 +489,8 @@ public:
         const char* _prefix = D_ENV_PRINTER_ENV_PREFIX
     )
     {
-        return keep(d_env_printer_import(&m_printer, _prefix));
+        return keep(d_env_printer_import(&m_printer,
+                                         _prefix));
     }
 
     /**
@@ -477,7 +520,8 @@ public:
         const struct dj_option_env_var& _var
     )
     {
-        return keep(d_env_printer_declare(&m_printer, &_var));
+        return keep(d_env_printer_declare(&m_printer,
+                                          &_var));
     }
 
     /**
@@ -530,8 +574,12 @@ public:
      */
     void clear_hooks()
     {
-        d_env_printer_set_filter(&m_printer, D_NULLPTR, D_NULLPTR);
-        d_env_printer_set_field(&m_printer, D_NULLPTR, D_NULLPTR);
+        d_env_printer_set_filter(&m_printer,
+                                 D_NULLPTR,
+                                 D_NULLPTR);
+        d_env_printer_set_field(&m_printer,
+                                D_NULLPTR,
+                                D_NULLPTR);
 
         return;
     }
@@ -553,7 +601,9 @@ public:
         const struct dj_env_report& _report
     )
     {
-        return d_env_printer_print(&m_printer, _out, &_report) != 0;
+        return d_env_printer_print(&m_printer,
+                                   _out,
+                                   &_report) != 0;
     }
 
     /**
@@ -568,7 +618,8 @@ public:
         const struct dj_env_report& _report
     )
     {
-        return print(_out.get(), _report);
+        return print(_out.get(),
+                     _report);
     }
 
     /**
@@ -586,7 +637,8 @@ public:
         DBufferedOutputStream<> stream;
 
         return ( (stream.attach_file(_file)) &&
-                 (print(stream, _report)) &&
+                 (print(stream,
+                        _report)) &&
                  (stream.close()) );
     }
 
@@ -604,8 +656,10 @@ public:
     {
         DBufferedOutputStream<> stream;
 
-        return ( (attach_std_ostream(stream, _out)) &&
-                 (print(stream, _report)) &&
+        return ( (attach_std_ostream(stream,
+                                     _out)) &&
+                 (print(stream,
+                        _report)) &&
                  (stream.close()) );
     }
 
@@ -623,8 +677,10 @@ public:
     {
         DBufferedOutputStream<> stream;
 
-        return ( (attach_std_string(stream, _out)) &&
-                 (print(stream, _report)) &&
+        return ( (attach_std_string(stream,
+                                    _out)) &&
+                 (print(stream,
+                        _report)) &&
                  (stream.close()) );
     }
 
@@ -649,7 +705,8 @@ public:
         const bool printed = ( (stream.attach_fixed(_buffer,
                                                     _capacity,
                                                     true)) &&
-                               (print(stream, _report)) );
+                               (print(stream,
+                                      _report)) );
         const bool closed  = stream.close();
 
         if (_needed != D_NULLPTR)
@@ -677,7 +734,8 @@ public:
         std::string             script;
         DBufferedOutputStream<> stream;
 
-        if ( (!attach_std_string(stream, script)) ||
+        if ( (!attach_std_string(stream,
+                                 script)) ||
              (d_env_printer_dump(&m_printer,
                                  stream.get(),
                                  _defaults ? 1 : 0) == 0) ||
@@ -737,8 +795,9 @@ public:
 
 private:
     // non-copyable: the machine points into itself
-    DEnvPrinter(const DEnvPrinter&);
-    DEnvPrinter& operator=(const DEnvPrinter&);
+    D_DELETED_FN(DEnvPrinter(const DEnvPrinter& _other))
+
+    D_DELETED_FN(DEnvPrinter& operator=(const DEnvPrinter& _other))
 
     /**
      * @brief Keeps a result's status.
@@ -775,7 +834,8 @@ private:
  * @return the report, constant, alive for the program's life.
  */
 D_STATIC_INLINE
-const struct dj_env_report& env_report()
+const struct dj_env_report&
+env_report()
 {
     return *d_env_report_here();
 }
@@ -792,12 +852,14 @@ const struct dj_env_report& env_report()
  * @return true when the stream accepted every byte.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     DEnvPrinter&   _printer,
     DOutputStream& _out
 )
 {
-    return _printer.print(_out, env_report());
+    return _printer.print(_out,
+                          env_report());
 }
 
 /**
@@ -808,12 +870,14 @@ bool print_env(
  * @return true when the whole report reached the file.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     DEnvPrinter& _printer,
     std::FILE*   _file
 )
 {
-    return _printer.print(_file, env_report());
+    return _printer.print(_file,
+                          env_report());
 }
 
 /**
@@ -824,12 +888,14 @@ bool print_env(
  * @return true when the whole report reached it.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     DEnvPrinter&  _printer,
     std::ostream& _out
 )
 {
-    return _printer.print(_out, env_report());
+    return _printer.print(_out,
+                          env_report());
 }
 
 /**
@@ -840,12 +906,14 @@ bool print_env(
  * @return true when the whole report was appended.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     DEnvPrinter&  _printer,
     std::string&  _out
 )
 {
-    return _printer.print(_out, env_report());
+    return _printer.print(_out,
+                          env_report());
 }
 
 // 3.3    In one call
@@ -862,12 +930,14 @@ bool print_env(
  * @return true when the stream accepted every byte.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     DOutputStream& _out,
     const char*    _script = D_NULLPTR
 )
 {
-    return d_env_print(_out.get(), _script) != 0;
+    return d_env_print(_out.get(),
+                       _script) != 0;
 }
 
 /**
@@ -878,12 +948,14 @@ bool print_env(
  * @return true when the whole report reached the file.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     std::FILE*  _file,
     const char* _script = D_NULLPTR
 )
 {
-    return d_env_print_file(_file, _script) != 0;
+    return d_env_print_file(_file,
+                            _script) != 0;
 }
 
 /**
@@ -894,16 +966,18 @@ bool print_env(
  * @return true when the whole report reached it.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     std::ostream& _out,
     const char*   _script = D_NULLPTR
 )
 {
     DEnvPrinter printer;
 
-    return ( (_script == D_NULLPTR) ||
-             (printer.load(_script)) ) &&
-           (print_env(printer, _out));
+    return ( ( (_script == D_NULLPTR) ||
+               (printer.load(_script)) ) &&
+             (print_env(printer,
+                        _out)) );
 }
 
 /**
@@ -914,16 +988,18 @@ bool print_env(
  * @return true when the whole report was appended.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     std::string& _out,
     const char*  _script = D_NULLPTR
 )
 {
     DEnvPrinter printer;
 
-    return ( (_script == D_NULLPTR) ||
-             (printer.load(_script)) ) &&
-           (print_env(printer, _out));
+    return ( ( (_script == D_NULLPTR) ||
+               (printer.load(_script)) ) &&
+             (print_env(printer,
+                        _out)) );
 }
 
 /**
@@ -936,7 +1012,8 @@ bool print_env(
  * @return true when the whole report fitted.
  */
 D_STATIC_INLINE
-bool print_env(
+bool
+print_env(
     char*        _buffer,
     std::size_t  _capacity,
     const char*  _script = D_NULLPTR,
@@ -945,9 +1022,12 @@ bool print_env(
 {
     DEnvPrinter printer;
 
-    return ( (_script == D_NULLPTR) ||
-             (printer.load(_script)) ) &&
-           (printer.print(_buffer, _capacity, env_report(), _needed));
+    return ( ( (_script == D_NULLPTR) ||
+               (printer.load(_script)) ) &&
+             (printer.print(_buffer,
+                            _capacity,
+                            env_report(),
+                            _needed)) );
 }
 
 

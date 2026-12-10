@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [c][utility]                                     pdf_builtin_writer.c
 *
-*   The built-in PDF backend: the drawing calls record a document, and the
-* writer assembles it, object by object, as the C++ DBuiltinPdfBackend does.
-* Each emitter here is named for the C++ function it follows, and writes its
+* The built-in PDF backend: the drawing calls record a document, and the writer
+* assembles it, object by object, as the C++ DBuiltinPdfBackend does.
+*   Each emitter here is named for the C++ function it follows, and writes its
 * bytes in the same order through the same primitives (pdf_builtin_backend.h),
 * so that the two writers give one file.
 *
@@ -11,27 +11,25 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_writer.c
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_writer.h"
-                                          // corresponding header
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_writer.h"  // corresponding header
 // std
 #include <stdio.h>   // FILE, fwrite, snprintf
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcpy, memset, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../../../../../inc/djinterp/c/filesys/file_open.h"
-                                          // d_file_open_stream, _close_stream
-#include "../../../../../inc/djinterp/c/util/compress/compress.h"
-                                          // d_compress, D_CODEC_ID_ZLIB
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
-                                          // d_ostream_write
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"
-                                          // dj_pdf_capabilities
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"
-                                          // d_pdf_num, d_pdf_escape_text
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, _close_stream
+#include "../../../../../inc/djinterp/c/util/compress/compress.h"  // dj_compress_options
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // dj_pdf_capabilities
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // dj_pdf_color
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_point
+#include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_compress_options
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // dj_pdf_backend
+#include "../../../../../inc/djinterp/config/c/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t
 
@@ -39,19 +37,26 @@
 /*
 TABLE OF CONTENTS
 =================
-I.     The records
-II.    The output buffer
-III.   Recording: the drawing slots
-IV.    Content streams
-V.     Flate and PNG's predictors
-VI.    Images
-VII.   Document assembly
-VIII.  The table, options and lifecycle
+1.  THE RECORDS
+    -----------
+2.  THE OUTPUT BUFFER
+    -----------------
+3.  RECORDING: THE DRAWING SLOTS
+    ----------------------------
+4.  CONTENT STREAMS
+    ---------------
+5.  FLATE AND PNG'S PREDICTORS
+    --------------------------
+6.  IMAGES
+    ------
+7.  DOCUMENT ASSEMBLY
+    -----------------
+8.  THE TABLE, OPTIONS AND LIFECYCLE
+    --------------------------------
 */
 
-
 //==============================================================================
-// I.   THE RECORDS
+// 1.  THE RECORDS
 //==============================================================================
 
 // d_internal_pdf_op_kind
@@ -116,13 +121,21 @@ struct dj_pdf_builtin_image
     size_t   length;
 };
 
-/*
-d_internal_pdf_reserve
-  Room for one more element of _size bytes in *_array, which holds _count of
-_capacity: doubling, from 4. 0, the array unchanged, when the room cannot be
-allocated or its size not counted.
-*/
-static int32_t
+/**
+ * @brief Room for one more element of _size bytes in *_array, which holds
+ *        _count of _capacity: doubling, from 4.
+ *
+ * @param[in,out] _array     the array; moved when it grows.
+ * @param[in,out] _capacity  its capacity, in elements; raised when it grows.
+ * @param[in]     _count     how many it holds.
+ * @param[in]     _size      an element's size in bytes.
+ * @return 1 when there is room for one more, else 0.
+ *
+ * 0, the array unchanged, when the room cannot be allocated or its size not
+ * counted.
+ */
+static
+int32_t
 d_internal_pdf_reserve(
     void**  _array,
     size_t* _capacity,
@@ -142,17 +155,22 @@ d_internal_pdf_reserve(
     next = (*_capacity == 0u) ? 4u : *_capacity;
 
     if ( (*_capacity != 0u) &&
-         (d_ckd_mul(&next, next, (size_t)2u)) )
+         (d_ckd_mul(&next,
+                    next,
+                    (size_t)2u)) )
     {
         return 0;
     }
 
-    if (d_ckd_mul(&bytes, next, _size))
+    if (d_ckd_mul(&bytes,
+                  next,
+                  _size))
     {
         return 0;
     }
 
-    grown = realloc(*_array, bytes);
+    grown = realloc(*_array,
+                    bytes);
 
     if (!grown)
     {
@@ -165,12 +183,17 @@ d_internal_pdf_reserve(
     return 1;
 }
 
-/*
-d_internal_pdf_copy
-  A copy of _length bytes of _bytes, terminated, or NULL without memory. NULL
-bytes with no length copy as "".
-*/
-static char*
+/**
+ * @brief A copy of _length bytes of _bytes, terminated, or NULL without memory.
+ *
+ * @param[in] _bytes   the bytes; NULL with no length copies as "".
+ * @param[in] _length  its length in bytes.
+ * @return the copy, which the caller frees; NULL without memory.
+ *
+ * NULL bytes with no length copy as "".
+ */
+static
+char*
 d_internal_pdf_copy(
     const char* _bytes,
     size_t      _length
@@ -192,7 +215,9 @@ d_internal_pdf_copy(
 
     if (_length > 0u)
     {
-        memcpy(copy, _bytes, _length);
+        memcpy(copy,
+               _bytes,
+               _length);
     }
 
     copy[_length] = '\0';
@@ -200,11 +225,13 @@ d_internal_pdf_copy(
     return copy;
 }
 
-/*
-d_internal_pdf_free_records
-  Frees every record the context holds and empties it; its options stay.
-*/
-static void
+/**
+ * @brief Frees every record the context holds and empties it; its options stay.
+ *
+ * @param[in] _context  the writer.
+ */
+static
+void
 d_internal_pdf_free_records(
     struct dj_pdf_builtin* _context
 )
@@ -253,9 +280,8 @@ d_internal_pdf_free_records(
     return;
 }
 
-
 //==============================================================================
-// II.  THE OUTPUT BUFFER
+// 2.  THE OUTPUT BUFFER
 //==============================================================================
 
 // d_internal_pdf_out
@@ -269,12 +295,17 @@ struct d_internal_pdf_out
     int32_t failed;
 };
 
-/*
-d_internal_pdf_room
-  Room for _more bytes and a terminator past the written ones. 0, marking the
-buffer failed, when it cannot be had.
-*/
-static int32_t
+/**
+ * @brief Room for _more bytes and a terminator past the written ones.
+ *
+ * @param[in,out] _out   the output buffer.
+ * @param[in]     _more  how many more bytes.
+ * @return 1 when there is room, else 0.
+ *
+ * 0, marking the buffer failed, when it cannot be had.
+ */
+static
+int32_t
 d_internal_pdf_room(
     struct d_internal_pdf_out* _out,
     size_t                     _more
@@ -289,8 +320,12 @@ d_internal_pdf_room(
         return 0;
     }
 
-    if ( (d_ckd_add(&need, _out->length, _more)) ||
-         (d_ckd_add(&need, need, (size_t)1u)) )
+    if ( (d_ckd_add(&need,
+                    _out->length,
+                    _more)) ||
+         (d_ckd_add(&need,
+                    need,
+                    (size_t)1u)) )
     {
         _out->failed = 1;
 
@@ -306,13 +341,16 @@ d_internal_pdf_room(
 
     while (next < need)
     {
-        if (d_ckd_mul(&next, next, (size_t)2u))
+        if (d_ckd_mul(&next,
+                      next,
+                      (size_t)2u))
         {
             next = need;
         }
     }
 
-    grown = (char*)realloc(_out->data, next);
+    grown = (char*)realloc(_out->data,
+                           next);
 
     if (!grown)
     {
@@ -327,11 +365,15 @@ d_internal_pdf_room(
     return 1;
 }
 
-/*
-d_internal_pdf_put
-  Appends _length bytes.
-*/
-static void
+/**
+ * @brief Appends _length bytes.
+ *
+ * @param[in,out] _out     the output buffer.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  its length in bytes.
+ */
+static
+void
 d_internal_pdf_put(
     struct d_internal_pdf_out* _out,
     const void*                _bytes,
@@ -339,37 +381,48 @@ d_internal_pdf_put(
 )
 {
     if ( (_length == 0u) ||
-         (!d_internal_pdf_room(_out, _length)) )
+         (!d_internal_pdf_room(_out,
+                               _length)) )
     {
         return;
     }
 
-    memcpy(_out->data + _out->length, _bytes, _length);
+    memcpy(_out->data + _out->length,
+           _bytes,
+           _length);
     _out->length += _length;
 
     return;
 }
 
-/*
-d_internal_pdf_puts
-  Appends a terminated string.
-*/
-static void
+/**
+ * @brief Appends a terminated string.
+ *
+ * @param[in,out] _out   the output buffer.
+ * @param[in]     _text  the string, NUL-terminated.
+ */
+static
+void
 d_internal_pdf_puts(
     struct d_internal_pdf_out* _out,
     const char*                _text
 )
 {
-    d_internal_pdf_put(_out, _text, strlen(_text));
+    d_internal_pdf_put(_out,
+                       _text,
+                       strlen(_text));
 
     return;
 }
 
-/*
-d_internal_pdf_putnum
-  Appends a number as pdf_num writes it: "%g" in the C locale.
-*/
-static void
+/**
+ * @brief Appends a number as pdf_num writes it: "%g" in the C locale.
+ *
+ * @param[in,out] _out    the output buffer.
+ * @param[in]     _value  the number.
+ */
+static
+void
 d_internal_pdf_putnum(
     struct d_internal_pdf_out* _out,
     double                     _value
@@ -378,7 +431,9 @@ d_internal_pdf_putnum(
     char   text[D_PDF_NUM_MAX + 1];
     size_t length;
 
-    length = d_pdf_num(_value, text, sizeof(text));
+    length = d_pdf_num(_value,
+                       text,
+                       sizeof(text));
 
     d_internal_pdf_put(_out,
                        text,
@@ -388,11 +443,15 @@ d_internal_pdf_putnum(
     return;
 }
 
-/*
-d_internal_pdf_putsize
-  Appends a size_t through a format that takes one, such as "%zu".
-*/
-static void
+/**
+ * @brief Appends a size_t through a format that takes one, such as "%zu".
+ *
+ * @param[in,out] _out     the output buffer.
+ * @param[in]     _format  a printf format that takes the one value.
+ * @param[in]     _value   the value.
+ */
+static
+void
 d_internal_pdf_putsize(
     struct d_internal_pdf_out* _out,
     const char*                _format,
@@ -402,23 +461,32 @@ d_internal_pdf_putsize(
     char text[64];
     int  length;
 
-    length = snprintf(text, sizeof(text), _format, _value);
+    length = snprintf(text,
+                      sizeof(text),
+                      _format,
+                      _value);
 
     if ( (length > 0) &&
          ((size_t)length < sizeof(text)) )
     {
-        d_internal_pdf_put(_out, text, (size_t)length);
+        d_internal_pdf_put(_out,
+                           text,
+                           (size_t)length);
     }
 
     return;
 }
 
-/*
-d_internal_pdf_putint
-  Appends an object number through a format that takes an int, such as
-"%d 0 R".
-*/
-static void
+/**
+ * @brief Appends an object number through a format that takes an int, such as
+ *        "%d 0 R".
+ *
+ * @param[in,out] _out     the output buffer.
+ * @param[in]     _format  a printf format that takes the one value.
+ * @param[in]     _value   the object number.
+ */
+static
+void
 d_internal_pdf_putint(
     struct d_internal_pdf_out* _out,
     const char*                _format,
@@ -428,31 +496,45 @@ d_internal_pdf_putint(
     char text[64];
     int  length;
 
-    length = snprintf(text, sizeof(text), _format, _value);
+    length = snprintf(text,
+                      sizeof(text),
+                      _format,
+                      _value);
 
     if ( (length > 0) &&
          ((size_t)length < sizeof(text)) )
     {
-        d_internal_pdf_put(_out, text, (size_t)length);
+        d_internal_pdf_put(_out,
+                           text,
+                           (size_t)length);
     }
 
     return;
 }
 
-/*
-d_internal_pdf_putcolor
-  Appends the operators selecting _color for fill or stroke: pdf_set_color.
-*/
-static void
+/**
+ * @brief Appends the operators selecting _color for fill or stroke:
+ *        pdf_set_color.
+ *
+ * @param[in,out] _out    the output buffer.
+ * @param[in]     _color  the colour.
+ * @param[in]     _fill   non-zero for the fill colour, 0 for the stroke.
+ */
+static
+void
 d_internal_pdf_putcolor(
     struct d_internal_pdf_out* _out,
     const struct dj_pdf_color* _color,
     int32_t                    _fill
 )
 {
-    const size_t need = d_pdf_set_color(_color, _fill, NULL, 0u);
+    const size_t need = d_pdf_set_color(_color,
+                                        _fill,
+                                        NULL,
+                                        0u);
 
-    if (!d_internal_pdf_room(_out, need))
+    if (!d_internal_pdf_room(_out,
+                             need))
     {
         return;
     }
@@ -466,20 +548,28 @@ d_internal_pdf_putcolor(
     return;
 }
 
-/*
-d_internal_pdf_putescaped
-  Appends text escaped for a literal string: pdf_escape_text.
-*/
-static void
+/**
+ * @brief Appends text escaped for a literal string: pdf_escape_text.
+ *
+ * @param[in,out] _out     the output buffer.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length in bytes.
+ */
+static
+void
 d_internal_pdf_putescaped(
     struct d_internal_pdf_out* _out,
     const char*                _text,
     size_t                     _length
 )
 {
-    const size_t need = d_pdf_escape_text(_text, _length, NULL, 0u);
+    const size_t need = d_pdf_escape_text(_text,
+                                          _length,
+                                          NULL,
+                                          0u);
 
-    if (!d_internal_pdf_room(_out, need))
+    if (!d_internal_pdf_room(_out,
+                             need))
     {
         return;
     }
@@ -493,12 +583,17 @@ d_internal_pdf_putescaped(
     return;
 }
 
-/*
-d_internal_pdf_begin_object
-  Records object _number's offset and writes its "N 0 obj" marker:
-pdf_begin_object.
-*/
-static void
+/**
+ * @brief Records object _number's offset and writes its "N 0 obj" marker:
+ *        pdf_begin_object.
+ *
+ * @param[in,out] _out           the output buffer.
+ * @param[out]    _offsets       the objects' byte offsets, indexed by number.
+ * @param[in]     _offset_count  how many _offsets holds.
+ * @param[in]     _number        the object's number.
+ */
+static
+void
 d_internal_pdf_begin_object(
     struct d_internal_pdf_out* _out,
     size_t*                    _offsets,
@@ -509,7 +604,8 @@ d_internal_pdf_begin_object(
     size_t length;
 
     // a marker is at most an int's digits and " 0 obj\n"
-    if (!d_internal_pdf_room(_out, 32u))
+    if (!d_internal_pdf_room(_out,
+                             32u))
     {
         return;
     }
@@ -525,17 +621,22 @@ d_internal_pdf_begin_object(
     return;
 }
 
-
 //==============================================================================
-// III. RECORDING: THE DRAWING SLOTS
+// 3.  RECORDING: THE DRAWING SLOTS
 //==============================================================================
 
-/*
-d_internal_pdf_record
-  Appends _op to the last page. 0, with what _op owns freed, when there is no
-page or no room.
-*/
-static int32_t
+/**
+ * @brief Appends _op to the last page.
+ *
+ * @param[in] _context  the writer.
+ * @param[in] _op       the operation; what it owns passes to the page.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ *
+ * 0, with what _op owns freed, when there is no page or no room.
+ */
+static
+int32_t
 d_internal_pdf_record(
     struct dj_pdf_builtin*          _context,
     const struct d_internal_pdf_op* _op
@@ -565,29 +666,46 @@ d_internal_pdf_record(
     return 1;
 }
 
-/*
-d_internal_pdf_op_init
-  An operation of _kind with nothing else set: Courier at 10, black, the
-default paint, as the C++ DDrawOp's constructor leaves one.
-*/
-static struct d_internal_pdf_op
+/**
+ * @brief An operation of _kind with nothing else set: Courier at 10, black, the
+ *        default paint, as the C++ DDrawOp's constructor leaves one.
+ *
+ * @param[in] _kind  the operation's kind.
+ * @return the operation.
+ */
+static
+struct d_internal_pdf_op
 d_internal_pdf_op_init(
     int32_t _kind
 )
 {
     struct d_internal_pdf_op op;
 
-    memset(&op, 0, sizeof(op));
+    memset(&op,
+           0,
+           sizeof(op));
     op.kind      = _kind;
     op.font      = (int32_t)D_PDF_FONT_COURIER;
     op.font_size = 10.0;
-    op.color     = d_pdf_color_rgb(0.0, 0.0, 0.0);
+    op.color     = d_pdf_color_rgb(0.0,
+                                   0.0,
+                                   0.0);
     op.paint     = d_pdf_paint_init();
 
     return op;
 }
 
-static int32_t
+/**
+ * @brief The begin_document slot: starts a document afresh.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @return 1.
+ *
+ * Frees what an earlier document recorded, and marks the writer open with no
+ * page.
+ */
+static
+int32_t
 d_internal_pdf_begin_document(
     void* _context
 )
@@ -601,7 +719,14 @@ d_internal_pdf_begin_document(
     return 1;
 }
 
-static int32_t
+/**
+ * @brief The end_page slot: closes the open page.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @return 1.
+ */
+static
+int32_t
 d_internal_pdf_end_page(
     void* _context
 )
@@ -611,7 +736,16 @@ d_internal_pdf_end_page(
     return 1;
 }
 
-static int32_t
+/**
+ * @brief The end_document slot: closes a page still open, and the document.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @return 1.
+ *
+ * Nothing is written here: the file is built when it is saved.
+ */
+static
+int32_t
 d_internal_pdf_end_document(
     void* _context
 )
@@ -625,7 +759,15 @@ d_internal_pdf_end_document(
     return 1;
 }
 
-static int32_t
+/**
+ * @brief The begin_page slot: starts a page, closing one still open.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _size     the page's size, in points.
+ * @return 1 on success; 0 without memory.
+ */
+static
+int32_t
 d_internal_pdf_begin_page(
     void*              _context,
     struct dj_pdf_size _size
@@ -655,7 +797,20 @@ d_internal_pdf_begin_page(
     return 1;
 }
 
-static int32_t
+/**
+ * @brief The draw_text slot: records a text run.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _at       where the baseline starts.
+ * @param[in]     _text     the text; copied.
+ * @param[in]     _length   its length in bytes.
+ * @param[in]     _font     the font; NULL for Courier at 10.
+ * @param[in]     _color    the colour; NULL for black.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_draw_text(
     void*                      _context,
     struct dj_pdf_point        _at,
@@ -687,15 +842,28 @@ d_internal_pdf_draw_text(
         op.color = *_color;
     }
 
-    op.text        = d_internal_pdf_copy(_text, _length);
+    op.text        = d_internal_pdf_copy(_text,
+                                         _length);
     op.text_length = _length;
 
     return (op.text)
-        ? d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op)
+        ? d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                &op)
         : 0;
 }
 
-static int32_t
+/**
+ * @brief The draw_line slot: records a line.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _from     one end.
+ * @param[in]     _to       the other.
+ * @param[in]     _paint    the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_draw_line(
     void*                      _context,
     struct dj_pdf_point        _from,
@@ -714,10 +882,21 @@ d_internal_pdf_draw_line(
         op.paint = *_paint;
     }
 
-    return d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op);
+    return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                 &op);
 }
 
-static int32_t
+/**
+ * @brief The draw_rect slot: records a rectangle.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _rect     the rectangle.
+ * @param[in]     _paint    the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_draw_rect(
     void*                      _context,
     struct dj_pdf_rect         _rect,
@@ -734,10 +913,21 @@ d_internal_pdf_draw_rect(
         op.paint = *_paint;
     }
 
-    return d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op);
+    return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                 &op);
 }
 
-static int32_t
+/**
+ * @brief The draw_path slot: records a path, its segments copied.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _path     the path.
+ * @param[in]     _paint    the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_draw_path(
     void*                      _context,
     const struct dj_pdf_path*  _path,
@@ -748,8 +938,9 @@ d_internal_pdf_draw_path(
                                       (int32_t)D_INTERNAL_PDF_OP_PATH);
     size_t                   bytes;
 
-    if ( (!_path) ||
-         ( (!_path->segments) && (_path->count > 0u) ) ||
+    if ( (!_path)                ||
+         ( (!_path->segments) &&
+           (_path->count > 0u) ) ||
          (d_ckd_mul(&bytes,
                     _path->count,
                     sizeof(struct dj_pdf_path_segment))) )
@@ -772,15 +963,26 @@ d_internal_pdf_draw_path(
             return 0;
         }
 
-        memcpy(op.segments, _path->segments, bytes);
+        memcpy(op.segments,
+               _path->segments,
+               bytes);
     }
 
     op.segment_count = _path->count;
 
-    return d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op);
+    return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                 &op);
 }
 
-static int32_t
+/**
+ * @brief The save_state slot: records a q.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_save_state(
     void* _context
 )
@@ -788,10 +990,19 @@ d_internal_pdf_save_state(
     struct d_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_SAVE);
 
-    return d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op);
+    return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                 &op);
 }
 
-static int32_t
+/**
+ * @brief The restore_state slot: records a Q.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_restore_state(
     void* _context
 )
@@ -799,16 +1010,23 @@ d_internal_pdf_restore_state(
     struct d_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_RESTORE);
 
-    return d_internal_pdf_record((struct dj_pdf_builtin*)_context, &op);
+    return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
+                                 &op);
 }
 
-/*
-d_internal_pdf_draw_image
-  Copies the image's samples into the image table, then records an operation
-that names it by index, as the C++ writer does: an image drawn twice is two
-image objects.
-*/
-static int32_t
+/**
+ * @brief Copies the image's samples into the image table, then records an
+ *        operation that names it by index, as the C++ writer does: an image
+ *        drawn twice is two image objects.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _image    the image.
+ * @param[in]     _dest     where it goes, in points.
+ * @return 1 on success; 0, with nothing recorded, when there is no page or no
+ *         memory.
+ */
+static
+int32_t
 d_internal_pdf_draw_image(
     void*                      _context,
     const struct dj_pdf_image* _image,
@@ -822,9 +1040,10 @@ d_internal_pdf_draw_image(
     size_t                       bytes   = 0u;
 
     // no page, an image that is not one, or no room for its record
-    if ( (context->page_count == 0u) ||
-         (!d_pdf_image_is_valid(_image)) ||
-         (!d_pdf_image_expected_size(_image, &bytes)) ||
+    if ( (context->page_count == 0u)          ||
+         (!d_pdf_image_is_valid(_image))      ||
+         (!d_pdf_image_expected_size(_image,
+                                     &bytes)) ||
          (!d_internal_pdf_reserve((void**)&context->images,
                                   &context->image_capacity,
                                   context->image_count,
@@ -841,7 +1060,9 @@ d_internal_pdf_draw_image(
         return 0;
     }
 
-    memcpy(image->samples, _image->samples, bytes);
+    memcpy(image->samples,
+           _image->samples,
+           bytes);
     image->width  = _image->width;
     image->height = _image->height;
     image->format = _image->format;
@@ -850,7 +1071,8 @@ d_internal_pdf_draw_image(
     op.image = context->image_count;
     op.rect  = _dest;
 
-    if (!d_internal_pdf_record(context, &op))
+    if (!d_internal_pdf_record(context,
+                               &op))
     {
         free(image->samples);
 
@@ -863,8 +1085,8 @@ d_internal_pdf_draw_image(
 }
 
 // d_internal_pdf_info_keys
-//   the information keys the writer writes: each one's friendly name and its
-// PDF name, either of which a caller may give: info_key_name.
+//   table: the information keys the writer writes, each one's friendly name
+// and its PDF name, either of which a caller may give: info_key_name.
 static const char* const d_internal_pdf_info_keys[5][2] =
 {
     { "title",    "Title"    }, { "author",   "Author"   },
@@ -872,12 +1094,15 @@ static const char* const d_internal_pdf_info_keys[5][2] =
     { "creator",  "Creator"  }
 };
 
-/*
-d_internal_pdf_info_name
-  A key's PDF name, by either of its names, or NULL for a key the writer
-does not write.
-*/
-static const char*
+/**
+ * @brief A key's PDF name, by either of its names, or NULL for a key the writer
+ *        does not write.
+ *
+ * @param[in] _key  the key, by its PDF name or the C++ one.
+ * @return the PDF name, or NULL.
+ */
+static
+const char*
 d_internal_pdf_info_name(
     const char* _key
 )
@@ -886,8 +1111,10 @@ d_internal_pdf_info_name(
 
     for (k = 0u; k < 5u; ++k)
     {
-        if ( (strcmp(_key, d_internal_pdf_info_keys[k][0]) == 0) ||
-             (strcmp(_key, d_internal_pdf_info_keys[k][1]) == 0) )
+        if ( (strcmp(_key,
+                     d_internal_pdf_info_keys[k][0]) == 0) ||
+             (strcmp(_key,
+                     d_internal_pdf_info_keys[k][1]) == 0) )
         {
             return d_internal_pdf_info_keys[k][1];
         }
@@ -896,14 +1123,21 @@ d_internal_pdf_info_name(
     return NULL;
 }
 
-/*
-d_internal_pdf_set_metadata
-  Sets a key's value, replacing a value the key had in its place, or adding
-the key after the others: the C++ set_metadata. A key the writer writes is
-kept by its PDF name, whichever name it was given, so either replaces the
-other; any other key is kept as given, and left out of the file.
-*/
-static int32_t
+/**
+ * @brief Sets a key's value, replacing a value the key had in its place, or
+ *        adding the key after the others: the C++ set_metadata.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ * @param[in]     _key      the key.
+ * @param[in]     _value    its value; NULL is empty.
+ * @return 1 on success; 0 for a NULL key, or without memory.
+ *
+ * A key the writer writes is kept by its PDF name, whichever name it was given,
+ * so either replaces the other; any other key is kept as given, and left out of
+ * the file.
+ */
+static
+int32_t
 d_internal_pdf_set_metadata(
     void*       _context,
     const char* _key,
@@ -923,7 +1157,8 @@ d_internal_pdf_set_metadata(
 
     key   = (d_internal_pdf_info_name(_key)) ? d_internal_pdf_info_name(_key)
                                              : _key;
-    value = d_internal_pdf_copy(text, strlen(text));
+    value = d_internal_pdf_copy(text,
+                                strlen(text));
 
     if (!value)
     {
@@ -932,7 +1167,8 @@ d_internal_pdf_set_metadata(
 
     for (i = 0u; i < context->meta_count; ++i)
     {
-        if (strcmp(context->meta[i].key, key) == 0)
+        if (strcmp(context->meta[i].key,
+                   key) == 0)
         {
             free(context->meta[i].value);
             context->meta[i].value = value;
@@ -951,8 +1187,8 @@ d_internal_pdf_set_metadata(
         return 0;
     }
 
-    context->meta[context->meta_count].key   = d_internal_pdf_copy(
-                                                   key, strlen(key));
+    context->meta[context->meta_count].key   = d_internal_pdf_copy(key,
+                                                                   strlen(key));
     context->meta[context->meta_count].value = value;
 
     if (!context->meta[context->meta_count].key)
@@ -967,9 +1203,8 @@ d_internal_pdf_set_metadata(
     return 1;
 }
 
-
 //==============================================================================
-// IV.  CONTENT STREAMS
+// 4.  CONTENT STREAMS
 //==============================================================================
 
 // d_internal_pdf_fonts
@@ -981,12 +1216,16 @@ struct d_internal_pdf_fonts
     size_t      count;
 };
 
-/*
-d_internal_pdf_font_index
-  The 1-based resource index of a face's name in the collected fonts; 1 for a
-name not there.
-*/
-static size_t
+/**
+ * @brief The 1-based resource index of a face's name in the collected fonts; 1
+ *        for a name not there.
+ *
+ * @param[in] _fonts  the fonts collected for the document.
+ * @param[in] _name   the face's PostScript name.
+ * @return the index, from 1.
+ */
+static
+size_t
 d_internal_pdf_font_index(
     const struct d_internal_pdf_fonts* _fonts,
     const char*                        _name
@@ -996,7 +1235,8 @@ d_internal_pdf_font_index(
 
     for (i = 0u; i < _fonts->count; ++i)
     {
-        if (strcmp(_fonts->names[i], _name) == 0)
+        if (strcmp(_fonts->names[i],
+                   _name) == 0)
         {
             return (i + 1u);
         }
@@ -1005,15 +1245,18 @@ d_internal_pdf_font_index(
     return 1u;
 }
 
-/*
-d_internal_pdf_collect_fonts
-  Courier, then each face the document's text uses, in the order it is first
-used.
-*/
-static void
+/**
+ * @brief Courier, then each face the document's text uses, in the order it is
+ *        first used.
+ *
+ * @param[in]  _context  the writer.
+ * @param[out] _fonts    receives the faces.
+ */
+static
+void
 d_internal_pdf_collect_fonts(
-    const struct dj_pdf_builtin*  _context,
-    struct d_internal_pdf_fonts*  _fonts
+    const struct dj_pdf_builtin* _context,
+    struct d_internal_pdf_fonts* _fonts
 )
 {
     size_t p;
@@ -1038,8 +1281,10 @@ d_internal_pdf_collect_fonts(
             name = d_pdf_base_font_name(page->ops[i].font);
 
             // a face is named once, and there are only fourteen
-            if ( (d_internal_pdf_font_index(_fonts, name) == 1u) &&
-                 (strcmp(_fonts->names[0], name) != 0) &&
+            if ( (d_internal_pdf_font_index(_fonts,
+                                            name) == 1u) &&
+                 (strcmp(_fonts->names[0],
+                         name) != 0)                     &&
                  (_fonts->count <= (size_t)D_PDF_FONT_COUNT) )
             {
                 _fonts->names[_fonts->count] = name;
@@ -1051,12 +1296,16 @@ d_internal_pdf_collect_fonts(
     return;
 }
 
-/*
-d_internal_pdf_emit_text
-  A text run: BT, its font and size, its colour, its place as a text matrix,
-the escaped string, ET: emit_text_op.
-*/
-static void
+/**
+ * @brief A text run: BT, its font and size, its colour, its place as a text
+ *        matrix, the escaped string, ET: emit_text_op.
+ *
+ * @param[in,out] _s      the content stream being written.
+ * @param[in]     _op     the operation.
+ * @param[in]     _fonts  the fonts collected for the document.
+ */
+static
+void
 d_internal_pdf_emit_text(
     struct d_internal_pdf_out*         _s,
     const struct d_internal_pdf_op*    _op,
@@ -1064,57 +1313,85 @@ d_internal_pdf_emit_text(
 )
 {
     const size_t index = d_internal_pdf_font_index(
-                             _fonts, d_pdf_base_font_name(_op->font));
+                             _fonts,
+                             d_pdf_base_font_name(_op->font));
 
-    d_internal_pdf_puts(_s, "BT\n/F");
-    d_internal_pdf_putnum(_s, (double)index);
-    d_internal_pdf_puts(_s, " ");
-    d_internal_pdf_putnum(_s, _op->font_size);
-    d_internal_pdf_puts(_s, " Tf\n");
-    d_internal_pdf_putcolor(_s, &_op->color, 1);
-    d_internal_pdf_puts(_s, "1 0 0 1 ");
-    d_internal_pdf_putnum(_s, _op->a.x);
-    d_internal_pdf_puts(_s, " ");
-    d_internal_pdf_putnum(_s, _op->a.y);
-    d_internal_pdf_puts(_s, " Tm\n(");
-    d_internal_pdf_putescaped(_s, _op->text, _op->text_length);
-    d_internal_pdf_puts(_s, ") Tj\nET\n");
+    d_internal_pdf_puts(_s,
+                        "BT\n/F");
+    d_internal_pdf_putnum(_s,
+                          (double)index);
+    d_internal_pdf_puts(_s,
+                        " ");
+    d_internal_pdf_putnum(_s,
+                          _op->font_size);
+    d_internal_pdf_puts(_s,
+                        " Tf\n");
+    d_internal_pdf_putcolor(_s,
+                            &_op->color,
+                            1);
+    d_internal_pdf_puts(_s,
+                        "1 0 0 1 ");
+    d_internal_pdf_putnum(_s,
+                          _op->a.x);
+    d_internal_pdf_puts(_s,
+                        " ");
+    d_internal_pdf_putnum(_s,
+                          _op->a.y);
+    d_internal_pdf_puts(_s,
+                        " Tm\n(");
+    d_internal_pdf_putescaped(_s,
+                              _op->text,
+                              _op->text_length);
+    d_internal_pdf_puts(_s,
+                        ") Tj\nET\n");
 
     return;
 }
 
-/*
-d_internal_pdf_emit_paint_setup
-  The fill colour, then the line width and stroke colour, as the paint asks
-for them: emit_paint_setup.
-*/
-static void
+/**
+ * @brief The fill colour, then the line width and stroke colour, as the paint
+ *        asks for them: emit_paint_setup.
+ *
+ * @param[in,out] _s      the content stream being written.
+ * @param[in]     _paint  the paint; NULL for d_pdf_paint_init's.
+ */
+static
+void
 d_internal_pdf_emit_paint_setup(
-    struct d_internal_pdf_out*  _s,
-    const struct dj_pdf_paint*  _paint
+    struct d_internal_pdf_out* _s,
+    const struct dj_pdf_paint* _paint
 )
 {
     if (_paint->do_fill)
     {
-        d_internal_pdf_putcolor(_s, &_paint->fill, 1);
+        d_internal_pdf_putcolor(_s,
+                                &_paint->fill,
+                                1);
     }
 
     if (_paint->do_stroke)
     {
-        d_internal_pdf_putnum(_s, _paint->line_width);
-        d_internal_pdf_puts(_s, " w\n");
-        d_internal_pdf_putcolor(_s, &_paint->stroke, 0);
+        d_internal_pdf_putnum(_s,
+                              _paint->line_width);
+        d_internal_pdf_puts(_s,
+                            " w\n");
+        d_internal_pdf_putcolor(_s,
+                                &_paint->stroke,
+                                0);
     }
 
     return;
 }
 
-/*
-d_internal_pdf_paint_suffix
-  The path-painting operator a paint implies: B, f, S or n, after a space:
-paint_suffix.
-*/
-static const char*
+/**
+ * @brief The path-painting operator a paint implies: B, f, S or n, after a
+ *        space: paint_suffix.
+ *
+ * @param[in] _paint  the paint; NULL for d_pdf_paint_init's.
+ * @return the operator, with its leading space.
+ */
+static
+const char*
 d_internal_pdf_paint_suffix(
     const struct dj_pdf_paint* _paint
 )
@@ -1133,31 +1410,42 @@ d_internal_pdf_paint_suffix(
     return (_paint->do_stroke) ? " S\n" : " n\n";
 }
 
-/*
-d_internal_pdf_emit_point
-  Two numbers and an operator: "x y op\n".
-*/
-static void
+/**
+ * @brief Two numbers and an operator: "x y op\n".
+ *
+ * @param[in,out] _s         the content stream being written.
+ * @param[in]     _p         the point.
+ * @param[in]     _operator  the operator, as "m".
+ */
+static
+void
 d_internal_pdf_emit_point(
     struct d_internal_pdf_out* _s,
     struct dj_pdf_point        _p,
     const char*                _operator
 )
 {
-    d_internal_pdf_putnum(_s, _p.x);
-    d_internal_pdf_puts(_s, " ");
-    d_internal_pdf_putnum(_s, _p.y);
-    d_internal_pdf_puts(_s, _operator);
+    d_internal_pdf_putnum(_s,
+                          _p.x);
+    d_internal_pdf_puts(_s,
+                        " ");
+    d_internal_pdf_putnum(_s,
+                          _p.y);
+    d_internal_pdf_puts(_s,
+                        _operator);
 
     return;
 }
 
-/*
-d_internal_pdf_emit_path
-  The construction operators of a path's segments, m, l, c and h, then the
-paint's: emit_path_geometry with its setup and suffix.
-*/
-static void
+/**
+ * @brief The construction operators of a path's segments, m, l, c and h, then
+ *        the paint's: emit_path_geometry with its setup and suffix.
+ *
+ * @param[in,out] _s   the content stream being written.
+ * @param[in]     _op  the operation.
+ */
+static
+void
 d_internal_pdf_emit_path(
     struct d_internal_pdf_out*      _s,
     const struct d_internal_pdf_op* _op
@@ -1165,7 +1453,8 @@ d_internal_pdf_emit_path(
 {
     size_t i;
 
-    d_internal_pdf_emit_paint_setup(_s, &_op->paint);
+    d_internal_pdf_emit_paint_setup(_s,
+                                    &_op->paint);
 
     for (i = 0u; i < _op->segment_count; ++i)
     {
@@ -1173,36 +1462,52 @@ d_internal_pdf_emit_path(
 
         if (seg->verb == (int32_t)D_PDF_PATH_MOVE_TO)
         {
-            d_internal_pdf_emit_point(_s, seg->p0, " m\n");
+            d_internal_pdf_emit_point(_s,
+                                      seg->p0,
+                                      " m\n");
         }
         else if (seg->verb == (int32_t)D_PDF_PATH_LINE_TO)
         {
-            d_internal_pdf_emit_point(_s, seg->p0, " l\n");
+            d_internal_pdf_emit_point(_s,
+                                      seg->p0,
+                                      " l\n");
         }
         else if (seg->verb == (int32_t)D_PDF_PATH_CURVE_TO)
         {
-            d_internal_pdf_emit_point(_s, seg->p0, " ");
-            d_internal_pdf_emit_point(_s, seg->p1, " ");
-            d_internal_pdf_emit_point(_s, seg->p2, " c\n");
+            d_internal_pdf_emit_point(_s,
+                                      seg->p0,
+                                      " ");
+            d_internal_pdf_emit_point(_s,
+                                      seg->p1,
+                                      " ");
+            d_internal_pdf_emit_point(_s,
+                                      seg->p2,
+                                      " c\n");
         }
         else
         {
             // close, as any verb the C++ enum does not name falls to
-            d_internal_pdf_puts(_s, "h\n");
+            d_internal_pdf_puts(_s,
+                                "h\n");
         }
     }
 
-    d_internal_pdf_puts(_s, d_internal_pdf_paint_suffix(&_op->paint));
+    d_internal_pdf_puts(_s,
+                        d_internal_pdf_paint_suffix(&_op->paint));
 
     return;
 }
 
-/*
-d_internal_pdf_emit_op
-  One operation's operators: emit_op, with emit_line_op, emit_rect_op and
-emit_image_op in place.
-*/
-static void
+/**
+ * @brief One operation's operators: emit_op, with emit_line_op, emit_rect_op
+ *        and emit_image_op in place.
+ *
+ * @param[in,out] _s      the content stream being written.
+ * @param[in]     _op     the operation.
+ * @param[in]     _fonts  the fonts collected for the document.
+ */
+static
+void
 d_internal_pdf_emit_op(
     struct d_internal_pdf_out*         _s,
     const struct d_internal_pdf_op*    _op,
@@ -1212,74 +1517,115 @@ d_internal_pdf_emit_op(
     switch (_op->kind)
     {
         case D_INTERNAL_PDF_OP_TEXT:
-            d_internal_pdf_emit_text(_s, _op, _fonts);
+            d_internal_pdf_emit_text(_s,
+                                     _op,
+                                     _fonts);
             break;
 
         case D_INTERNAL_PDF_OP_LINE:
-            d_internal_pdf_putnum(_s, _op->paint.line_width);
-            d_internal_pdf_puts(_s, " w\n");
-            d_internal_pdf_putcolor(_s, &_op->paint.stroke, 0);
-            d_internal_pdf_emit_point(_s, _op->a, " m ");
-            d_internal_pdf_emit_point(_s, _op->b, " l S\n");
+            d_internal_pdf_putnum(_s,
+                                  _op->paint.line_width);
+            d_internal_pdf_puts(_s,
+                                " w\n");
+            d_internal_pdf_putcolor(_s,
+                                    &_op->paint.stroke,
+                                    0);
+            d_internal_pdf_emit_point(_s,
+                                      _op->a,
+                                      " m ");
+            d_internal_pdf_emit_point(_s,
+                                      _op->b,
+                                      " l S\n");
             break;
 
         case D_INTERNAL_PDF_OP_SAVE:
-            d_internal_pdf_puts(_s, "q\n");
+            d_internal_pdf_puts(_s,
+                                "q\n");
             break;
 
         case D_INTERNAL_PDF_OP_RESTORE:
-            d_internal_pdf_puts(_s, "Q\n");
+            d_internal_pdf_puts(_s,
+                                "Q\n");
             break;
 
         case D_INTERNAL_PDF_OP_PATH:
-            d_internal_pdf_emit_path(_s, _op);
+            d_internal_pdf_emit_path(_s,
+                                     _op);
             break;
 
         case D_INTERNAL_PDF_OP_IMAGE:
             // the unit square mapped to the place, isolated by q and Q
-            d_internal_pdf_puts(_s, "q\n");
-            d_internal_pdf_putnum(_s, _op->rect.width);
-            d_internal_pdf_puts(_s, " 0 0 ");
-            d_internal_pdf_putnum(_s, _op->rect.height);
-            d_internal_pdf_puts(_s, " ");
-            d_internal_pdf_putnum(_s, _op->rect.x);
-            d_internal_pdf_puts(_s, " ");
-            d_internal_pdf_putnum(_s, _op->rect.y);
-            d_internal_pdf_puts(_s, " cm\n/Im");
-            d_internal_pdf_putnum(_s, (double)_op->image);
-            d_internal_pdf_puts(_s, " Do\nQ\n");
+            d_internal_pdf_puts(_s,
+                                "q\n");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.width);
+            d_internal_pdf_puts(_s,
+                                " 0 0 ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.height);
+            d_internal_pdf_puts(_s,
+                                " ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.x);
+            d_internal_pdf_puts(_s,
+                                " ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.y);
+            d_internal_pdf_puts(_s,
+                                " cm\n/Im");
+            d_internal_pdf_putnum(_s,
+                                  (double)_op->image);
+            d_internal_pdf_puts(_s,
+                                " Do\nQ\n");
             break;
 
         default:
             // a rectangle, as the C++ writer's default case is
-            d_internal_pdf_emit_paint_setup(_s, &_op->paint);
-            d_internal_pdf_putnum(_s, _op->rect.x);
-            d_internal_pdf_puts(_s, " ");
-            d_internal_pdf_putnum(_s, _op->rect.y);
-            d_internal_pdf_puts(_s, " ");
-            d_internal_pdf_putnum(_s, _op->rect.width);
-            d_internal_pdf_puts(_s, " ");
-            d_internal_pdf_putnum(_s, _op->rect.height);
-            d_internal_pdf_puts(_s, " re");
-            d_internal_pdf_puts(_s, d_internal_pdf_paint_suffix(&_op->paint));
+            d_internal_pdf_emit_paint_setup(_s,
+                                            &_op->paint);
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.x);
+            d_internal_pdf_puts(_s,
+                                " ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.y);
+            d_internal_pdf_puts(_s,
+                                " ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.width);
+            d_internal_pdf_puts(_s,
+                                " ");
+            d_internal_pdf_putnum(_s,
+                                  _op->rect.height);
+            d_internal_pdf_puts(_s,
+                                " re");
+            d_internal_pdf_puts(_s,
+                                d_internal_pdf_paint_suffix(&_op->paint));
             break;
     }
 
     return;
 }
 
-
 //==============================================================================
-// V.   FLATE AND PNG'S PREDICTORS
+// 5.  FLATE AND PNG'S PREDICTORS
 //==============================================================================
 
-/*
-d_internal_pdf_deflate
-  _length bytes of _in in zlib's framing, which FlateDecode reads, at _level,
-into _packed: pdf_deflate. 0, with _packed empty, when the build has no zlib
-or the kernel fails; the caller then writes the stream raw.
-*/
-static int32_t
+/**
+ * @brief _length bytes of _in in zlib's framing, which FlateDecode reads, at
+ *        _level, into _packed: pdf_deflate.
+ *
+ * @param[in]  _in      the bytes.
+ * @param[in]  _length  its length in bytes.
+ * @param[in]  _level   the zlib level, 1 to 9.
+ * @param[out] _packed  receives the compressed bytes.
+ * @return 1 on success, else 0.
+ *
+ * 0, with _packed empty, when the build has no zlib or the kernel fails; the
+ * caller then writes the stream raw.
+ */
+static
+int32_t
 d_internal_pdf_deflate(
     const char*                _in,
     size_t                     _length,
@@ -1294,10 +1640,13 @@ d_internal_pdf_deflate(
     _packed->length = 0u;
 
     // the kernel reads from a buffer, and an empty stream has none of its own
-    if ( (d_compress_bound(D_CODEC_ID_ZLIB, _length, &options, &bound) !=
-              D_PACK_STATUS_OK) ||
-         (bound == 0u) ||
-         (!d_internal_pdf_room(_packed, bound)) )
+    if ( (d_compress_bound(D_CODEC_ID_ZLIB,
+                           _length,
+                           &options,
+                           &bound) != D_PACK_STATUS_OK) ||
+         (bound == 0u)                                  ||
+         (!d_internal_pdf_room(_packed,
+                               bound)) )
     {
         return 0;
     }
@@ -1318,12 +1667,17 @@ d_internal_pdf_deflate(
     return 1;
 }
 
-/*
-d_internal_pdf_paeth
-  PNG's Paeth predictor: of the left, upper and upper-left bytes, the one
-nearest their sum less the upper-left.
-*/
-static unsigned
+/**
+ * @brief PNG's Paeth predictor: of the left, upper and upper-left bytes, the
+ *        one nearest their sum less the upper-left.
+ *
+ * @param[in] _a  the byte to the left.
+ * @param[in] _b  the byte above.
+ * @param[in] _c  the byte above and to the left.
+ * @return the predictor.
+ */
+static
+unsigned
 d_internal_pdf_paeth(
     unsigned _a,
     unsigned _b,
@@ -1344,13 +1698,22 @@ d_internal_pdf_paeth(
     return (pb <= pc) ? _b : _c;
 }
 
-/*
-d_internal_pdf_filter_row
-  One row through one of PNG's five filters (0 None, 1 Sub, 2 Up, 3 Average,
-4 Paeth), _bpp bytes a pixel, into _out; the sum of the filtered bytes'
-magnitudes as signed bytes, the measure a PNG writer chooses a filter by.
-*/
-static unsigned long
+/**
+ * @brief One row through one of PNG's five filters (0 None, 1 Sub, 2 Up, 3
+ *        Average, 4 Paeth), _bpp bytes a pixel, into _out; the sum of the
+ *        filtered bytes' magnitudes as signed bytes, the measure a PNG writer
+ *        chooses a filter by.
+ *
+ * @param[in]  _filter  the filter, 0 to 4.
+ * @param[in]  _row     the row.
+ * @param[in]  _above   the row above; zeros for the first.
+ * @param[in]  _length  the row's length in bytes.
+ * @param[in]  _bpp     the bytes a pixel.
+ * @param[out] _out     receives the filtered row.
+ * @return the sum of the filtered bytes' magnitudes.
+ */
+static
+unsigned long
 d_internal_pdf_filter_row(
     unsigned       _filter,
     const uint8_t* _row,
@@ -1376,7 +1739,9 @@ d_internal_pdf_filter_row(
             case 1u: predicted = a;                               break;
             case 2u: predicted = b;                               break;
             case 3u: predicted = (a + b) / 2u;                    break;
-            case 4u: predicted = d_internal_pdf_paeth(a, b, c);   break;
+            case 4u: predicted = d_internal_pdf_paeth(a,
+                                                      b,
+                                                      c);   break;
             default: predicted = 0u;                              break;
         }
 
@@ -1388,14 +1753,22 @@ d_internal_pdf_filter_row(
     return sum;
 }
 
-/*
-d_internal_pdf_predict
-  _height rows of _width pixels, _colors bytes each, as PNG predicts them for
-FlateDecode's /Predictor 15, into _out: each row led by the filter that
-gives it the least sum, then the row through it. pdf_png_predict, the ties
-going to the lower filter as they do there.
-*/
-static int32_t
+/**
+ * @brief _height rows of _width pixels, _colors bytes each, as PNG predicts
+ *        them for FlateDecode's /Predictor 15, into _out: each row led by the
+ *        filter that gives it the least sum, then the row through it.
+ *
+ * @param[in]  _samples  the samples.
+ * @param[in]  _width    the pixels a row.
+ * @param[in]  _height   the rows.
+ * @param[in]  _colors   the bytes a pixel.
+ * @param[out] _out      receives the predicted rows.
+ * @return 1 on success; 0 without memory.
+ *
+ * pdf_png_predict, the ties going to the lower filter as they do there.
+ */
+static
+int32_t
 d_internal_pdf_predict(
     const uint8_t*             _samples,
     size_t                     _width,
@@ -1405,24 +1778,35 @@ d_internal_pdf_predict(
 )
 {
     const size_t stride = _width * _colors;
-    uint8_t*     above  = (uint8_t*)calloc(stride, 1u);
-    uint8_t*     trial  = (uint8_t*)calloc(stride + 1u, 1u);
-    uint8_t*     best   = (uint8_t*)calloc(stride + 1u, 1u);
+    uint8_t*     above  = (uint8_t*)calloc(stride,
+                                           1u);
+    uint8_t*     trial  = (uint8_t*)calloc(stride + 1u,
+                                           1u);
+    uint8_t*     best   = (uint8_t*)calloc(stride + 1u,
+                                           1u);
     size_t       y;
     unsigned     filter;
 
     _out->length = 0u;
 
-    for (y = 0u; (above) && (trial) && (best) && (y < _height); ++y)
+    for (y = 0u;
+         ( (above) &&
+           (trial) &&
+           (best)  &&
+           (y < _height) );
+         ++y)
     {
         const uint8_t* row   = _samples + (y * stride);
         unsigned long  least = 0u;
 
         for (filter = 0u; filter < 5u; ++filter)
         {
-            const unsigned long sum = d_internal_pdf_filter_row(
-                                          filter, row, above, stride,
-                                          _colors, trial + 1);
+            const unsigned long sum = d_internal_pdf_filter_row(filter,
+                                                                row,
+                                                                above,
+                                                                stride,
+                                                                _colors,
+                                                                trial + 1);
 
             if ( (filter == 0u) ||
                  (sum < least) )
@@ -1436,12 +1820,19 @@ d_internal_pdf_predict(
             }
         }
 
-        d_internal_pdf_put(_out, best, stride + 1u);
-        memcpy(above, row, stride);
+        d_internal_pdf_put(_out,
+                           best,
+                           stride + 1u);
+        memcpy(above,
+               row,
+               stride);
     }
 
     // every row, or nothing: a buffer that was not had fails the image
-    y = ( (above) && (trial) && (best) && (!_out->failed) ) ? 1u : 0u;
+    y = ( (above) &&
+          (trial) &&
+          (best)  &&
+          (!_out->failed) ) ? 1u : 0u;
 
     free(above);
     free(trial);
@@ -1450,19 +1841,24 @@ d_internal_pdf_predict(
     return (int32_t)y;
 }
 
-
 //==============================================================================
-// VI.  IMAGES
+// 6.  IMAGES
 //==============================================================================
 
-/*
-d_internal_pdf_image_samples
-  An image's samples as its stream holds them, into _data, and the bytes a
-pixel and colour space to match: image_samples. Gray and RGB go as they are;
-RGBA is composited over white into RGB, as the built-in writer emits no soft
-mask.
-*/
-static void
+/**
+ * @brief An image's samples as its stream holds them, into _data, and the bytes
+ *        a pixel and colour space to match: image_samples.
+ *
+ * @param[in]  _image   the image.
+ * @param[out] _data    receives the samples.
+ * @param[out] _colors  receives the bytes a pixel.
+ * @param[out] _space   receives the colour space's name.
+ *
+ * Gray and RGB go as they are; RGBA is composited over white into RGB, as the
+ * built-in writer emits no soft mask.
+ */
+static
+void
 d_internal_pdf_image_samples(
     const struct dj_pdf_builtin_image* _image,
     struct d_internal_pdf_out*         _data,
@@ -1480,14 +1876,18 @@ d_internal_pdf_image_samples(
     {
         *_colors = 1u;
         *_space  = "/DeviceGray";
-        d_internal_pdf_put(_data, _image->samples, pixels);
+        d_internal_pdf_put(_data,
+                           _image->samples,
+                           pixels);
 
         return;
     }
 
     if (_image->format == (int32_t)D_PDF_IMAGE_RGB)
     {
-        d_internal_pdf_put(_data, _image->samples, pixels * 3u);
+        d_internal_pdf_put(_data,
+                           _image->samples,
+                           pixels * 3u);
 
         return;
     }
@@ -1506,19 +1906,31 @@ d_internal_pdf_image_samples(
                                 (255u * (255u - a))) / 255u & 0xffu);
         }
 
-        d_internal_pdf_put(_data, rgb, 3u);
+        d_internal_pdf_put(_data,
+                           rgb,
+                           3u);
     }
 
     return;
 }
 
-/*
-d_internal_pdf_emit_image
-  One image XObject: emit_image_object. With _flate its samples go through
-PNG's predictors and then Flate, and the dictionary says how to undo both;
-without it, or where either fails, the samples are written raw.
-*/
-static void
+/**
+ * @brief One image XObject: emit_image_object.
+ *
+ * @param[in,out] _out           the output buffer.
+ * @param[out]    _offsets       the objects' byte offsets, indexed by number.
+ * @param[in]     _offset_count  how many _offsets holds.
+ * @param[in]     _number        the object's number.
+ * @param[in]     _image         the image.
+ * @param[in]     _flate         non-zero to compress the stream.
+ * @param[in]     _level         the zlib level, 1 to 9.
+ *
+ * With _flate its samples go through PNG's predictors and then Flate, and the
+ * dictionary says how to undo both; without it, or where either fails, the
+ * samples are written raw.
+ */
+static
+void
 d_internal_pdf_emit_image(
     struct d_internal_pdf_out*         _out,
     size_t*                            _offsets,
@@ -1535,42 +1947,68 @@ d_internal_pdf_emit_image(
     size_t                    colors    = 3u;
     const char*               space     = "/DeviceRGB";
 
-    d_internal_pdf_image_samples(_image, &data, &colors, &space);
+    d_internal_pdf_image_samples(_image,
+                                 &data,
+                                 &colors,
+                                 &space);
     _out->failed |= data.failed;
 
-    _flate = (_flate) &&
-             (!data.failed) &&
-             (d_internal_pdf_predict((const uint8_t*)data.data,
-                                     _image->width, _image->height, colors,
-                                     &predicted)) &&
-             (d_internal_pdf_deflate(predicted.data, predicted.length,
-                                     _level, &packed));
+    _flate = ( (_flate)                             &&
+               (!data.failed)                       &&
+               (d_internal_pdf_predict((const uint8_t*)data.data,
+                                       _image->width,
+                                       _image->height,
+                                       colors,
+                                       &predicted)) &&
+               (d_internal_pdf_deflate(predicted.data,
+                                       predicted.length,
+                                       _level,
+                                       &packed)) );
 
-    d_internal_pdf_begin_object(_out, _offsets, _offset_count, _number);
-    d_internal_pdf_puts(_out, "<< /Type /XObject /Subtype /Image");
-    d_internal_pdf_putsize(_out, " /Width %zu", _image->width);
-    d_internal_pdf_putsize(_out, " /Height %zu", _image->height);
-    d_internal_pdf_puts(_out, " /ColorSpace ");
-    d_internal_pdf_puts(_out, space);
-    d_internal_pdf_puts(_out, " /BitsPerComponent 8");
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _offset_count,
+                                _number);
+    d_internal_pdf_puts(_out,
+                        "<< /Type /XObject /Subtype /Image");
+    d_internal_pdf_putsize(_out,
+                           " /Width %zu",
+                           _image->width);
+    d_internal_pdf_putsize(_out,
+                           " /Height %zu",
+                           _image->height);
+    d_internal_pdf_puts(_out,
+                        " /ColorSpace ");
+    d_internal_pdf_puts(_out,
+                        space);
+    d_internal_pdf_puts(_out,
+                        " /BitsPerComponent 8");
 
     if (_flate)
     {
-        d_internal_pdf_puts(_out, " /Filter /FlateDecode /DecodeParms <<"
-                                  " /Predictor 15");
-        d_internal_pdf_putsize(_out, " /Colors %zu", colors);
-        d_internal_pdf_putsize(_out, " /BitsPerComponent 8 /Columns %zu",
+        d_internal_pdf_puts(
+            _out,
+            " /Filter /FlateDecode /DecodeParms <<" " /Predictor 15");
+        d_internal_pdf_putsize(_out,
+                               " /Colors %zu",
+                               colors);
+        d_internal_pdf_putsize(_out,
+                               " /BitsPerComponent 8 /Columns %zu",
                                _image->width);
-        d_internal_pdf_puts(_out, " >>");
+        d_internal_pdf_puts(_out,
+                            " >>");
     }
 
-    d_internal_pdf_putsize(_out, " /Length %zu",
+    d_internal_pdf_putsize(_out,
+                           " /Length %zu",
                            (_flate) ? packed.length : data.length);
-    d_internal_pdf_puts(_out, " >>\nstream\n");
+    d_internal_pdf_puts(_out,
+                        " >>\nstream\n");
     d_internal_pdf_put(_out,
                        (_flate) ? packed.data : data.data,
                        (_flate) ? packed.length : data.length);
-    d_internal_pdf_puts(_out, "\nendstream\nendobj\n");
+    d_internal_pdf_puts(_out,
+                        "\nendstream\nendobj\n");
 
     free(data.data);
     free(predicted.data);
@@ -1579,9 +2017,8 @@ d_internal_pdf_emit_image(
     return;
 }
 
-
 //==============================================================================
-// VII. DOCUMENT ASSEMBLY
+// 7.  DOCUMENT ASSEMBLY
 //==============================================================================
 
 // d_internal_pdf_layout
@@ -1602,13 +2039,19 @@ struct d_internal_pdf_layout
     struct d_internal_pdf_out   res_xobjects;
 };
 
-/*
-d_internal_pdf_plan
-  Numbers the objects and writes the shared Font and XObject dictionaries'
-entries: plan_layout. A document with no pages gets one blank letter page.
-0 when an object number would not fit an int.
-*/
-static int32_t
+/**
+ * @brief Numbers the objects and writes the shared Font and XObject
+ *        dictionaries' entries: plan_layout.
+ *
+ * @param[in]  _context  the writer.
+ * @param[out] _layout   receives the numbering.
+ * @return 1 on success; 0 when an object number would not fit an int.
+ *
+ * A document with no pages gets one blank letter page. 0 when an object number
+ * would not fit an int.
+ */
+static
+int32_t
 d_internal_pdf_plan(
     const struct dj_pdf_builtin*  _context,
     struct d_internal_pdf_layout* _layout
@@ -1616,8 +2059,11 @@ d_internal_pdf_plan(
 {
     size_t i;
 
-    memset(_layout, 0, sizeof(*_layout));
-    d_internal_pdf_collect_fonts(_context, &_layout->fonts);
+    memset(_layout,
+           0,
+           sizeof(*_layout));
+    d_internal_pdf_collect_fonts(_context,
+                                 &_layout->fonts);
 
     _layout->image_count = _context->image_count;
     _layout->synth_page  = (_context->page_count == 0u) ? 1 : 0;
@@ -1638,15 +2084,21 @@ d_internal_pdf_plan(
 
     for (i = 0u; i < _layout->fonts.count; ++i)
     {
-        d_internal_pdf_putsize(&_layout->res_fonts, "/F%zu", i + 1u);
-        d_internal_pdf_putint(&_layout->res_fonts, " %d 0 R ",
+        d_internal_pdf_putsize(&_layout->res_fonts,
+                               "/F%zu",
+                               i + 1u);
+        d_internal_pdf_putint(&_layout->res_fonts,
+                              " %d 0 R ",
                               _layout->first_font + (int)i);
     }
 
     for (i = 0u; i < _layout->image_count; ++i)
     {
-        d_internal_pdf_putsize(&_layout->res_xobjects, "/Im%zu", i);
-        d_internal_pdf_putint(&_layout->res_xobjects, " %d 0 R ",
+        d_internal_pdf_putsize(&_layout->res_xobjects,
+                               "/Im%zu",
+                               i);
+        d_internal_pdf_putint(&_layout->res_xobjects,
+                              " %d 0 R ",
                               _layout->first_image + (int)i);
     }
 
@@ -1654,14 +2106,20 @@ d_internal_pdf_plan(
              (!_layout->res_xobjects.failed) ) ? 1 : 0;
 }
 
-/*
-d_internal_pdf_emit_head
-  Objects 1, the catalog, 2, the page tree with a kid for each page, and 3,
-the information dictionary: emit_catalog_and_tree and emit_info. Each
-recognized key goes in with its PDF name, after the producer; an unknown key
-is left out; the creation date comes last.
-*/
-static void
+/**
+ * @brief Objects 1, the catalog, 2, the page tree with a kid for each page, and
+ *        3, the information dictionary: emit_catalog_and_tree and emit_info.
+ *
+ * @param[in]     _context  the writer.
+ * @param[in,out] _out      the output buffer.
+ * @param[out]    _offsets  the objects' byte offsets, indexed by number.
+ * @param[in]     _layout   the objects' numbering.
+ *
+ * Each recognized key goes in with its PDF name, after the producer; an unknown
+ * key is left out; the creation date comes last.
+ */
+static
+void
 d_internal_pdf_emit_head(
     const struct dj_pdf_builtin*        _context,
     struct d_internal_pdf_out*          _out,
@@ -1672,21 +2130,35 @@ d_internal_pdf_emit_head(
     char   date[D_PDF_DATE_MAX + 1];
     size_t i;
 
-    d_internal_pdf_begin_object(_out, _offsets, _layout->total + 1u, 1);
-    d_internal_pdf_puts(_out, "<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-    d_internal_pdf_begin_object(_out, _offsets, _layout->total + 1u, 2);
-    d_internal_pdf_puts(_out, "<< /Type /Pages /Kids [");
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _layout->total + 1u,
+                                1);
+    d_internal_pdf_puts(_out,
+                        "<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _layout->total + 1u,
+                                2);
+    d_internal_pdf_puts(_out,
+                        "<< /Type /Pages /Kids [");
 
     for (i = 0u; i < _layout->page_count; ++i)
     {
-        d_internal_pdf_putint(_out, "%d 0 R ",
+        d_internal_pdf_putint(_out,
+                              "%d 0 R ",
                               _layout->first_page + (int)(2u * i));
     }
 
-    d_internal_pdf_putsize(_out, "] /Count %zu >>\nendobj\n",
+    d_internal_pdf_putsize(_out,
+                           "] /Count %zu >>\nendobj\n",
                            _layout->page_count);
-    d_internal_pdf_begin_object(_out, _offsets, _layout->total + 1u, 3);
-    d_internal_pdf_puts(_out, "<< /Producer (djinterp pdf)");
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _layout->total + 1u,
+                                3);
+    d_internal_pdf_puts(_out,
+                        "<< /Producer (djinterp pdf)");
 
     // the keys are kept by their PDF names; any other is left out
     for (i = 0u; i < _context->meta_count; ++i)
@@ -1695,43 +2167,63 @@ d_internal_pdf_emit_head(
 
         if (name)
         {
-            d_internal_pdf_puts(_out, " /");
-            d_internal_pdf_puts(_out, name);
-            d_internal_pdf_puts(_out, " (");
+            d_internal_pdf_puts(_out,
+                                " /");
+            d_internal_pdf_puts(_out,
+                                name);
+            d_internal_pdf_puts(_out,
+                                " (");
             d_internal_pdf_putescaped(_out,
                                       _context->meta[i].value,
                                       strlen(_context->meta[i].value));
-            d_internal_pdf_puts(_out, ")");
+            d_internal_pdf_puts(_out,
+                                ")");
         }
     }
 
-    (void)d_pdf_creation_date(date, sizeof(date));
-    d_internal_pdf_puts(_out, " /CreationDate (");
-    d_internal_pdf_puts(_out, date);
-    d_internal_pdf_puts(_out, ") >>\nendobj\n");
+    (void)d_pdf_creation_date(date,
+                              sizeof(date));
+    d_internal_pdf_puts(_out,
+                        " /CreationDate (");
+    d_internal_pdf_puts(_out,
+                        date);
+    d_internal_pdf_puts(_out,
+                        ") >>\nendobj\n");
 
     // a Type1 font object for each face: emit_fonts
     for (i = 0u; i < _layout->fonts.count; ++i)
     {
-        d_internal_pdf_begin_object(_out, _offsets, _layout->total + 1u,
+        d_internal_pdf_begin_object(_out,
+                                    _offsets,
+                                    _layout->total + 1u,
                                     _layout->first_font + (int)i);
-        d_internal_pdf_puts(_out, "<< /Type /Font /Subtype /Type1 "
-                                  "/BaseFont /");
-        d_internal_pdf_puts(_out, _layout->fonts.names[i]);
-        d_internal_pdf_puts(_out, " /Encoding /WinAnsiEncoding >>\n"
-                                  "endobj\n");
+        d_internal_pdf_puts(_out,
+                            "<< /Type /Font /Subtype /Type1 " "/BaseFont /");
+        d_internal_pdf_puts(_out,
+                            _layout->fonts.names[i]);
+        d_internal_pdf_puts(_out,
+                            " /Encoding /WinAnsiEncoding >>\n" "endobj\n");
     }
 
     return;
 }
 
-/*
-d_internal_pdf_emit_content
-  A page's content stream object: emit_content_object. With _flate it is
-compressed, and ends with an end-of-line before endstream, as compressed
-bytes need; raw, it is written as it always was.
-*/
-static void
+/**
+ * @brief A page's content stream object: emit_content_object.
+ *
+ * @param[in,out] _out           the output buffer.
+ * @param[out]    _offsets       the objects' byte offsets, indexed by number.
+ * @param[in]     _offset_count  how many _offsets holds.
+ * @param[in]     _number        the object's number.
+ * @param[in]     _content       the page's content stream.
+ * @param[in]     _flate         non-zero to compress the stream.
+ * @param[in]     _level         the zlib level, 1 to 9.
+ *
+ * With _flate it is compressed, and ends with an end-of-line before endstream,
+ * as compressed bytes need; raw, it is written as it always was.
+ */
+static
+void
 d_internal_pdf_emit_content(
     struct d_internal_pdf_out*       _out,
     size_t*                          _offsets,
@@ -1744,33 +2236,47 @@ d_internal_pdf_emit_content(
 {
     struct d_internal_pdf_out packed = { NULL, 0u, 0u, 0 };
 
-    _flate = (_flate) &&
-             (d_internal_pdf_deflate(_content->data, _content->length,
-                                     _level, &packed));
+    _flate = ( (_flate) &&
+               (d_internal_pdf_deflate(_content->data,
+                                       _content->length,
+                                       _level,
+                                       &packed)) );
 
-    d_internal_pdf_begin_object(_out, _offsets, _offset_count, _number);
-    d_internal_pdf_putsize(_out, "<< /Length %zu",
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _offset_count,
+                                _number);
+    d_internal_pdf_putsize(_out,
+                           "<< /Length %zu",
                            (_flate) ? packed.length : _content->length);
-    d_internal_pdf_puts(_out, (_flate) ? " /Filter /FlateDecode >>\n"
-                                       : " >>\n");
-    d_internal_pdf_puts(_out, "stream\n");
+    d_internal_pdf_puts(_out,
+                        (_flate) ? " /Filter /FlateDecode >>\n" : " >>\n");
+    d_internal_pdf_puts(_out,
+                        "stream\n");
     d_internal_pdf_put(_out,
                        (_flate) ? packed.data : _content->data,
                        (_flate) ? packed.length : _content->length);
-    d_internal_pdf_puts(_out, (_flate) ? "\nendstream\nendobj\n"
-                                       : "endstream\nendobj\n");
+    d_internal_pdf_puts(
+        _out,
+        (_flate) ? "\nendstream\nendobj\n" : "endstream\nendobj\n");
 
     free(packed.data);
 
     return;
 }
 
-/*
-d_internal_pdf_emit_page
-  Page _p's dictionary, sharing the layout's resources, and its content
-stream object after it: emit_page.
-*/
-static void
+/**
+ * @brief Page _p's dictionary, sharing the layout's resources, and its content
+ *        stream object after it: emit_page.
+ *
+ * @param[in]     _context  the writer.
+ * @param[in,out] _out      the output buffer.
+ * @param[out]    _offsets  the objects' byte offsets, indexed by number.
+ * @param[in]     _layout   the objects' numbering.
+ * @param[in]     _p        the page's index.
+ */
+static
+void
 d_internal_pdf_emit_page(
     const struct dj_pdf_builtin*        _context,
     struct d_internal_pdf_out*          _out,
@@ -1792,34 +2298,52 @@ d_internal_pdf_emit_page(
 
         for (i = 0u; i < page->op_count; ++i)
         {
-            d_internal_pdf_emit_op(&content, &page->ops[i], &_layout->fonts);
+            d_internal_pdf_emit_op(&content,
+                                   &page->ops[i],
+                                   &_layout->fonts);
         }
     }
 
     _out->failed |= content.failed;
-    d_internal_pdf_begin_object(_out, _offsets, _layout->total + 1u,
+    d_internal_pdf_begin_object(_out,
+                                _offsets,
+                                _layout->total + 1u,
                                 page_obj);
-    d_internal_pdf_puts(_out, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ");
-    d_internal_pdf_putnum(_out, size.width);
-    d_internal_pdf_puts(_out, " ");
-    d_internal_pdf_putnum(_out, size.height);
-    d_internal_pdf_puts(_out, "] /Resources << /Font << ");
-    d_internal_pdf_put(_out, _layout->res_fonts.data,
+    d_internal_pdf_puts(_out,
+                        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ");
+    d_internal_pdf_putnum(_out,
+                          size.width);
+    d_internal_pdf_puts(_out,
+                        " ");
+    d_internal_pdf_putnum(_out,
+                          size.height);
+    d_internal_pdf_puts(_out,
+                        "] /Resources << /Font << ");
+    d_internal_pdf_put(_out,
+                       _layout->res_fonts.data,
                        _layout->res_fonts.length);
-    d_internal_pdf_puts(_out, ">>");
+    d_internal_pdf_puts(_out,
+                        ">>");
 
     if (_layout->res_xobjects.length > 0u)
     {
-        d_internal_pdf_puts(_out, " /XObject << ");
-        d_internal_pdf_put(_out, _layout->res_xobjects.data,
+        d_internal_pdf_puts(_out,
+                            " /XObject << ");
+        d_internal_pdf_put(_out,
+                           _layout->res_xobjects.data,
                            _layout->res_xobjects.length);
-        d_internal_pdf_puts(_out, ">>");
+        d_internal_pdf_puts(_out,
+                            ">>");
     }
 
-    d_internal_pdf_putint(_out, " >> /Contents %d 0 R >>\nendobj\n",
+    d_internal_pdf_putint(_out,
+                          " >> /Contents %d 0 R >>\nendobj\n",
                           page_obj + 1);
-    d_internal_pdf_emit_content(_out, _offsets, _layout->total + 1u,
-                                page_obj + 1, &content,
+    d_internal_pdf_emit_content(_out,
+                                _offsets,
+                                _layout->total + 1u,
+                                page_obj + 1,
+                                &content,
                                 d_pdf_builtin_compressing(_context),
                                 d_pdf_builtin_level(_context));
 
@@ -1828,12 +2352,16 @@ d_internal_pdf_emit_page(
     return;
 }
 
-/*
-d_internal_pdf_emit_xref
-  The cross-reference table from the recorded offsets, the trailer, and
-startxref: emit_xref_and_trailer.
-*/
-static void
+/**
+ * @brief The cross-reference table from the recorded offsets, the trailer, and
+ *        startxref: emit_xref_and_trailer.
+ *
+ * @param[in,out] _out      the output buffer.
+ * @param[in]     _offsets  the objects' byte offsets, indexed by number.
+ * @param[in]     _total    how many objects there are, the free one included.
+ */
+static
+void
 d_internal_pdf_emit_xref(
     struct d_internal_pdf_out* _out,
     const size_t*              _offsets,
@@ -1843,29 +2371,44 @@ d_internal_pdf_emit_xref(
     const size_t xref = _out->length;
     size_t       n;
 
-    d_internal_pdf_putsize(_out, "xref\n0 %zu\n", _total + 1u);
-    d_internal_pdf_puts(_out, "0000000000 65535 f \n");
+    d_internal_pdf_putsize(_out,
+                           "xref\n0 %zu\n",
+                           _total + 1u);
+    d_internal_pdf_puts(_out,
+                        "0000000000 65535 f \n");
 
     for (n = 1u; n <= _total; ++n)
     {
-        d_internal_pdf_putsize(_out, "%010zu 00000 n \n", _offsets[n]);
+        d_internal_pdf_putsize(_out,
+                               "%010zu 00000 n \n",
+                               _offsets[n]);
     }
 
-    d_internal_pdf_putsize(_out, "trailer\n<< /Size %zu /Root 1 0 R "
-                                 "/Info 3 0 R >>\n", _total + 1u);
-    d_internal_pdf_putsize(_out, "startxref\n%zu\n%%%%EOF\n", xref);
+    d_internal_pdf_putsize(
+        _out,
+        "trailer\n<< /Size %zu /Root 1 0 R " "/Info 3 0 R >>\n",
+        _total + 1u);
+    d_internal_pdf_putsize(_out,
+                           "startxref\n%zu\n%%%%EOF\n",
+                           xref);
 
     return;
 }
 
-/*
-d_internal_pdf_build
-  The whole file into _out: the header and its binary marker, the catalog
-and page tree, the information dictionary, the fonts, the images, each page
-with its content, then the cross-reference table: build_document. 0 when
-memory ran out.
-*/
-static int32_t
+/**
+ * @brief The whole file into _out: the header and its binary marker, the
+ *        catalog and page tree, the information dictionary, the fonts, the
+ *        images, each page with its content, then the cross-reference table:
+ *        build_document.
+ *
+ * @param[in]  _context  the writer.
+ * @param[out] _out      receives the file.
+ * @return 1 on success; 0 without memory.
+ *
+ * 0 when memory ran out.
+ */
+static
+int32_t
 d_internal_pdf_build(
     const struct dj_pdf_builtin* _context,
     struct d_internal_pdf_out*   _out
@@ -1877,29 +2420,45 @@ d_internal_pdf_build(
     const int32_t                level   = d_pdf_builtin_level(_context);
     size_t                       i;
 
-    if (d_internal_pdf_plan(_context, &layout))
+    if (d_internal_pdf_plan(_context,
+                            &layout))
     {
-        offsets = (size_t*)calloc(layout.total + 1u, sizeof(size_t));
+        offsets = (size_t*)calloc(layout.total + 1u,
+                                  sizeof(size_t));
     }
 
     if (offsets)
     {
-        d_internal_pdf_puts(_out, "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-        d_internal_pdf_emit_head(_context, _out, offsets, &layout);
+        d_internal_pdf_puts(_out,
+                            "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+        d_internal_pdf_emit_head(_context,
+                                 _out,
+                                 offsets,
+                                 &layout);
 
         for (i = 0u; i < layout.image_count; ++i)
         {
-            d_internal_pdf_emit_image(_out, offsets, layout.total + 1u,
+            d_internal_pdf_emit_image(_out,
+                                      offsets,
+                                      layout.total + 1u,
                                       layout.first_image + (int)i,
-                                      &_context->images[i], flate, level);
+                                      &_context->images[i],
+                                      flate,
+                                      level);
         }
 
         for (i = 0u; i < layout.page_count; ++i)
         {
-            d_internal_pdf_emit_page(_context, _out, offsets, &layout, i);
+            d_internal_pdf_emit_page(_context,
+                                     _out,
+                                     offsets,
+                                     &layout,
+                                     i);
         }
 
-        d_internal_pdf_emit_xref(_out, offsets, layout.total);
+        d_internal_pdf_emit_xref(_out,
+                                 offsets,
+                                 layout.total);
     }
 
     free(offsets);
@@ -1910,12 +2469,22 @@ d_internal_pdf_build(
              (!_out->failed) ) ? 1 : 0;
 }
 
-
 //==============================================================================
-// VIII. THE TABLE, OPTIONS AND LIFECYCLE
+// 8.  THE TABLE, OPTIONS AND LIFECYCLE
 //==============================================================================
 
-static int32_t
+/**
+ * @brief The capabilities slot: what the built-in writer can do.
+ *
+ * @param[in]  _context  the writer, as the table passes it.
+ * @param[out] _out      receives the capabilities.
+ * @return 1, or 0 for a NULL _out.
+ *
+ * d_pdf_capabilities_init, then text, vector graphics, metadata and images;
+ * compression as d_pdf_builtin_compressing says.
+ */
+static
+int32_t
 d_internal_pdf_capabilities(
     void*                       _context,
     struct dj_pdf_capabilities* _out
@@ -1937,12 +2506,16 @@ d_internal_pdf_capabilities(
     return 1;
 }
 
-/*
-d_internal_pdf_save
-  The file to a path, through c/filesys's stream: 1 only when every byte was
-written and the file closed.
-*/
-static int32_t
+/**
+ * @brief The file to a path, through c/filesys's stream: 1 only when every byte
+ *        was written and the file closed.
+ *
+ * @param[in] _context  the writer, as the table passes it.
+ * @param[in] _path     the file's path.
+ * @return 1 on success, else 0.
+ */
+static
+int32_t
 d_internal_pdf_save(
     void*       _context,
     const char* _path
@@ -1955,17 +2528,22 @@ d_internal_pdf_save(
 
     if ( (!_path) ||
          (!d_pdf_builtin_write((const struct dj_pdf_builtin*)_context,
-                               &bytes, &length)) )
+                               &bytes,
+                               &length)) )
     {
         return 0;
     }
 
-    file = d_file_open_stream(_path, "wb");
+    file = d_file_open_stream(_path,
+                              "wb");
     ok   = (file) ? 1 : 0;
 
     if (file)
     {
-        ok = (fwrite(bytes, 1u, length, file) == length) ? 1 : 0;
+        ok = (fwrite(bytes,
+                     1u,
+                     length,
+                     file) == length) ? 1 : 0;
 
         // a stream that fails to close has not written what it held
         if (d_file_close_stream(file) != 0)
@@ -1979,11 +2557,15 @@ d_internal_pdf_save(
     return ok;
 }
 
-/*
-d_internal_pdf_save_to
-  The file to a stream: 1 only when the stream took every byte.
-*/
-static int32_t
+/**
+ * @brief The file to a stream: 1 only when the stream took every byte.
+ *
+ * @param[in]     _context  the writer, as the table passes it.
+ * @param[in,out] _os       the stream.
+ * @return 1 on success, else 0.
+ */
+static
+int32_t
 d_internal_pdf_save_to(
     void*              _context,
     struct dj_ostream* _os
@@ -1995,19 +2577,28 @@ d_internal_pdf_save_to(
 
     if ( (!_os) ||
          (!d_pdf_builtin_write((const struct dj_pdf_builtin*)_context,
-                               &bytes, &length)) )
+                               &bytes,
+                               &length)) )
     {
         return 0;
     }
 
-    ok = d_ostream_write(_os, bytes, length);
+    ok = d_ostream_write(_os,
+                         bytes,
+                         length);
 
     free(bytes);
 
     return (ok) ? 1 : 0;
 }
 
-static void
+/**
+ * @brief The destroy slot: d_pdf_builtin_dispose.
+ *
+ * @param[in,out] _context  the writer, as the table passes it.
+ */
+static
+void
 d_internal_pdf_destroy(
     void* _context
 )
@@ -2017,6 +2608,10 @@ d_internal_pdf_destroy(
     return;
 }
 
+/*
+d_pdf_builtin_options_init
+  The compression the build chooses, and level 0, which is the build's level.
+*/
 struct dj_pdf_builtin_options
 d_pdf_builtin_options_init(void)
 {
@@ -2028,18 +2623,28 @@ d_pdf_builtin_options_init(void)
     return options;
 }
 
+/*
+d_pdf_builtin_options_valid
+  A range check of each field; NULL options are the defaults, which are valid.
+*/
 int32_t
 d_pdf_builtin_options_valid(
     const struct dj_pdf_builtin_options* _options
 )
 {
     return ( (!_options) ||
-             ( (_options->compression >= 0) &&
+             ( (_options->compression >= 0)                               &&
                (_options->compression < (int32_t)D_PDF_COMPRESSION_COUNT) &&
-               (_options->level >= 0) &&
+               (_options->level >= 0)                                     &&
                (_options->level <= 9) ) ) ? 1 : 0;
 }
 
+/*
+d_pdf_builtin_init
+  Checks the arguments and the options, zeroes the writer and gives it the
+options, then fills the table: its size, the writer as its context, which the
+facade does not own, and every slot.
+*/
 int32_t
 d_pdf_builtin_init(
     struct dj_pdf_backend*               _backend,
@@ -2054,11 +2659,15 @@ d_pdf_builtin_init(
         return 0;
     }
 
-    memset(_context, 0, sizeof(*_context));
+    memset(_context,
+           0,
+           sizeof(*_context));
     _context->options = (_options) ? *_options
                                    : d_pdf_builtin_options_init();
 
-    memset(_backend, 0, sizeof(*_backend));
+    memset(_backend,
+           0,
+           sizeof(*_backend));
     _backend->size           = sizeof(struct dj_pdf_backend);
     _backend->context        = _context;
     _backend->owns_context   = 0;
@@ -2082,6 +2691,10 @@ d_pdf_builtin_init(
     return 1;
 }
 
+/*
+d_pdf_builtin_dispose
+  Frees every record and marks the writer closed; its options stay.
+*/
 void
 d_pdf_builtin_dispose(
     struct dj_pdf_builtin* _context
@@ -2099,6 +2712,10 @@ d_pdf_builtin_dispose(
     return;
 }
 
+/*
+d_pdf_builtin_set_compression
+  Checks the pair as options, then keeps it; a refused pair changes nothing.
+*/
 int32_t
 d_pdf_builtin_set_compression(
     struct dj_pdf_builtin* _context,
@@ -2122,23 +2739,31 @@ d_pdf_builtin_set_compression(
     return 1;
 }
 
+/*
+d_pdf_builtin_compressing
+  Compression is wanted when the options ask for Flate, or leave it to the build
+and the build compresses; it happens only where the zlib codec is present.
+*/
 int32_t
 d_pdf_builtin_compressing(
     const struct dj_pdf_builtin* _context
 )
 {
-    const int32_t wanted =
-        (_context) &&
-        ( (_context->options.compression ==
-               (int32_t)D_PDF_COMPRESSION_FLATE) ||
-          ( (_context->options.compression ==
-                 (int32_t)D_PDF_COMPRESSION_BY_DEFAULT) &&
-            (D_INTERNAL_PDF_COMPRESS != 0) ) );
+    const int32_t wanted = ( (_context) &&
+                             ( (_context->options.compression ==
+                                (int32_t)D_PDF_COMPRESSION_FLATE) ||
+                               ( (_context->options.compression ==
+                                  (int32_t)D_PDF_COMPRESSION_BY_DEFAULT) &&
+                                 (D_INTERNAL_PDF_COMPRESS != 0) ) ) );
 
     return ( (wanted) &&
              (d_codec_can_compress(D_CODEC_ID_ZLIB) != 0) ) ? 1 : 0;
 }
 
+/*
+d_pdf_builtin_level
+  The options' level when it is set, else the build's.
+*/
 int32_t
 d_pdf_builtin_level(
     const struct dj_pdf_builtin* _context
@@ -2146,10 +2771,15 @@ d_pdf_builtin_level(
 {
     return ( (_context) &&
              (_context->options.level > 0) )
-        ? _context->options.level
-        : (int32_t)D_INTERNAL_PDF_COMPRESS_LEVEL;
+             ? _context->options.level
+             : (int32_t)D_INTERNAL_PDF_COMPRESS_LEVEL;
 }
 
+/*
+d_pdf_builtin_write
+  Builds the file into a buffer that grows, then terminates it and hands it to
+the caller; on failure the buffer is freed and *_out is NULL.
+*/
 int32_t
 d_pdf_builtin_write(
     const struct dj_pdf_builtin* _context,
@@ -2165,14 +2795,16 @@ d_pdf_builtin_write(
     }
 
     if ( (!_context) ||
-         (!_out) ||
+         (!_out)     ||
          (!_length) )
     {
         return 0;
     }
 
-    if ( (!d_internal_pdf_build(_context, &out)) ||
-         (!d_internal_pdf_room(&out, 0u)) )
+    if ( (!d_internal_pdf_build(_context,
+                                &out)) ||
+         (!d_internal_pdf_room(&out,
+                               0u)) )
     {
         free(out.data);
 

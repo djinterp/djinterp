@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -38,8 +38,8 @@
 struct dj_arg_internal_command_trigger
 {
     struct dj_arg_command** targets;
-    size_t                 count;
-    bool                   enable;
+    size_t                  count;
+    bool                    enable;
 };
 
 /**
@@ -54,7 +54,8 @@ struct dj_arg_internal_command_trigger
  * enabled, or disabled, as the trigger is met.
  */
 D_STATIC
-int d_arg_internal_command_trigger_fn(
+int
+d_arg_internal_command_trigger_fn(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -90,7 +91,8 @@ int d_arg_internal_command_trigger_fn(
  * trigger's parser, another parser's being refused and recorded.
  */
 D_STATIC
-int d_arg_internal_command_check_targets(
+int
+d_arg_internal_command_check_targets(
     const struct dj_arg_command*  _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count
@@ -145,7 +147,8 @@ int d_arg_internal_command_check_targets(
  * callback, replacing any it had.
  */
 D_STATIC
-int d_arg_internal_command_install_trigger(
+int
+d_arg_internal_command_install_trigger(
     struct dj_arg_command*        _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count,
@@ -205,9 +208,14 @@ int d_arg_internal_command_install_trigger(
 
 /*
 d_arg_command_trigger_on
-  CLI11's TriggerOn.
+  Through d_arg_internal_command_install_trigger: the targets are checked,
+copied into one allocation behind the trigger record, whose size is checked for
+overflow, and each set to start disabled. The record becomes the command's
+pre-parse callback, with free as its release, replacing any pre-parse callback
+it had.
 */
-int d_arg_command_trigger_on(
+int
+d_arg_command_trigger_on(
     struct dj_arg_command*        _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count
@@ -221,9 +229,14 @@ int d_arg_command_trigger_on(
 
 /*
 d_arg_command_trigger_off
-  CLI11's TriggerOff.
+  Through d_arg_internal_command_install_trigger: the targets are checked,
+copied into one allocation behind the trigger record, whose size is checked for
+overflow, and each set to start enabled. The record becomes the command's
+pre-parse callback, with free as its release, replacing any pre-parse callback
+it had.
 */
-int d_arg_command_trigger_off(
+int
+d_arg_command_trigger_off(
     struct dj_arg_command*        _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count
@@ -241,22 +254,23 @@ d_arg_internal_command_untrigger
 callback, the entries after it moving up; any other callback is left
 alone.
 */
-void d_arg_internal_command_untrigger(
+void
+d_arg_internal_command_untrigger(
     struct dj_arg_command*       _trigger,
     const struct dj_arg_command* _gone
 )
 {
-    struct dj_arg_internal_command_trigger* trigger = NULL;
-    size_t                                 kept    = 0u;
-
     // only a trigger's callback holds targets
     if (_trigger->preparse_fn != d_arg_internal_command_trigger_fn)
     {
         return;
     }
 
-    trigger = (struct dj_arg_internal_command_trigger*)
-                  _trigger->preparse_context;
+    size_t kept = 0u;
+
+    struct dj_arg_internal_command_trigger* trigger =
+        (struct dj_arg_internal_command_trigger*)
+            _trigger->preparse_context;
 
     // every target but the one going
     for (size_t index = 0u; index < trigger->count; ++index)
@@ -288,20 +302,22 @@ void d_arg_internal_command_untrigger(
  * parser writes help; nothing without a parser.
  */
 D_STATIC
-void d_arg_internal_command_warn(
+void
+d_arg_internal_command_warn(
     const struct dj_arg_option* _option,
     const char*                 _before,
     const char*                 _after
 )
 {
     struct dj_arg_parser* const parser = d_arg_internal_parser_of(_option);
-    struct dj_arg_buffer        name   = D_ARG_BUFFER_INIT;
 
     // no parser, nowhere to write
     if (!parser)
     {
         return;
     }
+
+    struct dj_arg_buffer name = D_ARG_BUFFER_INIT;
 
     (void)d_arg_option_name(_option,
                             0u,
@@ -327,16 +343,17 @@ void d_arg_internal_command_warn(
  * '<replacement>' instead", the value passing.
  */
 D_STATIC
-int d_arg_internal_command_deprecated(
+int
+d_arg_internal_command_deprecated(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_buffer after  = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_buffer_printf(
-                                     &after,
-                                     " is deprecated please use '%s' instead",
-                                     (const char*)_validator->data);
+    const int            status =
+        d_arg_buffer_printf(&after,
+                            " is deprecated please use '%s' instead",
+                            (const char*)_validator->data);
 
     // the warning, when it could be built
     if (status == D_ARG_OK)
@@ -361,7 +378,8 @@ int d_arg_internal_command_deprecated(
  * The deprecation validator's context, copied with it.
  */
 D_STATIC
-void* d_arg_internal_command_copy_context(
+void*
+d_arg_internal_command_copy_context(
     const void* _context
 )
 {
@@ -384,7 +402,8 @@ void* d_arg_internal_command_copy_context(
  * that could not be made frees the context and is recorded.
  */
 D_STATIC
-int d_arg_internal_command_warning(
+int
+d_arg_internal_command_warning(
     struct dj_arg_option* _option,
     dj_arg_validate_fn    _warn,
     char*                 _context,
@@ -392,8 +411,8 @@ int d_arg_internal_command_warning(
 )
 {
     struct dj_arg_validator warning = d_arg_validator_custom(_warn,
-                                                            _context,
-                                                            _description);
+                                                             _context,
+                                                             _description);
 
     // a validator that could not be made never took the context
     if (warning.status != D_ARG_OK)
@@ -434,17 +453,18 @@ int d_arg_internal_command_warning(
  * own, then " DEPRECATED: please use '<replacement>' instead".
  */
 D_STATIC
-int d_arg_internal_command_deprecate_text(
+int
+d_arg_internal_command_deprecate_text(
     struct dj_arg_option* _option,
     const char*           _replacement
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_buffer_printf(
-                                     &text,
-                                     "%s DEPRECATED: please use '%s' instead",
-                                     d_arg_option_description(_option),
-                                     _replacement);
+    int                  status =
+        d_arg_buffer_printf(&text,
+                            "%s DEPRECATED: please use '%s' instead",
+                            d_arg_option_description(_option),
+                            _replacement);
 
     // the new description, or the failure recorded
     status = (status == D_ARG_OK)
@@ -464,7 +484,8 @@ d_arg_command_deprecate_option
   CLI11's deprecate_option: a check described "DEPRECATED" that warns on
 the first value, then, for a replacement, the description's note.
 */
-int d_arg_command_deprecate_option(
+int
+d_arg_command_deprecate_option(
     struct dj_arg_option* _option,
     const char*           _replacement
 )
@@ -489,11 +510,11 @@ int d_arg_command_deprecate_option(
                                               NULL);
     }
 
-    const int status = d_arg_internal_command_warning(
-                           _option,
-                           d_arg_internal_command_deprecated,
-                           context,
-                           "DEPRECATED");
+    const int status =
+        d_arg_internal_command_warning(_option,
+                                       d_arg_internal_command_deprecated,
+                                       context,
+                                       "DEPRECATED");
 
     return ( (status == D_ARG_OK) &&
              (replacement[0] != '\0') )
@@ -507,7 +528,8 @@ d_arg_command_deprecate_option_name
   CLI11's deprecate_option(app, name): its get_option, whose failure is the
 OptionNotFound it throws, then deprecate_option on what it found.
 */
-int d_arg_command_deprecate_option_name(
+int
+d_arg_command_deprecate_option_name(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _replacement
@@ -521,7 +543,7 @@ int d_arg_command_deprecate_option_name(
     }
 
     struct dj_arg_option* const found = d_arg_command_option(_command,
-                                                            _name);
+                                                             _name);
 
     // no option of the name: CLI11's OptionNotFound
     if (!found)
@@ -548,7 +570,8 @@ int d_arg_command_deprecate_option_name(
  * effect", the value passing.
  */
 D_STATIC
-int d_arg_internal_command_retired(
+int
+d_arg_internal_command_retired(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -576,13 +599,14 @@ int d_arg_internal_command_retired(
  * a flag's `{value}`, a non-standard short name, `-h` - and recording it.
  */
 D_STATIC
-bool d_arg_internal_command_try_names(
+bool
+d_arg_internal_command_try_names(
     struct dj_arg_command* _command,
     const char*            _names
 )
 {
     struct dj_arg_command temporary = { 0 };
-    bool                 named     = false;
+    bool                  named     = false;
 
     // a root of the same parser, with CLI11's help flag
     if ( (d_arg_internal_command_init(&temporary,
@@ -630,7 +654,8 @@ struct dj_arg_internal_command_shape
  * extra-argument switch, then the warning.
  */
 D_STATIC
-int d_arg_internal_command_retire_shape(
+int
+d_arg_internal_command_retire_shape(
     struct dj_arg_option*                       _retired,
     const struct dj_arg_internal_command_shape* _shape
 )
@@ -682,7 +707,8 @@ int d_arg_internal_command_retire_shape(
  * refused definition is, leaving nothing behind.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_retire_in_place(
+struct dj_arg_option*
+d_arg_internal_command_retire_in_place(
     struct dj_arg_command*                      _command,
     struct dj_arg_option*                       _option,
     const char*                                 _names,
@@ -720,7 +746,8 @@ the shape kept, the option removed - when the command owns it - and one
 taking the same values, doing nothing, added in its place; a retired option
 that cannot be given its shape is refused whole.
 */
-struct dj_arg_option* d_arg_command_retire_option(
+struct dj_arg_option*
+d_arg_command_retire_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -742,9 +769,9 @@ struct dj_arg_option* d_arg_command_retire_option(
                               D_ARG_OPTION_ALLOW_EXTRA_ARGS)
     };
     struct dj_arg_buffer  names   = D_ARG_BUFFER_INIT;
-    const int            status  = d_arg_option_name(_option,
-                                                     D_ARG_NAME_ALL,
-                                                     &names);
+    const int             status  = d_arg_option_name(_option,
+                                                      D_ARG_NAME_ALL,
+                                                      &names);
     struct dj_arg_option* retired = NULL;
 
     // the names, written and tried
@@ -776,7 +803,8 @@ d_arg_command_retire_option_name
 otherwise a retired option is added, taking at most one value; one that
 cannot be finished is refused whole.
 */
-struct dj_arg_option* d_arg_command_retire_option_name(
+struct dj_arg_option*
+d_arg_command_retire_option_name(
     struct dj_arg_command* _command,
     const char*            _name
 )
@@ -789,7 +817,7 @@ struct dj_arg_option* d_arg_command_retire_option_name(
     }
 
     struct dj_arg_option* const found = d_arg_command_option(_command,
-                                                            _name);
+                                                             _name);
 
     // one there already
     if (found != NULL)
@@ -798,10 +826,10 @@ struct dj_arg_option* d_arg_command_retire_option_name(
                                            found);
     }
 
-    struct dj_arg_option* const retired = d_arg_command_add_option(
-        _command,
-        _name,
-        "option has been retired and has no effect");
+    struct dj_arg_option* const retired =
+        d_arg_command_add_option(_command,
+                                 _name,
+                                 "option has been retired and has no effect");
 
     // refused, recorded
     if (!retired)
@@ -846,7 +874,8 @@ d_arg_command_clear
 the last parse emptied, every option cleared, then each subcommand in
 turn.
 */
-void d_arg_command_clear(
+void
+d_arg_command_clear(
     struct dj_arg_command* _command
 )
 {

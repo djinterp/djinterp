@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -469,12 +469,14 @@ public:
     /**
      * @brief Adds a timer this one observes but does not own.
      *
+     * @warning Allocates.
+     *
      * @param[in] _target  the timer observed.
      * @pre `_target` outlives this timer; the caller sees to it.
      */
     void observe(
         self_type& _target
-    ) D_NOEXCEPT
+    )
     {
         m_observed.push_back(&_target);
 

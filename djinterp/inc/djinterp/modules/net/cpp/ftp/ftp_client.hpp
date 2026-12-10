@@ -21,11 +21,39 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/ftp/ftp_client.hpp"
+*     ftp::options o;
+*     o.user("anna").password(secret);
+*     ftp::client c(o);
+*     std::string text;
+*     ftp::string_sink sink(text);
+*     if (c.connect("ftp.example.com") == ftp::error::none &&
+*         c.login() == ftp::error::none)
+*         c.retrieve("/pub/file", sink);
+*     c.quit();
+*   The client closes when destroyed. Any functor, or from C++11 any lambda,
+* serves as a sink or source.
+*
+* OPTIONS
+* -------
+*   Each client's ftp::options, whose setters chain: user, password and account,
+* security and require_security, protection and clear_control, data_mode and
+* ignore_pasv_address, verify_peer and verify_host, use_utf8, and the three
+* timeouts.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ftp.h's, through ftp_client.h. Where D_INTERNAL_NET_HAS_INT64 is 0, with
+* no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/ftp/ftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -60,26 +88,26 @@ TABLE OF CONTENTS
          2.  client
 */
 
-#ifndef DJINTERP_NET_FTP_FTP_CLIENT_HPP
-#define DJINTERP_NET_FTP_FTP_CLIENT_HPP 1
+#ifndef DJINTERP_NET_FTP_CLIENT_HPP
+#define DJINTERP_NET_FTP_CLIENT_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memcpy
 #include <string>   // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // io_error; dj_net_error, through it
-#include "../../c/ftp/ftp_client.h"                        // the C client
-#include "../../c/ftp/ftp_command.h"                       // dj_ftp_command
-#include "../../c/ftp/ftp_common.h"                        // dj_ftp_error, d_ftp_error_string
-#include "../../c/ftp/ftp_listing.h"                       // dj_ftp_listing_format
-#include "../../c/ftp/ftp_options.h"                       // dj_ftp_options, dj_ftp_data_mode
-#include "../../c/ftp/ftp_reply.h"                         // dj_ftp_reply
-#include "../../c/ftp/ftp_security.h"                      // dj_ftp_security, dj_ftp_protection
-#include "../../c/ftp/ftp_transfer.h"                      // dj_ftp_data_type
-#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // io_error; dj_net_error, through it
+#include "../../c/ftp/ftp_client.h"      // the C client
+#include "../../c/ftp/ftp_command.h"     // dj_ftp_command
+#include "../../c/ftp/ftp_common.h"      // dj_ftp_error, d_ftp_error_string
+#include "../../c/ftp/ftp_listing.h"     // dj_ftp_listing_format
+#include "../../c/ftp/ftp_options.h"     // dj_ftp_options, dj_ftp_data_mode
+#include "../../c/ftp/ftp_reply.h"       // dj_ftp_reply
+#include "../../c/ftp/ftp_security.h"    // dj_ftp_security, dj_ftp_protection
+#include "../../c/ftp/ftp_transfer.h"    // dj_ftp_data_type
+#include "../../c/net_common.h"          // D_INTERNAL_NET_HAS_INT64
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint16_t, uint32_t
 
@@ -91,9 +119,12 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 
-namespace djinterp {
-namespace net {
-namespace ftp {
+namespace djinterp
+{
+namespace net
+{
+namespace ftp
+{
 
 
 //==============================================================================
@@ -153,7 +184,8 @@ struct error
 // an error in a short static English phrase; to_net gives the io_error it
 // maps to, by the rules net.h gives with dj_net_error.
 inline
-::dj_ftp_error to_c(
+::dj_ftp_error
+to_c(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -161,7 +193,8 @@ inline
 }
 
 inline
-error::value from_c(
+error::value
+from_c(
     ::dj_ftp_error _error
 ) D_NOEXCEPT
 {
@@ -169,7 +202,8 @@ error::value from_c(
 }
 
 inline
-const char* error_string(
+const char*
+error_string(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -177,7 +211,8 @@ const char* error_string(
 }
 
 inline
-io_error::value to_net(
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -220,7 +255,8 @@ struct protection
 // Conversions
 //   to_c and from_c for security and protection.
 inline
-::dj_ftp_security to_c(
+::dj_ftp_security
+to_c(
     security::value _security
 ) D_NOEXCEPT
 {
@@ -228,7 +264,8 @@ inline
 }
 
 inline
-security::value from_c(
+security::value
+from_c(
     ::dj_ftp_security _security
 ) D_NOEXCEPT
 {
@@ -236,7 +273,8 @@ security::value from_c(
 }
 
 inline
-::dj_ftp_protection to_c(
+::dj_ftp_protection
+to_c(
     protection::value _protection
 ) D_NOEXCEPT
 {
@@ -244,7 +282,8 @@ inline
 }
 
 inline
-protection::value from_c(
+protection::value
+from_c(
     ::dj_ftp_protection _protection
 ) D_NOEXCEPT
 {
@@ -275,7 +314,8 @@ struct data_mode
 // Conversions
 //   to_c and from_c for data_mode.
 inline
-::dj_ftp_data_mode to_c(
+::dj_ftp_data_mode
+to_c(
     data_mode::value _mode
 ) D_NOEXCEPT
 {
@@ -283,7 +323,8 @@ inline
 }
 
 inline
-data_mode::value from_c(
+data_mode::value
+from_c(
     ::dj_ftp_data_mode _mode
 ) D_NOEXCEPT
 {
@@ -312,7 +353,8 @@ public:
         ::d_ftp_options_init(&m_options);
     }
 
-    explicit options(
+    explicit
+    options(
         const ::dj_ftp_options& _options
     ) D_NOEXCEPT
         : m_options(_options)
@@ -514,7 +556,8 @@ private:
 // trampolines below adapt either to the C client's callbacks. Each member
 // taking one has a `const` overload too, so a callback written in place -
 // a temporary functor, or an unnamed lambda - binds as well as a named one.
-namespace internal {
+namespace internal
+{
 
     // 3.1.1
     // internal::string_sink
@@ -522,7 +565,8 @@ namespace internal {
     class string_sink
     {
     public:
-        explicit string_sink(
+        explicit
+        string_sink(
             std::string& _out
         ) D_NOEXCEPT
             : m_out(&_out)
@@ -550,7 +594,8 @@ namespace internal {
     class string_source
     {
     public:
-        explicit string_source(
+        explicit
+        string_source(
             const std::string& _data
         ) D_NOEXCEPT
             : m_data(&_data),
@@ -591,7 +636,8 @@ namespace internal {
     //   function: a callback's address as the C client's context, which is
     // never written through; const is restored by the trampoline's Sink.
     template<typename Callback>
-    void* context_of(
+    void*
+    context_of(
         Callback& _callback
     ) D_NOEXCEPT
     {
@@ -602,8 +648,17 @@ namespace internal {
     // internal::sink_call
     //   function: the dj_ftp_sink_fn for a Sink, whose address is the context;
     // Sink may be const-qualified.
+    /**
+     * @brief The dj_ftp_sink_fn for a Sink, whose address is the context.
+     *
+     * @param[in] _context  the Sink, which may be const.
+     * @param[in] _data     the bytes.
+     * @param[in] _size     how many.
+     * @return the Sink's error, as C's.
+     */
     template<typename Sink>
-    ::dj_ftp_error sink_call(
+    ::dj_ftp_error
+    sink_call(
         void*       _context,
         const void* _data,
         std::size_t _size
@@ -619,8 +674,18 @@ namespace internal {
     // internal::source_call
     //   function: the dj_ftp_source_fn for a Source, whose address is the
     // context; Source may be const-qualified.
+    /**
+     * @brief The dj_ftp_source_fn for a Source, whose address is the context.
+     *
+     * @param[in]  _context   the Source, which may be const.
+     * @param[out] _buffer    takes the next bytes.
+     * @param[in]  _capacity  its room.
+     * @param[out] _out_size  how many it took, 0 at the end.
+     * @return the Source's error, as C's.
+     */
     template<typename Source>
-    ::dj_ftp_error source_call(
+    ::dj_ftp_error
+    source_call(
         void*        _context,
         void*        _buffer,
         std::size_t  _capacity,
@@ -638,7 +703,8 @@ namespace internal {
 
 // 3.2    Sessions
 //------------------------------------------------------------------------------
-namespace internal {
+namespace internal
+{
 
 // 3.2.1
 // internal::client_base
@@ -650,9 +716,14 @@ template<typename Derived>
 class client_base
 {
 public:
-    // connect - connects and reads the greeting; a client with a security
-    // layer secures the control connection as the options ask; port 0 picks
-    // 21, or 990 for implicit security
+    /**
+     * @brief Connects and reads the greeting, securing the control connection
+     *        as the options ask.
+     *
+     * @param[in] _host  the host.
+     * @param[in] _port  the port; 0 picks 21, or 990 for implicit security.
+     * @return error::none, or the error, as d_ftp_client_connect's.
+     */
     error::value connect(
         const char* _host,
         uint16_t    _port = 0u
@@ -663,6 +734,14 @@ public:
                                              _port));
     }
 
+    /**
+     * @brief Connects and reads the greeting, securing the control connection
+     *        as the options ask.
+     *
+     * @param[in] _host  the host.
+     * @param[in] _port  the port; 0 picks 21, or 990 for implicit security.
+     * @return error::none, or the error, as d_ftp_client_connect's.
+     */
     error::value connect(
         const std::string& _host,
         uint16_t           _port = 0u
@@ -672,14 +751,25 @@ public:
                        _port);
     }
 
-    // login - USER, PASS, and ACCT as asked; secured, PBSZ and PROT
+    /**
+     * @brief Logs in: USER, PASS and ACCT as asked; secured, PBSZ and PROT.
+     *
+     * @return error::none, or the error, as d_ftp_client_login's.
+     */
     error::value login() D_NOEXCEPT
     {
         return from_c(::d_ftp_client_login(&this->c()));
     }
 
-    // command - one command that neither changes session state nor opens a
-    // data connection: CWD, MKD, DELE, SIZE, MDTM, NOOP, and the like
+    /**
+     * @brief Sends one command that neither changes the session's state nor
+     *        opens a data connection: CWD, MKD, DELE, SIZE, MDTM, NOOP and the
+     *        like.
+     *
+     * @param[in] _command   the command.
+     * @param[in] _argument  its argument, or NULL.
+     * @return error::none, or the error, as d_ftp_client_command's.
+     */
     error::value command(
         ::dj_ftp_command _command,
         const char*      _argument = NULL
@@ -690,7 +780,13 @@ public:
                                              _argument));
     }
 
-    // retrieve - downloads a file into a sink
+    /**
+     * @brief Downloads a file into a sink.
+     *
+     * @param[in]     _path  the file's path.
+     * @param[in,out] _sink  takes the data, in order.
+     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     */
     template<typename Sink>
     error::value retrieve(
         const char* _path,
@@ -703,6 +799,13 @@ public:
                                               internal::context_of(_sink)));
     }
 
+    /**
+     * @brief Downloads a file into a const sink.
+     *
+     * @param[in] _path  the file's path.
+     * @param[in] _sink  takes the data, in order.
+     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     */
     template<typename Sink>
     error::value retrieve(
         const char* _path,
@@ -716,7 +819,13 @@ public:
                           internal::context_of(_sink)));
     }
 
-    // retrieve - downloads a file onto the end of a string
+    /**
+     * @brief Downloads a file onto the end of a string.
+     *
+     * @param[in]     _path  the file's path.
+     * @param[in,out] _out   appended to.
+     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     */
     error::value retrieve(
         const char*  _path,
         std::string& _out
@@ -728,7 +837,13 @@ public:
                         sink);
     }
 
-    // store - uploads a file from a source
+    /**
+     * @brief Uploads a file from a source.
+     *
+     * @param[in]     _path    the file's path.
+     * @param[in,out] _source  gives the data, in order.
+     * @return error::none, or the error, as d_ftp_client_store's.
+     */
     template<typename Source>
     error::value store(
         const char* _path,
@@ -741,6 +856,13 @@ public:
                                            internal::context_of(_source)));
     }
 
+    /**
+     * @brief Uploads a file from a const source.
+     *
+     * @param[in] _path    the file's path.
+     * @param[in] _source  gives the data, in order.
+     * @return error::none, or the error, as d_ftp_client_store's.
+     */
     template<typename Source>
     error::value store(
         const char*   _path,
@@ -754,7 +876,13 @@ public:
                           internal::context_of(_source)));
     }
 
-    // store - uploads a string's bytes as a file
+    /**
+     * @brief Uploads a string's bytes as a file.
+     *
+     * @param[in] _path  the file's path.
+     * @param[in] _data  the bytes.
+     * @return error::none, or the error, as d_ftp_client_store's.
+     */
     error::value store(
         const char*        _path,
         const std::string& _data
@@ -768,6 +896,14 @@ public:
 
     // a string that is not const binds here: to the template above it would
     // bind more tightly, as a callback
+    /**
+     * @brief Uploads a non-const string's bytes as a file: here, not as a
+     *        callback.
+     *
+     * @param[in] _path  the file's path.
+     * @param[in] _data  the bytes.
+     * @return error::none, or the error, as d_ftp_client_store's.
+     */
     error::value store(
         const char*  _path,
         std::string& _data
@@ -777,8 +913,15 @@ public:
                      static_cast<const std::string&>(_data));
     }
 
-    // list - a directory listing into a sink: MLSD where FEAT offered it,
-    // LIST otherwise, the format chosen reported through _out_format
+    /**
+     * @brief Lists a directory into a sink.
+     *
+     * @param[in]     _path        the directory's path, or NULL.
+     * @param[in,out] _sink        takes the listing, in order.
+     * @param[out]    _out_format  the format chosen, MLSD where FEAT offered
+     *                             it, LIST otherwise; may be NULL.
+     * @return error::none, or the error, as d_ftp_client_list's.
+     */
     template<typename Sink>
     error::value list(
         const char*              _path,
@@ -793,6 +936,15 @@ public:
                                           _out_format));
     }
 
+    /**
+     * @brief Lists a directory into a const sink.
+     *
+     * @param[in]  _path        the directory's path, or NULL.
+     * @param[in]  _sink        takes the listing, in order.
+     * @param[out] _out_format  the format chosen, MLSD where FEAT offered it,
+     *                          LIST otherwise; may be NULL.
+     * @return error::none, or the error, as d_ftp_client_list's.
+     */
     template<typename Sink>
     error::value list(
         const char*              _path,
@@ -807,7 +959,15 @@ public:
                                           _out_format));
     }
 
-    // list - a directory listing onto the end of a string
+    /**
+     * @brief Lists a directory onto the end of a string.
+     *
+     * @param[in]     _path        the directory's path, or NULL.
+     * @param[in,out] _out         appended to.
+     * @param[out]    _out_format  the format chosen, MLSD where FEAT offered
+     *                             it, LIST otherwise; may be NULL.
+     * @return error::none, or the error, as d_ftp_client_list's.
+     */
     error::value list(
         const char*              _path,
         std::string&             _out,
@@ -821,7 +981,11 @@ public:
                     _out_format);
     }
 
-    // quit - QUIT, then closes every connection in order
+    /**
+     * @brief Sends QUIT, then closes every connection in order.
+     *
+     * @return error::none, or the error, as d_ftp_client_quit's.
+     */
     error::value quit() D_NOEXCEPT
     {
         return from_c(::d_ftp_client_quit(&this->c()));
@@ -891,12 +1055,10 @@ public:
 
 protected:
     client_base() D_NOEXCEPT
-    {
-    }
+    {}
 
     ~client_base()
-    {
-    }
+    {}
 
     // c - the C client beneath, the derived class's
     ::dj_ftp_client& c() D_NOEXCEPT
@@ -969,4 +1131,4 @@ private:
     #error "ftp_client.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_FTP_FTP_CLIENT_HPP
+#endif  // DJINTERP_NET_FTP_CLIENT_HPP

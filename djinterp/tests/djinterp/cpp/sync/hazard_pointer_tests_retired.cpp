@@ -111,7 +111,7 @@ bool tests_scan_reclaims_an_unprotected_node()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(4);
+    DHazardDomain              domain(4);
     DRetiredList<counted_node> list;
 
     list.retire(new counted_node(1));
@@ -146,13 +146,13 @@ bool tests_scan_spares_a_protected_node()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(4);
+    DHazardDomain              domain(4);
     DRetiredList<counted_node> list;
 
     counted_node* node = new counted_node(7);
 
     // a reader protects it
-    hazard_record* record = domain.acquire();
+    DHazardRecord* record = domain.acquire();
     record->protected_ptr.store(node);
 
     // a writer retires it
@@ -204,7 +204,7 @@ bool tests_scan_compacts_the_survivors()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(8);
+    DHazardDomain              domain(8);
     DRetiredList<counted_node> list;
 
     counted_node* nodes[6];
@@ -216,7 +216,7 @@ bool tests_scan_compacts_the_survivors()
     }
 
     // protect the even-indexed nodes
-    hazard_record* records[3];
+    DHazardRecord* records[3];
     std::size_t    r = 0;
 
     for (i = 0; i < 6; i += 2)
@@ -279,7 +279,7 @@ bool tests_scan_returns_the_reclaimed_count()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(4);
+    DHazardDomain              domain(4);
     DRetiredList<counted_node> list;
     std::size_t                i = 0;
 
@@ -313,7 +313,7 @@ bool tests_scan_with_a_custom_deleter()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(2);
+    DHazardDomain              domain(2);
     DRetiredList<counted_node> list;
 
     static std::atomic<int> custom_calls;
@@ -353,7 +353,7 @@ bool tests_default_retire_deletes_the_node()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(2);
+    DHazardDomain              domain(2);
     DRetiredList<counted_node> list;
 
     list.retire(new counted_node(1));
@@ -491,7 +491,7 @@ bool tests_pending_and_empty_track_the_queue()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    hazard_domain              domain(4);
+    DHazardDomain              domain(4);
     DRetiredList<counted_node> list;
 
     const bool empty_at_start =
@@ -538,7 +538,7 @@ tests_scan_on_an_empty_list_is_a_no_op
 bool tests_scan_on_an_empty_list_is_a_no_op()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain              domain(4);
+    DHazardDomain              domain(4);
     DRetiredList<counted_node> list;
 
     const std::size_t by_scan  = list.scan(domain);

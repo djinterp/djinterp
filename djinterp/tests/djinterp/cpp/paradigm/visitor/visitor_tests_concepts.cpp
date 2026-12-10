@@ -107,7 +107,7 @@ namespace
     // plain_acyclic
     //   fixture: a well-formed acyclic visitor - derives from the root AND from
     // a visitor_of<E> for each element it handles.
-    struct plain_acyclic : acyclic_visitor,
+    struct plain_acyclic : DAcyclicVisitor,
                            DVisitorOf<acyclic_circle>,
                            DVisitorOf<acyclic_rect>
     {
@@ -171,7 +171,7 @@ bool tests_concept_visitable_type()
     // the real elements, with the visitor each of them actually takes
     static_assert(visitable_type<classic_circle, DVisitorBase<std::string> >,
                   "a classic element accepts a visitor_base");
-    static_assert(visitable_type<acyclic_circle, acyclic_visitor>,
+    static_assert(visitable_type<acyclic_circle, DAcyclicVisitor>,
                   "an acyclic element accepts an acyclic_visitor");
     static_assert(visitable_type<static_circle, tag_visitor>,
                   "and a static element accepts its static visitor");
@@ -199,8 +199,8 @@ bool tests_concept_visitable_type_rejects_non_visitable()
                   "nor does a scalar qualify");
 
     // it is the PAIR that is constrained: a classic element has an accept(),
-    // but not one that takes an acyclic_visitor
-    static_assert(!visitable_type<classic_circle, acyclic_visitor>,
+    // but not one that takes an DAcyclicVisitor
+    static_assert(!visitable_type<classic_circle, DAcyclicVisitor>,
                   "a classic element does not accept an acyclic visitor");
     static_assert(visitable_type<classic_circle, DVisitorBase<std::string> >,
                   "while it does accept the visitor it was built for");

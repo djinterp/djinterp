@@ -98,6 +98,47 @@ d_tests_dawk_input_rs(void)
 }
 
 /*
+d_tests_dawk_input_rs_regex
+  A text split by an RS of more than one character, a regular expression.
+  Tests the following:
+  - a match drops out, and the text after the last match is the last record
+  - a match at the text's end leaves no empty record after it
+  - `^` matches at each text's start, and nowhere else
+  - a run of separators, matched whole by `+`, is one
+*/
+bool
+d_tests_dawk_input_rs_regex(void)
+{
+    struct d_tests_dawk_run run;
+
+    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "ab", 2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "xabyabz"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "u", "wab"));
+    D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[x][y][z][w]"));
+    d_tests_dawk_close(&run);
+
+    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "^x", 2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "xaxb"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "u", "xcxd"));
+    D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[][axb][][cxd]"));
+    d_tests_dawk_close(&run);
+
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s:%d]\", $0, FNR }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "\n+", 2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "a\n\n\nb\nc\n\n"));
+    D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[a:1][b:2][c:3]"));
+    d_tests_dawk_close(&run);
+
+    return true;
+}
+
+/*
 d_tests_dawk_input_argv
   A text is an ARGV entry, which a program may see and change.
   Tests the following:

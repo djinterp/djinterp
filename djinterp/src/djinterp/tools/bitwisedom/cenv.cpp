@@ -25,11 +25,12 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::sort, std::find, std::min, std::max
-#include <cctype>     // std::isupper, std::isdigit, std::isspace
-#include <iterator>   // std::back_inserter
-#include <set>        // std::set
-#include <utility>    // std::move
+#include <algorithm>   // std::sort, std::find, std::min, std::max
+#include <cctype>      // std::isupper, std::isdigit, std::isspace
+#include <functional>  // std::function
+#include <iterator>    // std::back_inserter
+#include <set>         // std::set
+#include <utility>     // std::move
 
 
 namespace bitwisedom
@@ -57,18 +58,38 @@ const int RANK_LLONG = 5;
 const long STEP_LIMIT  = 2000000;
 const int  DEPTH_LIMIT = 400;
 
-int long_bits(
-    data_model _model
+/**
+ * @brief Says how many bits long has in a data model: 64 in LP64 only.
+ *
+ * @param[in] _model  the data model.
+ * @return the bits.
+ *
+ * long is 64 bits in LP64 only; LLP64 and ILP32 keep it at 32.
+ */
+int
+long_bits(
+    DDataModel _model
 )
 {
-    return (_model == data_model::lp64) ? 64 : 32;
+    return (_model == DDataModel::lp64) ? 64 : 32;
 }
 
-int rank_bits(
+/**
+ * @brief Says how many bits a rank has in a data model.
+ *
+ * @param[in] _rank   the rank.
+ * @param[in] _model  the data model.
+ * @return the bits.
+ *
+ * Each rank's bits; long by the data model, long long 64.
+ */
+int
+rank_bits(
     int        _rank,
-    data_model _model
+    DDataModel _model
 )
 {
+    // each rank's bits
     switch (_rank)
     {
         case RANK_BOOL:  return 8;
@@ -82,17 +103,30 @@ int rank_bits(
     return 64;
 }
 
-std::string rank_name(
-    int      _rank,
-    bool     _signed,
-    standard _level
+/**
+ * @brief Names a rank, signed or not.
+ *
+ * @param[in] _rank    the rank.
+ * @param[in] _signed  whether it is signed.
+ * @param[in] _level   the language level.
+ * @return the name.
+ *
+ * Each rank's name, signed or not; bool is C23's and C++'s spelling, _Bool the
+ * older C's.
+ */
+std::string
+rank_name(
+    int       _rank,
+    bool      _signed,
+    DStandard _level
 )
 {
+    // each rank's name
     switch (_rank)
     {
         case RANK_BOOL:
             return ( (cpp_level(_level)) ||
-                     (_level == standard::c23) ) ? "bool" : "_Bool";
+                     (_level == DStandard::c23) ) ? "bool" : "_Bool";
 
         case RANK_CHAR:
             return _signed ? "signed char" : "unsigned char";
@@ -113,18 +147,33 @@ std::string rank_name(
     return _signed ? "long long" : "unsigned long long";
 }
 
-c_type make_type(
+/**
+ * @brief Makes a rank's type.
+ *
+ * @param[in] _rank      the rank.
+ * @param[in] _signed    whether it is signed.
+ * @param[in] _settings  the environment's settings.
+ * @param[in] _name      its name; empty for the rank's own.
+ * @return the type: its bits by the data model, its name its own unless one is
+ *         given.
+ *
+ * A rank's type: its bits by the data model, its name its own unless one is
+ * given - a typedef's, say. bool is never signed.
+ */
+DCType
+make_type(
     int                _rank,
     bool               _signed,
-    const c_settings&  _settings,
+    const DCSettings&  _settings,
     const std::string& _name = std::string()
 )
 {
-    c_type made;
+    DCType made;
     made.rank      = _rank;
     made.is_signed = ( (_rank != RANK_BOOL) &&
                        (_signed) );
-    made.bits      = rank_bits(_rank, _settings.model);
+    made.bits      = rank_bits(_rank,
+                               _settings.model);
     made.name      = _name.empty() ? rank_name(_rank,
                                                made.is_signed,
                                                _settings.level)
@@ -133,20 +182,37 @@ c_type make_type(
     return made;
 }
 
-// mask_of
-//   the low _bits bits.
-u64 mask_of(
+/**
+ * @brief Makes a mask of the low bits of a width.
+ *
+ * @param[in] _bits  the width.
+ * @return the mask.
+ *
+ * the low _bits bits.
+ */
+DU64
+mask_of(
     int _bits
 )
 {
-    return (_bits >= 64) ? ~u64(0)
-                         : ((u64(1) << _bits) - 1u);
+    return (_bits >= 64) ? ~DU64(0)
+                         : ((DU64(1) << _bits) - 1u);
 }
 
-u64 type_max(
-    const c_type& _type
+/**
+ * @brief Says the largest value a type holds.
+ *
+ * @param[in] _type  the type.
+ * @return the value.
+ *
+ * A bool's is 1; a signed type's half its range, an unsigned type's all ones.
+ */
+DU64
+type_max(
+    const DCType& _type
 )
 {
+    // bool: 1
     if (_type.rank == RANK_BOOL)
     {
         return 1;
@@ -156,30 +222,49 @@ u64 type_max(
                            : mask_of(_type.bits);
 }
 
-i64 type_min(
-    const c_type& _type
+/**
+ * @brief Says the smallest value a type holds.
+ *
+ * @param[in] _type  the type.
+ * @return the value.
+ *
+ * 0 for an unsigned type; else -(2^(bits-1)), without overflowing on the way.
+ */
+DI64
+type_min(
+    const DCType& _type
 )
 {
+    // unsigned: 0
     if (!_type.is_signed)
     {
         return 0;
     }
 
     // -(2^(bits-1)), without overflowing on the way
-    return -static_cast<i64>(mask_of(_type.bits) >> 1) - 1;
+    return -static_cast<DI64>(mask_of(_type.bits) >> 1) - 1;
 }
 
-// make_value
-//   a value of a type from its bits: cut to the width, and sign-extended
-// when the type is signed; a bool is 0 or 1.
-c_value make_value(
-    const c_type& _type,
-    u64           _raw
+/**
+ * @brief Makes a value of a type from its bits.
+ *
+ * @param[in] _type  the type.
+ * @param[in] _raw   the bits.
+ * @return the value.
+ *
+ * a value of a type from its bits: cut to the width, and sign-extended when the
+ * type is signed; a bool is 0 or 1.
+ */
+DCValue
+make_value(
+    const DCType& _type,
+    DU64          _raw
 )
 {
-    c_value made;
+    DCValue made;
     made.type = _type;
 
+    // bool: 0 or 1
     if (_type.rank == RANK_BOOL)
     {
         made.bits = (_raw != 0) ? 1u : 0u;
@@ -187,9 +272,10 @@ c_value make_value(
         return made;
     }
 
-    const u64 mask = mask_of(_type.bits);
-    u64       bits = _raw & mask;
+    const DU64 mask = mask_of(_type.bits);
+    DU64       bits = _raw & mask;
 
+    // signed, narrower than 64 bits, with its top bit set: extended
     if ( (_type.is_signed) &&
          (_type.bits < 64) &&
          (((bits >> (_type.bits - 1)) & 1u) != 0) )
@@ -202,47 +288,69 @@ c_value make_value(
     return made;
 }
 
-// value_text
-//   a value as a number: signed or unsigned as its type is.
-std::string value_text(
-    const c_value& _value
+/**
+ * @brief Writes a value as a number.
+ *
+ * @param[in] _value  the value.
+ * @return the text.
+ *
+ * a value as a number: signed or unsigned as its type is.
+ */
+std::string
+value_text(
+    const DCValue& _value
 )
 {
     return _value.type.is_signed ? format_signed(_value.as_signed())
                                  : format_dec(_value.bits);
 }
 
-// fits
-//   whether a value is one a type can hold.
-bool fits(
-    const c_value& _value,
-    const c_type&  _type
+/**
+ * @brief Whether a value is one a type can hold.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _type   the type.
+ * @return `true` if the value is within the type's range.
+ */
+bool
+fits(
+    const DCValue& _value,
+    const DCType&  _type
 )
 {
+    // a signed value
     if (_value.type.is_signed)
     {
-        const i64 number = _value.as_signed();
+        const DI64 number = _value.as_signed();
 
+        // negative: only a signed type can hold it
         if (number < 0)
         {
             return ( (_type.is_signed) &&
                      (number >= type_min(_type)) );
         }
 
-        return (static_cast<u64>(number) <= type_max(_type));
+        return (static_cast<DU64>(number) <= type_max(_type));
     }
 
     return (_value.bits <= type_max(_type));
 }
 
-// typedef_type
-//   the type one of the standard typedef names stands for, by the data
-// model: <stdint.h>'s, <stddef.h>'s, and the character types C makes
-// typedefs of and C++ keywords.
-bool typedef_type(
+/**
+ * @brief Finds the type one of the standard typedef names stands for, by the
+ *        data model: <stdint.h>'s, <stddef.h>'s, and the character types C
+ *        makes typedefs of and C++ keywords.
+ *
+ * @param[in]  _name      the name.
+ * @param[in]  _settings  the level and the data model.
+ * @param[out] _out       the type, named as the typedef is.
+ * @return `true` if it is one of them.
+ */
+bool
+typedef_type(
     const std::string& _name,
-    const c_settings&  _settings,
-    c_type&            _out
+    const DCSettings&  _settings,
+    DCType&            _out
 )
 {
     struct entry
@@ -252,9 +360,9 @@ bool typedef_type(
         bool        is_signed;
     };
 
-    const bool lp64  = (_settings.model == data_model::lp64);
-    const bool llp64 = (_settings.model == data_model::llp64);
-    const bool ilp32 = (_settings.model == data_model::ilp32);
+    const bool lp64  = (_settings.model == DDataModel::lp64);
+    const bool llp64 = (_settings.model == DDataModel::llp64);
+    const bool ilp32 = (_settings.model == DDataModel::ilp32);
     const int  wide  = lp64 ? RANK_LONG : RANK_LLONG;
     const int  ptr   = lp64 ? RANK_LONG : (ilp32 ? RANK_INT : RANK_LLONG);
     const int  fast  = lp64 ? RANK_LONG : RANK_INT;
@@ -298,11 +406,16 @@ bool typedef_type(
         { "_Bool",          RANK_BOOL,  false },
         { "bool",           RANK_BOOL,  false } };
 
+    // each name
     for (const entry& each : table)
     {
+        // this one
         if (_name == each.name)
         {
-            _out = make_type(each.rank, each.is_signed, _settings, _name);
+            _out = make_type(each.rank,
+                             each.is_signed,
+                             _settings,
+                             _name);
 
             return true;
         }
@@ -311,28 +424,41 @@ bool typedef_type(
     return false;
 }
 
-// usual
-//   the usual arithmetic conversions' common type, of operands already
-// promoted. A result the same as an operand keeps that operand's name.
-c_type usual(
-    const c_type&     _left,
-    const c_type&     _right,
-    const c_settings& _settings
+/**
+ * @brief Finds the common type of the usual arithmetic conversions, of operands
+ *        already promoted.
+ *
+ * @param[in] _left      the left operand's type.
+ * @param[in] _right     the right operand's type.
+ * @param[in] _settings  the environment's settings.
+ * @return the type.
+ *
+ * the usual arithmetic conversions' common type, of operands already promoted.
+ * A result the same as an operand keeps that operand's name.
+ */
+DCType
+usual(
+    const DCType&     _left,
+    const DCType&     _right,
+    const DCSettings& _settings
 )
 {
+    // the same type
     if (_left.same(_right))
     {
         return _left;
     }
 
+    // both signed, or both unsigned: the higher rank
     if (_left.is_signed == _right.is_signed)
     {
         return (_left.rank >= _right.rank) ? _left : _right;
     }
 
-    const c_type& unsigned_one = _left.is_signed ? _right : _left;
-    const c_type& signed_one   = _left.is_signed ? _left : _right;
+    const DCType& unsigned_one = _left.is_signed ? _right : _left;
+    const DCType& signed_one   = _left.is_signed ? _left : _right;
 
+    // the unsigned one of no lower rank
     if (unsigned_one.rank >= signed_one.rank)
     {
         return unsigned_one;
@@ -344,41 +470,65 @@ c_type usual(
         return signed_one;
     }
 
-    return make_type(signed_one.rank, false, _settings);
+    return make_type(signed_one.rank,
+                     false,
+                     _settings);
 }
 
-// promoted
-//   the integer promotions: anything of lower rank than int becomes int,
-// which holds every value of every narrower type here.
-c_type promoted(
-    const c_type&     _type,
-    const c_settings& _settings
+/**
+ * @brief Applies the integer promotions to a type.
+ *
+ * @param[in] _type      the type.
+ * @param[in] _settings  the environment's settings.
+ * @return the type promoted.
+ *
+ * the integer promotions: anything of lower rank than int becomes int, which
+ * holds every value of every narrower type here.
+ */
+DCType
+promoted(
+    const DCType&     _type,
+    const DCSettings& _settings
 )
 {
+    // lower than int
     if (_type.rank < RANK_INT)
     {
-        return make_type(RANK_INT, true, _settings);
+        return make_type(RANK_INT,
+                         true,
+                         _settings);
     }
 
     return _type;
 }
 
-/*
-literal_type
-  The type C gives an integer literal: the first of its list that holds its
-value. The list depends on the suffix and on whether it is written in
-decimal, which only ever looks for signed types.
-*/
-bool literal_type(
-    const c_literal&  _literal,
-    const c_settings& _settings,
-    c_type&           _out,
+/**
+ * @brief Finds the type C gives an integer literal.
+ *
+ * @param[in]  _literal   the literal, decoded.
+ * @param[in]  _settings  the level and the data model.
+ * @param[out] _out       its type.
+ * @param[out] _problem   what is wrong, when something is; may be set on
+ *                        success.
+ * @return `true` for a type, with `_problem` set for a decimal too big for
+ *         every signed type; `false` for a _BitInt literal.
+ *
+ * The first type of its list that holds its value. The list depends on the
+ * suffix and on whether it is written in decimal, which only ever looks for
+ * signed types.
+ */
+bool
+literal_type(
+    const DCLiteral&  _literal,
+    const DCSettings& _settings,
+    DCType&           _out,
     std::string&      _problem
 )
 {
     std::vector<std::pair<int, bool>> list;
-    const bool decimal = (_literal.base == 10);
+    const bool                        decimal = (_literal.base == 10);
 
+    // _BitInt
     if (_literal.bit_precise)
     {
         _problem = "a _BitInt literal (wb) is not evaluated here";
@@ -386,38 +536,50 @@ bool literal_type(
         return false;
     }
 
+    // z: the pointer-sized type
     if (_literal.size)
     {
-        const int ptr = (_settings.model == data_model::lp64)  ? RANK_LONG
-                      : (_settings.model == data_model::ilp32) ? RANK_INT
+        const int ptr = (_settings.model == DDataModel::lp64)  ? RANK_LONG
+                      : (_settings.model == DDataModel::ilp32) ? RANK_INT
                                                                : RANK_LLONG;
 
-        list.emplace_back(ptr, !_literal.is_unsigned);
+        list.emplace_back(ptr,
+                          !_literal.is_unsigned);
     }
     else if (_literal.is_unsigned)
     {
+        // unsigned: each unsigned type from its suffix's
         for (int rank = RANK_INT + _literal.longs; rank <= RANK_LLONG; ++rank)
         {
-            list.emplace_back(rank, false);
+            list.emplace_back(rank,
+                              false);
         }
     }
     else
     {
+        // signed: each type from its suffix's
         for (int rank = RANK_INT + _literal.longs; rank <= RANK_LLONG; ++rank)
         {
-            list.emplace_back(rank, true);
+            list.emplace_back(rank,
+                              true);
 
+            // hex, octal and binary try the unsigned one too
             if (!decimal)
             {
-                list.emplace_back(rank, false);
+                list.emplace_back(rank,
+                                  false);
             }
         }
     }
 
+    // each type of the list
     for (const std::pair<int, bool>& each : list)
     {
-        const c_type candidate = make_type(each.first, each.second, _settings);
+        const DCType candidate = make_type(each.first,
+                                           each.second,
+                                           _settings);
 
+        // the first that holds it
         if (_literal.value <= type_max(candidate))
         {
             _out = candidate;
@@ -428,17 +590,24 @@ bool literal_type(
 
     // a decimal too large for every signed type: the compilers make it
     // unsigned, and say so
-    _out     = make_type(RANK_LLONG, false, _settings);
+    _out     = make_type(RANK_LLONG,
+                         false,
+                         _settings);
     _problem = "is too large for every signed type; it is taken as "
                "unsigned long long";
 
     return true;
 }
 
-// is_reserved_name
-//   a name the implementation keeps: an underscore and a capital, or two
-// underscores at the start.
-bool is_reserved_name(
+/**
+ * @brief Whether a name is one the implementation keeps.
+ *
+ * @param[in] _name  the name.
+ * @return `true` for an underscore and a capital, or two underscores, at the
+ *         start.
+ */
+bool
+is_reserved_name(
     const std::string& _name
 )
 {
@@ -448,19 +617,26 @@ bool is_reserved_name(
                (std::isupper(static_cast<unsigned char>(_name[1]))) ) );
 }
 
-// looks_like_macro
-//   a name written as macros are: capitals, digits and underscores, with
-// at least two letters.
-bool looks_like_macro(
+/**
+ * @brief Whether a name is written as macros are.
+ *
+ * @param[in] _name  the name.
+ * @return `true` for capitals, digits and underscores, with at least two
+ *         letters.
+ */
+bool
+looks_like_macro(
     const std::string& _name
 )
 {
     int letters = 0;
 
+    // each character
     for (char each : _name)
     {
         const unsigned char c = static_cast<unsigned char>(each);
 
+        // a capital
         if (std::isupper(c))
         {
             ++letters;
@@ -475,37 +651,44 @@ bool looks_like_macro(
     return (letters >= 2);
 }
 
-
 //==============================================================================
 // 2.  THE STANDARD HEADERS
 //==============================================================================
 
-/*
-standard_text
-  What the standard headers and the compiler define, as #define lines: the
-data model decides the 64-bit types' suffixes and the pointer-sized types,
-and the language and level decide <stdbool.h> and the version macros.
-*/
-std::string standard_text(
-    const c_settings& _settings
+/**
+ * @brief Writes what the standard headers and the compiler define, as #define
+ *        lines.
+ *
+ * @param[in] _settings  the environment's settings.
+ * @return the lines.
+ *
+ * What the standard headers and the compiler define, as #define lines: the data
+ * model decides the 64-bit types' suffixes and the pointer-sized types, and the
+ * language and level decide <stdbool.h> and the version macros.
+ *
+ * Long on purpose: it is a table, one #define line for each macro the standard
+ * headers and the compiler give, by data model, language and level.
+ */
+std::string
+standard_text(
+    const DCSettings& _settings
 )
 {
-    const bool lp64   = (_settings.model == data_model::lp64);
-    const bool llp64  = (_settings.model == data_model::llp64);
-    const bool ilp32  = (_settings.model == data_model::ilp32);
-    const bool cpp    = cpp_level(_settings.level);
-    const char* l64   = lp64 ? "L" : "LL";
-    const std::string s64 = l64;
-    const std::string ptr_max = lp64  ? "9223372036854775807L"
-                              : ilp32 ? "2147483647"
-                                      : "9223372036854775807LL";
+    const bool        lp64     = (_settings.model == DDataModel::lp64);
+    const bool        llp64    = (_settings.model == DDataModel::llp64);
+    const bool        ilp32    = (_settings.model == DDataModel::ilp32);
+    const bool        cpp      = cpp_level(_settings.level);
+    const char*       l64      = lp64 ? "L" : "LL";
+    const std::string s64      = l64;
+    const std::string ptr_max  = lp64  ? "9223372036854775807L"
+                               : ilp32 ? "2147483647"
+                                       : "9223372036854775807LL";
     const std::string ptr_umax = lp64  ? "0xFFFFFFFFFFFFFFFFUL"
                                : ilp32 ? "0xFFFFFFFFU"
                                        : "0xFFFFFFFFFFFFFFFFULL";
-    std::string out;
+    std::string       out;
 
-    // define
-    //   one line of the text
+    // define: one line of the text
     auto define = [&out](const std::string& _line)
     {
         out += "#define " + _line + "\n";
@@ -525,6 +708,7 @@ std::string standard_text(
     define("INT64_MAX 9223372036854775807" + s64);
     define("UINT64_MAX 0xFFFFFFFFFFFFFFFFU" + s64);
 
+    // each width's least types
     for (const char* bits : { "8", "16", "32", "64" })
     {
         const std::string n = bits;
@@ -580,11 +764,11 @@ std::string standard_text(
     if (cpp)
     {
         const char* version =
-            (_settings.level == standard::cpp98) ? "199711L"
-          : (_settings.level == standard::cpp11) ? "201103L"
-          : (_settings.level == standard::cpp14) ? "201402L"
-          : (_settings.level == standard::cpp17) ? "201703L"
-          : (_settings.level == standard::cpp20) ? "202002L"
+            (_settings.level == DStandard::cpp98) ? "199711L"
+          : (_settings.level == DStandard::cpp11) ? "201103L"
+          : (_settings.level == DStandard::cpp14) ? "201402L"
+          : (_settings.level == DStandard::cpp17) ? "201703L"
+          : (_settings.level == DStandard::cpp20) ? "202002L"
                                                  : "202302L";
 
         define("NULL 0");
@@ -593,16 +777,17 @@ std::string standard_text(
     else
     {
         const char* version =
-            (_settings.level == standard::c99) ? "199901L"
-          : (_settings.level == standard::c11) ? "201112L"
-          : (_settings.level == standard::c17) ? "201710L"
+            (_settings.level == DStandard::c99) ? "199901L"
+          : (_settings.level == DStandard::c11) ? "201112L"
+          : (_settings.level == DStandard::c17) ? "201710L"
                                                : "202311L";
 
         define("NULL ((void*)0)");
         define("__STDC__ 1");
         define(std::string("__STDC_VERSION__ ") + version);
 
-        if (_settings.level != standard::c23)
+        // <stdbool.h>'s, before C23 made them keywords
+        if (_settings.level != DStandard::c23)
         {
             define("bool _Bool");
             define("true 1");
@@ -633,66 +818,99 @@ std::string standard_text(
     return out;
 }
 
-
 //==============================================================================
 // 3.  EXPANSION
 //==============================================================================
 
-// hideset
+// DHideset
 //   type: the macros a token may no longer be replaced by, as sorted ids.
-using hideset = std::vector<int>;
+using DHideset = std::vector<int>;
 
-hideset hs_union(
-    const hideset& _a,
-    const hideset& _b
+/**
+ * @brief Unites two hide sets.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return the union.
+ *
+ * The two sorted, merged.
+ */
+DHideset
+hs_union(
+    const DHideset& _a,
+    const DHideset& _b
 )
 {
-    hideset out;
+    DHideset out;
 
-    std::set_union(_a.begin(), _a.end(),
-                   _b.begin(), _b.end(),
+    std::set_union(_a.begin(),
+                   _a.end(),
+                   _b.begin(),
+                   _b.end(),
                    std::back_inserter(out));
 
     return out;
 }
 
-hideset hs_intersect(
-    const hideset& _a,
-    const hideset& _b
+/**
+ * @brief Intersects two hide sets.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return the intersection.
+ *
+ * The two sorted, intersected.
+ */
+DHideset
+hs_intersect(
+    const DHideset& _a,
+    const DHideset& _b
 )
 {
-    hideset out;
+    DHideset out;
 
-    std::set_intersection(_a.begin(), _a.end(),
-                          _b.begin(), _b.end(),
+    std::set_intersection(_a.begin(),
+                          _a.end(),
+                          _b.begin(),
+                          _b.end(),
                           std::back_inserter(out));
 
     return out;
 }
 
-bool hs_has(
-    const hideset& _set,
-    int            _id
+/**
+ * @brief Whether a hide set holds a macro.
+ *
+ * @param[in] _set  the hide set, sorted.
+ * @param[in] _id   the macro's id.
+ * @return `true` if it holds it.
+ */
+bool
+hs_has(
+    const DHideset& _set,
+    int             _id
 )
 {
-    return std::binary_search(_set.begin(), _set.end(), _id);
+    return std::binary_search(_set.begin(),
+                              _set.end(),
+                              _id);
 }
 
-// xtok
+// DXtok
 //   struct: a token in expansion: the token, its hide set, and the
 // invocation it came out of (-1: the text being evaluated).
-struct xtok
+struct DXtok
 {
-    c_token tok;
-    hideset hide;
-    int     origin = -1;
+    DCToken  tok;
+    DHideset hide;
+    int      origin = -1;
 };
 
-// invocation
+// DInvocation
 //   struct: one macro replaced, as it was written. `parent` is the
 // invocation its name came out of; `line` and `column` where it stands in
 // the evaluated text, or where its outermost ancestor does.
-struct invocation
+struct DInvocation
 {
     std::string name;
     std::string text;
@@ -701,21 +919,31 @@ struct invocation
     int         column = 0;
 };
 
-// trimmed
-//   tokens spelled, without the space the first one may lead with.
-std::string trimmed(
-    const std::vector<xtok>& _tokens
+/**
+ * @brief Spells tokens, without the space the first one may lead with.
+ *
+ * @param[in] _tokens  the tokens.
+ * @return the text.
+ *
+ * tokens spelled, without the space the first one may lead with.
+ */
+std::string
+trimmed(
+    const std::vector<DXtok>& _tokens
 )
 {
     std::string out;
 
-    for (const xtok& each : _tokens)
+    // each token
+    for (const DXtok& each : _tokens)
     {
-        if (each.tok.kind == c_class::placemarker)
+        // a placemarker: nothing
+        if (each.tok.kind == DCClass::placemarker)
         {
             continue;
         }
 
+        // a space before it, after the first
         if ( (!out.empty()) &&
              (each.tok.has(C_LEADING_SPACE)) )
         {
@@ -728,13 +956,21 @@ std::string trimmed(
     return out;
 }
 
-// set_leading
-//   gives a token, or takes from it, the space before it.
-void set_leading(
-    c_token& _token,
+/**
+ * @brief Gives a token, or takes from it, the space before it.
+ *
+ * @param[in,out] _token  the token.
+ * @param[in]     _space  whether it has one.
+ *
+ * gives a token, or takes from it, the space before it.
+ */
+void
+set_leading(
+    DCToken& _token,
     bool     _space
 )
 {
+    // with a space, or without
     if (_space)
     {
         _token.flags |= C_LEADING_SPACE;
@@ -747,48 +983,72 @@ void set_leading(
     return;
 }
 
-// expander
+// DExpander
 //   class: one expansion: the records of its invocations, and its
 // diagnostics.
-class expander
+class DExpander
 {
 public:
-    expander(
-        const c_env&               _env,
+    /**
+     * @brief Makes an expander.
+     *
+     * @param[in]     _env          the environment.
+     * @param[in]     _if_mode      whether this is an #if.
+     * @param[in,out] _diagnostics  where diagnostics go.
+     *
+     * Keeps the environment, whether this is an #if, and where diagnostics go.
+     */
+    DExpander(
+        const DCEnv&               _env,
         bool                       _if_mode,
-        std::vector<c_diagnostic>& _diagnostics
+        std::vector<DCDiagnostic>& _diagnostics
     )
         : m_env(_env),
           m_if_mode(_if_mode),
           m_diagnostics(_diagnostics)
     {}
 
-    std::vector<invocation> records;
-    std::vector<std::string> tested;   // names `defined` asked about
+    std::vector<DInvocation> records;
+    std::vector<std::string> tested;  // names `defined` asked about
 
-    // run
-    //   a token list, expanded through: every macro replaced, and the
-    // replacements rescanned with what follows them.
-    std::vector<xtok> run(
-        std::vector<xtok> _tokens
+    /**
+     * @brief Expands a token list through.
+     *
+     * @param[in] _tokens  the tokens.
+     * @return the tokens: every macro replaced, and the replacements rescanned
+     *         with what follows them.
+     *
+     * a token list, expanded through: every macro replaced, and the
+     * replacements rescanned with what follows them.
+     *
+     * Long on purpose: the expander's loop, a case for each thing a name can be
+     * here; the cases share the work list, the output and the step count.
+     */
+    std::vector<DXtok> run(
+        std::vector<DXtok> _tokens
     )
     {
-        std::vector<xtok> work(_tokens.rbegin(), _tokens.rend());
-        std::vector<xtok> out;
+        std::vector<DXtok> work(_tokens.rbegin(),
+                                _tokens.rend());
+        std::vector<DXtok> out;
 
+        // token by token, the next on top
         while (!work.empty())
         {
+            // past the step limit
             if (++m_steps > STEP_LIMIT)
             {
+                // said once
                 if (!m_overrun)
                 {
                     m_overrun = true;
-                    report(c_problem::expansion,
+                    report(DCProblem::expansion,
                            "the expansion is too large to follow (a macro "
                            "that grows without end?)",
                            work.back());
                 }
 
+                // the rest as it is
                 while (!work.empty())
                 {
                     out.push_back(std::move(work.back()));
@@ -798,43 +1058,51 @@ public:
                 break;
             }
 
-            xtok current = std::move(work.back());
+            DXtok current = std::move(work.back());
             work.pop_back();
 
-            if (current.tok.kind != c_class::identifier)
+            // not a name
+            if (current.tok.kind != DCClass::identifier)
             {
                 out.push_back(std::move(current));
 
                 continue;
             }
 
+            // an #if's own operator, answered
             if ( (m_if_mode) &&
-                 (if_operator(current, work, out)) )
+                 (m_if_operator(current,
+                                work,
+                                out)) )
             {
                 continue;
             }
 
+            // __LINE__: the token's line
             if (current.tok.text == "__LINE__")
             {
-                current.tok.kind = c_class::number;
+                current.tok.kind = DCClass::number;
                 current.tok.text =
-                    std::to_string(std::max(1, current.tok.line));
+                    std::to_string(std::max(1,
+                                            current.tok.line));
                 out.push_back(std::move(current));
 
                 continue;
             }
 
+            // __COUNTER__: the next number
             if (current.tok.text == "__COUNTER__")
             {
-                current.tok.kind = c_class::number;
+                current.tok.kind = DCClass::number;
                 current.tok.text = std::to_string(m_counter++);
                 out.push_back(std::move(current));
 
                 continue;
             }
 
-            const c_macro* macro = m_env.find(current.tok.text);
+            const DCMacro* macro = m_env.find(current.tok.text);
 
+            // no macro
             if (macro == nullptr)
             {
                 out.push_back(std::move(current));
@@ -842,27 +1110,35 @@ public:
                 continue;
             }
 
-            const int id = id_of(macro->name);
+            const int id = m_id_of(macro->name);
 
-            if (hs_has(current.hide, id))
+            // a macro already being replaced here
+            if (hs_has(current.hide,
+                       id))
             {
                 out.push_back(std::move(current));
 
                 continue;
             }
 
+            // object-like
             if (!macro->function_like)
             {
-                const int record = record_of(*macro,
-                                             current,
-                                             std::vector<std::vector<xtok>>());
-                const hideset hide = hs_union(current.hide, hideset{ id });
+                // an object-like macro takes no arguments
+                const std::vector<std::vector<DXtok>> no_args;
 
-                push_front(work, substitute(*macro,
-                                            std::vector<std::vector<xtok>>(),
-                                            hide,
-                                            record,
-                                            current.tok.flags));
+                const int      record = m_record_of(*macro,
+                                                    current,
+                                                    no_args);
+                const DHideset hide   = hs_union(current.hide,
+                                                 DHideset{ id });
+
+                m_push_front(work,
+                             m_substitute(*macro,
+                                          no_args,
+                                          hide,
+                                          record,
+                                          current.tok.flags));
 
                 continue;
             }
@@ -876,55 +1152,79 @@ public:
                 continue;
             }
 
-            std::vector<std::vector<xtok>> args;
-            std::vector<xtok>              consumed;
-            xtok                           close;
+            std::vector<std::vector<DXtok>> args;
+            std::vector<DXtok>              consumed;
+            DXtok                           close;
 
-            if (!collect(*macro, work, args, consumed, close))
+            // arguments that never close
+            if (!m_collect(*macro,
+                           work,
+                           args,
+                           consumed,
+                           close))
             {
-                report(c_problem::arguments,
+                report(DCProblem::arguments,
                        "the arguments to " + macro->name + " never close",
                        current);
                 out.push_back(std::move(current));
-                out.insert(out.end(), consumed.begin(), consumed.end());
+                out.insert(out.end(),
+                           consumed.begin(),
+                           consumed.end());
 
                 continue;
             }
 
             std::string problem;
 
-            if (!arity(*macro, args, problem))
+            // the wrong number of them
+            if (!m_arity(*macro,
+                         args,
+                         problem))
             {
-                report(c_problem::arguments, problem, current);
+                report(DCProblem::arguments,
+                       problem,
+                       current);
                 out.push_back(std::move(current));
-                out.insert(out.end(), consumed.begin(), consumed.end());
+                out.insert(out.end(),
+                           consumed.begin(),
+                           consumed.end());
 
                 continue;
             }
 
-            const int     record = record_of(*macro, current, args);
-            const hideset hide   = hs_union(hs_intersect(current.hide,
-                                                         close.hide),
-                                            hideset{ id });
+            const int      record = m_record_of(*macro,
+                                                current,
+                                                args);
+            const DHideset hide   = hs_union(hs_intersect(current.hide,
+                                                          close.hide),
+                                             DHideset{ id });
 
-            push_front(work, substitute(*macro,
-                                        args,
-                                        hide,
-                                        record,
-                                        current.tok.flags));
+            m_push_front(work,
+                         m_substitute(*macro,
+                                      args,
+                                      hide,
+                                      record,
+                                      current.tok.flags));
         }
 
         return out;
     }
 
-    // chain_of
-    //   the invocations a token came out of, innermost first.
+    /**
+     * @brief Lists the invocations a token came out of, innermost first.
+     *
+     * @param[in] _origin  the token's invocation record.
+     * @return their names.
+     *
+     * the invocations a token came out of, innermost first.
+     */
     std::vector<std::string> chain_of(
         int _origin
     ) const
     {
         std::vector<std::string> chain;
 
+        // each invocation, out to the text
         for (int at = _origin;
              at >= 0;
              at = records[static_cast<std::size_t>(at)].parent)
@@ -935,15 +1235,23 @@ public:
         return chain;
     }
 
-    // place_of
-    //   where a token stands in the evaluated text: its own place, or its
-    // outermost invocation's.
+    /**
+     * @brief Says where a token stands in the evaluated text.
+     *
+     * @param[in]  _token   the token.
+     * @param[out] _line    receives its line.
+     * @param[out] _column  receives its column.
+     *
+     * where a token stands in the evaluated text: its own place, or its
+     * outermost invocation's.
+     */
     void place_of(
-        const xtok& _token,
-        int&        _line,
-        int&        _column
+        const DXtok& _token,
+        int&         _line,
+        int&         _column
     ) const
     {
+        // the text's own token
         if (_token.origin < 0)
         {
             _line   = _token.tok.line;
@@ -952,45 +1260,60 @@ public:
             return;
         }
 
-        const invocation& at = records[static_cast<std::size_t>(_token.origin)];
+        const std::size_t  origin = static_cast<std::size_t>(_token.origin);
+        const DInvocation& at     = records[origin];
         _line   = at.line;
         _column = at.column;
 
         return;
     }
 
+    /**
+     * @brief Says an error, with the chain of invocations the token came out of
+     *        and its place in the evaluated text.
+     *
+     * @param[in] _problem  the problem.
+     * @param[in] _message  the message.
+     * @param[in] _where    the token it is about.
+     *
+     * An error, with the chain of invocations the token came out of and its
+     * place in the evaluated text.
+     */
     void report(
-        c_problem          _problem,
+        DCProblem          _problem,
         const std::string& _message,
-        const xtok&        _where
+        const DXtok&       _where
     )
     {
-        c_diagnostic made;
-        made.level   = c_level::error;
+        DCDiagnostic made;
+        made.level   = DCLevel::error;
         made.problem = _problem;
         made.message = _message;
         made.chain   = chain_of(_where.origin);
-        place_of(_where, made.line, made.column);
+        place_of(_where,
+                 made.line,
+                 made.column);
         m_diagnostics.push_back(std::move(made));
 
         return;
     }
 
 private:
-    const c_env&               m_env;
-    bool                       m_if_mode;
-    std::vector<c_diagnostic>& m_diagnostics;
-    std::map<std::string, int> m_ids;
-    long                       m_steps   = 0;
-    bool                       m_overrun = false;
-    int                        m_counter = 0;
-
-    int id_of(
+    /**
+     * @brief Numbers a macro name, in the order first met, for hide sets.
+     *
+     * @param[in] _name  the name.
+     * @return the number.
+     *
+     * Each macro name its number, in the order first met, for hide sets.
+     */
+    int m_id_of(
         const std::string& _name
     )
     {
         const auto found = m_ids.find(_name);
 
+        // numbered already
         if (found != m_ids.end())
         {
             return found->second;
@@ -1002,14 +1325,21 @@ private:
         return id;
     }
 
-    // push_front
-    //   tokens put back on top of the work, first on top.
+    /**
+     * @brief Puts tokens back on top of the work, first on top.
+     *
+     * @param[in,out] _work    the work list.
+     * @param[in,out] _tokens  the tokens, moved.
+     *
+     * tokens put back on top of the work, first on top.
+     */
     static
-    void push_front(
-        std::vector<xtok>&  _work,
-        std::vector<xtok>&& _tokens
+    void m_push_front(
+        std::vector<DXtok>&  _work,
+        std::vector<DXtok>&& _tokens
     )
     {
+        // each, the last first
         for (std::size_t i = _tokens.size(); i-- > 0; )
         {
             _work.push_back(std::move(_tokens[i]));
@@ -1018,34 +1348,46 @@ private:
         return;
     }
 
-    /*
-    if_operator
-      In an #if, `defined` answers from the table without expanding its
-    name, and the __has_ operators, which ask about things this
-    environment has not seen, answer 0.
-    */
-    bool if_operator(
-        const xtok&        _current,
-        std::vector<xtok>& _work,
-        std::vector<xtok>& _out
+    /**
+     * @brief Answers an #if's own operators: defined, and the __has_ operators.
+     *
+     * @param[in]     _current  the name just taken from the work.
+     * @param[in,out] _work     the tokens still to be read, the next on top.
+     * @param[in,out] _out      the tokens expanded so far.
+     * @return `true` if the name was one of them, its answer put out; `false`
+     *         for any other name.
+     *
+     * defined answers from the table without expanding its name, and the __has_
+     * operators, which ask about things this environment has not seen, answer
+     * 0.
+     */
+    bool m_if_operator(
+        const DXtok&        _current,
+        std::vector<DXtok>& _work,
+        std::vector<DXtok>& _out
     )
     {
         const std::string& name = _current.tok.text;
 
+        // defined
         if (name == "defined")
         {
             const bool paren = ( (!_work.empty()) &&
                                  (_work.back().tok.is("(")) );
 
+            // in parentheses
             if (paren)
             {
                 _work.pop_back();
             }
 
+            // no name
             if ( (_work.empty()) ||
-                 (_work.back().tok.kind != c_class::identifier) )
+                 (_work.back().tok.kind != DCClass::identifier) )
             {
-                report(c_problem::syntax, "'defined' needs a name", _current);
+                report(DCProblem::syntax,
+                       "'defined' needs a name",
+                       _current);
 
                 return true;
             }
@@ -1053,8 +1395,10 @@ private:
             const std::string tested_name = _work.back().tok.text;
             _work.pop_back();
 
+            // its closing parenthesis
             if (paren)
             {
+                // there
                 if ( (!_work.empty()) &&
                      (_work.back().tok.is(")")) )
                 {
@@ -1062,7 +1406,7 @@ private:
                 }
                 else
                 {
-                    report(c_problem::syntax,
+                    report(DCProblem::syntax,
                            "'defined(" + tested_name + "' is missing its ')'",
                            _current);
                 }
@@ -1070,16 +1414,19 @@ private:
 
             tested.push_back(tested_name);
 
-            xtok answer = _current;
-            answer.tok.kind = c_class::number;
+            DXtok answer = _current;
+            answer.tok.kind = DCClass::number;
             answer.tok.text = (m_env.find(tested_name) != nullptr) ? "1" : "0";
             _out.push_back(std::move(answer));
 
             return true;
         }
 
-        if ( (name.compare(0, 6, "__has_") != 0) ||
-             (_work.empty())                     ||
+        // not a __has_ operator with its parenthesis
+        if ( (name.compare(0,
+                           6,
+                           "__has_") != 0) ||
+             (_work.empty())               ||
              (!_work.back().tok.is("(")) )
         {
             return false;
@@ -1088,14 +1435,16 @@ private:
         // __has_include(...) and its kin: the parenthesized operand, gone
         int depth = 0;
 
+        // to the matching parenthesis
         while (!_work.empty())
         {
-            const xtok next = std::move(_work.back());
+            const DXtok next = std::move(_work.back());
             _work.pop_back();
 
             depth += next.tok.is("(") ? 1 : 0;
             depth -= next.tok.is(")") ? 1 : 0;
 
+            // closed
             if (depth == 0)
             {
                 break;
@@ -1104,48 +1453,60 @@ private:
 
         tested.push_back(name);
 
-        xtok answer = _current;
-        answer.tok.kind = c_class::number;
+        DXtok answer = _current;
+        answer.tok.kind = DCClass::number;
         answer.tok.text = "0";
         _out.push_back(std::move(answer));
 
         return true;
     }
 
-    /*
-    collect
-      A function-like macro's arguments, from the '(' on top of the work
-    to its matching ')': split at the commas outside nested parentheses,
-    except that a variadic macro's last argument takes the rest, commas and
-    all.
-    */
+    /**
+     * @brief Collects a function-like macro's arguments.
+     *
+     * @param[in]     _macro     the macro.
+     * @param[in,out] _work      the tokens to be read, a ( on top.
+     * @param[out]    _args      the arguments.
+     * @param[out]    _consumed  every token taken, to put back if they never
+     *                           close.
+     * @param[out]    _close     the closing parenthesis.
+     * @return `true` if the arguments closed; `false` if the tokens ran out
+     *         first.
+     *
+     * From the ( to its matching ): split at the commas outside nested
+     * parentheses, except that a variadic macro's last argument takes the rest,
+     * commas and all.
+     */
     static
-    bool collect(
-        const c_macro&                  _macro,
-        std::vector<xtok>&              _work,
-        std::vector<std::vector<xtok>>& _args,
-        std::vector<xtok>&              _consumed,
-        xtok&                           _close
+    bool m_collect(
+        const DCMacro&                   _macro,
+        std::vector<DXtok>&              _work,
+        std::vector<std::vector<DXtok>>& _args,
+        std::vector<DXtok>&              _consumed,
+        DXtok&                           _close
     )
     {
         _consumed.push_back(std::move(_work.back()));
         _work.pop_back();
 
-        std::vector<xtok> current;
-        int               depth = 0;
+        std::vector<DXtok> current;
+        int                depth = 0;
 
+        // each token, to the closing parenthesis
         while (!_work.empty())
         {
-            xtok next = std::move(_work.back());
+            DXtok next = std::move(_work.back());
             _work.pop_back();
             _consumed.push_back(next);
 
+            // a nested parenthesis
             if (next.tok.is("("))
             {
                 ++depth;
             }
             else if (next.tok.is(")"))
             {
+                // the closing one
                 if (depth == 0)
                 {
                     _args.push_back(std::move(current));
@@ -1157,7 +1518,7 @@ private:
                 --depth;
             }
             else if ( (next.tok.is(",")) &&
-                      (depth == 0) &&
+                      (depth == 0)       &&
                       ( (!_macro.variadic) ||
                         (_args.size() < _macro.params.size()) ) )
             {
@@ -1173,22 +1534,30 @@ private:
         return false;
     }
 
-    // arity
-    //   whether the arguments are as many as the macro takes.
+    /**
+     * @brief Whether the arguments are as many as a macro takes.
+     *
+     * @param[in]     _macro    the macro.
+     * @param[in,out] _args     the arguments: F() made no arguments for a macro
+     *                          of none, and an empty variadic part added when
+     *                          it was left out.
+     * @param[out]    _problem  what is wrong, when they are not.
+     * @return `true` if they are; `false` with `_problem` set.
+     */
     static
-    bool arity(
-        const c_macro&                  _macro,
-        std::vector<std::vector<xtok>>& _args,
-        std::string&                    _problem
+    bool m_arity(
+        const DCMacro&                   _macro,
+        std::vector<std::vector<DXtok>>& _args,
+        std::string&                     _problem
     )
     {
         const std::size_t named = _macro.params.size();
 
         // F() is no arguments to a macro of none, and one empty argument
         // to a macro of one
-        if ( (named == 0)          &&
-             (!_macro.variadic)    &&
-             (_args.size() == 1)   &&
+        if ( (named == 0)        &&
+             (!_macro.variadic)  &&
+             (_args.size() == 1) &&
              (_args[0].empty()) )
         {
             _args.clear();
@@ -1196,6 +1565,7 @@ private:
             return true;
         }
 
+        // variadic
         if (_macro.variadic)
         {
             // the variadic part may be left out altogether
@@ -1204,6 +1574,7 @@ private:
                 _args.emplace_back();
             }
 
+            // the named ones and the variadic part
             if (_args.size() == named + 1)
             {
                 return true;
@@ -1214,8 +1585,8 @@ private:
             return true;
         }
 
-        const std::string count = format_dec(static_cast<u64>(named));
-        const std::string given = format_dec(static_cast<u64>(_args.size()));
+        const std::string count = format_dec(static_cast<DU64>(named));
+        const std::string given = format_dec(static_cast<DU64>(_args.size()));
 
         _problem = "macro " + _macro.name + " takes " +
                    (_macro.variadic ? "at least " : "") + count +
@@ -1226,21 +1597,35 @@ private:
         return false;
     }
 
-    int record_of(
-        const c_macro&                        _macro,
-        const xtok&                           _name,
-        const std::vector<std::vector<xtok>>& _args
+    /**
+     * @brief Records one invocation as it was written, its arguments spelled.
+     *
+     * @param[in] _macro  the macro.
+     * @param[in] _name   the macro's name, as met.
+     * @param[in] _args   the invocation's arguments, each a token list.
+     * @return the record's index.
+     *
+     * One invocation recorded as it was written, its arguments spelled; its
+     * place is the name's in the evaluated text, or, when the name came out of
+     * another invocation, that one's.
+     */
+    int m_record_of(
+        const DCMacro&                         _macro,
+        const DXtok&                           _name,
+        const std::vector<std::vector<DXtok>>& _args
     )
     {
-        invocation made;
+        DInvocation made;
         made.name   = _macro.name;
         made.text   = _macro.name;
         made.parent = _name.origin;
 
+        // function-like: its arguments
         if (_macro.function_like)
         {
             made.text += "(";
 
+            // each argument
             for (std::size_t i = 0; i < _args.size(); ++i)
             {
                 made.text += ((i == 0) ? "" : ", ") + trimmed(_args[i]);
@@ -1249,6 +1634,7 @@ private:
             made.text += ")";
         }
 
+        // from the text itself
         if (_name.origin < 0)
         {
             made.line   = _name.tok.line;
@@ -1256,7 +1642,7 @@ private:
         }
         else
         {
-            const invocation& parent =
+            const DInvocation& parent =
                 records[static_cast<std::size_t>(_name.origin)];
 
             made.line   = parent.line;
@@ -1268,29 +1654,41 @@ private:
         return static_cast<int>(records.size()) - 1;
     }
 
-    // param_index
-    //   which parameter a body token names, or -1; the variadic part is
-    // the one past the named ones.
+    /**
+     * @brief Says which parameter a body token names.
+     *
+     * @param[in] _macro  the macro.
+     * @param[in] _token  the body token.
+     * @return the parameter's index, the variadic part the one past the named
+     *         ones; -1 for none.
+     *
+     * which parameter a body token names, or -1; the variadic part is the one
+     * past the named ones.
+     */
     static
-    int param_index(
-        const c_macro& _macro,
-        const c_token& _token
+    int m_param_index(
+        const DCMacro& _macro,
+        const DCToken& _token
     )
     {
+        // object-like, or not a name
         if ( (!_macro.function_like) ||
-             (_token.kind != c_class::identifier) )
+             (_token.kind != DCClass::identifier) )
         {
             return -1;
         }
 
+        // each named parameter
         for (std::size_t i = 0; i < _macro.params.size(); ++i)
         {
+            // this one
             if (_macro.params[i] == _token.text)
             {
                 return static_cast<int>(i);
             }
         }
 
+        // the variadic part's name
         if ( (_macro.variadic) &&
              (_token.text == _macro.variadic_name) )
         {
@@ -1300,26 +1698,37 @@ private:
         return -1;
     }
 
-    // stringized
-    //   `#` applied to an argument: its spelling as a string literal, the
-    // quotes and backslashes of its literals escaped.
+    /**
+     * @brief Applies `#` to an argument: its spelling as a string literal.
+     *
+     * @param[in] _arg     the argument.
+     * @param[in] _hash    the `#` token.
+     * @param[in] _record  the invocation's record.
+     * @return the literal.
+     *
+     * `#` applied to an argument: its spelling as a string literal, the quotes
+     * and backslashes of its literals escaped.
+     */
     static
-    xtok stringized(
-        const std::vector<xtok>& _arg,
-        const c_token&           _hash,
-        int                      _record
+    DXtok m_stringized(
+        const std::vector<DXtok>& _arg,
+        const DCToken&            _hash,
+        int                       _record
     )
     {
-        std::string text = "\"";
+        std::string text  = "\"";
         bool        first = true;
 
-        for (const xtok& each : _arg)
+        // each token
+        for (const DXtok& each : _arg)
         {
-            if (each.tok.kind == c_class::placemarker)
+            // a placemarker: nothing
+            if (each.tok.kind == DCClass::placemarker)
             {
                 continue;
             }
 
+            // a space before it, after the first
             if ( (!first) &&
                  (each.tok.has(C_LEADING_SPACE)) )
             {
@@ -1328,13 +1737,16 @@ private:
 
             first = false;
 
-            const bool quoted = ( (each.tok.kind == c_class::string) ||
-                                  (each.tok.kind == c_class::character) );
+            const bool quoted = ( (each.tok.kind == DCClass::string) ||
+                                  (each.tok.kind == DCClass::character) );
 
+            // each character
             for (char c : each.tok.text)
             {
+                // a quote or a backslash inside a literal
                 if ( (quoted) &&
-                     ( (c == '"') || (c == '\\') ) )
+                     ( (c == '"') ||
+                       (c == '\\') ) )
                 {
                     text += '\\';
                 }
@@ -1345,52 +1757,64 @@ private:
 
         text += "\"";
 
-        xtok made;
-        made.tok        = _hash;
-        made.tok.kind   = c_class::string;
-        made.tok.text   = std::move(text);
-        made.origin     = _record;
+        DXtok made;
+        made.tok      = _hash;
+        made.tok.kind = DCClass::string;
+        made.tok.text = std::move(text);
+        made.origin   = _record;
 
         return made;
     }
 
-    /*
-    paste
-      `##`: the token before it and _right become one, scanned again. A
-    placemarker on the left gives way to the right; a result that is not
-    exactly one token is reported, and both are kept.
-    */
-    void paste(
-        std::vector<xtok>& _out,
-        const xtok&        _right,
-        int                _record
+    /**
+     * @brief Applies `##`: the token before it and another become one, scanned
+     *        again.
+     *
+     * @param[in,out] _out     the tokens the replacement goes to.
+     * @param[in]     _right   the token after `##`.
+     * @param[in]     _record  the invocation's record.
+     *
+     * `##`: the token before it and _right become one, scanned again. A
+     * placemarker on the left gives way to the right; a result that is not
+     * exactly one token is reported, and both are kept.
+     */
+    void m_paste(
+        std::vector<DXtok>& _out,
+        const DXtok&        _right,
+        int                 _record
     )
     {
-        xtok& left = _out.back();
+        DXtok& left = _out.back();
 
-        if (left.tok.kind == c_class::placemarker)
+        // a placemarker on the left gives way to the right
+        if (left.tok.kind == DCClass::placemarker)
         {
             const unsigned flags = left.tok.flags;
             left = _right;
-            set_leading(left.tok, (flags & C_LEADING_SPACE) != 0);
+            set_leading(left.tok,
+                        (flags & C_LEADING_SPACE) != 0);
 
             return;
         }
 
-        if (_right.tok.kind == c_class::placemarker)
+        // a placemarker on the right changes nothing
+        if (_right.tok.kind == DCClass::placemarker)
         {
             return;
         }
 
         const std::string joined = left.tok.text + _right.tok.text;
-        const c_lexed     again  = lex_c(joined, m_env.settings().level, true);
+        const DCLexed     again  = lex_c(joined,
+                                         m_env.settings().level,
+                                         true);
 
-        if ( (again.tokens.size() != 1)                      ||
-             (!again.errors.empty())                         ||
-             (again.tokens[0].kind == c_class::comment)      ||
+        // not exactly one token
+        if ( (again.tokens.size() != 1)                 ||
+             (!again.errors.empty())                    ||
+             (again.tokens[0].kind == DCClass::comment) ||
              (again.tokens[0].text.size() != joined.size()) )
         {
-            report(c_problem::expansion,
+            report(DCProblem::expansion,
                    "pasting \"" + left.tok.text + "\" and \"" +
                        _right.tok.text + "\" does not give one token",
                    _right.origin >= 0 ? _right : left);
@@ -1399,23 +1823,37 @@ private:
             return;
         }
 
-        left.tok.kind   = again.tokens[0].kind;
-        left.tok.text   = joined;
-        left.hide       = hs_intersect(left.hide, _right.hide);
-        left.origin     = _record;
+        left.tok.kind = again.tokens[0].kind;
+        left.tok.text = joined;
+        left.hide     = hs_intersect(left.hide,
+                                     _right.hide);
+        left.origin   = _record;
 
         return;
     }
 
-    std::vector<xtok>& expansion_of(
-        int                                   _param,
-        const std::vector<std::vector<xtok>>& _args,
-        std::vector<std::vector<xtok>>&       _expanded,
-        std::vector<bool>&                    _done
+    /**
+     * @brief Gives a parameter's argument expanded, expanding it the first time
+     *        it is wanted.
+     *
+     * @param[in]     _param     the parameter's index.
+     * @param[in]     _args      the invocation's arguments, each a token list.
+     * @param[in,out] _expanded  the arguments expanded so far.
+     * @param[in,out] _done      which are.
+     * @return the argument, expanded.
+     *
+     * Each argument is expanded once, the first time it is wanted, and kept.
+     */
+    std::vector<DXtok>& m_expansion_of(
+        int                                    _param,
+        const std::vector<std::vector<DXtok>>& _args,
+        std::vector<std::vector<DXtok>>&       _expanded,
+        std::vector<bool>&                     _done
     )
     {
         const std::size_t at = static_cast<std::size_t>(_param);
 
+        // not expanded yet
         if (!_done[at])
         {
             _expanded[at] = run(_args[at]);
@@ -1425,81 +1863,343 @@ private:
         return _expanded[at];
     }
 
-    /*
-    substitute
-      A macro's replacement for one invocation: parameters replaced by
-    their arguments - expanded, except beside # and ## - # and ## and
-    __VA_OPT__ applied, then every token given the invocation's hide set,
-    and the first the spacing the macro's name had.
-    */
-    std::vector<xtok> substitute(
-        const c_macro&                        _macro,
-        const std::vector<std::vector<xtok>>& _args,
-        const hideset&                        _hide,
-        int                                   _record,
-        unsigned                              _flags
+    /**
+     * @brief Makes a macro's replacement for one invocation.
+     *
+     * @param[in] _macro   the macro.
+     * @param[in] _args    the invocation's arguments, each a token list.
+     * @param[in] _hide    the invocation's hide set.
+     * @param[in] _record  the invocation's record.
+     * @param[in] _flags   the invocation's flags.
+     * @return the replacement.
+     *
+     * A macro's replacement for one invocation: parameters replaced by their
+     * arguments - expanded, except beside # and ## - # and ## and __VA_OPT__
+     * applied, then every token given the invocation's hide set, and the first
+     * the spacing the macro's name had.
+     */
+    std::vector<DXtok> m_substitute(
+        const DCMacro&                         _macro,
+        const std::vector<std::vector<DXtok>>& _args,
+        const DHideset&                        _hide,
+        int                                    _record,
+        unsigned                               _flags
     )
     {
-        std::vector<std::vector<xtok>> expanded(_args.size());
-        std::vector<bool>              done(_args.size(), false);
-        std::vector<xtok>              out;
+        std::vector<std::vector<DXtok>> expanded(_args.size());
+        std::vector<bool>               done(_args.size(),
+                                             false);
+        std::vector<DXtok>              out;
 
-        replace_range(_macro, _args, expanded, done,
-                      0, _macro.tokens.size(), _record, out);
+        m_replace_range(_macro,
+                        _args,
+                        expanded,
+                        done,
+                        0,
+                        _macro.tokens.size(),
+                        _record,
+                        out);
 
         out.erase(std::remove_if(out.begin(),
                                  out.end(),
-                                 [](const xtok& _each)
+                                 [](const DXtok& _each)
                                  {
                                      return (_each.tok.kind ==
-                                             c_class::placemarker);
+                                             DCClass::placemarker);
                                  }),
                   out.end());
 
-        for (xtok& each : out)
+        // each token, given the invocation's hide set
+        for (DXtok& each : out)
         {
-            each.hide = hs_union(each.hide, _hide);
+            each.hide = hs_union(each.hide,
+                                 _hide);
         }
 
+        // the first takes the spacing the name had
         if (!out.empty())
         {
-            set_leading(out.front().tok, (_flags & C_LEADING_SPACE) != 0);
+            set_leading(out.front().tok,
+                        (_flags & C_LEADING_SPACE) != 0);
         }
 
         return out;
     }
 
-    void replace_range(
-        const c_macro&                        _macro,
-        const std::vector<std::vector<xtok>>& _args,
-        std::vector<std::vector<xtok>>&       _expanded,
-        std::vector<bool>&                    _done,
-        std::size_t                           _begin,
-        std::size_t                           _end,
-        int                                   _record,
-        std::vector<xtok>&                    _out
+    /**
+     * @brief Pastes the operand after `##` to the token before it.
+     *
+     * @param[in]     _macro     the macro.
+     * @param[in]     _args      the invocation's arguments, each a token list.
+     * @param[in]     _next      the operand.
+     * @param[in]     _variadic  the variadic part's index; -1 for none.
+     * @param[in]     _record    the invocation's record.
+     * @param[in,out] _out       the tokens the replacement goes to.
+     *
+     * The operand after ##, pasted to the token before it: a parameter's
+     * argument unexpanded, its first token pasted and the rest following; an
+     * empty argument pastes nothing, and `, ## __VA_ARGS__` with nothing drops
+     * the comma. Any other token is pasted as it is.
+     */
+    void m_paste_operand(
+        const DCMacro&                         _macro,
+        const std::vector<std::vector<DXtok>>& _args,
+        const DCToken&                         _next,
+        int                                    _variadic,
+        int                                    _record,
+        std::vector<DXtok>&                    _out
     )
     {
-        const std::vector<c_token>& body     = _macro.tokens;
+        const int param = m_param_index(_macro,
+                                        _next);
+
+        // ## before a parameter
+        if (param >= 0)
+        {
+            const std::vector<DXtok>& arg =
+                _args[static_cast<std::size_t>(param)];
+
+            // an empty argument
+            if (arg.empty())
+            {
+                // `, ## __VA_ARGS__` with nothing drops the comma
+                if ( (param == _variadic) &&
+                     (_out.back().tok.is(",")) )
+                {
+                    _out.pop_back();
+                }
+
+                return;
+            }
+
+            m_paste(_out,
+                    arg.front(),
+                    _record);
+            _out.insert(_out.end(),
+                        arg.begin() + 1,
+                        arg.end());
+
+            return;
+        }
+
+        DXtok right;
+        right.tok    = _next;
+        right.origin = _record;
+        m_paste(_out,
+                right,
+                _record);
+
+        return;
+    }
+
+    /**
+     * @brief Replaces __VA_OPT__ and its content.
+     *
+     * @param[in]     _macro     the macro.
+     * @param[in]     _args      the invocation's arguments, each a token list.
+     * @param[in,out] _expanded  the arguments expanded so far.
+     * @param[in,out] _done      which are.
+     * @param[in]     _at        __VA_OPT__'s index in the body.
+     * @param[in]     _end       the body's end.
+     * @param[in]     _record    the invocation's record.
+     * @param[in,out] _out       the tokens the replacement goes to.
+     * @return the closing parenthesis's index, where the replacement goes on
+     *         from.
+     *
+     * __VA_OPT__ at _at, and its content to its closing parenthesis: replaced
+     * as the rest of the body is, taking __VA_OPT__'s spacing, when the
+     * variadic part expands to anything; else a placemarker. Gives the closing
+     * parenthesis's index, where the replacement goes on from.
+     */
+    std::size_t m_va_opt(
+        const DCMacro&                         _macro,
+        const std::vector<std::vector<DXtok>>& _args,
+        std::vector<std::vector<DXtok>>&       _expanded,
+        std::vector<bool>&                     _done,
+        std::size_t                            _at,
+        std::size_t                            _end,
+        int                                    _record,
+        std::vector<DXtok>&                    _out
+    )
+    {
+        const std::vector<DCToken>& body     = _macro.tokens;
+        const DCToken&              each     = body[_at];
+        const int                   variadic =
+            static_cast<int>(_macro.params.size());
+
+        std::size_t close = _at + 2;
+        int         depth = 0;
+
+        // to __VA_OPT__'s closing parenthesis
+        for (; close < _end; ++close)
+        {
+            depth += body[close].is("(") ? 1 : 0;
+
+            // a parenthesis closing
+            if (body[close].is(")"))
+            {
+                // __VA_OPT__'s own
+                if (depth == 0)
+                {
+                    break;
+                }
+
+                --depth;
+            }
+        }
+
+        const bool present =
+            !m_expansion_of(variadic,
+                            _args,
+                            _expanded,
+                            _done).empty();
+
+        // a variadic part with anything in it
+        if (present)
+        {
+            const std::size_t first = _out.size();
+
+            m_replace_range(_macro,
+                            _args,
+                            _expanded,
+                            _done,
+                            _at + 2,
+                            close,
+                            _record,
+                            _out);
+
+            // the content takes __VA_OPT__'s spacing
+            if (first < _out.size())
+            {
+                set_leading(_out[first].tok,
+                            each.has(C_LEADING_SPACE));
+            }
+        }
+        else
+        {
+            DXtok mark;
+            mark.tok.kind = DCClass::placemarker;
+            mark.origin   = _record;
+            _out.push_back(std::move(mark));
+        }
+
+        return close;
+    }
+
+    /**
+     * @brief Puts a parameter's argument in its place.
+     *
+     * @param[in]     _args      the invocation's arguments, each a token list.
+     * @param[in,out] _expanded  the arguments expanded so far.
+     * @param[in,out] _done      which are.
+     * @param[in]     _param     the parameter's index.
+     * @param[in]     _pasted    whether it is beside `##`.
+     * @param[in]     _each      the parameter's token in the body.
+     * @param[in]     _record    the invocation's record.
+     * @param[in,out] _out       the tokens the replacement goes to.
+     *
+     * A parameter's argument in its place: unexpanded before ##, else expanded,
+     * and taking the parameter's spacing. An empty one leaves nothing, or
+     * before ## a placemarker.
+     */
+    void m_argument(
+        const std::vector<std::vector<DXtok>>& _args,
+        std::vector<std::vector<DXtok>>&       _expanded,
+        std::vector<bool>&                     _done,
+        int                                    _param,
+        bool                                   _pasted,
+        const DCToken&                         _each,
+        int                                    _record,
+        std::vector<DXtok>&                    _out
+    )
+    {
+        const std::vector<DXtok>& source =
+            _pasted ? _args[static_cast<std::size_t>(_param)]
+                    : m_expansion_of(_param,
+                                     _args,
+                                     _expanded,
+                                     _done);
+
+        // an empty argument
+        if (source.empty())
+        {
+            // before ##: a placemarker
+            if (_pasted)
+            {
+                DXtok mark;
+                mark.tok.kind = DCClass::placemarker;
+                mark.origin   = _record;
+                _out.push_back(std::move(mark));
+            }
+
+            return;
+        }
+
+        const std::size_t first = _out.size();
+
+        _out.insert(_out.end(),
+                    source.begin(),
+                    source.end());
+        set_leading(_out[first].tok,
+                    _each.has(C_LEADING_SPACE));
+
+        return;
+    }
+
+    /**
+     * @brief Replaces a range of a macro's body.
+     *
+     * @param[in]     _macro     the macro.
+     * @param[in]     _args      the invocation's arguments, each a token list.
+     * @param[in,out] _expanded  the arguments expanded so far.
+     * @param[in,out] _done      which are.
+     * @param[in]     _begin     the range's start.
+     * @param[in]     _end       its end.
+     * @param[in]     _record    the invocation's record.
+     * @param[in,out] _out       the tokens the replacement goes to.
+     *
+     * The body from _begin to _end: # makes a string of a parameter's argument;
+     * ## pastes the token before it to the next, an argument unexpanded, and `,
+     * ## __VA_ARGS__` with no arguments drops the comma; __VA_OPT__'s content
+     * is kept when the variadic part expands to anything, or leaves a
+     * placemarker; any other parameter is its argument expanded - unexpanded
+     * before ##. Every token made comes out of the invocation.
+     */
+    void m_replace_range(
+        const DCMacro&                         _macro,
+        const std::vector<std::vector<DXtok>>& _args,
+        std::vector<std::vector<DXtok>>&       _expanded,
+        std::vector<bool>&                     _done,
+        std::size_t                            _begin,
+        std::size_t                            _end,
+        int                                    _record,
+        std::vector<DXtok>&                    _out
+    )
+    {
+        const std::vector<DCToken>& body     = _macro.tokens;
         const int                   variadic =
             _macro.variadic ? static_cast<int>(_macro.params.size()) : -1;
 
+        // each token of the body
         for (std::size_t i = _begin; i < _end; ++i)
         {
-            const c_token& each = body[i];
+            const DCToken& each = body[i];
 
             // # parameter
             if ( (_macro.function_like) &&
                  (each.is("#"))         &&
                  (i + 1 < _end) )
             {
-                const int param = param_index(_macro, body[i + 1]);
+                const int param = m_param_index(_macro,
+                                                body[i + 1]);
 
+                // # before a parameter
                 if (param >= 0)
                 {
-                    _out.push_back(stringized(
-                        _args[static_cast<std::size_t>(param)], each,
-                        _record));
+                    _out.push_back(m_stringized(
+                                       _args[static_cast<std::size_t>(param)],
+                                       each,
+                                       _record));
                     ++i;
 
                     continue;
@@ -1511,101 +2211,42 @@ private:
                  (!_out.empty()) &&
                  (i + 1 < _end) )
             {
-                const c_token& next  = body[i + 1];
-                const int      param = param_index(_macro, next);
-
+                m_paste_operand(_macro,
+                                _args,
+                                body[i + 1],
+                                variadic,
+                                _record,
+                                _out);
                 ++i;
-
-                if (param >= 0)
-                {
-                    const std::vector<xtok>& arg =
-                        _args[static_cast<std::size_t>(param)];
-
-                    if (arg.empty())
-                    {
-                        // `, ## __VA_ARGS__` with nothing drops the comma
-                        if ( (param == variadic) &&
-                             (_out.back().tok.is(",")) )
-                        {
-                            _out.pop_back();
-                        }
-
-                        continue;
-                    }
-
-                    paste(_out, arg.front(), _record);
-                    _out.insert(_out.end(), arg.begin() + 1, arg.end());
-
-                    continue;
-                }
-
-                xtok right;
-                right.tok    = next;
-                right.origin = _record;
-                paste(_out, right, _record);
 
                 continue;
             }
 
             // __VA_OPT__ ( content )
-            if ( (variadic >= 0)                 &&
-                 (each.named("__VA_OPT__"))      &&
-                 (i + 1 < _end)                  &&
+            if ( (variadic >= 0)            &&
+                 (each.named("__VA_OPT__")) &&
+                 (i + 1 < _end)             &&
                  (body[i + 1].is("(")) )
             {
-                std::size_t close = i + 2;
-                int         depth = 0;
-
-                for (; close < _end; ++close)
-                {
-                    depth += body[close].is("(") ? 1 : 0;
-
-                    if (body[close].is(")"))
-                    {
-                        if (depth == 0)
-                        {
-                            break;
-                        }
-
-                        --depth;
-                    }
-                }
-
-                const bool present =
-                    !expansion_of(variadic, _args, _expanded, _done).empty();
-
-                if (present)
-                {
-                    const std::size_t first = _out.size();
-
-                    replace_range(_macro, _args, _expanded, _done,
-                                  i + 2, close, _record, _out);
-
-                    // the content takes __VA_OPT__'s spacing
-                    if (first < _out.size())
-                    {
-                        set_leading(_out[first].tok,
-                                    each.has(C_LEADING_SPACE));
-                    }
-                }
-                else
-                {
-                    xtok mark;
-                    mark.tok.kind = c_class::placemarker;
-                    mark.origin   = _record;
-                    _out.push_back(std::move(mark));
-                }
-
-                i = close;
+                i = m_va_opt(_macro,
+                             _args,
+                             _expanded,
+                             _done,
+                             i,
+                             _end,
+                             _record,
+                             _out);
 
                 continue;
             }
 
-            const int param = param_index(_macro, each);
+            const int param = m_param_index(_macro,
+                                            each);
 
+            // not a parameter: as it is
             if (param < 0)
             {
-                xtok made;
+                DXtok made;
                 made.tok    = each;
                 made.origin = _record;
                 _out.push_back(std::move(made));
@@ -1613,72 +2254,113 @@ private:
                 continue;
             }
 
-            // a parameter: its argument, unexpanded before ##
             const bool pasted = ( (i + 1 < _end) &&
                                   (body[i + 1].is("##")) );
-            const std::vector<xtok>& source =
-                pasted ? _args[static_cast<std::size_t>(param)]
-                       : expansion_of(param, _args, _expanded, _done);
 
-            if (source.empty())
-            {
-                if (pasted)
-                {
-                    xtok mark;
-                    mark.tok.kind = c_class::placemarker;
-                    mark.origin   = _record;
-                    _out.push_back(std::move(mark));
-                }
-
-                continue;
-            }
-
-            const std::size_t first = _out.size();
-
-            _out.insert(_out.end(), source.begin(), source.end());
-            set_leading(_out[first].tok, each.has(C_LEADING_SPACE));
+            m_argument(_args,
+                       _expanded,
+                       _done,
+                       param,
+                       pasted,
+                       each,
+                       _record,
+                       _out);
         }
 
         return;
     }
+
+    const DCEnv&               m_env;
+    bool                       m_if_mode;
+    std::vector<DCDiagnostic>& m_diagnostics;
+    std::map<std::string, int> m_ids;
+    long                       m_steps   = 0;
+    bool                       m_overrun = false;
+    int                        m_counter = 0;
 };
 
+/**
+ * @brief Says a name nothing defines, with the one or two names nearest it.
+ *
+ * @param[in] _name        the name.
+ * @param[in] _candidates  the names defined.
+ * @return the message.
+ *
+ * A name nothing defines, said with the one or two names nearest it.
+ */
+std::string
+undefined_message(
+    const std::string&              _name,
+    const std::vector<std::string>& _candidates
+)
+{
+    std::string                    message = _name + " is not defined";
+    const std::vector<std::string> near    = suggest(_name,
+                                                     _candidates);
+
+    // one name near it, or two
+    if (near.size() == 1)
+    {
+        message += "; did you mean " + near[0] + "?";
+    }
+    else if (near.size() > 1)
+    {
+        message += "; did you mean " + near[0] + " or " + near[1] + "?";
+    }
+
+    return message;
+}
 
 //==============================================================================
 // 4.  EVALUATION
 //==============================================================================
 
-// shift_rule
+// DShiftRule
 //   enum: what the language says of a signed left shift.
-enum class shift_rule
+enum class DShiftRule
 {
     strict,     // C, C++98: undefined unless the result is representable
     unsigned_,  // C++11 to C++17: representable as the unsigned type
     modular     // C++20 on: always defined, modulo 2^N
 };
 
-// operand
+// DOperand
 //   struct: a value being computed. `ub` means it met undefined behaviour
 // and has no value; `cast` that its type was written in a cast.
-struct operand
+struct DOperand
 {
-    c_value value;
+    DCValue value;
     bool    ub   = false;
     bool    cast = false;
 };
 
-// evaluator
+// DEvaluator
 //   class: one evaluation of an expanded token list.
-class evaluator
+class DEvaluator
 {
 public:
-    evaluator(
-        const c_settings&       _settings,
-        const c_scope&          _scope,
-        const c_env&            _env,
-        const expander&         _expander,
-        bool                    _if_mode,
-        c_result&               _result
+    /**
+     * @brief Makes an evaluator.
+     *
+     * @param[in]     _settings  the environment's settings.
+     * @param[in]     _scope     the scope.
+     * @param[in]     _env       the environment.
+     * @param[in]     _expander  the expander, for its records.
+     * @param[in]     _if_mode   whether this is an #if.
+     * @param[in,out] _result    the result to fill.
+     *
+     * Keeps the settings, the scope, the environment, the expander for its
+     * records, whether this is an #if, and the result to fill; the shift rule
+     * by the language and level: strict for C and C++98, unsigned-representable
+     * for C++11 to C++17, modular from C++20.
+     */
+    DEvaluator(
+        const DCSettings& _settings,
+        const DCScope&    _scope,
+        const DCEnv&      _env,
+        const DExpander&  _expander,
+        bool              _if_mode,
+        DCResult&         _result
     )
         : m_settings(_settings),
           m_scope(_scope),
@@ -1688,48 +2370,65 @@ public:
           m_result(_result)
     {
         m_cpp  = cpp_level(_settings.level);
-        m_rule = (!m_cpp) || (_settings.level == standard::cpp98)
-                     ? shift_rule::strict
-               : (_settings.level >= standard::cpp20) ? shift_rule::modular
-                                                      : shift_rule::unsigned_;
+        m_rule = ( (!m_cpp) ||
+                   (_settings.level == DStandard::cpp98) )
+                     ? DShiftRule::strict
+               : (_settings.level >= DStandard::cpp20) ? DShiftRule::modular
+                                                      : DShiftRule::unsigned_;
     }
 
+    /**
+     * @brief Evaluates the tokens as one expression.
+     *
+     * @param[in] _tokens  the tokens, expanded.
+     *
+     * Every name looked up first, then one expression over all the tokens; one
+     * left over is an error. Undefined behaviour leaves the result with no
+     * value.
+     */
     void run(
-        const std::vector<xtok>& _tokens
+        const std::vector<DXtok>& _tokens
     )
     {
         m_tokens = &_tokens;
 
+        // no tokens
         if (_tokens.empty())
         {
-            fail(c_problem::syntax, "there is nothing to evaluate", nullptr);
+            m_fail(DCProblem::syntax,
+                   "there is nothing to evaluate",
+                   nullptr);
 
             return;
         }
 
-        if (!names_known())
+        // a name with no value
+        if (!m_names_known())
         {
             return;
         }
 
-        const operand result = expression();
+        const DOperand result = m_expression();
 
+        // it failed
         if (m_failed)
         {
             return;
         }
 
+        // tokens left after it
         if (m_at < _tokens.size())
         {
-            fail(c_problem::syntax,
-                 "'" + _tokens[m_at].tok.text + "' after the expression",
-                 &_tokens[m_at]);
+            m_fail(DCProblem::syntax,
+                   "'" + _tokens[m_at].tok.text + "' after the expression",
+                   &_tokens[m_at]);
 
             return;
         }
 
         m_result.value = result.value;
 
+        // undefined behaviour: no value
         if (result.ub)
         {
             m_result.undefined_behaviour = true;
@@ -1743,45 +2442,44 @@ public:
     }
 
 private:
-    const c_settings&         m_settings;
-    const c_scope&            m_scope;
-    const c_env&              m_env;
-    const expander&           m_expander;
-    bool                      m_if_mode;
-    c_result&                 m_result;
-    bool                      m_cpp     = false;
-    shift_rule                m_rule    = shift_rule::strict;
-    const std::vector<xtok>*  m_tokens  = nullptr;
-    std::size_t               m_at      = 0;
-    bool                      m_failed  = false;
-    int                       m_quiet   = 0;
-    int                       m_depth   = 0;
-    std::map<std::string, c_value> m_known;
-    std::set<std::string>     m_said;
+    // reporting
 
-    // --------------------------------------------------------- reporting
-
-    void say(
-        c_level            _level,
-        c_problem          _problem,
+    /**
+     * @brief Says a diagnostic, each once, by its text.
+     *
+     * @param[in] _level    its level.
+     * @param[in] _problem  the problem.
+     * @param[in] _message  the message.
+     * @param[in] _where    the token it is about; nullptr for none.
+     *
+     * A diagnostic, with the chain and place of the token it is about; each
+     * once, by its text.
+     */
+    void m_say(
+        DCLevel            _level,
+        DCProblem          _problem,
         const std::string& _message,
-        const xtok*        _where
+        const DXtok*       _where
     )
     {
-        c_diagnostic made;
+        DCDiagnostic made;
         made.level   = _level;
         made.problem = _problem;
         made.message = _message;
 
+        // a token to place it at
         if (_where != nullptr)
         {
             made.chain = m_expander.chain_of(_where->origin);
-            m_expander.place_of(*_where, made.line, made.column);
+            m_expander.place_of(*_where,
+                                made.line,
+                                made.column);
         }
 
         // each once
         const std::string key = made.text();
 
+        // said already
         if (!m_said.insert(key).second)
         {
             return;
@@ -1792,58 +2490,101 @@ private:
         return;
     }
 
-    void fail(
-        c_problem          _problem,
+    /**
+     * @brief Says an error, stopping the evaluation.
+     *
+     * @param[in] _problem  the problem.
+     * @param[in] _message  the message.
+     * @param[in] _where    the token it is about; nullptr for none.
+     *
+     * The first error stops the evaluation; later ones are not said.
+     */
+    void m_fail(
+        DCProblem          _problem,
         const std::string& _message,
-        const xtok*        _where
+        const DXtok*       _where
     )
     {
+        // failed already
         if (m_failed)
         {
             return;
         }
 
         m_failed = true;
-        say(c_level::error, _problem, _message, _where);
+        m_say(DCLevel::error,
+              _problem,
+              _message,
+              _where);
 
         return;
     }
 
-    // undefined
-    //   undefined behaviour met, where the operand is evaluated.
-    void undefined(
-        operand&           _operand,
+    /**
+     * @brief Notes undefined behaviour met, where the operand is evaluated.
+     *
+     * @param[in,out] _operand  the operand, left with no value.
+     * @param[in]     _message  the message.
+     * @param[in]     _where    the token it is about.
+     *
+     * undefined behaviour met, where the operand is evaluated.
+     */
+    void m_undefined(
+        DOperand&          _operand,
         const std::string& _message,
-        const xtok&        _where
+        const DXtok&       _where
     )
     {
         _operand.ub = true;
 
+        // an operand being evaluated
         if (m_quiet == 0)
         {
-            say(c_level::warning, c_problem::undefined, _message, &_where);
+            m_say(DCLevel::warning,
+                  DCProblem::undefined,
+                  _message,
+                  &_where);
         }
 
         return;
     }
 
-    void noted(
-        c_problem          _problem,
+    /**
+     * @brief Says a note, unless the operand is not being evaluated.
+     *
+     * @param[in] _problem  the problem.
+     * @param[in] _message  the message.
+     * @param[in] _where    the token it is about.
+     *
+     * A note, unless the operand is not being evaluated.
+     */
+    void m_noted(
+        DCProblem          _problem,
         const std::string& _message,
-        const xtok&        _where
+        const DXtok&       _where
     )
     {
+        // an operand being evaluated
         if (m_quiet == 0)
         {
-            say(c_level::note, _problem, _message, &_where);
+            m_say(DCLevel::note,
+                  _problem,
+                  _message,
+                  &_where);
         }
 
         return;
     }
 
-    // ------------------------------------------------------------ tokens
+    // tokens
 
-    const xtok* peek_token(
+    /**
+     * @brief The token some way ahead.
+     *
+     * @param[in] _ahead  how far past the next.
+     * @return the token, or `nullptr` past the end.
+     */
+    const DXtok* m_peek_token(
         std::size_t _ahead = 0
     ) const
     {
@@ -1852,31 +2593,45 @@ private:
         return (at < m_tokens->size()) ? &(*m_tokens)[at] : nullptr;
     }
 
-    bool peek(
+    /**
+     * @brief Whether the next token is an operator.
+     *
+     * @param[in] _spelling  the operator.
+     * @return `true` if it is, C++'s alternative spellings included.
+     */
+    bool m_peek(
         const char* _spelling
     ) const
     {
-        const xtok* next = peek_token();
+        const DXtok* next = m_peek_token();
 
         return ( (next != nullptr) &&
-                 (punct(*next, _spelling)) );
+                 (m_punct(*next,
+                          _spelling)) );
     }
 
-    // punct
-    //   whether a token is an operator, C++'s alternative spellings
-    // included.
-    bool punct(
-        const xtok& _token,
-        const char* _spelling
+    /**
+     * @brief Whether a token is an operator, C++'s alternative spellings
+     *        included.
+     *
+     * @param[in] _token     the token.
+     * @param[in] _spelling  the operator.
+     * @return `true` if it is spelled so, or, in C++, is the word for it.
+     */
+    bool m_punct(
+        const DXtok& _token,
+        const char*  _spelling
     ) const
     {
+        // spelled so
         if (_token.tok.is(_spelling))
         {
             return true;
         }
 
+        // C, or not a word
         if ( (!m_cpp) ||
-             (_token.tok.kind != c_class::identifier) )
+             (_token.tok.kind != DCClass::identifier) )
         {
             return false;
         }
@@ -1884,20 +2639,34 @@ private:
         const std::string& word = _token.tok.text;
         const std::string  want = _spelling;
 
-        return ( ( (word == "and")    && (want == "&&") ) ||
-                 ( (word == "or")     && (want == "||") ) ||
-                 ( (word == "not")    && (want == "!") )  ||
-                 ( (word == "bitand") && (want == "&") )  ||
-                 ( (word == "bitor")  && (want == "|") )  ||
-                 ( (word == "xor")    && (want == "^") )  ||
-                 ( (word == "compl")  && (want == "~") )  ||
-                 ( (word == "not_eq") && (want == "!=") ) );
+        return ( ( (word == "and") &&
+                   (want == "&&") ) ||
+                 ( (word == "or") &&
+                   (want == "||") ) ||
+                 ( (word == "not") &&
+                   (want == "!") )  ||
+                 ( (word == "bitand") &&
+                   (want == "&") )  ||
+                 ( (word == "bitor") &&
+                   (want == "|") )  ||
+                 ( (word == "xor") &&
+                   (want == "^") )  ||
+                 ( (word == "compl") &&
+                   (want == "~") )  ||
+                 ( (word == "not_eq") &&
+                   (want == "!=") ) );
     }
 
-    const xtok* next()
+    /**
+     * @brief Takes the next token.
+     *
+     * @return the token, or `nullptr` at the end.
+     */
+    const DXtok* m_next()
     {
-        const xtok* at = peek_token();
+        const DXtok* at = m_peek_token();
 
+        // not at the end
         if (at != nullptr)
         {
             ++m_at;
@@ -1906,45 +2675,62 @@ private:
         return at;
     }
 
-    bool expect(
+    /**
+     * @brief Takes an operator that must come next.
+     *
+     * @param[in] _spelling  the operator.
+     * @return `true` if it was there; `false` with the evaluation failed.
+     */
+    bool m_expect(
         const char* _spelling
     )
     {
-        if (peek(_spelling))
+        // there
+        if (m_peek(_spelling))
         {
             ++m_at;
 
             return true;
         }
 
-        const xtok* found = peek_token();
+        const DXtok* found = m_peek_token();
 
-        fail(c_problem::syntax,
-             (found == nullptr)
+        m_fail(DCProblem::syntax,
+               (found == nullptr)
                  ? std::string("the expression ends where '") + _spelling +
                        "' should be"
                  : std::string("'") + _spelling + "' expected, not '" +
                        found->tok.text + "'",
-             (found != nullptr) ? found : last_token());
+               (found != nullptr) ? found : m_last_token());
 
         return false;
     }
 
-    const xtok* last_token() const
+    /**
+     * @brief The last token, for a diagnostic at the end.
+     *
+     * @return the token, or `nullptr` for no tokens.
+     */
+    const DXtok* m_last_token() const
     {
         return m_tokens->empty() ? nullptr : &m_tokens->back();
     }
 
-    // ------------------------------------------------------------- names
+    // names
 
-    // word
-    //   whether a name is part of the language rather than something a
-    // definition must supply.
-    bool word(
+    /**
+     * @brief Whether a name is part of the language rather than something a
+     *        definition must supply.
+     *
+     * @param[in] _name  the name.
+     * @return `true` for a keyword of the level's language, or a standard
+     *         typedef name.
+     */
+    bool m_word(
         const std::string& _name
     ) const
     {
-        static const char* const words[] = {
+        static const char* const words[]     = {
             "sizeof", "signed", "unsigned", "char", "short", "int", "long",
             "const", "volatile", "restrict", "void", "struct", "union",
             "enum", "_Alignof", "alignof", "_Bool", "__int64", "float",
@@ -1955,20 +2741,25 @@ private:
             "not", "bitand", "bitor", "xor", "compl", "not_eq",
             "operator", "typename", "decltype" };
 
-        c_type ignored;
+        DCType ignored;
 
+        // each keyword
         for (const char* each : words)
         {
+            // this one
             if (_name == each)
             {
                 return true;
             }
         }
 
+        // C++: its keywords too
         if (m_cpp)
         {
+            // each
             for (const char* each : cpp_words)
             {
+                // this one
                 if (_name == each)
                 {
                     return true;
@@ -1976,63 +2767,86 @@ private:
             }
         }
 
-        if ( (c23()) &&
-             ( (_name == "true") || (_name == "false") ||
+        // C23's
+        if ( (m_c23()) &&
+             ( (_name == "true")  ||
+               (_name == "false") ||
                (_name == "nullptr") ) )
         {
             return true;
         }
 
-        return typedef_type(_name, m_settings, ignored);
+        return typedef_type(_name,
+                            m_settings,
+                            ignored);
     }
 
-    bool c23() const
+    /**
+     * @brief Whether the level is C23.
+     *
+     * @return `true` if it is.
+     */
+    bool m_c23() const
     {
-        return (m_settings.level == standard::c23);
+        return (m_settings.level == DStandard::c23);
     }
 
-    /*
-    names_known
-      Before anything is computed, every name the expansion left is
-    looked up - so that all of the names nothing defines are reported
-    together, each with what it might have meant, rather than the first
-    alone. In an #if, a name nothing defines is 0.
-    */
-    bool names_known()
+    /**
+     * @brief Looks up every name the expansion left, before anything is
+     *        computed.
+     *
+     * @return `true` if every name has a value; `false` with each that has none
+     *         said, with what it might have meant.
+     *
+     * So all of the names nothing defines are reported together rather than the
+     * first alone. In an #if, a name nothing defines is 0.
+     */
+    bool m_names_known()
     {
-        std::vector<std::string> unknown;
-        std::vector<const xtok*> where;
+        std::vector<std::string>  unknown;
+        std::vector<const DXtok*> where;
 
-        for (const xtok& each : *m_tokens)
+        // each token
+        for (const DXtok& each : *m_tokens)
         {
-            if ( (each.tok.kind != c_class::identifier) ||
-                 (word(each.tok.text)) ||
+            // not a name, a word of the language, or looked up already
+            if ( (each.tok.kind != DCClass::identifier) ||
+                 (m_word(each.tok.text))                ||
                  (m_known.count(each.tok.text) != 0) )
             {
                 continue;
             }
 
             const std::string& name = each.tok.text;
-            c_value            value;
+            DCValue            value;
             std::string        error;
 
-            if ( (!m_if_mode)            &&
-                 (m_scope.lookup)        &&
-                 (m_scope.lookup(name, value, error)) )
+            // the scope has it
+            if ( (!m_if_mode)     &&
+                 (m_scope.lookup) &&
+                 (m_scope.lookup(name,
+                                 value,
+                                 error)) )
             {
                 m_known[name] = value;
 
                 continue;
             }
 
+            // the scope refused it
             if (!error.empty())
             {
-                fail(c_problem::undefined_name, error, &each);
+                m_fail(DCProblem::undefined_name,
+                       error,
+                       &each);
 
                 return false;
             }
 
-            if (std::find(unknown.begin(), unknown.end(), name) ==
+            // not listed yet
+            if (std::find(unknown.begin(),
+                          unknown.end(),
+                          name) ==
                 unknown.end())
             {
                 unknown.push_back(name);
@@ -2042,16 +2856,20 @@ private:
 
         m_result.unknown = unknown;
 
+        // every name has a value
         if (unknown.empty())
         {
             return true;
         }
 
+        // an #if: each is 0
         if (m_if_mode)
         {
+            // each name
             for (const std::string& name : unknown)
             {
-                m_known[name] = make_value(int_type(), 0);
+                m_known[name] = make_value(m_int_type(),
+                                           0);
             }
 
             return true;
@@ -2063,33 +2881,21 @@ private:
                           m_scope.names.begin(),
                           m_scope.names.end());
 
+        // each name nothing defines, said
         for (std::size_t i = 0; i < unknown.size(); ++i)
         {
             const std::string& name    = unknown[i];
-            std::string        message = name + " is not defined";
+            const std::string  message =
+                (m_env.find(name) != nullptr)
+                    ? name + " is defined in terms of itself, and is left as "
+                      "a name"
+                    : undefined_message(name,
+                                        candidates);
 
-            if (m_env.find(name) != nullptr)
-            {
-                message = name + " is defined in terms of itself, and is "
-                          "left as a name";
-            }
-            else
-            {
-                const std::vector<std::string> near = suggest(name,
-                                                              candidates);
-
-                if (near.size() == 1)
-                {
-                    message += "; did you mean " + near[0] + "?";
-                }
-                else if (near.size() > 1)
-                {
-                    message += "; did you mean " + near[0] + " or " +
-                               near[1] + "?";
-                }
-            }
-
-            say(c_level::error, c_problem::undefined_name, message, where[i]);
+            m_say(DCLevel::error,
+                  DCProblem::undefined_name,
+                  message,
+                  where[i]);
         }
 
         m_failed = true;
@@ -2097,118 +2903,178 @@ private:
         return false;
     }
 
-    // ------------------------------------------------------------- types
+    // types
 
-    c_type int_type() const
+    /**
+     * @brief Says the type an integer constant starts at.
+     *
+     * @return int, or in an #if intmax_t.
+     *
+     * int, or in an #if intmax_t.
+     */
+    DCType m_int_type() const
     {
-        return (m_if_mode) ? make_type(RANK_LLONG, true, m_settings, "intmax_t")
-                           : make_type(RANK_INT, true, m_settings);
+        return (m_if_mode) ? make_type(RANK_LLONG,
+                                       true,
+                                       m_settings,
+                                       "intmax_t")
+                           : make_type(RANK_INT,
+                                       true,
+                                       m_settings);
     }
 
-    c_type truth_type() const
+    /**
+     * @brief Says the type a truth has.
+     *
+     * @return bool in C++; int in C.
+     *
+     * bool in C++; int in C.
+     */
+    DCType m_truth_type() const
     {
-        return m_cpp ? make_type(RANK_BOOL, false, m_settings)
-                     : int_type();
+        return m_cpp ? make_type(RANK_BOOL,
+                                 false,
+                                 m_settings)
+                     : m_int_type();
     }
 
-    c_type size_type() const
+    /**
+     * @brief Says size_t's type.
+     *
+     * @return the type, by the data model.
+     *
+     * size_t by the data model.
+     */
+    DCType m_size_type() const
     {
-        c_type made;
+        DCType made;
 
-        (void)typedef_type("size_t", m_settings, made);
+        (void)typedef_type("size_t",
+                           m_settings,
+                           made);
 
         return made;
     }
 
-    // widened
-    //   in an #if, every integer is intmax_t or uintmax_t.
-    c_type widened(
-        const c_type& _type
+    /**
+     * @brief Widens a type, in an #if, to intmax_t or uintmax_t.
+     *
+     * @param[in] _type  the type.
+     * @return the type.
+     *
+     * in an #if, every integer is intmax_t or uintmax_t.
+     */
+    DCType m_widened(
+        const DCType& _type
     ) const
     {
+        // not an #if
         if (!m_if_mode)
         {
             return _type;
         }
 
-        return make_type(RANK_LLONG, _type.is_signed, m_settings,
+        return make_type(RANK_LLONG,
+                         _type.is_signed,
+                         m_settings,
                          _type.is_signed ? "intmax_t" : "uintmax_t");
     }
 
-    // type_start
-    //   whether a token, and the ones after it, begin a type's name.
-    bool type_start(
+    /**
+     * @brief Whether a token, and the ones after it, begin a type's name.
+     *
+     * @param[in] _ahead  how far past the next token it is.
+     * @return `true` for a type keyword, C++'s ::, std:: or re_std:: before
+     *         one, or a standard typedef name no definition has taken.
+     */
+    bool m_type_start(
         std::size_t _ahead
     ) const
     {
-        const xtok* first = peek_token(_ahead);
+        const DXtok* first = m_peek_token(_ahead);
 
+        // not a name
         if ( (first == nullptr) ||
-             (first->tok.kind != c_class::identifier) )
+             (first->tok.kind != DCClass::identifier) )
         {
             // C++'s ::uint32_t
-            return ( (first != nullptr) &&
-                     (m_cpp)            &&
+            return ( (first != nullptr)    &&
+                     (m_cpp)               &&
                      (first->tok.is("::")) &&
-                     (type_start(_ahead + 1)) );
+                     (m_type_start(_ahead + 1)) );
         }
 
         const std::string& name = first->tok.text;
-        c_type             ignored;
+        DCType             ignored;
 
         static const char* const keywords[] = {
             "signed", "unsigned", "char", "short", "int", "long", "const",
             "volatile", "void", "_Bool", "struct", "union", "enum",
             "__int64", "float", "double" };
 
+        // each type keyword
         for (const char* each : keywords)
         {
+            // this one
             if (name == each)
             {
                 return true;
             }
         }
 
+        // std:: or re_std::
         if ( (m_cpp) &&
-             ( (name == "std") || (name == "re_std") ) )
+             ( (name == "std") ||
+               (name == "re_std") ) )
         {
-            const xtok* scope = peek_token(_ahead + 1);
+            const DXtok* scope = m_peek_token(_ahead + 1);
 
-            return ( (scope != nullptr) &&
+            return ( (scope != nullptr)    &&
                      (scope->tok.is("::")) &&
-                     (type_start(_ahead + 2)) );
+                     (m_type_start(_ahead + 2)) );
         }
 
         return ( (m_known.count(name) == 0) &&
-                 (typedef_type(name, m_settings, ignored)) );
+                 (typedef_type(name,
+                               m_settings,
+                               ignored)) );
     }
 
-    /*
-    type_name
-      A type's name, from the tokens on top: specifiers in any order
-    (signed, unsigned, char, short, int, long twice, _Bool, the
-    qualifiers, which change nothing here) or one typedef name, then any
-    number of `*`, which make a pointer.
-    */
-    bool type_name(
-        c_type& _out,
+    /**
+     * @brief Reads a type's name from the tokens on top.
+     *
+     * @param[out] _out      the type.
+     * @param[out] _pointer  whether it is a pointer, or no integer at all.
+     * @return `true` if a type was read; `false` with the evaluation failed.
+     *
+     * Specifiers in any order - signed, unsigned, char, short, int, long twice,
+     * _Bool, and the qualifiers, which change nothing here - or one typedef
+     * name, then any number of *, which make a pointer.
+     *
+     * Long on purpose: a parser of the specifier grammar, a case for each
+     * specifier.
+     */
+    bool m_type_name(
+        DCType& _out,
         bool&   _pointer
     )
     {
-        int  longs    = 0;
-        bool is_signed  = false;
+        int  longs       = 0;
+        bool is_signed   = false;
         bool is_unsigned = false;
-        int  base     = -1;       // a rank, or -1 for int's default
-        bool any      = false;
-        bool named    = false;
-        bool other    = false;    // void, float, struct...
+        int  base        = -1;       // a rank, or -1 for int's default
+        bool any         = false;
+        bool named       = false;
+        bool other       = false;    // void, float, struct...
 
         _pointer = false;
 
+        // each specifier
         for (;;)
         {
-            const xtok* at = peek_token();
+            const DXtok* at = m_peek_token();
 
+            // the end
             if (at == nullptr)
             {
                 break;
@@ -2216,9 +3082,11 @@ private:
 
             const std::string& name = at->tok.text;
 
-            if (at->tok.kind != c_class::identifier)
+            // not a word
+            if (at->tok.kind != DCClass::identifier)
             {
-                if ( (m_cpp) &&
+                // C++'s leading ::
+                if ( (m_cpp)            &&
                      (at->tok.is("::")) &&
                      (!any) )
                 {
@@ -2230,6 +3098,7 @@ private:
                 break;
             }
 
+            // a qualifier: nothing here
             if ( (name == "const")    ||
                  (name == "volatile") ||
                  (name == "restrict") )
@@ -2239,11 +3108,14 @@ private:
                 continue;
             }
 
+            // std:: or re_std::
             if ( (m_cpp) &&
-                 ( (name == "std") || (name == "re_std") ) )
+                 ( (name == "std") ||
+                   (name == "re_std") ) )
             {
-                const xtok* scope = peek_token(1);
+                const DXtok* scope = m_peek_token(1);
 
+                // followed by ::
                 if ( (scope != nullptr) &&
                      (scope->tok.is("::")) )
                 {
@@ -2253,15 +3125,39 @@ private:
                 }
             }
 
-            if (name == "signed")        { is_signed = true; }
-            else if (name == "unsigned") { is_unsigned = true; }
-            else if (name == "char")     { base = RANK_CHAR; }
-            else if (name == "short")    { base = RANK_SHORT; }
-            else if (name == "int")      { base = (base < 0) ? RANK_INT
-                                                             : base; }
-            else if (name == "long")     { ++longs; }
-            else if (name == "__int64")  { longs = 2; }
-            else if (name == "_Bool")    { base = RANK_BOOL; }
+            // each specifier's part
+            if (name == "signed")
+            {
+                is_signed = true;
+            }
+            else if (name == "unsigned")
+            {
+                is_unsigned = true;
+            }
+            else if (name == "char")
+            {
+                base = RANK_CHAR;
+            }
+            else if (name == "short")
+            {
+                base = RANK_SHORT;
+            }
+            else if (name == "int")
+            {
+                base = (base < 0) ? RANK_INT : base;
+            }
+            else if (name == "long")
+            {
+                ++longs;
+            }
+            else if (name == "__int64")
+            {
+                longs = 2;
+            }
+            else if (name == "_Bool")
+            {
+                base = RANK_BOOL;
+            }
             else if ( (name == "void")   ||
                       (name == "float")  ||
                       (name == "double") ||
@@ -2272,7 +3168,9 @@ private:
                 other = true;
             }
             else if ( (!any) &&
-                      (typedef_type(name, m_settings, _out)) )
+                      (typedef_type(name,
+                                    m_settings,
+                                    _out)) )
             {
                 named = true;
                 ++m_at;
@@ -2293,21 +3191,26 @@ private:
             any = true;
         }
 
-        while (peek("*"))
+        // each *: a pointer
+        while (m_peek("*"))
         {
             ++m_at;
             _pointer = true;
         }
 
+        // no type at all
         if (!any)
         {
-            const xtok* at = peek_token();
+            const DXtok* at = m_peek_token();
 
-            fail(c_problem::syntax, "a type was expected", at);
+            m_fail(DCProblem::syntax,
+                   "a type was expected",
+                   at);
 
             return false;
         }
 
+        // not an integer
         if (other)
         {
             _pointer = true;   // not an integer, which is all that matters
@@ -2315,16 +3218,18 @@ private:
             return true;
         }
 
+        // a typedef name
         if (named)
         {
             return true;
         }
 
+        // long three times
         if (longs > 2)
         {
-            fail(c_problem::syntax,
-                 "'long long long' is too long",
-                 peek_token());
+            m_fail(DCProblem::syntax,
+                   "'long long long' is too long",
+                   m_peek_token());
 
             return false;
         }
@@ -2336,7 +3241,9 @@ private:
                        : (longs == 1)         ? RANK_LONG
                                               : RANK_INT;
 
-        _out = make_type(rank, !is_unsigned, m_settings);
+        _out = make_type(rank,
+                         !is_unsigned,
+                         m_settings);
 
         // plain char is a type of its own, signed here
         if ( (rank == RANK_CHAR) &&
@@ -2349,109 +3256,153 @@ private:
         return true;
     }
 
-    // ------------------------------------------------------- conversions
+    // conversions
 
-    /*
-    converted
-      A value given a type. To a signed type that cannot hold it, the
-    result is implementation-defined in C and before C++20; every compiler
-    here wraps it, and that is noted.
-    */
-    operand converted(
-        const operand& _from,
-        const c_type&  _to,
-        const xtok&    _where,
-        bool           _cast
+    /**
+     * @brief Converts an operand to a type.
+     *
+     * @param[in] _from   the operand.
+     * @param[in] _to     the type.
+     * @param[in] _where  the token it is about.
+     * @param[in] _cast   whether a cast asked for it.
+     * @return the operand converted.
+     *
+     * A value given a type. To a signed type that cannot hold it, the result is
+     * implementation-defined in C and before C++20; every compiler here wraps
+     * it, and that is noted.
+     */
+    DOperand m_converted(
+        const DOperand& _from,
+        const DCType&   _to,
+        const DXtok&    _where,
+        bool            _cast
     )
     {
-        operand out;
+        DOperand out;
         out.ub   = _from.ub;
         out.cast = _cast;
 
-        if ( (_to.is_signed)                       &&
-             (!_from.ub)                           &&
-             (!fits(_from.value, _to))             &&
+        // to a signed type that cannot hold it, before C++20
+        if ( (_to.is_signed) &&
+             (!_from.ub)     &&
+             (!fits(_from.value,
+                    _to))    &&
              ( (!m_cpp) ||
-               (m_settings.level < standard::cpp20) ) )
+               (m_settings.level < DStandard::cpp20) ) )
         {
-            const c_value wrapped = make_value(_to, _from.value.bits);
+            const DCValue wrapped = make_value(_to,
+                                               _from.value.bits);
 
-            noted(c_problem::implementation,
-                  value_text(_from.value) + " converted to " + _to.name +
+            m_noted(DCProblem::implementation,
+                    value_text(_from.value) + " converted to " + _to.name +
                       " is implementation-defined; it wraps to " +
                       value_text(wrapped) + " here",
-                  _where);
+                    _where);
         }
 
-        out.value = make_value(_to, _from.value.bits);
+        out.value = make_value(_to,
+                               _from.value.bits);
 
         return out;
     }
 
-    operand promote(
-        const operand& _from
+    /**
+     * @brief Promotes an operand.
+     *
+     * @param[in] _from  the operand.
+     * @return the operand promoted.
+     *
+     * The integer promotions, then widened in an #if.
+     */
+    DOperand m_promote(
+        const DOperand& _from
     )
     {
-        operand out = _from;
-        out.value   = make_value(widened(promoted(_from.value.type,
+        DOperand out = _from;
+        out.value = make_value(m_widened(promoted(_from.value.type,
                                                   m_settings)),
-                                 _from.value.bits);
+                               _from.value.bits);
 
         return out;
     }
 
-    // ------------------------------------------------------- the grammar
+    // the grammar
 
-    operand expression()
+    /**
+     * @brief Evaluates an expression: conditionals separated by commas.
+     *
+     * @return the last one's value.
+     *
+     * Conditionals separated by commas: the last one's value, undefined
+     * behaviour from any. C notes the comma, which a constant expression may
+     * not hold.
+     */
+    DOperand m_expression()
     {
-        operand left = conditional();
+        DOperand left = m_conditional();
 
+        // each comma
         while ( (!m_failed) &&
-                (peek(",")) )
+                (m_peek(",")) )
         {
-            const xtok* comma = next();
+            const DXtok* comma = m_next();
 
+            // C
             if (!m_cpp)
             {
-                noted(c_problem::style,
-                      "C does not allow the comma operator in a constant "
-                      "expression",
-                      *comma);
+                m_noted(DCProblem::style,
+                        "C does not allow the comma operator in a constant "
+                        "expression",
+                        *comma);
             }
 
-            const operand right = conditional();
-            const bool    ub    = left.ub;
+            const DOperand right = m_conditional();
+            const bool     ub    = left.ub;
 
             left    = right;
-            left.ub = ( (ub) || (right.ub) );
+            left.ub = ( (ub) ||
+                        (right.ub) );
         }
 
         return left;
     }
 
-    operand conditional()
+    /**
+     * @brief Evaluates a conditional.
+     *
+     * @return the arm taken, converted to the arms' common type.
+     *
+     * The arm not taken is typed, not evaluated: its diagnostics are quiet. The
+     * result is the arm taken, converted to the two arms' common type - so a
+     * cast in one arm does not choose the type, which is noted. Nesting past
+     * the limit is refused.
+     */
+    DOperand m_conditional()
     {
+        // nested too deeply
         if (++m_depth > DEPTH_LIMIT)
         {
-            fail(c_problem::syntax, "the expression nests too deeply",
-                 peek_token());
+            m_fail(DCProblem::syntax,
+                   "the expression nests too deeply",
+                   m_peek_token());
             --m_depth;
 
-            return operand{};
+            return DOperand{};
         }
 
-        operand condition = logical_or();
+        DOperand condition = m_logical_or();
 
+        // no ?
         if ( (m_failed) ||
-             (!peek("?")) )
+             (!m_peek("?")) )
         {
             --m_depth;
 
             return condition;
         }
 
-        const xtok* question = next();
-        const bool  truth    = (condition.value.bits != 0);
+        const DXtok* question = m_next();
+        const bool   truth    = (condition.value.bits != 0);
 
         // the arm not taken is typed, not evaluated
         if (!truth)
@@ -2459,27 +3410,31 @@ private:
             ++m_quiet;
         }
 
-        operand yes = expression();
+        DOperand yes = m_expression();
 
+        // the condition false: the first arm not evaluated
         if (!truth)
         {
             --m_quiet;
         }
 
-        if (!expect(":"))
+        // no :
+        if (!m_expect(":"))
         {
             --m_depth;
 
-            return operand{};
+            return DOperand{};
         }
 
+        // the condition true: the second arm not evaluated
         if (truth)
         {
             ++m_quiet;
         }
 
-        operand no = conditional();
+        DOperand no = m_conditional();
 
+        // back
         if (truth)
         {
             --m_quiet;
@@ -2487,847 +3442,1221 @@ private:
 
         --m_depth;
 
+        // it failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const operand chosen = truth ? yes : no;
-        const c_type  common = usual(promote(yes).value.type,
-                                     promote(no).value.type,
-                                     m_settings);
+        const DOperand chosen = truth ? yes : no;
+        const DCType   common = usual(m_promote(yes).value.type,
+                                      m_promote(no).value.type,
+                                      m_settings);
 
         // a cast's type does not survive ?: when the other arm's differs
-        if ( (chosen.cast)                           &&
-             (!chosen.value.type.same(common))       &&
+        if ( (chosen.cast)                     &&
+             (!chosen.value.type.same(common)) &&
              (m_quiet == 0) )
         {
-            noted(c_problem::style,
-                  "?: gives " + common.name + " whichever arm is taken: the "
+            m_noted(DCProblem::style,
+                    "?: gives " + common.name + " whichever arm is taken: the "
                       "arms convert to their common type, so a cast in one "
                       "of them does not choose the result's type",
-                  *question);
+                    *question);
         }
 
-        operand out = converted(chosen, common, *question, false);
-        out.ub      = ( (condition.ub) || (chosen.ub) );
+        DOperand out = m_converted(chosen,
+                                   common,
+                                   *question,
+                                   false);
+        out.ub = ( (condition.ub) ||
+                   (chosen.ub) );
 
         return out;
     }
 
-    operand logical_or()
+    /**
+     * @brief Evaluates a logical or.
+     *
+     * @return the truth type, 0 or 1.
+     *
+     * Short-circuited: once one side is true, the rest are typed, not
+     * evaluated. The result is the truth type, 0 or 1.
+     */
+    DOperand m_logical_or()
     {
-        operand left = logical_and();
+        DOperand left = m_logical_and();
 
+        // each ||
         while ( (!m_failed) &&
-                (peek("||")) )
+                (m_peek("||")) )
         {
             ++m_at;
 
             const bool decided = (left.value.bits != 0);
 
+            // decided: the right is not evaluated
             if (decided)
             {
                 ++m_quiet;
             }
 
-            const operand right = logical_and();
+            const DOperand right = m_logical_and();
 
+            // back
             if (decided)
             {
                 --m_quiet;
             }
 
-            operand out;
-            out.value = make_value(truth_type(),
-                                   ( (decided) || (right.value.bits != 0) )
+            DOperand out;
+            out.value = make_value(m_truth_type(),
+                                   ( (decided) ||
+                                     (right.value.bits != 0) )
                                        ? 1u : 0u);
             out.ub    = ( (left.ub) ||
-                          ( (!decided) && (right.ub) ) );
+                          ( (!decided) &&
+                            (right.ub) ) );
             left      = out;
         }
 
         return left;
     }
 
-    operand logical_and()
+    /**
+     * @brief Evaluates a logical and.
+     *
+     * @return the truth type, 0 or 1.
+     *
+     * Short-circuited: once one side is false, the rest are typed, not
+     * evaluated. The result is the truth type, 0 or 1.
+     */
+    DOperand m_logical_and()
     {
-        operand left = bit_or();
+        DOperand left = m_bit_or();
 
+        // each &&
         while ( (!m_failed) &&
-                (peek("&&")) )
+                (m_peek("&&")) )
         {
             ++m_at;
 
             const bool decided = (left.value.bits == 0);
 
+            // decided: the right is not evaluated
             if (decided)
             {
                 ++m_quiet;
             }
 
-            const operand right = bit_or();
+            const DOperand right = m_bit_or();
 
+            // back
             if (decided)
             {
                 --m_quiet;
             }
 
-            operand out;
-            out.value = make_value(truth_type(),
-                                   ( (!decided) && (right.value.bits != 0) )
+            DOperand out;
+            out.value = make_value(m_truth_type(),
+                                   ( (!decided) &&
+                                     (right.value.bits != 0) )
                                        ? 1u : 0u);
             out.ub    = ( (left.ub) ||
-                          ( (!decided) && (right.ub) ) );
+                          ( (!decided) &&
+                            (right.ub) ) );
             left      = out;
         }
 
         return left;
     }
 
-    operand bit_or()
+    /**
+     * @brief Evaluates a bitwise or.
+     *
+     * @return the operand.
+     *
+     * Each | to m_arithmetic; || is not one.
+     */
+    DOperand m_bit_or()
     {
-        operand left = bit_xor();
+        DOperand left = m_bit_xor();
 
-        while ( (!m_failed) &&
-                (peek("|")) &&
-                (!peek("||")) )
+        // each |, not ||
+        while ( (!m_failed)   &&
+                (m_peek("|")) &&
+                (!m_peek("||")) )
         {
-            const xtok* op = next();
-            left = arithmetic(*op, '|', left, bit_xor());
+            const DXtok* op = m_next();
+            left = m_arithmetic(*op,
+                                '|',
+                                left,
+                                m_bit_xor());
         }
 
         return left;
     }
 
-    operand bit_xor()
+    /**
+     * @brief Evaluates a bitwise xor.
+     *
+     * @return the operand.
+     *
+     * Each ^ to m_arithmetic.
+     */
+    DOperand m_bit_xor()
     {
-        operand left = bit_and();
+        DOperand left = m_bit_and();
 
+        // each ^
         while ( (!m_failed) &&
-                (peek("^")) )
+                (m_peek("^")) )
         {
-            const xtok* op = next();
-            left = arithmetic(*op, '^', left, bit_and());
+            const DXtok* op = m_next();
+            left = m_arithmetic(*op,
+                                '^',
+                                left,
+                                m_bit_and());
         }
 
         return left;
     }
 
-    operand bit_and()
+    /**
+     * @brief Evaluates a bitwise and.
+     *
+     * @return the operand.
+     *
+     * Each & to m_arithmetic.
+     */
+    DOperand m_bit_and()
     {
-        operand left = equality();
+        DOperand left = m_equality();
 
+        // each &
         while ( (!m_failed) &&
-                (peek("&")) )
+                (m_peek("&")) )
         {
-            const xtok* op = next();
-            left = arithmetic(*op, '&', left, equality());
+            const DXtok* op = m_next();
+            left = m_arithmetic(*op,
+                                '&',
+                                left,
+                                m_equality());
         }
 
         return left;
     }
 
-    operand equality()
+    /**
+     * @brief Evaluates an equality.
+     *
+     * @return the operand.
+     *
+     * Each == or != to m_compare.
+     */
+    DOperand m_equality()
     {
-        operand left = relational();
+        DOperand left = m_relational();
 
+        // each == or !=
         for (;;)
         {
+            // failed
             if (m_failed)
             {
                 break;
             }
 
-            const char* which = peek("==") ? "==" : peek("!=") ? "!=" : nullptr;
+            const char* which = m_peek("==") ? "=="
+                              : m_peek("!=") ? "!="
+                              : nullptr;
 
+            // neither
             if (which == nullptr)
             {
                 break;
             }
 
-            const xtok* op = next();
-            left = compare(*op, which, left, relational());
+            const DXtok* op = m_next();
+            left = m_compare(*op,
+                             which,
+                             left,
+                             m_relational());
         }
 
         return left;
     }
 
-    operand relational()
+    /**
+     * @brief Evaluates a relation.
+     *
+     * @return the operand.
+     *
+     * Each <, >, <= or >= to m_compare.
+     */
+    DOperand m_relational()
     {
-        operand left = shift();
+        DOperand left = m_shift();
 
+        // each comparison
         for (;;)
         {
+            // failed
             if (m_failed)
             {
                 break;
             }
 
-            const char* which = peek("<")  ? "<"
-                              : peek(">")  ? ">"
-                              : peek("<=") ? "<="
-                              : peek(">=") ? ">="
+            const char* which = m_peek("<")  ? "<"
+                              : m_peek(">")  ? ">"
+                              : m_peek("<=") ? "<="
+                              : m_peek(">=") ? ">="
                                            : nullptr;
 
+            // none
             if (which == nullptr)
             {
                 break;
             }
 
-            const xtok* op = next();
-            left = compare(*op, which, left, shift());
+            const DXtok* op = m_next();
+            left = m_compare(*op,
+                             which,
+                             left,
+                             m_shift());
         }
 
         return left;
     }
 
-    operand shift()
+    /**
+     * @brief Evaluates a shift.
+     *
+     * @return the operand.
+     *
+     * Each << or >> to m_shifted.
+     */
+    DOperand m_shift()
     {
-        operand left = additive();
+        DOperand left = m_additive();
 
+        // each shift
         for (;;)
         {
+            // failed
             if (m_failed)
             {
                 break;
             }
 
-            const bool to_left  = peek("<<");
-            const bool to_right = peek(">>");
+            const bool to_left  = m_peek("<<");
+            const bool to_right = m_peek(">>");
 
+            // neither
             if ( (!to_left) &&
                  (!to_right) )
             {
                 break;
             }
 
-            const xtok* op = next();
-            left = shifted(*op, to_left, left, additive());
+            const DXtok* op = m_next();
+            left = m_shifted(*op,
+                             to_left,
+                             left,
+                             m_additive());
         }
 
         return left;
     }
 
-    operand additive()
+    /**
+     * @brief Evaluates an addition or subtraction.
+     *
+     * @return the operand.
+     *
+     * Each + or - to m_arithmetic.
+     */
+    DOperand m_additive()
     {
-        operand left = multiplicative();
+        DOperand left = m_multiplicative();
 
+        // each + or -
         for (;;)
         {
+            // failed
             if (m_failed)
             {
                 break;
             }
 
-            const char which = peek("+") ? '+' : peek("-") ? '-' : '\0';
+            const char which = m_peek("+") ? '+' : m_peek("-") ? '-' : '\0';
 
+            // neither
             if (which == '\0')
             {
                 break;
             }
 
-            const xtok* op = next();
-            left = arithmetic(*op, which, left, multiplicative());
+            const DXtok* op = m_next();
+            left = m_arithmetic(*op,
+                                which,
+                                left,
+                                m_multiplicative());
         }
 
         return left;
     }
 
-    operand multiplicative()
+    /**
+     * @brief Evaluates a multiplication, division or remainder.
+     *
+     * @return the operand.
+     *
+     * Each *, / or % to m_arithmetic.
+     */
+    DOperand m_multiplicative()
     {
-        operand left = cast();
+        DOperand left = m_cast();
 
+        // each *, / or %
         for (;;)
         {
+            // failed
             if (m_failed)
             {
                 break;
             }
 
-            const char which = peek("*") ? '*'
-                             : peek("/") ? '/'
-                             : peek("%") ? '%'
+            const char which = m_peek("*") ? '*'
+                             : m_peek("/") ? '/'
+                             : m_peek("%") ? '%'
                                          : '\0';
 
+            // none
             if (which == '\0')
             {
                 break;
             }
 
-            const xtok* op = next();
-            left = arithmetic(*op, which, left, cast());
+            const DXtok* op = m_next();
+            left = m_arithmetic(*op,
+                                which,
+                                left,
+                                m_cast());
         }
 
         return left;
     }
 
-    operand cast()
+    /**
+     * @brief Evaluates a cast.
+     *
+     * @return the operand.
+     *
+     * ( type ) and a cast expression, converted; a pointer, a type that is not
+     * an integer, and a compound literal are refused. Without a type in the
+     * parentheses, a unary expression.
+     */
+    DOperand m_cast()
     {
-        if ( (m_failed) ||
-             (!peek("(")) ||
-             (!type_start(1)) )
+        // no ( type )
+        if ( (m_failed)     ||
+             (!m_peek("(")) ||
+             (!m_type_start(1)) )
         {
-            return unary();
+            return m_unary();
         }
 
-        const xtok* open = next();
-        c_type      target;
-        bool        pointer = false;
+        const DXtok* open    = m_next();
+        DCType       target;
+        bool         pointer = false;
 
-        if ( (!type_name(target, pointer)) ||
-             (!expect(")")) )
+        // the type, or its ), does not read
+        if ( (!m_type_name(target,
+                           pointer)) ||
+             (!m_expect(")")) )
         {
-            return operand{};
+            return DOperand{};
         }
 
-        if (peek("{"))
+        // a compound literal
+        if (m_peek("{"))
         {
-            fail(c_problem::not_integer,
-                 "a compound literal is not an integer constant", open);
+            m_fail(DCProblem::not_integer,
+                   "a compound literal is not an integer constant",
+                   open);
 
-            return operand{};
+            return DOperand{};
         }
 
-        const operand inner = cast();
+        const DOperand inner = m_cast();
 
+        // it failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
+        // a pointer, or no integer
         if (pointer)
         {
-            fail(c_problem::not_integer,
-                 "a cast to a pointer, or to a type that is not an integer, "
-                 "is not an integer constant",
-                 open);
+            m_fail(DCProblem::not_integer,
+                   "a cast to a pointer, or to a type that is not an integer, "
+                   "is not an integer constant",
+                   open);
 
-            return operand{};
+            return DOperand{};
         }
 
-        return converted(inner, widened(target), *open, true);
+        return m_converted(inner,
+                           m_widened(target),
+                           *open,
+                           true);
     }
 
-    operand unary()
+    /**
+     * @brief Evaluates a unary expression.
+     *
+     * @return the operand.
+     *
+     * +, -, ~ and ! on a cast expression; sizeof and alignof; else a primary.
+     * Taking an address, dereferencing, `++`, `--` and `=` are refused.
+     */
+    DOperand m_unary()
     {
-        const xtok* at = peek_token();
+        const DXtok* at = m_peek_token();
 
+        // the end
         if (at == nullptr)
         {
-            fail(c_problem::syntax, "the expression ends early", last_token());
+            m_fail(DCProblem::syntax,
+                   "the expression ends early",
+                   m_last_token());
 
-            return operand{};
+            return DOperand{};
         }
 
-        if (punct(*at, "+") || punct(*at, "-") ||
-            punct(*at, "~") || punct(*at, "!"))
+        // a unary operator
+        if ( (m_punct(*at,
+                      "+")) ||
+             (m_punct(*at,
+                      "-")) ||
+             (m_punct(*at,
+                      "~")) ||
+             (m_punct(*at,
+                      "!")) )
         {
-            const xtok&   op    = *next();
-            const operand value = cast();
+            const DXtok&   op    = *m_next();
+            const DOperand value = m_cast();
 
+            // it failed
             if (m_failed)
             {
-                return operand{};
+                return DOperand{};
             }
 
-            return unary_op(op, value);
+            return m_unary_op(op,
+                              value);
         }
 
+        // an address or a dereference
         if ( (at->tok.is("&")) ||
              (at->tok.is("*")) )
         {
-            fail(c_problem::not_integer,
-                 "an address or a dereference is not an integer constant",
-                 at);
+            m_fail(DCProblem::not_integer,
+                   "an address or a dereference is not an integer constant",
+                   at);
 
-            return operand{};
+            return DOperand{};
         }
 
+        // an assignment, or `++` or `--`
         if ( (at->tok.is("++")) ||
              (at->tok.is("--")) ||
              (at->tok.is("=")) )
         {
-            fail(c_problem::syntax,
-                 "'" + at->tok.text + "' is not allowed in a constant "
-                 "expression",
-                 at);
+            m_fail(DCProblem::syntax,
+                   "'" + at->tok.text + "' is not allowed in a constant "
+                   "expression",
+                   at);
 
-            return operand{};
+            return DOperand{};
         }
 
-        if ( (at->tok.named("sizeof"))   ||
-             (at->tok.named("alignof"))  ||
+        // sizeof or alignof
+        if ( (at->tok.named("sizeof"))  ||
+             (at->tok.named("alignof")) ||
              (at->tok.named("_Alignof")) )
         {
-            return size_of();
+            return m_size_of();
         }
 
-        return primary();
+        return m_primary();
     }
 
-    operand unary_op(
-        const xtok&    _op,
-        const operand& _value
+    /**
+     * @brief Applies a unary operator.
+     *
+     * @param[in] _op     the operator's token.
+     * @param[in] _value  the operand.
+     * @return the operand.
+     *
+     * ! gives the truth type; ~ and - work on the promoted value, and negating
+     * a signed type's least value overflows, which is undefined.
+     */
+    DOperand m_unary_op(
+        const DXtok&    _op,
+        const DOperand& _value
     )
     {
-        if (punct(_op, "!"))
+        // !
+        if (m_punct(_op,
+                    "!"))
         {
-            operand out;
-            out.value = make_value(truth_type(),
+            DOperand out;
+            out.value = make_value(m_truth_type(),
                                    (_value.value.bits == 0) ? 1u : 0u);
             out.ub    = _value.ub;
 
             return out;
         }
 
-        operand out = promote(_value);
+        DOperand out = m_promote(_value);
 
-        if (punct(_op, "~"))
+        // ~
+        if (m_punct(_op,
+                    "~"))
         {
-            out.value = make_value(out.value.type, ~out.value.bits);
+            out.value = make_value(out.value.type,
+                                   ~out.value.bits);
 
             return out;
         }
 
-        if (punct(_op, "-"))
+        // -
+        if (m_punct(_op,
+                    "-"))
         {
-            if ( (out.value.type.is_signed) &&
+            // a signed type's least value
+            if ( (out.value.type.is_signed)                          &&
                  (out.value.as_signed() == type_min(out.value.type)) &&
                  (!out.ub) )
             {
-                undefined(out,
-                          "-(" + value_text(out.value) + ") overflows " +
+                m_undefined(out,
+                            "-(" + value_text(out.value) + ") overflows " +
                               out.value.type.name,
-                          _op);
+                            _op);
 
                 return out;
             }
 
-            out.value = make_value(out.value.type, u64(0) - out.value.bits);
+            out.value = make_value(out.value.type,
+                                   DU64(0) - out.value.bits);
         }
 
         return out;
     }
 
-    operand size_of()
+    /**
+     * @brief Evaluates sizeof or alignof.
+     *
+     * @return the size, size_t's.
+     *
+     * The size of a type, or of an expression typed but not evaluated; a
+     * pointer is 4 or 8 bytes by the data model. alignof takes only a type. The
+     * size is size_t's, the type's bits over 8, at least 1.
+     */
+    DOperand m_size_of()
     {
-        const xtok* word_token = next();
-        const bool  of_type    = ( (peek("(")) &&
-                                   (type_start(1)) );
-        c_type      measured;
+        const DXtok* word_token = m_next();
+        const bool   of_type    = ( (m_peek("(")) &&
+                                    (m_type_start(1)) );
+        DCType       measured;
 
+        // of a type
         if (of_type)
         {
             bool pointer = false;
 
             ++m_at;
 
-            if ( (!type_name(measured, pointer)) ||
-                 (!expect(")")) )
+            // the type, or its ), does not read
+            if ( (!m_type_name(measured,
+                               pointer)) ||
+                 (!m_expect(")")) )
             {
-                return operand{};
+                return DOperand{};
             }
 
+            // a pointer
             if (pointer)
             {
-                measured.bits = (m_settings.model == data_model::ilp32) ? 32
-                                                                         : 64;
+                measured.bits = (m_settings.model == DDataModel::ilp32) ? 32
+                                                                        : 64;
             }
         }
         else if (!word_token->tok.named("sizeof"))
         {
-            fail(c_problem::syntax,
-                 word_token->tok.text + " takes a type", word_token);
+            m_fail(DCProblem::syntax,
+                   word_token->tok.text + " takes a type",
+                   word_token);
 
-            return operand{};
+            return DOperand{};
         }
         else
         {
             ++m_quiet;
 
-            const operand inside = unary();
+            const DOperand inside = m_unary();
 
             --m_quiet;
             measured = inside.value.type;
         }
 
+        // it failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
-        operand out;
-        out.value = make_value(
-            widened(size_type()),
-            static_cast<u64>(std::max(8, measured.bits) / 8));
+        DOperand out;
+        out.value =
+            make_value(m_widened(m_size_type()),
+                       static_cast<DU64>(std::max(8,
+                                                  measured.bits) / 8));
 
         return out;
     }
 
-    operand primary()
+    /**
+     * @brief Evaluates a primary expression.
+     *
+     * @return the operand.
+     *
+     * A number or character, a name, or a parenthesized expression; a string,
+     * or any other token, is refused.
+     */
+    DOperand m_primary()
     {
-        const xtok* at = next();
+        const DXtok* at = m_next();
 
+        // the end
         if (at == nullptr)
         {
-            fail(c_problem::syntax, "the expression ends early", last_token());
+            m_fail(DCProblem::syntax,
+                   "the expression ends early",
+                   m_last_token());
 
-            return operand{};
+            return DOperand{};
         }
 
+        // each kind of token
         switch (at->tok.kind)
         {
-            case c_class::number:
-            case c_class::character:
-                return literal(*at);
+            case DCClass::number:
+            case DCClass::character:
+                return m_literal(*at);
 
-            case c_class::string:
-                fail(c_problem::not_integer,
-                     "a string is not an integer: " + at->tok.text, at);
+            case DCClass::string:
+                m_fail(DCProblem::not_integer,
+                       "a string is not an integer: " + at->tok.text,
+                       at);
 
-                return operand{};
+                return DOperand{};
 
-            case c_class::identifier:
-                return name(*at);
+            case DCClass::identifier:
+                return m_name(*at);
 
-            case c_class::punctuator:
+            case DCClass::punctuator:
                 break;
 
             default:
-                fail(c_problem::syntax,
-                     "'" + at->tok.text + "' cannot begin an operand", at);
+                m_fail(DCProblem::syntax,
+                       "'" + at->tok.text + "' cannot begin an operand",
+                       at);
 
-                return operand{};
+                return DOperand{};
         }
 
+        // a parenthesized expression
         if (at->tok.is("("))
         {
-            const operand inner = expression();
+            const DOperand inner = m_expression();
 
-            if (!expect(")"))
+            // no )
+            if (!m_expect(")"))
             {
-                return operand{};
+                return DOperand{};
             }
 
             return inner;
         }
 
-        fail(c_problem::syntax,
-             "'" + at->tok.text + "' cannot begin an operand", at);
+        m_fail(DCProblem::syntax,
+               "'" + at->tok.text + "' cannot begin an operand",
+               at);
 
-        return operand{};
+        return DOperand{};
     }
 
-    operand literal(
-        const xtok& _token
+    /**
+     * @brief Evaluates a literal.
+     *
+     * @param[in] _token  the token.
+     * @return the operand.
+     *
+     * Decoded: a floating-point number, a user-defined literal, a malformed one
+     * and one past 64 bits are refused; a character is its own; an integer
+     * takes the type its suffix and base give it, with a note when it is too
+     * big for every signed type.
+     */
+    DOperand m_literal(
+        const DXtok& _token
     )
     {
-        const c_literal decoded = decode_literal(_token.tok,
+        const DCLiteral decoded = decode_literal(_token.tok,
                                                  m_settings.level,
                                                  m_settings.model);
-        operand         out;
+        DOperand        out;
 
+        // floating-point
         if (decoded.floating)
         {
-            fail(c_problem::not_integer,
-                 _token.tok.text + " is floating-point, not an integer",
-                 &_token);
+            m_fail(DCProblem::not_integer,
+                   _token.tok.text + " is floating-point, not an integer",
+                   &_token);
 
             return out;
         }
 
+        // malformed
         if (!decoded.ok)
         {
-            fail(c_problem::syntax, _token.tok.text + ": " + decoded.error,
-                 &_token);
+            m_fail(DCProblem::syntax,
+                   _token.tok.text + ": " + decoded.error,
+                   &_token);
 
             return out;
         }
 
+        // user-defined
         if (decoded.user_suffix)
         {
-            fail(c_problem::not_integer,
-                 _token.tok.text + " is a user-defined literal", &_token);
+            m_fail(DCProblem::not_integer,
+                   _token.tok.text + " is a user-defined literal",
+                   &_token);
 
             return out;
         }
 
+        // past 64 bits
         if (decoded.overflow)
         {
-            fail(c_problem::syntax,
-                 _token.tok.text + " does not fit in 64 bits", &_token);
+            m_fail(DCProblem::syntax,
+                   _token.tok.text + " does not fit in 64 bits",
+                   &_token);
 
             return out;
         }
 
+        // a character
         if (decoded.character)
         {
-            out.value = character(decoded);
+            out.value = m_character(decoded);
 
             return out;
         }
 
-        c_type      type;
+        DCType      type;
         std::string problem;
 
-        if (!literal_type(decoded, m_settings, type, problem))
+        // no type for it
+        if (!literal_type(decoded,
+                          m_settings,
+                          type,
+                          problem))
         {
-            fail(c_problem::not_integer, problem, &_token);
+            m_fail(DCProblem::not_integer,
+                   problem,
+                   &_token);
 
             return out;
         }
 
+        // a note on its type
         if (!problem.empty())
         {
-            noted(c_problem::implementation, _token.tok.text + " " + problem,
-                  _token);
+            m_noted(DCProblem::implementation,
+                    _token.tok.text + " " + problem,
+                    _token);
         }
 
-        out.value = make_value(widened(type), decoded.value);
+        out.value = make_value(m_widened(type),
+                               decoded.value);
 
         return out;
     }
 
-    // character
-    //   a character literal's value: in C an int, the char's value when it
-    // is one character; in C++ a char. A wide literal is its type's.
-    c_value character(
-        const c_literal& _literal
+    /**
+     * @brief Says a character literal's value.
+     *
+     * @param[in] _literal  the literal, decoded.
+     * @return the value.
+     *
+     * a character literal's value: in C an int, the char's value when it is one
+     * character; in C++ a char. A wide literal is its type's.
+     */
+    DCValue m_character(
+        const DCLiteral& _literal
     ) const
     {
-        c_type type;
+        DCType type;
 
+        // each encoding's type
         switch (_literal.encoding)
         {
-            case 1:  (void)typedef_type("wchar_t", m_settings, type);  break;
-            case 3:  (void)typedef_type("char16_t", m_settings, type); break;
-            case 4:  (void)typedef_type("char32_t", m_settings, type); break;
+            case 1:
+                (void)typedef_type("wchar_t",
+                                   m_settings,
+                                   type);
+                break;
+
+            case 3:
+                (void)typedef_type("char16_t",
+                                   m_settings,
+                                   type);
+                break;
+
+            case 4:
+                (void)typedef_type("char32_t",
+                                   m_settings,
+                                   type);
+                break;
+
             case 2:
-                type = (m_cpp && (m_settings.level >= standard::cpp20))
-                           ? make_type(RANK_CHAR, false, m_settings, "char8_t")
-                           : make_type(RANK_CHAR, false, m_settings);
+                type = ( (m_cpp) &&
+                         (m_settings.level >= DStandard::cpp20) )
+                           ? make_type(RANK_CHAR,
+                                       false,
+                                       m_settings,
+                                       "char8_t")
+                           : make_type(RANK_CHAR,
+                                       false,
+                                       m_settings);
                 break;
 
             default:
+                // C's multi-character constant: an int
                 if ( (!m_cpp) &&
                      (_literal.multichar) )
                 {
-                    return make_value(widened(int_type()), _literal.value);
+                    return make_value(m_widened(m_int_type()),
+                                      _literal.value);
                 }
 
-                type      = make_type(RANK_CHAR, true, m_settings, "char");
+                type = make_type(RANK_CHAR,
+                                 true,
+                                 m_settings,
+                                 "char");
                 break;
         }
 
-        const c_value made = make_value(type, _literal.value);
+        const DCValue made = make_value(type,
+                                        _literal.value);
 
         // C's 'x' is an int holding the char's value
         if ( (!m_cpp) &&
              (_literal.encoding == 0) )
         {
-            return make_value(widened(int_type()), made.bits);
+            return make_value(m_widened(m_int_type()),
+                              made.bits);
         }
 
-        return make_value(widened(type), made.bits);
+        return make_value(m_widened(type),
+                          made.bits);
     }
 
-    operand name(
-        const xtok& _token
+    /**
+     * @brief Evaluates a name.
+     *
+     * @param[in] _token  the token.
+     * @return the operand.
+     *
+     * true and false where the level has them; nullptr and this are refused;
+     * static_cast and its kin, or a type's name, begin a cast. Otherwise the
+     * name's value from m_names_known; one followed by ( is a call of what is
+     * not a function-like macro.
+     */
+    DOperand m_name(
+        const DXtok& _token
     )
     {
         const std::string& text = _token.tok.text;
 
-        if ( ( (m_cpp) || (m_settings.level == standard::c23) ) &&
-             ( (text == "true") || (text == "false") ) )
+        // true or false, where the level has them
+        if ( ( (m_cpp) ||
+               (m_settings.level == DStandard::c23) ) &&
+             ( (text == "true") ||
+               (text == "false") ) )
         {
-            operand out;
-            out.value = make_value(widened(make_type(RANK_BOOL, false,
-                                                     m_settings)),
+            DOperand out;
+            out.value = make_value(m_widened(make_type(RANK_BOOL,
+                                                       false,
+                                                       m_settings)),
                                    (text == "true") ? 1u : 0u);
 
             return out;
         }
 
+        // nullptr or this
         if ( (text == "nullptr") ||
              (text == "this") )
         {
-            fail(c_problem::not_integer, text + " is not an integer",
-                 &_token);
+            m_fail(DCProblem::not_integer,
+                   text + " is not an integer",
+                   &_token);
 
-            return operand{};
+            return DOperand{};
         }
 
+        // a named cast
         if ( (m_cpp) &&
              ( (text == "static_cast")      ||
                (text == "reinterpret_cast") ||
                (text == "const_cast")       ||
                (text == "dynamic_cast") ) )
         {
-            return named_cast(_token);
+            return m_named_cast(_token);
         }
 
         // C++'s T(x) and T{x}: the name begins a type
         --m_at;
 
+        // a type's name: a functional cast
         if ( (m_cpp) &&
-             (type_start(0)) )
+             (m_type_start(0)) )
         {
-            return functional_cast();
+            return m_functional_cast();
         }
 
         ++m_at;
 
         const auto known = m_known.find(text);
 
+        // no value
         if (known == m_known.end())
         {
-            fail(c_problem::syntax,
-                 "'" + text + "' cannot be used in an expression", &_token);
+            m_fail(DCProblem::syntax,
+                   "'" + text + "' cannot be used in an expression",
+                   &_token);
 
-            return operand{};
+            return DOperand{};
         }
 
-        if (peek("("))
+        // a call
+        if (m_peek("("))
         {
-            fail(c_problem::syntax,
-                 text + "(...) is a call, and " + text + " is not a "
-                 "function-like macro",
-                 &_token);
+            m_fail(DCProblem::syntax,
+                   text + "(...) is a call, and " + text + " is not a "
+                   "function-like macro",
+                   &_token);
 
-            return operand{};
+            return DOperand{};
         }
 
-        operand out;
+        DOperand out;
         out.value = known->second;
-        out.value = make_value(widened(out.value.type), out.value.bits);
+        out.value = make_value(m_widened(out.value.type),
+                               out.value.bits);
 
         return out;
     }
 
-    operand named_cast(
-        const xtok& _token
+    /**
+     * @brief Evaluates a named cast: static_cast<type>(expression) only.
+     *
+     * @param[in] _token  the cast's name.
+     * @return the operand.
+     *
+     * static_cast<type>(expression) only; the other casts are not allowed in a
+     * constant expression, nor a cast to a pointer.
+     */
+    DOperand m_named_cast(
+        const DXtok& _token
     )
     {
+        // not static_cast
         if (!_token.tok.named("static_cast"))
         {
-            fail(c_problem::not_integer,
-                 _token.tok.text + " is not allowed in a constant expression",
-                 &_token);
+            m_fail(DCProblem::not_integer,
+                   _token.tok.text + " is not allowed in a constant expression",
+                   &_token);
 
-            return operand{};
+            return DOperand{};
         }
 
-        c_type target;
+        DCType target;
         bool   pointer = false;
 
-        if ( (!expect("<"))                   ||
-             (!type_name(target, pointer))    ||
-             (!expect(">"))                   ||
-             (!expect("(")) )
+        // the <type>( does not read
+        if ( (!m_expect("<"))        ||
+             (!m_type_name(target,
+                           pointer)) ||
+             (!m_expect(">"))        ||
+             (!m_expect("(")) )
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const operand inner = expression();
+        const DOperand inner = m_expression();
 
-        if (!expect(")"))
+        // no )
+        if (!m_expect(")"))
         {
-            return operand{};
+            return DOperand{};
         }
 
+        // to a pointer
         if (pointer)
         {
-            fail(c_problem::not_integer,
-                 "a cast to a pointer is not an integer constant", &_token);
+            m_fail(DCProblem::not_integer,
+                   "a cast to a pointer is not an integer constant",
+                   &_token);
 
-            return operand{};
+            return DOperand{};
         }
 
-        return converted(inner, widened(target), _token, true);
+        return m_converted(inner,
+                           m_widened(target),
+                           _token,
+                           true);
     }
 
-    operand functional_cast()
+    /**
+     * @brief Evaluates C++'s functional cast: T(x) and T{x}.
+     *
+     * @return the operand.
+     *
+     * C++'s T(x) and T{x}, with T() and T{} zero; converted, unless the type is
+     * a pointer.
+     */
+    DOperand m_functional_cast()
     {
-        const xtok* start   = peek_token();
-        c_type      target;
-        bool        pointer = false;
+        const DXtok* start   = m_peek_token();
+        DCType       target;
+        bool         pointer = false;
 
-        if (!type_name(target, pointer))
+        // the type does not read
+        if (!m_type_name(target,
+                         pointer))
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const bool braces = peek("{");
+        const bool braces = m_peek("{");
 
+        // a type with no ( or {
         if ( (!braces) &&
-             (!peek("(")) )
+             (!m_peek("(")) )
         {
-            fail(c_problem::syntax,
-                 "a type where a value should be", start);
+            m_fail(DCProblem::syntax,
+                   "a type where a value should be",
+                   start);
 
-            return operand{};
+            return DOperand{};
         }
 
         ++m_at;
 
-        operand inner;
+        DOperand inner;
 
         // T() and T{} are zero
-        if (peek(braces ? "}" : ")"))
+        if (m_peek(braces ? "}" : ")"))
         {
-            inner.value = make_value(int_type(), 0);
+            inner.value = make_value(m_int_type(),
+                                     0);
         }
         else
         {
-            inner = expression();
+            inner = m_expression();
         }
 
-        if ( (!expect(braces ? "}" : ")")) ||
+        // no closing bracket, or a pointer
+        if ( (!m_expect(braces ? "}" : ")")) ||
              (pointer) )
         {
+            // a pointer
             if (pointer)
             {
-                fail(c_problem::not_integer,
-                     "a pointer is not an integer constant", start);
+                m_fail(DCProblem::not_integer,
+                       "a pointer is not an integer constant",
+                       start);
             }
 
-            return operand{};
+            return DOperand{};
         }
 
-        return converted(inner, widened(target), *start, true);
+        return m_converted(inner,
+                           m_widened(target),
+                           *start,
+                           true);
     }
 
-    // ------------------------------------------------------- arithmetic
+    // arithmetic
 
-    operand arithmetic(
-        const xtok&    _op,
-        char           _which,
-        const operand& _left,
-        const operand& _right
+    /**
+     * @brief Applies an arithmetic or bitwise operator.
+     *
+     * @param[in] _op     the operator's token.
+     * @param[in] _which  the operator.
+     * @param[in] _left   the left operand.
+     * @param[in] _right  the right operand.
+     * @return the operand.
+     *
+     * Both promoted and given their common type; undefined behaviour in either
+     * passes on. An | that sets no bit the other did not is noted. |, ^ and &
+     * on the bits; / and % by zero are undefined; an unsigned type wraps; a
+     * signed one's overflow is undefined.
+     *
+     * Long on purpose: a case for each operator, each with C's rule for it.
+     */
+    DOperand m_arithmetic(
+        const DXtok&    _op,
+        char            _which,
+        const DOperand& _left,
+        const DOperand& _right
     )
     {
+        // failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const operand a      = promote(_left);
-        const operand b      = promote(_right);
-        const c_type  common = usual(a.value.type, b.value.type, m_settings);
-        const c_value x      = make_value(common, a.value.bits);
-        const c_value y      = make_value(common, b.value.bits);
+        const DOperand a      = m_promote(_left);
+        const DOperand b      = m_promote(_right);
+        const DCType   common = usual(a.value.type,
+                                      b.value.type,
+                                      m_settings);
+        const DCValue  x      = make_value(common,
+                                           a.value.bits);
+        const DCValue  y      = make_value(common,
+                                           b.value.bits);
 
-        operand out;
-        out.ub    = ( (a.ub) || (b.ub) );
-        out.value = make_value(common, 0);
+        DOperand out;
+        out.ub    = ( (a.ub) ||
+                      (b.ub) );
+        out.value = make_value(common,
+                               0);
 
+        // undefined behaviour already
         if (out.ub)
         {
             return out;
         }
 
-        const std::string spelled_op(1, _which);
+        const std::string spelled_op(1,
+                                     _which);
         const std::string shown = value_text(x) + " " + spelled_op + " " +
                                   value_text(y);
 
@@ -3339,52 +4668,67 @@ private:
                ((x.bits & y.bits) == x.bits) ) )
         {
             const bool    right = ((x.bits & y.bits) == y.bits);
-            const c_value inner = right ? y : x;
-            const c_value outer = right ? x : y;
+            const DCValue inner = right ? y : x;
+            const DCValue outer = right ? x : y;
 
-            noted(c_problem::style,
-                  "'|' adds nothing: 0x" +
-                      format_hex(inner.bits & mask_of(common.bits), 0, true) +
+            m_noted(DCProblem::style,
+                    "'|' adds nothing: 0x" +
+                      format_hex(inner.bits & mask_of(common.bits),
+                                 0,
+                                 true) +
                       " is already set in 0x" +
-                      format_hex(outer.bits & mask_of(common.bits), 0, true),
-                  _op);
+                      format_hex(outer.bits & mask_of(common.bits),
+                                 0,
+                                 true),
+                    _op);
         }
 
+        // the bitwise operators
         switch (_which)
         {
             case '|':
-                out.value = make_value(common, x.bits | y.bits);
+                out.value = make_value(common,
+                                       x.bits | y.bits);
+
                 return out;
 
             case '^':
-                out.value = make_value(common, x.bits ^ y.bits);
+                out.value = make_value(common,
+                                       x.bits ^ y.bits);
+
                 return out;
 
             case '&':
-                out.value = make_value(common, x.bits & y.bits);
+                out.value = make_value(common,
+                                       x.bits & y.bits);
+
                 return out;
 
             default:
                 break;
         }
 
-        if ( ( (_which == '/') || (_which == '%') ) &&
+        // / or % by zero
+        if ( ( (_which == '/') ||
+               (_which == '%') ) &&
              (y.bits == 0) )
         {
-            undefined(out,
-                      shown + ": " +
+            m_undefined(out,
+                        shown + ": " +
                           ((_which == '/') ? "division" : "remainder") +
                           " by zero",
-                      _op);
+                        _op);
 
             return out;
         }
 
+        // unsigned: wraps
         if (!common.is_signed)
         {
-            const u64 mask = mask_of(common.bits);
-            u64       raw  = 0;
+            const DU64 mask = mask_of(common.bits);
+            DU64       raw  = 0;
 
+            // each operator
             switch (_which)
             {
                 case '+': raw = x.bits + y.bits; break;
@@ -3394,49 +4738,70 @@ private:
                 default:  raw = (x.bits & mask) % (y.bits & mask); break;
             }
 
-            out.value = make_value(common, raw);
+            out.value = make_value(common,
+                                   raw);
 
             return out;
         }
 
-        i64 result = 0;
+        DI64 result = 0;
 
-        if (!signed_op(_which, x.as_signed(), y.as_signed(), common, result))
+        // signed overflow
+        if (!m_signed_op(_which,
+                         x.as_signed(),
+                         y.as_signed(),
+                         common,
+                         result))
         {
-            undefined(out, shown + " overflows " + common.name, _op);
+            m_undefined(out,
+                        shown + " overflows " + common.name,
+                        _op);
 
             return out;
         }
 
-        out.value = make_value(common, static_cast<u64>(result));
+        out.value = make_value(common,
+                               static_cast<DU64>(result));
 
         return out;
     }
 
-    /*
-    signed_op
-      An operation on signed values, exactly: false when the result does
-    not fit the type, which C calls undefined. 64-bit overflow is caught
-    before it can happen; a narrower type's is caught in 64 bits.
-    */
+    /**
+     * @brief Does an operation on signed values exactly.
+     *
+     * @param[in]  _which  the operator: + - * / or %.
+     * @param[in]  _a      the left value.
+     * @param[in]  _b      the right value, not 0 for / and %.
+     * @param[in]  _type   the type the result must fit.
+     * @param[out] _out    the result.
+     * @return `true` if the result fits the type; `false` for one that does
+     *         not, which C calls undefined.
+     *
+     * 64-bit overflow is caught before it can happen; a narrower type's is
+     * caught in 64 bits.
+     */
     static
-    bool signed_op(
+    bool m_signed_op(
         char          _which,
-        i64           _a,
-        i64           _b,
-        const c_type& _type,
-        i64&          _out
+        DI64          _a,
+        DI64          _b,
+        const DCType& _type,
+        DI64&         _out
     )
     {
-        const i64 high = static_cast<i64>(mask_of(64) >> 1);
-        const i64 low  = -high - 1;
-        i64       r    = 0;
+        const DI64 high = static_cast<DI64>(mask_of(64) >> 1);
+        const DI64 low  = -high - 1;
+        DI64       r    = 0;
 
+        // each operator
         switch (_which)
         {
             case '+':
-                if ( ( (_b > 0) && (_a > high - _b) ) ||
-                     ( (_b < 0) && (_a < low - _b) ) )
+                // a sum past either end
+                if ( ( (_b > 0) &&
+                       (_a > high - _b) ) ||
+                     ( (_b < 0) &&
+                       (_a < low - _b) ) )
                 {
                     return false;
                 }
@@ -3445,8 +4810,11 @@ private:
                 break;
 
             case '-':
-                if ( ( (_b < 0) && (_a > high + _b) ) ||
-                     ( (_b > 0) && (_a < low + _b) ) )
+                // a difference past either end
+                if ( ( (_b < 0) &&
+                       (_a > high + _b) ) ||
+                     ( (_b > 0) &&
+                       (_a < low + _b) ) )
                 {
                     return false;
                 }
@@ -3455,6 +4823,7 @@ private:
                 break;
 
             case '*':
+                // a product, neither factor 0
                 if ( (_a != 0) &&
                      (_b != 0) )
                 {
@@ -3464,6 +4833,7 @@ private:
                                  : ( (_b > 0) ? (_a < low / _b)
                                               : (_b < high / _a) );
 
+                    // past either end
                     if (over)
                     {
                         return false;
@@ -3475,6 +4845,7 @@ private:
 
             case '/':
             case '%':
+                // the least value over -1
                 if ( (_a == type_min(_type)) &&
                      (_b == -1) )
                 {
@@ -3488,8 +4859,10 @@ private:
                 break;
         }
 
+        // outside a narrower type
         if ( (r < type_min(_type)) ||
-             ( (r > 0) && (static_cast<u64>(r) > type_max(_type)) ) )
+             ( (r > 0) &&
+               (static_cast<DU64>(r) > type_max(_type)) ) )
         {
             return false;
         }
@@ -3499,34 +4872,48 @@ private:
         return true;
     }
 
-    /*
-    shifted
-      A shift: the left operand promoted gives the type, the right is
-    promoted on its own. A negative count, or one not less than the
-    width, is undefined everywhere; a signed left shift is undefined as
-    the level says (see shift_rule); a negative value shifted right is
-    implementation-defined before C++20, and arithmetic everywhere.
-    */
-    operand shifted(
-        const xtok&    _op,
-        bool           _left,
-        const operand& _value,
-        const operand& _count
+    /**
+     * @brief Applies a shift.
+     *
+     * @param[in] _op     the operator's token.
+     * @param[in] _left   whether it is to the left.
+     * @param[in] _value  the value shifted.
+     * @param[in] _count  the count.
+     * @return the operand.
+     *
+     * A shift: the left operand promoted gives the type, the right is promoted
+     * on its own. A negative count, or one not less than the width, is
+     * undefined everywhere; a signed left shift is undefined as the level says
+     * (see DShiftRule); a negative value shifted right is
+     * implementation-defined before C++20, and arithmetic everywhere.
+     *
+     * Long on purpose: the shift's rules side by side - by direction,
+     * signedness and level - so each can be read against the others.
+     */
+    DOperand m_shifted(
+        const DXtok&    _op,
+        bool            _left,
+        const DOperand& _value,
+        const DOperand& _count
     )
     {
+        // failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const operand a    = promote(_value);
-        const operand b    = promote(_count);
-        const c_type  type = a.value.type;
+        const DOperand a    = m_promote(_value);
+        const DOperand b    = m_promote(_count);
+        const DCType   type = a.value.type;
 
-        operand out;
-        out.ub    = ( (a.ub) || (b.ub) );
-        out.value = make_value(type, 0);
+        DOperand out;
+        out.ub    = ( (a.ub) ||
+                      (b.ub) );
+        out.value = make_value(type,
+                               0);
 
+        // undefined behaviour already
         if (out.ub)
         {
             return out;
@@ -3535,38 +4922,45 @@ private:
         const bool        negative = b.value.negative();
         const std::string count    = value_text(b.value);
 
+        // a negative count
         if (negative)
         {
-            undefined(out, "shift count " + count + " is negative", _op);
+            m_undefined(out,
+                        "shift count " + count + " is negative",
+                        _op);
 
             return out;
         }
 
-        if (b.value.bits >= static_cast<u64>(type.bits))
+        // a count as wide as the type, or wider
+        if (b.value.bits >= static_cast<DU64>(type.bits))
         {
-            undefined(out,
-                      "shift count " + count + " is not less than the " +
-                          format_dec(static_cast<u64>(type.bits)) +
+            m_undefined(out,
+                        "shift count " + count + " is not less than the " +
+                          format_dec(static_cast<DU64>(type.bits)) +
                           "-bit width of " + type.name,
-                      _op);
+                        _op);
 
             return out;
         }
 
         const int amount = static_cast<int>(b.value.bits);
 
+        // a right shift
         if (!_left)
         {
+            // of a negative value
             if (a.value.negative())
             {
+                // implementation-defined before C++20
                 if ( (!m_cpp) ||
-                     (m_settings.level < standard::cpp20) )
+                     (m_settings.level < DStandard::cpp20) )
                 {
-                    noted(c_problem::implementation,
-                          "shifting the negative " + value_text(a.value) +
+                    m_noted(DCProblem::implementation,
+                            "shifting the negative " + value_text(a.value) +
                               " right is implementation-defined; it is "
                               "arithmetic here",
-                          _op);
+                            _op);
                 }
 
                 // arithmetic, without relying on >> of a negative
@@ -3576,90 +4970,115 @@ private:
                 return out;
             }
 
-            out.value = make_value(type, a.value.bits >> amount);
+            out.value = make_value(type,
+                                   a.value.bits >> amount);
 
             return out;
         }
 
-        const u64 raw = a.value.bits << amount;
+        const DU64 raw = a.value.bits << amount;
 
+        // a signed left shift, where it can be undefined
         if ( (type.is_signed) &&
-             (m_rule != shift_rule::modular) )
+             (m_rule != DShiftRule::modular) )
         {
+            // of a negative value
             if (a.value.negative())
             {
-                undefined(out,
-                          "shifting the negative " + value_text(a.value) +
+                m_undefined(out,
+                            "shifting the negative " + value_text(a.value) +
                               " left is undefined",
-                          _op);
+                            _op);
 
                 return out;
             }
 
             // what may be shifted out: nothing at all, or the sign bit too
-            const u64 room = (m_rule == shift_rule::strict)
+            const DU64 room = (m_rule == DShiftRule::strict)
                                  ? (type_max(type) >> amount)
                                  : (mask_of(type.bits) >> amount);
 
+            // bits shifted out that may not be
             if (a.value.bits > room)
             {
-                undefined(out,
-                          value_text(a.value) + " << " + count +
+                m_undefined(out,
+                            value_text(a.value) + " << " + count +
                               " overflows " + type.name,
-                          _op);
+                            _op);
 
                 return out;
             }
         }
 
-        out.value = make_value(type, raw);
+        out.value = make_value(type,
+                               raw);
 
         return out;
     }
 
-    operand compare(
-        const xtok&    _op,
-        const char*    _which,
-        const operand& _left,
-        const operand& _right
+    /**
+     * @brief Applies a comparison.
+     *
+     * @param[in] _op     the operator's token.
+     * @param[in] _which  the operator.
+     * @param[in] _left   the left operand.
+     * @param[in] _right  the right operand.
+     * @return the truth type, 0 or 1.
+     *
+     * Both promoted and given their common type, a negative signed value
+     * meeting an unsigned type noted; compared signed or unsigned as that type
+     * is. The result is the truth type, 0 or 1.
+     */
+    DOperand m_compare(
+        const DXtok&    _op,
+        const char*     _which,
+        const DOperand& _left,
+        const DOperand& _right
     )
     {
+        // failed
         if (m_failed)
         {
-            return operand{};
+            return DOperand{};
         }
 
-        const operand a      = promote(_left);
-        const operand b      = promote(_right);
-        const c_type  common = usual(a.value.type, b.value.type, m_settings);
-        const c_value x      = make_value(common, a.value.bits);
-        const c_value y      = make_value(common, b.value.bits);
-        const std::string which = _which;
+        const DOperand    a      = m_promote(_left);
+        const DOperand    b      = m_promote(_right);
+        const DCType      common = usual(a.value.type,
+                                         b.value.type,
+                                         m_settings);
+        const DCValue     x      = make_value(common,
+                                              a.value.bits);
+        const DCValue     y      = make_value(common,
+                                              b.value.bits);
+        const std::string which  = _which;
 
         // a negative signed value meeting an unsigned type
         if (!common.is_signed)
         {
-            const operand& turned = a.value.negative() ? a
+            const DOperand& turned = a.value.negative() ? a
                                   : b.value.negative() ? b
                                                        : a;
 
+            // a negative value turned unsigned
             if (turned.value.negative())
             {
-                noted(c_problem::style,
-                      value_text(turned.value) + " becomes " +
+                m_noted(DCProblem::style,
+                        value_text(turned.value) + " becomes " +
                           format_dec(make_value(common,
                                                 turned.value.bits).bits) +
                           " when compared with " + common.name,
-                      _op);
+                        _op);
             }
         }
 
         bool truth = false;
 
+        // compared signed, or unsigned
         if (common.is_signed)
         {
-            const i64 l = x.as_signed();
-            const i64 r = y.as_signed();
+            const DI64 l = x.as_signed();
+            const DI64 r = y.as_signed();
 
             truth = (which == "==") ? (l == r)
                   : (which == "!=") ? (l != r)
@@ -3670,8 +5089,8 @@ private:
         }
         else
         {
-            const u64 l = x.bits;
-            const u64 r = y.bits;
+            const DU64 l = x.bits;
+            const DU64 r = y.bits;
 
             truth = (which == "==") ? (l == r)
                   : (which == "!=") ? (l != r)
@@ -3681,30 +5100,57 @@ private:
                                     : (l >= r);
         }
 
-        operand out;
-        out.ub    = ( (a.ub) || (b.ub) );
-        out.value = make_value(truth_type(), truth ? 1u : 0u);
+        DOperand out;
+        out.ub    = ( (a.ub) ||
+                      (b.ub) );
+        out.value = make_value(m_truth_type(),
+                               truth ? 1u : 0u);
 
         return out;
     }
+
+    const DCSettings&              m_settings;
+    const DCScope&                 m_scope;
+    const DCEnv&                   m_env;
+    const DExpander&               m_expander;
+    bool                           m_if_mode;
+    DCResult&                      m_result;
+    bool                           m_cpp    = false;
+    DShiftRule                     m_rule   = DShiftRule::strict;
+    const std::vector<DXtok>*      m_tokens = nullptr;
+    std::size_t                    m_at     = 0;
+    bool                           m_failed = false;
+    int                            m_quiet  = 0;
+    int                            m_depth  = 0;
+    std::map<std::string, DCValue> m_known;
+    std::set<std::string>          m_said;
 };
 
-// as_xtoks
-//   scanned tokens as the expander's, comments left out.
-std::vector<xtok> as_xtoks(
-    const std::vector<c_token>& _tokens
+/**
+ * @brief Takes scanned tokens as the expander's, comments left out.
+ *
+ * @param[in] _tokens  the tokens.
+ * @return the tokens.
+ *
+ * scanned tokens as the expander's, comments left out.
+ */
+std::vector<DXtok>
+as_xtoks(
+    const std::vector<DCToken>& _tokens
 )
 {
-    std::vector<xtok> out;
+    std::vector<DXtok> out;
 
-    for (const c_token& each : _tokens)
+    // each token
+    for (const DCToken& each : _tokens)
     {
-        if (each.kind == c_class::comment)
+        // a comment
+        if (each.kind == DCClass::comment)
         {
             continue;
         }
 
-        xtok made;
+        DXtok made;
         made.tok = each;
         out.push_back(std::move(made));
     }
@@ -3712,29 +5158,51 @@ std::vector<xtok> as_xtoks(
     return out;
 }
 
-std::string spelled_x(
-    const std::vector<xtok>& _tokens
+/**
+ * @brief Spells tokens, trimmed, under the name the evaluation's text is shown
+ *        by.
+ *
+ * @param[in] _tokens  the tokens.
+ * @return the text.
+ *
+ * trimmed, under the name the evaluation's text is shown by.
+ */
+std::string
+spelled_x(
+    const std::vector<DXtok>& _tokens
 )
 {
     return trimmed(_tokens);
 }
 
-
 //==============================================================================
 // 5.  SUGGESTIONS
 //==============================================================================
 
-std::vector<std::string> words_of(
+/**
+ * @brief Splits a name into its words: the runs between underscores,
+ *        upper-cased.
+ *
+ * @param[in] _name  the name.
+ * @return the words.
+ *
+ * The runs between underscores, upper-cased; empty runs are none.
+ */
+std::vector<std::string>
+words_of(
     const std::string& _name
 )
 {
     std::vector<std::string> out;
     std::string              current;
 
+    // each character
     for (char each : _name)
     {
+        // an underscore: a word's end
         if (each == '_')
         {
+            // a word before it
             if (!current.empty())
             {
                 out.push_back(current);
@@ -3748,6 +5216,7 @@ std::vector<std::string> words_of(
             std::toupper(static_cast<unsigned char>(each)));
     }
 
+    // the last word
     if (!current.empty())
     {
         out.push_back(current);
@@ -3756,29 +5225,44 @@ std::vector<std::string> words_of(
     return out;
 }
 
-// edit_distance
-//   Levenshtein's, with a swap of two neighbours counted as one edit.
-int edit_distance(
+/**
+ * @brief Measures the edit distance between two names: Levenshtein's, a swap of
+ *        two neighbours one edit.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return the distance.
+ *
+ * Levenshtein's, with a swap of two neighbours counted as one edit.
+ */
+int
+edit_distance(
     const std::string& _a,
     const std::string& _b
 )
 {
     const std::size_t n = _a.size();
     const std::size_t m = _b.size();
-    std::vector<std::vector<int>> d(n + 1, std::vector<int>(m + 1, 0));
+    std::vector<std::vector<int>> d(n + 1,
+                                    std::vector<int>(m + 1,
+                                                     0));
 
+    // the first column
     for (std::size_t i = 0; i <= n; ++i)
     {
         d[i][0] = static_cast<int>(i);
     }
 
+    // the first row
     for (std::size_t j = 0; j <= m; ++j)
     {
         d[0][j] = static_cast<int>(j);
     }
 
+    // each row
     for (std::size_t i = 1; i <= n; ++i)
     {
+        // each cell
         for (std::size_t j = 1; j <= m; ++j)
         {
             const int cost = (_a[i - 1] == _b[j - 1]) ? 0 : 1;
@@ -3787,11 +5271,14 @@ int edit_distance(
                                  d[i][j - 1] + 1,
                                  d[i - 1][j - 1] + cost });
 
-            if ( (i > 1) && (j > 1) &&
+            // two neighbours swapped
+            if ( (i > 1)                  &&
+                 (j > 1)                  &&
                  (_a[i - 1] == _b[j - 2]) &&
                  (_a[i - 2] == _b[j - 1]) )
             {
-                d[i][j] = std::min(d[i][j], d[i - 2][j - 2] + 1);
+                d[i][j] = std::min(d[i][j],
+                                   d[i - 2][j - 2] + 1);
             }
         }
     }
@@ -3799,16 +5286,24 @@ int edit_distance(
     return d[n][m];
 }
 
-// abbreviates
-//   whether _short is an abbreviation of _long: its first letter, and the
-// rest of its letters in order.
-bool abbreviates(
+/**
+ * @brief Whether one word abbreviates another.
+ *
+ * @param[in] _short  the shorter word.
+ * @param[in] _long   the longer one.
+ * @return `true` for a word of at least two letters, shorter than the other,
+ *         beginning as it does, with the rest of its letters in the other's
+ *         order.
+ */
+bool
+abbreviates(
     const std::string& _short,
     const std::string& _long
 )
 {
-    if ( (_short.size() < 2)              ||
-         (_short.size() >= _long.size())  ||
+    // too short, no shorter, or not beginning alike
+    if ( (_short.size() < 2)             ||
+         (_short.size() >= _long.size()) ||
          (_short[0] != _long[0]) )
     {
         return false;
@@ -3816,8 +5311,10 @@ bool abbreviates(
 
     std::size_t at = 0;
 
+    // each letter of the longer
     for (char each : _long)
     {
+        // the next of the shorter's
         if ( (at < _short.size()) &&
              (_short[at] == each) )
         {
@@ -3828,27 +5325,42 @@ bool abbreviates(
     return (at == _short.size());
 }
 
-// related
-//   what replacing one word by another costs: nothing for the same word,
-// half for a mistyping or an abbreviation, and too much for any other.
-double related(
+/**
+ * @brief Says what replacing one word by another costs.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return the cost.
+ *
+ * what replacing one word by another costs: nothing for the same word, half for
+ * a mistyping or an abbreviation, and too much for any other.
+ */
+double
+related(
     const std::string& _a,
     const std::string& _b
 )
 {
+    // the same word
     if (_a == _b)
     {
         return 0.0;
     }
 
-    if ( (abbreviates(_a, _b)) ||
-         (abbreviates(_b, _a)) )
+    // an abbreviation, either way
+    if ( (abbreviates(_a,
+                      _b)) ||
+         (abbreviates(_b,
+                      _a)) )
     {
         return 0.5;
     }
 
-    if ( (std::min(_a.size(), _b.size()) >= 3) &&
-         (edit_distance(_a, _b) == 1) )
+    // one edit apart, in words of three letters or more
+    if ( (std::min(_a.size(),
+                   _b.size()) >= 3) &&
+         (edit_distance(_a,
+                        _b) == 1) )
     {
         return 0.5;
     }
@@ -3856,31 +5368,44 @@ double related(
     return 1000.0;
 }
 
-// distance
-//   two names compared a word at a time; a word added or left out costs
-// 0.6.
-double distance(
+/**
+ * @brief Compares two names a word at a time.
+ *
+ * @param[in] _a  one name's words.
+ * @param[in] _b  the other's.
+ * @return the cost.
+ *
+ * two names compared a word at a time; a word added or left out costs 0.6.
+ */
+double
+distance(
     const std::vector<std::string>& _a,
     const std::vector<std::string>& _b
 )
 {
-    const double gap = 0.6;
-    const std::size_t n = _a.size();
-    const std::size_t m = _b.size();
-    std::vector<std::vector<double>> d(n + 1, std::vector<double>(m + 1, 0.0));
+    const double      gap = 0.6;
+    const std::size_t n   = _a.size();
+    const std::size_t m   = _b.size();
+    std::vector<std::vector<double>> d(n + 1,
+                                       std::vector<double>(m + 1,
+                                                           0.0));
 
+    // the first column
     for (std::size_t i = 0; i <= n; ++i)
     {
         d[i][0] = gap * static_cast<double>(i);
     }
 
+    // the first row
     for (std::size_t j = 0; j <= m; ++j)
     {
         d[0][j] = gap * static_cast<double>(j);
     }
 
+    // each row
     for (std::size_t i = 1; i <= n; ++i)
     {
+        // each cell
         for (std::size_t j = 1; j <= m; ++j)
         {
             d[i][j] = std::min({ d[i - 1][j] + gap,
@@ -3895,15 +5420,19 @@ double distance(
 
 }  // anonymous namespace
 
-
 //==============================================================================
-// THE PUBLIC FACE
+// 6.  THE PUBLIC FACE
 //==============================================================================
 
-std::string c_diagnostic::text() const
+/*
+DCDiagnostic::text
+  The chain of invocations, innermost first, each in the next, then the message.
+*/
+std::string DCDiagnostic::text() const
 {
     std::string out;
 
+    // each invocation, innermost first
     for (std::size_t i = 0; i < chain.size(); ++i)
     {
         out += ((i == 0) ? "" : " in ") + chain[i];
@@ -3912,12 +5441,18 @@ std::string c_diagnostic::text() const
     return out.empty() ? message : out + ": " + message;
 }
 
-const c_diagnostic* c_result::first(
-    c_level _level
+/*
+DCResult::first
+  The first diagnostic at the level or above, in the order they were given.
+*/
+const DCDiagnostic* DCResult::first(
+    DCLevel _level
 ) const
 {
-    for (const c_diagnostic& each : diagnostics)
+    // each diagnostic
+    for (const DCDiagnostic& each : diagnostics)
     {
+        // at the level or above
         if (each.level >= _level)
         {
             return &each;
@@ -3927,9 +5462,19 @@ const c_diagnostic* c_result::first(
     return nullptr;
 }
 
-bool read_params(
+/*
+read_params
+  Split at commas, each trimmed: a name, ... for the variadic part, or GNU's
+name... for a named one. Empty text is no parameters; an empty one between
+commas, ... before the last, a name that is no identifier and a name given twice
+are refused. Only a list read whole makes the macro function-like.
+  Long on purpose: it is a parser, taking each parameter's forms and refusals in
+the order C states them.
+*/
+bool
+read_params(
     const std::string& _text,
-    c_macro&           _macro,
+    DCMacro&           _macro,
     std::string&       _error
 )
 {
@@ -3939,12 +5484,15 @@ bool read_params(
 
     std::size_t at = 0;
 
+    // each parameter between commas
     while (at <= _text.size())
     {
-        const std::size_t comma = _text.find(',', at);
+        const std::size_t comma = _text.find(',',
+                                             at);
         const std::size_t end   = (comma == std::string::npos) ? _text.size()
                                                                : comma;
-        std::string       one   = _text.substr(at, end - at);
+        std::string       one   = _text.substr(at,
+                                               end - at);
 
         // trimmed
         while ( (!one.empty()) &&
@@ -3957,6 +5505,7 @@ bool read_params(
 
         one = (first == std::string::npos) ? std::string() : one.substr(first);
 
+        // empty
         if (one.empty())
         {
             // "" is no parameters; an empty one between commas is an error
@@ -3970,6 +5519,7 @@ bool read_params(
             break;
         }
 
+        // a parameter after ...
         if (_macro.variadic)
         {
             _error = "'...' must be the last parameter";
@@ -3977,25 +5527,33 @@ bool read_params(
             return false;
         }
 
+        // ...
         if (one == "...")
         {
             _macro.variadic = true;
         }
         else if ( (one.size() > 3) &&
-                  (one.compare(one.size() - 3, 3, "...") == 0) )
+                  (one.compare(one.size() - 3,
+                               3,
+                               "...") == 0) )
         {
             // GNU's named variadic parameter, args...
             _macro.variadic      = true;
-            _macro.variadic_name = one.substr(0, one.size() - 3);
+            _macro.variadic_name = one.substr(0,
+                                              one.size() - 3);
         }
         else
         {
+            // each character of a name
             for (std::size_t i = 0; i < one.size(); ++i)
             {
                 const unsigned char c = static_cast<unsigned char>(one[i]);
 
-                if ( (!std::isalnum(c) && one[i] != '_') ||
-                     ( (i == 0) && (std::isdigit(c)) ) )
+                // not a letter, digit or underscore, or a digit first
+                if ( ( (!std::isalnum(c)) &&
+                       (one[i] != '_') ) ||
+                     ( (i == 0) &&
+                       (std::isdigit(c)) ) )
                 {
                     _error = "'" + one + "' is not a parameter name";
 
@@ -4003,6 +5561,7 @@ bool read_params(
                 }
             }
 
+            // named twice
             if (std::find(_macro.params.begin(),
                           _macro.params.end(),
                           one) != _macro.params.end())
@@ -4015,6 +5574,7 @@ bool read_params(
             _macro.params.push_back(one);
         }
 
+        // the last parameter
         if (comma == std::string::npos)
         {
             break;
@@ -4028,17 +5588,25 @@ bool read_params(
     return true;
 }
 
-std::string params_text(
-    const c_macro& _macro
+/*
+params_text
+  The names joined with commas, the variadic part as ... or as its name followed
+by ...
+*/
+std::string
+params_text(
+    const DCMacro& _macro
 )
 {
     std::string out;
 
+    // each name
     for (const std::string& each : _macro.params)
     {
         out += (out.empty() ? "" : ", ") + each;
     }
 
+    // the variadic part
     if (_macro.variadic)
     {
         out += (out.empty() ? "" : ", ") +
@@ -4050,48 +5618,69 @@ std::string params_text(
     return out;
 }
 
-std::string type_text(
-    const c_type& _type
+/*
+type_text
+  The type's name, as the evaluation gave it.
+*/
+std::string
+type_text(
+    const DCType& _type
 )
 {
     return _type.name;
 }
 
-c_value constant_value(
-    u64               _value,
+/*
+constant_value
+  The value as a literal written with the suffix and in decimal or hex would be,
+typed as C types that literal; a negative one is its magnitude's type, negated.
+*/
+DCValue
+constant_value(
+    DU64              _value,
     bool              _negative,
     bool              _decimal,
-    int_suffix        _suffix,
-    const c_settings& _settings
+    DIntSuffix        _suffix,
+    const DCSettings& _settings
 )
 {
-    c_literal written;
+    DCLiteral written;
     written.integer     = true;
-    written.value       = _negative ? (u64(0) - _value) : _value;
+    written.value       = _negative ? (DU64(0) - _value) : _value;
     written.base        = _decimal ? 10u : 16u;
-    written.is_unsigned = ( (_suffix == int_suffix::u)  ||
-                            (_suffix == int_suffix::ul) ||
-                            (_suffix == int_suffix::ull) );
-    written.longs       = (_suffix == int_suffix::ull) ? 2
-                        : (_suffix == int_suffix::ul)  ? 1
+    written.is_unsigned = ( (_suffix == DIntSuffix::u)  ||
+                            (_suffix == DIntSuffix::ul) ||
+                            (_suffix == DIntSuffix::ull) );
+    written.longs       = (_suffix == DIntSuffix::ull) ? 2
+                        : (_suffix == DIntSuffix::ul)  ? 1
                                                        : 0;
 
-    c_type      type;
+    DCType      type;
     std::string problem;
 
-    (void)literal_type(written, _settings, type, problem);
+    (void)literal_type(written,
+                       _settings,
+                       type,
+                       problem);
 
     // (-N): N's type, negated
-    return make_value(type, _negative ? (u64(0) - written.value)
-                                      : written.value);
+    return make_value(type,
+                      _negative ? (DU64(0) - written.value)
+                                : written.value);
 }
 
-c_env::c_env(
-    const c_settings& _settings,
+/*
+DCEnv::DCEnv
+  The standard headers' and the compiler's macros run in when asked for, and
+their names kept, so a lint can tell them from the sheet's own.
+*/
+DCEnv::DCEnv(
+    const DCSettings& _settings,
     bool              _standard
 )
     : m_settings(_settings)
 {
+    // no standard macros
     if (!_standard)
     {
         return;
@@ -4099,8 +5688,11 @@ c_env::c_env(
 
     std::vector<std::string> notes;
 
-    (void)run_directives(*this, standard_text(_settings), notes);
+    (void)run_directives(*this,
+                         standard_text(_settings),
+                         notes);
 
+    // each name they define
     for (const auto& each : m_macros)
     {
         m_standard.push_back(each.first);
@@ -4109,22 +5701,27 @@ c_env::c_env(
     return;
 }
 
-const c_settings& c_env::settings() const
+/*
+DCEnv::settings
+  As given.
+*/
+const DCSettings& DCEnv::settings() const
 {
     return m_settings;
 }
 
 /*
-define
+DCEnv::define
   The body is scanned at the environment's level, and the definition
 checked as a compiler checks one: what # may stand before, where ## may
 not stand, and where __VA_ARGS__ and __VA_OPT__ belong.
 */
-bool c_env::define(
-    c_macro      _macro,
+bool DCEnv::define(
+    DCMacro      _macro,
     std::string& _error
 )
 {
+    // no name, or defined
     if ( (_macro.name.empty()) ||
          (_macro.name == "defined") )
     {
@@ -4133,17 +5730,21 @@ bool c_env::define(
         return false;
     }
 
-    const c_lexed scanned = lex_c(_macro.body, m_settings.level, false);
+    const DCLexed scanned = lex_c(_macro.body,
+                                  m_settings.level,
+                                  false);
 
     _macro.tokens.clear();
 
-    for (const c_token& each : scanned.tokens)
+    // each token of the body
+    for (const DCToken& each : scanned.tokens)
     {
         _macro.tokens.push_back(each);
     }
 
-    const std::vector<c_token>& body = _macro.tokens;
+    const std::vector<DCToken>& body = _macro.tokens;
 
+    // ## at either end
     if ( (!body.empty()) &&
          ( (body.front().is("##")) ||
            (body.back().is("##")) ) )
@@ -4153,16 +5754,18 @@ bool c_env::define(
         return false;
     }
 
+    // each token
     for (std::size_t i = 0; i < body.size(); ++i)
     {
-        const c_token& each = body[i];
+        const DCToken& each = body[i];
 
+        // # in a function-like macro
         if ( (_macro.function_like) &&
              (each.is("#")) )
         {
             const bool param =
-                ( (i + 1 < body.size()) &&
-                  (body[i + 1].kind == c_class::identifier) &&
+                ( (i + 1 < body.size())                     &&
+                  (body[i + 1].kind == DCClass::identifier) &&
                   ( (std::find(_macro.params.begin(),
                                _macro.params.end(),
                                body[i + 1].text) != _macro.params.end()) ||
@@ -4170,6 +5773,7 @@ bool c_env::define(
                       ( (body[i + 1].text == _macro.variadic_name) ||
                         (body[i + 1].text == "__VA_OPT__") ) ) ) );
 
+            // not before a parameter
             if (!param)
             {
                 _error = "'#' is not followed by a parameter of " +
@@ -4179,6 +5783,7 @@ bool c_env::define(
             }
         }
 
+        // __VA_ARGS__ or __VA_OPT__ where they do not belong
         if ( ( (each.named("__VA_ARGS__")) ||
                (each.named("__VA_OPT__")) ) &&
              ( (!_macro.variadic) ||
@@ -4198,14 +5803,22 @@ bool c_env::define(
     return true;
 }
 
-bool c_env::undefine(
+/*
+DCEnv::undefine
+  Removed from the table; a name it does not have changes nothing.
+*/
+bool DCEnv::undefine(
     const std::string& _name
 )
 {
     return (m_macros.erase(_name) > 0);
 }
 
-const c_macro* c_env::find(
+/*
+DCEnv::find
+  A lookup in the table.
+*/
+const DCMacro* DCEnv::find(
     const std::string& _name
 ) const
 {
@@ -4214,18 +5827,29 @@ const c_macro* c_env::find(
     return (found == m_macros.end()) ? nullptr : &found->second;
 }
 
-bool c_env::is_standard(
+/*
+DCEnv::is_standard
+  One of the names the constructor ran in.
+*/
+bool DCEnv::is_standard(
     const std::string& _name
 ) const
 {
-    return (std::find(m_standard.begin(), m_standard.end(), _name) !=
+    return (std::find(m_standard.begin(),
+                      m_standard.end(),
+                      _name) !=
             m_standard.end());
 }
 
-std::vector<std::string> c_env::names() const
+/*
+DCEnv::names
+  Every name in the table, in its order.
+*/
+std::vector<std::string> DCEnv::names() const
 {
     std::vector<std::string> out;
 
+    // each name
     for (const auto& each : m_macros)
     {
         out.push_back(each.first);
@@ -4234,83 +5858,120 @@ std::vector<std::string> c_env::names() const
     return out;
 }
 
-c_result c_env::evaluate(
+/*
+DCEnv::evaluate
+  Lexed at the level, expanded, then evaluated over the scope's names; a lexing
+error, or one the expansion meets, stops it there. The expansion is kept for the
+result.
+*/
+DCResult DCEnv::evaluate(
     std::string_view _text,
-    const c_scope&   _scope
+    const DCScope&   _scope
 ) const
 {
-    c_result      result;
-    const c_lexed scanned = lex_c(_text, m_settings.level, false);
+    DCResult      result;
+    const DCLexed scanned = lex_c(_text,
+                                  m_settings.level,
+                                  false);
 
+    // each lexing error
     for (const std::string& error : scanned.errors)
     {
-        c_diagnostic made;
-        made.level   = c_level::error;
-        made.problem = c_problem::syntax;
+        DCDiagnostic made;
+        made.level   = DCLevel::error;
+        made.problem = DCProblem::syntax;
         made.message = error;
         result.diagnostics.push_back(std::move(made));
     }
 
+    // the text does not lex
     if (!scanned.errors.empty())
     {
         return result;
     }
 
-    expander                expand_pass(*this, false, result.diagnostics);
-    const std::vector<xtok> expanded =
+    DExpander                expand_pass(*this,
+                                         false,
+                                         result.diagnostics);
+    const std::vector<DXtok> expanded =
         expand_pass.run(as_xtoks(scanned.tokens));
 
     result.expansion = spelled_x(expanded);
 
     // an expansion that went wrong has said why
-    if (result.first(c_level::error) != nullptr)
+    if (result.first(DCLevel::error) != nullptr)
     {
         return result;
     }
 
-    evaluator compute(m_settings, _scope, *this, expand_pass, false, result);
+    DEvaluator compute(m_settings,
+                       _scope,
+                       *this,
+                       expand_pass,
+                       false,
+                       result);
     compute.run(expanded);
 
     return result;
 }
 
-c_result c_env::condition(
+/*
+DCEnv::condition
+  As evaluate, with #if's own rules: defined and the __has_ operators, and a
+name nothing defines 0. The __has_ operators answered 0 without knowing, and are
+listed as unknown.
+*/
+DCResult DCEnv::condition(
     std::string_view _text
 ) const
 {
-    c_result      result;
-    const c_lexed scanned = lex_c(_text, m_settings.level, false);
-    const c_scope nothing;
+    DCResult      result;
+    const DCLexed scanned = lex_c(_text,
+                                  m_settings.level,
+                                  false);
+    const DCScope nothing;
 
+    // the text does not lex
     if (!scanned.errors.empty())
     {
-        c_diagnostic made;
-        made.level   = c_level::error;
-        made.problem = c_problem::syntax;
+        DCDiagnostic made;
+        made.level   = DCLevel::error;
+        made.problem = DCProblem::syntax;
         made.message = scanned.errors.front();
         result.diagnostics.push_back(std::move(made));
 
         return result;
     }
 
-    expander                expand_pass(*this, true, result.diagnostics);
-    const std::vector<xtok> expanded =
+    DExpander                expand_pass(*this,
+                                         true,
+                                         result.diagnostics);
+    const std::vector<DXtok> expanded =
         expand_pass.run(as_xtoks(scanned.tokens));
 
     result.expansion = spelled_x(expanded);
 
-    if (result.first(c_level::error) != nullptr)
+    // the expansion went wrong
+    if (result.first(DCLevel::error) != nullptr)
     {
         return result;
     }
 
-    evaluator compute(m_settings, nothing, *this, expand_pass, true, result);
+    DEvaluator compute(m_settings,
+                       nothing,
+                       *this,
+                       expand_pass,
+                       true,
+                       result);
     compute.run(expanded);
 
     // the __has_ operators answered 0 without knowing
     for (const std::string& each : expand_pass.tested)
     {
-        if (each.compare(0, 6, "__has_") == 0)
+        // a __has_ operator
+        if (each.compare(0,
+                         6,
+                         "__has_") == 0)
         {
             result.unknown.push_back(each);
         }
@@ -4319,38 +5980,237 @@ c_result c_env::condition(
     return result;
 }
 
-std::string c_env::expand(
+/*
+DCEnv::expand
+  Lexed and expanded, diagnostics dropped; the tokens spelled.
+*/
+std::string DCEnv::expand(
     std::string_view _text
 ) const
 {
-    std::vector<c_diagnostic> ignored;
-    const c_lexed             scanned = lex_c(_text, m_settings.level, false);
-    expander                  expand_pass(*this, false, ignored);
+    std::vector<DCDiagnostic> ignored;
+    const DCLexed             scanned = lex_c(_text,
+                                              m_settings.level,
+                                              false);
+    DExpander                 expand_pass(*this,
+                                          false,
+                                          ignored);
 
     return spelled_x(expand_pass.run(as_xtoks(scanned.tokens)));
 }
 
+namespace
+{
+
+// DSay
+//   type: a diagnostic said once, by its level, its problem and its message.
+using DSay = std::function<void(DCLevel, DCProblem, const std::string&)>;
+
+/**
+ * @brief Notes a call in a body whose arguments do not match the macro it
+ *        calls.
+ *
+ * @param[in] _body    the macro's body.
+ * @param[in] _at      the call's name's index.
+ * @param[in] _called  the macro called.
+ * @param[in] _say     what notes are said through.
+ *
+ * A call in a body, its arguments counted against the macro it calls: the
+ * commas outside nested parentheses, up to its own closing one. A call that
+ * does not close in the body is not judged.
+ */
+void
+call_note(
+    const std::vector<DCToken>& _body,
+    std::size_t                 _at,
+    const DCMacro&              _called,
+    const DSay&                 _say
+)
+{
+    std::size_t count = 1;
+    bool        empty = true;
+    int         depth = 0;
+    std::size_t j     = _at + 2;
+
+    // to the call's closing parenthesis
+    for (; j < _body.size(); ++j)
+    {
+        // a nested parenthesis
+        if (_body[j].is("("))
+        {
+            ++depth;
+        }
+        else if (_body[j].is(")"))
+        {
+            // the call's own
+            if (depth == 0)
+            {
+                break;
+            }
+
+            --depth;
+        }
+        else if ( (_body[j].is(",")) &&
+                  (depth == 0) )
+        {
+            ++count;
+        }
+
+        empty = false;
+    }
+
+    // the call does not close in the body
+    if (j == _body.size())
+    {
+        return;
+    }
+
+    const std::size_t named = _called.params.size();
+    const std::size_t given = ( (empty) &&
+                                (named == 0) ) ? 0
+                                               : count;
+    const bool        right = _called.variadic ? (given >= named)
+                                               : (given == named);
+
+    // the wrong number
+    if (!right)
+    {
+        _say(DCLevel::warning,
+             DCProblem::arguments,
+             _called.name + " takes " +
+                 (_called.variadic ? "at least " : "") +
+                 format_dec(static_cast<DU64>(named)) +
+                 ((named == 1) ? " argument" : " arguments") +
+                 (named > 0 ? " (" + params_text(_called) + ")"
+                            : std::string()) +
+                 "; this body gives it " +
+                 format_dec(static_cast<DU64>(given)));
+    }
+
+    return;
+}
+
+/**
+ * @brief Notes an operator at the top of a body not wholly in parentheses.
+ *
+ * @param[in] _body  the macro's body.
+ * @param[in] _name  the macro's name.
+ * @param[in] _say   what notes are said through.
+ *
+ * An operator at the top of a body not wholly in parentheses binds to what
+ * surrounds the macro where it is used: noted once, at the first.
+ */
+void
+binding_note(
+    const std::vector<DCToken>& _body,
+    const std::string&          _name,
+    const DSay&                 _say
+)
+{
+    static const char* const binary[] = {
+        "|", "&", "^", "+", "-", "*", "/", "%", "<<", ">>", "<", ">",
+        "<=", ">=", "==", "!=", "&&", "||", "?" };
+    bool                     whole    = ( (_body.size() >= 2)     &&
+                                          (_body.front().is("(")) &&
+                                          (_body.back().is(")")) );
+    int                      depth    = 0;
+    bool                     operand  = false;
+
+    // each token: ( ... ) is whole unless its parenthesis closes before the
+    // end
+    for (std::size_t i = 0;
+         ( (whole) &&
+           (i < _body.size()) );
+         ++i)
+    {
+        depth += _body[i].is("(") ? 1 : 0;
+        depth -= _body[i].is(")") ? 1 : 0;
+        whole  = ( (depth != 0) ||
+                   (i + 1 == _body.size()) );
+    }
+
+    // wholly in parentheses
+    if (whole)
+    {
+        return;
+    }
+
+    depth = 0;
+
+    // each token
+    for (const DCToken& each : _body)
+    {
+        // an opening parenthesis
+        if (each.is("("))
+        {
+            ++depth;
+            operand = false;
+
+            continue;
+        }
+
+        // a closing one
+        if (each.is(")"))
+        {
+            --depth;
+            operand = true;
+
+            continue;
+        }
+
+        bool is_binary = false;
+
+        // each binary operator
+        for (const char* op : binary)
+        {
+            is_binary = ( (is_binary) ||
+                          (each.is(op)) );
+        }
+
+        // one at the top, after an operand
+        if ( (depth == 0) &&
+             (operand)    &&
+             (is_binary) )
+        {
+            _say(DCLevel::note,
+                 DCProblem::style,
+                 "the body is not in parentheses, so its '" + each.text +
+                     "' binds to whatever surrounds " + _name +
+                     " where it is used");
+
+            return;
+        }
+
+        operand = ( (each.kind == DCClass::identifier) ||
+                    (each.kind == DCClass::number)     ||
+                    (each.kind == DCClass::character) );
+    }
+
+    return;
+}
+
+}  // anonymous namespace
+
 /*
-lint
+DCEnv::lint
   What every invocation of a definition would meet, found without one: the
 calls in its body counted against the macros they call, the names in
 capitals nothing defines, and the operators that would bind to the
 surroundings of an unparenthesized body.
 */
-std::vector<c_diagnostic> c_env::lint(
-    const c_macro& _macro,
-    const c_scope& _scope
+std::vector<DCDiagnostic> DCEnv::lint(
+    const DCMacro& _macro,
+    const DCScope& _scope
 ) const
 {
-    std::vector<c_diagnostic> out;
-    const c_lexed             scanned = lex_c(_macro.body,
-                                              m_settings.level,
-                                              false);
-    const std::vector<c_token>& body = scanned.tokens;
-    std::set<std::string>     said;
+    std::vector<DCDiagnostic>   out;
+    const DCLexed               scanned = lex_c(_macro.body,
+                                                m_settings.level,
+                                                false);
+    const std::vector<DCToken>& body    = scanned.tokens;
+    std::set<std::string>       said;
 
-    // is_param
-    //   whether a name is one of the definition's own
+    // is_param: whether a name is one of the definition's own
     auto is_param = [&_macro](const std::string& _name)
     {
         return ( (std::find(_macro.params.begin(),
@@ -4361,22 +6221,24 @@ std::vector<c_diagnostic> c_env::lint(
                      (_name == "__VA_OPT__") ) ) );
     };
 
-    // add
-    //   a diagnostic, once
-    auto add = [&out, &said](c_level            _level,
-                             c_problem          _problem,
-                             const std::string& _message)
+    // add: a diagnostic, once
+    const DSay add = [&out, &said](DCLevel            _level,
+                                   DCProblem          _problem,
+                                   const std::string& _message)
     {
+        // said already
         if (!said.insert(_message).second)
         {
             return;
         }
 
-        c_diagnostic made;
+        DCDiagnostic made;
         made.level   = _level;
         made.problem = _problem;
         made.message = _message;
         out.push_back(std::move(made));
+
+        return;
     };
 
     std::vector<std::string> candidates = names();
@@ -4385,81 +6247,37 @@ std::vector<c_diagnostic> c_env::lint(
                       _scope.names.begin(),
                       _scope.names.end());
 
+    // each token
     for (std::size_t i = 0; i < body.size(); ++i)
     {
-        const c_token& each = body[i];
+        const DCToken& each = body[i];
 
-        if ( (each.kind != c_class::identifier) ||
+        // not a name, or a parameter
+        if ( (each.kind != DCClass::identifier) ||
              (is_param(each.text)) )
         {
             continue;
         }
 
-        const c_macro* called = find(each.text);
+        const DCMacro* called = find(each.text);
 
         // a call: its arguments counted
-        if ( (called != nullptr)         &&
-             (called->function_like)     &&
-             (i + 1 < body.size())       &&
+        if ( (called != nullptr)     &&
+             (called->function_like) &&
+             (i + 1 < body.size())   &&
              (body[i + 1].is("(")) )
         {
-            std::size_t count = 1;
-            bool        empty = true;
-            int         depth = 0;
-            std::size_t j     = i + 2;
-
-            for (; j < body.size(); ++j)
-            {
-                if (body[j].is("("))
-                {
-                    ++depth;
-                }
-                else if (body[j].is(")"))
-                {
-                    if (depth == 0)
-                    {
-                        break;
-                    }
-
-                    --depth;
-                }
-                else if ( (body[j].is(",")) &&
-                          (depth == 0) )
-                {
-                    ++count;
-                }
-
-                empty = false;
-            }
-
-            if (j < body.size())
-            {
-                const std::size_t named = called->params.size();
-                const std::size_t given = ( (empty) && (named == 0) ) ? 0
-                                                                      : count;
-                const bool        right = called->variadic ? (given >= named)
-                                                           : (given == named);
-
-                if (!right)
-                {
-                    add(c_level::warning,
-                        c_problem::arguments,
-                        called->name + " takes " +
-                            (called->variadic ? "at least " : "") +
-                            format_dec(static_cast<u64>(named)) +
-                            ((named == 1) ? " argument" : " arguments") +
-                            (named > 0 ? " (" + params_text(*called) + ")"
-                                       : std::string()) +
-                            "; this body gives it " +
-                            format_dec(static_cast<u64>(given)));
-                }
-            }
+            call_note(body,
+                      i,
+                      *called,
+                      add);
 
             continue;
         }
 
-        if ( (called != nullptr)                        ||
-             (!looks_like_macro(each.text))             ||
+        // a macro, not written as one, or a name the scope has
+        if ( (called != nullptr)            ||
+             (!looks_like_macro(each.text)) ||
              (std::find(_scope.names.begin(),
                         _scope.names.end(),
                         each.text) != _scope.names.end()) )
@@ -4467,150 +6285,84 @@ std::vector<c_diagnostic> c_env::lint(
             continue;
         }
 
-        std::string message = each.text + " is not defined";
-        const std::vector<std::string> near = suggest(each.text, candidates);
-
-        if (near.size() == 1)
-        {
-            message += "; did you mean " + near[0] + "?";
-        }
-        else if (near.size() > 1)
-        {
-            message += "; did you mean " + near[0] + " or " + near[1] + "?";
-        }
-
-        add(c_level::warning, c_problem::undefined_name, message);
+        add(DCLevel::warning,
+            DCProblem::undefined_name,
+            undefined_message(each.text,
+                              candidates));
     }
 
-    // an operator at the top of the body binds to the macro's surroundings
-    bool whole = ( (body.size() >= 2)    &&
-                   (body.front().is("(")) &&
-                   (body.back().is(")")) );
-
-    if (whole)
-    {
-        int depth = 0;
-
-        for (std::size_t i = 0; i < body.size(); ++i)
-        {
-            depth += body[i].is("(") ? 1 : 0;
-            depth -= body[i].is(")") ? 1 : 0;
-
-            // the opening parenthesis closes before the end
-            if ( (depth == 0) &&
-                 (i + 1 < body.size()) )
-            {
-                whole = false;
-
-                break;
-            }
-        }
-    }
-
-    if (!whole)
-    {
-        static const char* const binary[] = {
-            "|", "&", "^", "+", "-", "*", "/", "%", "<<", ">>", "<", ">",
-            "<=", ">=", "==", "!=", "&&", "||", "?" };
-        int  depth   = 0;
-        bool operand = false;
-
-        for (const c_token& each : body)
-        {
-            if (each.is("("))
-            {
-                ++depth;
-                operand = false;
-
-                continue;
-            }
-
-            if (each.is(")"))
-            {
-                --depth;
-                operand = true;
-
-                continue;
-            }
-
-            bool is_binary = false;
-
-            for (const char* op : binary)
-            {
-                is_binary = ( (is_binary) || (each.is(op)) );
-            }
-
-            if ( (depth == 0) &&
-                 (operand)    &&
-                 (is_binary) )
-            {
-                add(c_level::note,
-                    c_problem::style,
-                    "the body is not in parentheses, so its '" + each.text +
-                        "' binds to whatever surrounds " + _macro.name +
-                        " where it is used");
-
-                break;
-            }
-
-            operand = ( (each.kind == c_class::identifier) ||
-                        (each.kind == c_class::number) ||
-                        (each.kind == c_class::character) );
-        }
-    }
+    binding_note(body,
+                 _macro.name,
+                 add);
 
     return out;
 }
 
-
 //==============================================================================
-// DIRECTIVES
+// 7.  DIRECTIVES
 //==============================================================================
 
-c_branches::c_branches(
-    const c_env& _env
+/*
+DCBranches::DCBranches
+  Keeps the environment the conditions are evaluated in.
+*/
+DCBranches::DCBranches(
+    const DCEnv& _env
 )
     : m_env(_env)
 {}
 
-bool c_branches::live() const
+/*
+DCBranches::live
+  True outside every conditional, else as its innermost branch.
+*/
+bool DCBranches::live() const
 {
     return ( (m_stack.empty()) ||
-             ( (m_stack.back().outer) && (m_stack.back().taken) ) );
+             ( (m_stack.back().outer) &&
+               (m_stack.back().taken) ) );
 }
 
-std::size_t c_branches::depth() const
+/*
+DCBranches::depth
+  The conditionals open.
+*/
+std::size_t DCBranches::depth() const
 {
     return m_stack.size();
 }
 
 /*
-c_branches::decide
+DCBranches::m_decide
   An #if's or #elif's condition: true, false, or - resting on a name
 nothing defines - assumed true and noted.
 */
-bool c_branches::decide(
-    const std::vector<c_token>& _line,
+bool DCBranches::m_decide(
+    const std::vector<DCToken>& _line,
     int                         _number,
     std::vector<std::string>&   _notes
 ) const
 {
-    std::vector<c_token> rest(_line.begin() + 1, _line.end());
-    const std::string    text   = spelled(rest);
-    const c_result       result = m_env.condition(text);
-    const std::string    where  = "line " + std::to_string(_number) + ": ";
+    std::vector<DCToken> rest(_line.begin() + 1,
+                              _line.end());
+    const std::string text   = spelled(rest);
+    const DCResult    result = m_env.condition(text);
+    const std::string where  = "line " + std::to_string(_number) + ": ";
 
-    if (result.first(c_level::error) != nullptr)
+    // the condition does not evaluate
+    if (result.first(DCLevel::error) != nullptr)
     {
         _notes.push_back(where + "#" + _line[0].text + " " + text + ": " +
-                         result.first(c_level::error)->text() +
+                         result.first(DCLevel::error)->text() +
                          "; the branch is skipped");
 
         return false;
     }
 
+    // each name it rests on that nothing defines
     for (const std::string& name : result.unknown)
     {
+        // not one the implementation keeps
         if (!is_reserved_name(name))
         {
             _notes.push_back(where + "#" + _line[0].text + " " + text +
@@ -4625,12 +6377,20 @@ bool c_branches::decide(
              (result.value.bits != 0) );
 }
 
-bool c_branches::feed(
-    const std::vector<c_token>& _line,
+/*
+DCBranches::feed
+  A frame for each #if, #ifdef or #ifndef, live only inside a live one; #elif
+and its kin, #else and #endif move the top frame along, a branch taken at most
+once. A directive with no #if is noted, and passed over.
+  Long on purpose: a state machine, a case for each directive.
+*/
+bool DCBranches::feed(
+    const std::vector<DCToken>& _line,
     int                         _number,
     std::vector<std::string>&   _notes
 )
 {
+    // an empty line
     if (_line.empty())
     {
         return false;
@@ -4639,18 +6399,23 @@ bool c_branches::feed(
     const std::string& kind  = _line[0].text;
     const std::string  where = "line " + std::to_string(_number) + ": ";
 
-    if ( (kind == "if")     ||
-         (kind == "ifdef")  ||
+    // #if, #ifdef or #ifndef
+    if ( (kind == "if")    ||
+         (kind == "ifdef") ||
          (kind == "ifndef") )
     {
-        frame made;
+        DFrame made;
         made.outer = live();
 
+        // inside a live branch
         if (made.outer)
         {
+            // a condition, or a name
             if (kind == "if")
             {
-                made.taken = decide(_line, _number, _notes);
+                made.taken = m_decide(_line,
+                                      _number,
+                                      _notes);
             }
             else
             {
@@ -4667,10 +6432,12 @@ bool c_branches::feed(
         return true;
     }
 
+    // #elif and its kin
     if ( (kind == "elif")    ||
          (kind == "elifdef") ||
          (kind == "elifndef") )
     {
+        // no #if
         if (m_stack.empty())
         {
             _notes.push_back(where + "#" + kind + " without #if");
@@ -4678,15 +6445,20 @@ bool c_branches::feed(
             return true;
         }
 
-        frame&     top   = m_stack.back();
-        const bool ready = ( (top.outer) && (!top.done) );
+        DFrame&    top   = m_stack.back();
+        const bool ready = ( (top.outer) &&
+                             (!top.done) );
         bool       taken = false;
 
+        // no branch of it taken yet
         if (ready)
         {
+            // a condition, or a name
             if (kind == "elif")
             {
-                taken = decide(_line, _number, _notes);
+                taken = m_decide(_line,
+                                 _number,
+                                 _notes);
             }
             else
             {
@@ -4698,13 +6470,16 @@ bool c_branches::feed(
         }
 
         top.taken = taken;
-        top.done  = ( (top.done) || (taken) );
+        top.done  = ( (top.done) ||
+                      (taken) );
 
         return true;
     }
 
+    // #else
     if (kind == "else")
     {
+        // no #if
         if (m_stack.empty())
         {
             _notes.push_back(where + "#else without #if");
@@ -4712,16 +6487,19 @@ bool c_branches::feed(
             return true;
         }
 
-        frame& top = m_stack.back();
+        DFrame& top = m_stack.back();
 
-        top.taken = ( (top.outer) && (!top.done) );
+        top.taken = ( (top.outer) &&
+                      (!top.done) );
         top.done  = true;
 
         return true;
     }
 
+    // #endif
     if (kind == "endif")
     {
+        // no #if
         if (m_stack.empty())
         {
             _notes.push_back(where + "#endif without #if");
@@ -4743,15 +6521,17 @@ read_define
 '(' follows the name with no space between - its parameters, then its
 body.
 */
-bool read_define(
-    const std::vector<c_token>& _line,
-    c_macro&                    _macro,
+bool
+read_define(
+    const std::vector<DCToken>& _line,
+    DCMacro&                    _macro,
     std::size_t&                _body,
     std::string&                _error
 )
 {
+    // no name
     if ( (_line.size() < 2) ||
-         (_line[1].kind != c_class::identifier) )
+         (_line[1].kind != DCClass::identifier) )
     {
         _error = "#define needs a name";
 
@@ -4761,6 +6541,7 @@ bool read_define(
     _macro.name = _line[1].text;
     _body       = 2;
 
+    // a ( touching the name: function-like
     if ( (_line.size() > 2) &&
          (_line[2].is("(")) &&
          (!_line[2].has(C_LEADING_SPACE)) )
@@ -4768,14 +6549,17 @@ bool read_define(
         std::string params;
         std::size_t k = 3;
 
+        // to the closing parenthesis
         for (; k < _line.size(); ++k)
         {
+            // it
             if (_line[k].is(")"))
             {
                 break;
             }
 
-            if (_line[k].kind == c_class::comment)
+            // a comment
+            if (_line[k].kind == DCClass::comment)
             {
                 continue;
             }
@@ -4783,6 +6567,7 @@ bool read_define(
             params += _line[k].text;
         }
 
+        // it never closes
         if (k == _line.size())
         {
             _error = _macro.name + ": its parameters never close";
@@ -4790,7 +6575,10 @@ bool read_define(
             return false;
         }
 
-        if (!read_params(params, _macro, _error))
+        // the parameters do not read
+        if (!read_params(params,
+                         _macro,
+                         _error))
         {
             _error = _macro.name + ": " + _error;
 
@@ -4801,16 +6589,19 @@ bool read_define(
     }
 
     // the body: its tokens' spelling, comments aside
-    std::vector<c_token> rest;
+    std::vector<DCToken> rest;
 
+    // each token of the body
     for (std::size_t k = _body; k < _line.size(); ++k)
     {
-        if (_line[k].kind != c_class::comment)
+        // not a comment
+        if (_line[k].kind != DCClass::comment)
         {
             rest.push_back(_line[k]);
         }
     }
 
+    // the body's first token: no space before it
     if (!rest.empty())
     {
         rest.front().flags &= ~C_LEADING_SPACE;
@@ -4826,30 +6617,36 @@ directive_lines
   A text's directives: for each `#` that starts a line, the tokens of the
 same directive after it, and the line it is on.
 */
-std::vector<std::pair<int, std::vector<c_token>>> directive_lines(
-    const std::vector<c_token>& _tokens
+std::vector<std::pair<int, std::vector<DCToken>>>
+directive_lines(
+    const std::vector<DCToken>& _tokens
 )
 {
-    std::vector<std::pair<int, std::vector<c_token>>> out;
+    std::vector<std::pair<int, std::vector<DCToken>>> out;
 
+    // each token
     for (std::size_t i = 0; i < _tokens.size(); ++i)
     {
-        const c_token& hash = _tokens[i];
+        const DCToken& hash = _tokens[i];
 
-        if ( (!hash.is("#"))             ||
-             (!hash.has(C_LINE_START))   ||
+        // not a # that begins a directive
+        if ( (!hash.is("#"))           ||
+             (!hash.has(C_LINE_START)) ||
              (!hash.has(C_IN_DIRECTIVE)) )
         {
             continue;
         }
 
-        std::vector<c_token> line;
+        std::vector<DCToken> line;
         std::size_t          j = i + 1;
 
+        // the directive's tokens
         for (; j < _tokens.size(); ++j)
         {
+            // out of the directive, or another directive
             if ( (!_tokens[j].has(C_IN_DIRECTIVE)) ||
-                 ( (_tokens[j].is("#")) && (_tokens[j].has(C_LINE_START)) ) )
+                 ( (_tokens[j].is("#")) &&
+                   (_tokens[j].has(C_LINE_START)) ) )
             {
                 break;
             }
@@ -4857,7 +6654,8 @@ std::vector<std::pair<int, std::vector<c_token>>> directive_lines(
             line.push_back(_tokens[j]);
         }
 
-        out.emplace_back(hash.line, std::move(line));
+        out.emplace_back(hash.line,
+                         std::move(line));
         i = j - 1;
     }
 
@@ -4870,35 +6668,45 @@ run_directives
 right; #define and #undef act only in a branch taken. Everything else in
 the text is passed over.
 */
-int run_directives(
-    c_env&                    _env,
+int
+run_directives(
+    DCEnv&                    _env,
     std::string_view          _text,
     std::vector<std::string>& _notes
 )
 {
-    const c_lexed scanned  = lex_c(_text, _env.settings().level, false);
-    c_branches    branches(_env);
-    int           defined  = 0;
+    const DCLexed scanned = lex_c(_text,
+                                  _env.settings().level,
+                                  false);
+    DCBranches    branches(_env);
+    int           defined = 0;
 
+    // each lexing error
     for (const std::string& error : scanned.errors)
     {
         _notes.push_back("line " + error);
     }
 
+    // each directive
     for (const auto& entry : directive_lines(scanned.tokens))
     {
         const int                   number = entry.first;
-        const std::vector<c_token>& line   = entry.second;
+        const std::vector<DCToken>& line   = entry.second;
 
-        if ( (line.empty()) ||
-             (branches.feed(line, number, _notes)) ||
+        // empty, a conditional, or in a branch not taken
+        if ( (line.empty())          ||
+             (branches.feed(line,
+                            number,
+                            _notes)) ||
              (!branches.live()) )
         {
             continue;
         }
 
+        // #undef
         if (line[0].text == "undef")
         {
+            // a name
             if (line.size() > 1)
             {
                 (void)_env.undefine(line[1].text);
@@ -4907,19 +6715,25 @@ int run_directives(
             continue;
         }
 
+        // anything but #define
         if (line[0].text != "define")
         {
             continue;
         }
 
-        c_macro     made;
+        DCMacro     made;
         std::size_t body = 0;
         std::string error;
 
         made.origin = "line " + std::to_string(number);
 
-        if ( (!read_define(line, made, body, error)) ||
-             (!_env.define(made, error)) )
+        // a definition that does not read, or is refused
+        if ( (!read_define(line,
+                           made,
+                           body,
+                           error)) ||
+             (!_env.define(made,
+                           error)) )
         {
             _notes.push_back("line " + std::to_string(number) + ": " + error);
 
@@ -4929,16 +6743,24 @@ int run_directives(
         ++defined;
     }
 
+    // an #if left open
     if (branches.depth() > 0)
     {
-        _notes.push_back(format_dec(static_cast<u64>(branches.depth())) +
+        _notes.push_back(format_dec(static_cast<DU64>(branches.depth())) +
                          " #if without #endif");
     }
 
     return defined;
 }
 
-std::vector<std::string> suggest(
+/*
+suggest
+  Names compared a word at a time by distance; the nearest one or two, past a
+bound that keeps names unrelated out. A name that differs only in case is nearer
+still.
+*/
+std::vector<std::string>
+suggest(
     const std::string&              _name,
     const std::vector<std::string>& _candidates
 )
@@ -4947,19 +6769,23 @@ std::vector<std::string> suggest(
     double                         best  = 1.15;
     std::vector<std::string>       out;
 
+    // no words
     if (words.empty())
     {
         return out;
     }
 
+    // each candidate
     for (const std::string& each : _candidates)
     {
+        // the name itself
         if (each == _name)
         {
             continue;
         }
 
-        double cost = distance(words, words_of(each));
+        double cost = distance(words,
+                               words_of(each));
 
         // a name that differs only in case is nearer still
         if (cost == 0.0)
@@ -4967,19 +6793,24 @@ std::vector<std::string> suggest(
             cost = 0.1;
         }
 
+        // nearer than any before
         if (cost < best - 1e-9)
         {
             best = cost;
-            out.assign(1, each);
+            out.assign(1,
+                       each);
         }
         else if ( (cost <= best + 1e-9) &&
-                  (!out.empty()) &&
-                  (std::find(out.begin(), out.end(), each) == out.end()) )
+                  (!out.empty())        &&
+                  (std::find(out.begin(),
+                             out.end(),
+                             each) == out.end()) )
         {
             out.push_back(each);
         }
     }
 
+    // more than two as near
     if (out.size() > 2)
     {
         out.resize(2);
@@ -4988,8 +6819,6 @@ std::vector<std::string> suggest(
     return out;
 }
 
-
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

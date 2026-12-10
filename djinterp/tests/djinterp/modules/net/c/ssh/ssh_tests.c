@@ -8,18 +8,23 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ssh_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*
 d_tests_ssh
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own, the session's against
+    the server's scripted peer
 */
-bool d_tests_ssh(
+bool
+d_tests_ssh(
     struct dj_test_suite* _suite
 )
 {
@@ -38,7 +43,8 @@ bool d_tests_ssh(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "ssh");
+    (void)d_test_suite_module(_suite,
+                              "ssh");
     (void)d_test_suite_describe(_suite,
                                 "SSH's sessions and channels, over the toy "
                                 "server's scripted peer");
@@ -55,5 +61,3 @@ bool d_tests_ssh(
 
     return all;
 }
-
-

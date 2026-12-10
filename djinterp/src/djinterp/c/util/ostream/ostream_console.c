@@ -15,7 +15,7 @@
 * author(s): TBA                                             created: 2026.10.07
 *                                                            revised: 2026.11.05
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"
+#include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EBADF, ENOSYS
 #include <stddef.h>  // size_t
@@ -29,24 +29,24 @@
 #elif (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_NATIVE)
     #include <string.h>  // memcpy
     #ifndef WIN32_LEAN_AND_MEAN
+        // keeps <windows.h> to its core declarations
         #define WIN32_LEAN_AND_MEAN
     #endif  // WIN32_LEAN_AND_MEAN
     // windows
     #include <windows.h>  // HANDLE, DWORD, WriteConsoleW, WriteFile, ...
 #endif
 // djinterp
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
-                                                // struct dj_ostream
-#include "../../../../../inc/djinterp/c/util/sink_common.h"
-                                                // struct dj_pack_sink
-#include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"
-                                               // D_INTERNAL_OSTREAM_CONSOLE
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // D_OSTREAM_BINARY
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
+#include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_INTERNAL_OSTREAM_CONSOLE
+#include "../../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
+#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================
-// FILE-LOCAL DEFINITIONS
+// 1.  FILE-LOCAL DEFINITIONS
 //==============================================================================
 
 // D_INTERNAL_CONSOLE_DEVICE
@@ -73,7 +73,8 @@
  * @param[in]  _channel  D_OSTREAM_CONSOLE_OUT or _ERR.
  * @param[in]  _flags    the stream's flags.
  */
-static void
+static
+void
 d_internal_console_clear(
     struct dj_ostream_console* _console,
     int32_t                    _channel,
@@ -95,9 +96,8 @@ d_internal_console_clear(
     return;
 }
 
-
 //==============================================================================
-// BACKEND: NONE
+// 2.  BACKEND: NONE
 //==============================================================================
 
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_NONE)
@@ -108,7 +108,8 @@ d_internal_console_clear(
  * @param[in] _console  the state.
  * @return D_OSTREAM_UNSUPPORTED.
  */
-static int32_t
+static
+int32_t
 d_internal_console_open(
     struct dj_ostream_console* _console
 )
@@ -127,7 +128,8 @@ d_internal_console_open(
  * @param[in] _size     how many.
  * @return 0.
  */
-static size_t
+static
+size_t
 d_internal_console_write(
     void*       _context,
     const void* _data,
@@ -147,7 +149,8 @@ d_internal_console_write(
  * @param[in] _context  the state.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_flush(
     void* _context
 )
@@ -164,7 +167,8 @@ d_internal_console_flush(
  * @param[out] _out      the description.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -182,7 +186,8 @@ d_internal_console_query(
  * @param[in] _console  the state.
  * @return 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_vt(
     struct dj_ostream_console* _console
 )
@@ -194,9 +199,8 @@ d_internal_console_vt(
 
 #endif  // NONE
 
-
 //==============================================================================
-// BACKENDS: STDC AND POSIX - the bytes go through stdio
+// 3.  BACKENDS: STDC AND POSIX - the bytes go through stdio
 //==============================================================================
 
 #if ( (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_STDC) ||            \
@@ -208,9 +212,10 @@ d_internal_console_vt(
  * @param[in] _context  the state.
  * @param[in] _data     the bytes.
  * @param[in] _size     how many.
- * @return How many fwrite took.
+ * @return how many fwrite took.
  */
-static size_t
+static
+size_t
 d_internal_console_write(
     void*       _context,
     const void* _data,
@@ -220,7 +225,10 @@ d_internal_console_write(
     const struct dj_ostream_console* const console =
         (const struct dj_ostream_console*)_context;
 
-    return fwrite(_data, (size_t)1u, _size, (FILE*)console->stdio);
+    return fwrite(_data,
+                  (size_t)1u,
+                  _size,
+                  (FILE*)console->stdio);
 }
 
 /**
@@ -229,7 +237,8 @@ d_internal_console_write(
  * @param[in] _context  the state.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_flush(
     void* _context
 )
@@ -242,7 +251,6 @@ d_internal_console_flush(
 
 #endif  // STDC or POSIX
 
-
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_STDC)
 
 /**
@@ -254,7 +262,8 @@ d_internal_console_flush(
  * Binary output is refused where the C library rewrites newlines on it, because
  * ISO C has no way to change that.
  */
-static int32_t
+static
+int32_t
 d_internal_console_open(
     struct dj_ostream_console* _console
 )
@@ -283,7 +292,8 @@ d_internal_console_open(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -302,7 +312,8 @@ d_internal_console_query(
  * @param[in] _console  the state.
  * @return 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_vt(
     struct dj_ostream_console* _console
 )
@@ -314,7 +325,6 @@ d_internal_console_vt(
 
 #endif  // STDC
 
-
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_POSIX)
 
 /**
@@ -322,14 +332,16 @@ d_internal_console_vt(
  *        not empty, and not "dumb".
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_term_has_vt(void)
 {
     const char* const term = getenv("TERM");
 
-    return ( (term != NULL) &&
+    return ( (term != NULL)    &&
              (term[0] != '\0') &&
-             (strcmp(term, "dumb") != 0) ) ? 1 : 0;
+             (strcmp(term,
+                     "dumb") != 0) ) ? 1 : 0;
 }
 
 /**
@@ -340,7 +352,8 @@ d_internal_console_term_has_vt(void)
  *
  * isatty sets errno when the answer is no, so errno is put back.
  */
-static int32_t
+static
+int32_t
 d_internal_console_open(
     struct dj_ostream_console* _console
 )
@@ -373,7 +386,8 @@ d_internal_console_open(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -398,7 +412,8 @@ d_internal_console_query(
  * @param[in] _console  the state.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_vt(
     struct dj_ostream_console* _console
 )
@@ -410,9 +425,8 @@ d_internal_console_vt(
 
 #endif  // POSIX
 
-
 //==============================================================================
-// BACKEND: NATIVE (Win32)
+// 4.  BACKEND: NATIVE (Win32)
 //==============================================================================
 
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_NATIVE)
@@ -436,9 +450,10 @@ d_internal_console_vt(
  * @brief The nearest errno value to a Win32 error.
  *
  * @param[in] _code  what GetLastError returned.
- * @return The errno value.
+ * @return the errno value.
  */
-static int
+static
+int
 d_internal_console_errno(
     DWORD _code
 )
@@ -466,7 +481,8 @@ d_internal_console_errno(
  * A continuation byte or an invalid lead counts as one byte - one replacement
  * character.
  */
-static size_t
+static
+size_t
 d_internal_console_utf8_length(
     unsigned char _lead
 )
@@ -494,12 +510,13 @@ d_internal_console_utf8_length(
  *
  * @param[in] _data  the bytes.
  * @param[in] _size  how many.
- * @return The prefix's length; less than _size by at most three.
+ * @return the prefix's length; less than _size by at most three.
  *
  * Only a sequence that is valid so far and short of its length is cut off;
  * anything already invalid is left in, for the converter to replace.
  */
-static size_t
+static
+size_t
 d_internal_console_utf8_prefix(
     const unsigned char* _data,
     size_t               _size
@@ -507,7 +524,7 @@ d_internal_console_utf8_prefix(
 {
     size_t back = 0u;
 
-    while ( (back < 3u) &&
+    while ( (back < 3u)    &&
             (back < _size) &&
             ((_data[_size - 1u - back] & 0xC0u) == 0x80u) )
     {
@@ -537,7 +554,8 @@ d_internal_console_utf8_prefix(
  * WriteConsoleW may take fewer units than offered, so it is called until it has
  * taken them all.
  */
-static int32_t
+static
+int32_t
 d_internal_console_emit(
     const struct dj_ostream_console* _console,
     const unsigned char*             _data,
@@ -594,7 +612,8 @@ d_internal_console_emit(
  * @param[out]    _used     receives how many of them went into the sequence.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_carry(
     struct dj_ostream_console* _console,
     const unsigned char*       _data,
@@ -606,7 +625,7 @@ d_internal_console_carry(
     size_t       used = 0u;
 
     while ( ((size_t)_console->pending_count < need) &&
-            (used < _size) &&
+            (used < _size)                           &&
             ((_data[used] & 0xC0u) == 0x80u) )
     {
         _console->pending[_console->pending_count] = _data[used];
@@ -626,7 +645,9 @@ d_internal_console_carry(
 
     _console->pending_count = 0;
 
-    return d_internal_console_emit(_console, _console->pending, count);
+    return d_internal_console_emit(_console,
+                                   _console->pending,
+                                   count);
 }
 
 /**
@@ -639,7 +660,8 @@ d_internal_console_carry(
  * @param[in]     _size     how many.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_write_text(
     struct dj_ostream_console* _console,
     const unsigned char*       _data,
@@ -649,7 +671,10 @@ d_internal_console_write_text(
     size_t at = 0u;
 
     if ( (_console->pending_count > 0) &&
-         (d_internal_console_carry(_console, _data, _size, &at) == 0) )
+         (d_internal_console_carry(_console,
+                                   _data,
+                                   _size,
+                                   &at) == 0) )
     {
         return 0;
     }
@@ -661,18 +686,23 @@ d_internal_console_write_text(
         const size_t span = (left > (size_t)D_INTERNAL_CONSOLE_WIDE)
                                 ? (size_t)D_INTERNAL_CONSOLE_WIDE
                                 : left;
-        const size_t take = d_internal_console_utf8_prefix(_data + at, span);
+        const size_t take = d_internal_console_utf8_prefix(_data + at,
+                                                           span);
 
         if (take == 0u)
         {
             // at most three bytes, the start of a sequence: carry them over
-            memcpy(_console->pending, _data + at, left);
+            memcpy(_console->pending,
+                   _data + at,
+                   left);
             _console->pending_count = (int32_t)left;
 
             return 1;
         }
 
-        if (d_internal_console_emit(_console, _data + at, take) == 0)
+        if (d_internal_console_emit(_console,
+                                    _data + at,
+                                    take) == 0)
         {
             return 0;
         }
@@ -690,7 +720,8 @@ d_internal_console_write_text(
  * @param[in] _console  the state.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_finish(
     struct dj_ostream_console* _console
 )
@@ -704,7 +735,9 @@ d_internal_console_finish(
 
     _console->pending_count = 0;
 
-    return d_internal_console_emit(_console, _console->pending, count);
+    return d_internal_console_emit(_console,
+                                   _console->pending,
+                                   count);
 }
 
 /**
@@ -716,7 +749,8 @@ d_internal_console_finish(
  * @param[in] _size     how many.
  * @return 1 or 0, with errno set.
  */
-static int32_t
+static
+int32_t
 d_internal_console_write_raw(
     const struct dj_ostream_console* _console,
     const unsigned char*             _data,
@@ -759,7 +793,8 @@ d_internal_console_write_raw(
  *
  * A GUI process has no standard handles, and its stream fails here.
  */
-static int32_t
+static
+int32_t
 d_internal_console_open(
     struct dj_ostream_console* _console
 )
@@ -781,7 +816,8 @@ d_internal_console_open(
 
     _console->handle = (void*)handle;
 
-    if (GetConsoleMode(handle, &mode) != 0)
+    if (GetConsoleMode(handle,
+                       &mode) != 0)
     {
         _console->state |= D_INTERNAL_CONSOLE_DEVICE;
     }
@@ -800,7 +836,8 @@ d_internal_console_open(
  * @param[in] _size     how many.
  * @return _size, or less on failure.
  */
-static size_t
+static
+size_t
 d_internal_console_write(
     void*       _context,
     const void* _data,
@@ -816,7 +853,10 @@ d_internal_console_write(
     if ( (binary == 0) &&
          ((console->state & D_INTERNAL_CONSOLE_DEVICE) == 0) )
     {
-        return fwrite(_data, (size_t)1u, _size, (FILE*)console->stdio);
+        return fwrite(_data,
+                      (size_t)1u,
+                      _size,
+                      (FILE*)console->stdio);
     }
 
     if (fflush((FILE*)console->stdio) != 0)
@@ -843,7 +883,8 @@ d_internal_console_write(
  *
  * A carried sequence stays: the next write may complete it.
  */
-static int32_t
+static
+int32_t
 d_internal_console_flush(
     void* _context
 )
@@ -862,7 +903,8 @@ d_internal_console_flush(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -878,8 +920,8 @@ d_internal_console_query(
         _out->has_vt      = ( (GetConsoleMode((HANDLE)console->handle,
                                               &mode) != 0) &&
                               ((mode & D_INTERNAL_CONSOLE_VT_MODE) != 0u) )
-                                ? 1
-                                : 0;
+                              ? 1
+                              : 0;
     }
 
     _out->is_binary_safe = ((console->state & D_INTERNAL_CONSOLE_BINARY) != 0)
@@ -897,7 +939,8 @@ d_internal_console_query(
  *
  * Before Windows 10 the console refuses, and the answer is 0.
  */
-static int32_t
+static
+int32_t
 d_internal_console_vt(
     struct dj_ostream_console* _console
 )
@@ -905,7 +948,8 @@ d_internal_console_vt(
     DWORD mode = 0;
 
     if ( ((_console->state & D_INTERNAL_CONSOLE_DEVICE) == 0) ||
-         (GetConsoleMode((HANDLE)_console->handle, &mode) == 0) )
+         (GetConsoleMode((HANDLE)_console->handle,
+                         &mode) == 0) )
     {
         return 0;
     }
@@ -921,7 +965,6 @@ d_internal_console_vt(
 
 #endif  // NATIVE
 
-
 #if (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_NATIVE)
 
 /**
@@ -931,7 +974,8 @@ d_internal_console_vt(
  * @param[in] _console  the state.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_console_finish(
     struct dj_ostream_console* _console
 )
@@ -943,9 +987,8 @@ d_internal_console_finish(
 
 #endif  // not NATIVE
 
-
 //==============================================================================
-// THE STREAM
+// 5.  THE STREAM
 //==============================================================================
 
 /**
@@ -958,7 +1001,8 @@ d_internal_console_finish(
  *
  * Nothing is released - a stream never closes stdout.
  */
-static int32_t
+static
+int32_t
 d_internal_console_close(
     void*   _context,
     int32_t _release
@@ -1009,7 +1053,9 @@ d_ostream_init_console(
          ( (_channel == D_OSTREAM_CONSOLE_OUT) ||
            (_channel == D_OSTREAM_CONSOLE_ERR) ) )
     {
-        d_internal_console_clear(_console, _channel, _flags);
+        d_internal_console_clear(_console,
+                                 _channel,
+                                 _flags);
         opened = d_internal_console_open(_console);
     }
 
@@ -1032,7 +1078,10 @@ d_ostream_init_console(
         }
     }
 
-    if (d_ostream_init(_os, sink, &d_internal_console_ops, flags) != 0)
+    if (d_ostream_init(_os,
+                       sink,
+                       &d_internal_console_ops,
+                       flags) != 0)
     {
         return 1;
     }

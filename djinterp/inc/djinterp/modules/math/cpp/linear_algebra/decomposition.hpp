@@ -89,7 +89,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 // the C core: d_decomp_*, struct dj_complex_* through complex_number.h
-#include "../../c/decomp.h"
+#include "../../c/linear_algebra/decomp/decomp.h"
 #include "./linalg_common.hpp"                    // linalg_family_of
 #include "./matrix.hpp"                           // matrix
 #include "./vector.hpp"                           // vector

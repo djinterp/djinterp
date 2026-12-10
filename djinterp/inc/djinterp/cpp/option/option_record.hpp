@@ -1,22 +1,36 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                       option_record.hpp
 *
-* A runtime option record: string keys, scalar values, and a cascade.
-*   option_set (option_set.hpp) is the compile-time face of options: a typed
+*   A run-time option record: string keys, scalar values, and a cascade.
+* option_set (option_set.hpp) is the compile-time face of options: a typed
 * schema whose keys and value types are fixed when it is instantiated. Some
 * consumers need the dynamic face instead - a record assembled at run time
 * from several modules that do not know each other's keys, as a user
-* interface's element attributes and element state are.
-*   A record maps keys to a small closed set of scalar values: bool, long,
-* double and string. overlay is the cascade: the right-hand record's entries win
-* over the left's, key by key. The record is an aggregate, so it can be written
-* as a braced list of key/value pairs.
+* interface's element attributes and element state are. A record maps keys
+* to a small closed set of scalar values: bool, long, double and string.
+* overlay is the cascade: the right-hand record's entries win over the
+* left's, key by key. The record is an aggregate, so it can be written as a
+* braced list of key/value pairs.
+*
+* HOW TO USE
+* ----------
+*   option_record r{ {{"width", 80L}, {"title", std::string("box")}} };
+* r.set("width", 120); r.as_long("width", 0) reads 120; overlay(defaults,
+* r) cascades.
+*
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -87,10 +101,15 @@ struct option_record
 {
     std::map<std::string, option_value> entries;
 
-    // set
-    //   modifier: stores _value under _key, replacing any previous value. Every
-    // integer type is stored as long and every floating type as double; a
-    // string literal is stored as a string, never converted to bool.
+    /**
+     * @brief Stores _value under _key, replacing any previous value. Every
+     *        integer type is stored as long and every floating type as double;
+     *        a string literal is stored as a string, never converted to bool.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value; an integer is stored as long, a floating
+     *                    value as double, a string literal as a string.
+     */
     template<typename Value>
     void set(
         const std::string& _key,
@@ -102,8 +121,12 @@ struct option_record
         return;
     }
 
-    // has
-    //   accessor: whether _key holds any value.
+    /**
+     * @brief Whether _key holds any value.
+     *
+     * @param[in] _key  the key.
+     * @return true if the key holds a value.
+     */
     D_NODISCARD
     bool has(
         const std::string& _key
@@ -112,8 +135,12 @@ struct option_record
         return (entries.find(_key) != entries.end());
     }
 
-    // find
-    //   accessor: the value under _key, or nullptr when it is absent.
+    /**
+     * @brief The value under _key, or nullptr when it is absent.
+     *
+     * @param[in] _key  the key.
+     * @return the value, or nullptr where the key is absent.
+     */
     D_NODISCARD
     const option_value* find(
         const std::string& _key
@@ -126,7 +153,7 @@ struct option_record
     }
 
     // as_bool / as_long / as_double / as_string
-    //   accessors: the value under _key as that type, or _fallback when the
+    //   function: the value under _key as that type, or _fallback when the
     // key is absent or holds another type.
     D_NODISCARD
     bool as_bool(
@@ -165,7 +192,7 @@ struct option_record
     }
 
     // size / empty
-    //   accessors: how many keys the record holds.
+    //   function: how many keys the record holds.
     D_NODISCARD
     std::size_t size() const
     {
@@ -179,8 +206,14 @@ struct option_record
     }
 
 private:
-    // read
-    //   helper: the value under _key if it holds a Type, else _fallback.
+    /**
+     * @brief The value under _key if it holds a Type, else _fallback.
+     *
+     * @param[in] _key       the key.
+     * @param[in] _fallback  what to return where the key is absent or holds
+     *                       another type.
+     * @return the value, or _fallback.
+     */
     template<typename Type>
     Type read(
         const std::string& _key,
@@ -201,10 +234,14 @@ private:
                                  : _fallback;
     }
 
-    // to_value
-    //   helpers: map a written value onto the four alternatives explicitly,
-    // so overload resolution never picks bool for a pointer or a narrowing
-    // conversion for an integer.
+    /**
+     * @brief Map a written value onto the four alternatives explicitly, so
+     *        overload resolution never picks bool for a pointer or a narrowing
+     *        conversion for an integer.
+     *
+     * @param[in] _value  the value.
+     * @return the value as an option_value.
+     */
     static
     option_value to_value(
         bool _value
@@ -251,10 +288,10 @@ private:
         Number _value
     )
     {
-        static_assert(( std::is_integral<Number>::value ||
-                        std::is_floating_point<Number>::value ),
-                      "option_record::set: a value must be a bool, a number, "
-                      "a string or an option_value");
+        D_STATIC_ASSERT(( (std::is_integral<Number>::value) ||
+                          (std::is_floating_point<Number>::value) ),
+                        "option_record::set: a value must be a bool, a number, "
+                        "a string or an option_value");
 
         if constexpr (std::is_integral<Number>::value)
         {
@@ -271,12 +308,18 @@ private:
 // 2.2    overlay
 //------------------------------------------------------------------------------
 // 2.2.1
-// overlay
-//   function: the cascade. A copy of _base with every entry of _over written on
-// top, so _over wins wherever both hold a key.
+/**
+ * @brief The cascade. A copy of _base with every entry of _over written on top,
+ *        so _over wins wherever both hold a key.
+ *
+ * @param[in] _base  the base record.
+ * @param[in] _over  the record laid over it; its entries win.
+ * @return the cascaded record.
+ */
 D_NODISCARD
 inline
-option_record overlay(
+option_record
+overlay(
     const option_record& _base,
     const option_record& _over
 )

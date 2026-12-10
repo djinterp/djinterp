@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                       test_race_tests.hpp
+* djinterp [cpp][test.sync]                                  test_race_tests.hpp
 *
 *   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_race.hpp -
 * the data-race detection toolkit (repeated-run race probe, atomicity observer,

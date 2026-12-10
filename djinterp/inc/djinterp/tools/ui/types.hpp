@@ -20,9 +20,9 @@
 * OPTIONS
 * -------
 *   The four enumerations are the values of a config's choices:
-* coordinate_system (cartesian, polar, spherical), shape_kind (cube,
+* DCoordinateSystem (cartesian, polar, spherical), DShapeKind (cube,
 * tetrahedron, octahedron; the draw layer draws every cell as a cube),
-* line_style (solid, dashed, dotted) and lens_mode (slice, projection, flatten,
+* DLineStyle (solid, dashed, dotted) and DLensMode (slice, projection, flatten,
 * heatmap, parametric; slice and heatmap have lenses).
 *
 * CONFIGURATION
@@ -65,87 +65,100 @@
 NS_DJINTERP
 NS_UI
 
-// scalar
+// DScalar
 //   type: the real-number value type used for coordinates, sizes, metrics,
 // and every other continuous quantity throughout the visualization module.
-using scalar = double;
+using DScalar = double;
 
-// rgb / rgba
-//   types: the colour types the visualization layer paints with, re-exported
-// from the djinterp colour module.  `rgb` is the linear-RGB model; `rgba` is
-// the straight-alpha transport colour, its alpha doubling as opacity.  Channel
-// values are the module's `channel_t` (float), independent of `scalar`.  Note
-// the module's `rgba` default-constructs to transparent black, so colours are
-// always set explicitly rather than left to default.
-using rgb  = ::djinterp::rgb;
-using rgba = ::djinterp::rgba;
+// DRgb
+//   type: the linear-RGB colour the visualization layer paints with,
+// re-exported from the djinterp colour module. Its channels are the module's
+// `channel_t` (float), independent of `DScalar`.
+using DRgb = ::djinterp::rgb;
 
-// vec
+// DRgba
+//   type: the straight-alpha transport colour, re-exported from the djinterp
+// colour module, its alpha doubling as opacity. It default-constructs to
+// transparent black, so colours are always set explicitly rather than left
+// to default.
+using DRgba = ::djinterp::rgba;
+
+// DVec
 //   type: a fixed-size vector: the math subframework's linalg::vector, with
 // the dimension first, as the ui spells it.
 template<std::size_t N,
-         typename    T = scalar>
-using vec = ::djinterp::math::linalg::vector<T, N>;
+         typename    T = DScalar>
+using DVec = ::djinterp::math::linalg::vector<T, N>;
 
-// aabb3
+// DAabb3
 //   type: a three-dimensional axis-aligned box from the math subframework.
-// Start from aabb3<T>::empty() and include() points to bound a scene.
-template<typename T = scalar>
-using aabb3 = ::djinterp::math::aabb<3, T>;
+// Start from DAabb3<T>::empty() and include() points to bound a scene.
+template<typename T = DScalar>
+using DAabb3 = ::djinterp::math::aabb<3, T>;
 
-// camera / viewport / ray
-//   types: the orbit camera and render target of the render3d subframework,
-// and the math subframework's ray, which the camera's pick_ray returns.
-template<typename T = scalar>
-using camera = ::djinterp::render3d::camera<T>;
+// DCamera
+//   type: the render3d subframework's orbit camera.
+template<typename T = DScalar>
+using DCamera = ::djinterp::render3d::camera<T>;
 
-template<typename T = scalar>
-using viewport = ::djinterp::render3d::viewport<T>;
+// DViewport
+//   type: the render3d subframework's render target.
+template<typename T = DScalar>
+using DViewport = ::djinterp::render3d::viewport<T>;
 
-template<typename T = scalar>
-using ray = ::djinterp::math::ray<T>;
+// DRay
+//   type: the math subframework's ray, which DCamera's pick_ray returns.
+template<typename T = DScalar>
+using DRay = ::djinterp::math::ray<T>;
 
-// to_point
-//   function: a vec<3> as the std::array point that math::aabb, math::ray and
-// the coordinate systems take.
-D_NODISCARD inline std::array<scalar, 3> to_point(
-    const vec<3, scalar>& _v
+/**
+ * @brief A DVec<3> as the std::array point that math::aabb, math::ray and the
+ *        coordinate systems take.
+ *
+ * @param[in] _v  the vector.
+ * @return the point.
+ */
+D_NODISCARD
+inline
+std::array<DScalar, 3>
+to_point(
+    const DVec<3, DScalar>& _v
 ) noexcept
 {
     return ::djinterp::math::linalg::to_array(_v);
 }
 
-// coordinate_system
+// DCoordinateSystem
 //   enum: the spatial frame the grid of shapes is laid out in.
-enum class coordinate_system
+enum class DCoordinateSystem
 {
     cartesian,
     polar,
     spherical
 };
 
-// shape_kind
+// DShapeKind
 //   enum: the primitive drawn for each cell of the grid.
-enum class shape_kind
+enum class DShapeKind
 {
     cube,
     tetrahedron,
     octahedron
 };
 
-// line_style
+// DLineStyle
 //   enum: the stroke pattern of a gridline or path segment.
-enum class line_style
+enum class DLineStyle
 {
     solid,
     dashed,
     dotted
 };
 
-// lens_mode
+// DLensMode
 //   enum: the mapping applied from the n-dimensional state space onto the
 // (at most three) rendered spatial dimensions.
-enum class lens_mode
+enum class DLensMode
 {
     slice,
     projection,

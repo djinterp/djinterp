@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -143,12 +143,12 @@ D_EXTERN_C_BEGIN
 /**
  * @brief Binds a source to a scan of a text by a signature's spellings.
  *
- * Each call of the source's `next` reads one token from where the last
- * ended; the position and the mode it is told are not consulted, so a
- * language whose tokens differ by either brings its own source. Every token
- * carries D_PARSE_EXPR_TOKEN_SPACE_BEFORE after a blank and
- * D_PARSE_EXPR_TOKEN_LINE_BEFORE after a newline, and a value of 0; a string
- * never closed carries D_PARSE_EXPR_TOKEN_UNFINISHED.
+ * @note Each call of the source's `next` reads one token from where the last
+ *       ended; the position and the mode it is told are not consulted, so a
+ *       language whose tokens differ by either brings its own source. Every
+ *       token carries D_PARSE_EXPR_TOKEN_SPACE_BEFORE after a blank and
+ *       D_PARSE_EXPR_TOKEN_LINE_BEFORE after a newline, and a value of 0; a
+ *       string never closed carries D_PARSE_EXPR_TOKEN_UNFINISHED.
  *
  * @param[out] _source     the source, bound to the scanner.
  * @param[out] _scanner    the scan's state.
@@ -160,12 +160,15 @@ D_EXTERN_C_BEGIN
  * @param[in]  _length     its length in bytes, below 4 GiB.
  * @return true, or false where an argument is NULL or the text too long.
  */
-bool d_parse_expr_scan(struct dj_parse_expr_source*            _source,
-                       struct dj_parse_expr_scanner*           _scanner,
-                       const struct dj_parse_expr_signature*   _signature,
-                       const struct dj_parse_expr_scan_config* _config,
-                       const char*                             _text,
-                       size_t                                  _length);
+bool
+d_parse_expr_scan(
+    struct dj_parse_expr_source*            _source,
+    struct dj_parse_expr_scanner*           _scanner,
+    const struct dj_parse_expr_signature*   _signature,
+    const struct dj_parse_expr_scan_config* _config,
+    const char*                             _text,
+    size_t                                  _length
+);
 
 D_EXTERN_C_END
 

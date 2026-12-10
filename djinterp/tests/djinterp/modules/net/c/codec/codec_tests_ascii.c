@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -24,7 +24,8 @@ d_tests_codec_text
   A span over a NUL-terminated string.
 */
 static
-struct dj_pack_text d_tests_codec_text(
+struct dj_pack_text
+d_tests_codec_text(
     const char* _text
 )
 {
@@ -41,7 +42,8 @@ to 255, are what the ASCII table says: each class decided here by listing,
 not by range.
 */
 static
-bool d_tests_codec_class_holds(
+bool
+d_tests_codec_class_holds(
     int _code
 )
 {
@@ -82,12 +84,14 @@ bool d_tests_codec_class_holds(
 
 /*
 d_tests_codec_ascii_classes
+  ASCII classes.
   Tests the following:
   - for every octet, 0 to 255: digit, letter, letter-or-digit, blank and
     space as the ASCII table has them, and folding only of the 26 capitals;
     octets past 0x7F in no class, whatever the sign of char
 */
-bool d_tests_codec_ascii_classes(
+bool
+d_tests_codec_ascii_classes(
     struct dj_test_suite* _suite
 )
 {
@@ -108,6 +112,7 @@ bool d_tests_codec_ascii_classes(
 
 /*
 d_tests_codec_ascii_compare
+  ASCII comparison.
   Tests the following:
   - spans compare equal ignoring ASCII case, and only ASCII case
   - a span equals a string only when both end together; a NUL inside the
@@ -115,7 +120,8 @@ d_tests_codec_ascii_compare
   - a span begins with a prefix when every character matches before it ends
   - a span NULL but not empty, or a NULL string, matches nothing
 */
-bool d_tests_codec_ascii_compare(
+bool
+d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 )
 {
@@ -190,10 +196,11 @@ d_tests_codec_trims_to
   Whether `_trim` narrows `_text` to exactly `_expected`, as a part of it.
 */
 static
-bool d_tests_codec_trims_to(
+bool
+d_tests_codec_trims_to(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
-    const char* _text,
-    const char* _expected
+    const char*         _text,
+    const char*         _expected
 )
 {
     const struct dj_pack_text text    = d_tests_codec_text(_text);
@@ -210,12 +217,14 @@ bool d_tests_codec_trims_to(
 
 /*
 d_tests_codec_ascii_trim
+  ASCII trimming.
   Tests the following:
   - trimming drops blanks from both ends and keeps the inner ones
   - trimming spaces drops line breaks too; neither drops a vertical tab
   - an all-blank span narrows to nothing, and a NULL one comes back as it went
 */
-bool d_tests_codec_ascii_trim(
+bool
+d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 )
 {
@@ -259,10 +268,11 @@ d_tests_codec_trims_to_end
 trimmed, to the empty span at their end.
 */
 static
-bool d_tests_codec_trims_to_end(
+bool
+d_tests_codec_trims_to_end(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
-    const char* _text,
-    size_t      _length
+    const char*         _text,
+    size_t              _length
 )
 {
     const struct dj_pack_text text    = { _text,
@@ -275,6 +285,7 @@ bool d_tests_codec_trims_to_end(
 
 /*
 d_tests_codec_ascii_edges
+  ASCII edges.
   Tests the following:
   - a broken span matches nothing on either side of a comparison
   - the first character counts, in each comparison
@@ -282,7 +293,8 @@ d_tests_codec_ascii_edges
   - a span of nothing but trimmed characters narrows to the empty span at its
     end, even when more of them follow it
 */
-bool d_tests_codec_ascii_edges(
+bool
+d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
 )
 {

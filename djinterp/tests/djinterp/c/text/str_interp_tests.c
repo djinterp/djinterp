@@ -7,10 +7,11 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+#include "./str_interp_tests.h"  // corresponding header
+// std
+#include <stdio.h>  // printf
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 /******************************************************************************
@@ -21,7 +22,8 @@
 d_tests_str_interp_setup
   Sets up test environment for string interpolation tests.
 */
-bool d_tests_str_interp_setup(void)
+bool
+d_tests_str_interp_setup(void)
 {
     /* no specific setup needed; present for consistency */
 
@@ -32,13 +34,13 @@ bool d_tests_str_interp_setup(void)
 d_tests_str_interp_teardown
   Cleans up test environment.
 */
-bool d_tests_str_interp_teardown(void)
+bool
+d_tests_str_interp_teardown(void)
 {
     /* no specific teardown needed; present for consistency */
 
     return true;
 }
-
 
 /******************************************************************************
  * MASTER TEST RUNNER
@@ -54,7 +56,10 @@ d_tests_str_interp_run_all
   - Convenience functions (quick)
   - Utility functions (error_string)
 */
-bool d_tests_str_interp_run_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_run_all(
+    struct dj_test_suite* _suite
+)
 {
     bool                  setup_ok;
 
@@ -69,7 +74,8 @@ bool d_tests_str_interp_run_all(struct dj_test_suite* _suite)
     }
 
     // create master group
-    d_test_suite_block(_suite, "str_interp Module Tests");
+    d_test_suite_block(_suite,
+                       "str_interp Module Tests");
 
     // run all test categories
     d_tests_str_interp_context_all(_suite);

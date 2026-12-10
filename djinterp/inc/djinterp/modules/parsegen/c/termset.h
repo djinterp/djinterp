@@ -25,11 +25,29 @@
 *   Requires: dstdint.h; memory/arena.h, in the sources that call
 * d_parsegen_termset_alloc.
 *
+* HOW TO USE
+* ----------
+*   Bind a set over caller words with d_parsegen_termset_bind, or over words
+* from an arena with d_parsegen_termset_alloc, at the width of the terminals it
+* holds. Change it with d_parsegen_termset_add through
+* d_parsegen_termset_subtract, ask it with d_parsegen_termset_test through
+* d_parsegen_termset_hash, and walk it with d_parsegen_termset_next or write it
+* with d_parsegen_termset_render.
+*
+* OPTIONS
+* -------
+*   None: a set is a pointer and a width.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: a set's words are the caller's or the arena's. The header
+* declares only where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/termset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -61,8 +79,7 @@ TABLE OF CONTENTS
 #include "./parsegen.h"  // subsystem umbrella
                          // dj_arena, for sets drawn from an arena
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                         // uint32_t, uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
@@ -132,11 +149,13 @@ D_EXTERN_C_BEGIN
  *                        with width 0.
  * @param[in]     _width  how many terminal ids the set can hold.
  */
-void d_parsegen_termset_bind(
+void
+d_parsegen_termset_bind(
     struct dj_parsegen_termset* _set,
     uint64_t*                   _words,
     uint32_t                    _width
 );
+
 /**
  * @brief Binds a set over words drawn from an arena.
  *
@@ -145,7 +164,9 @@ void d_parsegen_termset_bind(
  * @param[in]     _width  how many terminal ids the set can hold.
  * @return 0 on success; -1 when an argument is missing or the arena refused.
  */
-D_NODISCARD int d_parsegen_termset_alloc(
+D_NODISCARD
+int
+d_parsegen_termset_alloc(
     struct dj_parsegen_termset* _set,
     struct dj_arena*            _arena,
     uint32_t                    _width
@@ -161,11 +182,13 @@ D_NODISCARD int d_parsegen_termset_alloc(
  * @return 1 if the id is below the set's width and a member; 0 otherwise.
  */
 D_INLINE
-int d_parsegen_termset_test(
+int
+d_parsegen_termset_test(
     const struct dj_parsegen_termset* _set,
     uint32_t                          _id
 )
 {
+    // an id past the width is no member
     if ( (!_set)                 ||
          (!_set->words)          ||
          (_id >= _set->width)    )
@@ -184,7 +207,8 @@ int d_parsegen_termset_test(
  * @return 1 if the id was not a member before; 0 otherwise.
  */
 D_INLINE
-int d_parsegen_termset_add(
+int
+d_parsegen_termset_add(
     struct dj_parsegen_termset* _set,
     uint32_t                    _id
 )
@@ -198,6 +222,7 @@ int d_parsegen_termset_add(
 
     const uint64_t bit = (uint64_t)1u << (_id % 64u);
 
+    // a member already there leaves the set as it was
     if ((_set->words[_id / 64u] & bit) != 0u)
     {
         return 0;
@@ -214,23 +239,26 @@ int d_parsegen_termset_add(
  * @param[in,out] _set  the set to remove from; ignored if NULL.
  * @param[in]     _id   the terminal id; ignored at or above the set's width.
  */
-void d_parsegen_termset_remove(
+void
+d_parsegen_termset_remove(
     struct dj_parsegen_termset* _set,
     uint32_t                    _id
 );
 
 // 2.3    Combination
 //------------------------------------------------------------------------------
-//   Each returns whether the left set changed, which is what a fixed point
+//   each returns whether the left set changed, which is what a fixed point
 // iterates on; two sets of different widths are refused with no change.
 /**
  * @brief Empties a set.
  *
  * @param[in,out] _set  the set to empty; ignored if NULL or unbound.
  */
-void d_parsegen_termset_clear(
+void
+d_parsegen_termset_clear(
     struct dj_parsegen_termset* _set
 );
+
 /**
  * @brief Makes a set equal to another of the same width.
  *
@@ -238,10 +266,12 @@ void d_parsegen_termset_clear(
  * @param[in]     _other  the set to copy.
  * @return 1 if the set changed; 0 otherwise, including on a width mismatch.
  */
-int d_parsegen_termset_copy(
+int
+d_parsegen_termset_copy(
     struct dj_parsegen_termset*       _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Adds every member of another set.
  *
@@ -250,10 +280,12 @@ int d_parsegen_termset_copy(
  * @return 1 if the set gained a member; 0 otherwise, including on a width
  *         mismatch.
  */
-int d_parsegen_termset_unite(
+int
+d_parsegen_termset_unite(
     struct dj_parsegen_termset*       _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Keeps only the members another set also has.
  *
@@ -262,10 +294,12 @@ int d_parsegen_termset_unite(
  * @return 1 if the set lost a member; 0 otherwise, including on a width
  *         mismatch.
  */
-int d_parsegen_termset_intersect(
+int
+d_parsegen_termset_intersect(
     struct dj_parsegen_termset*       _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Removes every member another set has.
  *
@@ -274,7 +308,8 @@ int d_parsegen_termset_intersect(
  * @return 1 if the set lost a member; 0 otherwise, including on a width
  *         mismatch.
  */
-int d_parsegen_termset_subtract(
+int
+d_parsegen_termset_subtract(
     struct dj_parsegen_termset*       _set,
     const struct dj_parsegen_termset* _other
 );
@@ -288,10 +323,12 @@ int d_parsegen_termset_subtract(
  * @param[in] _other  the other.
  * @return 1 if they are equal; 0 otherwise, including on a width mismatch.
  */
-int d_parsegen_termset_equal(
+int
+d_parsegen_termset_equal(
     const struct dj_parsegen_termset* _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Whether two sets of one width share no member.
  *
@@ -299,10 +336,12 @@ int d_parsegen_termset_equal(
  * @param[in] _other  the other.
  * @return 1 if they share none; 0 otherwise, including on a width mismatch.
  */
-int d_parsegen_termset_disjoint(
+int
+d_parsegen_termset_disjoint(
     const struct dj_parsegen_termset* _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Whether every member of one set is in another of the same width.
  *
@@ -310,35 +349,42 @@ int d_parsegen_termset_disjoint(
  * @param[in] _other  the set that may contain it.
  * @return 1 if it is contained; 0 otherwise, including on a width mismatch.
  */
-int d_parsegen_termset_subset(
+int
+d_parsegen_termset_subset(
     const struct dj_parsegen_termset* _set,
     const struct dj_parsegen_termset* _other
 );
+
 /**
  * @brief Whether a set has no member.
  *
  * @param[in] _set  the set; may be NULL, which is empty.
  * @return 1 if it is empty; 0 otherwise.
  */
-int d_parsegen_termset_empty(
+int
+d_parsegen_termset_empty(
     const struct dj_parsegen_termset* _set
 );
+
 /**
  * @brief How many members a set has.
  *
  * @param[in] _set  the set; may be NULL, which has none.
  * @return The count.
  */
-uint32_t d_parsegen_termset_count(
+uint32_t
+d_parsegen_termset_count(
     const struct dj_parsegen_termset* _set
 );
+
 /**
  * @brief A 64-bit digest of a set's members and width.
  *
  * @param[in] _set  the set; may be NULL.
  * @return The digest.
  */
-uint64_t d_parsegen_termset_hash(
+uint64_t
+d_parsegen_termset_hash(
     const struct dj_parsegen_termset* _set
 );
 
@@ -356,10 +402,12 @@ typedef const char* (*dj_parsegen_termset_name_fn)(void*    _ctx,
  * @param[in] _from  the id to search from.
  * @return The member, or D_PARSEGEN_TERMSET_NONE when there is none.
  */
-uint32_t d_parsegen_termset_next(
+uint32_t
+d_parsegen_termset_next(
     const struct dj_parsegen_termset* _set,
     uint32_t                          _from
 );
+
 /**
  * @brief Writes a set as `{ a b c }`, each member by its name.
  *
@@ -370,7 +418,8 @@ uint32_t d_parsegen_termset_next(
  * @param[in]  _size  its size, terminator included.
  * @return The characters the full rendering needs, terminator excluded.
  */
-size_t d_parsegen_termset_render(
+size_t
+d_parsegen_termset_render(
     const struct dj_parsegen_termset* _set,
     dj_parsegen_termset_name_fn       _name,
     void*                             _ctx,

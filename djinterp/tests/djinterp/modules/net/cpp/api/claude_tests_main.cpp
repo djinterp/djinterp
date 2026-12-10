@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./claude_tests.hpp"  // the suite
 // std
@@ -18,10 +18,13 @@
 
 /*
 tests_claude_without_libcurl
-  A run with nothing to test: one test, skipped, saying why.
+  Without libcurl: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
-bool tests_claude_without_libcurl()
+bool
+tests_claude_without_libcurl()
 {
     D_TEST_SKIP("no libcurl: nothing to test");
 }
@@ -31,11 +34,13 @@ tests_claude_without_libcurl_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_claude_without_libcurl_spec()
+const struct dj_test_module_spec*
+tests_claude_without_libcurl_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_claude_without_libcurl, "libcurl")
+        D_TEST_CASE(tests_claude_without_libcurl,
+                    "libcurl")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -49,14 +54,14 @@ const struct dj_test_module_spec* tests_claude_without_libcurl_spec()
     return &MODULE;
 }
 
-
 /*
 main
   Arms the watchdog, ignores SIGPIPE for the sockets, and runs the suite
 through DTest, which reports each test and the tally; a build without
 libcurl makes no calls, and the run says so as a skipped test.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

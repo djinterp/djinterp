@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -151,11 +151,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text
-#include "./arg_common.h"                    // lists, callbacks, statuses
-#include "./arg_type.h"                      // dj_arg_type
-#include "./arg_validator.h"                 // dj_arg_validator
+#include "../../../../../c/djinterp.h"          // framework root
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./arg_common.h"                       // lists, callbacks, statuses
+#include "./arg_type.h"                         // dj_arg_type
+#include "./arg_validator.h"                    // dj_arg_validator
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -319,41 +319,41 @@ struct dj_arg_option
     struct dj_arg_string_list    long_names;
     struct dj_arg_string_list    flag_names;
     struct dj_arg_string_list    flag_values;
-    char*                       positional_name;
-    char*                       env_name;
-    char*                       description;
-    char*                       default_text;
-    char*                       option_text;
-    char*                       group;
-    char*                       type_name;
+    char*                        positional_name;
+    char*                        env_name;
+    char*                        description;
+    char*                        default_text;
+    char*                        option_text;
+    char*                        group;
+    char*                        type_name;
     dj_arg_option_text_fn        type_name_fn;
-    void*                       type_name_context;
+    void*                        type_name_context;
     dj_arg_release_fn            type_name_release;
     dj_arg_option_text_fn        default_fn;
-    void*                       default_context;
+    void*                        default_context;
     dj_arg_release_fn            default_release;
     dj_arg_results_fn            callback;
-    void*                       callback_context;
+    void*                        callback_context;
     dj_arg_release_fn            callback_release;
     const struct dj_arg_type*    type;
-    void*                       target;
+    void*                        target;
     struct dj_arg_validator_list validators;
     struct dj_arg_option_list    needs;
     struct dj_arg_option_list    excludes;
     struct dj_arg_text_list      results;
     struct dj_arg_text_list      processed;
     struct dj_arg_string_list    owned;
-    size_t                      kept;
-    int                         type_size_min;
-    int                         type_size_max;
-    int                         expected_min;
-    int                         expected_max;
-    int                         multi_option_policy;
-    int                         callback_priority;
-    int                         integer_rule;
-    int                         state;
-    uint32_t                    flags;
-    char                        delimiter;
+    size_t                       kept;
+    int                          type_size_min;
+    int                          type_size_max;
+    int                          expected_min;
+    int                          expected_max;
+    int                          multi_option_policy;
+    int                          callback_priority;
+    int                          integer_rule;
+    int                          state;
+    uint32_t                     flags;
+    char                         delimiter;
 };
 
 
@@ -385,7 +385,9 @@ D_EXTERN_C_BEGIN
  * @return D_ARG_OK, or the buffer's status; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL argument.
  */
-D_ARG_PARSER_API int d_arg_option_name(
+D_ARG_PARSER_API
+int
+d_arg_option_name(
     const struct dj_arg_option* _option,
     uint32_t                    _form,
     struct dj_arg_buffer*       _out
@@ -393,10 +395,17 @@ D_ARG_PARSER_API int d_arg_option_name(
 
 // 3.1.2
 // d_arg_option_single_name
-//   lookup: CLI11's get_single_name - the first long name, else the first
-// short name, else the positional name, else the environment variable's
-// name, all without dashes; "" when there is none or `_option` is NULL.
-D_ARG_PARSER_API const char* d_arg_option_single_name(
+/**
+ * @brief An option's one name; CLI11's get_single_name.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @return the first long name, else the first short name, else the positional
+ *         name, else the environment variable's, all without dashes; "" when
+ *         there is none or `_option` is NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_single_name(
     const struct dj_arg_option* _option
 );
 
@@ -404,24 +413,61 @@ D_ARG_PARSER_API const char* d_arg_option_single_name(
 //------------------------------------------------------------------------------
 // 3.2.1
 // d_arg_option_check_name and kin
-//   predicates: CLI11's check_name, which reads `--x` as a long name, `-x` as
-// a short name and anything else as the positional name or, exactly, the
-// environment variable's; and check_sname, check_lname and check_fname,
-// which take a name without dashes. Each honours the option's ignore-case
-// and ignore-underscore switches, and is false for NULL.
-D_ARG_PARSER_API bool d_arg_option_check_name(
+/**
+ * @brief Whether an option has a name; CLI11's check_name.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @param[in] _name    the name: `--x` a long one, `-x` a short one, anything
+ *                     else the positional name or, exactly, the environment
+ *                     variable's.
+ * @return true when the option has it, honouring its ignore-case and
+ *         ignore-underscore switches; false otherwise or for NULL.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_check_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 );
-D_ARG_PARSER_API bool d_arg_option_check_short_name(
+
+/**
+ * @brief Whether an option has a short name; CLI11's check_sname.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @param[in] _name    the name, without its dash.
+ * @return true when it has it, as d_arg_option_check_name; false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_check_short_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 );
-D_ARG_PARSER_API bool d_arg_option_check_long_name(
+
+/**
+ * @brief Whether an option has a long name; CLI11's check_lname.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @param[in] _name    the name, without its dashes.
+ * @return true when it has it, as d_arg_option_check_name; false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_check_long_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 );
-D_ARG_PARSER_API bool d_arg_option_check_flag_name(
+
+/**
+ * @brief Whether an option has a flag name; CLI11's check_fname.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @param[in] _name    the name, without its dashes.
+ * @return true when it has it, as d_arg_option_check_name; false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_check_flag_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 );
@@ -440,7 +486,9 @@ D_ARG_PARSER_API bool d_arg_option_check_flag_name(
  * @return the shared name, without dashes, owned by one of the options; NULL
  *         when they share none or an argument is NULL.
  */
-D_ARG_PARSER_API const char* d_arg_option_matching_name(
+D_ARG_PARSER_API
+const char*
+d_arg_option_matching_name(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 );
@@ -449,7 +497,7 @@ D_ARG_PARSER_API const char* d_arg_option_matching_name(
 //==============================================================================
 // 4.  DEFINITION
 //==============================================================================
-// Each setter takes the option first and ignores NULL. Those that return a
+// each setter takes the option first and ignores NULL. Those that return a
 // status return D_ARG_OK, D_ARG_ERROR_OUT_OF_MEMORY when a copy could not be
 // made, or the construction error CLI11 would throw, recorded in the
 // parser's error report; D_ARG_ERROR_BAD_ARGUMENT for a NULL option is not
@@ -460,28 +508,86 @@ D_ARG_PARSER_API const char* d_arg_option_matching_name(
 //------------------------------------------------------------------------------
 // 4.1.1
 // d_arg_option_set_description and kin
-//   settings: CLI11's description(), option_text() - which replaces the type
-// name, default and requirements in help - group(), which hides the
-// option from help when empty and refuses a newline with
-// D_ARG_ERROR_INCORRECT_CONSTRUCTION, type_name(), and envname(). Each
-// copies its text; NULL clears it, and for the group restores "OPTIONS".
-D_ARG_PARSER_API int d_arg_option_set_description(
+/**
+ * @brief Sets an option's help text; CLI11's description().
+ *
+ * @param[in,out] _option       the option.
+ * @param[in]     _description  the text, copied; NULL clears it.
+ * @retval D_ARG_OK                   set.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_description(
     struct dj_arg_option* _option,
     const char*           _description
 );
-D_ARG_PARSER_API int d_arg_option_set_option_text(
+
+/**
+ * @brief Sets the text help shows in place of an option's type name, default
+ *        and requirements; CLI11's option_text().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _text    the text, copied; NULL clears it.
+ * @retval D_ARG_OK                   set.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_option_text(
     struct dj_arg_option* _option,
     const char*           _text
 );
-D_ARG_PARSER_API int d_arg_option_set_group(
+
+/**
+ * @brief Puts an option in a help group; CLI11's group().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _group   the group's name, copied; empty hides the option from
+ *                         help, and NULL restores "OPTIONS".
+ * @retval D_ARG_OK                            set.
+ * @retval D_ARG_ERROR_INCORRECT_CONSTRUCTION  the name holds a newline.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY           the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT            `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_group(
     struct dj_arg_option* _option,
     const char*           _group
 );
-D_ARG_PARSER_API int d_arg_option_set_type_name(
+
+/**
+ * @brief Sets the type name help shows for an option; CLI11's type_name().
+ *
+ * @param[in,out] _option     the option.
+ * @param[in]     _type_name  the name, copied; NULL clears it.
+ * @retval D_ARG_OK                   set.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_type_name(
     struct dj_arg_option* _option,
     const char*           _type_name
 );
-D_ARG_PARSER_API int d_arg_option_set_env_name(
+
+/**
+ * @brief Sets the environment variable an option is read from; CLI11's
+ *        envname().
+ *
+ * @param[in,out] _option    the option.
+ * @param[in]     _env_name  the variable's name, copied; NULL clears it.
+ * @retval D_ARG_OK                   set.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_env_name(
     struct dj_arg_option* _option,
     const char*           _env_name
 );
@@ -500,7 +606,9 @@ D_ARG_PARSER_API int d_arg_option_set_env_name(
  *                          the function replaced; NULL leaves it borrowed.
  * @post   a context the option held before is released.
  */
-D_ARG_PARSER_API void d_arg_option_set_type_name_fn(
+D_ARG_PARSER_API
+void
+d_arg_option_set_type_name_fn(
     struct dj_arg_option* _option,
     dj_arg_option_text_fn _write,
     void*                 _context,
@@ -523,17 +631,29 @@ D_ARG_PARSER_API void d_arg_option_set_type_name_fn(
  * @param[in,out] _option  the option.
  * @param[in]     _count   the count.
  */
-D_ARG_PARSER_API void d_arg_option_set_expected(
+D_ARG_PARSER_API
+void
+d_arg_option_set_expected(
     struct dj_arg_option* _option,
     int                   _count
 );
 
 // 4.2.2
 // d_arg_option_set_expected_range
-//   setting: CLI11's expected(min, max): negative bounds count as their
-// magnitude for the minimum and as unlimited for the maximum, and reversed
-// bounds are swapped.
-D_ARG_PARSER_API void d_arg_option_set_expected_range(
+/**
+ * @brief Sets the fewest and most items an option takes each time it is given;
+ *        CLI11's expected(min, max).
+ *
+ * @note A negative bound counts as its magnitude for the minimum and as
+ *       unlimited for the maximum; reversed bounds are swapped.
+ *
+ * @param[in,out] _option   the option; ignored if NULL.
+ * @param[in]     _minimum  the fewest.
+ * @param[in]     _maximum  the most.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_expected_range(
     struct dj_arg_option* _option,
     int                   _minimum,
     int                   _maximum
@@ -541,21 +661,39 @@ D_ARG_PARSER_API void d_arg_option_set_expected_range(
 
 // 4.2.3
 // d_arg_option_set_type_size
-//   setting: CLI11's type_size(int): how many values make one item. A
-// negative size `-n` sets `n` and unlimited items, as CLI11 kept for
-// compatibility; a size of D_ARG_EXPECTED_UNLIMITED or more makes items of
-// any size, separated by empty values; a size of 0 also clears required.
-D_ARG_PARSER_API void d_arg_option_set_type_size(
+/**
+ * @brief Sets how many values make one item; CLI11's type_size(int).
+ *
+ * @note A negative size `-n` sets `n` and unlimited items, as CLI11 kept for
+ *       compatibility; a size of D_ARG_EXPECTED_UNLIMITED or more makes items
+ *       of any size, separated by empty values; a size of 0 also clears
+ *       D_ARG_OPTION_REQUIRED.
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _size    the values to an item.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_type_size(
     struct dj_arg_option* _option,
     int                   _size
 );
 
 // 4.2.4
 // d_arg_option_set_type_size_range
-//   setting: CLI11's type_size(min, max): items of between `_minimum` and
-// `_maximum` values, with negative sizes and reversed bounds treated as in
-// CLI11.
-D_ARG_PARSER_API void d_arg_option_set_type_size_range(
+/**
+ * @brief Sets the fewest and most values that make one item; CLI11's
+ *        type_size(min, max).
+ *
+ * @note Negative sizes and reversed bounds are treated as in CLI11.
+ *
+ * @param[in,out] _option   the option; ignored if NULL.
+ * @param[in]     _minimum  the fewest.
+ * @param[in]     _maximum  the most.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_type_size_range(
     struct dj_arg_option* _option,
     int                   _minimum,
     int                   _maximum
@@ -565,32 +703,66 @@ D_ARG_PARSER_API void d_arg_option_set_type_size_range(
 //------------------------------------------------------------------------------
 // 4.3.1
 // d_arg_option_set_multi_option_policy
-//   setting: CLI11's multi_option_policy(): a dj_arg_multi_option_policy
-// value, which returns the values to PARSING so they are reduced again; a
-// value outside the enum is ignored. Leaving the default policy on an
-// option expecting at least two items and unlimited ones limits it to its
-// minimum, as CLI11 does for compatibility.
-D_ARG_PARSER_API void d_arg_option_set_multi_option_policy(
+/**
+ * @brief Sets what an option keeps of values given more than once; CLI11's
+ *        multi_option_policy().
+ *
+ * @note The values return to D_ARG_OPTION_STATE_PARSING, so they are reduced
+ *       again. Leaving the default policy on an option expecting at least two
+ *       items and unlimited ones limits it to its minimum, as CLI11 does for
+ *       compatibility.
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _policy  a dj_arg_multi_option_policy value; one outside the
+ *                         enum is ignored.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_multi_option_policy(
     struct dj_arg_option* _option,
     int                   _policy
 );
 
 // 4.3.2
 // d_arg_option_set_delimiter and kin
-//   settings: CLI11's delimiter(), which splits each value at a character
-// ('\0' for none) and is what D_ARG_MULTI_JOIN joins with; callback_priority(),
-// a dj_arg_callback_priority value; and the integer rule the option's
-// values convert by, a dj_arg_integer_rule value. A value outside its enum
-// is ignored.
-D_ARG_PARSER_API void d_arg_option_set_delimiter(
+/**
+ * @brief Sets the character an option splits each value at, and
+ *        D_ARG_MULTI_JOIN joins with; CLI11's delimiter().
+ *
+ * @param[in,out] _option     the option; ignored if NULL.
+ * @param[in]     _delimiter  the character; '\0' for none.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_delimiter(
     struct dj_arg_option* _option,
     char                  _delimiter
 );
-D_ARG_PARSER_API void d_arg_option_set_callback_priority(
+
+/**
+ * @brief Sets when an option's callback runs; CLI11's callback_priority().
+ *
+ * @param[in,out] _option    the option; ignored if NULL.
+ * @param[in]     _priority  a dj_arg_callback_priority value; one outside the
+ *                           enum is ignored.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_callback_priority(
     struct dj_arg_option* _option,
     int                   _priority
 );
-D_ARG_PARSER_API void d_arg_option_set_integer_rule(
+
+/**
+ * @brief Sets how an option's values convert to integers.
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _rule    a dj_arg_integer_rule value; one outside the enum is
+ *                         ignored.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_integer_rule(
     struct dj_arg_option* _option,
     int                   _rule
 );
@@ -599,43 +771,126 @@ D_ARG_PARSER_API void d_arg_option_set_integer_rule(
 //------------------------------------------------------------------------------
 // 4.4.1
 // d_arg_option_set_required and kin
-//   settings: set or clear one D_ARG_OPTION_* flag - required (CLI11's
-// required() and mandatory()), configurable, disable_flag_override,
-// always_capture_default, allow_extra_args, trigger_on_parse,
-// force_callback, run_callback_for_default, inject_separator. None fails.
-D_ARG_PARSER_API void d_arg_option_set_required(
+/**
+ * @brief Sets or clears D_ARG_OPTION_REQUIRED; CLI11's required() and
+ *        mandatory().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_required(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_configurable(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_CONFIGURABLE; CLI11's configurable().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_configurable(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_disable_flag_override(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_DISABLE_FLAG_OVERRIDE; CLI11's
+ *        disable_flag_override().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_disable_flag_override(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_always_capture_default(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT; CLI11's
+ *        always_capture_default().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_always_capture_default(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_allow_extra_args(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_ALLOW_EXTRA_ARGS; CLI11's
+ *        allow_extra_args().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_allow_extra_args(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_trigger_on_parse(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_TRIGGER_ON_PARSE; CLI11's
+ *        trigger_on_parse().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_trigger_on_parse(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_force_callback(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_FORCE_CALLBACK; CLI11's force_callback().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_force_callback(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_run_callback_for_default(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT; CLI11's
+ *        run_callback_for_default().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_run_callback_for_default(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API void d_arg_option_set_inject_separator(
+
+/**
+ * @brief Sets or clears D_ARG_OPTION_INJECT_SEPARATOR; CLI11's
+ *        inject_separator().
+ *
+ * @param[in,out] _option  the option; ignored if NULL.
+ * @param[in]     _value   whether the flag is set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_set_inject_separator(
     struct dj_arg_option* _option,
     bool                  _value
 );
@@ -652,19 +907,37 @@ D_ARG_PARSER_API void d_arg_option_set_inject_separator(
  * @param[in,out] _option  the option.
  * @param[in]     _value   whether case is ignored.
  * @retval D_ARG_OK                          set.
- * @retval D_ARG_ERROR_OPTION_ALREADY_ADDED  ignoring case would make a name
- *                                           of the option match another
- *                                           option's: "adding ignore case
- *                                           caused a name conflict with
- *                                           <name>"; the setting is kept
- *                                           off.
+ * @retval D_ARG_ERROR_OPTION_ALREADY_ADDED  ignoring case would make a name of
+ *                                           the option match another option's:
+ *                                           "adding ignore case caused a name
+ *                                           conflict with <name>"; the setting
+ *                                           is kept off.
  * @retval D_ARG_ERROR_BAD_ARGUMENT          `_option` is NULL.
  */
-D_ARG_PARSER_API int d_arg_option_set_ignore_case(
+D_ARG_PARSER_API
+int
+d_arg_option_set_ignore_case(
     struct dj_arg_option* _option,
     bool                  _value
 );
-D_ARG_PARSER_API int d_arg_option_set_ignore_underscore(
+
+/**
+ * @brief Makes an option's names match without regard to `_`; CLI11's
+ *        ignore_underscore().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _value   whether underscores are ignored.
+ * @retval D_ARG_OK                          set.
+ * @retval D_ARG_ERROR_OPTION_ALREADY_ADDED  ignoring them would make a name of
+ *                                           the option match another option's:
+ *                                           "adding ignore underscore caused a
+ *                                           name conflict with <name>"; the
+ *                                           setting is kept off.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT          `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_ignore_underscore(
     struct dj_arg_option* _option,
     bool                  _value
 );
@@ -673,10 +946,20 @@ D_ARG_PARSER_API int d_arg_option_set_ignore_underscore(
 //------------------------------------------------------------------------------
 // 4.5.1
 // d_arg_option_set_default_text
-//   setting: CLI11's default_str(): the text help shows as the default, and
-// the value the option takes when forced or asked for with no results.
-// Copied; NULL clears it. Neither validates nor converts it.
-D_ARG_PARSER_API int d_arg_option_set_default_text(
+/**
+ * @brief Sets the text help shows as an option's default, and the value it
+ *        takes when forced or asked for with no results; CLI11's default_str().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _text    the text, copied, neither validated nor converted;
+ *                         NULL clears it.
+ * @retval D_ARG_OK                   set.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_set_default_text(
     struct dj_arg_option* _option,
     const char*           _text
 );
@@ -695,16 +978,17 @@ D_ARG_PARSER_API int d_arg_option_set_default_text(
  * @param[in,out] _option  the option.
  * @param[in]     _text    the default as text.
  * @retval D_ARG_OK                   set.
- * @retval D_ARG_ERROR_CONVERSION     the callback refused it: "The value
- *                                    <name> is not an allowed value for
- *                                    given default value("<text>")
- *                                    produces an error : <reason>", as
- *                                    CLI11 words it.
+ * @retval D_ARG_ERROR_CONVERSION     the callback refused it: "The value <name>
+ *                                    is not an allowed value for given default
+ *                                    value("<text>") produces an error :
+ *                                    <reason>", as CLI11 words it.
  * @retval D_ARG_ERROR_VALIDATION     a validator refused it.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  a copy could not be made.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_option_set_default_value(
+D_ARG_PARSER_API
+int
+d_arg_option_set_default_value(
     struct dj_arg_option* _option,
     const char*           _text
 );
@@ -730,7 +1014,9 @@ D_ARG_PARSER_API int d_arg_option_set_default_value(
  *         of d_arg_option_set_default_value; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL argument.
  */
-D_ARG_PARSER_API int d_arg_option_set_default_typed(
+D_ARG_PARSER_API
+int
+d_arg_option_set_default_typed(
     struct dj_arg_option*     _option,
     const struct dj_arg_type* _type,
     const void*               _value
@@ -749,7 +1035,9 @@ D_ARG_PARSER_API int d_arg_option_set_default_typed(
  *                          borrowed.
  * @post   a context the option held before is released.
  */
-D_ARG_PARSER_API void d_arg_option_set_default_fn(
+D_ARG_PARSER_API
+void
+d_arg_option_set_default_fn(
     struct dj_arg_option* _option,
     dj_arg_option_text_fn _write,
     void*                 _context,
@@ -758,12 +1046,19 @@ D_ARG_PARSER_API void d_arg_option_set_default_fn(
 
 // 4.5.5
 // d_arg_option_capture_default
-//   operation: CLI11's capture_default_str(): replaces the default text with
-// what the default function writes - for a variable bound by
-// d_arg_option_bind, its current value as its type writes it. Does nothing
-// without a function. Returns D_ARG_OK, or the status of a write or copy
-// that failed.
-D_ARG_PARSER_API int d_arg_option_capture_default(
+/**
+ * @brief Replaces an option's default text with what its default function
+ *        writes; CLI11's capture_default_str().
+ *
+ * @param[in,out] _option  the option; for a variable bound by
+ *                         d_arg_option_bind, its current value is written as
+ *                         its type writes it.
+ * @return D_ARG_OK, at once where there is no function, or the status of a
+ *         write or copy that failed.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_capture_default(
     struct dj_arg_option* _option
 );
 
@@ -789,40 +1084,97 @@ D_ARG_PARSER_API int d_arg_option_capture_default(
  * @retval D_ARG_ERROR_OUT_OF_MEMORY           the list could not grow.
  * @retval D_ARG_ERROR_BAD_ARGUMENT            an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_option_needs(
+D_ARG_PARSER_API
+int
+d_arg_option_needs(
     struct dj_arg_option* _option,
     struct dj_arg_option* _other
 );
-D_ARG_PARSER_API int d_arg_option_excludes(
+
+/**
+ * @brief Makes an option exclusive of another, recorded on both; CLI11's
+ *        excludes().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in,out] _other   the option it may not be given with.
+ * @retval D_ARG_OK                            recorded, or already recorded.
+ * @retval D_ARG_ERROR_INCORRECT_CONSTRUCTION  the options belong to two
+ *                                             parsers, or are one: "and option
+ *                                             cannot exclude itself".
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY           a list could not grow.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT            an argument is NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_excludes(
     struct dj_arg_option* _option,
     struct dj_arg_option* _other
 );
 
 // 4.6.2
 // d_arg_option_needs_name / d_arg_option_excludes_name
-//   relations by name: as above, the other option found from the option's
-// command as d_arg_command_option finds it - and, for an option in an option
-// group, then from the command the group belongs to, where CLI11 finds one
-// moved into the group; a name nothing matches is
-// D_ARG_ERROR_INCORRECT_CONSTRUCTION, "Option <name> is not defined".
-D_ARG_PARSER_API int d_arg_option_needs_name(
+/**
+ * @brief d_arg_option_needs, the other option found by name.
+ *
+ * @note The name is found from the option's command as d_arg_command_option
+ *       finds it and, for an option in an option group, then from the command
+ *       the group belongs to, where CLI11 finds one moved into the group.
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _name    the other option's name.
+ * @return a status, as d_arg_option_needs's; a name nothing matches is
+ *         D_ARG_ERROR_INCORRECT_CONSTRUCTION, "Option <name> is not defined".
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_needs_name(
     struct dj_arg_option* _option,
     const char*           _name
 );
-D_ARG_PARSER_API int d_arg_option_excludes_name(
+
+/**
+ * @brief d_arg_option_excludes, the other option found by name, as
+ *        d_arg_option_needs_name finds it.
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _name    the other option's name.
+ * @return a status, as d_arg_option_excludes's; a name nothing matches is
+ *         D_ARG_ERROR_INCORRECT_CONSTRUCTION, "Option <name> is not defined".
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_excludes_name(
     struct dj_arg_option* _option,
     const char*           _name
 );
 
 // 4.6.3
 // d_arg_option_remove_needs / d_arg_option_remove_excludes
-//   relations: undo a needs or an excludes - only this option's half of an
-// exclusion, as in CLI11. Each returns whether there was one to undo.
-D_ARG_PARSER_API bool d_arg_option_remove_needs(
+/**
+ * @brief Undoes a needs; CLI11's remove_needs().
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _other   the option it needed.
+ * @return true when there was one to undo, false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_remove_needs(
     struct dj_arg_option*       _option,
     const struct dj_arg_option* _other
 );
-D_ARG_PARSER_API bool d_arg_option_remove_excludes(
+
+/**
+ * @brief Undoes this option's half of an exclusion, as CLI11's
+ *        remove_excludes() does.
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _other   the option it excluded.
+ * @return true when there was one to undo, false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_remove_excludes(
     struct dj_arg_option*       _option,
     const struct dj_arg_option* _other
 );
@@ -846,7 +1198,9 @@ D_ARG_PARSER_API bool d_arg_option_remove_excludes(
  *         own status, recorded as a definition error; or
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL option.
  */
-D_ARG_PARSER_API int d_arg_option_check(
+D_ARG_PARSER_API
+int
+d_arg_option_check(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name
@@ -869,7 +1223,9 @@ D_ARG_PARSER_API int d_arg_option_check(
  *                              its own.
  * @return a status, as d_arg_option_check's.
  */
-D_ARG_PARSER_API int d_arg_option_transform(
+D_ARG_PARSER_API
+int
+d_arg_option_transform(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name,
@@ -889,7 +1245,9 @@ D_ARG_PARSER_API int d_arg_option_transform(
  *                          borrowed.
  * @return a status, as d_arg_option_check's.
  */
-D_ARG_PARSER_API int d_arg_option_each(
+D_ARG_PARSER_API
+int
+d_arg_option_each(
     struct dj_arg_option* _option,
     dj_arg_each_fn        _each,
     void*                 _context,
@@ -898,16 +1256,32 @@ D_ARG_PARSER_API int d_arg_option_each(
 
 // 4.7.4
 // d_arg_option_validator / d_arg_option_validator_at
-//   lookups: CLI11's get_validator(name) - the first validator so named, a
-// NULL or empty name matching an unnamed one, else, for a NULL or empty
-// name, the first validator - and get_validator(index). NULL when there is
-// none, which CLI11 throws as OptionNotFound; the validator stays the
-// option's.
-D_ARG_PARSER_API struct dj_arg_validator* d_arg_option_validator(
+/**
+ * @brief An option's validator by name; CLI11's get_validator(name).
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _name    the name; NULL or empty matches an unnamed validator,
+ *                         or else the first.
+ * @return the first validator so named, which stays the option's; NULL where
+ *         there is none, which CLI11 throws as OptionNotFound.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator*
+d_arg_option_validator(
     struct dj_arg_option* _option,
     const char*           _name
 );
-D_ARG_PARSER_API struct dj_arg_validator* d_arg_option_validator_at(
+
+/**
+ * @brief An option's validator by place; CLI11's get_validator(index).
+ *
+ * @param[in,out] _option  the option.
+ * @param[in]     _index   its place, from 0.
+ * @return the validator, which stays the option's; NULL where there is none.
+ */
+D_ARG_PARSER_API
+struct dj_arg_validator*
+d_arg_option_validator_at(
     struct dj_arg_option* _option,
     size_t                _index
 );
@@ -927,7 +1301,9 @@ D_ARG_PARSER_API struct dj_arg_validator* d_arg_option_validator_at(
  *                           callback is replaced; NULL leaves it borrowed.
  * @post   a context the option held before is released.
  */
-D_ARG_PARSER_API void d_arg_option_set_callback(
+D_ARG_PARSER_API
+void
+d_arg_option_set_callback(
     struct dj_arg_option* _option,
     dj_arg_results_fn     _callback,
     void*                 _context,
@@ -953,10 +1329,12 @@ D_ARG_PARSER_API void d_arg_option_set_callback(
  * @param[in]     _type    the variable's type, which must outlive the
  *                         option.
  * @retval D_ARG_OK                  bound.
- * @retval D_ARG_ERROR_BAD_ARGUMENT  `_option` is NULL, or `_target` is set
- *                                   and `_type` is NULL or cannot convert.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT  `_option` is NULL, or `_target` is set and
+ *                                   `_type` is NULL or cannot convert.
  */
-D_ARG_PARSER_API int d_arg_option_bind(
+D_ARG_PARSER_API
+int
+d_arg_option_bind(
     struct dj_arg_option*     _option,
     void*                     _target,
     const struct dj_arg_type* _type
@@ -972,24 +1350,76 @@ D_ARG_PARSER_API int d_arg_option_bind(
 //------------------------------------------------------------------------------
 // 5.1.1
 // d_arg_option_description and kin
-//   lookups: the option's text fields, "" when unset (and "OPTIONS" for an
-// unset group), never NULL; NULL reads as an option with nothing set.
-D_ARG_PARSER_API const char* d_arg_option_description(
+/**
+ * @brief An option's help text.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the text, "" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_description(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API const char* d_arg_option_option_text(
+
+/**
+ * @brief The text help shows in place of an option's type name, default and
+ *        requirements.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the text, "" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_option_text(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API const char* d_arg_option_group(
+
+/**
+ * @brief An option's help group.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the group's name, "OPTIONS" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_group(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API const char* d_arg_option_default_text(
+
+/**
+ * @brief The text help shows as an option's default.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the text, "" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_default_text(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API const char* d_arg_option_env_name(
+
+/**
+ * @brief The environment variable an option is read from.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the variable's name, "" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_env_name(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API const char* d_arg_option_positional_name(
+
+/**
+ * @brief An option's positional name.
+ *
+ * @param[in] _option  the option; NULL reads as an option with nothing set.
+ * @return the name, "" when unset; never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_option_positional_name(
     const struct dj_arg_option* _option
 );
 
@@ -1003,7 +1433,8 @@ D_ARG_PARSER_API const char* d_arg_option_positional_name(
  * @return whether the switch is set; `false` for NULL.
  */
 D_INLINE
-bool d_arg_option_has_flag(
+bool
+d_arg_option_has_flag(
     const struct dj_arg_option* _option,
     uint32_t                    _flag
 )
@@ -1014,24 +1445,59 @@ bool d_arg_option_has_flag(
 
 // 5.1.3
 // d_arg_option_items_expected_min / d_arg_option_items_expected_max
-//   arithmetic: CLI11's get_items_expected_min and _max, the values - not
-// items - the option takes: the type size times the expected count, held
-// at D_ARG_EXPECTED_UNLIMITED where the product would overflow. 0 for NULL.
-D_ARG_PARSER_API int d_arg_option_items_expected_min(
+/**
+ * @brief The fewest values an option takes; CLI11's get_items_expected_min.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @return the type size times the least expected count, held at
+ *         D_ARG_EXPECTED_UNLIMITED where the product would overflow; 0 for
+ *         NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_items_expected_min(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API int d_arg_option_items_expected_max(
+
+/**
+ * @brief The most values an option takes; CLI11's get_items_expected_max.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @return the type size times the most expected count, held at
+ *         D_ARG_EXPECTED_UNLIMITED where the product would overflow; 0 for
+ *         NULL.
+ */
+D_ARG_PARSER_API
+int
+d_arg_option_items_expected_max(
     const struct dj_arg_option* _option
 );
 
 // 5.1.4
 // d_arg_option_is_positional / d_arg_option_is_nonpositional
-//   predicates: CLI11's get_positional (the option has a positional name)
-// and nonpositional (it has a short or long name); an option can be both.
-D_ARG_PARSER_API bool d_arg_option_is_positional(
+/**
+ * @brief Whether an option has a positional name; CLI11's get_positional.
+ *
+ * @note An option can be both positional and nonpositional.
+ *
+ * @param[in] _option  the option.
+ * @return true when it has one, false otherwise and for NULL.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_is_positional(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API bool d_arg_option_is_nonpositional(
+
+/**
+ * @brief Whether an option has a short or long name; CLI11's nonpositional.
+ *
+ * @param[in] _option  the option.
+ * @return true when it has one, false otherwise and for NULL.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_is_nonpositional(
     const struct dj_arg_option* _option
 );
 
@@ -1050,7 +1516,9 @@ D_ARG_PARSER_API bool d_arg_option_is_nonpositional(
  * @return D_ARG_OK, or the status of the buffer or of a function that
  *         failed; D_ARG_ERROR_BAD_ARGUMENT for a NULL argument.
  */
-D_ARG_PARSER_API int d_arg_option_type_name(
+D_ARG_PARSER_API
+int
+d_arg_option_type_name(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 );
@@ -1065,13 +1533,29 @@ D_ARG_PARSER_API int d_arg_option_type_name(
 //------------------------------------------------------------------------------
 // 6.1.1
 // d_arg_option_count / d_arg_option_is_given
-//   lookups: count is CLI11's count(), the number of values given, separators
-// included; is_given is CLI11's operator bool, true when there is a value or
-// the callback is forced. Both read NULL as an option not given.
-D_ARG_PARSER_API size_t d_arg_option_count(
+/**
+ * @brief How many values an option was given, separators included; CLI11's
+ *        count().
+ *
+ * @param[in] _option  the option.
+ * @return the count; 0 for NULL.
+ */
+D_ARG_PARSER_API
+size_t
+d_arg_option_count(
     const struct dj_arg_option* _option
 );
-D_ARG_PARSER_API bool d_arg_option_is_given(
+
+/**
+ * @brief Whether an option was given; CLI11's operator bool.
+ *
+ * @param[in] _option  the option.
+ * @return true when it has a value or its callback is forced, false otherwise
+ *         and for NULL.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_is_given(
     const struct dj_arg_option* _option
 );
 
@@ -1079,15 +1563,31 @@ D_ARG_PARSER_API bool d_arg_option_is_given(
 //------------------------------------------------------------------------------
 // 6.2.1
 // d_arg_option_results / d_arg_option_values
-//   views: results are the values as given (CLI11's results()); values are
-// what the multi-option policy kept, once reduced, else the values as
-// given (CLI11's send_results). Each writes the count to `*_count` and
-// returns the array, NULL when empty; valid until the option changes.
-D_ARG_PARSER_API const struct dj_pack_text* d_arg_option_results(
+/**
+ * @brief The values an option was given, as given; CLI11's results().
+ *
+ * @param[in]  _option  the option.
+ * @param[out] _count   receives how many.
+ * @return the array, valid until the option changes; NULL when empty.
+ */
+D_ARG_PARSER_API
+const struct dj_pack_text*
+d_arg_option_results(
     const struct dj_arg_option* _option,
     size_t*                     _count
 );
-D_ARG_PARSER_API const struct dj_pack_text* d_arg_option_values(
+
+/**
+ * @brief The values an option's multi-option policy kept, once reduced, else
+ *        those it was given; CLI11's send_results.
+ *
+ * @param[in]  _option  the option.
+ * @param[out] _count   receives how many.
+ * @return the array, valid until the option changes; NULL when empty.
+ */
+D_ARG_PARSER_API
+const struct dj_pack_text*
+d_arg_option_values(
     const struct dj_arg_option* _option,
     size_t*                     _count
 );
@@ -1102,14 +1602,16 @@ D_ARG_PARSER_API const struct dj_pack_text* d_arg_option_values(
  * @post   on success the option is REDUCED or beyond, and
  *         d_arg_option_values returns what its policy kept.
  * @retval D_ARG_OK                       reduced.
- * @retval D_ARG_ERROR_VALIDATION         a validator refused a value:
- *                                        "<name>: <reason>".
+ * @retval D_ARG_ERROR_VALIDATION         a validator refused a value: "<name>:
+ *                                        <reason>".
  * @retval D_ARG_ERROR_ARGUMENT_MISMATCH  too few or too many values for the
  *                                        D_ARG_MULTI_THROW policy.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY      a value could not be stored.
  * @retval D_ARG_ERROR_BAD_ARGUMENT       `_option` is NULL.
  */
-D_ARG_PARSER_API int d_arg_option_reduce(
+D_ARG_PARSER_API
+int
+d_arg_option_reduce(
     struct dj_arg_option* _option
 );
 
@@ -1132,7 +1634,9 @@ D_ARG_PARSER_API int d_arg_option_reduce(
  * @return a status of d_arg_option_reduce; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL argument.
  */
-D_ARG_PARSER_API int d_arg_option_as(
+D_ARG_PARSER_API
+int
+d_arg_option_as(
     struct dj_arg_option*     _option,
     const struct dj_arg_type* _type,
     void*                     _target
@@ -1140,9 +1644,16 @@ D_ARG_PARSER_API int d_arg_option_as(
 
 // 6.2.4
 // d_arg_option_callback_run
-//   predicate: CLI11's get_callback_run, whether the option's values have
-// been given to its callback since they last changed.
-D_ARG_PARSER_API bool d_arg_option_callback_run(
+/**
+ * @brief Whether an option's values have been given to its callback since they
+ *        last changed; CLI11's get_callback_run.
+ *
+ * @param[in] _option  the option.
+ * @return true when they have, false otherwise.
+ */
+D_ARG_PARSER_API
+bool
+d_arg_option_callback_run(
     const struct dj_arg_option* _option
 );
 
@@ -1168,11 +1679,14 @@ D_ARG_PARSER_API bool d_arg_option_callback_run(
  *                                    added before it stay.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_option` is NULL.
  */
-D_ARG_PARSER_API int d_arg_option_add_result(
+D_ARG_PARSER_API
+int
+d_arg_option_add_result(
     struct dj_arg_option* _option,
     struct dj_pack_text   _value,
     int*                  _added
 );
+
 /**
  * @brief Adds several values, each as d_arg_option_add_result.
  *
@@ -1181,7 +1695,9 @@ D_ARG_PARSER_API int d_arg_option_add_result(
  * @param[in]     _count   how many.
  * @return a status, as d_arg_option_add_result's.
  */
-D_ARG_PARSER_API int d_arg_option_add_results(
+D_ARG_PARSER_API
+int
+d_arg_option_add_results(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _values,
     size_t                     _count
@@ -1189,10 +1705,16 @@ D_ARG_PARSER_API int d_arg_option_add_results(
 
 // 6.3.2
 // d_arg_option_clear
-//   operation: CLI11's clear(): drops the values and their copies - all but
-// those a default value made - and returns the option to PARSING. Ignores
-// NULL.
-D_ARG_PARSER_API void d_arg_option_clear(
+/**
+ * @brief Drops an option's values and their copies, all but those a default
+ *        value made, and returns it to PARSING; CLI11's clear().
+ *
+ * @param[in,out] _option  the option; may be NULL.
+ * @post a view of its values is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_option_clear(
     struct dj_arg_option* _option
 );
 
@@ -1209,14 +1731,16 @@ D_ARG_PARSER_API void d_arg_option_clear(
  * @param[in,out] _option  the option.
  * @post   the option is CALLBACK_RUN.
  * @retval D_ARG_OK                converted and called back.
- * @retval D_ARG_ERROR_CONVERSION  the bound variable could not take the
- *                                 values, or the callback refused them with
- *                                 no message of its own: "Could not
- *                                 convert: <name> = <values>".
+ * @retval D_ARG_ERROR_CONVERSION  the bound variable could not take the values,
+ *                                 or the callback refused them with no message
+ *                                 of its own: "Could not convert: <name> =
+ *                                 <values>".
  * @return a status of d_arg_option_reduce, or whatever the callback
  *         returned; D_ARG_ERROR_BAD_ARGUMENT for NULL.
  */
-D_ARG_PARSER_API int d_arg_option_run_callback(
+D_ARG_PARSER_API
+int
+d_arg_option_run_callback(
     struct dj_arg_option* _option
 );
 
@@ -1239,14 +1763,16 @@ D_ARG_PARSER_API int d_arg_option_run_callback(
  * @param[in]     _input   the input after `=`, or empty.
  * @param[in,out] _out     receives the value, appended.
  * @retval D_ARG_OK                       written.
- * @retval D_ARG_ERROR_ARGUMENT_MISMATCH  the option disables flag
- *                                        overrides and the input is not the
- *                                        name's own value: "<name> was given
- *                                        a disallowed flag override".
+ * @retval D_ARG_ERROR_ARGUMENT_MISMATCH  the option disables flag overrides and
+ *                                        the input is not the name's own value:
+ *                                        "<name> was given a disallowed flag
+ *                                        override".
  * @return the buffer's status; D_ARG_ERROR_BAD_ARGUMENT for a NULL
  *         argument.
  */
-D_ARG_PARSER_API int d_arg_option_flag_value(
+D_ARG_PARSER_API
+int
+d_arg_option_flag_value(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name,
     struct dj_pack_text         _input,

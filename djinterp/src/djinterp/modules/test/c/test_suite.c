@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -42,19 +42,30 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memchr, memcpy, strerror(_s), strlen, strncmp, strstr
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
+#include "../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
+#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_*, D_ENV_COMPILER_*
+#include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // D_TEST_EVENT_*
+#include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_event.h"  // the listener cap
+#include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_suite.h"  // the knobs
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
     // djinterp
+    #include "../../../../../inc/djinterp/c/option/option_common.h"  // d_option_fail
+    #include "../../../../../inc/djinterp/c/option/option_env.h"  // dj_option_env
+    #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
     #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // the counters' rows
 #endif
 #if D_TEST_SUITE_HAS_WATCHDOG
+    // std
+    #include <time.h>  // struct timespec
     // djinterp
     #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #endif

@@ -9,7 +9,7 @@
 * same term. A chain is written as the chain, `a < b <= c`; a flattened run
 * with its operator between each operand; a juxtaposed node with its
 * operator's spelling, which for an operator spelled "" is a space.
-*   Text goes out through a write function, which lane D's stream takes, or
+*   Text goes out through a write function, which a stream takes, or
 * into a buffer. Nothing recurses: a task stack of the renderer's own holds
 * what is still to be written.
 *
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/render.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -101,7 +101,11 @@ typedef bool (*dj_parse_expr_atom_fn)(
 //   constant: KEEP_GROUPS writes the author's brackets where a node was
 // written in a group, needed or not; COMPACT writes symbol operators without
 // spaces around them (a word operator is always spaced).
+// D_PARSE_EXPR_RENDER_KEEP_GROUPS
+//   constant: a node written in a group is rendered in its brackets.
 #define D_PARSE_EXPR_RENDER_KEEP_GROUPS 0x01u
+// D_PARSE_EXPR_RENDER_COMPACT
+//   constant: the rendering leaves out the spaces around operators.
 #define D_PARSE_EXPR_RENDER_COMPACT     0x02u
 
 // 1.2.2
@@ -143,13 +147,16 @@ D_EXTERN_C_BEGIN
  *         wrong, an operator is not in the signature, a write or the atom
  *         writer failed, or the task stack could not grow.
  */
-bool   d_parse_expr_render(
-           const struct dj_parse_expr_signature*      _signature,
-           const struct dj_parse_expr_term*           _term,
-           uint32_t                                   _root,
-           const struct dj_parse_expr_render_options* _options,
-           dj_parse_expr_write_fn                     _write,
-           void*                                      _write_ctx);
+bool
+d_parse_expr_render(
+    const struct dj_parse_expr_signature*      _signature,
+    const struct dj_parse_expr_term*           _term,
+    uint32_t                                   _root,
+    const struct dj_parse_expr_render_options* _options,
+    dj_parse_expr_write_fn                     _write,
+    void*                                      _write_ctx
+);
+
 /**
  * @brief Writes a subtree as text into a buffer, as snprintf writes.
  *
@@ -163,13 +170,15 @@ bool   d_parse_expr_render(
  * @return the whole text's length, without its NUL, or (size_t)-1 where it
  *         could not be rendered.
  */
-size_t d_parse_expr_render_buffer(
-           const struct dj_parse_expr_signature*      _signature,
-           const struct dj_parse_expr_term*           _term,
-           uint32_t                                   _root,
-           const struct dj_parse_expr_render_options* _options,
-           char*                                      _out,
-           size_t                                     _size);
+size_t
+d_parse_expr_render_buffer(
+    const struct dj_parse_expr_signature*      _signature,
+    const struct dj_parse_expr_term*           _term,
+    uint32_t                                   _root,
+    const struct dj_parse_expr_render_options* _options,
+    char*                                      _out,
+    size_t                                     _size
+);
 
 D_EXTERN_C_END
 

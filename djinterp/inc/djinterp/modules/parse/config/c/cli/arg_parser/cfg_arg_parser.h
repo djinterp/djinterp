@@ -16,11 +16,26 @@
 *             C++ faces beside them -> D_INTERNAL_ARG_PARSER_*
 *   requires: cfg_common.h; env_arg_parser.h, for the platform defaults
 *
+* HOW TO USE
+* ----------
+*   Define a knob before including any arg_parser header, on the compiler's
+* command line or in a project's configuration, to change what the parser
+* builds. Leave it undefined for its default.
+*
+* OPTIONS
+* -------
+*   None at run time: these are compile-time knobs.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ARG_PARSER_ALL sets every gate left unset. Each knob is validated
+* here, and a value out of range stops the build with an error that names it.
+*
 *
 * path:      /inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -79,16 +94,15 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_PARSE_CLI_ARG_PARSER_CFG_ARG_PARSER_H 1
 
 // djinterp
-#include "../../../../../../config/cfg_common.h" // D_CFG_NORM, D_CFG_IS_BOOL,
-                                  // D_CFG_IS_INT_LITERAL
-// D_ENV_ARG_*
-#include "../../../../env/cli/arg_parser/env_arg_parser.h"
+#include "../../../../../../config/cfg_common.h"  // D_CFG_NORM, D_CFG_IS_BOOL,
+                                                  // D_CFG_IS_INT_LITERAL
+#include "../../../../env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_*
 
 
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier - by -D, a prefix
+// each is #ifndef-guarded, so a value defined earlier - by -D, a prefix
 // header, or cfg_custom.h - wins. Feature knobs fall back to the aggregate
 // before their own default.
 
@@ -374,7 +388,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESOLVED VALUES
 //==============================================================================
-// What the module's headers and sources read. Nothing outside this file
+// what the module's headers and sources read. Nothing outside this file
 // resolves them, and nothing below is meant to be set by a user.
 
 

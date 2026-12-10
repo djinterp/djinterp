@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // corresponding header
 // std
@@ -18,15 +18,15 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memset, strchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"               // framework root
-#include "../../../../../../inc/djinterp/c/dstdlib.h"                // d_getenv_dup
-#include "../../../../../../inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h"   // D_INTERNAL_SSH_*
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"    // d_net_ascii_lower
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"       // dj_ssh_engine_vtable
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"          // d_ssh_key_type, d_ssh_fingerprint
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/dstdlib.h"   // d_getenv_dup
+#include "../../../../../../inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // dj_ssh_engine_vtable
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // d_ssh_key_type, d_ssh_fingerprint
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // d_ssh_known_hosts_add
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"         // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"     // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 
 #if (D_INTERNAL_SSH_WINSOCK == 1)
     #include <winsock2.h>    // SOCKET, closesocket
@@ -60,7 +60,8 @@ d_ssh_internal_engine_complete
 channel_pty and detail are optional.
 */
 D_STATIC
-bool d_ssh_internal_engine_complete(
+bool
+d_ssh_internal_engine_complete(
     const struct dj_ssh_engine_vtable* _engine
 )
 {
@@ -89,7 +90,8 @@ d_ssh_internal_list_valid
 name-list.
 */
 D_STATIC
-bool d_ssh_internal_list_valid(
+bool
+d_ssh_internal_list_valid(
     const char* _list
 )
 {
@@ -104,20 +106,27 @@ d_ssh_internal_pool_size
   File-local: the bytes a string occupies in the session's string pool.
 */
 D_STATIC
-size_t d_ssh_internal_pool_size(
+size_t
+d_ssh_internal_pool_size(
     const char* _text
 )
 {
     return (_text) ? (strlen(_text) + 1) : 0;
 }
 
-/*
-d_ssh_internal_pool_copy
-  File-local: copies a string into the pool at `*_cursor` and advances past
-it; NULL stays NULL.
-*/
+/**
+ * @brief Copies a string into the pool at `*_cursor`, and advances past it.
+ *
+ * @param[in,out] _cursor  where the copy goes; moved past its terminator.
+ * @param[in]     _text    the string, or NULL.
+ * @return the copy, in the pool; NULL for NULL.
+ *
+ * File-local: copies a string into the pool at `*_cursor` and advances past it;
+ * NULL stays NULL.
+ */
 D_STATIC
-char* d_ssh_internal_pool_copy(
+char*
+d_ssh_internal_pool_copy(
     char**      _cursor,
     const char* _text
 )
@@ -143,7 +152,8 @@ d_ssh_internal_default_known_hosts
   File-local: the user's .ssh/known_hosts under the home directory, in a new
 allocation; NULL, with *_status still D_SSH_OK, when no home is set.
 */
-D_STATIC char*
+D_STATIC
+char*
 d_ssh_internal_default_known_hosts(
     enum dj_ssh_error* _status
 )
@@ -193,17 +203,25 @@ d_ssh_internal_default_known_hosts(
     return path;
 }
 
-/*
-d_ssh_internal_copy_strings
-  File-local: copies the options' strings into one allocation the session
-owns, lowercasing the host once, here, because known_hosts compares names
-without regard to case.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Copies the options' strings into one allocation the session owns,
+ *        lowercasing the host.
+ *
+ * @param[in,out] _session      the session; owns the allocation.
+ * @param[in]     _options      the options.
+ * @param[in]     _known_hosts  the user's known_hosts path, resolved.
+ * @return D_SSH_OK, or D_SSH_ERROR_OUT_OF_MEMORY.
+ *
+ * File-local: copies the options' strings into one allocation the session owns,
+ * lowercasing the host once, here, because known_hosts compares names without
+ * regard to case.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_copy_strings(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
-    const char*                 _known_hosts
+    const char*                  _known_hosts
 )
 {
     const struct dj_ssh_algorithms* const lists = &_options->algorithms;
@@ -263,7 +281,8 @@ error rather than a SIGPIPE that ends the process. libssh2 passes
 MSG_NOSIGNAL where it exists; this covers the platforms where it does not.
 */
 D_STATIC
-void d_ssh_internal_socket_prepare(
+void
+d_ssh_internal_socket_prepare(
     dj_ssh_socket _socket
 )
 {
@@ -285,7 +304,8 @@ d_ssh_internal_socket_prepare
   File-local: nothing to set where SO_NOSIGPIPE does not exist.
 */
 D_STATIC
-void d_ssh_internal_socket_prepare(
+void
+d_ssh_internal_socket_prepare(
     dj_ssh_socket _socket
 )
 {
@@ -298,12 +318,16 @@ void d_ssh_internal_socket_prepare(
 
 #if (D_INTERNAL_SSH_BSD == 1)
 
-/*
-d_ssh_internal_socket_close
-  File-local: closes a descriptor.
-*/
+/**
+ * @brief Closes a descriptor.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * File-local: closes a descriptor.
+ */
 D_STATIC
-void d_ssh_internal_socket_close(
+void
+d_ssh_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -314,12 +338,16 @@ void d_ssh_internal_socket_close(
 
 #elif (D_INTERNAL_SSH_WINSOCK == 1)
 
-/*
-d_ssh_internal_socket_close
-  File-local: closes a Winsock handle.
-*/
+/**
+ * @brief Closes a Winsock handle.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * File-local: closes a Winsock handle.
+ */
 D_STATIC
-void d_ssh_internal_socket_close(
+void
+d_ssh_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -330,12 +358,16 @@ void d_ssh_internal_socket_close(
 
 #else
 
-/*
-d_ssh_internal_socket_close
-  File-local: no socket API, so no socket could have been owned.
-*/
+/**
+ * @brief Closes nothing: with no socket API, no socket was owned.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * File-local: no socket API, so no socket could have been owned.
+ */
 D_STATIC
-void d_ssh_internal_socket_close(
+void
+d_ssh_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -352,7 +384,8 @@ d_ssh_internal_note
 module decided, otherwise the engine's description, copied so it outlives
 the engine.
 */
-void d_ssh_internal_note(
+void
+d_ssh_internal_note(
     struct dj_ssh_session* _session,
     const char*            _detail
 )
@@ -393,7 +426,7 @@ enum dj_ssh_error
 d_ssh_internal_fail(
     struct dj_ssh_session* _session,
     enum dj_ssh_error      _status,
-    const char*           _detail
+    const char*            _detail
 )
 {
     _session->state = D_SSH_STATE_FAILED;
@@ -432,14 +465,18 @@ d_ssh_internal_settle(
     return _status;
 }
 
-/*
-d_ssh_internal_release
-  File-local: frees the engine's session before closing an owned socket. The
-engine may touch the descriptor while it shuts down, and a closed number can
-be reused at once by another thread's open.
-*/
+/**
+ * @brief Frees the engine's session, then closes an owned socket.
+ *
+ * @param[in,out] _session  the session; left with neither.
+ *
+ * File-local: frees the engine's session before closing an owned socket. The
+ * engine may touch the descriptor while it shuts down, and a closed number can
+ * be reused at once by another thread's open.
+ */
 D_STATIC
-void d_ssh_internal_release(
+void
+d_ssh_internal_release(
     struct dj_ssh_session* _session
 )
 {
@@ -461,25 +498,36 @@ void d_ssh_internal_release(
     return;
 }
 
-/*
-d_ssh_internal_scan_host
-  File-local: one scan of the user's and the system's files for the session's
-host - with the host key once it has arrived - reporting the verdict and
-the key types recorded.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Scans the user's and the system's known_hosts files for the session's
+ *        host.
+ *
+ * @param[in]  _session   the session.
+ * @param[in]  _key       the host key, once it has arrived, or NULL.
+ * @param[in]  _key_size  the key's size.
+ * @param[out] _match     the verdict.
+ * @param[out] _types     the key types recorded for the host.
+ * @return D_SSH_OK, or the scan's error: D_SSH_ERROR_OUT_OF_MEMORY or
+ *         D_SSH_ERROR_KNOWN_HOSTS.
+ *
+ * File-local: one scan of the user's and the system's files for the session's
+ * host - with the host key once it has arrived - reporting the verdict and the
+ * key types recorded.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_scan_host(
     const struct dj_ssh_session* _session,
-    const unsigned char*        _key,
-    size_t                      _key_size,
+    const unsigned char*         _key,
+    size_t                       _key_size,
     enum dj_ssh_host_match*      _match,
-    char*                       _types
+    char*                        _types
 )
 {
     // filled before it is read, so left uninitialized (#111)
     // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan;
+    struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =
         d_ssh_internal_host_string(_session->host,
                                    _session->port,
@@ -528,7 +576,8 @@ rsa-sha2-256 and rsa-sha2-512 use "ssh-rsa" keys; every other algorithm is
 named after its key type.
 */
 D_STATIC
-bool d_ssh_internal_algorithm_known(
+bool
+d_ssh_internal_algorithm_known(
     const char* _algorithm,
     size_t      _length,
     const char* _types
@@ -573,7 +622,8 @@ recorded, which would read as a changed key. Nothing is added, and only
 empty names are dropped, so `_ordered` needs no more room than `_base`.
 */
 D_STATIC
-void d_ssh_internal_order_host_keys(
+void
+d_ssh_internal_order_host_keys(
     const char* _base,
     const char* _types,
     char*       _ordered
@@ -620,13 +670,19 @@ void d_ssh_internal_order_host_keys(
     return;
 }
 
-/*
-d_ssh_internal_start
-  File-local: resolves the algorithm lists, creates the engine's session, and
-runs the handshake; any failure fails the session. Unspecified ciphers and
-MACs become the module's own only where D_CFG_SSH_RESTRICT_ALGORITHMS is on.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Resolves the algorithm lists, creates the engine's session, and runs
+ *        the handshake.
+ *
+ * @param[in,out] _session  the session; failed by any failure.
+ * @return D_SSH_OK, or the error that failed the session.
+ *
+ * File-local: resolves the algorithm lists, creates the engine's session, and
+ * runs the handshake; any failure fails the session. Unspecified ciphers and
+ * MACs become the module's own only where D_CFG_SSH_RESTRICT_ALGORITHMS is on.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_start(
     struct dj_ssh_session* _session
 )
@@ -702,13 +758,20 @@ d_ssh_internal_start(
                                                       NULL);
 }
 
-/*
-d_ssh_internal_take_host_key
-  File-local: copies the engine's host key into the session, with its type
-and fingerprint. A blob with no readable type is a protocol failure: no
-known_hosts line could ever name it.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Copies the engine's host key into the session, with its type and
+ *        fingerprint.
+ *
+ * @param[in,out] _session  the session; failed by any failure.
+ * @return D_SSH_OK; D_SSH_ERROR_PROTOCOL for a blob with no readable type;
+ *         D_SSH_ERROR_OUT_OF_MEMORY; or the engine's error.
+ *
+ * File-local: copies the engine's host key into the session, with its type and
+ * fingerprint. A blob with no readable type is a protocol failure: no
+ * known_hosts line could ever name it.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_take_host_key(
     struct dj_ssh_session* _session
 )
@@ -769,17 +832,25 @@ d_ssh_internal_take_host_key(
                                      "the host key is malformed");
 }
 
-/*
-d_ssh_internal_accept_new
-  File-local: decides a host no file records. ACCEPT_NEW trusts and records
-it, CALLBACK asks the program, and STRICT refuses. A key that should be
-recorded but cannot be fails the connection, rather than be trusted again
-next time with no record of it.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Decides a host no file records, under the session's policy.
+ *
+ * @param[in,out] _session  the session.
+ * @param[out]    _detail   why, on a refusal.
+ * @return D_SSH_OK when trusted, and recorded under ACCEPT_NEW;
+ *         D_SSH_ERROR_HOST_UNKNOWN when refused; or D_SSH_ERROR_KNOWN_HOSTS
+ *         when the key should be recorded and cannot be.
+ *
+ * File-local: decides a host no file records. ACCEPT_NEW trusts and records it,
+ * CALLBACK asks the program, and STRICT refuses. A key that should be recorded
+ * but cannot be fails the connection, rather than be trusted again next time
+ * with no record of it.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_accept_new(
     struct dj_ssh_session* _session,
-    const char**          _detail
+    const char**           _detail
 )
 {
     bool accept   = (_session->policy == D_SSH_HOST_KEY_ACCEPT_NEW);
@@ -824,19 +895,28 @@ d_ssh_internal_accept_new(
     return D_SSH_OK;
 }
 
-/*
-d_ssh_internal_verify
-  File-local: judges the host key under the session's policy. A key that
-differs from the record, or is revoked, fails under every policy that reads
-the files; only an unrecorded host is left to the policy to decide.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Judges the host key under the session's policy.
+ *
+ * @param[in,out] _session  the session.
+ * @param[out]    _detail   why, on a refusal.
+ * @return D_SSH_OK; D_SSH_ERROR_HOST_CHANGED or D_SSH_ERROR_HOST_REVOKED under
+ *         every policy that reads the files; the scan's error; or the unknown
+ *         host's verdict.
+ *
+ * File-local: judges the host key under the session's policy. A key that
+ * differs from the record, or is revoked, fails under every policy that reads
+ * the files; only an unrecorded host is left to the policy to decide.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_verify(
     struct dj_ssh_session* _session,
-    const char**          _detail
+    const char**           _detail
 )
 {
-    char                  types[D_SSH_INTERNAL_TYPES_MAX];  // filled, then read
+    // filled before it is read, so left uninitialized (#111)
+    char                  types[D_SSH_INTERNAL_TYPES_MAX];
     enum dj_ssh_host_match match = D_SSH_HOST_UNKNOWN;
 
     *_detail = NULL;
@@ -891,7 +971,8 @@ d_ssh_internal_verify(
 d_ssh_options_default
   Every field is set explicitly, from cfg_ssh.h's derived values.
 */
-struct dj_ssh_options d_ssh_options_default(void)
+struct dj_ssh_options
+d_ssh_options_default(void)
 {
     const struct dj_ssh_options options =
     {
@@ -912,14 +993,23 @@ struct dj_ssh_options d_ssh_options_default(void)
     return options;
 }
 
-/*
-d_ssh_internal_options_check
-  File-local: judges options before anything is allocated. A missing engine
-is D_SSH_ERROR_NO_BACKEND and a host that known_hosts could not record is
-D_SSH_ERROR_MALFORMED; anything else missing or out of range is
-D_SSH_ERROR_INVALID_ARGUMENT.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Judges options before anything is allocated.
+ *
+ * @param[in] _options  the options.
+ * @param[in] _socket   the caller's socket.
+ * @return D_SSH_OK; D_SSH_ERROR_NO_BACKEND for a missing engine;
+ *         D_SSH_ERROR_MALFORMED for a host known_hosts could not record; or
+ *         D_SSH_ERROR_INVALID_ARGUMENT for anything else missing or out of
+ *         range.
+ *
+ * File-local: judges options before anything is allocated. A missing engine is
+ * D_SSH_ERROR_NO_BACKEND and a host that known_hosts could not record is
+ * D_SSH_ERROR_MALFORMED; anything else missing or out of range is
+ * D_SSH_ERROR_INVALID_ARGUMENT.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_options_check(
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket
@@ -969,7 +1059,7 @@ d_ssh_init(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket,
-    bool                        _owns
+    bool                         _owns
 )
 {
     if (!_session)
@@ -985,7 +1075,7 @@ d_ssh_init(
     _session->host_match = D_SSH_HOST_UNKNOWN;
 
     enum dj_ssh_error status = d_ssh_internal_options_check(_options,
-                                                           _socket);
+                                                            _socket);
 
     if (status != D_SSH_OK)
     {
@@ -1088,7 +1178,7 @@ engine's session is released and an owned socket closed.
 enum dj_ssh_error
 d_ssh_disconnect(
     struct dj_ssh_session* _session,
-    const char*           _reason
+    const char*            _reason
 )
 {
     if (!_session)
@@ -1129,7 +1219,8 @@ d_ssh_destroy
   Releases before freeing, so the engine never outlives the strings it was
 given.
 */
-void d_ssh_destroy(
+void
+d_ssh_destroy(
     struct dj_ssh_session* _session
 )
 {
@@ -1168,7 +1259,8 @@ d_ssh_get_state(
 d_ssh_is_authenticated
   Only an authenticated session opens channels.
 */
-bool d_ssh_is_authenticated(
+bool
+d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 )
 {
@@ -1180,7 +1272,8 @@ bool d_ssh_is_authenticated(
 d_ssh_host_key_type
   Empty until a key arrives.
 */
-const char* d_ssh_host_key_type(
+const char*
+d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 )
 {
@@ -1194,7 +1287,8 @@ const char* d_ssh_host_key_type(
 d_ssh_host_key_fingerprint
   Empty until a key arrives.
 */
-const char* d_ssh_host_key_fingerprint(
+const char*
+d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 )
 {
@@ -1220,7 +1314,8 @@ d_ssh_host_key_match(
 d_ssh_detail
   Static text, or the session's own copy of the engine's.
 */
-const char* d_ssh_detail(
+const char*
+d_ssh_detail(
     const struct dj_ssh_session* _session
 )
 {

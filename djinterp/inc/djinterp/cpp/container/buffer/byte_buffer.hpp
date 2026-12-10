@@ -155,15 +155,15 @@ public:
     // beneath is char (DBufferBase's medium), reinterpreted at the boundary -
     // char and unsigned char alias each other, so this is well-defined.
 
-    using value_type             = byte;
+    using value_type             = DByte;
     using size_type              = std::size_t;
     using difference_type        = std::ptrdiff_t;
-    using reference              = byte&;
-    using const_reference        = const byte&;
-    using pointer                = byte*;
-    using const_pointer          = const byte*;
-    using iterator               = byte*;
-    using const_iterator         = const byte*;
+    using reference              = DByte&;
+    using const_reference        = const DByte&;
+    using pointer                = DByte*;
+    using const_pointer          = const DByte*;
+    using iterator               = DByte*;
+    using const_iterator         = const DByte*;
     using reverse_iterator       = std::reverse_iterator<iterator>;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -201,7 +201,7 @@ public:
     // raw-range constructor
     //   creates a byte buffer initialized with _len bytes copied from _data.
     DByteBuffer(
-        const byte* _data,
+        const DByte* _data,
         size_type   _len
     )
         : base_type(),
@@ -344,7 +344,7 @@ public:
     // append (raw range)
     //   appends _len bytes from _data.
     size_type
-    append(const byte* _data,
+    append(const DByte* _data,
            size_type   _len) noexcept
     {
         if ( (!_data) || (_len == 0) )
@@ -381,7 +381,7 @@ public:
     // append (single byte)
     //   appends one byte. Returns 1 on success, 0 on failure.
     size_type
-    append(byte _b) noexcept
+    append(DByte _b) noexcept
     {
         return append(&_b, 1);
     }
@@ -406,7 +406,7 @@ public:
     //   appends _count copies of _b. Returns the number of bytes actually
     // appended.
     size_type
-    append_fill(byte      _b,
+    append_fill(DByte      _b,
                 size_type _count) noexcept
     {
         if (_count == 0)
@@ -437,7 +437,7 @@ public:
     //   appends one byte. This is the customization point encode.hpp's sink
     // probe looks for (has_push_back_byte), so a byte_buffer is a valid ENCODE
     // SINK.
-    void push_back(byte _b) noexcept
+    void push_back(DByte _b) noexcept
     {
         append(&_b, 1);
 
@@ -524,7 +524,7 @@ public:
             return DByteString();
         }
 
-        const byte* _p = this->data();
+        const DByte* _p = this->data();
 
         return DByteString(_p, _p + this->size());
     }
@@ -540,7 +540,7 @@ public:
     //   copies as many bytes as fit into _buf (up to _cap bytes) and returns
     // the number copied. Does not advance any cursor.
     std::size_t
-    stream_to(byte*       _buf,
+    stream_to(DByte*       _buf,
               std::size_t _cap) const noexcept
     {
         if ( (!_buf) || (_cap == 0) )
@@ -591,7 +591,7 @@ public:
     iterator end() noexcept
     {
         return m_data
-            ? reinterpret_cast<byte*>(m_data) + this->write_position()
+            ? reinterpret_cast<DByte*>(m_data) + this->write_position()
             : nullptr;
     }
 
@@ -603,7 +603,7 @@ public:
     const_iterator end() const noexcept
     {
         return m_data
-            ? reinterpret_cast<const byte*>(m_data) + this->write_position()
+            ? reinterpret_cast<const DByte*>(m_data) + this->write_position()
             : nullptr;
     }
 
@@ -696,25 +696,25 @@ public:
 
     reference back() noexcept
     {
-        return reinterpret_cast<byte*>(
+        return reinterpret_cast<DByte*>(
             m_data)[this->write_position() - 1];
     }
 
     const_reference back() const noexcept
     {
-        return reinterpret_cast<const byte*>(
+        return reinterpret_cast<const DByte*>(
             m_data)[this->write_position() - 1];
     }
 
     // --- data access --- data() returns a pointer to the start of the
     // readable content region, consistent with begin() and size().
 
-    const byte* data() const noexcept
+    const DByte* data() const noexcept
     {
         return content_begin_();
     }
 
-    byte* data() noexcept
+    DByte* data() noexcept
     {
         return content_begin_mut_();
     }
@@ -801,7 +801,7 @@ private:
     //   write_only: m_data
     //   dual: m_data + read_pos
 
-    const byte* content_begin_() const noexcept
+    const DByte* content_begin_() const noexcept
     {
         if (!m_data)
         {
@@ -810,16 +810,16 @@ private:
 
         if constexpr (CursorPolicy::has_read_cursor)
         {
-            return reinterpret_cast<const byte*>(
+            return reinterpret_cast<const DByte*>(
                 m_data + this->m_cursors.read_pos);
         }
         else
         {
-            return reinterpret_cast<const byte*>(m_data);
+            return reinterpret_cast<const DByte*>(m_data);
         }
     }
 
-    byte* content_begin_mut_() noexcept
+    DByte* content_begin_mut_() noexcept
     {
         if (!m_data)
         {
@@ -828,12 +828,12 @@ private:
 
         if constexpr (CursorPolicy::has_read_cursor)
         {
-            return reinterpret_cast<byte*>(
+            return reinterpret_cast<DByte*>(
                 m_data + this->m_cursors.read_pos);
         }
         else
         {
-            return reinterpret_cast<byte*>(m_data);
+            return reinterpret_cast<DByte*>(m_data);
         }
     }
 
@@ -968,7 +968,7 @@ DByteBuffer<> make_byte_buffer(
 //   creates a byte_buffer initialized with _len bytes from _data.
 inline
 DByteBuffer<> make_byte_buffer(
-    const byte* _data,
+    const DByte* _data,
     std::size_t _len
 )
 {

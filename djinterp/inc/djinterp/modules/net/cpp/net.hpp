@@ -9,14 +9,30 @@
 * nothing there, unless cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an
 * #error.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/net.hpp"
+*   for every C++ face of net, or one face's header for only what a translation
+* unit uses.
+*
+* OPTIONS
+* -------
+*   None of its own: each face's.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: each face's, and the C modules' beneath them. A face whose
+* backend, floor or language level is absent compiles to nothing, unless
+* cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/net.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#ifndef DJINTERP_NET_NET_HPP
-#define DJINTERP_NET_NET_HPP 1
+#ifndef DJINTERP_NET_HPP
+#define DJINTERP_NET_HPP 1
 
 // djinterp
 #include "./net_common.hpp"         // errors, endpoints, connections, streams
@@ -36,4 +52,4 @@
 #include "./api/claude.hpp"         // the Claude API
 
 
-#endif  // DJINTERP_NET_NET_HPP
+#endif  // DJINTERP_NET_HPP

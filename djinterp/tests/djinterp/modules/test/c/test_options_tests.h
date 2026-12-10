@@ -110,8 +110,8 @@ bool d_tests_options_mask_all(struct dj_test_suite* _suite);
 //==============================================================================
 
 
-// the values of DTestMessageFlag, DTestSettingsFlag, DTestConfigKey,
-// DTestMetadataFlag and DTestEvent
+// the values of dj_test_message_flag, dj_test_settings_flag,
+// dj_test_config_key, dj_test_metadata_flag and dj_test_lifecycle_event
 bool d_tests_options_enum_message_flag(struct dj_test_suite* _suite);
 
 bool d_tests_options_enum_settings_flag(struct dj_test_suite* _suite);

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_common_tests.h"  // corresponding header
 // std
@@ -140,8 +140,8 @@ static const char LONG_TEXT[] =
  *
  * A sink's write function that takes nothing, as a full disk would.
  */
-static
-size_t d_tests_arg_common_refuse(
+static size_t
+d_tests_arg_common_refuse(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -164,8 +164,8 @@ size_t d_tests_arg_common_refuse(
  *
  * Whether a buffer holds exactly `_expected`, with a NUL after it.
  */
-static
-bool d_tests_arg_common_terminated(
+static bool
+d_tests_arg_common_terminated(
     const struct dj_arg_buffer* _buffer,
     const char*                 _expected
 )
@@ -191,7 +191,8 @@ d_tests_arg_common_status_names
   - each status is named as CLI11 names its error class
   - a value outside the enumeration is "Error", CLI11's base class
 */
-bool d_tests_arg_common_status_names(void)
+bool
+d_tests_arg_common_status_names(void)
 {
     bool named = (STATUS_ROW_COUNT == (size_t)D_ARG_STATUS_COUNT);
 
@@ -219,7 +220,8 @@ d_tests_arg_common_status_messages
     and a message in the same words for every other status
   - a value outside the enumeration is "Error", CLI11's base class
 */
-bool d_tests_arg_common_status_messages(void)
+bool
+d_tests_arg_common_status_messages(void)
 {
     bool described = true;
 
@@ -248,7 +250,8 @@ d_tests_arg_common_status_exit_codes
   - the statuses CLI11 lacks, and a value outside the enumeration, exit with
     127
 */
-bool d_tests_arg_common_status_exit_codes(void)
+bool
+d_tests_arg_common_status_exit_codes(void)
 {
     bool coded = true;
 
@@ -275,7 +278,8 @@ d_tests_arg_common_status_is_error
   - a value outside the enumeration, below it or past it, is, as it is named
     "Error" and exits with D_ARG_EXIT_BASE_CLASS
 */
-bool d_tests_arg_common_status_is_error(void)
+bool
+d_tests_arg_common_status_is_error(void)
 {
     bool drawn = true;
 
@@ -308,7 +312,8 @@ d_tests_arg_common_vocabulary
     CLI11's order from 0
   - CLI11's expected_max_vector_size, 2^29, as the unlimited count
 */
-bool d_tests_arg_common_vocabulary(void)
+bool
+d_tests_arg_common_vocabulary(void)
 {
     const bool policies   = ( (D_ARG_MULTI_THROW == 0)                &&
                               (D_ARG_MULTI_TAKE_LAST == 1)            &&
@@ -367,21 +372,22 @@ d_tests_arg_common_buffer_empty
   - D_ARG_BUFFER_INIT's buffer and the zeroed one read as empty text
   - detaching from either gives NULL, and releasing either is harmless
 */
-bool d_tests_arg_common_buffer_empty(void)
+bool
+d_tests_arg_common_buffer_empty(void)
 {
     struct dj_arg_buffer initialized = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer constant    = D_ARG_BUFFER_INIT;
 
     d_arg_buffer_init(&initialized);
 
-    const bool               empty   = ( (initialized.data != NULL)     &&
-                                         (initialized.data[0] == '\0')  &&
-                                         (initialized.length == 0u)     &&
-                                         (initialized.capacity == 0u)   &&
-                                         (initialized.failed == 0) );
+    const bool                empty   = ( (initialized.data != NULL)     &&
+                                          (initialized.data[0] == '\0')  &&
+                                          (initialized.length == 0u)     &&
+                                          (initialized.capacity == 0u)   &&
+                                          (initialized.failed == 0) );
     const struct dj_pack_text text    = d_arg_buffer_text(&constant);
-    char* const              taken   = d_arg_buffer_detach(&initialized);
-    char* const              nothing = d_arg_buffer_detach(&constant);
+    char* const               taken   = d_arg_buffer_detach(&initialized);
+    char* const               nothing = d_arg_buffer_detach(&constant);
 
     d_arg_buffer_release(&initialized);
     d_arg_buffer_release(&constant);
@@ -402,11 +408,12 @@ d_tests_arg_common_buffer_append
   - text longer than the first allocation, appended in pieces
   - nothing to append - a NULL string, zero bytes - appends nothing
 */
-bool d_tests_arg_common_buffer_append(void)
+bool
+d_tests_arg_common_buffer_append(void)
 {
     struct dj_arg_buffer      buffer = D_ARG_BUFFER_INIT;
     const struct dj_pack_text ef     = d_pack_text_from_cstr("ef");
-    bool                     added  =
+    bool                      added  =
         ( (d_arg_buffer_append(&buffer,
                                "ab_ignored",
                                2u) == D_ARG_OK)                   &&
@@ -457,7 +464,8 @@ d_tests_arg_common_buffer_append_refused
     arguments, and the buffer is unchanged
   - d_arg_buffer_printf with a NULL format is refused the same way
 */
-bool d_tests_arg_common_buffer_append_refused(void)
+bool
+d_tests_arg_common_buffer_append_refused(void)
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
 
@@ -492,7 +500,8 @@ d_tests_arg_common_buffer_printf
   - an expansion longer than the first allocation
   - an empty expansion appends nothing
 */
-bool d_tests_arg_common_buffer_printf(void)
+bool
+d_tests_arg_common_buffer_printf(void)
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
 
@@ -501,7 +510,7 @@ bool d_tests_arg_common_buffer_printf(void)
                              (d_arg_buffer_printf(&buffer,
                                                   "%d, %s",
                                                   42,
-                                                  "two") == D_ARG_OK)    &&
+                                                  "two") == D_ARG_OK)     &&
                              (d_arg_buffer_printf(&buffer,
                                                   "%s",
                                                   "") == D_ARG_OK) );
@@ -531,7 +540,8 @@ d_tests_arg_common_buffer_truncate_clear
     changes nothing
   - clearing empties the buffer and keeps its storage for the next appends
 */
-bool d_tests_arg_common_buffer_truncate_clear(void)
+bool
+d_tests_arg_common_buffer_truncate_clear(void)
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
 
@@ -581,7 +591,8 @@ d_tests_arg_common_buffer_detach
   - the caller receives the NUL-terminated content, to free itself
   - the buffer is left empty, owning nothing, and can be used again
 */
-bool d_tests_arg_common_buffer_detach(void)
+bool
+d_tests_arg_common_buffer_detach(void)
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
 
@@ -617,7 +628,8 @@ d_tests_arg_common_buffer_sink
   - bytes, strings and formatted text written to the sink are appended
   - a NULL string writes nothing, successfully
 */
-bool d_tests_arg_common_buffer_sink(void)
+bool
+d_tests_arg_common_buffer_sink(void)
 {
     struct dj_arg_buffer      buffer = D_ARG_BUFFER_INIT;
     const struct dj_pack_sink sink   = d_arg_buffer_sink(&buffer);
@@ -654,7 +666,8 @@ d_tests_arg_common_sink_no_stream
   - a sink whose function takes nothing is refused the same way
   - NULL bytes with a length are a bad argument, and zero bytes succeed
 */
-bool d_tests_arg_common_sink_no_stream(void)
+bool
+d_tests_arg_common_sink_no_stream(void)
 {
     const struct dj_pack_sink none   = d_arg_sink_file(NULL);
     struct dj_pack_sink       refuse = none;
@@ -686,7 +699,8 @@ d_tests_arg_common_sink_file
   Needs tmpfile(), which a system may refuse; the section then fails,
 saying so.
 */
-bool d_tests_arg_common_sink_file(void)
+bool
+d_tests_arg_common_sink_file(void)
 {
     FILE* const stream = tmpfile();
 
@@ -698,9 +712,9 @@ bool d_tests_arg_common_sink_file(void)
         return false;
     }
 
-    char                     got[16] = { 0 };
+    char                      got[16] = { 0 };
     const struct dj_pack_sink sink    = d_arg_sink_file(stream);
-    const bool               written =
+    const bool                written =
         ( (d_arg_sink_cstr(sink,
                            "to the ") == D_ARG_OK) &&
           (d_arg_sink_printf(sink,
@@ -730,7 +744,8 @@ d_tests_arg_common_sink_printf
   - a sink that refuses it reports D_ARG_ERROR_FILE
   - a NULL format is a bad argument
 */
-bool d_tests_arg_common_sink_printf(void)
+bool
+d_tests_arg_common_sink_printf(void)
 {
     struct dj_arg_buffer      buffer = D_ARG_BUFFER_INIT;
     const struct dj_pack_sink sink   = d_arg_buffer_sink(&buffer);
@@ -769,7 +784,8 @@ d_tests_arg_common_error_empty
     code 0 and the empty message
   - a NULL error reads the same, and releasing one is harmless
 */
-bool d_tests_arg_common_error_empty(void)
+bool
+d_tests_arg_common_error_empty(void)
 {
     struct dj_arg_error initialized = D_ARG_ERROR_INIT;
     struct dj_arg_error constant    = D_ARG_ERROR_INIT;
@@ -806,10 +822,11 @@ d_tests_arg_common_error_set
   - a second failure replaces the first, freeing its message
   - releasing returns the error to D_ARG_OK
 */
-bool d_tests_arg_common_error_set(void)
+bool
+d_tests_arg_common_error_set(void)
 {
     struct dj_arg_error error   = D_ARG_ERROR_INIT;
-    char               text[8] = "--x req";
+    char                text[8] = "--x req";
 
     const int  first    = d_arg_error_set(&error,
                                           (int)D_ARG_ERROR_REQUIRED,
@@ -853,7 +870,8 @@ d_tests_arg_common_error_setf
   - the message is the format's expansion
   - a NULL format records no message, and the status's own is read
 */
-bool d_tests_arg_common_error_setf(void)
+bool
+d_tests_arg_common_error_setf(void)
 {
     struct dj_arg_error error = D_ARG_ERROR_INIT;
 
@@ -887,7 +905,8 @@ d_tests_arg_common_error_defaults
   - CLI11's default messages for the requests, Success and RuntimeError
   - a message in the same words for every other status
 */
-bool d_tests_arg_common_error_defaults(void)
+bool
+d_tests_arg_common_error_defaults(void)
 {
     bool described = true;
 
@@ -926,11 +945,12 @@ d_tests_arg_common_string_list
   - releasing frees every string and leaves an empty list; a NULL list is
     refused
 */
-bool d_tests_arg_common_string_list(void)
+bool
+d_tests_arg_common_string_list(void)
 {
-    static const char HELD[3] = { 'a', '\0', 'b' };
-    struct dj_arg_string_list list    = D_ARG_LIST_INIT;
-    bool                     appended =
+    static const char         HELD[3]  = { 'a', '\0', 'b' };
+    struct dj_arg_string_list list     = D_ARG_LIST_INIT;
+    bool                      appended =
         (d_arg_string_list_append(&list,
                                   d_pack_text_from_span(HELD,
                                                         3u)) == D_ARG_OK);
@@ -971,7 +991,8 @@ d_tests_arg_common_lists_zeroed
   - a zeroed list of either kind is an empty one, and releasing it - or
     NULL - is harmless
 */
-bool d_tests_arg_common_lists_zeroed(void)
+bool
+d_tests_arg_common_lists_zeroed(void)
 {
     struct dj_arg_string_list strings = D_ARG_LIST_INIT;
     struct dj_arg_text_list   texts   = D_ARG_LIST_INIT;

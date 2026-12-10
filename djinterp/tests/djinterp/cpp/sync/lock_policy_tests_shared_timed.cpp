@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]               lock_policy_tests_shared_timed.cpp
-//   Section VI: shared_timed_lock_policy - std::shared_timed_mutex, the most
+//   Section VI: DSharedTimedLockPolicy - std::shared_timed_mutex, the most
 // capable policy (C++14+).
 //
 //   This policy combines both axes: reader/writer sharing AND timed
 // acquisition,
-// over std::shared_timed_mutex.  Like shared_lock_policy, read and write types
+// over std::shared_timed_mutex.  Like DSharedLockPolicy, read and write types
 // differ (shared_lock vs unique_lock); unlike it, is_timed is true.  So it is
 // the top of the hierarchy, with both is_shared and is_timed set.  The section
 // pins the aliases, the read/write difference, the descriptors, and that it is
@@ -21,8 +21,8 @@
 //
 //   The whole section is gated to C++14 - std::shared_timed_mutex arrived in
 // C++14, one standard BEFORE std::shared_mutex - so this policy exists at C++14
-// while shared_lock_policy does not appear until C++17.  Below C++14 the name
-// shared_timed_lock_policy does not exist, so every reference is inside the
+// while DSharedLockPolicy does not appear until C++17.  Below C++14 the name
+// DSharedTimedLockPolicy does not exist, so every reference is inside the
 // guard and each test degrades to a stated no-op.
 
 // std
@@ -52,15 +52,15 @@ bool tests_shared_timed_aliases()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<shared_timed_lock_policy::mutex_type,
+        ( std::is_same<DSharedTimedLockPolicy::mutex_type,
                        std::shared_timed_mutex>::value                     &&
-          std::is_same<shared_timed_lock_policy::read_lock_type,
+          std::is_same<DSharedTimedLockPolicy::read_lock_type,
                        std::shared_lock<std::shared_timed_mutex> >::value  &&
-          std::is_same<shared_timed_lock_policy::write_lock_type,
+          std::is_same<DSharedTimedLockPolicy::write_lock_type,
                        std::unique_lock<std::shared_timed_mutex> >::value );
 
     static_assert(aliases_ok,
-                  "shared_timed_lock_policy must name shared_timed_mutex");
+                  "DSharedTimedLockPolicy must name shared_timed_mutex");
 
     return aliases_ok;
 #else
@@ -73,15 +73,15 @@ tests_shared_timed_read_and_write_differ
   reading and writing use different lock types.
   Tests the following:
   - read_lock_type and write_lock_type are NOT the same type
-  The reader/writer signature, as in shared_lock_policy.  Below C++14 this is a
+  The reader/writer signature, as in DSharedLockPolicy.  Below C++14 this is a
   stated no-op.
 */
 bool tests_shared_timed_read_and_write_differ()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     D_CONSTEXPR bool differ =
-        !std::is_same<shared_timed_lock_policy::read_lock_type,
-                      shared_timed_lock_policy::write_lock_type>::value;
+        !std::is_same<DSharedTimedLockPolicy::read_lock_type,
+                      DSharedTimedLockPolicy::write_lock_type>::value;
 
     static_assert(differ,
                   "shared_timed policy read and write locks must differ");
@@ -105,16 +105,16 @@ tests_shared_timed_descriptors
 bool tests_shared_timed_descriptors()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-    static_assert(shared_timed_lock_policy::is_threadsafe,
+    static_assert(DSharedTimedLockPolicy::is_threadsafe,
                   "shared_timed policy is thread-safe");
-    static_assert(shared_timed_lock_policy::is_shared,
+    static_assert(DSharedTimedLockPolicy::is_shared,
                   "shared_timed policy IS shared");
-    static_assert(shared_timed_lock_policy::is_timed,
+    static_assert(DSharedTimedLockPolicy::is_timed,
                   "shared_timed policy IS timed");
 
-    return ( shared_timed_lock_policy::is_threadsafe &&
-             shared_timed_lock_policy::is_shared     &&
-             shared_timed_lock_policy::is_timed );
+    return ( DSharedTimedLockPolicy::is_threadsafe &&
+             DSharedTimedLockPolicy::is_shared     &&
+             DSharedTimedLockPolicy::is_timed );
 #else
     return true;
 #endif
@@ -124,7 +124,7 @@ bool tests_shared_timed_descriptors()
 tests_shared_timed_level_is_shared_timed
   the policy sits at the top of the hierarchy.
   Tests the following:
-  - shared_timed_lock_policy::level is DThreadSafetyLeavel::shared_timed
+  - DSharedTimedLockPolicy::level is DThreadSafetyLeavel::shared_timed
   - which is the maximum level (5), outranking every other policy
   Below C++14 this is a stated no-op.
 */
@@ -132,12 +132,12 @@ bool tests_shared_timed_level_is_shared_timed()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     static_assert(
-        shared_timed_lock_policy::level ==
+        DSharedTimedLockPolicy::level ==
             DThreadSafetyLeavel::shared_timed,
         "shared_timed policy's level must be shared_timed");
 
     const bool is_the_top =
-        ( static_cast<int>(shared_timed_lock_policy::level) ==
+        ( static_cast<int>(DSharedTimedLockPolicy::level) ==
           static_cast<int>(DThreadSafetyLeavel::shared_timed) );
 
     return is_the_top;
@@ -161,12 +161,12 @@ bool tests_shared_timed_is_the_most_capable()
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     // both capabilities in one policy
     const bool both_here =
-        ( shared_timed_lock_policy::is_shared &&
-          shared_timed_lock_policy::is_timed );
+        ( DSharedTimedLockPolicy::is_shared &&
+          DSharedTimedLockPolicy::is_timed );
 
     // the plain timed policy has timing but not sharing
     const bool timed_lacks_sharing =
-        ( timed_lock_policy::is_timed && (!timed_lock_policy::is_shared) );
+        ( DTimedLockPolicy::is_timed && (!DTimedLockPolicy::is_shared) );
 
     return (both_here && timed_lacks_sharing);
 #else

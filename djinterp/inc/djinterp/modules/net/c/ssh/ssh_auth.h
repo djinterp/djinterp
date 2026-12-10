@@ -7,11 +7,32 @@
 * key file), keyboard-interactive, then password. A refusal leaves the
 * session verified, so another attempt can follow.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_auth.h"
+*     struct dj_ssh_credentials c = d_ssh_credentials_default();
+*     c.user     = "anna";
+*     c.password = secret;
+*     d_ssh_authenticate(&session, &c);
+*   after d_ssh_connect has verified the host. A refusal leaves the session
+* usable for another attempt.
+*
+* OPTIONS
+* -------
+*   Each attempt's dj_ssh_credentials: user, use_agent, private_key, public_key
+* and passphrase, password, and a keyboard-interactive prompt callback with its
+* context.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's D_CFG_SSH_AUTH_AGENT, which d_ssh_credentials_default turns into
+* use_agent.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_auth.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -27,16 +48,16 @@ TABLE OF CONTENTS
     2.  Authenticating
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_AUTH_H
-#define DJINTERP_C_NET_SSH_SSH_AUTH_H 1
+#ifndef DJINTERP_C_NET_SSH_AUTH_H
+#define DJINTERP_C_NET_SSH_AUTH_H 1
 
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error
-#include "./ssh_engine.h"      // fn_ssh_prompt
-#include "./ssh_session.h"     // dj_ssh_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
+#include "./ssh_engine.h"            // fn_ssh_prompt
+#include "./ssh_session.h"           // dj_ssh_session
 
 
 D_EXTERN_C_BEGIN
@@ -82,7 +103,9 @@ struct dj_ssh_credentials
  *
  * @return the credentials; `user` is `NULL` and must be set.
  */
-D_NODISCARD struct dj_ssh_credentials d_ssh_credentials_default(void);
+D_NODISCARD
+struct dj_ssh_credentials
+d_ssh_credentials_default(void);
 
 // 2.2    Authenticating
 //------------------------------------------------------------------------------
@@ -103,7 +126,9 @@ D_NODISCARD struct dj_ssh_credentials d_ssh_credentials_default(void);
  *         a FATAL status; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_authenticate(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_authenticate(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials
 );
@@ -112,4 +137,4 @@ D_NODISCARD enum dj_ssh_error d_ssh_authenticate(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_AUTH_H
+#endif  // DJINTERP_C_NET_SSH_AUTH_H

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/render/cpp/camera.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -87,12 +87,21 @@ struct viewport
 
     // ---- construction -------------------------------------------------------
 
+    /**
+     * @brief A viewport of 1 by 1.
+     */
     constexpr
     viewport() noexcept
         : m_width(static_cast<T>(1)),
           m_height(static_cast<T>(1))
     {}
 
+    /**
+     * @brief A viewport of the given size.
+     *
+     * @param[in] _width   its width.
+     * @param[in] _height  its height.
+     */
     constexpr
     viewport(
         T _width,
@@ -144,6 +153,11 @@ struct camera
 
     // ---- construction -------------------------------------------------------
 
+    /**
+     * @brief A camera 5 units from the origin, pitched 0.3 radians, with a
+     *        vertical field of view of 60 degrees, an aspect ratio of 1, and
+     *        clip planes at 0.1 and 1000.
+     */
     camera() noexcept
         : m_target{},
           m_distance(static_cast<T>(5)),

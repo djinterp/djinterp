@@ -12,6 +12,27 @@
 * core/paradigm/path/path.hpp's: the anchor contributes no label, a path's
 * level is its number of labels, and paths in different anchors have no meet.
 *
+* HOW TO USE
+* ----------
+*   Write a struct dj_path_grammar once for each kind of path, and read a path
+* from its text with d_path_span_of. Step through its labels with
+* d_path_span_next, or take its parts - d_path_span_level, d_path_span_anchor,
+* d_path_span_last, d_path_span_rest, d_path_span_parent; order two paths with
+* d_path_span_meet and d_path_span_starts_with; write one back with
+* d_path_span_render, or one taken from another with d_path_span_render_join.
+* The text and the grammar must outlive every span over them.
+*
+* OPTIONS
+* -------
+*   A grammar's separators, the separator a rendering writes, its terminators,
+* its anchor function, and its flags: D_PATH_GRAMMAR_FOLD_CASE, labels compared
+* without ASCII case, and D_PATH_GRAMMAR_DOT_LABELS, "." and ".." read as a
+* filesystem reads them.
+*
+* CONFIGURATION
+* -------------
+*   None.
+*
 *
 * path:      /inc/djinterp/c/text/path_span.h
 * link(s):   TBA
@@ -149,11 +170,13 @@ struct dj_path_span
  * @return the span, its path proper ending at the first terminator; every
  *         field zero for a NULL `_text` or `_grammar`.
  */
-struct dj_path_span d_path_span_of(
+struct dj_path_span
+d_path_span_of(
     const char*                   _text,
     size_t                        _length,
     const struct dj_path_grammar* _grammar
 );
+
 /**
  * @brief Steps to a path's next label: none is empty, and the anchor is none.
  *
@@ -162,7 +185,8 @@ struct dj_path_span d_path_span_of(
  * @param[out]    _label   receives the label; may be NULL.
  * @return true for a label, false past the last.
  */
-bool d_path_span_next(
+bool
+d_path_span_next(
     const struct dj_path_span* _span,
     size_t*                    _cursor,
     struct dj_path_label*      _label
@@ -174,22 +198,70 @@ bool d_path_span_next(
 // anchor: that anchor's text; last: its last label, empty at level 0; rest:
 // the text after its path proper (a URL's "?q#f"); parent: the path less its
 // last label, anchor kept, rest dropped - itself at level 0
-size_t d_path_span_level(
+/**
+ * @brief How many labels a path has.
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return the count; 0 for none.
+ */
+size_t
+d_path_span_level(
     const struct dj_path_span* _span
 );
-bool d_path_span_is_anchored(
+
+/**
+ * @brief Whether an anchor begins a path.
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return true if one does.
+ */
+bool
+d_path_span_is_anchored(
     const struct dj_path_span* _span
 );
-struct dj_path_label d_path_span_anchor(
+
+/**
+ * @brief A path's anchor, as it was read.
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return the anchor's text; empty for a relative path.
+ */
+struct dj_path_label
+d_path_span_anchor(
     const struct dj_path_span* _span
 );
-struct dj_path_label d_path_span_last(
+
+/**
+ * @brief A path's last label.
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return the label; empty at level 0.
+ */
+struct dj_path_label
+d_path_span_last(
     const struct dj_path_span* _span
 );
-struct dj_path_label d_path_span_rest(
+
+/**
+ * @brief What follows a path proper, such as a URL's "?q#f".
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return the text from the first terminator to the end; empty when there is
+ *         none.
+ */
+struct dj_path_label
+d_path_span_rest(
     const struct dj_path_span* _span
 );
-struct dj_path_span d_path_span_parent(
+
+/**
+ * @brief A path less its last label: its anchor kept, its rest dropped.
+ *
+ * @param[in] _span  the path; NULL is the empty path.
+ * @return the parent; the path itself at level 0.
+ */
+struct dj_path_span
+d_path_span_parent(
     const struct dj_path_span* _span
 );
 
@@ -199,11 +271,22 @@ struct dj_path_span d_path_span_parent(
 // D_PATH_GRAMMAR_FOLD_CASE, and anchors alike, any separator matching any
 // other; the first path's grammar decides. A path is in the prefix order:
 // starts_with says whether _prefix is _span or an ancestor of it.
-bool d_path_label_equal(
+/**
+ * @brief Whether two labels are the same in a grammar.
+ *
+ * @param[in] _a        one label.
+ * @param[in] _b        the other.
+ * @param[in] _grammar  the grammar, for its case folding.
+ * @return true when they have one length and the same bytes, ASCII case ignored
+ *         under D_PATH_GRAMMAR_FOLD_CASE.
+ */
+bool
+d_path_label_equal(
     struct dj_path_label          _a,
     struct dj_path_label          _b,
     const struct dj_path_grammar* _grammar
 );
+
 /**
  * @brief The level of two paths' meet: the labels they share from the anchor.
  *
@@ -212,11 +295,21 @@ bool d_path_label_equal(
  * @return the labels in common, or D_PATH_SPAN_NO_MEET for paths in
  *         different anchors - one anchored and one not, among them.
  */
-size_t d_path_span_meet(
+size_t
+d_path_span_meet(
     const struct dj_path_span* _a,
     const struct dj_path_span* _b
 );
-bool d_path_span_starts_with(
+
+/**
+ * @brief Whether one path is another or an ancestor of it.
+ *
+ * @param[in] _span    the path.
+ * @param[in] _prefix  the path that may begin it.
+ * @return true when _prefix is _span or an ancestor of it, in one anchor.
+ */
+bool
+d_path_span_starts_with(
     const struct dj_path_span* _span,
     const struct dj_path_span* _prefix
 );
@@ -240,11 +333,13 @@ bool d_path_span_starts_with(
  * @return the bytes the whole rendering takes, its terminator aside: more
  *         than `_size - 1` says it was cut short, as snprintf's answer does.
  */
-size_t d_path_span_render(
+size_t
+d_path_span_render(
     const struct dj_path_span* _span,
     char*                      _buf,
     size_t                     _size
 );
+
 /**
  * @brief Writes `_more` taken from `_base`: `_more` alone where it is
  *        anchored, and otherwise `_base`'s labels then `_more`'s, rendered as
@@ -257,7 +352,8 @@ size_t d_path_span_render(
  * @param[in]  _size  capacity of `_buf`, in bytes.
  * @return the bytes the whole rendering takes, as d_path_span_render's.
  */
-size_t d_path_span_render_join(
+size_t
+d_path_span_render_join(
     const struct dj_path_span* _base,
     const struct dj_path_span* _more,
     char*                      _buf,

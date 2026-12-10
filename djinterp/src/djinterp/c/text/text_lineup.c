@@ -1,31 +1,34 @@
 /*******************************************************************************
 * djinterp [c][text]                                               text_lineup.c
 *
-*   String arrays, and tokens laid out in aligned, wrapped columns.
+* String arrays, and tokens laid out in aligned, wrapped columns.
 *
-*   d_text_lineup measures once - each token's length, the slot width, the
-* first line's padding and room - then writes the first line and each line
-* after it with the same three steps: the tokens that fit (one, at least),
-* each padded to its slot, then the line's end. The 2025.12.17 original wrote
-* the first line and the others with two copies of that loop; they are one
-* helper here, and the output is the same.
+*   d_text_lineup measures once - each token's length, the slot width, the first
+* line's padding and room - then writes the first line and each line after it
+* with the same three steps: the tokens that fit (one, at least), each padded to
+* its slot, then the line's end. The 2025.12.17 original wrote the first line
+* and the others with two copies of that loop; they are one helper here, and the
+* output is the same.
 *
 *
 * path:      /src/djinterp/c/text/text_lineup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.17
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_lineup.h"  // corresponding
-                                                          // header
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memset, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"    // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup, d_strcpy_s
+#include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
+#include "../../../../inc/djinterp/c/container/container_codes.h"  // d_container_ok
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================
@@ -54,7 +57,8 @@ d_string_array_new(
 
     if (_capacity > 0u)
     {
-        array->elements = (char**)calloc(_capacity, sizeof(char*));
+        array->elements = (char**)calloc(_capacity,
+                                         sizeof(char*));
 
         if (!array->elements)
         {
@@ -126,7 +130,9 @@ d_string_array_reserve(
 
     while (capacity < _min_capacity)
     {
-        if (d_ckd_mul(&capacity, capacity, (size_t)2u))
+        if (d_ckd_mul(&capacity,
+                      capacity,
+                      (size_t)2u))
         {
             capacity = _min_capacity;
 
@@ -134,12 +140,15 @@ d_string_array_reserve(
         }
     }
 
-    if (d_ckd_mul(&bytes, capacity, sizeof(char*)))
+    if (d_ckd_mul(&bytes,
+                  capacity,
+                  sizeof(char*)))
     {
         return false;
     }
 
-    grown = (char**)realloc(_array->elements, bytes);
+    grown = (char**)realloc(_array->elements,
+                            bytes);
 
     if (!grown)
     {
@@ -175,7 +184,8 @@ d_string_array_append(
         return false;
     }
 
-    if (!d_string_array_reserve(_array, _array->count + 1u))
+    if (!d_string_array_reserve(_array,
+                                _array->count + 1u))
     {
         return false;
     }
@@ -193,11 +203,14 @@ d_string_array_append(
     return true;
 }
 
-/*
-d_internal_digits_u
-  The decimal digits in _value.
-*/
-static size_t
+/**
+ * @brief The decimal digits in _value.
+ *
+ * @param[in] _value  the number.
+ * @return how many digits, 1 for 0.
+ */
+static
+size_t
 d_internal_digits_u(
     unsigned long _value
 )
@@ -213,14 +226,22 @@ d_internal_digits_u(
     return digits;
 }
 
-/*
-d_internal_series_entry
-  Writes one series entry - _prefix, the number, _suffix - into a new
-string of _size bytes, the widest any entry needs. The number is formatted
-in place, where the padding has room; the original went through a 64-byte
-array, which cut a padding past 63 short.
-*/
-static char*
+/**
+ * @brief Writes one series entry - _prefix, the number, _suffix - into a new
+ *        string of _size bytes, the widest any entry needs.
+ *
+ * @param[in] _value         the number.
+ * @param[in] _prefix        written before it; may be NULL.
+ * @param[in] _suffix        written after it; may be NULL.
+ * @param[in] _zero_padding  the digits the number is padded to with zeros.
+ * @param[in] _size          the string's size, the widest entry's and its NUL.
+ * @return the entry, which the caller frees; NULL without memory.
+ *
+ * The number is formatted in place, where the padding has room; the original
+ * went through a 64-byte array, which cut a padding past 63 short.
+ */
+static
+char*
 d_internal_series_entry(
     long        _value,
     const char* _prefix,
@@ -241,12 +262,19 @@ d_internal_series_entry(
         return NULL;
     }
 
-    memcpy(entry, _prefix ? _prefix : "", before);
+    memcpy(entry,
+           _prefix ? _prefix : "",
+           before);
 
-    length = ( (_zero_padding > 0u) && (_value >= 0) )
-                 ? snprintf(entry + before, _size - before, "%0*ld", width,
-                            _value)
-                 : snprintf(entry + before, _size - before, "%ld", _value);
+    length = ( (_zero_padding > 0u) &&
+               (_value >= 0) ) ? snprintf(entry + before,
+                                          _size - before,
+                                          "%0*ld",
+                                          width,
+                                          _value) : snprintf(entry + before,
+                                                             _size - before,
+                                                             "%ld",
+                                                             _value);
 
     if ( (length < 0) ||
          ((size_t)length >= (_size - before)) )
@@ -297,27 +325,38 @@ d_string_array_generate_series_capacity(
     const unsigned long     b     = (_end < 0) ? (0ul - (unsigned long)_end)
                                                : (unsigned long)_end;
 
-    if ( (_step == 0) ||
-         ( (_step > 0) && (_start > _end) ) ||
-         ( (_step < 0) && (_start < _end) ) )
+    if ( (_step == 0)        ||
+         ( (_step > 0) &&
+           (_start > _end) ) ||
+         ( (_step < 0) &&
+           (_start < _end) ) )
     {
         return NULL;
     }
 
     count = (size_t)(span / (long)_step) + 1u;
 
-    if (d_ckd_add(&capacity, count, _additional_capacity))
+    if (d_ckd_add(&capacity,
+                  count,
+                  _additional_capacity))
     {
         return NULL;
     }
 
     digits = d_internal_digits_u((a > b) ? a : b);
     digits = (_zero_padding > digits) ? _zero_padding : digits;
-    digits += ( (_start < 0) || (_end < 0) ) ? 1u : 0u;
+    digits += ( (_start < 0) ||
+                (_end < 0) ) ? 1u : 0u;
 
-    if ( d_ckd_add(&size, digits, (size_t)1u) ||
-         d_ckd_add(&size, size, _prefix ? strlen(_prefix) : 0u) ||
-         d_ckd_add(&size, size, _suffix ? strlen(_suffix) : 0u) )
+    if ( (d_ckd_add(&size,
+                    digits,
+                    (size_t)1u))                     ||
+         (d_ckd_add(&size,
+                    size,
+                    _prefix ? strlen(_prefix) : 0u)) ||
+         (d_ckd_add(&size,
+                    size,
+                    _suffix ? strlen(_suffix) : 0u)) )
     {
         return NULL;
     }
@@ -333,8 +372,11 @@ d_string_array_generate_series_capacity(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        array->elements[i] = d_internal_series_entry(value, _prefix, _suffix,
-                                                     _zero_padding, size);
+        array->elements[i] = d_internal_series_entry(value,
+                                                     _prefix,
+                                                     _suffix,
+                                                     _zero_padding,
+                                                     size);
 
         if (!array->elements[i])
         {
@@ -364,11 +406,14 @@ d_string_array_generate_series(
     size_t      _zero_padding
 )
 {
-    return d_string_array_generate_series_capacity(_start, _end, _step,
-                                                   _prefix, _suffix,
-                                                   _zero_padding, 0u);
+    return d_string_array_generate_series_capacity(_start,
+                                                   _end,
+                                                   _step,
+                                                   _prefix,
+                                                   _suffix,
+                                                   _zero_padding,
+                                                   0u);
 }
-
 
 //==============================================================================
 // 2.  LINEUP
@@ -390,41 +435,61 @@ struct dj_internal_lineup
     bool                                  outdent_suffix;
 };
 
-/*
-d_internal_lineup_put
-  Appends a string; NULL appends nothing.
-*/
-static bool
+/**
+ * @brief Appends a string; NULL appends nothing.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _string  the string, NUL-terminated; may be NULL.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
 d_internal_lineup_put(
     struct dj_text_buffer* _out,
     const char*            _string
 )
 {
-    return (_string == NULL) ||
-           d_container_ok(d_text_buffer_append_string(_out, _string));
+    return ( (_string == NULL) ||
+             (d_container_ok(d_text_buffer_append_string(_out,
+                                                         _string))) );
 }
 
-/*
-d_internal_lineup_spaces
-  Appends _count spaces; 0 appends nothing (the buffer refuses a count of 0).
-*/
-static bool
+/**
+ * @brief Appends _count spaces; 0 appends nothing (the buffer refuses a count
+ *        of 0).
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _count  how many spaces.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
 d_internal_lineup_spaces(
     struct dj_text_buffer* _out,
     size_t                 _count
 )
 {
-    return (_count == 0u) ||
-           d_container_ok(d_text_buffer_append_chars(_out, ' ', _count));
+    return ( (_count == 0u) ||
+             (d_container_ok(d_text_buffer_append_chars(_out,
+                                                        ' ',
+                                                        _count))) );
 }
 
-/*
-d_internal_lineup_token
-  Writes one token padded to its slot: right-aligned by default, or left or
-centred by flag. With PAD_AFTER_SEPARATOR, a left or centred token's
-separator goes before the padding, and *_separator is cleared to say so.
-*/
-static bool
+/**
+ * @brief Writes one token padded to its slot: right-aligned by default, or left
+ *        or centred by flag.
+ *
+ * @param[in]     _l          the layout being written.
+ * @param[in]     _index      the token's index.
+ * @param[in,out] _separator  true while the separator is still to write;
+ *                            cleared when it goes before the padding.
+ * @return true, or false when the buffer could not grow.
+ *
+ * With PAD_AFTER_SEPARATOR, a left or centred token's separator goes before the
+ * padding, and *_separator is cleared to say so.
+ */
+static
+bool
 d_internal_lineup_token(
     const struct dj_internal_lineup* _l,
     size_t                           _index,
@@ -436,26 +501,31 @@ d_internal_lineup_token(
     const size_t      pad   = _l->same_length
                                   ? 0u
                                   : (_l->slot - _l->lengths[_index]);
-    const bool        early = D_TEXT_LINEUP_PADS_AFTER_SEPARATOR(flags) &&
-                              *_separator;
+    const bool        early = ( (D_TEXT_LINEUP_PADS_AFTER_SEPARATOR(flags)) &&
+                                (*_separator) );
     size_t            before;
 
     if (pad == 0u)
     {
-        return d_internal_lineup_put(_l->out, token);
+        return d_internal_lineup_put(_l->out,
+                                     token);
     }
 
     if ( (!D_TEXT_LINEUP_ALIGNS_TOKEN_LEFT(flags)) &&
          (!D_TEXT_LINEUP_ALIGNS_TOKEN_CENTER(flags)) )
     {
-        return d_internal_lineup_spaces(_l->out, pad) &&
-               d_internal_lineup_put(_l->out, token);
+        return ( (d_internal_lineup_spaces(_l->out,
+                                           pad)) &&
+                 (d_internal_lineup_put(_l->out,
+                                        token)) );
     }
 
     before = D_TEXT_LINEUP_ALIGNS_TOKEN_LEFT(flags) ? 0u : (pad / 2u);
 
-    if ( (!d_internal_lineup_spaces(_l->out, before)) ||
-         (!d_internal_lineup_put(_l->out, token)) )
+    if ( (!d_internal_lineup_spaces(_l->out,
+                                    before)) ||
+         (!d_internal_lineup_put(_l->out,
+                                 token)) )
     {
         return false;
     }
@@ -464,21 +534,28 @@ d_internal_lineup_token(
     {
         *_separator = false;
 
-        if (!d_internal_lineup_put(_l->out, _l->tmpl->separator))
+        if (!d_internal_lineup_put(_l->out,
+                                   _l->tmpl->separator))
         {
             return false;
         }
     }
 
-    return d_internal_lineup_spaces(_l->out, pad - before);
+    return d_internal_lineup_spaces(_l->out,
+                                    pad - before);
 }
 
-/*
-d_internal_lineup_row
-  Writes the tokens from *_index that fit in _width, at least one, each with
-the separator that follows it; advances *_index past them.
-*/
-static bool
+/**
+ * @brief Writes the tokens from *_index that fit in _width, at least one, each
+ *        with the separator that follows it; advances *_index past them.
+ *
+ * @param[in]     _l      the layout being written.
+ * @param[in,out] _index  the first token; moved past those written.
+ * @param[in]     _width  the room on the line.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
 d_internal_lineup_row(
     const struct dj_internal_lineup* _l,
     size_t*                          _index,
@@ -490,7 +567,8 @@ d_internal_lineup_row(
     while (*_index < _l->count)
     {
         const bool   last   = (*_index == (_l->count - 1u));
-        const bool   trails = (!last) || _l->tmpl->separator_after;
+        const bool   trails = ( (!last) ||
+                                (_l->tmpl->separator_after) );
         const size_t space  = _l->slot +
                               (trails ? _l->separator_length : 0u);
         bool         separator;
@@ -501,15 +579,19 @@ d_internal_lineup_row(
             break;
         }
 
-        separator = (_l->tmpl->separator != NULL) && trails;
+        separator = ( (_l->tmpl->separator != NULL) &&
+                      (trails) );
 
-        if (!d_internal_lineup_token(_l, *_index, &separator))
+        if (!d_internal_lineup_token(_l,
+                                     *_index,
+                                     &separator))
         {
             return false;
         }
 
-        if ( separator &&
-             (!d_internal_lineup_put(_l->out, _l->tmpl->separator)) )
+        if ( (separator) &&
+             (!d_internal_lineup_put(_l->out,
+                                     _l->tmpl->separator)) )
         {
             return false;
         }
@@ -521,12 +603,16 @@ d_internal_lineup_row(
     return true;
 }
 
-/*
-d_internal_lineup_align_suffix
-  Pads the line begun at _line_start so a line suffix ends at the line's
-width, where there is room.
-*/
-static bool
+/**
+ * @brief Pads the line begun at _line_start so a line suffix ends at the line's
+ *        width, where there is room.
+ *
+ * @param[in] _l           the layout being written.
+ * @param[in] _line_start  where the line begins in the buffer.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
 d_internal_lineup_align_suffix(
     const struct dj_internal_lineup* _l,
     size_t                           _line_start
@@ -544,14 +630,22 @@ d_internal_lineup_align_suffix(
                                     _l->line_suffix_length);
 }
 
-/*
-d_internal_lineup_line_end
-  Ends a line. The last takes the suffix, then the line suffix where
-LINE_SUFFIX_AFTER_SUFFIX asks; any other takes the line suffix and a
-newline. A right-aligned line suffix is padded out on the last line, and on
-the others where the suffix is outdented.
-*/
-static bool
+/**
+ * @brief Ends a line.
+ *
+ * @param[in] _l           the layout being written.
+ * @param[in] _line_start  where the line begins in the buffer.
+ * @param[in] _last        true for the last line.
+ * @param[in] _suffix      the whole layout's suffix; may be NULL.
+ * @return true, or false when the buffer could not grow.
+ *
+ * The last takes the suffix, then the line suffix where
+ * LINE_SUFFIX_AFTER_SUFFIX asks; any other takes the line suffix and a newline.
+ * A right-aligned line suffix is padded out on the last line, and on the others
+ * where the suffix is outdented.
+ */
+static
+bool
 d_internal_lineup_line_end(
     const struct dj_internal_lineup* _l,
     size_t                           _line_start,
@@ -560,13 +654,14 @@ d_internal_lineup_line_end(
 )
 {
     const uint32_t flags = _l->tmpl->flags;
-    const bool     has   = (_l->tmpl->line_suffix != NULL) &&
-                           (_l->line_suffix_length > 0u);
+    const bool     has   = ( (_l->tmpl->line_suffix != NULL) &&
+                             (_l->line_suffix_length > 0u) );
     const bool     right = D_TEXT_LINEUP_RIGHT_ALIGNS_LINE_SUFFIX(flags);
 
     if (_last)
     {
-        if (!d_internal_lineup_put(_l->out, _suffix))
+        if (!d_internal_lineup_put(_l->out,
+                                   _suffix))
         {
             return false;
         }
@@ -577,29 +672,40 @@ d_internal_lineup_line_end(
             return true;
         }
 
-        return ( (!right) ||
-                 d_internal_lineup_align_suffix(_l, _line_start) ) &&
-               d_internal_lineup_put(_l->out, _l->tmpl->line_suffix);
+        return ( ( (!right) ||
+                   (d_internal_lineup_align_suffix(_l,
+                                                   _line_start)) ) &&
+                 (d_internal_lineup_put(_l->out,
+                                        _l->tmpl->line_suffix)) );
     }
 
-    if ( has &&
-         ( ( right &&
-             _l->outdent_suffix &&
-             (!d_internal_lineup_align_suffix(_l, _line_start)) ) ||
-           (!d_internal_lineup_put(_l->out, _l->tmpl->line_suffix)) ) )
+    if ( (has) &&
+         ( ( (right)              &&
+             (_l->outdent_suffix) &&
+             (!d_internal_lineup_align_suffix(_l,
+                                              _line_start)) ) ||
+           (!d_internal_lineup_put(_l->out,
+                                   _l->tmpl->line_suffix)) ) )
     {
         return false;
     }
 
-    return d_internal_lineup_put(_l->out, "\n");
+    return d_internal_lineup_put(_l->out,
+                                 "\n");
 }
 
-/*
-d_internal_lineup_unwrapped
-  A line width of 0: the prefix, the tokens and their separators, and the
-suffix, on one line with no padding.
-*/
-static bool
+/**
+ * @brief A line width of 0: the prefix, the tokens and their separators, and
+ *        the suffix, on one line with no padding.
+ *
+ * @param[in]     _template  the layout's template.
+ * @param[in,out] _out       the buffer written to.
+ * @param[in]     _prefix    written first; may be NULL.
+ * @param[in]     _suffix    written last; may be NULL.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
 d_internal_lineup_unwrapped(
     const struct dj_text_lineup_template* _template,
     struct dj_text_buffer*                _out,
@@ -609,36 +715,49 @@ d_internal_lineup_unwrapped(
 {
     const size_t count = _template->tokens->count;
 
-    if ( (!d_internal_lineup_put(_out, _prefix)) ||
-         ( _template->separator_before &&
-           (!d_internal_lineup_put(_out, _template->separator)) ) )
+    if ( (!d_internal_lineup_put(_out,
+                                 _prefix)) ||
+         ( (_template->separator_before) &&
+           (!d_internal_lineup_put(_out,
+                                   _template->separator)) ) )
     {
         return false;
     }
 
     for (size_t i = 0u; i < count; ++i)
     {
-        if (!d_internal_lineup_put(_out, _template->tokens->elements[i]))
+        if (!d_internal_lineup_put(_out,
+                                   _template->tokens->elements[i]))
         {
             return false;
         }
 
-        if ( ( (i < (count - 1u)) || _template->separator_after ) &&
-             (!d_internal_lineup_put(_out, _template->separator)) )
+        if ( ( (i < (count - 1u)) ||
+               (_template->separator_after) ) &&
+             (!d_internal_lineup_put(_out,
+                                     _template->separator)) )
         {
             return false;
         }
     }
 
-    return d_internal_lineup_put(_out, _suffix);
+    return d_internal_lineup_put(_out,
+                                 _suffix);
 }
 
-/*
-d_internal_lineup_measure
-  Each token's length, the slot (the widest, or the minimum width, which
-also ends "all the same length"), and the room on a line after the first.
-*/
-static void
+/**
+ * @brief Each token's length, the slot (the widest, or the minimum width, which
+ *        also ends "all the same length"), and the room on a line after the
+ *        first.
+ *
+ * @param[in,out] _l                   the layout being written.
+ * @param[out]    _lengths             receives each token's length.
+ * @param[in]     _line_prefix_length  the line prefix's length.
+ * @param[out]    _content_width       receives the room on a line after the
+ *                                     first.
+ */
+static
+void
 d_internal_lineup_measure(
     struct dj_internal_lineup* _l,
     size_t*                    _lengths,
@@ -677,11 +796,15 @@ d_internal_lineup_measure(
     return;
 }
 
-/*
-d_internal_lineup_less
-  _width less _amount, or 0 where _amount is not less than it.
-*/
-static size_t
+/**
+ * @brief _width less _amount, or 0 where _amount is not less than it.
+ *
+ * @param[in] _width   the width.
+ * @param[in] _amount  what to take from it.
+ * @return the difference, or 0.
+ */
+static
+size_t
 d_internal_lineup_less(
     size_t _width,
     size_t _amount
@@ -690,15 +813,26 @@ d_internal_lineup_less(
     return (_amount < _width) ? (_width - _amount) : 0u;
 }
 
-/*
-d_internal_lineup_first_line
-  Writes the first line's opening - the line prefix where it is indented,
-the prefix, the padding that lines its slots up with the lines below, and a
-leading separator - then its tokens and its end. The room left for tokens
-follows the original's arithmetic exactly, including a line prefix as wide
-as the line, which it leaves in the room.
-*/
-static bool
+/**
+ * @brief Writes the first line's opening - the line prefix where it is
+ *        indented, the prefix, the padding that lines its slots up with the
+ *        lines below, and a leading separator - then its tokens and its end.
+ *
+ * @param[in]     _l                   the layout being written.
+ * @param[in,out] _index               the first token; moved past those
+ *                                     written.
+ * @param[in]     _prefix              the layout's prefix; may be NULL.
+ * @param[in]     _suffix              the layout's suffix; may be NULL.
+ * @param[in]     _indent_prefix       true when the first line takes the line
+ *                                     prefix.
+ * @param[in]     _line_prefix_length  the line prefix's length.
+ * @return true, or false when the buffer could not grow.
+ *
+ * The room left for tokens follows the original's arithmetic exactly, including
+ * a line prefix as wide as the line, which it leaves in the room.
+ */
+static
+bool
 d_internal_lineup_first_line(
     const struct dj_internal_lineup* _l,
     size_t*                          _index,
@@ -714,7 +848,8 @@ d_internal_lineup_first_line(
     size_t       padding       = 0u;
     size_t       room          = _l->line_width;
 
-    if ( (slot_size != 0u) && _indent_prefix )
+    if ( (slot_size != 0u) &&
+         (_indent_prefix) )
     {
         padding = (slot_size - (prefix_length % slot_size)) % slot_size;
     }
@@ -724,28 +859,35 @@ d_internal_lineup_first_line(
                     (prefix_length % slot_size) ) % slot_size;
     }
 
-    if ( _indent_prefix &&
+    if ( (_indent_prefix) &&
          (_line_prefix_length < room) )
     {
         room -= _line_prefix_length;
     }
 
-    room = d_internal_lineup_less(room, prefix_length);
-    room = d_internal_lineup_less(room, padding);
-    room = d_internal_lineup_less(room, _l->line_suffix_length);
+    room = d_internal_lineup_less(room,
+                                  prefix_length);
+    room = d_internal_lineup_less(room,
+                                  padding);
+    room = d_internal_lineup_less(room,
+                                  _l->line_suffix_length);
 
-    if ( ( _indent_prefix &&
-           (!d_internal_lineup_put(_l->out, _l->tmpl->line_prefix)) ) ||
-         (!d_internal_lineup_put(_l->out, _prefix)) ||
-         (!d_internal_lineup_spaces(_l->out, padding)) )
+    if ( ( (_indent_prefix) &&
+           (!d_internal_lineup_put(_l->out,
+                                   _l->tmpl->line_prefix)) ) ||
+         (!d_internal_lineup_put(_l->out,
+                                 _prefix))                   ||
+         (!d_internal_lineup_spaces(_l->out,
+                                    padding)) )
     {
         return false;
     }
 
-    if ( _l->tmpl->separator_before &&
+    if ( (_l->tmpl->separator_before) &&
          (_l->tmpl->separator != NULL) )
     {
-        if (!d_internal_lineup_put(_l->out, _l->tmpl->separator))
+        if (!d_internal_lineup_put(_l->out,
+                                   _l->tmpl->separator))
         {
             return false;
         }
@@ -754,9 +896,54 @@ d_internal_lineup_first_line(
                    ? (room - _l->separator_length) : 0u;
     }
 
-    return d_internal_lineup_row(_l, _index, room) &&
-           d_internal_lineup_line_end(_l, line_start, *_index >= _l->count,
-                                      _suffix);
+    return ( (d_internal_lineup_row(_l,
+                                    _index,
+                                    room)) &&
+             (d_internal_lineup_line_end(_l,
+                                         line_start,
+                                         *_index >= _l->count,
+                                         _suffix)) );
+}
+
+/**
+ * @brief Writes the lines after the first: each its line prefix, the tokens
+ *        that fit, and its ending.
+ *
+ * @param[in]     _l              the layout being written.
+ * @param[in,out] _index          the first token still to write; moved past
+ *                                every token.
+ * @param[in]     _content_width  the room on a line after its prefix.
+ * @param[in]     _suffix         the whole layout's suffix; may be NULL.
+ * @return true, or false when the buffer could not grow.
+ */
+static
+bool
+d_internal_lineup_lines(
+    const struct dj_internal_lineup* _l,
+    size_t*                          _index,
+    size_t                           _content_width,
+    const char*                      _suffix
+)
+{
+    bool ok = true;
+
+    while ( (ok) &&
+            (*_index < _l->count) )
+    {
+        const size_t line_start = d_text_buffer_length(_l->out);
+
+        ok = ( (d_internal_lineup_put(_l->out,
+                                      _l->tmpl->line_prefix)) &&
+               (d_internal_lineup_row(_l,
+                                      _index,
+                                      _content_width))        &&
+               (d_internal_lineup_line_end(_l,
+                                           line_start,
+                                           *_index >= _l->count,
+                                           _suffix)) );
+    }
+
+    return ok;
 }
 
 /*
@@ -784,8 +971,8 @@ d_text_lineup(
     size_t                    line_prefix_length;
     bool                      ok;
 
-    if ( (!_template) ||
-         (!_template->tokens) ||
+    if ( (!_template)                     ||
+         (!_template->tokens)             ||
          (_template->tokens->count == 0u) ||
          (!_text_buffer) )
     {
@@ -796,25 +983,30 @@ d_text_lineup(
 
     if (_line_width == 0u)
     {
-        ok = d_internal_lineup_unwrapped(_template, _text_buffer, _prefix,
+        ok = d_internal_lineup_unwrapped(_template,
+                                         _text_buffer,
+                                         _prefix,
                                          _suffix);
 
         if (!ok)
         {
             (void)d_text_buffer_consume_back(
-                _text_buffer, d_text_buffer_length(_text_buffer) - start);
+                      _text_buffer,
+                      d_text_buffer_length(_text_buffer) - start);
         }
 
         return ok;
     }
 
-    if ( ( _prefix &&
+    if ( ( (_prefix)                       &&
            (strlen(_prefix) > _line_width) &&
            (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_PREFIX(_template->flags)) ) ||
-         ( _suffix &&
+         ( (_suffix)                       &&
            (strlen(_suffix) > _line_width) &&
            (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_SUFFIX(_template->flags)) ) ||
-         d_ckd_mul(&bytes, _template->tokens->count, sizeof(size_t)) )
+         (d_ckd_mul(&bytes,
+                    _template->tokens->count,
+                    sizeof(size_t))) )
     {
         return false;
     }
@@ -839,29 +1031,29 @@ d_text_lineup(
     l.line_width         = _line_width;
     l.outdent_suffix     = _outdent_suffix;
 
-    d_internal_lineup_measure(&l, lengths, line_prefix_length,
+    d_internal_lineup_measure(&l,
+                              lengths,
+                              line_prefix_length,
                               &content_width);
 
-    ok = d_internal_lineup_first_line(&l, &index, _prefix, _suffix,
-                                      _indent_prefix, line_prefix_length);
-
-    while ( ok &&
-            (index < l.count) )
-    {
-        const size_t line_start = d_text_buffer_length(_text_buffer);
-
-        ok = d_internal_lineup_put(_text_buffer, _template->line_prefix) &&
-             d_internal_lineup_row(&l, &index, content_width) &&
-             d_internal_lineup_line_end(&l, line_start, index >= l.count,
-                                        _suffix);
-    }
+    ok = ( (d_internal_lineup_first_line(&l,
+                                         &index,
+                                         _prefix,
+                                         _suffix,
+                                         _indent_prefix,
+                                         line_prefix_length)) &&
+           (d_internal_lineup_lines(&l,
+                                    &index,
+                                    content_width,
+                                    _suffix)) );
 
     free(lengths);
 
     if (!ok)
     {
         (void)d_text_buffer_consume_back(
-            _text_buffer, d_text_buffer_length(_text_buffer) - start);
+                  _text_buffer,
+                  d_text_buffer_length(_text_buffer) - start);
     }
 
     return ok;

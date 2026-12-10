@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_smoke_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_smoke_tests.h"  // corresponding header
 // std
@@ -36,7 +36,7 @@
 struct dj_tests_arg_smoke_tag
 {
     struct dj_tests_arg_run* run;
-    const char*             label;
+    const char*              label;
 };
 
 // dj_tests_arg_smoke_values
@@ -74,8 +74,8 @@ struct dj_tests_arg_smoke_hooks
  *
  * An option's callback: notes its label and the first value it was given.
  */
-static
-int d_tests_arg_smoke_on_values(
+static int
+d_tests_arg_smoke_on_values(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -109,8 +109,8 @@ int d_tests_arg_smoke_on_values(
  *
  * A flag's callback: notes its label.
  */
-static
-int d_tests_arg_smoke_on_flag(
+static int
+d_tests_arg_smoke_on_flag(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -137,8 +137,8 @@ int d_tests_arg_smoke_on_flag(
  *
  * A command's callback: notes its label.
  */
-static
-int d_tests_arg_smoke_on_command(
+static int
+d_tests_arg_smoke_on_command(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -166,8 +166,8 @@ int d_tests_arg_smoke_on_command(
  * A main of the kind D_ARG_PARSE is written for: what the macro returns when
  * the parse ends the program, and 42 when the program goes on.
  */
-static
-int d_tests_arg_smoke_entry(
+static int
+d_tests_arg_smoke_entry(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char**                _argv
@@ -195,8 +195,8 @@ int d_tests_arg_smoke_entry(
  * Ends a parse as d_arg_parser_exit does, and compares the code and what
  * was written to each output with what was expected.
  */
-static
-bool d_tests_arg_smoke_ended(
+static bool
+d_tests_arg_smoke_ended(
     struct dj_tests_arg_run* _run,
     int                      _status,
     int                      _code,
@@ -228,8 +228,8 @@ bool d_tests_arg_smoke_ended(
  * Binds each of the variables to an option or a flag of its own, through
  * the built-in type descriptors.
  */
-static
-void d_tests_arg_smoke_bind(
+static void
+d_tests_arg_smoke_bind(
     struct dj_arg_command*            _app,
     struct dj_tests_arg_smoke_values* _values
 )
@@ -240,22 +240,22 @@ void d_tests_arg_smoke_bind(
                                          d_arg_type_builtin(D_ARG_BUILTIN_INT),
                                          NULL);
     (void)d_arg_command_add_option_bound(
-              _app,
-              "--ratio",
-              &_values->ratio,
-              d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
-              NULL);
+        _app,
+        "--ratio",
+        &_values->ratio,
+        d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
+        NULL);
     (void)d_arg_command_add_flag_bound(_app,
                                        "-v",
                                        &_values->verbosity,
                                        d_arg_type_builtin(D_ARG_BUILTIN_INT),
                                        NULL);
     (void)d_arg_command_add_option_bound(
-              _app,
-              "--name",
-              &_values->name,
-              d_arg_type_builtin(D_ARG_BUILTIN_STRING),
-              NULL);
+        _app,
+        "--name",
+        &_values->name,
+        d_arg_type_builtin(D_ARG_BUILTIN_STRING),
+        NULL);
     (void)d_arg_command_add_flag_bound(_app,
                                        "--on",
                                        &_values->on,
@@ -277,8 +277,8 @@ void d_tests_arg_smoke_bind(
  * subcommand's, and the root's parse-complete and final callbacks - each with
  * its own context.
  */
-static
-void d_tests_arg_smoke_hook(
+static void
+d_tests_arg_smoke_hook(
     struct dj_tests_arg_run*         _run,
     struct dj_arg_command*           _app,
     struct dj_tests_arg_smoke_hooks* _hooks
@@ -332,22 +332,22 @@ void d_tests_arg_smoke_hook(
  * Adds an option under a name already taken, and compares the definition
  * error it records with CLI11's OptionAlreadyAdded message.
  */
-static
-bool d_tests_arg_smoke_refuses(
+static bool
+d_tests_arg_smoke_refuses(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    static const char TAKEN[] =
+    static const char                 TAKEN[] =
         "cannot add '--alpha': long name '--alpha' already used by "
         "'--alpha'";
-    const struct dj_arg_error* const  error =
+    const struct dj_arg_error* const  error   =
         d_arg_parser_definition_error(&_run->parser);
-    const struct dj_arg_option* const again =
+    const struct dj_arg_option* const again   =
         d_arg_command_add_option(_app,
                                  "--alpha",
                                  NULL);
-    const bool                       same  =
+    const bool                        same    =
         d_tests_arg_same("definition error",
                          d_pack_text_from_cstr(d_arg_error_message(error)),
                          TAKEN);
@@ -370,19 +370,20 @@ d_tests_arg_smoke_mixed
   - after `--` every argument is positional, an option's name included, and
     the `--` itself is left over
 */
-bool d_tests_arg_smoke_mixed(void)
+bool
+d_tests_arg_smoke_mixed(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--flag", "-o", "val", "a", "b", "--", "-c", "--flag"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "cmd app n=1 miss=[--] subs=[] order=[--flag|--opt|pos|pos|pos|pos]\n"
         "opt flag n=1 res=[true]\n"
         "opt opt n=1 res=[val]\n"
         "opt pos n=4 res=[a|b|-c|--flag]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_option(&run,
                                    "flag",
@@ -420,21 +421,22 @@ d_tests_arg_smoke_short_clusters
   - `-cval` gives `-c` the rest of its argument
   - an argument nothing takes is an ExtrasError naming the command
 */
-bool d_tests_arg_smoke_short_clusters(void)
+bool
+d_tests_arg_smoke_short_clusters(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "-ab", "-cval", "-bac", "7", "x"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "ERR ExtrasError 109: prog: The following argument was not "
         "expected: x\n"
         "cmd app n=1 miss=[x] subs=[] order=[-a|-b|-c|-b|-a|-c]\n"
         "opt a n=2 res=[true|true]\n"
         "opt b n=2 res=[true|true]\n"
         "opt c n=2 res=[val|7]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_all(&run,
                                 "a",
@@ -466,19 +468,20 @@ d_tests_arg_smoke_flag_values
   - a value given to the negated name is inverted: `--no-flag=0` is "true"
   - `-vvv` is the flag three times
 */
-bool d_tests_arg_smoke_flag_values(void)
+bool
+d_tests_arg_smoke_flag_values(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--flag=false", "--no-flag", "-vvv", "--no-flag=0", "--flag"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "cmd app n=1 miss=[] subs=[] "
         "order=[--flag|--flag|-v|-v|-v|--flag|--flag]\n"
         "opt flag n=4 res=[false|false|true|true]\n"
         "opt v n=3 res=[true|true|true]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_all(&run,
                                 "flag",
@@ -506,19 +509,20 @@ d_tests_arg_smoke_subcommands
   - naming the subcommand again uses it again: it counts two uses, and is
     listed once among the parent's subcommands
 */
-bool d_tests_arg_smoke_subcommands(void)
+bool
+d_tests_arg_smoke_subcommands(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "sub1", "--x", "1", "++", "--flag", "sub1", "--x", "2"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "cmd app n=1 miss=[] subs=[sub1] order=[--flag]\n"
         "cmd sub1 n=2 miss=[] subs=[] order=[--x|--x]\n"
         "opt flag n=1 res=[true]\n"
         "opt x n=2 res=[1|2]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_option(&run,
                                    "flag",
@@ -554,18 +558,19 @@ d_tests_arg_smoke_bound
   - a flag bound to an `int` counts its uses: `-vvv` is 3
   - a flag bound to a `bool` sets it
 */
-bool d_tests_arg_smoke_bound(void)
+bool
+d_tests_arg_smoke_bound(void)
 {
     static const char* const ARGS[] =
     {
         "--count", "7", "--ratio=0.25", "-vvv", "--name", "two words", "--on"
     };
-    static const char EXPECTED[] =
+    static const char                EXPECTED[] =
         "cmd app n=1 miss=[] subs=[] "
         "order=[--count|--ratio|-v|-v|-v|--name|--on]\n";
-    struct dj_tests_arg_run          run    = { 0 };
-    struct dj_arg_command*           app    = d_tests_arg_begin(&run);
-    struct dj_tests_arg_smoke_values values = { 0, 0.0, 0, NULL, false };
+    struct dj_tests_arg_run          run        = { 0 };
+    struct dj_arg_command*           app        = d_tests_arg_begin(&run);
+    struct dj_tests_arg_smoke_values values     = { 0, 0.0, 0, NULL, false };
 
     d_tests_arg_smoke_bind(app,
                            &values);
@@ -599,13 +604,14 @@ d_tests_arg_smoke_callbacks
   - then the command's parse-complete callback, then its subcommands'
     callbacks, then its final callback
 */
-bool d_tests_arg_smoke_callbacks(void)
+bool
+d_tests_arg_smoke_callbacks(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--b", "--a", "1", "sub"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "a 1\n"
         "b\n"
         "complete\n"
@@ -613,8 +619,8 @@ bool d_tests_arg_smoke_callbacks(void)
         "final\n"
         "cmd app n=1 miss=[] subs=[sub] order=[--b|--a]\n"
         "cmd sub n=1 miss=[] subs=[] order=[]\n";
-    struct dj_tests_arg_run         run   = { 0 };
-    struct dj_arg_command*          app   = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
     struct dj_tests_arg_smoke_hooks hooks =
     {
         { &run, "a" },
@@ -644,15 +650,16 @@ d_tests_arg_smoke_required
   Tests the following:
   - the parse fails with RequiredError, exit code 106, "--x is required"
 */
-bool d_tests_arg_smoke_required(void)
+bool
+d_tests_arg_smoke_required(void)
 {
-    static const char EXPECTED[] =
+    static const char           EXPECTED[] =
         "ERR RequiredError 106: --x is required\n"
         "cmd app n=1 miss=[] subs=[] order=[]\n"
         "opt x n=0 res=[]\n";
-    struct dj_tests_arg_run     run = { 0 };
-    struct dj_arg_command*      app = d_tests_arg_begin(&run);
-    struct dj_arg_option* const x   =
+    struct dj_tests_arg_run     run        = { 0 };
+    struct dj_arg_command*      app        = d_tests_arg_begin(&run);
+    struct dj_arg_option* const x          =
         d_tests_arg_watch_option(&run,
                                  "x",
                                  d_arg_command_add_option(app,
@@ -674,26 +681,27 @@ d_tests_arg_smoke_needs
   Tests the following:
   - the parse fails with RequiresError, exit code 107: "--a requires --b"
 */
-bool d_tests_arg_smoke_needs(void)
+bool
+d_tests_arg_smoke_needs(void)
 {
     static const char* const ARGS[] =
     {
         "--a"
     };
-    static const char EXPECTED[] =
+    static const char           EXPECTED[] =
         "ERR RequiresError 107: --a requires --b\n"
         "cmd app n=1 miss=[] subs=[] order=[--a]\n"
         "opt a n=1 res=[true]\n"
         "opt b n=0 res=[]\n";
-    struct dj_tests_arg_run     run = { 0 };
-    struct dj_arg_command*      app = d_tests_arg_begin(&run);
-    struct dj_arg_option* const a   =
+    struct dj_tests_arg_run     run        = { 0 };
+    struct dj_arg_command*      app        = d_tests_arg_begin(&run);
+    struct dj_arg_option* const a          =
         d_tests_arg_watch_option(&run,
                                  "a",
                                  d_arg_command_add_flag(app,
                                                         "--a",
                                                         NULL));
-    struct dj_arg_option* const b   =
+    struct dj_arg_option* const b          =
         d_tests_arg_watch_option(&run,
                                  "b",
                                  d_arg_command_add_flag(app,
@@ -716,26 +724,27 @@ d_tests_arg_smoke_excludes
   - the parse fails with ExcludesError, exit code 108, named from the
     option that excludes: "--c excludes --d"
 */
-bool d_tests_arg_smoke_excludes(void)
+bool
+d_tests_arg_smoke_excludes(void)
 {
     static const char* const ARGS[] =
     {
         "--d", "--c"
     };
-    static const char EXPECTED[] =
+    static const char           EXPECTED[] =
         "ERR ExcludesError 108: --c excludes --d\n"
         "cmd app n=1 miss=[] subs=[] order=[--d|--c]\n"
         "opt c n=1 res=[true]\n"
         "opt d n=1 res=[true]\n";
-    struct dj_tests_arg_run     run = { 0 };
-    struct dj_arg_command*      app = d_tests_arg_begin(&run);
-    struct dj_arg_option* const c   =
+    struct dj_tests_arg_run     run        = { 0 };
+    struct dj_arg_command*      app        = d_tests_arg_begin(&run);
+    struct dj_arg_option* const c          =
         d_tests_arg_watch_option(&run,
                                  "c",
                                  d_arg_command_add_flag(app,
                                                         "--c",
                                                         NULL));
-    struct dj_arg_option* const d   =
+    struct dj_arg_option* const d          =
         d_tests_arg_watch_option(&run,
                                  "d",
                                  d_arg_command_add_flag(app,
@@ -759,18 +768,19 @@ d_tests_arg_smoke_missing_value
     included
   - the option holds no value
 */
-bool d_tests_arg_smoke_missing_value(void)
+bool
+d_tests_arg_smoke_missing_value(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--opt"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "ERR ArgumentMismatch 114: --opt: 1 required  missing\n"
         "cmd app n=1 miss=[] subs=[] order=[]\n"
         "opt opt n=0 res=[]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_option(&run,
                                    "opt",
@@ -793,44 +803,44 @@ d_tests_arg_smoke_conversion
   - the variable keeps the value it had, where CLI11's holds whatever its
     conversion wrote before failing - 0, for `x7` into an `int`
 */
-bool d_tests_arg_smoke_conversion(void)
+bool
+d_tests_arg_smoke_conversion(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--count", "x7"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "ERR ConversionError 104: Could not convert: --count = x7\n"
         "cmd app n=1 miss=[] subs=[] order=[--count]\n"
         "opt count n=1 res=[x7]\n";
-    static const char MESSAGE[] =
+    static const char        MESSAGE[]  =
         "Could not convert: --count = x7\n"
         "Run with --help for more information.\n";
-    struct dj_tests_arg_run run   = { 0 };
-    struct dj_arg_command*  app   = d_tests_arg_begin(&run);
-    int                    count = 5;
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
+    int                      count      = 5;
 
-    (void)d_tests_arg_watch_option(
-              &run,
-              "count",
-              d_arg_command_add_option_bound(
-                  app,
-                  "--count",
-                  &count,
-                  d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                  NULL));
+    (void)d_tests_arg_watch_option(&run,
+                                   "count",
+                                   d_arg_command_add_option_bound(
+                                       app,
+                                       "--count",
+                                       &count,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                       NULL));
 
     const int  status   = d_tests_arg_parse(&run,
                                             ARGS,
                                             sizeof(ARGS) / sizeof(ARGS[0]));
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
-    const bool ended    = d_tests_arg_smoke_ended(
-                              &run,
-                              status,
-                              (int)D_ARG_EXIT_CONVERSION_ERROR,
-                              "",
-                              MESSAGE);
+    const bool ended    =
+        d_tests_arg_smoke_ended(&run,
+                                status,
+                                (int)D_ARG_EXIT_CONVERSION_ERROR,
+                                "",
+                                MESSAGE);
 
     d_tests_arg_end(&run);
 
@@ -848,26 +858,28 @@ d_tests_arg_smoke_definition_error
   - each parse reports the error, without parsing, until it is cleared
   - once cleared, the parse goes ahead with the definitions that were made
 */
-bool d_tests_arg_smoke_definition_error(void)
+bool
+d_tests_arg_smoke_definition_error(void)
 {
     static const char* const ARGS[] =
     {
         "--alpha", "1"
     };
-    static const char REFUSED[] =
+    static const char                 REFUSED[] =
         "ERR BadNameString 101: Long names strings require 2 dashes -ab\n"
         "cmd app n=0 miss=[] subs=[] order=[]\n"
         "opt alpha n=0 res=[]\n";
-    static const char PARSED[] =
+    static const char                 PARSED[]  =
         "cmd app n=1 miss=[] subs=[] order=[--alpha]\n"
         "opt alpha n=1 res=[1]\n";
-    struct dj_tests_arg_run           run   = { 0 };
-    struct dj_arg_command*            app   = d_tests_arg_begin(&run);
-    const struct dj_arg_error* const  error =
+    struct dj_tests_arg_run           run       = { 0 };
+    struct dj_arg_command*            app       = d_tests_arg_begin(&run);
+    const struct dj_arg_error* const  error     =
         d_arg_parser_definition_error(&run.parser);
-    const struct dj_arg_option* const bad   = d_arg_command_add_option(app,
-                                                                      "-ab",
-                                                                      NULL);
+    const struct dj_arg_option* const bad       =
+        d_arg_command_add_option(app,
+                                 "-ab",
+                                 NULL);
 
     (void)d_tests_arg_watch_option(&run,
                                    "alpha",
@@ -915,18 +927,19 @@ d_tests_arg_smoke_help
   - the parse ends with CallForHelp, after taking what came before it
   - d_arg_parser_exit returns 0 and writes CLI11's help to the output
 */
-bool d_tests_arg_smoke_help(void)
+bool
+d_tests_arg_smoke_help(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--count", "2", "--help"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "ERR CallForHelp 0: This should be caught in your main function, "
         "see examples\n"
         "cmd app n=1 miss=[] subs=[] order=[--count|--help]\n"
         "opt count n=1 res=[2]\n";
-    static const char HELP[] =
+    static const char        HELP[]     =
         "d\n"
         "\n"
         "\n"
@@ -936,8 +949,8 @@ bool d_tests_arg_smoke_help(void)
         "OPTIONS:\n"
         "  -h,     --help              Print this help message and exit\n"
         "  -c,     --count             How many\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_option(&run,
                                    "count",
@@ -969,17 +982,18 @@ d_tests_arg_smoke_version
   - the parse ends with CallForVersion, the version as its message
   - d_arg_parser_exit returns 0 and writes the version and a newline
 */
-bool d_tests_arg_smoke_version(void)
+bool
+d_tests_arg_smoke_version(void)
 {
-    static const char* const ARGS[] =
+    static const char* const ARGS[]     =
     {
         "--version"
     };
-    static const char EXPECTED[] =
+    static const char        EXPECTED[] =
         "ERR CallForVersion 0: 1.2.3\n"
         "cmd app n=1 miss=[] subs=[] order=[--version]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run        = { 0 };
+    struct dj_arg_command*   app        = d_tests_arg_begin(&run);
 
     (void)d_arg_command_set_version_flag(app,
                                          "--version",
@@ -1011,17 +1025,18 @@ d_tests_arg_smoke_failure_message
     subcommand used, as CLI11's help() delegates to it
   - d_arg_parser_exit returns the error's code, 106
 */
-bool d_tests_arg_smoke_failure_message(void)
+bool
+d_tests_arg_smoke_failure_message(void)
 {
     static const char* const ARGS[] =
     {
         "s"
     };
-    static const char EXPECTED[] =
+    static const char           EXPECTED[] =
         "ERR RequiredError 106: --x is required\n"
         "cmd app n=1 miss=[] subs=[s] order=[]\n"
         "opt x n=0 res=[]\n";
-    static const char MESSAGE[] =
+    static const char           MESSAGE[]  =
         "ERROR: RequiredError: --x is required\n"
         "A subcommand\n"
         "\n"
@@ -1031,9 +1046,9 @@ bool d_tests_arg_smoke_failure_message(void)
         "\n"
         "OPTIONS:\n"
         "  -h,     --help              Print this help message and exit\n";
-    struct dj_tests_arg_run     run = { 0 };
-    struct dj_arg_command*      app = d_tests_arg_begin(&run);
-    struct dj_arg_option* const x   =
+    struct dj_tests_arg_run     run        = { 0 };
+    struct dj_arg_command*      app        = d_tests_arg_begin(&run);
+    struct dj_arg_option* const x          =
         d_tests_arg_watch_option(&run,
                                  "x",
                                  d_arg_command_add_option(app,
@@ -1055,12 +1070,12 @@ bool d_tests_arg_smoke_failure_message(void)
                                             sizeof(ARGS) / sizeof(ARGS[0]));
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
-    const bool ended    = d_tests_arg_smoke_ended(
-                              &run,
-                              status,
-                              (int)D_ARG_EXIT_REQUIRED_ERROR,
-                              "",
-                              MESSAGE);
+    const bool ended    =
+        d_tests_arg_smoke_ended(&run,
+                                status,
+                                (int)D_ARG_EXIT_REQUIRED_ERROR,
+                                "",
+                                MESSAGE);
 
     d_tests_arg_end(&run);
 
@@ -1080,17 +1095,18 @@ d_tests_arg_smoke_main
   - the root takes `argv[0]` whole as its name, as CLI11's does, and the
     parser keeps a copy of it as `program`
 */
-bool d_tests_arg_smoke_main(void)
+bool
+d_tests_arg_smoke_main(void)
 {
-    static const char EXPECTED[] =
+    static const char       EXPECTED[] =
         "cmd app n=1 miss=[] subs=[] order=[--n]\n"
         "opt n n=1 res=[3]\n";
-    char                   program[] = "./tool";
-    char                   name[]    = "--n";
-    char                   value[]   = "3";
-    char*                  argv[]    = { program, name, value, NULL };
-    struct dj_tests_arg_run run       = { 0 };
-    struct dj_arg_command*  app       = d_tests_arg_begin(&run);
+    char                    program[]  = "./tool";
+    char                    name[]     = "--n";
+    char                    value[]    = "3";
+    char*                   argv[]     = { program, name, value, NULL };
+    struct dj_tests_arg_run run        = { 0 };
+    struct dj_arg_command*  app        = d_tests_arg_begin(&run);
 
     (void)d_arg_command_set_name(app,
                                  NULL);
@@ -1126,17 +1142,18 @@ d_tests_arg_smoke_parse_macro
   - a parse that fails returns its exit code from the function, after
     writing the failure message to the error output
 */
-bool d_tests_arg_smoke_parse_macro(void)
+bool
+d_tests_arg_smoke_parse_macro(void)
 {
-    static const char MESSAGE[] =
+    static const char       MESSAGE[] =
         "prog: The following argument was not expected: --bogus\n"
         "Run with --help for more information.\n";
-    char                   program[] = "prog";
-    char                   name[]    = "--n";
-    char                   value[]   = "3";
-    char                   bogus[]   = "--bogus";
-    char*                  good[]    = { program, name, value, NULL };
-    char*                  bad[]     = { program, bogus, NULL };
+    char                    program[] = "prog";
+    char                    name[]    = "--n";
+    char                    value[]   = "3";
+    char                    bogus[]   = "--bogus";
+    char*                   good[]    = { program, name, value, NULL };
+    char*                   bad[]     = { program, bogus, NULL };
     struct dj_tests_arg_run run       = { 0 };
     struct dj_arg_command*  app       = d_tests_arg_begin(&run);
 
@@ -1168,14 +1185,15 @@ d_tests_arg_smoke_line
   - the line is split as CLI11 splits it, a quoted value kept whole
   - the program's name names a root without one
 */
-bool d_tests_arg_smoke_line(void)
+bool
+d_tests_arg_smoke_line(void)
 {
-    static const char EXPECTED[] =
+    static const char       EXPECTED[] =
         "cmd app n=1 miss=[] subs=[] order=[--name|-v]\n"
         "opt name n=1 res=[two words]\n"
         "opt v n=1 res=[true]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run run        = { 0 };
+    struct dj_arg_command*  app        = d_tests_arg_begin(&run);
 
     (void)d_arg_command_set_name(app,
                                  NULL);
@@ -1214,7 +1232,8 @@ d_tests_arg_smoke_reparse
   - the second parse forgets the first: an option given only the first
     time holds nothing, and one given both times holds the second value
 */
-bool d_tests_arg_smoke_reparse(void)
+bool
+d_tests_arg_smoke_reparse(void)
 {
     static const char* const FIRST_ARGS[] =
     {
@@ -1228,12 +1247,12 @@ bool d_tests_arg_smoke_reparse(void)
     {
         "--x", "2"
     };
-    static const char SECOND[] =
+    static const char        SECOND[]      =
         "cmd app n=1 miss=[] subs=[] order=[--x]\n"
         "opt x n=1 res=[2]\n"
         "opt f n=0 res=[]\n";
-    struct dj_tests_arg_run run = { 0 };
-    struct dj_arg_command*  app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_run  run           = { 0 };
+    struct dj_arg_command*   app           = d_tests_arg_begin(&run);
 
     (void)d_tests_arg_watch_option(&run,
                                    "x",

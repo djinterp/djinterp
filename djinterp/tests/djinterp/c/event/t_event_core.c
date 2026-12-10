@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false
@@ -48,7 +48,8 @@ static int g_failures = 0;
  * @param[in] _what  the check, as written.
  * @param[in] _line  its line.
  */
-static void
+static
+void
 d_tests_event_expect(
     bool        _ok,
     const char* _what,
@@ -87,7 +88,8 @@ static size_t g_log_length = 0u;
 /**
  * @brief Empties the log of steps' tags.
  */
-static void
+static
+void
 d_tests_event_log_reset(void)
 {
     g_log_length = 0u;
@@ -101,7 +103,8 @@ d_tests_event_log_reset(void)
  *
  * @param[in] _c  the character.
  */
-static void
+static
+void
 d_tests_event_log(
     char _c
 )
@@ -123,7 +126,8 @@ d_tests_event_log(
  * @param[in] _expected  the text.
  * @return true when it does.
  */
-static bool
+static
+bool
 d_tests_event_logged(
     const char* _expected
 )
@@ -141,7 +145,8 @@ static void* g_freed_last = NULL;
  *
  * @param[in] _state  the state.
  */
-static void
+static
+void
 d_tests_event_free(
     void* _state
 )
@@ -170,7 +175,8 @@ struct dj_tests_event_tag
  *                          counted.
  * @return the tag's verdict.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_tag(
     void* _payload,
     void* _state
@@ -192,7 +198,8 @@ d_tests_event_step_tag(
  * @param[in]  _c        its character.
  * @param[in]  _verdict  the verdict its step returns.
  */
-static void
+static
+void
 d_tests_event_tag_init(
     struct dj_tests_event_tag* _tag,
     char                       _c,
@@ -212,7 +219,8 @@ d_tests_event_tag_init(
  * @param[in] _tag  the tag, borrowed.
  * @return the step.
  */
-static struct dj_event_step
+static
+struct dj_event_step
 d_tests_event_tagged(
     struct dj_tests_event_tag* _tag
 )
@@ -240,7 +248,8 @@ struct dj_tests_event_num
  * @param[in]     _state    its number, struct dj_tests_event_num.
  * @return consume when the number asks for it and the sum is odd; else pass.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_num(
     void* _payload,
     void* _state
@@ -274,7 +283,8 @@ d_tests_event_step_num(
  * @param[in] _num  the number, borrowed.
  * @return the step.
  */
-static struct dj_event_step
+static
+struct dj_event_step
 d_tests_event_numbered(
     struct dj_tests_event_num* _num
 )
@@ -316,7 +326,8 @@ enum
  * @param[in,out] _state    the actor, struct dj_tests_event_actor.
  * @return the actor's verdict.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_actor(
     void* _payload,
     void* _state
@@ -375,7 +386,8 @@ d_tests_event_step_actor(
  * @param[in]  _action    what it does, D_TESTS_EVENT_ACT_*.
  * @param[in]  _registry  the registry it acts on, borrowed.
  */
-static void
+static
+void
 d_tests_event_actor_init(
     struct dj_tests_event_actor* _actor,
     char                         _c,
@@ -399,7 +411,8 @@ d_tests_event_actor_init(
  * @param[in] _actor  the actor, borrowed.
  * @return the step.
  */
-static struct dj_event_step
+static
+struct dj_event_step
 d_tests_event_acting(
     struct dj_tests_event_actor* _actor
 )
@@ -425,7 +438,8 @@ struct dj_tests_event_ids
  * @param[in,out] _context  the ids, struct dj_tests_event_ids.
  * @return false to stop: after stop_after entries, when it is set.
  */
-static bool
+static
+bool
 d_tests_event_collect(
     const struct dj_event_entry* _entry,
     void*                        _context
@@ -454,7 +468,8 @@ d_tests_event_collect(
  * @param[in] _count  how many.
  * @return true when it does.
  */
-static bool
+static
+bool
 d_tests_event_word_is(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
@@ -495,7 +510,8 @@ d_tests_event_word_is(
  * @param[in] _expected  how many letters.
  * @return true when it does.
  */
-static bool
+static
+bool
 d_tests_event_word_ordered(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
@@ -536,7 +552,8 @@ d_tests_event_word_ordered(
  * @param[in] _context  unused.
  * @return true.
  */
-static bool
+static
+bool
 d_tests_event_log_entry(
     const struct dj_event_entry* _entry,
     void*                        _context
@@ -581,7 +598,8 @@ d_tests_event_declare
     here
   - the arity and the payload view follow the declared domains
 */
-static void
+static
+void
 d_tests_event_declare(void)
 {
 #if D_ENV_PP_HAS_VARIADIC_MACROS
@@ -619,7 +637,8 @@ d_tests_event_prime
   Tests the following:
   - no prime at or above the top of size_t fits in one
 */
-static void
+static
+void
 d_tests_event_prime(void)
 {
     D_TESTS_EVENT_CHECK(d_event_next_prime(0u) == 2u);
@@ -648,7 +667,8 @@ static void* g_callback_context = NULL;
  *
  * @param[in] _context  the context.
  */
-static void
+static
+void
 d_tests_event_callback(
     void* _context
 )
@@ -678,7 +698,8 @@ d_tests_event_monoid
   - the adapter calls back with its own context, never the payload
   - no state, or no callback, is the unit
 */
-static void
+static
+void
 d_tests_event_monoid(void)
 {
     struct dj_tests_event_tag  a = { 0 };
@@ -944,7 +965,8 @@ d_tests_event_table_fixed
   - dispose twice, and on a zeroed table, is safe
   - a zeroed table refuses a bind and reports empty everywhere
 */
-static void
+static
+void
 d_tests_event_table_fixed(void)
 {
     struct dj_event_entry     entries[5] = { 0 };
@@ -1233,7 +1255,8 @@ d_tests_event_table_alloc
   - a zeroed table yields the zero record
   - a fixed table has nothing of its own to rehash or grow
 */
-static void
+static
+void
 d_tests_event_table_alloc(void)
 {
     struct dj_event_table     table = { 0 };
@@ -1417,7 +1440,8 @@ d_tests_event_merge
   - merging a table into itself doubles each word, once
   - a full fixed table stops part-way and says how far it got
 */
-static void
+static
+void
 d_tests_event_merge(void)
 {
     struct dj_event_entry     ea[8] = { 0 };
@@ -1610,7 +1634,8 @@ d_tests_event_dispatch
   - the mask law: masking a letter of a passing word keeps its verdict
   - the payload reaches every letter, untouched by the core
 */
-static void
+static
+void
 d_tests_event_dispatch(void)
 {
     struct dj_event_entry     entries[16] = { 0 };
@@ -1786,7 +1811,8 @@ d_tests_event_snapshot
     outer one, which began before the unbind
   - nested: a letter unbound before a nested dispatch began is not in it
 */
-static void
+static
+void
 d_tests_event_snapshot(void)
 {
     struct dj_event_entry       entries[16] = { 0 };
@@ -2120,7 +2146,8 @@ d_tests_event_run
   - each block is an occurrence, dispatched in place, in trace order
   - a trace of empty payloads passes NULL throughout
 */
-static void
+static
+void
 d_tests_event_run(void)
 {
     struct dj_event_entry     entries[8] = { 0 };
@@ -2208,7 +2235,8 @@ d_tests_event_staging
   - the allocating form owns its steps: p and the new letter now
   - an empty word allocates nothing and owns nothing
 */
-static void
+static
+void
 d_tests_event_staging(void)
 {
     struct dj_event_entry     entries[8] = { 0 };
@@ -2410,7 +2438,8 @@ static uint32_t g_wrap_next = 0u;
  * @param[in] _state    unused.
  * @return pass.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_wrap(
     void* _payload,
     void* _state
@@ -2463,7 +2492,8 @@ struct dj_tests_event_reenter
  * @param[in,out] _state    what it needs, struct dj_tests_event_reenter.
  * @return pass.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_reenter(
     void* _payload,
     void* _state
@@ -2493,7 +2523,8 @@ d_tests_event_step_reenter(
  * @param[in,out] _state    the dispatcher.
  * @return pass.
  */
-static int32_t
+static
+int32_t
 d_tests_event_step_clear_queue(
     void* _payload,
     void* _state
@@ -2532,7 +2563,8 @@ d_tests_event_queue
   - drop-oldest: a full queue releases its oldest occurrence to make room
   - the allocating dispatcher owns its storage end to end
 */
-static void
+static
+void
 d_tests_event_queue(void)
 {
     struct dj_event_entry entries[8] = { 0 };

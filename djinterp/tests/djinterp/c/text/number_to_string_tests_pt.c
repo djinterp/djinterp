@@ -13,6 +13,8 @@
 *                                                            revised: 2026.11.23
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // D_NTS_PT_FLAGS_DEFAULT
 
 
 /*
@@ -27,18 +29,18 @@ d_tests_number_to_string_pt_cardinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_PT_FLAGS_DEFAULT, "zero" },
-        { 21, NTS_PT_FLAGS_DEFAULT, "vinte e um" },
-        { 100, NTS_PT_FLAGS_DEFAULT, "cem" },
-        { 101, NTS_PT_FLAGS_DEFAULT, "cento e um" },
-        { 1100, NTS_PT_FLAGS_DEFAULT, "mil e cem" },
-        { 1101, NTS_PT_FLAGS_DEFAULT, "mil cento e um" },
-        { 1234, NTS_PT_FLAGS_DEFAULT, "mil duzentos e trinta e quatro" },
-        { 1000000, NTS_PT_FLAGS_DEFAULT, "um milhão" },
-        { 2000000, NTS_PT_FLAGS_DEFAULT, "dois milhões" },
-        { 1000001, NTS_PT_FLAGS_DEFAULT, "um milhão e um" },
-        { 1001000, NTS_PT_FLAGS_DEFAULT, "um milhão e mil" },
-        { 1000000000, NTS_PT_FLAGS_DEFAULT, "um bilhão" }
+        { 0, D_NTS_PT_FLAGS_DEFAULT, "zero" },
+        { 21, D_NTS_PT_FLAGS_DEFAULT, "vinte e um" },
+        { 100, D_NTS_PT_FLAGS_DEFAULT, "cem" },
+        { 101, D_NTS_PT_FLAGS_DEFAULT, "cento e um" },
+        { 1100, D_NTS_PT_FLAGS_DEFAULT, "mil e cem" },
+        { 1101, D_NTS_PT_FLAGS_DEFAULT, "mil cento e um" },
+        { 1234, D_NTS_PT_FLAGS_DEFAULT, "mil duzentos e trinta e quatro" },
+        { 1000000, D_NTS_PT_FLAGS_DEFAULT, "um milhão" },
+        { 2000000, D_NTS_PT_FLAGS_DEFAULT, "dois milhões" },
+        { 1000001, D_NTS_PT_FLAGS_DEFAULT, "um milhão e um" },
+        { 1001000, D_NTS_PT_FLAGS_DEFAULT, "um milhão e mil" },
+        { 1000000000, D_NTS_PT_FLAGS_DEFAULT, "um bilhão" }
     };
 
     return d_tests_number_to_string_rows(&nts_pt_cardinal_i64,
@@ -59,22 +61,22 @@ d_tests_number_to_string_pt_ordinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 1, NTS_PT_FLAGS_DEFAULT, "primeiro" },
-        { 11, NTS_PT_FLAGS_DEFAULT, "décimo primeiro" },
-        { 21, NTS_PT_FLAGS_DEFAULT, "vigésimo primeiro" },
-        { 100, NTS_PT_FLAGS_DEFAULT, "centésimo" },
-        { 101, NTS_PT_FLAGS_DEFAULT, "centésimo primeiro" },
-        { 1000, NTS_PT_FLAGS_DEFAULT, "milésimo" },
-        { 1001, NTS_PT_FLAGS_DEFAULT, "milésimo primeiro" },
-        { 1100, NTS_PT_FLAGS_DEFAULT, "milésimo centésimo" },
-        { 2000, NTS_PT_FLAGS_DEFAULT, "dois milésimo" },
-        { 2300, NTS_PT_FLAGS_DEFAULT, "segundo milésimo trecentésimo" },
-        { 4444, NTS_PT_FLAGS_DEFAULT,
+        { 1, D_NTS_PT_FLAGS_DEFAULT, "primeiro" },
+        { 11, D_NTS_PT_FLAGS_DEFAULT, "décimo primeiro" },
+        { 21, D_NTS_PT_FLAGS_DEFAULT, "vigésimo primeiro" },
+        { 100, D_NTS_PT_FLAGS_DEFAULT, "centésimo" },
+        { 101, D_NTS_PT_FLAGS_DEFAULT, "centésimo primeiro" },
+        { 1000, D_NTS_PT_FLAGS_DEFAULT, "milésimo" },
+        { 1001, D_NTS_PT_FLAGS_DEFAULT, "milésimo primeiro" },
+        { 1100, D_NTS_PT_FLAGS_DEFAULT, "milésimo centésimo" },
+        { 2000, D_NTS_PT_FLAGS_DEFAULT, "dois milésimo" },
+        { 2300, D_NTS_PT_FLAGS_DEFAULT, "segundo milésimo trecentésimo" },
+        { 4444, D_NTS_PT_FLAGS_DEFAULT,
           "quarto milésimo quadringentésimo quadragésimo quarto" },
-        { 1000000, NTS_PT_FLAGS_DEFAULT, "milionésimo" },
-        { 2000000, NTS_PT_FLAGS_DEFAULT, "dois milionésimo" },
-        { 1000001, NTS_PT_FLAGS_DEFAULT, "milionésimo primeiro" },
-        { 1000000000, NTS_PT_FLAGS_DEFAULT, "bilionésimo" }
+        { 1000000, D_NTS_PT_FLAGS_DEFAULT, "milionésimo" },
+        { 2000000, D_NTS_PT_FLAGS_DEFAULT, "dois milionésimo" },
+        { 1000001, D_NTS_PT_FLAGS_DEFAULT, "milionésimo primeiro" },
+        { 1000000000, D_NTS_PT_FLAGS_DEFAULT, "bilionésimo" }
     };
 
     return d_tests_number_to_string_rows(&nts_pt_ordinal_i64,
@@ -95,10 +97,10 @@ d_tests_number_to_string_pt_abbrev(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 1, NTS_PT_FLAGS_DEFAULT, "1.º" },
-        { 1234, NTS_PT_FLAGS_DEFAULT, "1234.º" },
-        { 1234, NTS_PT_FLAG_GROUP_DOTS, "1.234.º" },
-        { -1234, NTS_PT_FLAG_GROUP_DOTS, "menos 1.234.º" }
+        { 1, D_NTS_PT_FLAGS_DEFAULT, "1.º" },
+        { 1234, D_NTS_PT_FLAGS_DEFAULT, "1234.º" },
+        { 1234, D_NTS_PT_FLAG_GROUP_DOTS, "1.234.º" },
+        { -1234, D_NTS_PT_FLAG_GROUP_DOTS, "menos 1.234.º" }
     };
 
     return d_tests_number_to_string_rows(&nts_pt_ordinal_abbrev_i64,

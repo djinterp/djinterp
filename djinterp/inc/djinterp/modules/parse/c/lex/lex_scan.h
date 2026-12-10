@@ -21,11 +21,28 @@
 * phase 7, since a token in a skipped group or a stringized argument never
 * does.  lex_literal.h makes that decision on request.
 *
+* HOW TO USE
+* ----------
+*   Create a scanner with d_lex_create over a dj_source and a dialect
+* (lex_c.h, lex_cpp.h), attach a sink with d_lex_set_diagnostics, and read
+* tokens with d_lex_next, d_lex_peek or d_lex_tokenize. Spell a token with
+* d_token_spell, and destroy the scanner with d_lex_destroy.
+*
+* OPTIONS
+* -------
+*   The D_LEX_OPT_ flags: comments reported as tokens, identifiers resolved to
+* keywords, the header context driven by the caller, and bytes read without
+* the UTF-8 check.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/lex/lex_scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -54,7 +71,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../diagnostic.h"          // dj_parse_diag_sink
+#include "../diagnostic.h"            // dj_parse_diag_sink
 #include "../source/source_reader.h"  // dj_source
 #include "./lex_dialect.h"            // dj_lex_dialect
 #include "./lex_token.h"              // dj_token
@@ -73,12 +90,21 @@ TABLE OF CONTENTS
 // preprocessor wants neither keywords resolved nor comments discarded; a
 // compiler front end wants the first and not the second; a formatter wants
 // both comments and keywords.  None of the three is a property of C or C++.
+// D_LEX_OPT_NONE
+//   constant: no scanner option.
 #define D_LEX_OPT_NONE            0x0000u
-#define D_LEX_OPT_EMIT_COMMENTS   0x0001u  // report comments as tokens
-#define D_LEX_OPT_KEYWORDS        0x0002u  // resolve identifiers (phase 7)
-#define D_LEX_OPT_MANUAL_HEADER   0x0004u  // caller drives header context
-#define D_LEX_OPT_RAW_BYTES       0x0008u  // not UTF-8: no encoding check,
-                                           // columns count bytes
+// D_LEX_OPT_EMIT_COMMENTS
+//   constant: report comments as tokens.
+#define D_LEX_OPT_EMIT_COMMENTS   0x0001u
+// D_LEX_OPT_KEYWORDS
+//   constant: resolve identifiers (phase 7).
+#define D_LEX_OPT_KEYWORDS        0x0002u
+// D_LEX_OPT_MANUAL_HEADER
+//   constant: caller drives header context.
+#define D_LEX_OPT_MANUAL_HEADER   0x0004u
+// D_LEX_OPT_RAW_BYTES
+//   constant: not UTF-8: no encoding check, columns count bytes.
+#define D_LEX_OPT_RAW_BYTES       0x0008u
 
 // 1.2    Types
 //------------------------------------------------------------------------------
@@ -143,11 +169,13 @@ struct dj_lexer;
  * @return the scanner, or `NULL` if a parameter is `NULL`, the source is longer
  *         than a dj_parse_span can address (4 GiB), or allocation failed.
  */
-struct dj_lexer* d_lex_create(
+struct dj_lexer*
+d_lex_create(
     const struct dj_source*      _source,
     const struct dj_lex_dialect* _dialect,
     unsigned                     _options
 );
+
 /**
  * @brief Releases a scanner.
  *
@@ -155,13 +183,25 @@ struct dj_lexer* d_lex_create(
  * @post `_lexer` is invalid.  The source and dialect it borrowed are
  *       untouched.
  */
-void d_lex_destroy(
+void
+d_lex_destroy(
     struct dj_lexer* _lexer
 );
-void d_lex_reset(
+
+/**
+ * @brief Moves a scanner to an offset of its source.
+ *
+ * @param[in,out] _lexer   the scanner; may be NULL.
+ * @param[in]     _offset  the byte offset to scan from next.
+ * @post every token peeked before is forgotten, and the scanner stands in no
+ *       directive, since an arbitrary offset stands in no known one.
+ */
+void
+d_lex_reset(
     struct dj_lexer* _lexer,
     size_t           _offset
 );
+
 /**
  * @brief Attaches the sink every later diagnostic is emitted into.
  *
@@ -172,7 +212,8 @@ void d_lex_reset(
  * @param[in]     _sink   the sink, borrowed; `NULL` detaches.
  * @pre  `_sink` outlives the scanner or is detached first.
  */
-void d_lex_set_diagnostics(
+void
+d_lex_set_diagnostics(
     struct dj_lexer*           _lexer,
     struct dj_parse_diag_sink* _sink
 );
@@ -192,10 +233,12 @@ void d_lex_set_diagnostics(
  * @return `true` if a token was produced, `D_TOKEN_ERROR` included; `false` at
  *         the end of the source, with the kind set to `D_TOKEN_END`.
  */
-bool d_lex_next(
+bool
+d_lex_next(
     struct dj_lexer* _lexer,
     struct dj_token* _out_token
 );
+
 /**
  * @brief Reports the token `_ahead` positions forward, without moving.
  *
@@ -206,11 +249,13 @@ bool d_lex_next(
  * @param[out] _out_token  receives the token.
  * @return `true` if a token was produced, `false` if the source ended first.
  */
-bool d_lex_peek(
+bool
+d_lex_peek(
     struct dj_lexer* _lexer,
     size_t           _ahead,
     struct dj_token* _out_token
 );
+
 /**
  * @brief Fills an array with as many tokens as it holds.
  *
@@ -219,19 +264,43 @@ bool d_lex_peek(
  * @param[in]     _capacity    how many tokens it holds.
  * @return the number written; fewer than `_capacity` means the source ended.
  */
-size_t d_lex_tokenize(
+size_t
+d_lex_tokenize(
     struct dj_lexer* _lexer,
     struct dj_token* _out_tokens,
     size_t           _capacity
 );
-size_t d_lex_offset(
+
+/**
+ * @brief The scan position as a physical byte offset.
+ *
+ * @param[in] _lexer  the scanner; may be NULL.
+ * @return the offset; 0 for NULL.
+ */
+size_t
+d_lex_offset(
     const struct dj_lexer* _lexer
 );
-// what a scanner was built over: both borrowed, both NULL for a NULL scanner
-const struct dj_lex_dialect* d_lex_dialect_of(
+
+/**
+ * @brief The dialect a scanner was built over.
+ *
+ * @param[in] _lexer  the scanner; may be NULL.
+ * @return the dialect, borrowed, or NULL for a NULL scanner.
+ */
+const struct dj_lex_dialect*
+d_lex_dialect_of(
     const struct dj_lexer* _lexer
 );
-const struct dj_source* d_lex_source_of(
+
+/**
+ * @brief The source a scanner was built over.
+ *
+ * @param[in] _lexer  the scanner; may be NULL.
+ * @return the source, borrowed, or NULL for a NULL scanner.
+ */
+const struct dj_source*
+d_lex_source_of(
     const struct dj_lexer* _lexer
 );
 
@@ -244,13 +313,40 @@ const struct dj_source* d_lex_source_of(
 // context and nothing else: directive tracking, d_lex_in_directive and the
 // directive token flags continue regardless.  Either way the setting clears
 // at the newline that ends the directive.
-bool d_lex_in_directive(
+/**
+ * @brief Whether the scanner stands in a preprocessing directive.
+ *
+ * @param[in] _lexer  the scanner; may be NULL.
+ * @return true inside a directive, up to the newline that ends it.
+ */
+bool
+d_lex_in_directive(
     const struct dj_lexer* _lexer
 );
-bool d_lex_header_context(
+
+/**
+ * @brief Whether a `<` at the scanner opens a header name.
+ *
+ * @param[in] _lexer  the scanner; may be NULL.
+ * @return true where it does: in an inclusion directive, or where the caller
+ *         said so under D_LEX_OPT_MANUAL_HEADER.
+ */
+bool
+d_lex_header_context(
     const struct dj_lexer* _lexer
 );
-void d_lex_set_header_context(
+
+/**
+ * @brief Sets whether a `<` at the scanner opens a header name, as
+ *        D_LEX_OPT_MANUAL_HEADER leaves to the caller.
+ *
+ * @note The setting clears at the newline that ends the directive.
+ *
+ * @param[in,out] _lexer    the scanner; ignored if NULL.
+ * @param[in]     _enabled  whether it does.
+ */
+void
+d_lex_set_header_context(
     struct dj_lexer* _lexer,
     bool             _enabled
 );
@@ -275,7 +371,8 @@ void d_lex_set_header_context(
  * @return the byte count the spelling needs, terminator excluded; a return of
  *         `_size` or more means the result was truncated.
  */
-size_t d_token_spell(
+size_t
+d_token_spell(
     const struct dj_lexer* _lexer,
     const struct dj_token* _token,
     char*                  _out_buffer,
@@ -284,12 +381,25 @@ size_t d_token_spell(
 
 // 2.5    Diagnostics
 //------------------------------------------------------------------------------
-// the message a dj_lex_error is emitted with, and its severity, a
-// dj_parse_severity value; unknown codes answer "unrecognized code" and error
-const char* d_lex_error_text(
+/**
+ * @brief The message a dj_lex_error is emitted with.
+ *
+ * @param[in] _code  the error.
+ * @return the message; "unrecognized code" for a code that is none.
+ */
+const char*
+d_lex_error_text(
     int _code
 );
-int d_lex_error_severity(
+
+/**
+ * @brief The severity a dj_lex_error is emitted with.
+ *
+ * @param[in] _code  the error.
+ * @return a dj_parse_severity value; an error for a code that is none.
+ */
+int
+d_lex_error_severity(
     int _code
 );
 

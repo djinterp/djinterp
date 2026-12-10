@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
@@ -51,7 +51,8 @@ struct dj_internal_option_diff_sink
  *
  * Counting past the capacity is what lets one walk both measure and produce.
  */
-static void
+static
+void
 d_internal_option_diff_emit(
     struct dj_internal_option_diff_sink* _sink,
     uint64_t                             _key,
@@ -87,7 +88,8 @@ d_internal_option_diff_emit(
  * @return the count when measuring or when everything fit; BUFFER_TOO_SMALL
  *         when it did not; CAPACITY for a count a uint32_t cannot carry.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_diff_finish(
     const struct dj_internal_option_diff_sink* _sink,
     bool                                       _measuring
@@ -114,7 +116,8 @@ d_internal_option_diff_finish(
  * @param[in]  _capacity  its room, in keys.
  * @return the sink, empty; its capacity 0 when the buffer is null.
  */
-static struct dj_internal_option_diff_sink
+static
+struct dj_internal_option_diff_sink
 d_internal_option_diff_keys_sink(
     uint64_t* _out,
     uint32_t  _capacity
@@ -139,7 +142,8 @@ d_internal_option_diff_keys_sink(
  * @param[in]     _verdict  ADDED when _from is the delta, REMOVED when it is
  *                          the base.
  */
-static void
+static
+void
 d_internal_option_diff_only_in(
     const struct dj_option_set*          _from,
     const struct dj_option_set*          _other,
@@ -278,7 +282,8 @@ d_option_set_removed_keys(
  * _exempt does not omit the key, so exemption filters the result and never
  * touches the comparison.
  */
-static void
+static
+void
 d_internal_option_diff_walk(
     const struct dj_option_set*          _base,
     const struct dj_option_set*          _delta,

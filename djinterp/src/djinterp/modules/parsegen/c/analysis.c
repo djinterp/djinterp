@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/analysis.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // corresponding header
 // std
@@ -36,12 +36,12 @@
 // pushed already, so popping it finishes it.
 #define D_INTERNAL_ANALYSIS_FINISH  0x80000000u
 
-
 /*
 d_parsegen_facts_init
   Zeroes the facts and keeps the arrays; a NULL array counts as capacity 0.
 */
-void d_parsegen_facts_init(
+void
+d_parsegen_facts_init(
     struct dj_parsegen_facts*      _facts,
     struct dj_parsegen_node_facts* _nodes,
     uint32_t                       _node_capacity,
@@ -57,7 +57,9 @@ void d_parsegen_facts_init(
         return;
     }
 
-    memset(_facts, 0, sizeof(*_facts));
+    memset(_facts,
+           0,
+           sizeof(*_facts));
 
     _facts->nodes      = _nodes;
     _facts->node_count = (_nodes != NULL) ? _node_capacity : 0u;
@@ -69,7 +71,6 @@ void d_parsegen_facts_init(
 
     return;
 }
-
 
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 
@@ -93,8 +94,8 @@ struct dj_parsegen_internal_facts_bytes
  * @param[in,out] _bytes  the sizes; may not be NULL.
  * @return true where every size fits; false otherwise.
  */
-static
-bool d_parsegen_internal_facts_bytes(
+static bool
+d_parsegen_internal_facts_bytes(
     uint32_t                                 _nodes,
     uint32_t                                 _rules,
     struct dj_parsegen_internal_facts_bytes* _bytes
@@ -102,13 +103,20 @@ bool d_parsegen_internal_facts_bytes(
 {
     size_t work_count = 0u;
 
-    return ( (!d_ckd_mul(&_bytes->node, (size_t)_nodes,
-                         sizeof(struct dj_parsegen_node_facts)))       &&
-             (!d_ckd_mul(&_bytes->rule, (size_t)_rules,
-                         sizeof(struct dj_parsegen_rule_facts)))       &&
-             (!d_ckd_mul(&work_count, (size_t)_rules, 2u))             &&
-             (!d_ckd_mul(&_bytes->work, work_count, sizeof(uint32_t))) &&
-             (!d_ckd_mul(&_bytes->stack, (size_t)_nodes,
+    return ( (!d_ckd_mul(&_bytes->node,
+                         (size_t)_nodes,
+                         sizeof(struct dj_parsegen_node_facts))) &&
+             (!d_ckd_mul(&_bytes->rule,
+                         (size_t)_rules,
+                         sizeof(struct dj_parsegen_rule_facts))) &&
+             (!d_ckd_mul(&work_count,
+                         (size_t)_rules,
+                         2u))                                    &&
+             (!d_ckd_mul(&_bytes->work,
+                         work_count,
+                         sizeof(uint32_t)))                      &&
+             (!d_ckd_mul(&_bytes->stack,
+                         (size_t)_nodes,
                          sizeof(int32_t))) );
 }
 
@@ -118,7 +126,8 @@ d_parsegen_facts_init_heap
 sizes are checked against size_t first, and a refused allocation frees the ones
 already made; the facts then own the arrays.
 */
-int d_parsegen_facts_init_heap(
+int
+d_parsegen_facts_init_heap(
     struct dj_parsegen_facts*         _facts,
     const struct dj_parsegen_grammar* _grammar
 )
@@ -129,7 +138,14 @@ int d_parsegen_facts_init_heap(
         return -1;
     }
 
-    d_parsegen_facts_init(_facts, NULL, 0u, NULL, 0u, NULL, NULL, NULL);
+    d_parsegen_facts_init(_facts,
+                          NULL,
+                          0u,
+                          NULL,
+                          0u,
+                          NULL,
+                          NULL,
+                          NULL);
 
     const uint32_t nodes = (_grammar->node_count > 0u)
                            ? _grammar->node_count
@@ -137,11 +153,13 @@ int d_parsegen_facts_init_heap(
     const uint32_t rules = (_grammar->rule_count > 0u)
                            ? _grammar->rule_count
                            : 1u;
-    struct dj_parsegen_internal_facts_bytes bytes;
+    struct dj_parsegen_internal_facts_bytes bytes = {0};
 
     // refuse any size that does not fit in a size_t, before anything is
     // allocated
-    if (!d_parsegen_internal_facts_bytes(nodes, rules, &bytes))
+    if (!d_parsegen_internal_facts_bytes(nodes,
+                                         rules,
+                                         &bytes))
     {
         return -1;
     }
@@ -216,13 +234,13 @@ int d_parsegen_facts_init_heap(
 
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
-
 /*
 d_parsegen_facts_release
   On a heap build, frees the five arrays when the facts own them; the facts are
 then zeroed.
 */
-void d_parsegen_facts_release(
+void
+d_parsegen_facts_release(
     struct dj_parsegen_facts* _facts
 )
 {
@@ -243,11 +261,12 @@ void d_parsegen_facts_release(
     }
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
-    memset(_facts, 0, sizeof(*_facts));
+    memset(_facts,
+           0,
+           sizeof(*_facts));
 
     return;
 }
-
 
 /**
  * @brief The transfer function of a node with no child to read: the empty
@@ -258,13 +277,14 @@ void d_parsegen_facts_release(
  * @param[out] _first    receives the node's first set; cleared on entry.
  * @return The node's NULLABLE and PRODUCTIVE flags.
  */
-static
-uint16_t d_parsegen_analysis_internal_leaf(
+static uint16_t
+d_parsegen_analysis_internal_leaf(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_node*    _node,
     struct dj_parse_charset*          _first
 )
 {
+    // a leaf's facts by kind
     switch ((enum dj_parsegen_node_kind)_node->kind)
     {
         case D_PARSEGEN_NODE_EMPTY:
@@ -283,8 +303,10 @@ uint16_t d_parsegen_analysis_internal_leaf(
         {
             const struct dj_parse_charset* const set =
                 (const struct dj_parse_charset*)
-                d_parse_pool_data(&_grammar->pool, (uint32_t)_node->a);
+                d_parse_pool_data(&_grammar->pool,
+                                  (uint32_t)_node->a);
 
+            // a class's FIRST is its own bytes
             if (set)
             {
                 *_first = *set;
@@ -299,7 +321,8 @@ uint16_t d_parsegen_analysis_internal_leaf(
         case D_PARSEGEN_NODE_LITERAL:
         {
             const char* const text =
-                d_parse_pool_string(&_grammar->pool, (uint32_t)_node->a);
+                d_parse_pool_string(&_grammar->pool,
+                                    (uint32_t)_node->a);
 
             // the empty literal matches nothing and consumes nothing
             if (text[0] == '\0')
@@ -308,7 +331,8 @@ uint16_t d_parsegen_analysis_internal_leaf(
                                   D_PARSEGEN_FACT_PRODUCTIVE);
             }
 
-            d_parse_charset_add(_first, (unsigned char)text[0]);
+            d_parse_charset_add(_first,
+                                (unsigned char)text[0]);
 
             return (uint16_t)D_PARSEGEN_FACT_PRODUCTIVE;
         }
@@ -325,7 +349,6 @@ uint16_t d_parsegen_analysis_internal_leaf(
     }
 }
 
-
 /**
  * @brief The transfer function of a sequence.
  *
@@ -339,8 +362,8 @@ uint16_t d_parsegen_analysis_internal_leaf(
  * are all nullable, which is the only reason nullability is computed
  * alongside rather than after.
  */
-static
-uint16_t d_parsegen_analysis_internal_sequence(
+static uint16_t
+d_parsegen_analysis_internal_sequence(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     const struct dj_parsegen_node*    _node,
@@ -356,23 +379,29 @@ uint16_t d_parsegen_analysis_internal_sequence(
     while (cursor != D_PARSEGEN_NO_NODE)
     {
         const struct dj_parsegen_node_facts* const child =
-            d_parsegen_node_facts_at(_facts, cursor);
+            d_parsegen_node_facts_at(_facts,
+                                     cursor);
 
         if (!child)
         {
             break;
         }
 
+        // a member counts toward FIRST while every member before it can be
+        // empty
         if (nullable)
         {
-            d_parse_charset_unite(_first, &child->first);
+            d_parse_charset_unite(_first,
+                                  &child->first);
         }
 
+        // one member that cannot be empty keeps the sequence from being empty
         if ((child->flags & D_PARSEGEN_FACT_NULLABLE) == 0u)
         {
             nullable = 0;
         }
 
+        // one member that cannot match keeps the sequence from matching
         if ((child->flags & D_PARSEGEN_FACT_PRODUCTIVE) == 0u)
         {
             productive = 0;
@@ -385,7 +414,6 @@ uint16_t d_parsegen_analysis_internal_sequence(
                       (productive ? D_PARSEGEN_FACT_PRODUCTIVE : 0u));
 }
 
-
 /**
  * @brief The transfer function of a choice, ordered or unordered.
  *
@@ -395,8 +423,8 @@ uint16_t d_parsegen_analysis_internal_sequence(
  * @param[out] _first    receives the node's first set; cleared on entry.
  * @return The node's NULLABLE and PRODUCTIVE flags.
  */
-static
-uint16_t d_parsegen_analysis_internal_choice(
+static uint16_t
+d_parsegen_analysis_internal_choice(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     const struct dj_parsegen_node*    _node,
@@ -412,20 +440,24 @@ uint16_t d_parsegen_analysis_internal_choice(
     while (cursor != D_PARSEGEN_NO_NODE)
     {
         const struct dj_parsegen_node_facts* const child =
-            d_parsegen_node_facts_at(_facts, cursor);
+            d_parsegen_node_facts_at(_facts,
+                                     cursor);
 
         if (!child)
         {
             break;
         }
 
-        d_parse_charset_unite(_first, &child->first);
+        d_parse_charset_unite(_first,
+                              &child->first);
 
+        // one member that can be empty lets the choice be empty
         if ((child->flags & D_PARSEGEN_FACT_NULLABLE) != 0u)
         {
             nullable = 1;
         }
 
+        // one member that can match lets the choice match
         if ((child->flags & D_PARSEGEN_FACT_PRODUCTIVE) != 0u)
         {
             productive = 1;
@@ -437,7 +469,6 @@ uint16_t d_parsegen_analysis_internal_choice(
     return (uint16_t)((nullable ? D_PARSEGEN_FACT_NULLABLE : 0u) |
                       (productive ? D_PARSEGEN_FACT_PRODUCTIVE : 0u));
 }
-
 
 /**
  * @brief The transfer function of a node that reads one other's facts: a
@@ -451,8 +482,8 @@ uint16_t d_parsegen_analysis_internal_choice(
  * A repetition is nullable when its minimum is zero, whatever its child
  * says; the rest take their one source's facts as they are.
  */
-static
-uint16_t d_parsegen_analysis_internal_unary(
+static uint16_t
+d_parsegen_analysis_internal_unary(
     const struct dj_parsegen_facts* _facts,
     const struct dj_parsegen_node*  _node,
     struct dj_parse_charset*        _first
@@ -467,7 +498,8 @@ uint16_t d_parsegen_analysis_internal_unary(
     if (_node->kind == (uint16_t)D_PARSEGEN_NODE_REF)
     {
         const struct dj_parsegen_rule_facts* const target =
-            d_parsegen_rule_facts_at(_facts, _node->b);
+            d_parsegen_rule_facts_at(_facts,
+                                     _node->b);
 
         if (!target)
         {
@@ -480,7 +512,8 @@ uint16_t d_parsegen_analysis_internal_unary(
     }
 
     const struct dj_parsegen_node_facts* const child =
-        d_parsegen_node_facts_at(_facts, _node->child);
+        d_parsegen_node_facts_at(_facts,
+                                 _node->child);
 
     if (child)
     {
@@ -490,15 +523,15 @@ uint16_t d_parsegen_analysis_internal_unary(
     // a repetition: zero repetitions is a match, whatever the child can do
     if (_node->kind == (uint16_t)D_PARSEGEN_NODE_REPEAT)
     {
-        const int none = ((uint32_t)_node->a == 0u);
-        const int nullable = none ||
-                             ( (child != NULL) &&
-                               ((child->flags &
-                                 D_PARSEGEN_FACT_NULLABLE) != 0u) );
-        const int productive = none ||
-                               ( (child != NULL) &&
-                                 ((child->flags &
-                                   D_PARSEGEN_FACT_PRODUCTIVE) != 0u) );
+        const int none       = ((uint32_t)_node->a == 0u);
+        const int nullable   = ( (none) ||
+                                 ( (child != NULL) &&
+                                   ((child->flags &
+                                     D_PARSEGEN_FACT_NULLABLE) != 0u) ) );
+        const int productive = ( (none) ||
+                                 ( (child != NULL) &&
+                                   ((child->flags &
+                                     D_PARSEGEN_FACT_PRODUCTIVE) != 0u) ) );
 
         return (uint16_t)((nullable ? D_PARSEGEN_FACT_NULLABLE : 0u) |
                           (productive ? D_PARSEGEN_FACT_PRODUCTIVE : 0u));
@@ -508,7 +541,6 @@ uint16_t d_parsegen_analysis_internal_unary(
     // a match, not what can match
     return (child != NULL) ? (uint16_t)(child->flags & both) : 0u;
 }
-
 
 /**
  * @brief One round of the fixed point over a single node.
@@ -531,19 +563,19 @@ uint16_t d_parsegen_analysis_internal_unary(
  * @param[in]     _index    the node to update.
  * @return 1 if anything about this node changed; 0 otherwise.
  */
-static
-int d_parsegen_analysis_internal_node(
+static int
+d_parsegen_analysis_internal_node(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _index
 )
 {
     const struct dj_parsegen_node* const node = &_grammar->nodes[_index];
-    struct dj_parsegen_node_facts* const  out  = &_facts->nodes[_index];
+    struct dj_parsegen_node_facts* const out  = &_facts->nodes[_index];
 
     const uint16_t          was_flags = out->flags;
     struct dj_parse_charset was_first = out->first;
-    struct dj_parse_charset first;
+    struct dj_parse_charset first     = {0};
 
     d_parse_charset_clear(&first);
 
@@ -573,11 +605,15 @@ int d_parsegen_analysis_internal_node(
         case D_PARSEGEN_NODE_CAPTURE:
         case D_PARSEGEN_NODE_ACTION:
         case D_PARSEGEN_NODE_HANDLE:
-            flags = d_parsegen_analysis_internal_unary(_facts, node, &first);
+            flags = d_parsegen_analysis_internal_unary(_facts,
+                                                       node,
+                                                       &first);
             break;
 
         default:
-            flags = d_parsegen_analysis_internal_leaf(_grammar, node, &first);
+            flags = d_parsegen_analysis_internal_leaf(_grammar,
+                                                      node,
+                                                      &first);
             break;
     }
 
@@ -585,11 +621,11 @@ int d_parsegen_analysis_internal_node(
     out->first = first;
 
     return ( (flags != was_flags) ||
-             (!d_parse_charset_equal(&first, &was_first)) )
+             (!d_parse_charset_equal(&first,
+                                     &was_first)) )
            ? 1
            : 0;
 }
-
 
 /**
  * @brief Pushes the leftmost positions inside one node onto the walk's stack:
@@ -607,8 +643,8 @@ int d_parsegen_analysis_internal_node(
  * left-calls even though it consumes nothing. Nothing is pushed past the
  * stack's depth, the node count.
  */
-static
-void d_parsegen_analysis_internal_left_push(
+static void
+d_parsegen_analysis_internal_left_push(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     const struct dj_parsegen_node*    _node,
@@ -619,17 +655,21 @@ void d_parsegen_analysis_internal_left_push(
     const uint32_t limit  = _grammar->node_count;
     int32_t        cursor = _node->child;
 
+    // the positions a node can begin with, by kind
     switch ((enum dj_parsegen_node_kind)_node->kind)
     {
         case D_PARSEGEN_NODE_SEQUENCE:
             // the first member, and each following member only while
             // everything before it can match empty
             while ( (cursor != D_PARSEGEN_NO_NODE) &&
-                    (*_depth < limit)               )
+                    (*_depth < limit)              )
             {
                 _stack[(*_depth)++] = cursor;
 
-                if (!d_parsegen_nullable(_facts, cursor))
+                // a member that cannot be empty ends the positions a sequence
+                // begins with
+                if (!d_parsegen_nullable(_facts,
+                                         cursor))
                 {
                     break;
                 }
@@ -642,7 +682,7 @@ void d_parsegen_analysis_internal_left_push(
         case D_PARSEGEN_NODE_UNORDERED_CHOICE:
             // every alternative begins at this position
             while ( (cursor != D_PARSEGEN_NO_NODE) &&
-                    (*_depth < limit)               )
+                    (*_depth < limit)              )
             {
                 _stack[(*_depth)++] = cursor;
 
@@ -660,6 +700,7 @@ void d_parsegen_analysis_internal_left_push(
             {
                 _stack[(*_depth)++] = cursor;
             }
+
             break;
 
         default:
@@ -668,7 +709,6 @@ void d_parsegen_analysis_internal_left_push(
 
     return;
 }
-
 
 /**
  * @brief Whether a rule can reach itself without consuming anything first.
@@ -685,8 +725,8 @@ void d_parsegen_analysis_internal_left_push(
  *                          optional.
  * @return 1 if the rule is left-recursive; 0 otherwise.
  */
-static
-int d_parsegen_analysis_internal_left(
+static int
+d_parsegen_analysis_internal_left(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _rule,
@@ -699,7 +739,9 @@ int d_parsegen_analysis_internal_left(
     uint8_t*  const seen  = _facts->mark;
     int32_t*  const stack = _facts->stack;
 
-    memset(seen, 0, (size_t)rules);
+    memset(seen,
+           0,
+           (size_t)rules);
 
     uint32_t head = 0u;
     uint32_t tail = 0u;
@@ -708,13 +750,14 @@ int d_parsegen_analysis_internal_left(
     // queue walks between rules
     uint32_t depth = 0u;
 
+    // no cycle found yet
     if (_witness)
     {
         *_witness = -1;
     }
 
     // seed from this rule's own body, then from each rule reached
-    uint32_t current = _rule;
+    uint32_t current     = _rule;
     int      first_round = 1;
 
     for (;;)
@@ -727,7 +770,8 @@ int d_parsegen_analysis_internal_left(
             const int32_t index = stack[--depth];
 
             const struct dj_parsegen_node* const node =
-                d_parsegen_node_at(_grammar, index);
+                d_parsegen_node_at(_grammar,
+                                   index);
 
             if (!node)
             {
@@ -775,6 +819,7 @@ int d_parsegen_analysis_internal_left(
             }
         }
 
+        // no rule left to walk from: no cycle
         if (head >= tail)
         {
             break;
@@ -787,7 +832,6 @@ int d_parsegen_analysis_internal_left(
     return 0;
 }
 
-
 /**
  * @brief Marks every rule some chain of references leads to from the start
  *        symbol.
@@ -795,12 +839,13 @@ int d_parsegen_analysis_internal_left(
  * @param[in]     _grammar  the grammar being analysed.
  * @param[in,out] _facts    the facts to mark.
  */
-static
-void d_parsegen_analysis_internal_reach(
+static void
+d_parsegen_analysis_internal_reach(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts
 )
 {
+    // a grammar without rules reaches nothing
     if (_grammar->rule_count == 0u)
     {
         return;
@@ -834,13 +879,15 @@ void d_parsegen_analysis_internal_reach(
             const int32_t index = stack[--depth];
 
             const struct dj_parsegen_node* const node =
-                d_parsegen_node_at(_grammar, index);
+                d_parsegen_node_at(_grammar,
+                                   index);
 
             if (!node)
             {
                 continue;
             }
 
+            // a reference reaches its rule, once
             if (node->kind == (uint16_t)D_PARSEGEN_NODE_REF)
             {
                 const int32_t target = node->b;
@@ -861,8 +908,9 @@ void d_parsegen_analysis_internal_reach(
 
             int32_t cursor = node->child;
 
+            // every child is reached
             while ( (cursor != D_PARSEGEN_NO_NODE) &&
-                    (depth < _grammar->node_count)  )
+                    (depth < _grammar->node_count) )
             {
                 stack[depth++] = cursor;
 
@@ -874,7 +922,6 @@ void d_parsegen_analysis_internal_reach(
     return;
 }
 
-
 /**
  * @brief Carries one rule's body facts to the rule: its nullability, its
  *        productivity and its first set.
@@ -884,8 +931,8 @@ void d_parsegen_analysis_internal_reach(
  * @param[in]     _rule     the rule.
  * @return 1 when the rule's facts changed; 0 otherwise.
  */
-static
-int d_parsegen_analysis_internal_carry(
+static int
+d_parsegen_analysis_internal_carry(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _rule
@@ -894,7 +941,8 @@ int d_parsegen_analysis_internal_carry(
     const uint16_t both = (uint16_t)(D_PARSEGEN_FACT_NULLABLE |
                                      D_PARSEGEN_FACT_PRODUCTIVE);
     const struct dj_parsegen_node_facts* const body =
-        d_parsegen_node_facts_at(_facts, _grammar->rules[_rule].body);
+        d_parsegen_node_facts_at(_facts,
+                                 _grammar->rules[_rule].body);
 
     if (!body)
     {
@@ -905,8 +953,9 @@ int d_parsegen_analysis_internal_carry(
     const uint16_t                       carried = (uint16_t)(body->flags &
                                                               both);
 
-    if ( ((rule->flags & both) == carried)                   &&
-         (d_parse_charset_equal(&rule->first, &body->first))  )
+    if ( ((rule->flags & both) == carried)     &&
+         (d_parse_charset_equal(&rule->first,
+                                &body->first)) )
     {
         return 0;
     }
@@ -917,7 +966,6 @@ int d_parsegen_analysis_internal_carry(
     return 1;
 }
 
-
 /**
  * @brief One round over the rules: each rule takes its body's nullability,
  *        productivity and first set.
@@ -926,23 +974,24 @@ int d_parsegen_analysis_internal_carry(
  * @param[in,out] _facts    the facts being filled.
  * @return 1 when any rule's facts changed; 0 otherwise.
  */
-static
-int d_parsegen_analysis_internal_rules_round(
+static int
+d_parsegen_analysis_internal_rules_round(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts
 )
 {
     int changed = 0;
 
+    // every rule takes what its body has
     for (uint32_t index = 0u; index < _grammar->rule_count; index++)
     {
-        changed |= d_parsegen_analysis_internal_carry(_grammar, _facts,
+        changed |= d_parsegen_analysis_internal_carry(_grammar,
+                                                      _facts,
                                                       index);
     }
 
     return changed;
 }
-
 
 /**
  * @brief Lists the nodes of a rule's body, breadth first, in the facts'
@@ -954,8 +1003,8 @@ int d_parsegen_analysis_internal_rules_round(
  * @param[in]     _rule     the rule.
  * @return How many nodes are listed; never more than the grammar has.
  */
-static
-uint32_t d_parsegen_analysis_internal_body(
+static uint32_t
+d_parsegen_analysis_internal_body(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _rule
@@ -978,7 +1027,8 @@ uint32_t d_parsegen_analysis_internal_body(
     for (uint32_t at = 0u; at < count; at++)
     {
         for (int32_t child = _grammar->nodes[list[at]].child;
-             (child >= 0) && ((uint32_t)child < _grammar->node_count);
+             ( (child >= 0) &&
+               ((uint32_t)child < _grammar->node_count) );
              child = _grammar->nodes[child].next)
         {
             if (count >= _grammar->node_count)
@@ -993,7 +1043,6 @@ uint32_t d_parsegen_analysis_internal_body(
     return count;
 }
 
-
 /**
  * @brief Orders the rules so that each comes after the rules it refers to,
  *        as far as cycles allow: a depth-first search over references, in
@@ -1007,8 +1056,8 @@ uint32_t d_parsegen_analysis_internal_body(
  * fits the other half of `work`. That can put a rule before one it refers to,
  * which costs a round, never a wrong fact.
  */
-static
-void d_parsegen_analysis_internal_order(
+static void
+d_parsegen_analysis_internal_order(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts
 )
@@ -1018,8 +1067,11 @@ void d_parsegen_analysis_internal_order(
     uint32_t* const pending = _facts->work + rules;
     uint32_t        count   = 0u;
 
-    memset(_facts->mark, 0, (size_t)rules);
+    memset(_facts->mark,
+           0,
+           (size_t)rules);
 
+    // each rule not yet ordered starts a depth-first walk
     for (uint32_t root = 0u; root < rules; root++)
     {
         uint32_t top = 0u;
@@ -1032,6 +1084,7 @@ void d_parsegen_analysis_internal_order(
         pending[top++]     = root;
         _facts->mark[root] = 1u;
 
+        // a rule is ordered after every rule it references
         while (top > 0u)
         {
             const uint32_t entry = pending[top - 1u];
@@ -1047,17 +1100,20 @@ void d_parsegen_analysis_internal_order(
 
             pending[top - 1u] = entry | D_INTERNAL_ANALYSIS_FINISH;
 
-            const uint32_t listed = d_parsegen_analysis_internal_body(
-                                        _grammar, _facts, entry);
+            const uint32_t listed = d_parsegen_analysis_internal_body(_grammar,
+                                                                      _facts,
+                                                                      entry);
 
+            // push each rule the body references and that is not yet ordered
             for (uint32_t at = 0u; at < listed; at++)
             {
                 const struct dj_parsegen_node* const node =
                     &_grammar->nodes[_facts->stack[at]];
 
-                if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_REF)  &&
-                     (node->b >= 0) && ((uint32_t)node->b < rules)  &&
-                     (_facts->mark[node->b] == 0u)                  )
+                if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_REF) &&
+                     (node->b >= 0)                                &&
+                     ((uint32_t)node->b < rules)                   &&
+                     (_facts->mark[node->b] == 0u) )
                 {
                     _facts->mark[node->b] = 1u;
                     pending[top++]        = (uint32_t)node->b;
@@ -1069,7 +1125,6 @@ void d_parsegen_analysis_internal_order(
     return;
 }
 
-
 /**
  * @brief One round in reference order: each rule's body bottom up, then the
  *        rule, so a fact crosses a chain of references in one round.
@@ -1078,34 +1133,37 @@ void d_parsegen_analysis_internal_order(
  * @param[in,out] _facts    the facts; `work` holds the order.
  * @return 1 when any fact changed; 0 otherwise.
  */
-static
-int d_parsegen_analysis_internal_ordered_round(
+static int
+d_parsegen_analysis_internal_ordered_round(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts
 )
 {
     int changed = 0;
 
+    // in reference order, each rule's nodes, last to first
     for (uint32_t at = 0u; at < _grammar->rule_count; at++)
     {
         const uint32_t rule   = _facts->work[at];
-        const uint32_t listed = d_parsegen_analysis_internal_body(
-                                    _grammar, _facts, rule);
+        const uint32_t listed = d_parsegen_analysis_internal_body(_grammar,
+                                                                  _facts,
+                                                                  rule);
 
         for (uint32_t back = listed; back > 0u; back--)
         {
             changed |= d_parsegen_analysis_internal_node(
-                           _grammar, _facts,
+                           _grammar,
+                           _facts,
                            (uint32_t)_facts->stack[back - 1u]);
         }
 
-        changed |= d_parsegen_analysis_internal_carry(_grammar, _facts,
+        changed |= d_parsegen_analysis_internal_carry(_grammar,
+                                                      _facts,
                                                       rule);
     }
 
     return changed;
 }
-
 
 /**
  * @brief Clears the facts and relaxes nodes and rules together until nothing
@@ -1123,8 +1181,8 @@ int d_parsegen_analysis_internal_ordered_round(
  * the plain pass after it still reaches every node, a rule's or not. The
  * least fixed point, and so every fact, is the same either way.
  */
-static
-int d_parsegen_analysis_internal_fixpoint(
+static int
+d_parsegen_analysis_internal_fixpoint(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts
 )
@@ -1136,6 +1194,7 @@ int d_parsegen_analysis_internal_fixpoint(
            0,
            (size_t)_grammar->rule_count * sizeof(*_facts->rules));
 
+    // no rule is known left-recursive yet
     for (uint32_t index = 0u; index < _grammar->rule_count; index++)
     {
         _facts->rules[index].left_witness = -1;
@@ -1145,15 +1204,18 @@ int d_parsegen_analysis_internal_fixpoint(
     _facts->rounds  = 0u;
     _facts->flags   = (uint8_t)(_facts->flags & ~D_PARSEGEN_FACTS_COMPLETE);
 
-    const uint32_t limit = _grammar->node_count +
-                           _grammar->rule_count +
-                           (uint32_t)D_INTERNAL_ANALYSIS_SLACK;
-    const int ordered    = (_facts->work != NULL) && (_facts->mark != NULL) &&
-                           (_facts->stack != NULL);
+    const uint32_t limit   = _grammar->node_count +
+                             _grammar->rule_count +
+                             (uint32_t)D_INTERNAL_ANALYSIS_SLACK;
+    const int      ordered = ( (_facts->work != NULL) &&
+                               (_facts->mark != NULL) &&
+                               (_facts->stack != NULL) );
 
+    // order the rules once, where the scratch allows
     if (ordered)
     {
-        d_parsegen_analysis_internal_order(_grammar, _facts);
+        d_parsegen_analysis_internal_order(_grammar,
+                                           _facts);
     }
 
     // relax rules in reference order, when there is scratch to order them,
@@ -1161,7 +1223,8 @@ int d_parsegen_analysis_internal_fixpoint(
     for (uint32_t round = 0u; round < limit; round++)
     {
         int changed = ordered ? d_parsegen_analysis_internal_ordered_round(
-                                    _grammar, _facts)
+                                    _grammar,
+                                    _facts)
                               : 0;
 
         for (uint32_t index = 0u; index < _grammar->node_count; index++)
@@ -1171,10 +1234,12 @@ int d_parsegen_analysis_internal_fixpoint(
                                                          index);
         }
 
-        changed |= d_parsegen_analysis_internal_rules_round(_grammar, _facts);
+        changed |= d_parsegen_analysis_internal_rules_round(_grammar,
+                                                            _facts);
 
         _facts->rounds = round + 1u;
 
+        // a round that changes nothing ends it
         if (!changed)
         {
             return 1;
@@ -1183,7 +1248,6 @@ int d_parsegen_analysis_internal_fixpoint(
 
     return 0;
 }
-
 
 /**
  * @brief Tests one rule for left recursion and, when it is, marks it, folds
@@ -1197,8 +1261,8 @@ int d_parsegen_analysis_internal_fixpoint(
  * Left recursion is a fact, not an error: whether it matters depends on the
  * family that runs the grammar, which selection decides.
  */
-static
-void d_parsegen_analysis_internal_report_left(
+static void
+d_parsegen_analysis_internal_report_left(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _index,
@@ -1219,6 +1283,7 @@ void d_parsegen_analysis_internal_report_left(
         rule->flags        |= (uint16_t)D_PARSEGEN_FACT_LEFT_RECURSIVE;
         rule->left_witness  = witness;
 
+        // the rule its own witness: the recursion is direct
         if (witness == (int32_t)_index)
         {
             rule->flags |= (uint16_t)D_PARSEGEN_FACT_DIRECT_LEFT;
@@ -1226,7 +1291,7 @@ void d_parsegen_analysis_internal_report_left(
 
         _facts->implied |= D_PARSEGEN_LEFT_RECURSION;
 
-        char message[D_INTERNAL_ANALYSIS_MESSAGE];
+        char message[D_INTERNAL_ANALYSIS_MESSAGE] = {0};
 
         // two spellings rather than one with conditional fragments, so
         // neither can end up missing a quote
@@ -1235,14 +1300,16 @@ void d_parsegen_analysis_internal_report_left(
             (void)snprintf(message,
                            sizeof(message),
                            "rule '%s' is directly left-recursive",
-                           d_parsegen_rule_name(_grammar, _index));
+                           d_parsegen_rule_name(_grammar,
+                                                _index));
         }
         else
         {
             (void)snprintf(message,
                            sizeof(message),
                            "rule '%s' is left-recursive through '%s'",
-                           d_parsegen_rule_name(_grammar, _index),
+                           d_parsegen_rule_name(_grammar,
+                                                _index),
                            d_parsegen_rule_name(_grammar,
                                                 (uint32_t)witness));
         }
@@ -1260,7 +1327,6 @@ void d_parsegen_analysis_internal_report_left(
     return;
 }
 
-
 /**
  * @brief Reports what analysis found about one rule: left recursion as a
  *        note, a rule that can never match as an error, a rule never reached
@@ -1272,8 +1338,8 @@ void d_parsegen_analysis_internal_report_left(
  * @param[in,out] _diag     the sink to report through; may be NULL.
  * @return 1 when the rule can match; 0 when it never can.
  */
-static
-int d_parsegen_analysis_internal_report(
+static int
+d_parsegen_analysis_internal_report(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*         _facts,
     uint32_t                          _index,
@@ -1284,18 +1350,22 @@ int d_parsegen_analysis_internal_report(
 
     int ok = 1;
 
-    d_parsegen_analysis_internal_report_left(_grammar, _facts, _index, _diag);
+    d_parsegen_analysis_internal_report_left(_grammar,
+                                             _facts,
+                                             _index,
+                                             _diag);
 
     // a rule that can never match makes the grammar unusable under any
     // family, which is a different thing entirely
     if ((rule->flags & D_PARSEGEN_FACT_PRODUCTIVE) == 0u)
     {
-        char message[D_INTERNAL_ANALYSIS_MESSAGE];
+        char message[D_INTERNAL_ANALYSIS_MESSAGE] = {0};
 
         (void)snprintf(message,
                        sizeof(message),
                        "rule '%s' can never match anything",
-                       d_parsegen_rule_name(_grammar, _index));
+                       d_parsegen_rule_name(_grammar,
+                                            _index));
 
         (void)d_parse_diag_emit(
             _diag,
@@ -1312,12 +1382,13 @@ int d_parsegen_analysis_internal_report(
     // an unreachable rule is dead weight, not a failure
     if ((rule->flags & D_PARSEGEN_FACT_REACHABLE) == 0u)
     {
-        char message[D_INTERNAL_ANALYSIS_MESSAGE];
+        char message[D_INTERNAL_ANALYSIS_MESSAGE] = {0};
 
         (void)snprintf(message,
                        sizeof(message),
                        "rule '%s' is never reached from the start symbol",
-                       d_parsegen_rule_name(_grammar, _index));
+                       d_parsegen_rule_name(_grammar,
+                                            _index));
 
         (void)d_parse_diag_emit(
             _diag,
@@ -1332,7 +1403,6 @@ int d_parsegen_analysis_internal_report(
     return ok;
 }
 
-
 /*
 d_parsegen_analyze
   Clears the facts and relaxes them to a fixed point, marks what the start rule
@@ -1340,7 +1410,8 @@ reaches, then judges each rule: left recursion through the left-call search,
 then whether it can match and whether it is reached. What analysis implied is
 folded into the grammar's features even when a rule can never match.
 */
-int d_parsegen_analyze(
+int
+d_parsegen_analyze(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*   _facts,
     struct dj_parse_diag_sink*  _diag
@@ -1356,9 +1427,11 @@ int d_parsegen_analyze(
     // different things on the two sides
     if ( (_facts->node_count < _grammar->node_count) ||
          (_facts->rule_count < _grammar->rule_count) ||
-         ( (_grammar->rule_count > 0u)                   &&
-           ((!_facts->work) || (!_facts->mark)) )        ||
-         ( (_grammar->node_count > 0u) && (!_facts->stack) ) )
+         ( (_grammar->rule_count > 0u) &&
+           ( (!_facts->work) ||
+             (!_facts->mark) ) )                     ||
+         ( (_grammar->node_count > 0u) &&
+           (!_facts->stack) ) )
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,
@@ -1386,7 +1459,8 @@ int d_parsegen_analyze(
 
     // the iteration is monotone and must settle; not settling means a transfer
     // function is wrong, which is worth saying loudly
-    if (!d_parsegen_analysis_internal_fixpoint(_grammar, _facts))
+    if (!d_parsegen_analysis_internal_fixpoint(_grammar,
+                                               _facts))
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,
@@ -1398,7 +1472,8 @@ int d_parsegen_analyze(
         return -1;
     }
 
-    d_parsegen_analysis_internal_reach(_grammar, _facts);
+    d_parsegen_analysis_internal_reach(_grammar,
+                                       _facts);
 
     int ok = 1;
 
@@ -1415,6 +1490,7 @@ int d_parsegen_analyze(
     // family is selected against the whole truth rather than the syntax alone
     _grammar->features |= _facts->implied;
 
+    // only a run that settled every fact is complete
     if (ok)
     {
         _facts->flags |= (uint8_t)D_PARSEGEN_FACTS_COMPLETE;
@@ -1423,14 +1499,14 @@ int d_parsegen_analyze(
     return ok ? 0 : -1;
 }
 
-
 /*
 d_parsegen_choice_disjoint
   Walks the alternatives keeping the union of the first sets seen so far: the
 first alternative that is nullable, or whose first set meets the union, is the
 conflict.
 */
-int d_parsegen_choice_disjoint(
+int
+d_parsegen_choice_disjoint(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     int32_t                           _choice,
@@ -1443,7 +1519,8 @@ int d_parsegen_choice_disjoint(
     }
 
     const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar, _choice);
+        d_parsegen_node_at(_grammar,
+                           _choice);
 
     if ( (!node)     ||
          (!_facts)   ||
@@ -1455,16 +1532,18 @@ int d_parsegen_choice_disjoint(
         return 0;
     }
 
-    struct dj_parse_charset seen;
+    struct dj_parse_charset seen = {0};
 
     d_parse_charset_clear(&seen);
 
     int32_t cursor = node->child;
 
+    // each alternative's FIRST against the alternatives before it
     while (cursor != D_PARSEGEN_NO_NODE)
     {
         const struct dj_parsegen_node_facts* const child =
-            d_parsegen_node_facts_at(_facts, cursor);
+            d_parsegen_node_facts_at(_facts,
+                                     cursor);
 
         if (!child)
         {
@@ -1483,7 +1562,9 @@ int d_parsegen_choice_disjoint(
             return 0;
         }
 
-        if (!d_parse_charset_disjoint(&seen, &child->first))
+        // an overlap with an earlier alternative is the conflict
+        if (!d_parse_charset_disjoint(&seen,
+                                      &child->first))
         {
             if (_conflict)
             {
@@ -1493,7 +1574,8 @@ int d_parsegen_choice_disjoint(
             return 0;
         }
 
-        d_parse_charset_unite(&seen, &child->first);
+        d_parse_charset_unite(&seen,
+                              &child->first);
 
         cursor = _grammar->nodes[cursor].next;
     }
@@ -1501,13 +1583,13 @@ int d_parsegen_choice_disjoint(
     return 1;
 }
 
-
 /*
 d_parsegen_choice_head_set
   The choice node's own first set, which analysis already made the union of its
 alternatives'.
 */
-int d_parsegen_choice_head_set(
+int
+d_parsegen_choice_head_set(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     int32_t                           _choice,
@@ -1522,7 +1604,8 @@ int d_parsegen_choice_head_set(
     d_parse_charset_clear(_out);
 
     const struct dj_parsegen_node_facts* const node =
-        d_parsegen_node_facts_at(_facts, _choice);
+        d_parsegen_node_facts_at(_facts,
+                                 _choice);
 
     if ( (!_grammar) ||
          (!node)     )

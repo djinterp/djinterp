@@ -6,11 +6,32 @@
 * data-connection mode, representation type, verification, and timeouts -
 * with defaults that favor safety.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_options.h"
+*     struct dj_ftp_options o;
+*     d_ftp_options_init(&o);
+*   then change what differs and hand them to d_ftp_client_init or another
+* backend.
+*
+* OPTIONS
+* -------
+*   dj_ftp_options: user, password and account; security, require_security,
+* data_protection and clear_control; data_mode and ignore_pasv_address; type;
+* verify_peer and verify_host; use_utf8 and create_directories;
+* connect_timeout_ms, response_timeout_ms and idle_timeout_ms.
+* d_ftp_options_init favors safety: no TLS but no silent fallback when it is
+* asked for, PROT P, passive mode, binary transfers and verification on.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -25,14 +46,14 @@ TABLE OF CONTENTS
     1.  Defaults
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_OPTIONS_H
-#define DJINTERP_C_NET_FTP_FTP_OPTIONS_H 1
+#ifndef DJINTERP_C_NET_FTP_OPTIONS_H
+#define DJINTERP_C_NET_FTP_OPTIONS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_transfer.h"    // dj_ftp_type
-#include "./ftp_endpoint.h"    // dj_ftp_data_mode
-#include "./ftp_security.h"    // dj_ftp_security, dj_ftp_protection
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_transfer.h"          // dj_ftp_type
+#include "./ftp_endpoint.h"          // dj_ftp_data_mode
+#include "./ftp_security.h"          // dj_ftp_security, dj_ftp_protection
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -92,7 +113,8 @@ struct dj_ftp_options
  *
  * @param[out] _options the options to fill.
  */
-void d_ftp_options_init(
+void
+d_ftp_options_init(
     struct dj_ftp_options* _options
 );
 
@@ -100,4 +122,4 @@ void d_ftp_options_init(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_OPTIONS_H
+#endif  // DJINTERP_C_NET_FTP_OPTIONS_H

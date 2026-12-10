@@ -85,11 +85,11 @@ tests_memory_strategy_classification()
     D_TEST_REQUIRE(is_element_strategy<buffer_strategy>::value);
 
     D_TEST_REQUIRE(strategy_storage_kind_of<buffer_strategy>::value ==
-                   storage_kind::static_storage);
+                   DStorageKind::static_storage);
     D_TEST_REQUIRE(strategy_storage_kind_of<arena_strategy>::value ==
-                   storage_kind::dynamic_storage);
+                   DStorageKind::dynamic_storage);
     D_TEST_REQUIRE(strategy_storage_kind_of<int>::value ==
-                   storage_kind::unknown);
+                   DStorageKind::unknown);
     D_TEST_REQUIRE(is_static_strategy<buffer_strategy>::value);
     D_TEST_REQUIRE(!is_static_strategy<pool_strategy>::value);
     D_TEST_REQUIRE(strategy_extent_of<buffer_strategy>::value == 16);

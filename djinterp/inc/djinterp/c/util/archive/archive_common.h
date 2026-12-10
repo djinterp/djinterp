@@ -1,124 +1,145 @@
 /*******************************************************************************
 * djinterp [c][utility]                                         archive_common.h
 *
-*   The shared archive kernel: tier 0.  One definition of every container
-* format, every entry, every container option, and the two transforms (create,
-* extract), compiled by BOTH C and C++.  archive.h and archive.hpp are notation
-* over this file.
+* The shared archive kernel: tier 0.
+*   One definition of every container format, every entry, every container
+* option, and the two transforms (create, extract), compiled by both C and C++.
+* archive.h and archive.hpp are notation over this file.
 *
-*   THE THREE-FILE SPLIT:
-*     archive_common.h / .c   this kernel, compiled by BOTH languages.
+*   The three-file split:
+*     archive_common.h / .c   this kernel, compiled by both languages.
 *     archive.h               the C face      - entry/option builders, macros.
 *     archive.hpp / .cpp      the C++ face    - entry, entry_list, try_archive.
-*   A header that must compile in both languages includes THIS file.
+*   A header that must compile in both languages includes this file.
 *
-*   LAYERED ON COMPRESSION, AS THE ENV HEADERS ALREADY ARE:
-*   env_archive.h includes env_compress.h because a container is a directory
-* plus a codec.  This header follows the same direction: it includes
-* compress_common.h and reuses dj_pack_status, dj_pack_sink, and
-* dj_compress_options wholesale rather than restating any of them.  A container
-* option set EMBEDS a codec option set; it does not parallel one.
+*   Layered on compression, as the env headers already are. env_archive.h
+* includes env_compress.h because a container is a directory plus a codec. This
+* header follows the same direction: it includes compress_common.h and reuses
+* dj_pack_status, dj_pack_sink, and dj_compress_options wholesale rather than
+* restating any of them. A container option set embeds a codec option set; it
+* does not parallel one.
 *
-*   AN ENTRY BORROWS:
-*   struct dj_archive_entry holds a name and a payload it does not own.  This is
-* the transient-value case the decision log carves out - payload bytes use
-* offsets rather than pointers where a record must be relocatable, and an entry
-* handed to a writer is not such a record: it lives for the duration of one
-* call.  So an entry is a pointer pair, it allocates nothing, and building an
-* entry list is filling a stack array.
+*   An entry borrows. struct dj_archive_entry holds a name and a payload it does
+* not own. This is the transient-value case the decision log carves out -
+* payload bytes use offsets rather than pointers where a record must be
+* relocatable, and an entry handed to a writer is not such a record: it lives
+* for the duration of one call. So an entry is a pointer pair, it allocates
+* nothing, and building an entry list is filling a stack array.
 *
 *   Every string is a struct dj_pack_text - pointer plus length, never a bare
-* const char*.  A ZIP comment may contain a NUL, and test_compress.hpp already
+* const char*. A ZIP comment may contain a NUL, and test_compress.hpp already
 * records the round-trip requirement that the payload path never treat a buffer
 * as a C string; a length-carrying text type is the same discipline applied to
 * metadata.
 *
-*   MTIME IS int64_t, NOT long:
-*   The C++ face takes `long _mtime`.  `long` is 32 bits on LLP64 (Windows) and
-* 64 bits on LP64, so one declaration would give the two platforms different
-* representations AND put the 2038 boundary inside the framework.  The core
-* pins int64_t; the C++ face's `long` parameter widens on the way in, which is
-* lossless in both directions for every representable timestamp.
+*   An mtime is an int64_t, not a long. The C++ face takes `long _mtime`. `long`
+* is 32 bits on LLP64 (Windows) and 64 bits on LP64, so one declaration would
+* give the two platforms different representations and put the 2038 boundary
+* inside the framework. The core pins int64_t; the C++ face's `long` parameter
+* widens on the way in, which is lossless in both directions for every
+* representable timestamp.
 *
-*   THE ASYMMETRY BETWEEN CREATE AND EXTRACT:
-*   Creation writes one byte stream, so it uses the same two-call buffer
-* protocol as compression.  Extraction produces a VARIABLE NUMBER of entries
-* whose names and payloads must live somewhere, so it takes two caller-owned
-* regions - an entry array and a byte arena that the entries point into - and
-* d_archive_measure reports the size of both before the fact.  Still no
-* allocation anywhere in tier 0.
+*   The asymmetry between create and extract. Creation writes one byte stream,
+* so it uses the same two-call buffer protocol as compression. Extraction
+* produces a variable number of entries whose names and payloads must live
+* somewhere, so it takes two caller-owned regions - an entry array and a byte
+* arena that the entries point into - and d_archive_measure reports the size of
+* both before the fact. Still no allocation anywhere in tier 0.
 *
-*   A MALFORMED REQUEST IS MALFORMED ON EVERY BUILD:
-*   Every call checks its request whole - the arguments, the format, the
-* options, gz's single valid member, the stage - before it asks whether this
-* build has the codec the format needs. The same bad call gets the same answer
-* everywhere, and D_PACK_STATUS_UNAVAILABLE says only that a call this build
-* would otherwise run needs a codec it was compiled without.
+*   A malformed request is malformed on every build. Every call checks its
+* request whole - the arguments, the format, the options, gz's single valid
+* member, the stage - before it asks whether this build has the codec the format
+* needs. The same bad call gets the same answer everywhere, and
+* D_PACK_STATUS_UNAVAILABLE says only that a call this build would otherwise run
+* needs a codec it was compiled without.
 *
-*   WHAT IS NOT HERE:
-*   `entry_list` (a std::vector), the format tag types, and try_archive<> are
-* C++ notation.  The archive-format ordering is NOT notation and is pinned
-* below: test_packaging.hpp records that DTest's own format enum orders `gz`
-* and `tar_gz` differently from this one, which is exactly why the bridge
-* between them must stay a switch and never become a cast.
+*   What is not here. `entry_list` (a std::vector), the format tag types, and
+* try_archive<> are C++ notation. The archive-format ordering is not notation
+* and is pinned below: test_packaging.hpp records that DTest's own format enum
+* orders `gz` and `tar_gz` differently from this one, which is exactly why the
+* bridge between them must stay a switch and never become a cast.
 *
-*   PORTABILITY:
-*   C99 / C++11 and upward. No third-party header is included and no link
-* dependency is added. Backend detection is env_archive.h's, which a file
-* that reads D_ENV_ARCHIVE_* includes itself (decision 2 of the register).
+*   Portability. C99 / C++11 and upward. No third-party header is included and
+* no link dependency is added. Backend detection is env_archive.h's, which a
+* file that reads D_ENV_ARCHIVE_* includes itself (decision 2 of the register).
+*
+* HOW TO USE
+* ----------
+*   Include this header where C and C++ must agree; C code includes archive.h,
+* C++ archive.hpp. Write a container with d_archive_create into a caller's
+* buffer, measured first by passing none, or d_archive_create_to_sink into any
+* sink; tar.gz, and ZIP in one pass per entry, take a stage of
+* d_archive_stage_size bytes through d_archive_create_staged or
+* d_archive_create_staged_to_sink. Read one with d_archive_measure, then
+* d_archive_extract into an entry array and a byte arena of the sizes it
+* reported, or d_archive_extract_entry for one member.
+*
+* OPTIONS
+* -------
+*   Each call's struct dj_archive_options, pristine from D_ARCHIVE_OPTIONS_INIT
+* or d_archive_options_init: the container's level and store-only switch, the
+* ZIP, tar, gz and 7z blocks, the comment, and the embedded codec set. A knob
+* left UNSET resolves through d_archive_options_resolve;
+* d_archive_options_validate says whether a set can be written.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ARCHIVE_ALL and the D_CFG_ARCHIVE_FORMAT_* knobs, which formats are
+* compiled in; D_CFG_ARCHIVE_PREFER_BUILTIN, the built-in writers over a
+* library; D_CFG_ARCHIVE_REPRODUCIBLE and D_CFG_ARCHIVE_EPOCH, what an entry
+* with no time records; D_CFG_ARCHIVE_CHECK_ENTRY_NAMES,
+* D_CFG_ARCHIVE_TAR_GZ_STAGING, and D_CFG_ARCHIVE_STORE_ONLY,
+* D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_ZIP_METHOD and
+* D_CFG_ARCHIVE_SEVENZIP_METHOD, the defaults entries are written with. All are
+* in config/c/util/archive/cfg_archive.h.
 *
 *
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-
-      (section I is in compress_common.h - the shared pack vocabulary)
-
-II.   FORMAT IDENTITY           (enum dj_format_id, names, suffixes)
-      -------------------------------------------------------------
-
-III.  KNOB CONSTANT SETS        (zip methods, encryption, tar flavours)
-      -----------------------------------------------------------------
-
-IV.   OPTION LAYOUT             (the five blocks + dj_archive_options)
-      ---------------------------------------------------------------
-
-V.    THE ENTRY
-      ---------
-
-VI.   LAYOUT ASSERTIONS
-      -----------------
-
-VII.  OPTION OPERATIONS         (init, resolve, compare, diff)
-      --------------------------------------------------------
-
-VIII. CAPABILITY
-      ----------
-
-IX.   CONTAINER SIGNATURES
-      --------------------
-
-X.    TRANSFORM LEAVES          (create / measure / extract)
-      ------------------------------------------------------
-
-XI.   LOG CODES                 (D_ARCHIVE_LOG_CODES)
-      -----------------------------------------------
+1.  FORMAT IDENTITY
+    ---------------
+2.  KNOB CONSTANT SETS
+    ------------------
+3.  OPTION LAYOUT
+    -------------
+4.  THE ENTRY
+    ---------
+5.  LAYOUT ASSERTIONS
+    -----------------
+    1.  dj_zip_options: 4 dense numeric knobs, then password
+    2.  dj_tar_options: 2 dense numeric knobs, no text
+    3.  dj_gz_options: 2 dense numeric knobs, then original_name
+    4.  dj_sevenzip_options: 5 dense numeric knobs, then password
+    5.  dj_rar_options: 3 dense numeric knobs, then password
+    6.  dj_archive_options: 4 dense knobs, then comment, then codec
+    7.  dj_archive_entry
+6.  OPTION OPERATIONS
+    -----------------
+7.  CAPABILITY
+    ----------
+8.  CONTAINER SIGNATURES
+    --------------------
+9.  TRANSFORM LEAVES
+    ----------------
+10. LOG CODES
+    ---------
 */
 
-#ifndef DJINTERP_C_UTIL_ARCHIVE_ARCHIVE_COMMON_H
-#define DJINTERP_C_UTIL_ARCHIVE_ARCHIVE_COMMON_H 1
+#ifndef DJINTERP_C_UTIL_ARCHIVE_COMMON_H
+#define DJINTERP_C_UTIL_ARCHIVE_COMMON_H 1
 
 // std
 // c
-#include <stddef.h>
+#include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../djinterp.h"                  // framework root
+#include "../../djinterp.h"  // framework root
 #include "../compress/compress_common.h"  // status, sink, dj_compress_options
 #include "../../../config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_*
 // re_std
@@ -138,10 +159,12 @@ define it or set D_CFG_DEFINE_EXTERN_C to 1"
 D_EXTERN_C_BEGIN
 
 
-// =============================================================================
-// II.  FORMAT IDENTITY
-// =============================================================================
-//   Values are pinned explicitly and MUST NOT be reordered.  This ordering -
+//==============================================================================
+// 1.  FORMAT IDENTITY
+//==============================================================================
+
+
+//   Values are pinned explicitly and must not be reordered.  This ordering -
 // zip, tar, gz, tar_gz, sevenzip, rar - is the one output_packaging and
 // document_bundle already pass by value, and it deliberately differs from
 // DTest's DTestArchiveFormat, which orders tar_gz before gz.  A static_cast
@@ -171,7 +194,8 @@ enum dj_format_id
 //   macro: 1 when _f names a format this framework knows.  Says nothing about
 // whether the build can read or write it.
 #define D_FORMAT_ID_IS_VALID(_f)                                               \
-    ( ((int)(_f) >= 0) && ((int)(_f) < D_FORMAT_ID_COUNT) )
+    ( ((int)(_f) >= 0) &&                                                      \
+      ((int)(_f) < D_FORMAT_ID_COUNT) )
 
 // D_FORMAT_ID_IS_SINGLE_STREAM
 //   macro: 1 for a format that carries exactly one member and no directory.
@@ -181,28 +205,78 @@ enum dj_format_id
     ( (int)(_f) == (int)D_FORMAT_ID_GZ )
 
 
-const char* d_format_id_name(
+/**
+ * @brief The format's canonical name.
+ *
+ * @param[in] _format  the format to name.
+ * @return a static, NUL-terminated name, or "unknown".
+ */
+const char*
+d_format_id_name(
     enum dj_format_id _format
 );
-const char* d_format_suffix(
+
+/**
+ * @brief The conventional file suffix, leading dot included.
+ *
+ * @param[in] _format  the format to describe.
+ * @return a static, NUL-terminated suffix.
+ */
+const char*
+d_format_suffix(
     enum dj_format_id _format
 );
-int d_format_id_from_name(
+
+/**
+ * @brief Resolve a format name, accepting the canonical spelling and the
+ *        aliases a command line is likely to carry.
+ *
+ * @param[in]  _name        the name; may be null, which never matches.
+ * @param[out] _out_format  receives the format on success; untouched on
+ *                          failure.
+ * @return 1 when the name resolved, 0 otherwise.
+ */
+int
+d_format_id_from_name(
     const char*        _name,
     enum dj_format_id* _out_format
 );
-int d_format_id_from_suffix(
+
+/**
+ * @brief Infer a format from a path's extension.
+ *
+ * @param[in]  _path        the path to inspect; may be null, which never
+ *                          matches.
+ * @param[out] _out_format  receives the format on success; untouched on
+ *                          failure.
+ * @return 1 when a suffix was recognised, 0 otherwise.
+ */
+int
+d_format_id_from_suffix(
     const char*        _path,
     enum dj_format_id* _out_format
 );
-enum dj_codec_id d_format_default_codec(
+
+/**
+ * @brief The codec a format uses for its members when nothing else is
+ *        requested.
+ *
+ * @param[in] _format  the format to query.
+ * @return the codec. tar is store because tar itself does not compress -
+ *         compression is the outer layer, which is precisely what distinguishes
+ *         tar from tar_gz.
+ */
+enum dj_codec_id
+d_format_default_codec(
     enum dj_format_id _format
 );
 
 
-// =============================================================================
-// III. KNOB CONSTANT SETS
-// =============================================================================
+//==============================================================================
+// 2.  KNOB CONSTANT SETS
+//==============================================================================
+
+
 //   As in compress_common.h, these are named constant sets and not member
 // types: every numeric option member below is an int32_t, because a struct
 // member declared with an enum type has an implementation-defined size that C
@@ -271,14 +345,16 @@ enum dj_sevenzip_method
 #define D_ARCHIVE_KNOB_UNSET    D_COMPRESS_KNOB_UNSET
 
 
-// =============================================================================
-// IV.  OPTION LAYOUT
-// =============================================================================
+//==============================================================================
+// 3.  OPTION LAYOUT
+//==============================================================================
+
+
 //   Declaration order is normative and matches the C++ face member for member,
 // so that a diff report names the same knob in the same position in both
 // languages.
 //
-//   Text knobs are grouped LAST within each block.  A block whose numeric
+//   Text knobs are grouped last within each block.  A block whose numeric
 // knobs come first has its numeric prefix densely packed regardless of pointer
 // width, which keeps the numeric offset table simple on every data model.
 
@@ -352,7 +428,7 @@ struct dj_rar_options
 // dj_archive_options
 //   struct: the whole container surface - the archive-level knobs, the
 // embedded codec tuning, and one block per format.  `codec` is a full
-// dj_compress_options: a container's stream tuning IS codec tuning, and
+// dj_compress_options: a container's stream tuning is codec tuning, and
 // embedding it rather than restating it is what keeps one definition of the
 // fifty-one codec knobs.
 //
@@ -399,9 +475,11 @@ struct dj_archive_options
 }
 
 
-// =============================================================================
-// V.   THE ENTRY
-// =============================================================================
+//==============================================================================
+// 4.  THE ENTRY
+//==============================================================================
+
+
 //   One member of a container.  Borrowed throughout: `name` and `data` point
 // at memory the caller owns for the duration of the call, and an entry list is
 // a plain array of these.
@@ -459,13 +537,15 @@ struct dj_archive_layout
 };
 
 
-// =============================================================================
-// VI.  LAYOUT ASSERTIONS
-// =============================================================================
+//==============================================================================
+// 5.  LAYOUT ASSERTIONS
+//==============================================================================
+
+
 //   The Layout law, with one difference from compress_common.h that is worth
 // stating because getting it wrong is the obvious mistake here.
 //
-//   dj_archive_options CANNOT be densely packed and must not be asserted as
+//   dj_archive_options cannot be densely packed and must not be asserted as
 // though it were.  It mixes int32_t knobs with pointer-bearing text spans, and
 // a span's alignment is the pointer's: a block of five int32_t followed by a
 // dj_pack_text puts the span at offset 24 on LP64, not 20, because four bytes
@@ -474,117 +554,174 @@ struct dj_archive_layout
 // on LP64 and fail on ILP32 - a per-tier assertion is not an invariant.
 //
 //   So the assertions below pin exactly what the code depends on and nothing
-// more.  The NUMERIC prefix of each block is dense, because int32_t is four
+// more.  The numeric prefix of each block is dense, because int32_t is four
 // bytes on every data model and nothing may be interleaved with it - that
-// density is what lets the numeric knob table be an offset table.  Each TEXT
-// member is asserted only to FOLLOW its block's numeric prefix, which is an
+// density is what lets the numeric knob table be an offset table.  Each text
+// member is asserted only to follow its block's numeric prefix, which is an
 // ordering fact rather than a padding fact.  Where the padding lands is not
 // asserted because nothing reads it: knob access goes through an offset table
 // and memcpy, which is indifferent to it.
 
 D_STATIC_ASSERT(sizeof(struct dj_pack_text) == sizeof(struct dj_pack_bytes),
                 "dj_pack_text / dj_pack_bytes: spans must share a shape");
-D_STATIC_ASSERT(offsetof(struct dj_pack_text, data) == 0,
+
+D_STATIC_ASSERT(offsetof(struct dj_pack_text,
+                         data) == 0,
                 "dj_pack_text: field drift at data");
-D_STATIC_ASSERT(offsetof(struct dj_pack_bytes, data) == 0,
+
+D_STATIC_ASSERT(offsetof(struct dj_pack_bytes,
+                         data) == 0,
                 "dj_pack_bytes: field drift at data");
 
-// - zip: 4 dense numeric knobs, then password --------------------------------
-D_STATIC_ASSERT(offsetof(struct dj_zip_options, method) == 0,
+// 5.1    dj_zip_options: 4 dense numeric knobs, then password
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_zip_options,
+                         method) == 0,
                 "dj_zip_options: field drift at method");
-D_STATIC_ASSERT(offsetof(struct dj_zip_options, encryption) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_zip_options,
+                         encryption) ==
                 (1 * sizeof(int32_t)),
                 "dj_zip_options: field drift at encryption");
-D_STATIC_ASSERT(offsetof(struct dj_zip_options, zip64) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_zip_options,
+                         zip64) ==
                 (2 * sizeof(int32_t)),
                 "dj_zip_options: field drift at zip64");
-D_STATIC_ASSERT(offsetof(struct dj_zip_options, utf8_names) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_zip_options,
+                         utf8_names) ==
                 (3 * sizeof(int32_t)),
                 "dj_zip_options: field drift at utf8_names");
-D_STATIC_ASSERT(offsetof(struct dj_zip_options, password) >=
+
+D_STATIC_ASSERT(offsetof(struct dj_zip_options,
+                         password) >=
                 (4 * sizeof(int32_t)),
                 "dj_zip_options: password must follow the numeric prefix");
 
-// - tar: 2 dense numeric knobs, no text -------------------------------------
+// 5.2    dj_tar_options: 2 dense numeric knobs, no text
+//------------------------------------------------------------------------------
 D_STATIC_ASSERT(sizeof(struct dj_tar_options) == (2 * sizeof(int32_t)),
                 "dj_tar_options: layout drift");
-D_STATIC_ASSERT(offsetof(struct dj_tar_options, numeric_owner) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_tar_options,
+                         numeric_owner) ==
                 (1 * sizeof(int32_t)),
                 "dj_tar_options: field drift at numeric_owner");
 
-// - gz: 2 dense numeric knobs, then original_name ---------------------------
-D_STATIC_ASSERT(offsetof(struct dj_gz_options, store_mtime) ==
+// 5.3    dj_gz_options: 2 dense numeric knobs, then original_name
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_gz_options,
+                         store_mtime) ==
                 (1 * sizeof(int32_t)),
                 "dj_gz_options: field drift at store_mtime");
-D_STATIC_ASSERT(offsetof(struct dj_gz_options, original_name) >=
+
+D_STATIC_ASSERT(offsetof(struct dj_gz_options,
+                         original_name) >=
                 (2 * sizeof(int32_t)),
                 "dj_gz_options: original_name must follow the numeric prefix");
 
-// - 7z: 5 dense numeric knobs, then password --------------------------------
-D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options, solid) ==
+// 5.4    dj_sevenzip_options: 5 dense numeric knobs, then password
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options,
+                         solid) ==
                 (1 * sizeof(int32_t)),
                 "dj_sevenzip_options: field drift at solid");
-D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options, header_compression) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options,
+                         header_compression) ==
                 (2 * sizeof(int32_t)),
                 "dj_sevenzip_options: field drift at header_compression");
-D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options, header_encryption) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options,
+                         header_encryption) ==
                 (3 * sizeof(int32_t)),
                 "dj_sevenzip_options: field drift at header_encryption");
-D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options, threads) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options,
+                         threads) ==
                 (4 * sizeof(int32_t)),
                 "dj_sevenzip_options: field drift at threads");
-D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options, password) >=
+
+D_STATIC_ASSERT(offsetof(struct dj_sevenzip_options,
+                         password) >=
                 (5 * sizeof(int32_t)),
                 "dj_sevenzip_options: password must follow the numeric prefix");
 
-// - rar: 3 dense numeric knobs, then password -------------------------------
-D_STATIC_ASSERT(offsetof(struct dj_rar_options, solid) ==
+// 5.5    dj_rar_options: 3 dense numeric knobs, then password
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_rar_options,
+                         solid) ==
                 (1 * sizeof(int32_t)),
                 "dj_rar_options: field drift at solid");
-D_STATIC_ASSERT(offsetof(struct dj_rar_options, recovery_record) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_rar_options,
+                         recovery_record) ==
                 (2 * sizeof(int32_t)),
                 "dj_rar_options: field drift at recovery_record");
-D_STATIC_ASSERT(offsetof(struct dj_rar_options, password) >=
+
+D_STATIC_ASSERT(offsetof(struct dj_rar_options,
+                         password) >=
                 (3 * sizeof(int32_t)),
                 "dj_rar_options: password must follow the numeric prefix");
 
-// - the aggregate: 4 dense archive-level knobs, then comment, then codec ----
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, level) == 0,
+// 5.6    dj_archive_options: 4 dense knobs, then comment, then codec
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         level) == 0,
                 "dj_archive_options: field drift at level");
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, store_only) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         store_only) ==
                 (1 * sizeof(int32_t)),
                 "dj_archive_options: field drift at store_only");
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, preserve_permissions) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         preserve_permissions) ==
                 (2 * sizeof(int32_t)),
                 "dj_archive_options: field drift at preserve_permissions");
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, preserve_mtime) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         preserve_mtime) ==
                 (3 * sizeof(int32_t)),
                 "dj_archive_options: field drift at preserve_mtime");
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, comment) >=
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         comment) >=
                 (4 * sizeof(int32_t)),
                 "dj_archive_options: comment must follow the numeric prefix");
-D_STATIC_ASSERT(offsetof(struct dj_archive_options, codec) >
-                offsetof(struct dj_archive_options, comment),
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_options,
+                         codec) >
+                offsetof(struct dj_archive_options,
+                         comment),
                 "dj_archive_options: codec must follow comment");
 
-// - the entry ---------------------------------------------------------------
-D_STATIC_ASSERT(offsetof(struct dj_archive_entry, name) == 0,
+// 5.7    dj_archive_entry
+//------------------------------------------------------------------------------
+D_STATIC_ASSERT(offsetof(struct dj_archive_entry,
+                         name) == 0,
                 "dj_archive_entry: field drift at name");
-D_STATIC_ASSERT(offsetof(struct dj_archive_entry, data) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_archive_entry,
+                         data) ==
                 sizeof(struct dj_pack_text),
                 "dj_archive_entry: field drift at data");
+
 D_STATIC_ASSERT(sizeof(struct dj_archive_layout) == (2 * sizeof(size_t)),
                 "dj_archive_layout: layout drift");
 
 
-// =============================================================================
-// VII. OPTION OPERATIONS
-// =============================================================================
+//==============================================================================
+// 6.  OPTION OPERATIONS
+//==============================================================================
+
+
 //   The archive counterparts of compress_common.h's option operations, and the
 // same division of labour: the core reports, the caller presents.
 //
-//   THE DIFF IS COARSE ON THE CODEC, ON PURPOSE.  d_archive_options_diff
-// reports the embedded codec block as a SINGLE difference
+//   The diff is coarse on the codec, on purpose.  d_archive_options_diff
+// reports the embedded codec block as a single difference
 // (D_ARCHIVE_KNOB_CODEC) rather than expanding it into fifty-one codec knobs.
 // A call site tuning a container rarely cares which of nineteen zstd knobs
 // moved, and a caller that does care passes _a->codec and _b->codec to
@@ -640,46 +777,131 @@ D_STATIC_ASSERT((D_ARCHIVE_KNOB_RAR_PASSWORD + 1) == D_ARCHIVE_KNOB_COUNT,
                 "dj_archive_knob: index set is not dense");
 
 
-const char* d_archive_knob_name(
+/**
+ * @brief The knob's qualified name.
+ *
+ * @param[in] _knob  the knob to name.
+ * @return a static, NUL-terminated name, or "unknown".
+ */
+const char*
+d_archive_knob_name(
     enum dj_archive_knob _knob
 );
-int d_archive_knob_is_text(
+
+/**
+ * @brief Whether a knob carries a text span rather than a number.
+ *
+ * @param[in] _knob  the knob to classify.
+ * @return 1 for a text knob, 0 for a numeric one or the embedded codec.
+ */
+int
+d_archive_knob_is_text(
     enum dj_archive_knob _knob
 );
-void d_archive_options_init(
+
+/**
+ * @brief Set every numeric knob to UNSET, every text knob empty, and the
+ *        embedded codec block to pristine.
+ *
+ * @param[out] _options  the set to reset; may be null, which does nothing.
+ */
+void
+d_archive_options_init(
     struct dj_archive_options* _options
 );
-int d_archive_options_equal(
+
+/**
+ * @brief Whether two sets are knob-for-knob identical, embedded codec included.
+ *
+ * @param[in] _a  the first set; may be null.
+ * @param[in] _b  the second set; may be null.
+ * @return 1 when both are null or every knob matches, 0 otherwise.
+ */
+int
+d_archive_options_equal(
     const struct dj_archive_options* _a,
     const struct dj_archive_options* _b
 );
-int d_archive_options_are_default(
+
+/**
+ * @brief Whether nothing anywhere in the set, codec included, has been touched.
+ *
+ * @param[in] _options  the set to inspect; may be null, which is not pristine.
+ * @return 1 when the set is pristine, 0 otherwise.
+ */
+int
+d_archive_options_are_default(
     const struct dj_archive_options* _options
 );
-int d_archive_options_codec_is_default(
+
+/**
+ * @brief Whether only the embedded codec block is pristine.
+ *
+ * @param[in] _options  the set to inspect; may be null, which is not pristine.
+ * @return 1 when the codec block is untouched, 0 otherwise.
+ */
+int
+d_archive_options_codec_is_default(
     const struct dj_archive_options* _options
 );
-size_t d_archive_options_diff(
+
+/**
+ * @brief The container knobs that differ between two sets.
+ *
+ * @param[in]  _a             the first set.
+ * @param[in]  _b             the second set.
+ * @param[out] _out_knobs     receives the differing indices; may be null to
+ *                            count only.
+ * @param[in]  _out_capacity  how many indices _out_knobs holds.
+ * @return the total number of differing knobs, which may exceed _out_capacity.
+ */
+size_t
+d_archive_options_diff(
     const struct dj_archive_options* _a,
     const struct dj_archive_options* _b,
     enum dj_archive_knob*            _out_knobs,
     size_t                           _out_capacity
 );
-enum dj_pack_status d_archive_options_resolve(
+
+/**
+ * @brief Produce a fully specified container option set.
+ *
+ * @param[in]  _format  the format the set is being resolved for.
+ * @param[in]  _in      the set to resolve; may be null, which resolves as
+ *                      pristine.
+ * @param[out] _out     receives the resolved set; must not be null and may
+ *                      alias _in.
+ * @return D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT.
+ */
+enum dj_pack_status
+d_archive_options_resolve(
     enum dj_format_id                _format,
     const struct dj_archive_options* _in,
     struct dj_archive_options*       _out
 );
-enum dj_pack_status d_archive_options_validate(
+
+/**
+ * @brief Whether the knobs relevant to a format are coherent.
+ *
+ * @param[in]  _format        the format whose rules apply.
+ * @param[in]  _options       the set to check; may be null, which is trivially
+ *                            valid.
+ * @param[out] _out_offender  receives the first offending knob; may be null.
+ * @return D_PACK_STATUS_OK, or a formal status naming the offender.
+ */
+enum dj_pack_status
+d_archive_options_validate(
     enum dj_format_id                _format,
     const struct dj_archive_options* _options,
     enum dj_archive_knob*            _out_offender
 );
 
 
-// =============================================================================
-// VIII. CAPABILITY
-// =============================================================================
+//==============================================================================
+// 7.  CAPABILITY
+//==============================================================================
+
+
 //   Read and write capability are separate questions and must stay so: RAR is
 // readable by four backends and writable by none of them, and 7z write support
 // depends on the backend rather than on the format.  Collapsing the two into
@@ -693,40 +915,118 @@ enum dj_pack_status d_archive_options_validate(
 // the same answer as the writer would, which is what lets a test assert the
 // rule without invoking a backend.
 
-int d_format_is_readable(
+/**
+ * @brief Whether this build can read a format.
+ *
+ * @param[in] _format  the format to query.
+ * @return 1 when readable, 0 otherwise.
+ */
+int
+d_format_is_readable(
     enum dj_format_id _format
 );
-int d_format_is_writable(
+
+/**
+ * @brief Whether this build can create a format.
+ *
+ * @param[in] _format  the format to query.
+ * @return 1 when writable, 0 otherwise.
+ */
+int
+d_format_is_writable(
     enum dj_format_id _format
 );
-int d_format_supports_codec(
+
+/**
+ * @brief Whether a format can carry members encoded with a codec.
+ *
+ * @param[in] _format  the container format.
+ * @param[in] _codec   the codec in question.
+ * @return 1 when the pairing is legal and this build can perform the codec.
+ */
+int
+d_format_supports_codec(
     enum dj_format_id _format,
     enum dj_codec_id  _codec
 );
-int d_format_supports_encryption(
+
+/**
+ * @brief Whether a format defines member or header encryption at all.
+ *
+ * @param[in] _format  the format to query.
+ * @return 1 when the format defines encryption, 0 otherwise.
+ */
+int
+d_format_supports_encryption(
     enum dj_format_id _format
 );
-int d_format_backend_id(
+
+/**
+ * @brief Which backend serves a format on this build.
+ *
+ * @param[in] _format  the format to query.
+ * @return a D_ENV_ARCHIVE_BACKEND_* constant. tar and zip report
+ *         BACKEND_BUILTIN when no library was detected, which is now a true
+ *         statement rather than an aspiration.
+ */
+int
+d_format_backend_id(
     enum dj_format_id _format
 );
-const char* d_format_backend_name(
+
+/**
+ * @brief The name of the backend serving a format.
+ *
+ * @param[in] _format  the format to query.
+ * @return a static, NUL-terminated backend name.
+ */
+const char*
+d_format_backend_name(
     enum dj_format_id _format
 );
-size_t d_format_writable_list(
+
+/**
+ * @brief The formats this build can create, in enumeration order.
+ *
+ * @param[out] _out_formats   receives the formats; may be null to count only.
+ * @param[in]  _out_capacity  how many entries _out_formats holds.
+ * @return the total number writable, which may exceed _out_capacity.
+ */
+size_t
+d_format_writable_list(
     enum dj_format_id* _out_formats,
     size_t             _out_capacity
 );
-int d_archive_entry_name_is_valid(
+
+/**
+ * @brief Whether an entry name is safe to write and safe to extract.
+ *
+ * @param[in] _name  the name to check.
+ * @return 1 when the name is acceptable, 0 otherwise.
+ */
+int
+d_archive_entry_name_is_valid(
     struct dj_pack_text _name
 );
-int d_archive_entry_is_valid(
+
+/**
+ * @brief Whether an entry is internally coherent.
+ *
+ * @param[in] _entry  the entry to check; may be null, which is not valid.
+ * @return 1 when the name passes and a directory carries no payload, 0
+ *         otherwise.
+ */
+int
+d_archive_entry_is_valid(
     const struct dj_archive_entry* _entry
 );
 
 
-// =============================================================================
-// IX.  CONTAINER SIGNATURES
-// =============================================================================
+//==============================================================================
+// 8.  CONTAINER SIGNATURES
+//==============================================================================
+
+
 //   Container recognition, the archive counterpart of d_codec_signature_matches
 // and the core home for the checks test_archive.hpp currently performs by
 // hand against emitted bytes (the ZIP end-of-central-directory scan, the ustar
@@ -736,25 +1036,55 @@ int d_archive_entry_is_valid(
 // a tar requires at least a full 512-byte record, and d_format_signature_length
 // reports that rather than a nominal small number.
 
-int d_format_signature_matches(
+/**
+ * @brief Whether a buffer opens with a container's signature.
+ *
+ * @param[in] _format  the container to test for.
+ * @param[in] _data    the buffer; may be null, which never matches.
+ * @param[in] _size    the buffer's length.
+ * @return 1 when the buffer opens with that container, 0 otherwise.
+ */
+int
+d_format_signature_matches(
     enum dj_format_id _format,
     const void*       _data,
     size_t            _size
 );
-int d_format_signature_length(
+
+/**
+ * @brief How many leading bytes are needed to recognise a container.
+ *
+ * @param[in] _format  the format to query.
+ * @return the byte count needed.
+ */
+int
+d_format_signature_length(
     enum dj_format_id _format
 );
-int d_format_detect(
+
+/**
+ * @brief Identify a container from its opening bytes.
+ *
+ * @param[in]  _data        the buffer to inspect.
+ * @param[in]  _size        its length.
+ * @param[out] _out_format  receives the format on success; untouched on
+ *                          failure.
+ * @return 1 when a container was recognised, 0 otherwise.
+ */
+int
+d_format_detect(
     const void*        _data,
     size_t             _size,
     enum dj_format_id* _out_format
 );
 
 
-// =============================================================================
-// X.   TRANSFORM LEAVES
-// =============================================================================
-//   CREATE follows compress_common.h's two-call buffer protocol exactly:
+//==============================================================================
+// 9.  TRANSFORM LEAVES
+//==============================================================================
+
+
+//   Create follows compress_common.h's two-call buffer protocol exactly:
 // _out == NULL with _out_capacity == 0 measures, a too-small buffer returns
 // D_PACK_STATUS_BUFFER_TOO_SMALL with *_out_size set to the requirement.  The
 // sink form streams and pays one pass.
@@ -766,12 +1096,12 @@ int d_format_detect(
 // relies on that - it passes a null base rather than indexing an empty
 // vector.
 //
-//   EXTRACT is the two-region form described in the header banner:
+//   Extract is the two-region form described in the header banner:
 //     1. d_archive_measure reports entry_count and arena_size.
 //     2. The caller supplies an entry array of at least entry_count and an
 //        arena of at least arena_size.
 //     3. d_archive_extract fills both, and each entry's name and data spans
-//        point INTO the arena.  The entries are valid for exactly as long as
+//        point into the arena.  The entries are valid for exactly as long as
 //        the arena is.
 //   Either region being too small yields D_PACK_STATUS_BUFFER_TOO_SMALL with
 // *_out_used carrying both requirements, so one retry suffices.
@@ -779,7 +1109,7 @@ int d_format_detect(
 //   d_archive_extract_entry pulls a single member by name without materialising
 // the rest, for the common case of reading one file out of a container.
 //
-//   STAGED CREATE is the third region, for the writes that need scratch
+//   Staged create is the third region, for the writes that need scratch
 // memory the kernel does not allocate:
 //     1. d_archive_stage_size reports how big a stage these members need.
 //        tar.gz needs its tar's size: the tar is written there, then
@@ -793,14 +1123,43 @@ int d_format_detect(
 // needs no stage in any format: a tar.gz is inflated straight through the
 // tar reader.
 
-enum dj_pack_status d_archive_bound(
+/**
+ * @brief An upper bound on the size of a container built from these entries.
+ *
+ * @param[in]  _format       the container format.
+ * @param[in]  _entries      the members; may be null when _entry_count is 0.
+ * @param[in]  _entry_count  how many.
+ * @param[in]  _options      the tuning; may be null.
+ * @param[out] _out_bound    receives the bound.
+ * @return D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT.
+ */
+enum dj_pack_status
+d_archive_bound(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
     const struct dj_archive_options* _options,
     size_t*                          _out_bound
 );
-enum dj_pack_status d_archive_create(
+
+/**
+ * @brief Write a container into a caller-owned buffer under the two-call
+ *        protocol.
+ *
+ * @param[in]  _format        the container format.
+ * @param[in]  _entries       the members; may be null when _entry_count is 0.
+ * @param[in]  _entry_count   how many.
+ * @param[in]  _options       the tuning; null requests the core's pinned
+ *                            defaults.
+ * @param[out] _out           the destination; null with _out_capacity 0
+ *                            measures.
+ * @param[in]  _out_capacity  how many bytes _out holds.
+ * @param[out] _out_size      receives the produced or required size.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_BUFFER_TOO_SMALL with the requirement
+ *         in *_out_size, or a status describing the failure.
+ */
+enum dj_pack_status
+d_archive_create(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
@@ -809,7 +1168,22 @@ enum dj_pack_status d_archive_create(
     size_t                           _out_capacity,
     size_t*                          _out_size
 );
-enum dj_pack_status d_archive_create_to_sink(
+
+/**
+ * @brief Write a container to a sink.
+ *
+ * @param[in]  _format       the container format.
+ * @param[in]  _entries      the members, in order; may be null when
+ *                           _entry_count is 0.
+ * @param[in]  _entry_count  how many.
+ * @param[in]  _options      the tuning; null requests the core's pinned
+ *                           defaults.
+ * @param[in]  _sink         the destination.
+ * @param[out] _out_size     receives the number of bytes produced; may be null.
+ * @return D_PACK_STATUS_OK, or a status describing the failure.
+ */
+enum dj_pack_status
+d_archive_create_to_sink(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
@@ -817,14 +1191,47 @@ enum dj_pack_status d_archive_create_to_sink(
     struct dj_pack_sink              _sink,
     size_t*                          _out_size
 );
-enum dj_pack_status d_archive_stage_size(
+
+/**
+ * @brief How big a stage the staged create calls need for these members.
+ *
+ * @param[in]  _format          the container format.
+ * @param[in]  _entries         the members; may be null when _entry_count is 0.
+ * @param[in]  _entry_count     how many.
+ * @param[in]  _options         the tuning; null requests the core's pinned
+ *                              defaults.
+ * @param[out] _out_stage_size  receives the size.
+ * @return D_PACK_STATUS_OK, or a status describing the failure.
+ */
+enum dj_pack_status
+d_archive_stage_size(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
     const struct dj_archive_options* _options,
     size_t*                          _out_stage_size
 );
-enum dj_pack_status d_archive_create_staged(
+
+/**
+ * @brief Write a container into a caller-owned buffer, using a caller's stage.
+ *
+ * @param[in]     _format          the container format.
+ * @param[in]     _entries         the members; may be null when _entry_count is
+ *                                 0.
+ * @param[in]     _entry_count     how many.
+ * @param[in]     _options         the tuning; null requests the core's pinned
+ *                                 defaults.
+ * @param[in,out] _stage           the stage; may be null when its size is 0.
+ * @param[in]     _stage_capacity  its size.
+ * @param[out]    _out             the destination; null with _out_capacity 0
+ *                                 measures.
+ * @param[in]     _out_capacity    how many bytes _out holds.
+ * @param[out]    _out_size        receives the produced or required size.
+ * @return As d_archive_create, and D_PACK_STATUS_INVALID_ARGUMENT for a short
+ *         stage.
+ */
+enum dj_pack_status
+d_archive_create_staged(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
@@ -835,7 +1242,28 @@ enum dj_pack_status d_archive_create_staged(
     size_t                           _out_capacity,
     size_t*                          _out_size
 );
-enum dj_pack_status d_archive_create_staged_to_sink(
+
+/**
+ * @brief Write a container to a sink, using a caller's stage: the call for
+ *        tar.gz, and for a ZIP that compresses each member once.
+ *
+ * @param[in]     _format          the container format.
+ * @param[in]     _entries         the members, in order; may be null when
+ *                                 _entry_count is 0.
+ * @param[in]     _entry_count     how many.
+ * @param[in]     _options         the tuning; null requests the core's pinned
+ *                                 defaults.
+ * @param[in,out] _stage           at least d_archive_stage_size bytes; may be
+ *                                 null when that is 0.
+ * @param[in]     _stage_capacity  its size.
+ * @param[in]     _sink            the destination.
+ * @param[out]    _out_size        receives the number of bytes produced; may be
+ *                                 null.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_INVALID_ARGUMENT for a stage that is
+ *         too small, or a status describing the failure.
+ */
+enum dj_pack_status
+d_archive_create_staged_to_sink(
     enum dj_format_id                _format,
     const struct dj_archive_entry*   _entries,
     size_t                           _entry_count,
@@ -845,14 +1273,43 @@ enum dj_pack_status d_archive_create_staged_to_sink(
     struct dj_pack_sink              _sink,
     size_t*                          _out_size
 );
-enum dj_pack_status d_archive_measure(
+
+/**
+ * @brief Report the two region sizes an extraction of this container needs.
+ *
+ * @param[in]  _format      the container format.
+ * @param[in]  _in          the archive bytes.
+ * @param[in]  _in_size     how many.
+ * @param[in]  _options     the tuning; may be null.
+ * @param[out] _out_layout  receives the entry count and arena size; must not be
+ *                          null.
+ * @return D_PACK_STATUS_OK, or a formal status when the archive is malformed.
+ */
+enum dj_pack_status
+d_archive_measure(
     enum dj_format_id                _format,
     const void*                      _in,
     size_t                           _in_size,
     const struct dj_archive_options* _options,
     struct dj_archive_layout*        _out_layout
 );
-enum dj_pack_status d_archive_extract(
+
+/**
+ * @brief Read a container's members into caller-owned regions.
+ *
+ * @param[in]  _format      the container format.
+ * @param[in]  _in          the archive bytes.
+ * @param[in]  _in_size     how many.
+ * @param[in]  _options     the tuning; may be null.
+ * @param[out] _entries     receives the members.
+ * @param[in]  _entry_cap   how many entries _entries holds.
+ * @param[out] _arena       receives names and payloads.
+ * @param[in]  _arena_size  how many bytes _arena holds.
+ * @param[out] _out_used    receives the required entry count and arena size.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_BUFFER_TOO_SMALL, or a formal status.
+ */
+enum dj_pack_status
+d_archive_extract(
     enum dj_format_id                _format,
     const void*                      _in,
     size_t                           _in_size,
@@ -863,7 +1320,25 @@ enum dj_pack_status d_archive_extract(
     size_t                           _arena_size,
     struct dj_archive_layout*        _out_used
 );
-enum dj_pack_status d_archive_extract_entry(
+
+/**
+ * @brief Pull one member out by name without materialising the rest.
+ *
+ * @param[in]  _format        the container format.
+ * @param[in]  _in            the archive bytes.
+ * @param[in]  _in_size       how many.
+ * @param[in]  _name          the member's name, compared byte for byte;
+ *                            nonempty.
+ * @param[in]  _options       the tuning; may be null.
+ * @param[out] _out           the destination; null with _out_capacity 0
+ *                            measures.
+ * @param[in]  _out_capacity  how many bytes _out holds.
+ * @param[out] _out_size      receives the produced or required size.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_BUFFER_TOO_SMALL, or a formal status.
+ *         D_PACK_STATUS_INVALID_ARGUMENT when no member carries that name.
+ */
+enum dj_pack_status
+d_archive_extract_entry(
     enum dj_format_id                _format,
     const void*                      _in,
     size_t                           _in_size,
@@ -875,9 +1350,10 @@ enum dj_pack_status d_archive_extract_entry(
 );
 
 
-// =============================================================================
-// XI.  LOG CODES
-// =============================================================================
+//==============================================================================
+// 10. LOG CODES
+//==============================================================================
+
 
 // D_ARCHIVE_LOG_CODES
 //   table: archive's codes for the log, the module "archive", numbered as
@@ -925,4 +1401,4 @@ enum dj_pack_status d_archive_extract_entry(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_ARCHIVE_ARCHIVE_COMMON_H
+#endif  // DJINTERP_C_UTIL_ARCHIVE_COMMON_H

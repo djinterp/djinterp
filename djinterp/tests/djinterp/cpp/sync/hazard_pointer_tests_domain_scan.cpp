@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                 hazard_pointer_tests_domain_scan.cpp
-//   Section III (b): hazard_domain - scanning, and the retire counter.
+//   Section III (b): DHazardDomain - scanning, and the retire counter.
 //
 //   Two jobs live here.  The scanning queries - is_protected() and
 // collect_protected() - are how a writer's reclamation asks "is anyone
@@ -39,9 +39,9 @@ tests_is_protected_sees_a_published_pointer
 bool tests_is_protected_sees_a_published_pointer()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
+    DHazardDomain  domain(4);
     int            object = 0;
-    hazard_record* record = domain.acquire();
+    DHazardRecord* record = domain.acquire();
 
     record->protected_ptr.store(&object);
 
@@ -66,10 +66,10 @@ tests_is_protected_is_false_for_an_unprotected_pointer
 bool tests_is_protected_is_false_for_an_unprotected_pointer()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
+    DHazardDomain  domain(4);
     int            protected_object   = 0;
     int            unprotected_object = 0;
-    hazard_record* record = domain.acquire();
+    DHazardRecord* record = domain.acquire();
 
     record->protected_ptr.store(&protected_object);
 
@@ -97,8 +97,8 @@ tests_is_protected_of_null_is_false
 bool tests_is_protected_of_null_is_false()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
-    hazard_record* record = domain.acquire();   // holds null, and is active
+    DHazardDomain  domain(4);
+    DHazardRecord* record = domain.acquire();   // holds null, and is active
 
     const bool null_is_unprotected = (!domain.is_protected(nullptr));
 
@@ -124,9 +124,9 @@ tests_is_protected_ignores_an_inactive_record
 bool tests_is_protected_ignores_an_inactive_record()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
+    DHazardDomain  domain(4);
     int            object = 0;
-    hazard_record* record = domain.acquire();
+    DHazardRecord* record = domain.acquire();
 
     // publish a pointer, then mark the slot inactive WITHOUT clearing the
     // pointer - the exact state release() must never leave, and is_protected
@@ -157,11 +157,11 @@ tests_collect_gathers_the_protected_pointers
 bool tests_collect_gathers_the_protected_pointers()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
+    DHazardDomain  domain(4);
     int            first_object  = 0;
     int            second_object = 0;
-    hazard_record* first  = domain.acquire();
-    hazard_record* second = domain.acquire();
+    DHazardRecord* first  = domain.acquire();
+    DHazardRecord* second = domain.acquire();
 
     first->protected_ptr.store(&first_object);
     second->protected_ptr.store(&second_object);
@@ -209,9 +209,9 @@ tests_collect_clears_its_output_first
 bool tests_collect_clears_its_output_first()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(4);
+    DHazardDomain  domain(4);
     int            object = 0;
-    hazard_record* record = domain.acquire();
+    DHazardRecord* record = domain.acquire();
 
     record->protected_ptr.store(&object);
 
@@ -247,13 +247,13 @@ tests_collect_skips_null_and_inactive_slots
 bool tests_collect_skips_null_and_inactive_slots()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain  domain(8);
+    DHazardDomain  domain(8);
     int            real_object   = 0;
     int            stale_object  = 0;
 
-    hazard_record* active_null   = domain.acquire();  // active, holds null
-    hazard_record* real          = domain.acquire();  // active, holds &real
-    hazard_record* inactive      = domain.acquire();  // will be made inactive
+    DHazardRecord* active_null   = domain.acquire();  // active, holds null
+    DHazardRecord* real          = domain.acquire();  // active, holds &real
+    DHazardRecord* inactive      = domain.acquire();  // will be made inactive
 
     real->protected_ptr.store(&real_object);
 
@@ -301,10 +301,10 @@ tests_retired_count_starts_at_zero
 bool tests_retired_count_starts_at_zero()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain domain(4);
+    DHazardDomain domain(4);
 
     D_CONSTEXPR bool is_noexcept =
-        noexcept(std::declval<const hazard_domain&>().retired_count());
+        noexcept(std::declval<const DHazardDomain&>().retired_count());
 
     static_assert(is_noexcept, "retired_count() must be noexcept");
 
@@ -327,7 +327,7 @@ tests_increment_and_decrement_retired
 bool tests_increment_and_decrement_retired()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain domain(4);
+    DHazardDomain domain(4);
 
     domain.increment_retired();
     domain.increment_retired();
@@ -340,8 +340,8 @@ bool tests_increment_and_decrement_retired()
     const bool down_to_two = (domain.retired_count() == 2);
 
     D_CONSTEXPR bool are_noexcept =
-        ( noexcept(std::declval<hazard_domain&>().increment_retired()) &&
-          noexcept(std::declval<hazard_domain&>().decrement_retired()) );
+        ( noexcept(std::declval<DHazardDomain&>().increment_retired()) &&
+          noexcept(std::declval<DHazardDomain&>().decrement_retired()) );
 
     static_assert(are_noexcept,
                   "the retire counter operations must be noexcept");
@@ -364,7 +364,7 @@ tests_decrement_retired_takes_a_count
 bool tests_decrement_retired_takes_a_count()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain domain(8);
+    DHazardDomain domain(8);
     std::size_t   i = 0;
 
     for (i = 0; i < 10; ++i)
@@ -400,7 +400,7 @@ tests_should_scan_crosses_at_twice_capacity
 bool tests_should_scan_crosses_at_twice_capacity()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain domain(4);        // threshold is 8
+    DHazardDomain domain(4);        // threshold is 8
     std::size_t   i = 0;
 
     for (i = 0; i < 7; ++i)
@@ -415,7 +415,7 @@ bool tests_should_scan_crosses_at_twice_capacity()
     const bool now_yes = domain.should_scan();
 
     D_CONSTEXPR bool is_noexcept =
-        noexcept(std::declval<const hazard_domain&>().should_scan());
+        noexcept(std::declval<const DHazardDomain&>().should_scan());
 
     static_assert(is_noexcept, "should_scan() must be noexcept");
 
@@ -439,7 +439,7 @@ tests_a_zero_capacity_domain_always_wants_to_scan
 bool tests_a_zero_capacity_domain_always_wants_to_scan()
 {
 #if D_HAS_CUSTOM_HAZARD
-    hazard_domain domain(0);
+    DHazardDomain domain(0);
 
     return domain.should_scan();
 #else

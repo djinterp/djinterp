@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include <stddef.h>                          // size_t
 // djinterp
 #include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "./arg_common.h"                    // dj_arg_buffer, lists, statuses
 #include "./arg_command.h"                   // dj_arg_command
 #include "./arg_option.h"                    // dj_arg_option
@@ -253,16 +253,16 @@ struct dj_arg_formatter_vtable
 struct dj_arg_formatter
 {
     const struct dj_arg_formatter_vtable* vtable;
-    void*                                context;
+    void*                                 context;
     struct dj_arg_string_list             label_keys;
     struct dj_arg_string_list             label_values;
-    size_t                               column_width;
-    size_t                               right_column_width;
-    size_t                               description_paragraph_width;
-    size_t                               footer_paragraph_width;
-    size_t                               line_width;
-    float                                long_option_alignment_ratio;
-    uint32_t                             flags;
+    size_t                                column_width;
+    size_t                                right_column_width;
+    size_t                                description_paragraph_width;
+    size_t                                footer_paragraph_width;
+    size_t                                line_width;
+    float                                 long_option_alignment_ratio;
+    uint32_t                              flags;
 };
 
 
@@ -277,13 +277,27 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 3.1.1
 // d_arg_formatter_init / d_arg_formatter_release
-//   lifetime: init makes CLI11's default Formatter, with no step replaced and
-// no labels; release frees the labels and leaves it as init makes it.
-// Neither fails, and each ignores NULL.
-D_ARG_PARSER_API void d_arg_formatter_init(
+/**
+ * @brief Makes CLI11's default Formatter, with no step replaced and no labels.
+ *
+ * @param[out] _formatter  the formatter; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_init(
     struct dj_arg_formatter* _formatter
 );
-D_ARG_PARSER_API void d_arg_formatter_release(
+
+/**
+ * @brief Frees a formatter's labels and leaves it as d_arg_formatter_init makes
+ *        it.
+ *
+ * @param[in,out] _formatter  the formatter; may be NULL.
+ * @post a label read from it is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_release(
     struct dj_arg_formatter* _formatter
 );
 
@@ -292,16 +306,18 @@ D_ARG_PARSER_API void d_arg_formatter_release(
 /**
  * @brief Copies a formatter's settings, labels included, into another.
  *
- * @param[out] _destination  an initialized formatter, whose labels are
- *                           released first.
+ * @param[out] _destination  an initialized formatter, whose labels are released
+ *                           first.
  * @param[in]  _source       the formatter to copy.
  * @retval D_ARG_OK                   copied.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  a label could not be copied;
- *                                    `_destination` holds the settings and
- *                                    no labels.
+ *                                    `_destination` holds the settings and no
+ *                                    labels.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_formatter_copy(
+D_ARG_PARSER_API
+int
+d_arg_formatter_copy(
     struct dj_arg_formatter*       _destination,
     const struct dj_arg_formatter* _source
 );
@@ -321,11 +337,13 @@ D_ARG_PARSER_API int d_arg_formatter_copy(
  * @param[in]     _key        the word, copied.
  * @param[in]     _value      what to show instead, copied.
  * @retval D_ARG_OK                   set, replacing any earlier label.
- * @retval D_ARG_ERROR_OUT_OF_MEMORY  a copy could not be made; the labels
- *                                    are as they were.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  a copy could not be made; the labels are
+ *                                    as they were.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_formatter_set_label(
+D_ARG_PARSER_API
+int
+d_arg_formatter_set_label(
     struct dj_arg_formatter* _formatter,
     const char*              _key,
     const char*              _value
@@ -333,56 +351,126 @@ D_ARG_PARSER_API int d_arg_formatter_set_label(
 
 // 3.2.2
 // d_arg_formatter_label
-//   lookup: CLI11's get_label(): the word's label, or the word itself when it
-// has none or the formatter is NULL. The span is the formatter's or
-// `_key`'s, valid while both are.
-D_ARG_PARSER_API struct dj_pack_text d_arg_formatter_label(
+/**
+ * @brief A word's label; CLI11's get_label().
+ *
+ * @param[in] _formatter  the formatter; may be NULL.
+ * @param[in] _key        the word.
+ * @return the label, or the word itself where it has none or the formatter is
+ *         NULL; the span is the formatter's or `_key`'s, valid while both are.
+ */
+D_ARG_PARSER_API
+struct dj_pack_text
+d_arg_formatter_label(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _key
 );
 
 // 3.2.3
 // d_arg_formatter_set_column_width and kin
-//   settings: CLI11's column_width(), right_column_width(),
-// description_paragraph_width() and footer_paragraph_width(), and the line
-// width, beyond CLI11 (0 for none). None fails, and each ignores NULL.
-D_ARG_PARSER_API void d_arg_formatter_set_column_width(
+/**
+ * @brief Sets the width of help's left column, where names go; CLI11's
+ *        column_width().
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _width      the width, in characters.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_column_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 );
-D_ARG_PARSER_API void d_arg_formatter_set_right_column_width(
+
+/**
+ * @brief Sets the width of help's right column, where descriptions go; CLI11's
+ *        right_column_width().
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _width      the width, in characters.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_right_column_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 );
-D_ARG_PARSER_API void d_arg_formatter_set_description_paragraph_width(
+
+/**
+ * @brief Sets the width a command's description is wrapped to; CLI11's
+ *        description_paragraph_width().
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _width      the width, in characters.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_description_paragraph_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 );
-D_ARG_PARSER_API void d_arg_formatter_set_footer_paragraph_width(
+
+/**
+ * @brief Sets the width a command's footer is wrapped to; CLI11's
+ *        footer_paragraph_width().
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _width      the width, in characters.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_footer_paragraph_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 );
-D_ARG_PARSER_API void d_arg_formatter_set_line_width(
+
+/**
+ * @brief Sets the longest line help is to write, beyond CLI11, as
+ *        dj_arg_formatter's `line_width` describes.
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _width      the width, in characters; 0 for no limit.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_line_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 );
 
 // 3.2.4
 // d_arg_formatter_set_long_option_alignment_ratio
-//   setting: CLI11's long_option_alignment_ratio(): where long names start,
-// as a fraction of the left column; a ratio above 1 is inverted and a
-// negative one taken by its magnitude, as CLI11 does, and one that is not a
-// number restores the default, 1/3. A ratio written to the field directly
-// is read as the setter would have stored it.
-D_ARG_PARSER_API void d_arg_formatter_set_long_option_alignment_ratio(
+/**
+ * @brief Sets where long names start, as a fraction of the left column; CLI11's
+ *        long_option_alignment_ratio().
+ *
+ * @note A ratio above 1 is inverted and a negative one taken by its magnitude,
+ *       as CLI11 does, and one that is not a number restores the default, 1/3.
+ *       A ratio written to the field directly is read as the setter would have
+ *       stored it.
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _ratio      the fraction.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_long_option_alignment_ratio(
     struct dj_arg_formatter* _formatter,
     float                    _ratio
 );
 
 // 3.2.5
 // d_arg_formatter_set_flag
-//   setting: sets or clears one D_ARG_FORMAT_* switch. Does not fail.
-D_ARG_PARSER_API void d_arg_formatter_set_flag(
+/**
+ * @brief Sets or clears D_ARG_FORMAT_* switches.
+ *
+ * @param[in,out] _formatter  the formatter; ignored if NULL.
+ * @param[in]     _flag       the switches.
+ * @param[in]     _value      whether they are set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_formatter_set_flag(
     struct dj_arg_formatter* _formatter,
     uint32_t                 _flag,
     bool                     _value
@@ -392,9 +480,16 @@ D_ARG_PARSER_API void d_arg_formatter_set_flag(
 //------------------------------------------------------------------------------
 // 3.3.1
 // d_arg_command_formatter
-//   lookup: the formatter a command's help uses: its own, else the nearest
-// ancestor's, else its parser's; NULL for NULL.
-D_ARG_PARSER_API const struct dj_arg_formatter* d_arg_command_formatter(
+/**
+ * @brief The formatter a command's help uses: its own, else the nearest
+ *        ancestor's, else its parser's.
+ *
+ * @param[in] _command  the command; may be NULL.
+ * @return the formatter, or NULL for a NULL command.
+ */
+D_ARG_PARSER_API
+const struct dj_arg_formatter*
+d_arg_command_formatter(
     const struct dj_arg_command* _command
 );
 
@@ -402,7 +497,7 @@ D_ARG_PARSER_API const struct dj_arg_formatter* d_arg_command_formatter(
 //==============================================================================
 // 4.  STEPS
 //==============================================================================
-// Each step appends to `_out` and returns D_ARG_OK, the buffer's status, or
+// each step appends to `_out` and returns D_ARG_OK, the buffer's status, or
 // the status of a function it called (a usage or footer function, a type
 // name function), what it appended before failing left in place; each
 // returns D_ARG_ERROR_BAD_ARGUMENT for a NULL formatter, command, option,
@@ -416,81 +511,309 @@ D_ARG_PARSER_API const struct dj_arg_formatter* d_arg_command_formatter(
 //   steps: run the formatter's table entry for the step, or the default step
 // when the entry is NULL. Help is built only through these, so a replaced
 // step is used wherever CLI11 would call it.
-D_ARG_PARSER_API int d_arg_format_help(
+/**
+ * @brief Writes the whole help of a command through the formatter's step: its
+ *        make_help entry, or d_arg_format_help_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _name       the command's name, as help shows it.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_help(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_group(
+
+/**
+ * @brief Writes an option group's heading and its options through the
+ *        formatter's step: its make_group entry, or d_arg_format_group_default
+ *        where the entry is NULL.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _group       the group's name.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in]     _options     the options.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_group(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
     const struct dj_arg_option_list* _options,
     struct dj_arg_buffer*            _out
 );
-D_ARG_PARSER_API int d_arg_format_positionals(
+
+/**
+ * @brief Writes the positionals' group through the formatter's step: its
+ *        make_positionals entry, or d_arg_format_positionals_default where the
+ *        entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_positionals(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_subcommands(
+
+/**
+ * @brief Writes the subcommands' list through the formatter's step: its
+ *        make_subcommands entry, or d_arg_format_subcommands_default where the
+ *        entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_subcommands(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_subcommand(
+
+/**
+ * @brief Writes one subcommand's line in the list through the formatter's step:
+ *        its make_subcommand entry, or d_arg_format_subcommand_default where
+ *        the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_subcommand(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_expanded(
+
+/**
+ * @brief Writes a subcommand's help, expanded in its parent's through the
+ *        formatter's step: its make_expanded entry, or
+ *        d_arg_format_expanded_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_expanded(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_footer(
+
+/**
+ * @brief Writes the footer through the formatter's step: its make_footer entry,
+ *        or d_arg_format_footer_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_description(
+
+/**
+ * @brief Writes the description through the formatter's step: its
+ *        make_description entry, or d_arg_format_description_default where the
+ *        entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_description(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_usage(
+
+/**
+ * @brief Writes the usage line through the formatter's step: its make_usage
+ *        entry, or d_arg_format_usage_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _name       the command's name, as help shows it.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option(
+
+/**
+ * @brief Writes one option's line through the formatter's step: its make_option
+ *        entry, or d_arg_format_option_default where the entry is NULL.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _option      the option.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_name(
+
+/**
+ * @brief Writes an option's names through the formatter's step: its
+ *        make_option_name entry, or d_arg_format_option_name_default where the
+ *        entry is NULL.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _option      the option.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_name(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_opts(
+
+/**
+ * @brief Writes an option's type, default and requirements through the
+ *        formatter's step: its make_option_opts entry, or
+ *        d_arg_format_option_opts_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_opts(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_desc(
+
+/**
+ * @brief Writes an option's description through the formatter's step: its
+ *        make_option_desc entry, or d_arg_format_option_desc_default where the
+ *        entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_desc(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_usage(
+
+/**
+ * @brief Writes an option as the usage line shows it through the formatter's
+ *        step: its make_option_usage entry, or
+ *        d_arg_format_option_usage_default where the entry is NULL.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -503,81 +826,296 @@ D_ARG_PARSER_API int d_arg_format_option_usage(
 //   steps: CLI11's Formatter implementations, one for each table entry, with
 // the same parameters. They call the other steps through the dispatchers of
 // 4.1, as CLI11's virtual calls do.
-D_ARG_PARSER_API int d_arg_format_help_default(
+/**
+ * @brief CLI11's Formatter::make_help(), the default step: the whole help of a
+ *        command.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _name       the command's name, as help shows it.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_help_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_group_default(
+
+/**
+ * @brief CLI11's Formatter::make_group(), the default step: an option group's
+ *        heading and its options.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _group       the group's name.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in]     _options     the options.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_group_default(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
     const struct dj_arg_option_list* _options,
     struct dj_arg_buffer*            _out
 );
-D_ARG_PARSER_API int d_arg_format_positionals_default(
+
+/**
+ * @brief CLI11's Formatter::make_positionals(), the default step: the
+ *        positionals' group.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_positionals_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_subcommands_default(
+
+/**
+ * @brief CLI11's Formatter::make_subcommands(), the default step: the
+ *        subcommands' list.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_subcommands_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_subcommand_default(
+
+/**
+ * @brief CLI11's Formatter::make_subcommand(), the default step: one
+ *        subcommand's line in the list.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_subcommand_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_expanded_default(
+
+/**
+ * @brief CLI11's Formatter::make_expanded(), the default step: a subcommand's
+ *        help, expanded in its parent's.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _mode       a dj_arg_help_mode value.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_expanded_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_footer_default(
+
+/**
+ * @brief CLI11's Formatter::make_footer(), the default step: the footer.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_footer_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_description_default(
+
+/**
+ * @brief CLI11's Formatter::make_description(), the default step: the
+ *        description.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_description_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_usage_default(
+
+/**
+ * @brief CLI11's Formatter::make_usage(), the default step: the usage line.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _name       the command's name, as help shows it.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_usage_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_default(
+
+/**
+ * @brief CLI11's Formatter::make_option(), the default step: one option's line.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _option      the option.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_name_default(
+
+/**
+ * @brief CLI11's Formatter::make_option_name(), the default step: an option's
+ *        names.
+ *
+ * @param[in]     _formatter   the formatter.
+ * @param[in]     _option      the option.
+ * @param[in]     _positional  whether the options are positionals.
+ * @param[in,out] _out         receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_name_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_opts_default(
+
+/**
+ * @brief CLI11's Formatter::make_option_opts(), the default step: an option's
+ *        type, default and requirements.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_opts_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_desc_default(
+
+/**
+ * @brief CLI11's Formatter::make_option_desc(), the default step: an option's
+ *        description.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_desc_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 );
-D_ARG_PARSER_API int d_arg_format_option_usage_default(
+
+/**
+ * @brief CLI11's Formatter::make_option_usage(), the default step: an option as
+ *        the usage line shows it.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _option     the option.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, the buffer's status, or the status of a function it called
+ *         (a usage or footer function, a type name function), what it appended
+ *         before failing left in place; D_ARG_ERROR_BAD_ARGUMENT for a NULL
+ *         argument or a mode that is no dj_arg_help_mode value.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_option_usage_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -587,10 +1125,20 @@ D_ARG_PARSER_API int d_arg_format_option_usage_default(
 //------------------------------------------------------------------------------
 // 4.3.1
 // d_arg_format_groups
-//   step: CLI11's make_groups, which is not replaceable: one group step for
-// each named group of the command's non-positional options, the help flags
-// left out in D_ARG_HELP_SUB mode.
-D_ARG_PARSER_API int d_arg_format_groups(
+/**
+ * @brief One group step for each named group of a command's non-positional
+ *        options; CLI11's make_groups, which is not replaceable.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _command    the command.
+ * @param[in]     _mode       a dj_arg_help_mode value; D_ARG_HELP_SUB leaves
+ *                            the help flags out.
+ * @param[in,out] _out        receives the text, appended.
+ * @return D_ARG_OK, or the status of the step that stopped it.
+ */
+D_ARG_PARSER_API
+int
+d_arg_format_groups(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -618,8 +1166,8 @@ D_ARG_PARSER_API int d_arg_format_groups(
  *       is built whole before any of it is written.
  *
  * @param[in] _command  the command.
- * @param[in] _prefix   the words help shows before the command's name;
- *                      empty for none.
+ * @param[in] _prefix   the words help shows before the command's name; empty
+ *                      for none.
  * @param[in] _mode     a dj_arg_help_mode value.
  * @param[in] _sink     where the help goes.
  * @return D_ARG_OK when written; D_ARG_ERROR_FILE when the sink refused the
@@ -628,7 +1176,9 @@ D_ARG_PARSER_API int d_arg_format_groups(
  *         nothing written; or D_ARG_ERROR_BAD_ARGUMENT for a NULL command or
  *         a mode that is not a dj_arg_help_mode value.
  */
-D_ARG_PARSER_API int d_arg_help(
+D_ARG_PARSER_API
+int
+d_arg_help(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _prefix,
     int                          _mode,
@@ -651,7 +1201,9 @@ D_ARG_PARSER_API int d_arg_help(
  *
  * @return the width in columns; 0 when it cannot be known.
  */
-D_ARG_PARSER_API size_t d_arg_terminal_width(void);
+D_ARG_PARSER_API
+size_t
+d_arg_terminal_width(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH
 

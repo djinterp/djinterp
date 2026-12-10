@@ -464,7 +464,7 @@ bool tests_table_serial()
     {
         for (int s = 7; s >= 0; --s)
         {
-            hostile.push_back(static_cast<byte>((big >> (8 * s)) & 0xFFu));
+            hostile.push_back(static_cast<DByte>((big >> (8 * s)) & 0xFFu));
         }
     }
     DByteReader hreader(hostile);

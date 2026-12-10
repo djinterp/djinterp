@@ -8,9 +8,10 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
@@ -68,16 +69,21 @@ static const struct dj_tests_codec_case D_TESTS_CODEC_CASES[] =
 
 /*
 d_tests_codec
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of the suite's table, in order, each a test of its own: net's
+    codecs, ASCII, base64, hex, digests and lines
 */
-bool d_tests_codec(
+bool
+d_tests_codec(
     struct dj_test_suite* _suite
 )
 {
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "codec");
+    (void)d_test_suite_module(_suite,
+                              "codec");
     (void)d_test_suite_describe(_suite,
                                 "net's codecs: ASCII, base64, hex, digests "
                                 "and lines");

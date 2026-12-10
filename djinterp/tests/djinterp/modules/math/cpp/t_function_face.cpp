@@ -27,7 +27,7 @@
 // the tested header
 #include "../../../../../inc/djinterp/modules/math/cpp/function/function.hpp"
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/elementary.h"  // cos_c
+#include "../../../../../inc/djinterp/modules/math/c/real/elementary.h"  // cos_c
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

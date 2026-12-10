@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_JSON_INTERNAL_H
@@ -68,14 +68,33 @@ struct d_internal_json_number_scan
     uint8_t     at_end;
 };
 
-// the template a code's row gives, or NULL
-const char* d_internal_json_pattern(
+/**
+ * @brief The template a code's row of parse.json's table gives.
+ *
+ * @param[in] _code  the code.
+ * @return the template, or NULL for a code with no row or a build that carries
+ *         no text.
+ */
+const char*
+d_internal_json_pattern(
     uint16_t _code
 );
 
-// a report in the JSON domain, with a note after it unless the note's code
-// is 0xFFFF, counted on the reader
-void d_internal_json_report(
+/**
+ * @brief Reports a diagnostic in the JSON domain, with a note after it, and
+ *        counts it on the reader.
+ *
+ * @param[in,out] _reader      the reader, whose sink, if any, takes the report.
+ * @param[in]     _severity    a dj_parse_severity value.
+ * @param[in]     _code        the diagnostic's code.
+ * @param[in]     _span        where it stands.
+ * @param[in]     _facts       its facts; may be NULL with a count of 0.
+ * @param[in]     _fact_count  how many.
+ * @param[in]     _note_code   the note's code; 0xFFFF for no note.
+ * @param[in]     _note_span   where the note stands; read only with a note.
+ */
+void
+d_internal_json_report(
     struct dj_parse_json_reader*     _reader,
     int                              _severity,
     uint16_t                         _code,
@@ -86,40 +105,90 @@ void d_internal_json_report(
     struct dj_parse_span             _note_span
 );
 
-// a code point as four or more hexadecimal digits and a NUL, in 7 bytes
-uint32_t d_internal_json_hex4(
+/**
+ * @brief Writes a code point as at least four upper-case hexadecimal digits,
+ *        and a NUL.
+ *
+ * @param[in]  _code_point  the code point.
+ * @param[out] _out         receives the digits; at least 7 bytes.
+ * @return the digits' count, 4 to 6.
+ */
+uint32_t
+d_internal_json_hex4(
     uint32_t _code_point,
     char*    _out
 );
 
-// RFC 8259's grammar of a number, at the start of a text
-void d_internal_json_scan_number(
+/**
+ * @brief Reads RFC 8259's grammar of a number at the start of a text.
+ *
+ * @param[in]  _text  the text.
+ * @param[in]  _size  its length in bytes.
+ * @param[out] _out   receives what was found, as d_internal_json_number_scan
+ *                    describes.
+ */
+void
+d_internal_json_scan_number(
     const char*                         _text,
     uint32_t                            _size,
     struct d_internal_json_number_scan* _out
 );
 
-// the four digits after `\u`: -1 for a digit that is not one, -2 for an end
-long d_internal_json_u4(
+/**
+ * @brief The value of the four hexadecimal digits after a `\u`.
+ *
+ * @param[in] _text  the escape, from its backslash.
+ * @param[in] _size  the bytes from `_text` to the text's end.
+ * @return the value; -1 where a digit is not one, -2 where the text ends first.
+ */
+long
+d_internal_json_u4(
     const char* _text,
     uint32_t    _size
 );
 
-// the bytes UTF-8 takes for a code point
-uint32_t d_internal_json_utf8_size(
+/**
+ * @brief The bytes UTF-8 takes for a code point.
+ *
+ * @param[in] _code_point  the code point.
+ * @return 1 to 4.
+ */
+uint32_t
+d_internal_json_utf8_size(
     uint32_t _code_point
 );
 
-// one character of a checked string, an escape or a UTF-8 sequence: its code
-// point, U+FFFD for an unpaired surrogate; the bytes it takes, or 0
-uint32_t d_internal_json_decode_one(
+/**
+ * @brief Decodes one character of a checked string: an escape or a UTF-8
+ *        sequence.
+ *
+ * @note A high surrogate escape is paired with a low one right after it, and an
+ *       unpaired one becomes U+FFFD.
+ *
+ * @param[in]  _text            the character's first byte.
+ * @param[in]  _size            the bytes from `_text` to the string's end.
+ * @param[out] _out_code_point  receives the code point.
+ * @return the bytes the character takes, or 0.
+ */
+uint32_t
+d_internal_json_decode_one(
     const char* _text,
     uint32_t    _size,
     uint32_t*   _out_code_point
 );
 
-// writes a code point's UTF-8 at `_at` where each byte fits; its byte count
-uint32_t d_internal_json_put_utf8(
+/**
+ * @brief Writes a code point's UTF-8 at a place, each byte only where it fits.
+ *
+ * @param[in]  _code_point  the code point.
+ * @param[out] _out         the bytes; may be NULL to count only.
+ * @param[in]  _at          where the first byte goes.
+ * @param[in]  _capacity    how many bytes `_out` holds.
+ * @return the bytes the code point takes, written or not, so that a caller
+ *         learns the room it needs.
+ */
+uint32_t
+d_internal_json_put_utf8(
     uint32_t _code_point,
     char*    _out,
     uint32_t _at,

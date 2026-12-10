@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]         reclamation_common_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE - the include
@@ -30,14 +30,14 @@ tests_header_include_guard
   the header's include guard is present, and carries the value the file gives
   it.
   Tests the following:
-  - DJINTERP_THREADSAFE_RECLAMATION_ is defined after inclusion
+  - DJINTERP_SYNC_RECLAMATION_COMMON_HPP is defined after inclusion
   - it is defined to 1
 */
 bool tests_header_include_guard()
 {
-#if defined(DJINTERP_THREADSAFE_RECLAMATION_)
+#if defined(DJINTERP_SYNC_RECLAMATION_COMMON_HPP)
     const bool is_defined = true;
-    const bool is_one     = (DJINTERP_THREADSAFE_RECLAMATION_ == 1);
+    const bool is_one     = (DJINTERP_SYNC_RECLAMATION_COMMON_HPP == 1);
 #else
     const bool is_defined = false;
     const bool is_one     = false;
@@ -66,7 +66,7 @@ bool tests_header_is_idempotent()
 tests_header_can_stand_first
   reclamation_common.hpp does NOT need another djinterp header ahead of it.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined by the time the suite's own header has
+  - DJINTERP_ENV_H is defined by the time the suite's own header has
     been processed, and the only djinterp include in the test header is
     reclamation_common.hpp itself - so the core arrived through its own
     `#include "../djinterp.hpp"`
@@ -75,7 +75,7 @@ tests_header_can_stand_first
 */
 bool tests_header_can_stand_first()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     return true;
 #else
     return false;
@@ -89,13 +89,13 @@ tests_header_pulls_in_sync_common
   - sync_common.hpp's include guard is defined here, so `#include
     "../../../../inc/djinterp/cpp/sync/sync_common.hpp"` really fired
   - DReclaimList is non-copyable, which is the OBSERVABLE consequence: it
-    inherits the noncopyable base that sync_common.hpp provides
+    inherits the DNoncopyable base that sync_common.hpp provides
   A consumer that includes only reclamation_common.hpp must not have to know
   about the layering underneath it.
 */
 bool tests_header_pulls_in_sync_common()
 {
-#if defined(DJINTERP_CORE_SYNC_COMMON_)
+#if defined(DJINTERP_SYNC_COMMON_HPP)
     const bool dependency_present = true;
 #else
     const bool dependency_present = false;

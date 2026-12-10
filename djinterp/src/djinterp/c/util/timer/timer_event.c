@@ -8,9 +8,15 @@
 * path:      /src/djinterp/c/util/timer/timer_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // corresponding header
+// djinterp
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
+#include "../../../../../inc/djinterp/c/event/event_common.h"  // D_VERDICT_PASS
+#include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 /*

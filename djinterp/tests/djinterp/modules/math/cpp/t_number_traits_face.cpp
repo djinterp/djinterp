@@ -72,7 +72,7 @@ void  d_tests_give_back(void* _box);
 #define D_CFG_MATH_VALUE_WIDE_FREE(_ptr)    d_tests_give_back(_ptr)
 // djinterp
 // a boxed kind
-#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"
+#include "../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
 
 
 namespace

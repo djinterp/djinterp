@@ -8,38 +8,31 @@
 * path:      /src/djinterp/c/container/map/min_enum_map.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-
-#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"
+#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // corresponding header
+// djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 
 
-// =============================================================================
-// internal helper functions
-// =============================================================================
+//==============================================================================
+// 1.  INTERNAL HELPER FUNCTIONS
+//==============================================================================
 
-/*
-d_internal_min_enum_map_find_index
-  Finds the index of an entry with the given key using binary search.
-
-Parameter(s):
-  _map: pointer to the enum map
-  _key: the key to search for
-Return:
-  The index of the entry if found, or -1 if not found.
-*/
+/**
+ * @brief Finds the index of an entry with the given key using binary search.
+ *
+ * @param[in] _map  pointer to the enum map
+ * @param[in] _key  the key to search for
+ * @return The index of the entry if found, or -1 if not found.
+ */
 D_STATIC
-ssize_t d_internal_min_enum_map_find_index(
+ssize_t
+d_internal_min_enum_map_find_index(
     const struct dj_min_enum_map* _map,
     int                           _key
 )
 {
-    ssize_t low;
-    ssize_t high;
-    ssize_t mid;
-    int     mid_key;
-
     if ( (!_map)           ||
          (!_map->entries)  ||
          (_map->count == 0) )
@@ -47,13 +40,14 @@ ssize_t d_internal_min_enum_map_find_index(
         return -1;
     }
 
-    low  = 0;
-    high = (ssize_t)_map->count - 1;
+    ssize_t high = (ssize_t)_map->count - 1;
+
+    ssize_t low = 0;
 
     while (low <= high)
     {
-        mid     = low + (high - low) / 2;
-        mid_key = _map->entries[mid].key;
+        ssize_t mid     = low + (high - low) / 2;
+        int     mid_key = _map->entries[mid].key;
 
         if (mid_key == _key)
         {
@@ -72,26 +66,20 @@ ssize_t d_internal_min_enum_map_find_index(
     return -1;
 }
 
-/*
-d_internal_min_enum_map_find_insert_pos
-  Finds the insertion position for a key to maintain sorted order.
-
-Parameter(s):
-  _map: pointer to the enum map
-  _key: the key to insert
-Return:
-  The index where the key should be inserted.
-*/
+/**
+ * @brief Finds the insertion position for a key to maintain sorted order.
+ *
+ * @param[in] _map  pointer to the enum map
+ * @param[in] _key  the key to insert
+ * @return The index where the key should be inserted.
+ */
 D_STATIC
-size_t d_internal_min_enum_map_find_insert_pos(
+size_t
+d_internal_min_enum_map_find_insert_pos(
     const struct dj_min_enum_map* _map,
     int                           _key
 )
 {
-    size_t low;
-    size_t high;
-    size_t mid;
-
     if ( (!_map)           ||
          (!_map->entries)  ||
          (_map->count == 0) )
@@ -99,12 +87,13 @@ size_t d_internal_min_enum_map_find_insert_pos(
         return 0;
     }
 
-    low  = 0;
-    high = _map->count;
+    size_t high = _map->count;
+
+    size_t low = 0;
 
     while (low < high)
     {
-        mid = low + (high - low) / 2;
+        size_t mid = low + (high - low) / 2;
 
         if (_map->entries[mid].key < _key)
         {
@@ -119,35 +108,33 @@ size_t d_internal_min_enum_map_find_insert_pos(
     return low;
 }
 
-/*
-d_internal_min_enum_map_grow
-  Doubles the capacity of the map's entries array.
-
-Parameter(s):
-  _map: pointer to the enum map
-Return:
-  true if successful, false if allocation failed.
-*/
+/**
+ * @brief Doubles the capacity of the map's entries array.
+ *
+ * @param[in,out] _map  pointer to the enum map
+ * @return true if successful, false if allocation failed.
+ */
 D_STATIC
-bool d_internal_min_enum_map_grow(
+bool
+d_internal_min_enum_map_grow(
     struct dj_min_enum_map* _map
 )
 {
-    size_t                       new_capacity;
-    struct dj_enum_map_entry* new_entries;
 
     if (!_map)
     {
         return false;
     }
 
-    new_capacity = D_MIN_ENUM_MAP_DEFAULT_CAPACITY;
+    size_t new_capacity = D_MIN_ENUM_MAP_DEFAULT_CAPACITY;
 
     size_t bytes = 0;
 
     // a doubled capacity or a size that wraps would shrink the entries
     if ( ( (_map->capacity != 0) &&
-           (d_ckd_mul(&new_capacity, _map->capacity, 2)) ) ||
+           (d_ckd_mul(&new_capacity,
+                      _map->capacity,
+                      2)) ) ||
          (d_ckd_mul(&bytes,
                     new_capacity,
                     sizeof(struct dj_enum_map_entry))) )
@@ -155,7 +142,8 @@ bool d_internal_min_enum_map_grow(
         return false;
     }
 
-    new_entries = realloc(_map->entries, bytes);
+    struct dj_enum_map_entry* new_entries = realloc(_map->entries,
+                                                    bytes);
 
     if (!new_entries)
     {
@@ -168,28 +156,19 @@ bool d_internal_min_enum_map_grow(
     return true;
 }
 
-
-// =============================================================================
-// public functions
-// =============================================================================
+//==============================================================================
+// 2.  PUBLIC FUNCTIONS
+//==============================================================================
 
 /*
 d_min_enum_map_new
   Allocates and initializes a new (empty) dj_min_enum_map.
-
-Parameter(s):
-  none
-  _out: receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to a new, empty dj_min_enum_map;
-  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
-  failure, *_out is NULL.
 */
-dj_container_status_t d_min_enum_map_new(
+dj_container_status_t
+d_min_enum_map_new(
     struct dj_min_enum_map** _out
 )
 {
-    struct dj_min_enum_map* new_min_enum_map;
 
     if (!_out)
     {
@@ -197,7 +176,8 @@ dj_container_status_t d_min_enum_map_new(
     }
 
     *_out            = NULL;
-    new_min_enum_map = malloc(sizeof(struct dj_min_enum_map));
+    struct dj_min_enum_map* new_min_enum_map =
+        malloc(sizeof(struct dj_min_enum_map));
 
     // ensure that memory allocation was successful
     if (!new_min_enum_map)
@@ -216,37 +196,23 @@ dj_container_status_t d_min_enum_map_new(
 
 /*
 d_min_enum_map_new_arr
-  A newly allocated `dj_min_enum_map` holding the given entries, or the result of
-  the default creation function when the arguments are invalid; NULL if
-  allocation failed.
-
-Parameter(s):
-  _enum_map_entries: array of entry pointers to seed the map with.
-  _count:            the number of entries at `_enum_map_entries`.
-  _out:              receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_min_enum_map
-  holding the given entries; NULL_ARGUMENT if _out is NULL; NO_MEMORY if an
-  allocation fails. On a failure, *_out is NULL.
+  A newly allocated `dj_min_enum_map` holding the given entries, or the result
+of the default creation function when the arguments are invalid; NULL if
+allocation failed.
 */
-dj_container_status_t d_min_enum_map_new_arr(
+dj_container_status_t
+d_min_enum_map_new_arr(
     struct dj_enum_map_entry** _enum_map_entries,
     size_t                     _count,
     struct dj_min_enum_map**   _out
 )
 {
-    dj_container_status_t status;
-    size_t i;
-    struct dj_min_enum_map* new_min_enum_map;
-
     if (!_out)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     *_out = NULL;
-
-    new_min_enum_map = NULL;
 
     // ensure that parameters are valid; if not use default creation function
     if ( (!_enum_map_entries) ||
@@ -255,7 +221,9 @@ dj_container_status_t d_min_enum_map_new_arr(
         return d_min_enum_map_new(_out);
     }
 
-    status = d_min_enum_map_new(&new_min_enum_map);
+    struct dj_min_enum_map* new_min_enum_map = NULL;
+
+    dj_container_status_t status = d_min_enum_map_new(&new_min_enum_map);
 
     // ensure that memory allocation of `struct dj_min_enum_map` was successful
     if (d_container_failed(status))
@@ -265,7 +233,7 @@ dj_container_status_t d_min_enum_map_new_arr(
 
     // seed through put, which keeps the entries sorted by key, grows them
     // with checked sizes and lets a later duplicate key replace an earlier one
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         // a NULL slot in the source contributes nothing
         if (!_enum_map_entries[i])
@@ -273,7 +241,9 @@ dj_container_status_t d_min_enum_map_new_arr(
             continue;
         }
 
-        status = d_min_enum_map_put(new_min_enum_map, _enum_map_entries[i]->key, _enum_map_entries[i]->value);
+        status = d_min_enum_map_put(new_min_enum_map,
+                                    _enum_map_entries[i]->key,
+                                    _enum_map_entries[i]->value);
 
         if (d_container_failed(status))
         {
@@ -291,26 +261,15 @@ dj_container_status_t d_min_enum_map_new_arr(
 /*
 d_min_enum_map_new_copy
   A newly allocated `dj_min_enum_map` holding a copy of the source's entries, or
-  NULL if `_source` was NULL, the bytes needed do not fit in a size_t, or
-  allocation failed.
-
-Parameter(s):
-  _source: the map to copy; must not be NULL.
-  _out:    receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_min_enum_map
-  holding a copy of the source's entries; NULL_ARGUMENT if _source or _out is
-  NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
-  count does not fit. On a failure, *_out is NULL.
+NULL if `_source` was NULL, the bytes needed do not fit in a size_t, or
+allocation failed.
 */
-dj_container_status_t d_min_enum_map_new_copy(
+dj_container_status_t
+d_min_enum_map_new_copy(
     const struct dj_min_enum_map* _source,
     struct dj_min_enum_map**      _out
 )
 {
-    size_t entries_size;
-    struct dj_min_enum_map* new_min_enum_map;
-
     if (!_out)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -330,6 +289,8 @@ dj_container_status_t d_min_enum_map_new_copy(
         return d_min_enum_map_new(_out);
     }
 
+    size_t entries_size = 0;
+
     // a size that wraps means a corrupt count: the source's entries could not
     // exist
     if (d_ckd_mul(&entries_size,
@@ -339,7 +300,8 @@ dj_container_status_t d_min_enum_map_new_copy(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
-    new_min_enum_map = malloc(sizeof(struct dj_min_enum_map));
+    struct dj_min_enum_map* new_min_enum_map =
+        malloc(sizeof(struct dj_min_enum_map));
 
     // ensure that memory allocation of `dj_min_enum_map` was successful
     if (!new_min_enum_map)
@@ -376,15 +338,11 @@ dj_container_status_t d_min_enum_map_new_copy(
 
 /*
 d_min_enum_map_clear
-  Removes all entries from the map.
-  After this operation, the map will be empty but still valid for use.
-
-Parameter(s):
-  _map: the map to be cleared
-Return:
-  none.
+  Removes all entries from the map. After this operation, the map will be empty
+but still valid for use.
 */
-void d_min_enum_map_clear(
+void
+d_min_enum_map_clear(
     struct dj_min_enum_map* _map
 )
 {
@@ -396,40 +354,96 @@ void d_min_enum_map_clear(
     return;
 }
 
+/**
+ * @brief Merges two key-sorted entry arrays into _out, in key order.
+ *
+ * @note An entry whose key is in both takes its value from _source when
+ *       _overwrite is true, and from _destination when it is false.
+ *
+ * @param[out] _out          receives the entries; room for both counts.
+ * @param[in]  _destination  the first array, sorted by key.
+ * @param[in]  _dst_count    its number of entries.
+ * @param[in]  _source       the second array, sorted by key.
+ * @param[in]  _src_count    its number of entries.
+ * @param[in]  _overwrite    whether _source wins a shared key.
+ * @return the number of entries written.
+ */
+static
+size_t
+d_internal_min_enum_map_merge_into(
+    struct dj_enum_map_entry*       _out,
+    const struct dj_enum_map_entry* _destination,
+    size_t                          _dst_count,
+    const struct dj_enum_map_entry* _source,
+    size_t                          _src_count,
+    bool                            _overwrite
+)
+{
+    size_t dst_i = 0;
+    size_t src_i = 0;
+    size_t out_i = 0;
+
+    while ( (dst_i < _dst_count) &&
+            (src_i < _src_count) )
+    {
+        const int dst_key = _destination[dst_i].key;
+        const int src_key = _source[src_i].key;
+
+        if (dst_key < src_key)
+        {
+            _out[out_i++] = _destination[dst_i++];
+        }
+        else if (src_key < dst_key)
+        {
+            _out[out_i++] = _source[src_i++];
+        }
+        else
+        {
+            // same key: pick winner based on overwrite policy
+            _out[out_i].key   = dst_key;
+            _out[out_i].value = _overwrite
+                ? _source[src_i].value
+                : _destination[dst_i].value;
+
+            out_i++;
+            dst_i++;
+            src_i++;
+        }
+    }
+
+    // append remaining tails
+    while (dst_i < _dst_count)
+    {
+        _out[out_i++] = _destination[dst_i++];
+    }
+
+    // gives static analysis false positive in MVC
+    while (src_i < _src_count)
+    {
+        _out[out_i++] = _source[src_i++];
+    }
+
+    return out_i;
+}
+
 /*
 d_min_enum_map_merge
   Merges all entries from _source into _destination.
 
   Both maps are assumed to be sorted by key (an invariant of this module).
-  Duplicate keys are resolved by _overwrite:
-    - if _overwrite == true  => _source wins
-    - if _overwrite == false => _destination wins
+Duplicate keys are resolved by _overwrite: when it is true, _source wins; when
+it is false, _destination wins.
 
   Note: this function only moves pointer values; it does NOT free any replaced
-  values. If you need that, add a callback-based variant.
-
-Parameter(s):
-  _destination: destination map to be modified
-  _source:      source map (not modified)
-  _overwrite:   conflict policy when keys exist in both maps
-Return:
-  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _destination is NULL;
-  INVALID_ARGUMENT if a map's entries are missing under its count; NO_MEMORY
-  if an allocation fails; OVERFLOW if a size computed from a count does not
-  fit.
+values. If you need that, add a callback-based variant.
 */
-dj_container_status_t d_min_enum_map_merge(
+dj_container_status_t
+d_min_enum_map_merge(
     struct dj_min_enum_map*       _destination,
     const struct dj_min_enum_map* _source,
     bool                          _overwrite
 )
 {
-    struct dj_enum_map_entry* new_entries;
-    size_t dst_i;
-    size_t src_i;
-    size_t out_i;
-    size_t max_count;
-
     // if either of the following conditions is true: nothing to merge = done:
     // 1. both `_destination` and `_source` must point to different
     //    `dj_min_enum_map` addresses in memory,
@@ -441,6 +455,7 @@ dj_container_status_t d_min_enum_map_merge(
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
+
     // in order to merge, all of the following must be true:
     // 1. `_destination` must be non-NULL,
     // 2. `_source` must have non-NULL `entries` if it has a non-zero count,
@@ -452,77 +467,48 @@ dj_container_status_t d_min_enum_map_merge(
     }
 
     // entries missing under a count: a broken map
-    if ( ((_source->count > 0) && (!_source->entries)) ||
-         ((_destination->count > 0) && (!_destination->entries)) )
+    if ( ( (_source->count > 0) &&
+           (!_source->entries) ) ||
+         ( (_destination->count > 0) &&
+           (!_destination->entries) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    size_t bytes = 0;
+    size_t bytes     = 0;
+    size_t max_count = 0;
 
     // a count or a size that wraps would write past a short allocation
-    if ( (d_ckd_add(&max_count, _destination->count, _source->count)) ||
-         (d_ckd_mul(&bytes, max_count, sizeof(struct dj_enum_map_entry))) )
+    if ( (d_ckd_add(&max_count,
+                    _destination->count,
+                    _source->count)) ||
+         (d_ckd_mul(&bytes,
+                    max_count,
+                    sizeof(struct dj_enum_map_entry))) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
-    new_entries = malloc(bytes);
+    struct dj_enum_map_entry* new_entries = malloc(bytes);
 
     if (!new_entries)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    dst_i = 0;
-    src_i = 0;
-    out_i = 0;
-
-    while ( (dst_i < _destination->count) &&
-            (src_i < _source->count) )
-    {
-        const int dst_key = _destination->entries[dst_i].key;
-        const int src_key = _source->entries[src_i].key;
-
-        if (dst_key < src_key)
-        {
-            new_entries[out_i++] = _destination->entries[dst_i++];
-        }
-        else if (src_key < dst_key)
-        {
-            new_entries[out_i++] = _source->entries[src_i++];
-        }
-        else
-        {
-            // same key: pick winner based on overwrite policy
-            new_entries[out_i].key = dst_key;
-            new_entries[out_i].value = _overwrite
-                ? _source->entries[src_i].value
-                : _destination->entries[dst_i].value;
-
-            out_i++;
-            dst_i++;
-            src_i++;
-        }
-    }
-
-    // append remaining tails
-    while (dst_i < _destination->count)
-    {
-        new_entries[out_i++] = _destination->entries[dst_i++];
-    }
-
-    // gives static analysis false positive in MVC
-    while (src_i < _source->count)
-    {
-        new_entries[out_i++] = _source->entries[src_i++];
-    }
+    const size_t out_count = d_internal_min_enum_map_merge_into(
+                                 new_entries,
+                                 _destination->entries,
+                                 _destination->count,
+                                 _source->entries,
+                                 _source->count,
+                                 _overwrite);
 
     // commit (swap arrays)
     free(_destination->entries);
 
     _destination->entries  = new_entries;
-    _destination->count    = out_i;
+    _destination->count    = out_count;
     _destination->capacity = max_count;
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -530,26 +516,16 @@ dj_container_status_t d_min_enum_map_merge(
 
 /*
 d_min_enum_map_put
-  Inserts or updates a key-value pair in the map.
-  If the key already exists, the value is updated.
-  New entries are inserted in sorted order by key.
-
-Parameter(s):
-  _map:   pointer to the enum map
-  _key:   the key to insert/update
-  _value: the value to associate with the key
-Return:
-  D_CONTAINER_STATUS_OK, or the failure: NULL_ARGUMENT, or NO_MEMORY when
-  the map cannot grow.
+  Inserts or updates a key-value pair in the map. If the key already exists, the
+value is updated. New entries are inserted in sorted order by key.
 */
-dj_container_status_t d_min_enum_map_put(
+dj_container_status_t
+d_min_enum_map_put(
     struct dj_min_enum_map* _map,
     int                     _key,
     void*                   _value
 )
 {
-    ssize_t index;
-    size_t  insert_pos;
 
     if (!_map)
     {
@@ -557,7 +533,8 @@ dj_container_status_t d_min_enum_map_put(
     }
 
     // check if key already exists
-    index = d_internal_min_enum_map_find_index(_map, _key);
+    ssize_t index = d_internal_min_enum_map_find_index(_map,
+                                                       _key);
 
     if (index >= 0)
     {
@@ -577,16 +554,15 @@ dj_container_status_t d_min_enum_map_put(
     }
 
     // find insertion position to maintain sorted order
-    insert_pos = d_internal_min_enum_map_find_insert_pos(_map, _key);
+    size_t insert_pos = d_internal_min_enum_map_find_insert_pos(_map,
+                                                                _key);
 
     // shift entries to make room
     if (insert_pos < _map->count)
     {
-        memmove(
-            &_map->entries[insert_pos + 1],
-            &_map->entries[insert_pos],
-            (_map->count - insert_pos) * sizeof(struct dj_enum_map_entry)
-        );
+        memmove(&_map->entries[insert_pos + 1],
+                &_map->entries[insert_pos],
+                (_map->count - insert_pos) * sizeof(struct dj_enum_map_entry));
     }
 
     _map->entries[insert_pos].key   = _key;
@@ -599,23 +575,14 @@ dj_container_status_t d_min_enum_map_put(
 /*
 d_min_enum_map_get
   Retrieves the value associated with a key.
-
-Parameter(s):
-  _map: pointer to the enum map
-  _key: the key to look up
-  _out: receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the key's value; NO if not
-  found; NULL_ARGUMENT if _map or _out is NULL. On a failure or NO, *_out is
-  NULL.
 */
-dj_container_status_t d_min_enum_map_get(
+dj_container_status_t
+d_min_enum_map_get(
     const struct dj_min_enum_map* _map,
     int                           _key,
     void**                        _out
 )
 {
-    ssize_t index;
 
     if (!_out)
     {
@@ -629,7 +596,8 @@ dj_container_status_t d_min_enum_map_get(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    index = d_internal_min_enum_map_find_index(_map, _key);
+    ssize_t index = d_internal_min_enum_map_find_index(_map,
+                                                       _key);
 
     if (index < 0)
     {
@@ -644,28 +612,21 @@ dj_container_status_t d_min_enum_map_get(
 /*
 d_min_enum_map_remove
   Removes an entry with the given key from the map.
-
-Parameter(s):
-  _map: pointer to the enum map
-  _key: the key to remove
-Return:
-  D_CONTAINER_STATUS_OK if the entry was removed, false if not found;
-  NULL_ARGUMENT if _map is NULL; INDEX_RANGE if an index or a range is past
-  the end.
 */
-dj_container_status_t d_min_enum_map_remove(
+dj_container_status_t
+d_min_enum_map_remove(
     struct dj_min_enum_map* _map,
     int                     _key
 )
 {
-    ssize_t index;
 
     if (!_map)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    index = d_internal_min_enum_map_find_index(_map, _key);
+    ssize_t index = d_internal_min_enum_map_find_index(_map,
+                                                       _key);
 
     if (index < 0)
     {
@@ -675,11 +636,10 @@ dj_container_status_t d_min_enum_map_remove(
     // shift remaining entries to maintain sorted order
     if ((size_t)index < _map->count - 1)
     {
-        memmove(
-            &_map->entries[index],
-            &_map->entries[index + 1],
-            (_map->count - (size_t)index - 1) * sizeof(struct dj_enum_map_entry)
-        );
+        memmove(&_map->entries[index],
+                &_map->entries[index + 1],
+                (_map->count - (size_t)index - 1) *
+                sizeof(struct dj_enum_map_entry));
     }
 
     _map->count--;
@@ -690,15 +650,9 @@ dj_container_status_t d_min_enum_map_remove(
 /*
 d_min_enum_map_contains
   Checks if the map contains an entry with the given key.
-
-Parameter(s):
-  _map: pointer to the enum map
-  _key: the key to search for
-Return:
-  D_CONTAINER_STATUS_OK if the key exists in the map, false otherwise; NO if
-  not; NULL_ARGUMENT if _map is NULL.
 */
-dj_container_status_t d_min_enum_map_contains(
+dj_container_status_t
+d_min_enum_map_contains(
     const struct dj_min_enum_map* _map,
     int                           _key
 )
@@ -708,7 +662,8 @@ dj_container_status_t d_min_enum_map_contains(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of((d_internal_min_enum_map_find_index(_map, _key) >= 0)
+    return d_container_status_of((d_internal_min_enum_map_find_index(_map,
+                                                                     _key) >= 0)
                                  ? D_CONTAINER_STATUS_OK
                                  : D_CONTAINER_STATUS_NO);
 }
@@ -716,13 +671,9 @@ dj_container_status_t d_min_enum_map_contains(
 /*
 d_min_enum_map_count
   Returns the number of entries in the map.
-
-Parameter(s):
-  _map: pointer to the enum map
-Return:
-  The number of entries, or 0 if map is NULL.
 */
-size_t d_min_enum_map_count(
+size_t
+d_min_enum_map_count(
     const struct dj_min_enum_map* _map
 )
 {
@@ -732,13 +683,9 @@ size_t d_min_enum_map_count(
 /*
 d_min_enum_map_free
   Frees the space allocated to the dj_min_enum_map and its entries array.
-
-Parameter(s):
-  _map: the dj_min_enum_map being freed
-Return:
-  none.
 */
-void d_min_enum_map_free(
+void
+d_min_enum_map_free(
     struct dj_min_enum_map* _map
 )
 {

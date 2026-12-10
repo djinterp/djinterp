@@ -3,10 +3,10 @@
 *
 *   Djins: the named, versioned units of djinterp a program can list,
 * describe, configure and run (docs/djinterp/modules/interp/cpp/DESIGN.html,
-* section 6). A djin is a record of constant data - its name, version and summary, the
-* commands it registers, and its settings, which are its frame in the
-* program's option_env registry - so that a djin can be written in C or C++
-* and, later, carried by a module the command-line kit loads.
+* section 6). A djin is a record of constant data - its name, version and
+* summary, the commands it registers, and its settings, which are its frame in
+* the program's option_env registry - so that a djin can be written in C or
+* C++ and, later, carried by a module the command-line kit loads.
 *   A program keeps its djins in a set over its registry. Registering a djin
 * checks its record, refuses a name another djin has or one the program keeps
 * for its own commands, and registers the djin's frame in the registry, so
@@ -104,7 +104,8 @@ struct dj_desc_sink;
 //==============================================================================
 
 
-// 1.1
+// 1.1    dj_djin_command
+//------------------------------------------------------------------------------
 // dj_djin_command
 //   struct: a command a djin registers: its verb, a lowercase word (R1,
 // cli-taken 66) of letters, digits and '-', starting with a letter; the
@@ -122,7 +123,8 @@ struct dj_djin_command
     int       (*run)(struct dj_djin_call* _call);
 };
 
-// 1.2
+// 1.2    dj_djin
+//------------------------------------------------------------------------------
 // dj_djin
 //   struct: a djin: its name, a lowercase identifier (letters, digits and
 // '_', starting with a letter), which its settings' full names begin with;
@@ -144,7 +146,8 @@ struct dj_djin
                                             struct dj_desc_sink*  _sink);
 };
 
-// 1.3
+// 1.3    dj_djin_call
+//------------------------------------------------------------------------------
 // dj_djin_call
 //   struct: a command's call (DESIGN.html, 6.2), which the program fills and
 // gives the command's `run`, and which `run` leaves what it came to in. The
@@ -175,21 +178,27 @@ struct dj_djin_call
     struct dj_value*              output;   // the value it comes to
 };
 
-// 1.4
-// D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
-//   the records' layout version, which d_djin_register checks, and brace
-// initialisers for the two records, for a constant table (C++98 cannot
-// build them member by member). The version moves at any change a record
-// built before it would no longer fit: 2 since `describe` took desc's sink
-// (11-18), where 1 had it take `void*`. The call record's definition
-// (12-04) moved nothing: before it the record was declared and not defined,
-// so no command built against 2 could read a member of it.
+// 1.4    D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
+//------------------------------------------------------------------------------
+// D_DJIN_ABI
+//   constant: the records' layout version, which d_djin_register checks. It
+// moves at any change a record built before it would no longer fit: 2 since
+// `describe` took desc's sink (11-18), where 1 had it take `void*`. The call
+// record's definition (12-04) moved nothing: before it the record was
+// declared and not defined, so no command built against 2 could read a
+// member of it.
 #define D_DJIN_ABI 2u
 
+// D_DJIN_COMMAND
+//   macro: a brace initialiser for a command's record, for a constant table
+// (C++98 cannot build it member by member).
 #define D_DJIN_COMMAND(_name, _summary, _define, _run)                       \
     { (uint32_t)sizeof(struct dj_djin_command), (_name), (_summary),         \
       (_define), (_run) }
 
+// D_DJIN
+//   macro: a brace initialiser for a djin's record, at D_DJIN_ABI, for a
+// constant table.
 #define D_DJIN(_name, _version, _summary, _commands, _count, _settings)      \
     { D_DJIN_ABI, (uint32_t)sizeof(struct dj_djin), (_name), (_version),     \
       (_summary), (_commands), (_count), (_settings), NULL }
@@ -200,7 +209,8 @@ struct dj_djin_call
 //==============================================================================
 
 
-// 2.1
+// 2.1    dj_djin_status
+//------------------------------------------------------------------------------
 // dj_djin_status
 //   enum: what registering a djin came to.
 enum dj_djin_status
@@ -216,7 +226,8 @@ enum dj_djin_status
     D_DJIN_STATUS_SETTINGS  = 5   // the registry refused the djin's frame
 };
 
-// 2.2
+// 2.2    dj_djin_set
+//------------------------------------------------------------------------------
 // dj_djin_set
 //   struct: a program's djins, in the order they were registered, in room
 // the caller gives; the registry their settings are in; and the names the
@@ -245,11 +256,14 @@ struct dj_djin_set
  * @return D_DJIN_STATUS_OK, or INVALID for a null set, or null room with a
  *         capacity.
  */
-int32_t d_djin_set_init(struct dj_djin_set*            _set,
-                        const struct dj_djin**         _room,
-                        uint32_t                       _capacity,
-                        struct dj_option_env_registry* _registry,
-                        const char* const*             _reserved);
+int32_t
+d_djin_set_init(
+    struct dj_djin_set*            _set,
+    const struct dj_djin**         _room,
+    uint32_t                       _capacity,
+    struct dj_option_env_registry* _registry,
+    const char* const*             _reserved
+);
 
 /**
  * @brief Registers a djin: checks its record and lists it, and registers its
@@ -262,28 +276,81 @@ int32_t d_djin_set_init(struct dj_djin_set*            _set,
  *         changed when it is not OK.
  * @pre The program has no threads yet, or none that reads the set.
  */
-int32_t d_djin_register(struct dj_djin_set*   _set,
-                        const struct dj_djin* _djin);
+int32_t
+d_djin_register(
+    struct dj_djin_set*   _set,
+    const struct dj_djin* _djin
+);
 
-// a status's name, "ok" or "duplicate", say; "unknown" for any other value
-const char* d_djin_status_name(int32_t _status);
+/**
+ * @brief Names a status: "ok" or "duplicate", say.
+ *
+ * @param[in] _status  a D_DJIN_STATUS_ value.
+ * @return the status's name, a static string; "unknown" for any value that
+ *         is no status of this module.
+ */
+const char*
+d_djin_status_name(
+    int32_t _status
+);
 
 // 2.4    Finding
 //------------------------------------------------------------------------------
-// how many djins are registered; the one at a place, null past the last; the
-// one of a name, which need not end in a NUL, or null
-uint32_t              d_djin_set_count(const struct dj_djin_set* _set);
-const struct dj_djin* d_djin_set_at(const struct dj_djin_set* _set,
-                                    uint32_t                  _index);
-const struct dj_djin* d_djin_set_find(const struct dj_djin_set* _set,
-                                      const char*               _name,
-                                      size_t                    _size);
+/**
+ * @brief Counts the djins registered.
+ *
+ * @param[in] _set  the set; or null.
+ * @return how many djins the set holds; 0 for a null set.
+ */
+uint32_t
+d_djin_set_count(
+    const struct dj_djin_set* _set
+);
 
-// a djin's command of a name, which need not end in a NUL, or null
+/**
+ * @brief Gives the djin at a place in the set, in the order registered.
+ *
+ * @param[in] _set    the set; or null.
+ * @param[in] _index  the place, from 0.
+ * @return the djin; null for a null set, or a place past the last.
+ */
+const struct dj_djin*
+d_djin_set_at(
+    const struct dj_djin_set* _set,
+    uint32_t                  _index
+);
+
+/**
+ * @brief Finds a registered djin by its name.
+ *
+ * @param[in] _set   the set; or null.
+ * @param[in] _name  the name's bytes, which need not end in a NUL.
+ * @param[in] _size  how many bytes the name has.
+ * @return the djin of that name; null when none is, or for a null set or
+ *         name.
+ */
+const struct dj_djin*
+d_djin_set_find(
+    const struct dj_djin_set* _set,
+    const char*               _name,
+    size_t                    _size
+);
+
+/**
+ * @brief Finds a djin's command by its name.
+ *
+ * @param[in] _djin  the djin; or null.
+ * @param[in] _name  the name's bytes, which need not end in a NUL.
+ * @param[in] _size  how many bytes the name has.
+ * @return the command of that name; null when none is, or for a null djin
+ *         or name.
+ */
 const struct dj_djin_command*
-                      d_djin_command_find(const struct dj_djin* _djin,
-                                          const char*           _name,
-                                          size_t                _size);
+d_djin_command_find(
+    const struct dj_djin* _djin,
+    const char*           _name,
+    size_t                _size
+);
 
 
 //==============================================================================
@@ -304,8 +371,11 @@ const struct dj_djin_command*
  * @param[in] _sink  where the text goes.
  * @return 0, or -1 for a null set or a sink that took less than it was given.
  */
-int d_djin_write_list(const struct dj_djin_set* _set,
-                      struct dj_pack_sink       _sink);
+int
+d_djin_write_list(
+    const struct dj_djin_set* _set,
+    struct dj_pack_sink       _sink
+);
 
 // 3.2    A description
 //------------------------------------------------------------------------------
@@ -320,8 +390,11 @@ int d_djin_write_list(const struct dj_djin_set* _set,
  * @return 0, or -1 for a null djin or a sink that took less than it was
  *         given.
  */
-int d_djin_write_description(const struct dj_djin* _djin,
-                             struct dj_pack_sink   _sink);
+int
+d_djin_write_description(
+    const struct dj_djin* _djin,
+    struct dj_pack_sink   _sink
+);
 
 /**
  * @brief As d_djin_write_description, for a frame of the registry that no
@@ -332,8 +405,11 @@ int d_djin_write_description(const struct dj_djin* _djin,
  * @return 0, or -1 for a null frame or a sink that took less than it was
  *         given.
  */
-int d_djin_write_frame(const struct dj_option_env* _frame,
-                       struct dj_pack_sink         _sink);
+int
+d_djin_write_frame(
+    const struct dj_option_env* _frame,
+    struct dj_pack_sink         _sink
+);
 
 
 D_EXTERN_C_END

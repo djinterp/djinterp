@@ -57,15 +57,17 @@ TABLE OF CONTENTS
          3.  place_bit
 2.  TRYING A ROW
     ------------
-    1.  trial
-    2.  try_insert
-    3.  try_change
+    1.  Trying a row
+         1.  DTrial
+         2.  try_insert
+         3.  try_change
 3.  ROWS
     ----
-    1.  duplicate_rows
-    2.  remove_rows
-    3.  move_by
-    4.  sort_rows
+    1.  Rows
+         1.  duplicate_rows
+         2.  remove_rows
+         3.  move_by
+         4.  sort_rows
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_EDIT_HPP
@@ -81,8 +83,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./resolve.hpp"  // resolution, issue
-#include "./sheet.hpp"    // sheet, row
+#include "./resolve.hpp"  // DResolution, DIssue
+#include "./sheet.hpp"    // DSheet, DRow
 
 
 namespace bitwisedom
@@ -98,50 +100,87 @@ namespace bitwisedom
 //------------------------------------------------------------------------------
 // 1.1.1
 // unique_name
-//   function: `_base`, or `_base` with _2, _3 and on after it: the first that
-// no row of the sheet has as its own name.
-D_NODISCARD std::string unique_name(
-    const sheet&       _sheet,
+/**
+ * @brief Makes a name no row of a sheet has as its own: a base, or the base
+ *        with _2, _3 and on after it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _base   the base.
+ * @return the first that none has.
+ */
+D_NODISCARD
+std::string
+unique_name(
+    const DSheet&      _sheet,
     const std::string& _base
 );
 
 // 1.1.2
 // fresh_name
-//   function: the name a new row takes when it is given none: Group for a
-// group; FLAG, FIELD, VALUE, VALUE, COMBINED or MACRO for a symbol of each
-// definition, in def_kind's order; made unique.
-D_NODISCARD std::string fresh_name(
-    const sheet& _sheet,
-    row_kind     _kind,
-    def_kind     _def
+/**
+ * @brief Makes the name a new row takes when it is given none, made unique.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _kind   the row's kind.
+ * @param[in] _def    a symbol's definition.
+ * @return Group for a group; FLAG, FIELD, VALUE, VALUE, COMBINED or MACRO for a
+ *         symbol of each definition, in DDefKind's order.
+ */
+D_NODISCARD
+std::string
+fresh_name(
+    const DSheet& _sheet,
+    DRowKind      _kind,
+    DDefKind      _def
 );
 
 // 1.2    Places
 //------------------------------------------------------------------------------
 // 1.2.1
 // range_choices
-//   function: every range of the sheet, by id, in the tree's order: what a
-// value may be placed in.
-D_NODISCARD std::vector<int> range_choices(
-    const sheet& _sheet
+/**
+ * @brief Lists every range of a sheet, by id, in the tree's order: what a value
+ *        may be placed in.
+ *
+ * @param[in] _sheet  the sheet.
+ * @return the ids.
+ */
+D_NODISCARD
+std::vector<int>
+range_choices(
+    const DSheet& _sheet
 );
 
 // 1.2.2
 // container_choices
-//   function: everything a row may be put into, by id: the sheet's own
-// rows, 0, then every group and range, in the tree's order.
-D_NODISCARD std::vector<int> container_choices(
-    const sheet& _sheet
+/**
+ * @brief Lists everything a row may be put into, by id: the sheet's own rows,
+ *        0, then every group and range, in the tree's order.
+ *
+ * @param[in] _sheet  the sheet.
+ * @return the ids.
+ */
+D_NODISCARD
+std::vector<int>
+container_choices(
+    const DSheet& _sheet
 );
 
 // 1.2.3
 // place_bit
-//   function: the bit a new bit or range starts at in a group or range: the
-// lowest it leaves free; with none free, a range's own lowest bit, and 0
-// in a group.
-D_NODISCARD int place_bit(
-    const sheet& _sheet,
-    int          _parent
+/**
+ * @brief Says the bit a new bit or range starts at in a group or range: the
+ *        lowest it leaves free.
+ *
+ * @param[in] _sheet   the sheet.
+ * @param[in] _parent  the group's or range's id.
+ * @return the bit; with none free, a range's own lowest bit, and 0 in a group.
+ */
+D_NODISCARD
+int
+place_bit(
+    const DSheet& _sheet,
+    int           _parent
 );
 
 
@@ -150,19 +189,21 @@ D_NODISCARD int place_bit(
 //==============================================================================
 
 
+// 2.1    Trying a row
+//------------------------------------------------------------------------------
 // 2.1.1
-// trial
+// DTrial
 //   struct: a row tried in a copy of a sheet: the copy with the row in it,
 // the row's id there - 0 when it could not be put there; a changed row's
 // own - what the copy resolves to, the issues the copy finds with the
 // row, and why the row is refused, empty when it is not.
-struct trial
+struct DTrial
 {
-    sheet              result;
-    int                added = 0;
-    resolution         named;
-    std::vector<issue> issues;
-    std::string        refused;
+    DSheet              result;
+    int                 added = 0;
+    DResolution         named;
+    std::vector<DIssue> issues;
+    std::string         refused;
 };
 
 // 2.1.2
@@ -185,11 +226,13 @@ struct trial
  * @return the copy, the row's id in it, the copy's resolution and the
  *         row's issues, and why it is refused.
  */
-D_NODISCARD trial try_insert(
-    const sheet& _sheet,
-    int          _parent,
-    int          _index,
-    const row&   _row
+D_NODISCARD
+DTrial
+try_insert(
+    const DSheet& _sheet,
+    int           _parent,
+    int           _index,
+    const DRow&   _row
 );
 
 /**
@@ -203,12 +246,14 @@ D_NODISCARD trial try_insert(
  * @param[in] _look    the colours, as resolve(_sheet, _look) takes them.
  * @return as try_insert.
  */
-D_NODISCARD trial try_insert(
-    const sheet&           _sheet,
+D_NODISCARD
+DTrial
+try_insert(
+    const DSheet&          _sheet,
     int                    _parent,
     int                    _index,
-    const row&             _row,
-    const colour_settings& _look
+    const DRow&            _row,
+    const DColourSettings& _look
 );
 
 // 2.1.3
@@ -231,10 +276,12 @@ D_NODISCARD trial try_insert(
  *         such row - the copy's resolution and the row's issues, and why
  *         the change is refused.
  */
-D_NODISCARD trial try_change(
-    const sheet& _sheet,
-    int          _id,
-    const row&   _row
+D_NODISCARD
+DTrial
+try_change(
+    const DSheet& _sheet,
+    int           _id,
+    const DRow&   _row
 );
 
 
@@ -243,6 +290,8 @@ D_NODISCARD trial try_change(
 //==============================================================================
 
 
+// 3.1    Rows
+//------------------------------------------------------------------------------
 // 3.1.1
 // duplicate_rows
 /**
@@ -254,8 +303,9 @@ D_NODISCARD trial try_change(
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return the copies' ids, in `_ids`' order.
  */
-std::vector<int> duplicate_rows(
-    sheet&                  _sheet,
+std::vector<int>
+duplicate_rows(
+    DSheet&                 _sheet,
     const std::vector<int>& _ids
 );
 
@@ -271,8 +321,9 @@ std::vector<int> duplicate_rows(
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return how many of them were removed.
  */
-int remove_rows(
-    sheet&                  _sheet,
+int
+remove_rows(
+    DSheet&                 _sheet,
     const std::vector<int>& _ids
 );
 
@@ -288,10 +339,11 @@ int remove_rows(
  * @return `true` if it moved; `false` at the end it was moving past, or for
  *         a row the sheet does not have.
  */
-bool move_by(
-    sheet& _sheet,
-    int    _id,
-    int    _step
+bool
+move_by(
+    DSheet& _sheet,
+    int     _id,
+    int     _step
 );
 
 // 3.1.4
@@ -307,15 +359,16 @@ bool move_by(
  *       the window shows what the header follows.
  *
  * @param[in,out] _sheet       the sheet.
- * @param[in]     _key         the key; sort_key::sheet changes nothing.
+ * @param[in]     _key         the key; DSortKey::sheet changes nothing.
  * @param[in]     _descending  `true` for the key's order turned round.
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return how many groups' rows changed their order: 0 when they were
  *         already in it.
  */
-int sort_rows(
-    sheet&   _sheet,
-    sort_key _key,
+int
+sort_rows(
+    DSheet&  _sheet,
+    DSortKey _key,
     bool     _descending
 );
 

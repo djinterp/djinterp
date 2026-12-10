@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
     2.  The timers
     3.  The limited timers
     4.  Any timer
-2.  THE DEFAULT CLOCKS
-    ------------------
+2.  THE DEFAULT CLOCKS (timer.c)
+    ----------------------------
 3.  THE MASTER (internal)
     ---------------------
 4.  THE TYPED FUNCTIONS

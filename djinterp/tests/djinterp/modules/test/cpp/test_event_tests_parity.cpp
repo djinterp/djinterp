@@ -15,16 +15,17 @@
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp, std::strncmp
 // djinterp
-#include "test_event_tests.hpp"                  // corresponding header
-#include "djinterp/c/event/event_common.h"       // d_event_key_of_name
-#include "djinterp/modules/test/c/test_event.h"  // C's alphabet and its names
+#include "test_event_tests.hpp"                        // corresponding header
+#include "djinterp/c/event/event_common.h"             // d_event_key_of_name
+#include "djinterp/modules/test/c/test_event.h"        // C's alphabet
+#include "djinterp/modules/test/c/test_event_names.h"  // D_TEST_EVENT_NAMES
 
 
 NS_DJINTERP

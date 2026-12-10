@@ -13,7 +13,7 @@
 * structures whose own header had not finished executing. So the parts include
 * this, and the FACES aggregate: table.h for C, table.hpp for C++.
 *
-*   THE PARTS, in dependency order:
+*   The parts, in dependency order:
 *     table_domain.h the index space - the multi-index, I_T, the order they
 *                       share, and the refinement an atomic split needs.
 *     table_carrier.h   the CELL-HOMOGENEOUS table: cells, storage strategy,
@@ -28,27 +28,66 @@
 *   PORTABILITY:
 *   C99 / C++11, the framework floors.
 *
+* HOW TO USE
+* ----------
+*   Included by every table header: the status codes (d_table_status_name names
+* one), the extent type and the limits the rest of the table needs before any
+* structure is defined.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_EXTENT_64 (cfg_table.h, default off) stores extents in 64 bits
+* rather than 32; D_CFG_TABLE_MAX_RANK (default 4) caps a table's rank;
+* D_CFG_TABLE_STDLIB_ALLOC (default 1) offers the realloc-backed strategy.
+*
 *
 * path:      /inc/djinterp/c/container/table/table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_C_CONTAINER_TABLE_TABLE_COMMON_H
-#define DJINTERP_C_CONTAINER_TABLE_TABLE_COMMON_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  TABLE COMMON
+    ------------
+    1.  D_INLINE_DEF
+    2.  D_TABLE_MAX_RANK
+    3.  D_TABLE_RANK_TABLE
+    4.  D_TABLE_EXTENT_FITS
+    5.  dj_table_status
+    6.  D_TABLE_STATUS_MECHANICAL_FLOOR
+    7.  D_TABLE_STATUS_IS_FORMAL
+    8.  D_TABLE_STATUS_IS_MECHANICAL
+    9.  d_table_status_name
+    10. d_table_status_message
+*/
+
+#ifndef DJINTERP_C_CONTAINER_TABLE_COMMON_H
+#define DJINTERP_C_CONTAINER_TABLE_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                                  // framework root
+#include "../../djinterp.h"                               // framework root
 #include "../../../config/c/container/table/cfg_table.h"  // D_CFG_TABLE_*,
-                                                          // D_INTERNAL_TABLE_EXTENT
+                                                          // the extent type
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
-                                                 // UINT32_MAX, UINT64_MAX
+                                                   // UINT32_MAX, UINT64_MAX
 
 
+//==============================================================================
+// 1.  TABLE COMMON
+//==============================================================================
+
+
+// 1.1
 // D_INLINE_DEF
 //   macro: the specifier for a definition that lives in a .c BESIDE a plain
 // declaration in the header. Distinct from D_INLINE, which is `static inline`
@@ -57,15 +96,14 @@
 // declaration without `inline` is visible. One symbol, linkable from both
 // languages, free to be inlined within its own translation unit. THE C SOURCES
 // MUST BE COMPILED AS C. Handed to a C++ compiler - which is what `g++ foo.c`
-// does - `inline` takes its C++ meaning, no external
-// definition is emitted, and the link fails on every function that moved out
-// of a header.
-// The trade this buys and costs: the header stays a pure declaration, and the
+// does - `inline` takes its C++ meaning, no external definition is emitted, and
+// the link fails on every function that moved out of a header.
+//   the trade this buys and costs: the header stays a pure declaration, and the
 // body cannot be inlined into another TU without LTO. It is therefore applied
 // only where that costs nothing - a swept read through an out-of-lined cell
 // accessor measured 4.2x slower, so the cell arithmetic keeps its body in the
-// header and everything colder moves to a source. Belongs in the prelude
-// beside D_INLINE; defined here, #ifndef-guarded, until it does.
+// header and everything colder moves to a source. Belongs in the prelude beside
+// D_INLINE; defined here, #ifndef-guarded, until it does.
 #ifndef D_INLINE_DEF
 #   if defined(_MSC_VER) && !defined(__clang__) && !defined(__cplusplus)
         // MSVC's C mode reached C11 inline semantics late; __inline is the
@@ -74,33 +112,36 @@
 #   else
 #       define D_INLINE_DEF                 inline
 #   endif
-#endif
-
+#endif  // D_INLINE_DEF
 
 D_EXTERN_C_BEGIN
 
-// The table knobs - D_CFG_TABLE_EXTENT_64, D_CFG_TABLE_MAX_RANK,
+// the table knobs - D_CFG_TABLE_EXTENT_64, D_CFG_TABLE_MAX_RANK,
 // D_CFG_TABLE_STDLIB_ALLOC - and the stored-extent type they resolve to,
 // D_INTERNAL_TABLE_EXTENT, live in config/c/container/table/cfg_table.h,
 // included above: a module reads its configuration, it does not derive it
 // (the config README's localization rule, which container.h follows too).
 
+// 1.2
 // D_TABLE_MAX_RANK
 //   constant: the resolved cap. A rank beyond it is refused with
 // D_TABLE_STATUS_RANK rather than truncated.
 #define D_TABLE_MAX_RANK            D_CFG_TABLE_MAX_RANK
 
+// 1.3
 // D_TABLE_RANK_TABLE
 //   constant: the rank of the row-and-column table, k = 2. Named because the
 // leading case is worth naming, not because the module is limited to it.
 #define D_TABLE_RANK_TABLE          2
 
+// 1.4
 // D_TABLE_EXTENT_FITS
 //   macro: whether a size_t quantity may be stored as an extent without loss.
 // The guard at every point where an index or a count becomes a stored field.
-#define D_TABLE_EXTENT_FITS(_value) \
+#define D_TABLE_EXTENT_FITS(_value)                                            \
     ((size_t)(_value) <= (size_t)D_INTERNAL_TABLE_EXTENT_MAX)
 
+// 1.5
 // dj_table_status
 //   enum: the outcome of a table operation. The FORMAL failures (a domain
 // violation, a rectangularity violation) and the MECHANICAL ones (out of room,
@@ -140,6 +181,7 @@ enum dj_table_status
     D_TABLE_STATUS_OVERFLOW          = 0x103   // extent or byte count overflow
 };
 
+// 1.6
 // D_TABLE_STATUS_MECHANICAL_FLOOR
 //   constant: the first mechanical status. A status at or above this value
 // describes the machinery; below it, the request itself. The split is a
@@ -147,27 +189,48 @@ enum dj_table_status
 // a predicate a caller can branch on and a test can assert.
 #define D_TABLE_STATUS_MECHANICAL_FLOOR 0x100
 
+// 1.7
 // D_TABLE_STATUS_IS_FORMAL
 //   macro: whether the status says the request itself was not defined - a
 // claim containers.tex makes, which no amount of memory would change.
-#define D_TABLE_STATUS_IS_FORMAL(_s)      \
-    ( ((int)(_s) != D_TABLE_STATUS_OK) && \
+#define D_TABLE_STATUS_IS_FORMAL(_s)                                           \
+    ( ((int)(_s) != D_TABLE_STATUS_OK) &&                                      \
       ((int)(_s) <  D_TABLE_STATUS_MECHANICAL_FLOOR) )
 
+// 1.8
 // D_TABLE_STATUS_IS_MECHANICAL
 //   macro: whether the status says the machine ran short - the same request
 // may succeed later, or with more room.
-#define D_TABLE_STATUS_IS_MECHANICAL(_s) \
+#define D_TABLE_STATUS_IS_MECHANICAL(_s)                                       \
     ( (int)(_s) >= D_TABLE_STATUS_MECHANICAL_FLOOR )
 
-const char* d_table_status_name(
+// 1.9
+/**
+ * @brief Names a status in a short, stable form. Reporting only: a caller
+ *        switches on the enum, never on this text. The formal and the
+ *        mechanical codes are named distinctly so that a log does not blur a
+ *        claim containers.tex makes with a fact about a machine.
+ *
+ * @param[in] _status  the status to name.
+ * @return A pointer to a static, null-terminated string; never null.
+ */
+const char*
+d_table_status_name(
     enum dj_table_status _status
 );
-const char* d_table_status_message(
+
+// 1.10
+/**
+ * @brief Describes a status in a sentence, for a diagnostic a person will read.
+ *
+ * @param[in] _status  the status to describe.
+ * @return A pointer to a static, null-terminated string; never null.
+ */
+const char*
+d_table_status_message(
     enum dj_table_status _status
 );
 
 D_EXTERN_C_END
 
-
-#endif  // DJINTERP_C_CONTAINER_TABLE_TABLE_COMMON_H
+#endif  // DJINTERP_C_CONTAINER_TABLE_COMMON_H

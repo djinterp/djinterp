@@ -31,11 +31,11 @@
 * path:      /inc/djinterp/env/c/env_long_long.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
-#ifndef DJINTERP_ENV_C_ENV_LONG_LONG_H
-#define DJINTERP_ENV_C_ENV_LONG_LONG_H 1
+#ifndef DJINTERP_ENV_C_ENV_LONG_H
+#define DJINTERP_ENV_C_ENV_LONG_H 1
 
 // djinterp
 #include "../../config/env/cfg_env.h"  // D_CFG_ENV_ISO_STRICT
@@ -67,4 +67,4 @@
 #endif  // D_ENV_HAS_LONG_LONG
 
 
-#endif  // DJINTERP_ENV_C_ENV_LONG_LONG_H
+#endif  // DJINTERP_ENV_C_ENV_LONG_H

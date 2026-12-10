@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_validator_extra_tests.h"  // corresponding header
 // std
@@ -1387,8 +1387,8 @@ struct dj_tests_arg_extra_word
  * WORD's conversion: one value of lowercase letters, at least one and at most
  * WORD_MAX of them; the word `full` runs out of memory.
  */
-static
-int d_tests_arg_extra_word_convert(
+static int
+d_tests_arg_extra_word_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -1396,8 +1396,6 @@ int d_tests_arg_extra_word_convert(
     const struct dj_arg_convert_context* _context
 )
 {
-    struct dj_tests_arg_extra_word word = { { 0 } };
-
     (void)_type;
     (void)_context;
 
@@ -1408,6 +1406,8 @@ int d_tests_arg_extra_word_convert(
     {
         return D_ARG_ERROR_CONVERSION;
     }
+
+    struct dj_tests_arg_extra_word word = { { 0 } };
 
     // the word that cannot be had
     if ( (_values[0].length == 4u) &&
@@ -1466,8 +1466,8 @@ static const struct dj_arg_type WORD_TYPE =
  * Runs a check over NUMBERS and compares its transcript with the one
  * expected.
  */
-static
-bool d_tests_arg_extra_numbers(
+static bool
+d_tests_arg_extra_numbers(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -1490,8 +1490,8 @@ bool d_tests_arg_extra_numbers(
  *
  * CLI11's TypeValidator of a built-in type, run over NUMBERS.
  */
-static
-bool d_tests_arg_extra_typed(
+static bool
+d_tests_arg_extra_typed(
     const char* _what,
     int         _builtin,
     const char* _expected
@@ -1512,8 +1512,8 @@ bool d_tests_arg_extra_typed(
  *
  * CLI11's Bound over `int`.
  */
-static
-struct dj_arg_validator d_tests_arg_extra_int_bound(
+static struct dj_arg_validator
+d_tests_arg_extra_int_bound(
     int _low,
     int _high
 )
@@ -1532,8 +1532,8 @@ struct dj_arg_validator d_tests_arg_extra_int_bound(
  *
  * CLI11's Range over `int`.
  */
-static
-struct dj_arg_validator d_tests_arg_extra_int_range(
+static struct dj_arg_validator
+d_tests_arg_extra_int_range(
     int _low,
     int _high
 )
@@ -1553,8 +1553,8 @@ struct dj_arg_validator d_tests_arg_extra_int_range(
  * Whether a check could not be made for a bad argument: it holds
  * D_ARG_ERROR_BAD_ARGUMENT, and runs as that error. The check is released.
  */
-static
-bool d_tests_arg_extra_unmade(
+static bool
+d_tests_arg_extra_unmade(
     struct dj_arg_validator _validator
 )
 {
@@ -1597,7 +1597,8 @@ d_tests_arg_extra_type_integers
     each type's limits - but for the empty text, which no number is
   - a passing value stands as it was given
 */
-bool d_tests_arg_extra_type_integers(void)
+bool
+d_tests_arg_extra_type_integers(void)
 {
     const bool whole   = d_tests_arg_extra_typed("T_INT",
                                                  D_ARG_BUILTIN_INT,
@@ -1630,7 +1631,8 @@ Number.
   - text taking every value, the empty one too
   - Number described as NUMBER and refusing as a FLOAT
 */
-bool d_tests_arg_extra_type_others(void)
+bool
+d_tests_arg_extra_type_others(void)
 {
     const bool real   = d_tests_arg_extra_typed("T_DBL",
                                                 D_ARG_BUILTIN_DOUBLE,
@@ -1668,7 +1670,8 @@ than any built-in type's.
   - each value is converted in full into storage of its own, and dropped
   - a conversion that stops with an error stops the check with it
 */
-bool d_tests_arg_extra_type_custom(void)
+bool
+d_tests_arg_extra_type_custom(void)
 {
     static const char* const WORDS[] =
     {
@@ -1697,43 +1700,44 @@ one-bound form.
   - one that does not convert is refused with "Value <value> could not be
     converted", a `-0` for an unsigned type included
 */
-bool d_tests_arg_extra_bound_integers(void)
+bool
+d_tests_arg_extra_bound_integers(void)
 {
-    const unsigned int u_low  = 0u;
-    const unsigned int u_high = 10u;
-    const long long    w_low  = -5;
-    const long long    w_high = 5;
+    const unsigned int              u_low        = 0u;
+    const unsigned int              u_high       = 10u;
+    const long long                 w_low        = -5;
+    const long long                 w_high       = 5;
     const struct dj_arg_type* const natural_type =
         d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT);
     const struct dj_arg_type* const wide_type    =
         d_arg_type_builtin(D_ARG_BUILTIN_LONG_LONG);
-    const bool whole   = d_tests_arg_extra_numbers(
-                             "B_INT",
-                             d_tests_arg_extra_int_bound(0,
-                                                         10),
-                             B_INT);
-    const bool natural = d_tests_arg_extra_numbers(
-                             "B_UINT",
-                             d_arg_validator_bound(natural_type,
-                                                   &u_low,
-                                                   &u_high),
-                             B_UINT);
-    const bool longer  = d_tests_arg_extra_numbers(
-                             "B_LONG",
-                             d_arg_validator_bound_long(-5L,
-                                                        5L),
-                             B_LONG);
-    const bool wide    = d_tests_arg_extra_numbers(
-                             "B_LL",
-                             d_arg_validator_bound(wide_type,
-                                                   &w_low,
-                                                   &w_high),
-                             B_LL);
-    const bool one     = d_tests_arg_extra_numbers(
-                             "B_ONE",
-                             d_tests_arg_extra_int_bound(0,
-                                                         7),
-                             B_ONE);
+    const bool                      whole        =
+        d_tests_arg_extra_numbers("B_INT",
+                                  d_tests_arg_extra_int_bound(0,
+                                                              10),
+                                  B_INT);
+    const bool                      natural      =
+        d_tests_arg_extra_numbers("B_UINT",
+                                  d_arg_validator_bound(natural_type,
+                                                        &u_low,
+                                                        &u_high),
+                                  B_UINT);
+    const bool                      longer       =
+        d_tests_arg_extra_numbers("B_LONG",
+                                  d_arg_validator_bound_long(-5L,
+                                                             5L),
+                                  B_LONG);
+    const bool                      wide         =
+        d_tests_arg_extra_numbers("B_LL",
+                                  d_arg_validator_bound(wide_type,
+                                                        &w_low,
+                                                        &w_high),
+                                  B_LL);
+    const bool                      one          =
+        d_tests_arg_extra_numbers("B_ONE",
+                                  d_tests_arg_extra_int_bound(0,
+                                                              7),
+                                  B_ONE);
 
     return ( (whole)   &&
              (natural) &&
@@ -1750,27 +1754,28 @@ d_tests_arg_extra_bound_others
     which no comparison catches, standing
   - character bounds written as characters
 */
-bool d_tests_arg_extra_bound_others(void)
+bool
+d_tests_arg_extra_bound_others(void)
 {
-    const char  c_low  = 'a';
-    const char  c_high = 'f';
-    const bool  real   = d_tests_arg_extra_numbers(
-                             "B_DBL",
-                             d_arg_validator_bound_double(0.5,
-                                                          2.5),
-                             B_DBL);
-    const bool  letter = d_tests_arg_extra_numbers(
-                             "B_CHR",
-                             d_arg_validator_bound(
-                                 d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
-                                 &c_low,
-                                 &c_high),
-                             B_CHR);
-    const bool  below  = d_tests_arg_extra_numbers(
-                             "B_NEG",
-                             d_arg_validator_bound_double(-1.5,
-                                                          -0.5),
-                             B_NEG);
+    const char c_low  = 'a';
+    const char c_high = 'f';
+    const bool real   =
+        d_tests_arg_extra_numbers("B_DBL",
+                                  d_arg_validator_bound_double(0.5,
+                                                               2.5),
+                                  B_DBL);
+    const bool letter =
+        d_tests_arg_extra_numbers("B_CHR",
+                                  d_arg_validator_bound(
+                                      d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
+                                      &c_low,
+                                      &c_high),
+                                  B_CHR);
+    const bool below  =
+        d_tests_arg_extra_numbers("B_NEG",
+                                  d_arg_validator_bound_double(-1.5,
+                                                               -0.5),
+                                  B_NEG);
 
     return ( (real)   &&
              (letter) &&
@@ -1793,7 +1798,8 @@ d_tests_arg_extra_ipv4
   - a part read as an integer is read: prefixes, separators, signs and
     spaces around it
 */
-bool d_tests_arg_extra_ipv4(void)
+bool
+d_tests_arg_extra_ipv4(void)
 {
     return d_tests_arg_holds("IPV4",
                              d_arg_validator_valid_ipv4(),
@@ -1814,23 +1820,23 @@ d_tests_arg_extra_composites
     with "check IPV4 succeeded improperly"
   - Bound(0, 10) & Range(5, 7): the range judges the value the bound made
 */
-bool d_tests_arg_extra_composites(void)
+bool
+d_tests_arg_extra_composites(void)
 {
-    const bool negated = d_tests_arg_holds(
-                             "K_NOT",
-                             d_arg_validator_not(
-                                 d_arg_validator_valid_ipv4()),
-                             ADDRESSES,
-                             ADDRESS_COUNT,
-                             K_NOT);
-    const bool bounded = d_tests_arg_extra_numbers(
-                             "K_BOUND",
-                             d_arg_validator_and(
-                                 d_tests_arg_extra_int_bound(0,
-                                                             10),
-                                 d_tests_arg_extra_int_range(5,
-                                                             7)),
-                             K_BOUND);
+    const bool negated = d_tests_arg_holds("K_NOT",
+                                           d_arg_validator_not(
+                                               d_arg_validator_valid_ipv4()),
+                                           ADDRESSES,
+                                           ADDRESS_COUNT,
+                                           K_NOT);
+    const bool bounded =
+        d_tests_arg_extra_numbers("K_BOUND",
+                                  d_arg_validator_and(
+                                      d_tests_arg_extra_int_bound(0,
+                                                                  10),
+                                      d_tests_arg_extra_int_range(5,
+                                                                  7)),
+                                  K_BOUND);
 
     return ( (negated) &&
              (bounded) );
@@ -1850,45 +1856,44 @@ transcript's constant says what CLI11 does instead.
     back as it
   - an 8-bit bound written, and a value it clamps made, in decimal
 */
-bool d_tests_arg_extra_departures(void)
+bool
+d_tests_arg_extra_departures(void)
 {
-    const float         f_low  = 0.1f;
-    const float         f_high = 0.3f;
-    const unsigned char b_low  = 65u;
-    const unsigned char b_high = 100u;
-    const bool          address = d_tests_arg_holds(
-                                      "DEPARTED_IPV4",
-                                      d_arg_validator_valid_ipv4(),
-                                      TRUE_ADDRESSES,
-                                      TRUE_ADDRESS_COUNT,
-                                      DEPARTED_IPV4);
-    const bool          real    = d_tests_arg_holds(
-                                      "DEPARTED_BDBL",
-                                      d_arg_validator_bound_double(0.1,
-                                                                   0.3),
-                                      CLAMPED,
-                                      CLAMPED_COUNT,
-                                      DEPARTED_BDBL);
-    const bool          single  = d_tests_arg_holds(
-                                      "DEPARTED_BFLT",
-                                      d_arg_validator_bound(
-                                          d_arg_type_builtin(
-                                              D_ARG_BUILTIN_FLOAT),
-                                          &f_low,
-                                          &f_high),
-                                      CLAMPED,
-                                      CLAMPED_COUNT,
-                                      DEPARTED_BFLT);
-    const bool          byte    = d_tests_arg_holds(
-                                      "DEPARTED_BU8",
-                                      d_arg_validator_bound(
-                                          d_arg_type_builtin(
-                                              D_ARG_BUILTIN_UINT8),
-                                          &b_low,
-                                          &b_high),
-                                      CLAMPED,
-                                      CLAMPED_COUNT,
-                                      DEPARTED_BU8);
+    const float         f_low   = 0.1f;
+    const float         f_high  = 0.3f;
+    const unsigned char b_low   = 65u;
+    const unsigned char b_high  = 100u;
+    const bool          address =
+        d_tests_arg_holds("DEPARTED_IPV4",
+                          d_arg_validator_valid_ipv4(),
+                          TRUE_ADDRESSES,
+                          TRUE_ADDRESS_COUNT,
+                          DEPARTED_IPV4);
+    const bool          real    =
+        d_tests_arg_holds("DEPARTED_BDBL",
+                          d_arg_validator_bound_double(0.1,
+                                                       0.3),
+                          CLAMPED,
+                          CLAMPED_COUNT,
+                          DEPARTED_BDBL);
+    const bool          single  =
+        d_tests_arg_holds("DEPARTED_BFLT",
+                          d_arg_validator_bound(d_arg_type_builtin(
+                                                    D_ARG_BUILTIN_FLOAT),
+                                                &f_low,
+                                                &f_high),
+                          CLAMPED,
+                          CLAMPED_COUNT,
+                          DEPARTED_BFLT);
+    const bool          byte    =
+        d_tests_arg_holds("DEPARTED_BU8",
+                          d_arg_validator_bound(d_arg_type_builtin(
+                                                    D_ARG_BUILTIN_UINT8),
+                                                &b_low,
+                                                &b_high),
+                          CLAMPED,
+                          CLAMPED_COUNT,
+                          DEPARTED_BU8);
 
     return ( (address) &&
              (real)    &&
@@ -1910,10 +1915,11 @@ d_tests_arg_extra_construction
   - so is a bound of no type, of text, of a type without a conversion or a
     container's, or without either bound
 */
-bool d_tests_arg_extra_construction(void)
+bool
+d_tests_arg_extra_construction(void)
 {
-    const int                      low   = 0;
-    const int                      high  = 1;
+    const int                       low   = 0;
+    const int                       high  = 1;
     const struct dj_arg_type* const whole =
         d_arg_type_builtin(D_ARG_BUILTIN_INT);
     const struct dj_arg_type* const text  =
@@ -1956,7 +1962,8 @@ d_tests_arg_extra_value_kinds
   - the type check of text, and of a type of the caller's that is no
     number, complete as anything
 */
-bool d_tests_arg_extra_value_kinds(void)
+bool
+d_tests_arg_extra_value_kinds(void)
 {
     const unsigned int number = D_ARG_VALIDATOR_NUMBER;
 
@@ -1996,7 +2003,8 @@ d_tests_arg_extra_in_a_parse
   - a Bound added by transform() replaces the value with the bound it
     clamps to, in the results and in the variable
 */
-bool d_tests_arg_extra_in_a_parse(void)
+bool
+d_tests_arg_extra_in_a_parse(void)
 {
     const bool bare  = d_tests_arg_validates(&ADDRESS_OPTION,
                                              d_arg_validator_valid_ipv4(),

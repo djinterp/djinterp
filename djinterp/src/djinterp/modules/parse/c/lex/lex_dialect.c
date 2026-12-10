@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_dialect.h"  // corresponding header
 // std
@@ -28,7 +28,6 @@
 // 1.  VALIDATION
 //==============================================================================
 
-
 /**
  * @brief Records why a descriptor was rejected, and rejects it.
  *
@@ -36,8 +35,8 @@
  * @param[in]  _reason      the failure, as a phrase.
  * @return `false`, always, so a caller can return the call.
  */
-static
-bool d_internal_reject(
+static bool
+d_internal_reject(
     const char** _out_reason,
     const char*  _reason
 )
@@ -50,7 +49,6 @@ bool d_internal_reject(
     return false;
 }
 
-
 /**
  * @brief Checks every operator row against the matcher's window.
  *
@@ -58,8 +56,8 @@ bool d_internal_reject(
  * @param[out] _out_reason  receives the first failure; may be `NULL`.
  * @return `true` if every row is matchable, `false` otherwise.
  */
-static
-bool d_internal_validate_operators(
+static bool
+d_internal_validate_operators(
     const struct dj_lex_dialect* _dialect,
     const char**                 _out_reason
 )
@@ -88,7 +86,6 @@ bool d_internal_validate_operators(
     return true;
 }
 
-
 /**
  * @brief Checks that the identifier set agrees with the features that use it.
  *
@@ -96,21 +93,21 @@ bool d_internal_validate_operators(
  * @param[out] _out_reason  receives the failure; may be `NULL`.
  * @return `true` if the set is known and consistent, `false` otherwise.
  */
-static
-bool d_internal_validate_identifiers(
+static bool
+d_internal_validate_identifiers(
     const struct dj_lex_dialect* _dialect,
     const char**                 _out_reason
 )
 {
-    const unsigned extended = ( D_LEX_FEATURE_UCN |
-                                D_LEX_FEATURE_UTF8_IDENTIFIER );
-
     // an unknown set would make every extended character unclassifiable
     if (_dialect->identifiers > D_LEX_IDSET_XID)
     {
         return d_internal_reject(_out_reason,
                                  "the identifier set is not a D_LEX_IDSET_*");
     }
+
+    const unsigned extended = ( D_LEX_FEATURE_UCN |
+                                D_LEX_FEATURE_UTF8_IDENTIFIER );
 
     // a dialect admitting extended characters must say which ones
     if ( ((_dialect->features & extended) != 0u) &&
@@ -124,14 +121,14 @@ bool d_internal_validate_identifiers(
     return true;
 }
 
-
 /*
 d_lex_dialect_validate
   Each invariant has its own helper, so this reads as the list of what a
 descriptor must satisfy; the helpers stop at the first failure, which is the
 one reported.
 */
-bool d_lex_dialect_validate(
+bool
+d_lex_dialect_validate(
     const struct dj_lex_dialect* _dialect,
     const char**                 _out_reason
 )
@@ -162,30 +159,29 @@ bool d_lex_dialect_validate(
         }
     }
 
-    return ( d_internal_validate_operators(_dialect,
-                                           _out_reason) &&
-             d_internal_validate_identifiers(_dialect,
-                                             _out_reason) );
+    return ( (d_internal_validate_operators(_dialect,
+                                            _out_reason)) &&
+             (d_internal_validate_identifiers(_dialect,
+                                              _out_reason)) );
 }
-
 
 //==============================================================================
 // 2.  LOOKUP
 //==============================================================================
 
-
 /*
 d_lex_dialect_has
   Reports whether a dialect carries a feature.
 */
-bool d_lex_dialect_has(
+bool
+d_lex_dialect_has(
     const struct dj_lex_dialect* _dialect,
     unsigned                     _feature
 )
 {
-    return (_dialect && ((_dialect->features & _feature) != 0u));
+    return ( (_dialect) &&
+             ((_dialect->features & _feature) != 0u) );
 }
-
 
 /*
 d_lex_dialect_keyword
@@ -194,14 +190,18 @@ d_lex_dialect_keyword
 every identifier offered here is not a keyword and the two cheap tests
 settle the question for nearly every row.
 */
-int d_lex_dialect_keyword(
+int
+d_lex_dialect_keyword(
     const struct dj_lex_dialect* _dialect,
     const char*                  _text,
     size_t                       _length
 )
 {
     // parameter validation first
-    if ((!_dialect) || (!_dialect->keywords) || (!_text) || (_length == 0u))
+    if ( (!_dialect)           ||
+         (!_dialect->keywords) ||
+         (!_text)              ||
+         (_length == 0u) )
     {
         return D_TOKEN_IDENTIFIER;
     }
@@ -211,17 +211,21 @@ int d_lex_dialect_keyword(
         const struct dj_lex_keyword* const row = &_dialect->keywords[at];
 
         // a row the dialect's level never reached is not a keyword here
-        if ((row->since == D_LEX_NEVER) || (row->since > _dialect->level))
+        if ( (row->since == D_LEX_NEVER) ||
+             (row->since > _dialect->level) )
         {
             continue;
         }
 
-        if ((row->text[0] != _text[0]) || (strlen(row->text) != _length))
+        if ( (row->text[0] != _text[0]) ||
+             (strlen(row->text) != _length) )
         {
             continue;
         }
 
-        if (memcmp(row->text, _text, _length) == 0)
+        if (memcmp(row->text,
+                   _text,
+                   _length) == 0)
         {
             return row->kind;
         }
@@ -230,21 +234,24 @@ int d_lex_dialect_keyword(
     return D_TOKEN_IDENTIFIER;
 }
 
-
 /*
 d_lex_dialect_operator
   Finds the operator row matching a run of characters exactly.
   The caller performs maximal munch by offering the longest window first;
 this call answers only about the run it was given.
 */
-const struct dj_lex_operator* d_lex_dialect_operator(
+const struct dj_lex_operator*
+d_lex_dialect_operator(
     const struct dj_lex_dialect* _dialect,
     const char*                  _text,
     size_t                       _length
 )
 {
     // parameter validation first
-    if ((!_dialect) || (!_dialect->operators) || (!_text) || (_length == 0u))
+    if ( (!_dialect)            ||
+         (!_dialect->operators) ||
+         (!_text)               ||
+         (_length == 0u) )
     {
         return NULL;
     }
@@ -254,17 +261,21 @@ const struct dj_lex_operator* d_lex_dialect_operator(
         const struct dj_lex_operator* const row = &_dialect->operators[at];
 
         // a row the dialect's level never reached is not an operator here
-        if ((row->since == D_LEX_NEVER) || (row->since > _dialect->level))
+        if ( (row->since == D_LEX_NEVER) ||
+             (row->since > _dialect->level) )
         {
             continue;
         }
 
-        if ((row->text[0] != _text[0]) || (strlen(row->text) != _length))
+        if ( (row->text[0] != _text[0]) ||
+             (strlen(row->text) != _length) )
         {
             continue;
         }
 
-        if (memcmp(row->text, _text, _length) == 0)
+        if (memcmp(row->text,
+                   _text,
+                   _length) == 0)
         {
             return row;
         }
@@ -273,7 +284,6 @@ const struct dj_lex_operator* d_lex_dialect_operator(
     return NULL;
 }
 
-
 /*
 d_lex_dialect_prefix
   Finds the literal-prefix row for a spelling.
@@ -281,14 +291,16 @@ d_lex_dialect_prefix
 prefixes a string from C11 and a character only from C23.  The latest row at
 or below the level wins.
 */
-const struct dj_lex_prefix* d_lex_dialect_prefix(
+const struct dj_lex_prefix*
+d_lex_dialect_prefix(
     const struct dj_lex_dialect* _dialect,
     const char*                  _text,
     size_t                       _length
 )
 {
     // parameter validation first
-    if ((!_dialect) || (!_dialect->prefixes))
+    if ( (!_dialect) ||
+         (!_dialect->prefixes) )
     {
         return NULL;
     }
@@ -300,7 +312,8 @@ const struct dj_lex_prefix* d_lex_dialect_prefix(
         const struct dj_lex_prefix* const row = &_dialect->prefixes[at];
 
         // a row the dialect's level never reached is not a prefix here
-        if ((row->since == D_LEX_NEVER) || (row->since > _dialect->level))
+        if ( (row->since == D_LEX_NEVER) ||
+             (row->since > _dialect->level) )
         {
             continue;
         }
@@ -310,13 +323,17 @@ const struct dj_lex_prefix* d_lex_dialect_prefix(
             continue;
         }
 
-        if ((_length != 0u) && (memcmp(row->text, _text, _length) != 0))
+        if ( (_length != 0u) &&
+             (memcmp(row->text,
+                     _text,
+                     _length) != 0) )
         {
             continue;
         }
 
         // the later row supersedes, so that a role is added and none lost
-        if ((!best) || (row->since >= best->since))
+        if ( (!best) ||
+             (row->since >= best->since) )
         {
             best = row;
         }

@@ -16,11 +16,25 @@
 * nesting stack is threaded through the parent array itself, so grouping
 * allocates the two arrays and nothing else, and does not recurse.
 *
+* HOW TO USE
+* ----------
+*   Group a scanned token array with d_syntax_group, read each token's partner
+* (`match`) and enclosing opener (`parent`) from the dj_syntax_groups, and
+* free them with d_syntax_groups_free.
+*
+* OPTIONS
+* -------
+*   None: grouping needs no language.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_group.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -110,11 +124,13 @@ struct dj_syntax_groups
  * @post The arrays are released with d_syntax_groups_free.
  * @return `true` on success, `false` if the arrays could not be allocated.
  */
-bool d_syntax_group(
+bool
+d_syntax_group(
     const struct dj_token*   _tokens,
     size_t                   _count,
     struct dj_syntax_groups* _out_groups
 );
+
 /**
  * @brief Releases a description's arrays.
  *
@@ -122,22 +138,57 @@ bool d_syntax_group(
  * @post The arrays are invalid and the count is zero.  The structure itself
  *       is the caller's.
  */
-void d_syntax_groups_free(
+void
+d_syntax_groups_free(
     struct dj_syntax_groups* _groups
 );
 
 // 2.2    Classification
 //------------------------------------------------------------------------------
-bool d_syntax_is_opener(
+/**
+ * @brief Whether a kind opens a bracket group: `{`, `[` or `(`.
+ *
+ * @param[in] _kind  a dj_token_kind value.
+ * @return true for an opener, false otherwise.
+ */
+bool
+d_syntax_is_opener(
     int _kind
 );
-bool d_syntax_is_closer(
+
+/**
+ * @brief Whether a kind closes a bracket group: `}`, `]` or `)`.
+ *
+ * @param[in] _kind  a dj_token_kind value.
+ * @return true for a closer, false otherwise.
+ */
+bool
+d_syntax_is_closer(
     int _kind
 );
-bool d_syntax_is_directive_start(
+
+/**
+ * @brief Whether a token is the `#` that opens a directive line.
+ *
+ * @note A `#` inside a macro body is the stringizing operator, told apart by
+ *       not standing first on its line.
+ *
+ * @param[in] _token  the token; may be NULL.
+ * @return true for a directive's `#`, false otherwise and for NULL.
+ */
+bool
+d_syntax_is_directive_start(
     const struct dj_token* _token
 );
-int d_syntax_closer_for(
+
+/**
+ * @brief The kind that closes an opener.
+ *
+ * @param[in] _opener_kind  a brace, bracket or parenthesis that opens.
+ * @return its closer, or D_TOKEN_END for a kind that opens nothing.
+ */
+int
+d_syntax_closer_for(
     int _opener_kind
 );
 

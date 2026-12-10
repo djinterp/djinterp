@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_rfc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -48,12 +48,14 @@ d_tests_json_rfc_accepted(void)
         "{\"a\":{},\"b\":[],\"c\":\"\",\"d\":0}",
         "\xEF\xBB\xBF[]"
     };
-    struct dj_tests_json_run run;
-    size_t                   i;
+    struct dj_tests_json_run run = {0};
 
-    for (i = 0u; i < (sizeof(texts) / sizeof(texts[0])); ++i)
+    // each text RFC 8259 accepts
+    for (size_t i = 0u; i < (sizeof(texts) / sizeof(texts[0])); ++i)
     {
-        D_TEST_REQUIRE( d_tests_json_read(&run, texts[i], 0u) &&
+        D_TEST_REQUIRE( (d_tests_json_read(&run,
+                                           texts[i],
+                                           0u)) &&
                         (run.sink.count == 0u) );
     }
 
@@ -120,20 +122,24 @@ d_tests_json_rfc_refused(void)
         { "[\x00]",        3u, D_PARSE_JSON_DIAG_UNEXPECTED },
         { "\x0C" "1",      0u, D_PARSE_JSON_DIAG_UNEXPECTED }
     };
-    struct dj_tests_json_run run;
-    size_t                   i;
+    struct dj_tests_json_run run = {0};
 
-    for (i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
+    // each case, at its own size or its text's length
+    for (size_t i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
     {
         const size_t size = (cases[i].size != 0u) ? cases[i].size
                                                   : strlen(cases[i].text);
 
-        d_tests_json_open(&run, cases[i].text, size, 0u, true);
+        d_tests_json_open(&run,
+                          cases[i].text,
+                          size,
+                          0u,
+                          true);
         (void)d_tests_json_read_all(&run);
 
         D_TEST_REQUIRE( (d_tests_json_last(&run) ==
                          (int)D_PARSE_JSON_EVENT_ERROR) &&
-                        (run.sink.count == 1u) &&
+                        (run.sink.count == 1u)          &&
                         (run.items[0].code == cases[i].code) );
     }
 

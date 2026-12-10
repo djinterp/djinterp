@@ -46,7 +46,10 @@
 *   D_AWK_STRICT_POSIX, defined, refuses what POSIX does not have: a record
 * source (d_awk_interp_set_source) and host functions
 * (d_awk_interp_add_functions). The sinks, text input and the poll change
-* nothing in the language, so it allows them.
+* nothing in the language, so it allows them. It also keeps RS to POSIX's
+* rule, its first character, where otherwise an RS of more than one
+* character is an extended regular expression, as gawk, mawk and the one
+* true awk take it.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dinterp.h

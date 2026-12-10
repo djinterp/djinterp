@@ -8,7 +8,7 @@
 * across leaves; each status renders its token; an interior node renders
 * format_module; the closing summary interpolates the counter tokens; a line
 * longer than line_width is clamped; and a node's "tags" metadata flows through
-* context_of without disturbing the line.
+* m_context_of without disturbing the line.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_runner_tests_render.cpp
@@ -227,8 +227,8 @@ bool tests_render_duration_timing_empty()
 }
 
 // tests_render_tags_metadata_path
-//   a node's "tags" metadata flows through context_of (which splits it) without
-// disturbing the rendered line.
+//   a node's "tags" metadata flows through m_context_of (which splits it)
+// without disturbing the rendered line.
 bool tests_render_tags_metadata_path()
 {
     bool ok = true;

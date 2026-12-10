@@ -7,10 +7,13 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./str_interp_tests.h"                                  // d_tests_str_interp_quick, dj_test_suite
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_error
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
 
 
 /******************************************************************************
@@ -32,7 +35,10 @@ d_tests_str_interp_quick
   - handles no match (arrays have entries but nothing matches)
   - result matches expected string
 */
-bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_quick(
+    struct dj_test_suite* _suite
+)
 {
     enum dj_str_interp_error err;
     char                    buf[D_TEST_INTERP_BUFFER_SIZE];
@@ -59,7 +65,8 @@ bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
                                  values);
         test_single_pair = ( (err == D_STR_INTERP_SUCCESS) &&
                              (d_strequals(buf,
-                                          d_strnlen(buf, sizeof(buf)),
+                                          d_strnlen(buf,
+                                                    sizeof(buf)),
                                           "Hi Bob",
                                           6)) );
     }
@@ -76,7 +83,8 @@ bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
                                  values);
         test_multi_pair = ( (err == D_STR_INTERP_SUCCESS) &&
                             (d_strequals(buf,
-                                         d_strnlen(buf, sizeof(buf)),
+                                         d_strnlen(buf,
+                                                   sizeof(buf)),
                                          "Paris in 2026",
                                          13)) );
     }
@@ -93,7 +101,8 @@ bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
                                  values);
         test_empty_arrays = ( (err == D_STR_INTERP_SUCCESS) &&
                               (d_strequals(buf,
-                                           d_strnlen(buf, sizeof(buf)),
+                                           d_strnlen(buf,
+                                                     sizeof(buf)),
                                            "nothing changes",
                                            15)) );
     }
@@ -173,7 +182,8 @@ bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
                                  values);
         test_no_match = ( (err == D_STR_INTERP_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "abc",
                                        3)) );
     }
@@ -190,13 +200,15 @@ bool d_tests_str_interp_quick(struct dj_test_suite* _suite)
                                  values);
         test_result = ( (err == D_STR_INTERP_SUCCESS) &&
                         (d_strequals(buf,
-                                     d_strnlen(buf, sizeof(buf)),
+                                     d_strnlen(buf,
+                                               sizeof(buf)),
                                      "Hola Mundo!",
                                      11)) );
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_str_interp_quick");
+    d_test_suite_test(_suite,
+                      "d_str_interp_quick");
 
     D_TEST_CHECK_MSG(_suite,
                      "single_pair",
@@ -248,9 +260,13 @@ d_tests_str_interp_convenience_all
   Tests the following:
   - d_str_interp_quick
 */
-bool d_tests_str_interp_convenience_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_convenience_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Convenience Functions");
+    d_test_suite_block(_suite,
+                       "Convenience Functions");
 
     d_tests_str_interp_quick(_suite);
 

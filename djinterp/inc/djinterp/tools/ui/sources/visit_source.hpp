@@ -4,7 +4,7 @@
 * A state source that counts visits.
 *   Many searches are best seen as something moving through a discrete space
 * over time: a pathfinder expanding cells, a parser trying rules at positions.
-* visit_source records each visit as a cell and a frame, and reports, for any
+* DVisitSource records each visit as a cell and a frame, and reports, for any
 * cell and frame, how many visits the cell had received by then - the heat a
 * heatmap lens draws. The path at each frame comes from a function the caller
 * supplies (the current best path, a call stack), or is empty.
@@ -17,10 +17,10 @@
 * HOW TO USE
 * ----------
 *   Make one over discrete axes and a frame count, with a path function if the
-* frames have paths: `visit_source v(axes, frames, paths);`. visit(indices,
+* frames have paths: `DVisitSource v(axes, frames, paths);`. visit(indices,
 * frame) records a visit, or returns false and records nothing for a cell
 * outside the space; count, total and first_visit read one cell. As a
-* state_source, a cell's value at a frame is its count up to that frame, nothing
+* DStateSource, a cell's value at a frame is its count up to that frame, nothing
 * if unvisited; the heatmap lens draws it.
 *
 * OPTIONS
@@ -59,7 +59,7 @@
 #include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp [ui]
-#include "../state.hpp"  // state_source, axis, cell_address, path, maybe
+#include "../state.hpp"  // DStateSource, DAxis, DCellAddress, DPath, maybe
 
 
 NS_DJINTERP
@@ -68,26 +68,34 @@ NS_UI
 NS_INTERNAL
 
     // no_index
-    //   constant: a cell outside a visit_source's space.
+    //   constant: a cell outside a DVisitSource's space.
     constexpr std::size_t no_index = static_cast<std::size_t>(-1);
 
 NS_END  // internal
 
-// visit_source
-//   class: a state_source whose cell values are visit counts over time. A
+// DVisitSource
+//   class: a DStateSource whose cell values are visit counts over time. A
 // cell's value at a frame is the number of visits it had received up to and
 // including that frame, or nothing if it had received none.
-class visit_source final : public state_source
+class DVisitSource final : public DStateSource
 {
 public:
     // path_fn
     //   type: the path at a frame.
-    using path_fn = std::function<path(std::size_t)>;
+    using path_fn = std::function<DPath(std::size_t)>;
 
-    visit_source(
-        std::vector<axis> _axes,
-        std::size_t       _frame_count,
-        path_fn           _paths = path_fn()
+    /**
+     * @brief A space of axes over a number of frames, with no visits yet.
+     *
+     * @param[in] _axes         the axes, taken; a discrete axis's labels are
+     *                          its cells.
+     * @param[in] _frame_count  how many frames.
+     * @param[in] _paths        what gives the path at a frame; empty for none.
+     */
+    DVisitSource(
+        std::vector<DAxis> _axes,
+        std::size_t        _frame_count,
+        path_fn            _paths = path_fn()
     )
         : m_axes(std::move(_axes)),
           m_frames(_frame_count),
@@ -96,20 +104,27 @@ public:
         std::size_t cells = 1;
 
         // row-major strides over the axes' label counts
-        m_strides.assign(m_axes.size(), 0);
+        m_strides.assign(m_axes.size(),
+                         0);
 
+        // each axis's stride, the last axis's 1
         for (std::size_t i = m_axes.size(); i-- > 0; )
         {
             m_strides[i] = cells;
-            cells       *= m_axes[i].count();
+            cells        *= m_axes[i].count();
         }
 
         m_visits.resize(m_axes.empty() ? 0 : cells);
     }
 
-    // visit
-    //   records a visit to the cell at _indices (one per axis) in _frame.
-    // Returns false, recording nothing, when the cell is outside the space.
+    /**
+     * @brief Records a visit to a cell in a frame.
+     *
+     * @param[in] _indices  the cell's index on each axis.
+     * @param[in] _frame    the frame.
+     * @return `true` if it was recorded; `false`, recording nothing, when the
+     *         cell is outside the space.
+     */
     bool visit(
         const std::vector<std::size_t>& _indices,
         std::size_t                     _frame
@@ -126,21 +141,30 @@ public:
         std::vector<std::size_t>& frames = m_visits[at];
 
         // appending is the usual case; an earlier frame is inserted in order
-        frames.insert(std::upper_bound(frames.begin(), frames.end(), _frame),
+        frames.insert(std::upper_bound(frames.begin(),
+                                       frames.end(),
+                                       _frame),
                       _frame);
 
         return true;
     }
 
-    // count
-    //   visits to the cell at _indices in frames up to and including _frame.
-    D_NODISCARD std::size_t count(
+    /**
+     * @brief Counts the visits to a cell in frames up to and including a frame.
+     *
+     * @param[in] _indices  the cell's index on each axis.
+     * @param[in] _frame    the frame.
+     * @return the count; 0 outside the space.
+     */
+    D_NODISCARD
+    std::size_t count(
         const std::vector<std::size_t>& _indices,
         std::size_t                     _frame
     ) const
     {
         const std::size_t at = m_flat(_indices);
 
+        // outside the space: no visits
         if (at == internal::no_index)
         {
             return 0;
@@ -149,13 +173,20 @@ public:
         const std::vector<std::size_t>& frames = m_visits[at];
 
         return static_cast<std::size_t>(
-            std::upper_bound(frames.begin(), frames.end(), _frame) -
+            std::upper_bound(frames.begin(),
+                             frames.end(),
+                             _frame) -
             frames.begin());
     }
 
-    // total
-    //   all visits to the cell at _indices.
-    D_NODISCARD std::size_t total(
+    /**
+     * @brief Counts every visit to a cell.
+     *
+     * @param[in] _indices  the cell's index on each axis.
+     * @return the count; 0 outside the space.
+     */
+    D_NODISCARD
+    std::size_t total(
         const std::vector<std::size_t>& _indices
     ) const
     {
@@ -164,15 +195,21 @@ public:
         return (at == internal::no_index) ? 0 : m_visits[at].size();
     }
 
-    // first_visit
-    //   the frame of the first visit to the cell at _indices, or nothing if
-    // it was never visited.
-    D_NODISCARD maybe<std::size_t> first_visit(
+    /**
+     * @brief The frame of the first visit to a cell.
+     *
+     * @param[in] _indices  the cell's index on each axis.
+     * @return the frame, or nothing when the cell was never visited or is
+     *         outside the space.
+     */
+    D_NODISCARD
+    maybe<std::size_t> first_visit(
         const std::vector<std::size_t>& _indices
     ) const
     {
         const std::size_t at = m_flat(_indices);
 
+        // outside the space, or never visited
         if ( (at == internal::no_index) ||
              (m_visits[at].empty()) )
         {
@@ -182,57 +219,94 @@ public:
         return just(m_visits[at].front());
     }
 
-    // cell_count
-    //   the number of cells in the space.
-    D_NODISCARD std::size_t cell_count() const
+    /**
+     * @brief Says how many cells the space has.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t cell_count() const
     {
         return m_visits.size();
     }
 
-    D_NODISCARD std::size_t axis_count() const override
+    /**
+     * @brief Says how many axes the space has (DStateSource).
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t axis_count() const override
     {
         return m_axes.size();
     }
 
-    D_NODISCARD std::size_t frame_count() const override
+    /**
+     * @brief Says how many frames there are (DStateSource).
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t frame_count() const override
     {
         return m_frames;
     }
 
-    D_NODISCARD const axis& axis_at(
+    /**
+     * @brief An axis, by its index (DStateSource).
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the axis.
+     */
+    D_NODISCARD
+    const DAxis& axis_at(
         std::size_t _index
     ) const override
     {
         return m_axes[_index];
     }
 
-    // value_at
-    //   the visit count at _frame, as a scalar; nothing for an unvisited cell
-    // and for any level but 0, since visits are recorded at full resolution.
-    D_NODISCARD maybe<scalar> value_at(
-        const cell_address& _cell,
+    /**
+     * @brief The visit count at a frame, as a scalar (DStateSource).
+     *
+     * @param[in] _cell   the cell.
+     * @param[in] _frame  the frame.
+     * @return the count; nothing for an unvisited cell, and for any level but
+     *         0, since visits are recorded at full resolution.
+     */
+    D_NODISCARD
+    maybe<DScalar> value_at(
+        const DCellAddress& _cell,
         std::size_t         _frame
     ) const override
     {
+        // a coarser level: visits are recorded at full resolution only
         if (_cell.level != 0)
         {
-            return nothing<scalar>();
+            return nothing<DScalar>();
         }
 
-        const std::size_t n = count(_cell.indices, _frame);
+        const std::size_t n = count(_cell.indices,
+                                    _frame);
 
+        // not visited by the frame
         if (n == 0)
         {
-            return nothing<scalar>();
+            return nothing<DScalar>();
         }
 
-        return just(static_cast<scalar>(n));
+        return just(static_cast<DScalar>(n));
     }
 
-    // current_path
-    //   the caller's path at _frame. The last path asked for is kept, so the
-    // reference stays valid until a different frame is asked for.
-    D_NODISCARD const path& current_path(
+    /**
+     * @brief The caller's path at a frame (DStateSource).
+     *
+     * @param[in] _frame  the frame.
+     * @return the path, kept: the reference stays valid until another frame is
+     *         asked for.
+     */
+    D_NODISCARD
+    const DPath& current_path(
         std::size_t _frame
     ) const override
     {
@@ -242,6 +316,7 @@ public:
             return m_path;
         }
 
+        // another frame's path: asked for, and kept
         if (_frame != m_path_frame)
         {
             m_path       = m_paths(_frame);
@@ -252,12 +327,18 @@ public:
     }
 
 private:
-    // m_flat
-    //   the index of the cell at _indices in m_visits, or internal::no_index.
-    D_NODISCARD std::size_t m_flat(
+    /**
+     * @brief Says the index of a cell in m_visits.
+     *
+     * @param[in] _indices  the cell's index on each axis.
+     * @return the index; internal::no_index outside the space.
+     */
+    D_NODISCARD
+    std::size_t m_flat(
         const std::vector<std::size_t>& _indices
     ) const
     {
+        // the wrong number of indices, or no axes
         if ( (_indices.size() != m_axes.size()) ||
              (m_axes.empty()) )
         {
@@ -266,6 +347,7 @@ private:
 
         std::size_t at = 0;
 
+        // each index, by its axis's stride
         for (std::size_t i = 0; i < _indices.size(); ++i)
         {
             // an index past its axis' labels is outside the space
@@ -280,12 +362,12 @@ private:
         return at;
     }
 
-    std::vector<axis>                     m_axes;
+    std::vector<DAxis>                    m_axes;
     std::size_t                           m_frames;
     std::vector<std::size_t>              m_strides;
     std::vector<std::vector<std::size_t>> m_visits;
     path_fn                               m_paths;
-    mutable path                          m_path;
+    mutable DPath                         m_path;
     mutable std::size_t                   m_path_frame = internal::no_index;
 };
 

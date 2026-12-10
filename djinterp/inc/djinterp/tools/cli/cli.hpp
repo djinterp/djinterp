@@ -35,15 +35,15 @@
 // djinterp
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // the argument parser's
                                                       // face
-#include "./c/cli.h"                                  // the kit's C library
-#include "./cli_edit.hpp"                             // commands that change
+#include "./c/cli.h"       // the kit's C library
+#include "./cli_edit.hpp"  // commands that change
                                                       // a file
-#include "./cli_io.hpp"                               // streams, terminals,
+#include "./cli_io.hpp"  // streams, terminals,
                                                       // files
-#include "./cli_operand.hpp"                          // operands that name
+#include "./cli_operand.hpp"  // operands that name
                                                       // no file
-#include "./cli_plugin.hpp"                           // modules
-#include "./cli_program.hpp"                          // the program
+#include "./cli_plugin.hpp"   // modules
+#include "./cli_program.hpp"  // the program
 
 
 #endif  // DJINTERP_TOOLS_CLI_HPP

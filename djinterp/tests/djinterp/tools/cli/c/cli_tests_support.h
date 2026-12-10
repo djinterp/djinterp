@@ -200,21 +200,34 @@ struct dj_tests_cli_case
 // formatter's first column and at its widest, and at the end of the list of
 // commands a usage error gives; nothing, where the parser is built without
 // completion (D_CFG_ARG_PARSER_COMPLETION 0).
+// 1.4.1
+// D_TESTS_CLI_COMPLETION_ROW
+//   constant: `completion`'s line in a help's commands, at the formatter's
+// first column.
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    // 1.4.1
-    // D_TESTS_CLI_COMPLETION_ROW
     #define D_TESTS_CLI_COMPLETION_ROW                                         \
         "  completion          print a completion script for a shell\n"
-    // 1.4.2
-    // D_TESTS_CLI_COMPLETION_WIDE
-    #define D_TESTS_CLI_COMPLETION_WIDE                                        \
-        "  completion                  print a completion script for a shell\n"
-    // 1.4.3
-    // D_TESTS_CLI_COMPLETION_NAMED
-    #define D_TESTS_CLI_COMPLETION_NAMED ", completion"
 #else
     #define D_TESTS_CLI_COMPLETION_ROW   ""
+#endif
+
+// 1.4.2
+// D_TESTS_CLI_COMPLETION_WIDE
+//   constant: `completion`'s line in a help's commands, at the formatter's
+// widest.
+#if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+    #define D_TESTS_CLI_COMPLETION_WIDE                                        \
+        "  completion                  print a completion script for a shell\n"
+#else
     #define D_TESTS_CLI_COMPLETION_WIDE  ""
+#endif
+
+// 1.4.3
+// D_TESTS_CLI_COMPLETION_NAMED
+//   constant: `completion` at the end of the commands a usage error lists.
+#if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+    #define D_TESTS_CLI_COMPLETION_NAMED ", completion"
+#else
     #define D_TESTS_CLI_COMPLETION_NAMED ""
 #endif
 
@@ -224,7 +237,9 @@ struct dj_tests_cli_case
 // D_TESTS_CLI_LAID
 //   macro: a case's expected text where help or a usage line is laid out:
 // `_kit` where the kit's formatter is built (D_CFG_CLI_FORMATTER), `_parser`
-// where the argument parser lays it out alone.
+// where the argument parser lays it out alone. Only one of the two is used,
+// and neither is parenthesized: each is string literals a case may join to
+// more.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
     #define D_TESTS_CLI_LAID(_kit, _parser) _kit
 #else
@@ -253,7 +268,8 @@ D_EXTERN_C_BEGIN
  * @return whether it split: false for a line too long, of too many words,
  *         or with a quote left open.
  */
-bool d_tests_cli_split(
+bool
+d_tests_cli_split(
     const char*                _line,
     struct dj_tests_cli_words* _words
 );
@@ -275,7 +291,8 @@ bool d_tests_cli_split(
  * @param[in,out] _err      the buffer standard error goes to.
  * @return whether the program was made; on failure nothing is held.
  */
-bool d_tests_cli_start(
+bool
+d_tests_cli_start(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     dj_tests_cli_make_fn   _make,
@@ -285,8 +302,14 @@ bool d_tests_cli_start(
 
 // 2.2.2
 // d_tests_cli_finish
-//   lifetime: releases a program d_tests_cli_start made, then its parser.
-void d_tests_cli_finish(
+/**
+ * @brief Releases a program d_tests_cli_start made, then its parser.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in,out] _parser   its parser.
+ */
+void
+d_tests_cli_finish(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 );
@@ -304,16 +327,25 @@ void d_tests_cli_finish(
  * @return whether the status, the output and the error output were each
  *         what the case says; each that was not is said, under the tag.
  */
-bool d_tests_cli_case_run(
+bool
+d_tests_cli_case_run(
     const struct dj_tests_cli_case* _case,
     dj_tests_cli_make_fn            _make
 );
 
 // 2.3.2
 // d_tests_cli_cases_run
-//   check: d_tests_cli_case_run for each case of a table, every one run
-// whatever came before; whether all held.
-bool d_tests_cli_cases_run(
+/**
+ * @brief Runs d_tests_cli_case_run for each case of a table, every one run
+ *        whatever came before.
+ *
+ * @param[in] _cases  the cases.
+ * @param[in] _count  how many.
+ * @param[in] _make   the fixture that makes each case's program.
+ * @return whether every case held.
+ */
+bool
+d_tests_cli_cases_run(
     const struct dj_tests_cli_case* _cases,
     size_t                          _count,
     dj_tests_cli_make_fn            _make
@@ -339,7 +371,8 @@ bool d_tests_cli_cases_run(
  * @param[in] _length    its length.
  * @return whether they are the same.
  */
-bool d_tests_cli_same(
+bool
+d_tests_cli_same(
     const char* _tag,
     const char* _what,
     const char* _expected,
@@ -349,10 +382,19 @@ bool d_tests_cli_same(
 
 // 2.4.2
 // d_tests_cli_check
-//   check: given a verdict already recorded as a check, notes `[tag] what`
-// on the test when it is false; returns it. Called through
-// D_TESTS_CLI_CHECK.
-bool d_tests_cli_check(
+/**
+ * @brief Notes `[tag] what` on the test when a verdict already recorded as a
+ *        check is false.
+ *
+ * @note Called through D_TESTS_CLI_CHECK.
+ *
+ * @param[in] _held  the verdict.
+ * @param[in] _tag   the case's tag.
+ * @param[in] _what  what was checked.
+ * @return the verdict.
+ */
+bool
+d_tests_cli_check(
     bool        _held,
     const char* _tag,
     const char* _what
@@ -376,10 +418,16 @@ bool d_tests_cli_check(
 //------------------------------------------------------------------------------
 // 2.5.1
 // d_tests_cli_setenv
-//   setting: sets an environment variable of the process - the C runtime's
-// and, on Windows, the wide one the kit reads - or unsets it for a NULL
-// value; whether it was done.
-bool d_tests_cli_setenv(
+/**
+ * @brief Sets an environment variable of the process - the C runtime's and, on
+ *        Windows, the wide one the kit reads - or unsets it.
+ *
+ * @param[in] _name   the variable's name.
+ * @param[in] _value  its value, or NULL to unset it.
+ * @return whether it was done.
+ */
+bool
+d_tests_cli_setenv(
     const char* _name,
     const char* _value
 );
@@ -390,11 +438,13 @@ bool d_tests_cli_setenv(
 // d_tests_cli_print
 //   writing: printf's format and arguments, written to a program's output
 // as a command's work writes its result; text past 512 bytes is cut.
-void d_tests_cli_print(
+D_FORMAT_PRINTF(2, 3)
+void
+d_tests_cli_print(
     const struct dj_cli_program* _program,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(2, 3);
+);
 
 // 2.6.2
 // d_tests_cli_values
@@ -411,7 +461,8 @@ void d_tests_cli_print(
  * @param[in]  _size     the room in `_text`.
  * @return `_text`.
  */
-const char* d_tests_cli_values(
+const char*
+d_tests_cli_values(
     const struct dj_arg_command* _command,
     const char*                  _name,
     char*                        _text,
@@ -429,16 +480,25 @@ const char* d_tests_cli_values(
  * @param[out] _length  receives its length; 0 on failure.
  * @return the bytes, to be freed with free; NULL when it could not be read.
  */
-char* d_tests_cli_file_read(
+char*
+d_tests_cli_file_read(
     const char* _name,
     size_t*     _length
 );
 
 // 2.7.2
 // d_tests_cli_file_write
-//   making: writes bytes to a file, made anew, as the C runtime writes in
-// binary mode; whether every byte was written.
-bool d_tests_cli_file_write(
+/**
+ * @brief Writes bytes to a file, made anew, as the C runtime writes in binary
+ *        mode.
+ *
+ * @param[in] _name    the file's name.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return whether every byte was written.
+ */
+bool
+d_tests_cli_file_write(
     const char* _name,
     const char* _bytes,
     size_t      _length
@@ -446,8 +506,16 @@ bool d_tests_cli_file_write(
 
 // 2.7.3
 // d_tests_cli_file_holds
-//   check: whether a file holds exactly the bytes given.
-bool d_tests_cli_file_holds(
+/**
+ * @brief Says whether a file holds exactly the bytes given.
+ *
+ * @param[in] _name    the file's name.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return `true` if it does.
+ */
+bool
+d_tests_cli_file_holds(
     const char* _name,
     const char* _bytes,
     size_t      _length
@@ -469,16 +537,23 @@ bool d_tests_cli_file_holds(
  * @return the stream's own descriptor, saved for d_tests_cli_restore; -1
  *         when nothing changed.
  */
-int d_tests_cli_redirect(
+int
+d_tests_cli_redirect(
     int         _stream,
     const char* _name
 );
 
 // 2.8.2
 // d_tests_cli_restore
-//   setting: puts back a standard stream's own descriptor, as
-// d_tests_cli_redirect saved it; nothing for -1.
-void d_tests_cli_restore(
+/**
+ * @brief Puts back a standard stream's own descriptor, as d_tests_cli_redirect
+ *        saved it; nothing for -1.
+ *
+ * @param[in] _stream  the stream's descriptor number.
+ * @param[in] _saved   what d_tests_cli_redirect returned.
+ */
+void
+d_tests_cli_restore(
     int _stream,
     int _saved
 );
@@ -487,11 +562,18 @@ void d_tests_cli_restore(
 //------------------------------------------------------------------------------
 // 2.9.1
 // d_tests_cli_kit_line
-//   writing: the line `--version --verbose` ends with, as the kit says how it
-// was built (GRAMMAR.html, section 6) - `kit: LEVEL, COMPILER M.m.p, TYPE`
-// and a newline, each part where it is known and the compiler `unknown`
-// where it is not - composed from d_cli_kit_build, cut to fit `_text`.
-void d_tests_cli_kit_line(
+/**
+ * @brief Writes the line `--version --verbose` ends with, as the kit says how
+ *        it was built (GRAMMAR.html, section 6), composed from d_cli_kit_build.
+ *
+ * @note `kit: LEVEL, COMPILER M.m.p, TYPE` and a newline, each part where it is
+ *       known and the compiler `unknown` where it is not.
+ *
+ * @param[out] _text  receives the line, cut to fit.
+ * @param[in]  _size  its room in bytes.
+ */
+void
+d_tests_cli_kit_line(
     char*  _text,
     size_t _size
 );
@@ -519,7 +601,8 @@ void d_tests_cli_kit_line(
  * @param[out] _count  receives how many.
  * @return the directory, or NULL when none was given.
  */
-const char* d_tests_cli_take_modules(
+const char*
+d_tests_cli_take_modules(
     int          _argc,
     char* const* _argv,
     char**       _words,

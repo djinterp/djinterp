@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_validator_tests.h"  // corresponding header
 // std
@@ -653,8 +653,8 @@ struct dj_tests_arg_validator_context
  *
  * CLI11's Range over `int`, as the composites use it.
  */
-static
-struct dj_arg_validator d_tests_arg_validator_int_range(
+static struct dj_arg_validator
+d_tests_arg_validator_int_range(
     int _low,
     int _high
 )
@@ -676,8 +676,8 @@ struct dj_arg_validator d_tests_arg_validator_int_range(
  * A custom validation: the value in upper case, or a refusal of the empty
  * value.
  */
-static
-int d_tests_arg_validator_upper(
+static int
+d_tests_arg_validator_upper(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -722,8 +722,8 @@ int d_tests_arg_validator_upper(
  * A custom validation that cannot reach a verdict: it stops with an error,
  * as a CLI11 validator that throws.
  */
-static
-int d_tests_arg_validator_stop(
+static int
+d_tests_arg_validator_stop(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -746,8 +746,8 @@ int d_tests_arg_validator_stop(
  * A custom validation that passes every value, counting the values in the
  * `int` its context points at.
  */
-static
-int d_tests_arg_validator_tally(
+static int
+d_tests_arg_validator_tally(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -768,8 +768,8 @@ int d_tests_arg_validator_tally(
  *
  * Copies an owned context, counting the copy.
  */
-static
-void* d_tests_arg_validator_copy_context(
+static void*
+d_tests_arg_validator_copy_context(
     const void* _context
 )
 {
@@ -794,8 +794,8 @@ void* d_tests_arg_validator_copy_context(
  *
  * Frees an owned context, counting the release.
  */
-static
-void d_tests_arg_validator_release_context(
+static void
+d_tests_arg_validator_release_context(
     void* _context
 )
 {
@@ -819,8 +819,8 @@ void d_tests_arg_validator_release_context(
  * A dj_arg_choices_fn of the caller's: the letters of the validator's
  * description, each a choice.
  */
-static
-int d_tests_arg_validator_list(
+static int
+d_tests_arg_validator_list(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -830,7 +830,9 @@ int d_tests_arg_validator_list(
 
     // each letter of the description
     for (const char* letter = _validator->description;
-         (status == D_ARG_OK) && (letter != NULL) && (*letter != '\0');
+         ( (status == D_ARG_OK) &&
+           (letter != NULL)     &&
+           (*letter != '\0') );
          ++letter)
     {
         status = _each(d_pack_text_from_span(letter,
@@ -850,8 +852,8 @@ int d_tests_arg_validator_list(
  *
  * A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
  */
-static
-int d_tests_arg_validator_collect(
+static int
+d_tests_arg_validator_collect(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -874,8 +876,8 @@ int d_tests_arg_validator_collect(
  *
  * A dj_arg_choice_fn that stops the listing at `b`.
  */
-static
-int d_tests_arg_validator_stop_at_b(
+static int
+d_tests_arg_validator_stop_at_b(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -897,14 +899,14 @@ int d_tests_arg_validator_stop_at_b(
  *
  * A validator that lists the letters of its description as its choices.
  */
-static
-struct dj_arg_validator d_tests_arg_validator_lister(
+static struct dj_arg_validator
+d_tests_arg_validator_lister(
     const char* _letters
 )
 {
     struct dj_arg_validator validator = d_arg_validator_custom(NULL,
-                                                              NULL,
-                                                              _letters);
+                                                               NULL,
+                                                               _letters);
 
     d_arg_validator_set_choices(&validator,
                                 d_tests_arg_validator_list);
@@ -923,20 +925,20 @@ struct dj_arg_validator d_tests_arg_validator_lister(
  * Whether a validator lists the choices expected, as `a|b|...|`; consumes
  * the validator.
  */
-static
-bool d_tests_arg_validator_listed(
+static bool
+d_tests_arg_validator_listed(
     struct dj_arg_validator _validator,
     const char*             _expected
 )
 {
     struct dj_arg_buffer listed = D_ARG_BUFFER_INIT;
-    const int           status =
+    const int            status =
         d_arg_validator_each_choice(&_validator,
                                     d_tests_arg_validator_collect,
                                     &listed);
-    const bool          same   = d_tests_arg_same("choices",
-                                                  d_arg_buffer_text(&listed),
-                                                  _expected);
+    const bool           same   = d_tests_arg_same("choices",
+                                                   d_arg_buffer_text(&listed),
+                                                   _expected);
 
     d_arg_buffer_release(&listed);
     d_arg_validator_release(&_validator);
@@ -954,14 +956,14 @@ bool d_tests_arg_validator_listed(
  *
  * A validator of the caller's that completes as the kind given.
  */
-static
-struct dj_arg_validator d_tests_arg_validator_kinded(
+static struct dj_arg_validator
+d_tests_arg_validator_kinded(
     uint32_t _kind
 )
 {
     struct dj_arg_validator validator = d_arg_validator_custom(NULL,
-                                                              NULL,
-                                                              NULL);
+                                                               NULL,
+                                                               NULL);
 
     d_arg_validator_set_value_kind(&validator,
                                    _kind);
@@ -983,9 +985,10 @@ d_tests_arg_validator_validation
   - an empty rejection records nothing; a formatted one fails the value
   - NULL is refused, or reads as a value that did not pass
 */
-bool d_tests_arg_validator_validation(void)
+bool
+d_tests_arg_validator_validation(void)
 {
-    char                    text[8]    = "start";
+    char                     text[8]    = "start";
     struct dj_arg_validation validation =
     {
         { NULL, 0u },
@@ -1048,7 +1051,8 @@ d_tests_arg_validator_defaults
   - it passes any value, unchanged, and describes nothing
   - releasing it leaves it as d_arg_validator_init makes it
 */
-bool d_tests_arg_validator_defaults(void)
+bool
+d_tests_arg_validator_defaults(void)
 {
     struct dj_arg_validator validator = { 0 };
 
@@ -1061,15 +1065,14 @@ bool d_tests_arg_validator_defaults(void)
                         (validator.name == NULL)                          &&
                         (validator.description == NULL)                   &&
                         (validator.status == D_ARG_OK) );
-    const bool used = d_tests_arg_holds(
-                          "default",
-                          validator,
-                          NUMBERS,
-                          3u,
-                          "desc <>\n"
-                          "[5] -> pass <5>\n"
-                          "[0] -> pass <0>\n"
-                          "[10] -> pass <10>\n");
+    const bool used = d_tests_arg_holds("default",
+                                        validator,
+                                        NUMBERS,
+                                        3u,
+                                        "desc <>\n"
+                                        "[5] -> pass <5>\n"
+                                        "[0] -> pass <0>\n"
+                                        "[10] -> pass <10>\n");
 
     d_arg_validator_release(&validator);
     d_arg_validator_init(NULL);
@@ -1090,45 +1093,46 @@ d_tests_arg_validator_copy
   - copying NULL, or a validator whose owned context cannot be copied, gives
     a failed validator saying why
 */
-bool d_tests_arg_validator_copy(void)
+bool
+d_tests_arg_validator_copy(void)
 {
     struct dj_arg_validator source = d_tests_arg_validator_int_range(0,
-                                                                    10);
+                                                                     10);
 
     (void)d_arg_validator_set_name(&source,
                                    "bounded");
 
     struct dj_arg_validator copy  = d_arg_validator_copy(&source);
-    const bool             named = ( (copy.status == D_ARG_OK)  &&
-                                     (copy.name != NULL)        &&
-                                     (copy.name != source.name) &&
-                                     (strcmp(copy.name,
-                                             "bounded") == 0) );
+    const bool              named = ( (copy.status == D_ARG_OK)  &&
+                                      (copy.name != NULL)        &&
+                                      (copy.name != source.name) &&
+                                      (strcmp(copy.name,
+                                              "bounded") == 0) );
 
     d_arg_validator_release(&source);
 
-    const bool outlives = d_tests_arg_holds(
-                              "copy",
-                              copy,
-                              NUMBERS,
-                              4u,
-                              "desc <INT in [0 - 10]>\n"
-                              "[5] -> pass <5>\n"
-                              "[0] -> pass <0>\n"
-                              "[10] -> pass <10>\n"
-                              "[11] -> fail <Value 11 not in range "
-                              "[0 - 10]>\n");
-    struct dj_arg_validator none  = d_arg_validator_copy(NULL);
-    struct dj_arg_validator owner = d_arg_validator_custom(NULL,
-                                                          malloc(1u),
-                                                          NULL);
+    const bool              outlives =
+        d_tests_arg_holds("copy",
+                          copy,
+                          NUMBERS,
+                          4u,
+                          "desc <INT in [0 - 10]>\n"
+                          "[5] -> pass <5>\n"
+                          "[0] -> pass <0>\n"
+                          "[10] -> pass <10>\n"
+                          "[11] -> fail <Value 11 not in range "
+                          "[0 - 10]>\n");
+    struct dj_arg_validator none     = d_arg_validator_copy(NULL);
+    struct dj_arg_validator owner    = d_arg_validator_custom(NULL,
+                                                              malloc(1u),
+                                                              NULL);
 
     d_arg_validator_own_context(&owner,
                                 NULL,
                                 free);
 
     struct dj_arg_validator unsupported = d_arg_validator_copy(&owner);
-    const bool             refused     =
+    const bool              refused     =
         ( (none.status == D_ARG_ERROR_BAD_ARGUMENT) &&
           (unsupported.status == D_ARG_ERROR_UNSUPPORTED) );
 
@@ -1151,11 +1155,12 @@ application_index().
   - an inactive validator passes every value without running
   - a NULL validator is refused, or ignored
 */
-bool d_tests_arg_validator_settings(void)
+bool
+d_tests_arg_validator_settings(void)
 {
     struct dj_arg_validator validator = d_tests_arg_validator_int_range(0,
-                                                                       5);
-    char                   name[8]   = "first";
+                                                                        5);
+    char                    name[8]   = "first";
 
     const bool set = ( (d_arg_validator_set_name(&validator,
                                                  name) == D_ARG_OK)     &&
@@ -1171,9 +1176,9 @@ bool d_tests_arg_validator_settings(void)
     d_arg_validator_set_active(&validator,
                                false);
 
-    const bool flags   = ( (validator.application_index == 2)          &&
+    const bool flags   = ( (validator.application_index == 2)  &&
                            ((validator.flags &
-                             D_ARG_VALIDATOR_MODIFYING) == 0u)        &&
+                             D_ARG_VALIDATOR_MODIFYING) == 0u) &&
                            ((validator.flags &
                              D_ARG_VALIDATOR_ACTIVE) == 0u) );
     const bool passive = d_tests_arg_holds("inactive",
@@ -1206,7 +1211,8 @@ d_tests_arg_validator_choices
   - a NOT, an inactive validator, and one with no choices list nothing
   - a listing stops at the first status other than D_ARG_OK, and returns it
 */
-bool d_tests_arg_validator_choices(void)
+bool
+d_tests_arg_validator_choices(void)
 {
     struct dj_arg_validator inactive = d_tests_arg_validator_lister("xy");
     struct dj_arg_validator stopping = d_tests_arg_validator_lister("abc");
@@ -1214,10 +1220,10 @@ bool d_tests_arg_validator_choices(void)
     d_arg_validator_set_active(&inactive,
                                false);
 
-    const int stopped = d_arg_validator_each_choice(
-                            &stopping,
-                            d_tests_arg_validator_stop_at_b,
-                            NULL);
+    const int stopped =
+        d_arg_validator_each_choice(&stopping,
+                                    d_tests_arg_validator_stop_at_b,
+                                    NULL);
 
     d_arg_validator_release(&stopping);
 
@@ -1255,7 +1261,8 @@ d_tests_arg_validator_value_kinds
   - an OR completes as a number only when both do, as a path when either
     does, and as a directory when every path operand is one
 */
-bool d_tests_arg_validator_value_kinds(void)
+bool
+d_tests_arg_validator_value_kinds(void)
 {
     const unsigned int path      = D_ARG_VALIDATOR_PATH;
     const unsigned int directory = D_ARG_VALIDATOR_PATH |
@@ -1264,10 +1271,10 @@ bool d_tests_arg_validator_value_kinds(void)
 
     return ( (d_tests_arg_kind_of(
                   d_tests_arg_validator_int_range(0,
-                                                  9)) == number)      &&
+                                                  9)) == number)        &&
              (d_tests_arg_kind_of(
                   d_tests_arg_validator_kinded(
-                      D_ARG_VALIDATOR_DIRECTORY)) == directory)       &&
+                      D_ARG_VALIDATOR_DIRECTORY)) == directory)         &&
              (d_tests_arg_kind_of(
                   d_arg_validator_and(
                       d_tests_arg_validator_kinded(path),
@@ -1277,9 +1284,8 @@ bool d_tests_arg_validator_value_kinds(void)
                       d_tests_arg_validator_kinded(path),
                       d_tests_arg_validator_kinded(number))) == path)   &&
              (d_tests_arg_kind_of(
-                  d_arg_validator_or(
-                      d_tests_arg_validator_kinded(directory),
-                      d_tests_arg_validator_kinded(directory)))
+                  d_arg_validator_or(d_tests_arg_validator_kinded(directory),
+                                     d_tests_arg_validator_kinded(directory)))
               == directory)                                             &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
@@ -1299,7 +1305,8 @@ d_tests_arg_validator_and
     are joined with AND, each in parentheses
   - the description joins both descriptions the same way
 */
-bool d_tests_arg_validator_and(void)
+bool
+d_tests_arg_validator_and(void)
 {
     return d_tests_arg_holds(
                "AND",
@@ -1319,7 +1326,8 @@ d_tests_arg_validator_or
   - a value passes when either passes, and is otherwise refused with both
     messages joined with OR
 */
-bool d_tests_arg_validator_or(void)
+bool
+d_tests_arg_validator_or(void)
 {
     return d_tests_arg_holds(
                "OR",
@@ -1340,7 +1348,8 @@ d_tests_arg_validator_not
     a check that "succeeded improperly"
   - the description is NOT and the range's
 */
-bool d_tests_arg_validator_not(void)
+bool
+d_tests_arg_validator_not(void)
 {
     return d_tests_arg_holds(
                "NOT",
@@ -1357,7 +1366,8 @@ d_tests_arg_validator_not_or
   Tests the following:
   - an inverted composite, described as CLI11 describes it
 */
-bool d_tests_arg_validator_not_or(void)
+bool
+d_tests_arg_validator_not_or(void)
 {
     return d_tests_arg_holds(
                "NOT_OR",
@@ -1379,7 +1389,8 @@ d_tests_arg_validator_escaped_and
     unquoted, then in range
   - an operand that describes nothing leaves the other's description alone
 */
-bool d_tests_arg_validator_escaped_and(void)
+bool
+d_tests_arg_validator_escaped_and(void)
 {
     return d_tests_arg_holds(
                "ESCAPED_AND",
@@ -1397,10 +1408,11 @@ d_tests_arg_validator_inactive
   Tests the following:
   - every value passes, unchanged, and nothing is described
 */
-bool d_tests_arg_validator_inactive(void)
+bool
+d_tests_arg_validator_inactive(void)
 {
     struct dj_arg_validator range = d_tests_arg_validator_int_range(0,
-                                                                   5);
+                                                                    5);
 
     d_arg_validator_set_active(&range,
                                false);
@@ -1419,10 +1431,11 @@ d_tests_arg_validator_half_active
   - a composite is inactive when an operand is, so it passes everything,
     and an inactive operand still runs inside an active composite
 */
-bool d_tests_arg_validator_half_active(void)
+bool
+d_tests_arg_validator_half_active(void)
 {
     struct dj_arg_validator range = d_tests_arg_validator_int_range(0,
-                                                                   5);
+                                                                    5);
 
     d_arg_validator_set_active(&range,
                                false);
@@ -1444,17 +1457,17 @@ d_tests_arg_validator_error_stops
   - the composite stops at once, with that status: the second operand does
     not run
 */
-bool d_tests_arg_validator_error_stops(void)
+bool
+d_tests_arg_validator_error_stops(void)
 {
-    int                     tally      = 0;
+    int                      tally      = 0;
     struct dj_arg_validator  composite  =
-        d_arg_validator_and(
-            d_arg_validator_custom(d_tests_arg_validator_stop,
-                                   NULL,
-                                   NULL),
-            d_arg_validator_custom(d_tests_arg_validator_tally,
-                                   &tally,
-                                   NULL));
+        d_arg_validator_and(d_arg_validator_custom(d_tests_arg_validator_stop,
+                                                   NULL,
+                                                   NULL),
+                            d_arg_validator_custom(d_tests_arg_validator_tally,
+                                                   &tally,
+                                                   NULL));
     struct dj_arg_validation validation =
     {
         { NULL, 0u },
@@ -1484,13 +1497,14 @@ d_tests_arg_validator_failed
   - a range over no type is a failed validator, holding the bad argument
   - it runs as that error, and composes into a failed validator
 */
-bool d_tests_arg_validator_failed(void)
+bool
+d_tests_arg_validator_failed(void)
 {
-    const int               low        = 0;
-    const int               high       = 1;
+    const int                low        = 0;
+    const int                high       = 1;
     struct dj_arg_validator  failed     = d_arg_validator_range(NULL,
-                                                               &low,
-                                                               &high);
+                                                                &low,
+                                                                &high);
     struct dj_arg_validator  copy       = d_arg_validator_copy(&failed);
     struct dj_arg_validation validation =
     {
@@ -1504,13 +1518,13 @@ bool d_tests_arg_validator_failed(void)
     d_arg_validation_init(&validation,
                           d_pack_text_from_cstr("0"));
 
-    const int              run       = d_arg_validator_run(&failed,
-                                                           &validation);
+    const int               run       = d_arg_validator_run(&failed,
+                                                            &validation);
     struct dj_arg_validator composite =
         d_arg_validator_or(copy,
                            d_tests_arg_validator_int_range(0,
                                                            9));
-    const bool             spread    =
+    const bool              spread    =
         (composite.status == D_ARG_ERROR_BAD_ARGUMENT);
 
     d_arg_validation_release(&validation);
@@ -1533,16 +1547,17 @@ d_tests_arg_validator_custom
   - made non-modifying, its verdict counts and its rewriting does not
   - a validator with no function passes every value
 */
-bool d_tests_arg_validator_custom(void)
+bool
+d_tests_arg_validator_custom(void)
 {
     static const char* const WORDS[] =
     {
         "abc", ""
     };
-    struct dj_arg_validator checked = d_arg_validator_custom(
-                                         d_tests_arg_validator_upper,
-                                         NULL,
-                                         "UPPER");
+    struct dj_arg_validator checked =
+        d_arg_validator_custom(d_tests_arg_validator_upper,
+                               NULL,
+                               "UPPER");
 
     d_arg_validator_set_modifying(&checked,
                                   false);
@@ -1565,16 +1580,15 @@ bool d_tests_arg_validator_custom(void)
                   "desc <UPPER>\n"
                   "[abc] -> pass <abc>\n"
                   "[] -> fail <nothing to raise>\n"))              &&
-             (d_tests_arg_holds(
-                  "pass-through",
-                  d_arg_validator_custom(NULL,
-                                         NULL,
-                                         NULL),
-                  WORDS,
-                  2u,
-                  "desc <>\n"
-                  "[abc] -> pass <abc>\n"
-                  "[] -> pass <>\n")) );
+             (d_tests_arg_holds("pass-through",
+                                d_arg_validator_custom(NULL,
+                                                       NULL,
+                                                       NULL),
+                                WORDS,
+                                2u,
+                                "desc <>\n"
+                                "[abc] -> pass <abc>\n"
+                                "[] -> pass <>\n")) );
 }
 
 /*
@@ -1584,9 +1598,9 @@ d_tests_arg_validator_owned_context
   - copying the validator copies the context, with the caller's function
   - releasing the validator and its copy frees each context once
 */
-bool d_tests_arg_validator_owned_context(void)
+bool
+d_tests_arg_validator_owned_context(void)
 {
-    struct dj_tests_arg_validator_counts         counts  = { 0, 0 };
     struct dj_tests_arg_validator_context* const context =
         malloc(sizeof(*context));
 
@@ -1596,20 +1610,22 @@ bool d_tests_arg_validator_owned_context(void)
         return false;
     }
 
+    struct dj_tests_arg_validator_counts counts = { 0, 0 };
+
     context->counts = &counts;
 
     struct dj_arg_validator original = d_arg_validator_custom(NULL,
-                                                             context,
-                                                             NULL);
+                                                              context,
+                                                              NULL);
 
     d_arg_validator_own_context(&original,
                                 d_tests_arg_validator_copy_context,
                                 d_tests_arg_validator_release_context);
 
     struct dj_arg_validator copy   = d_arg_validator_copy(&original);
-    const bool             copied = ( (copy.status == D_ARG_OK)    &&
-                                      (copy.data != original.data) &&
-                                      (counts.copies == 1) );
+    const bool              copied = ( (copy.status == D_ARG_OK)    &&
+                                       (copy.data != original.data) &&
+                                       (counts.copies == 1) );
 
     d_arg_validator_release(&original);
     d_arg_validator_release(&copy);
@@ -1625,10 +1641,11 @@ d_tests_arg_validator_described
   - the fixed description replaces the range's, and the messages are the
     range's still
 */
-bool d_tests_arg_validator_described(void)
+bool
+d_tests_arg_validator_described(void)
 {
     struct dj_arg_validator range = d_tests_arg_validator_int_range(1,
-                                                                   3);
+                                                                    3);
 
     (void)d_arg_validator_set_description(&range,
                                           "MYRANGE");
@@ -1652,15 +1669,15 @@ d_tests_arg_validator_range_int
     text and fractions out of range - and refused outside the bounds with
     CLI11's message
 */
-bool d_tests_arg_validator_range_int(void)
+bool
+d_tests_arg_validator_range_int(void)
 {
-    return d_tests_arg_holds(
-               "RANGE_INT",
-               d_tests_arg_validator_int_range(0,
-                                               10),
-               NUMBERS,
-               NUMBER_COUNT,
-               RANGE_INT);
+    return d_tests_arg_holds("RANGE_INT",
+                             d_tests_arg_validator_int_range(0,
+                                                             10),
+                             NUMBERS,
+                             NUMBER_COUNT,
+                             RANGE_INT);
 }
 
 /*
@@ -1669,20 +1686,20 @@ d_tests_arg_validator_range_uint
   Tests the following:
   - a negative value, `-0` included, is out of range for an unsigned type
 */
-bool d_tests_arg_validator_range_uint(void)
+bool
+d_tests_arg_validator_range_uint(void)
 {
     const unsigned int low  = 0u;
     const unsigned int high = 10u;
 
-    return d_tests_arg_holds(
-               "RANGE_UINT",
-               d_arg_validator_range(
-                   d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT),
-                   &low,
-                   &high),
-               NUMBERS,
-               NUMBER_COUNT,
-               RANGE_UINT);
+    return d_tests_arg_holds("RANGE_UINT",
+                             d_arg_validator_range(
+                                 d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT),
+                                 &low,
+                                 &high),
+                             NUMBERS,
+                             NUMBER_COUNT,
+                             RANGE_UINT);
 }
 
 /*
@@ -1692,15 +1709,15 @@ d_tests_arg_validator_range_double
   - bounds written to six significant digits; NaN and infinity out of
     range; leading zeros decimal
 */
-bool d_tests_arg_validator_range_double(void)
+bool
+d_tests_arg_validator_range_double(void)
 {
-    return d_tests_arg_holds(
-               "RANGE_DOUBLE",
-               d_arg_validator_range_double(0.5,
-                                            2.5),
-               NUMBERS,
-               NUMBER_COUNT,
-               RANGE_DOUBLE);
+    return d_tests_arg_holds("RANGE_DOUBLE",
+                             d_arg_validator_range_double(0.5,
+                                                          2.5),
+                             NUMBERS,
+                             NUMBER_COUNT,
+                             RANGE_DOUBLE);
 }
 
 /*
@@ -1710,7 +1727,8 @@ d_tests_arg_validator_range_char
   - bounds written as characters; a value one character long is itself, a
     longer one a small integer
 */
-bool d_tests_arg_validator_range_char(void)
+bool
+d_tests_arg_validator_range_char(void)
 {
     const char low  = 'a';
     const char high = 'f';
@@ -1731,7 +1749,8 @@ d_tests_arg_validator_positive
   Tests the following:
   - described as POSITIVE; zero, `-0` and the negative values refused
 */
-bool d_tests_arg_validator_positive(void)
+bool
+d_tests_arg_validator_positive(void)
 {
     return d_tests_arg_holds("POSITIVE",
                              d_arg_validator_positive_number(),
@@ -1746,14 +1765,14 @@ d_tests_arg_validator_non_negative
   Tests the following:
   - described as NONNEGATIVE; zero and `-0` taken
 */
-bool d_tests_arg_validator_non_negative(void)
+bool
+d_tests_arg_validator_non_negative(void)
 {
-    return d_tests_arg_holds(
-               "NON_NEGATIVE",
-               d_arg_validator_non_negative_number(),
-               NUMBERS,
-               NUMBER_COUNT,
-               NON_NEGATIVE);
+    return d_tests_arg_holds("NON_NEGATIVE",
+                             d_arg_validator_non_negative_number(),
+                             NUMBERS,
+                             NUMBER_COUNT,
+                             NON_NEGATIVE);
 }
 
 /*
@@ -1765,7 +1784,8 @@ d_tests_arg_validator_escaped
   - binary strings made of their bytes when CLI11 makes them so
   - CLI11's messages for malformed escapes and invalid code points
 */
-bool d_tests_arg_validator_escaped(void)
+bool
+d_tests_arg_validator_escaped(void)
 {
     return d_tests_arg_holds("ESCAPED",
                              d_arg_validator_escaped_string(),
@@ -1780,7 +1800,8 @@ d_tests_arg_validator_non_modifying
   Tests the following:
   - every value is judged as before and kept as it was given
 */
-bool d_tests_arg_validator_non_modifying(void)
+bool
+d_tests_arg_validator_non_modifying(void)
 {
     struct dj_arg_validator escaped = d_arg_validator_escaped_string();
 

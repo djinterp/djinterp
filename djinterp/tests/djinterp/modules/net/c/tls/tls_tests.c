@@ -9,18 +9,24 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*
 d_tests_tls_cases
   Every case in order, each in a test of its own. True if every one held.
+  Tests the following:
+  - every case of CASES, in order: contexts, sessions and their handshakes,
+    exchanges, resumption, closing, failures, host names, trust, ALPN, the net.h
+    view, TLS over TLS, and the engine's calls
 */
 static
-bool d_tests_tls_cases(
+bool
+d_tests_tls_cases(
     struct dj_test_suite* _suite
 )
 {
@@ -69,16 +75,19 @@ bool d_tests_tls_cases(
 
 /*
 d_tests_tls
-  The suite's section: opens its module, and the run's world - an
-OpenSSL-family engine, and certificates made for the run - then the cases.
-Without the world there is nothing to test with: one test says so, skipped,
-not passed.
+  The suite's section: opens its module, and the run's world, an OpenSSL-family
+  engine and certificates made for the run, then the cases.
+  Tests the following:
+  - the cases (d_tests_tls_cases), once the world is made
+  - without the world, one skipped test that says so, not a passed one
 */
-bool d_tests_tls(
+bool
+d_tests_tls(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_module(_suite, "tls");
+    (void)d_test_suite_module(_suite,
+                              "tls");
     (void)d_test_suite_describe(_suite,
                                 "TLS contexts, sessions and the engine's "
                                 "view, over an OpenSSL-family engine and "
@@ -87,7 +96,8 @@ bool d_tests_tls(
     // no engine, or no certificates: nothing to test with
     if (!d_tests_tls_world_open())
     {
-        (void)d_test_suite_test(_suite, "the run's world");
+        (void)d_test_suite_test(_suite,
+                                "the run's world");
         (void)d_test_suite_skip(_suite,
                                 "no OpenSSL-family engine, or no "
                                 "certificates");

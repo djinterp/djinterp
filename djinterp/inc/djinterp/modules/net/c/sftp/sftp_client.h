@@ -21,11 +21,35 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/sftp/sftp_client.h"
+*     struct dj_sftp_client c;
+*     d_sftp_client_init(&c);
+*     if (d_sftp_client_open(&c, &session) == D_SFTP_OK)
+*         d_sftp_client_get(&c, "/srv/file", sink, context);
+*     d_sftp_client_close(&c);
+*   over an authenticated dj_ssh_session, or d_sftp_client_open_connection over
+* any other net.h connection to an SFTP server. Opening allocates the receive
+* buffer; closing frees it. Every call blocks.
+*
+* OPTIONS
+* -------
+*   None: the server's limits@openssh.com reply, where it sends one, sets the
+* chunk size, and the SSH session's options govern the rest.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sftp.h's: D_CFG_SFTP_PIPELINE requests in flight, and the packet and
+* chunk sizes sftp_common.h republishes. Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -53,20 +77,20 @@ TABLE OF CONTENTS
     5.  Whole files
 */
 
-#ifndef DJINTERP_C_NET_SFTP_SFTP_CLIENT_H
-#define DJINTERP_C_NET_SFTP_SFTP_CLIENT_H 1
+#ifndef DJINTERP_C_NET_SFTP_CLIENT_H
+#define DJINTERP_C_NET_SFTP_CLIENT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"         // dj_net_connection, dj_net_error
-#include "../ssh/ssh_channel.h"    // dj_ssh_channel
-#include "../ssh/ssh_common.h"     // dj_ssh_error
-#include "../ssh/ssh_session.h"    // dj_ssh_session
-#include "../ssh/ssh_wire.h"       // dj_ssh_writer
-#include "./sftp_common.h"         // dj_sftp_error, dj_sftp_attributes
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection, dj_net_error
+#include "../ssh/ssh_channel.h"      // dj_ssh_channel
+#include "../ssh/ssh_common.h"       // dj_ssh_error
+#include "../ssh/ssh_session.h"      // dj_ssh_session
+#include "../ssh/ssh_wire.h"         // dj_ssh_writer
+#include "./sftp_common.h"           // dj_sftp_error, dj_sftp_attributes
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -134,8 +158,9 @@ typedef enum dj_sftp_error (*dj_sftp_source_fn)(void*   _context,
 //   function pointer: takes one directory entry, whose texts are valid only
 // for the call. Returns D_SFTP_OK to go on, or any error to stop the
 // listing, which then returns that error.
-typedef enum dj_sftp_error (*dj_sftp_entry_fn)(void*                     _context,
-                                             const struct dj_sftp_name* _entry);
+typedef enum dj_sftp_error (*dj_sftp_entry_fn)(
+                             void*                      _context,
+                             const struct dj_sftp_name* _entry);
 
 
 // 2.2    Clients
@@ -185,12 +210,25 @@ struct dj_sftp_client
 // opened and closes it, frees the client's memory, and leaves it closed and
 // reusable, its diagnostics kept; a caller's connection it leaves open, to
 // its owner. Closing twice, or a client never opened, is harmless.
-void d_sftp_client_init(
+void
+d_sftp_client_init(
     struct dj_sftp_client* _client
 );
-void d_sftp_client_close(
+
+/**
+ * @brief Closes the client: EOF on a channel it opened, which it closes; its
+ *        memory freed.
+ *
+ * @note A caller's connection is left open, to its owner.
+ *
+ * @param[in,out] _client  the client; left closed and reusable, its diagnostics
+ *                         kept. NULL is ignored, and closing twice is harmless.
+ */
+void
+d_sftp_client_close(
     struct dj_sftp_client* _client
 );
+
 /**
  * @brief Opens a channel on a session, starts the "sftp" subsystem, and
  *        agrees on the protocol version.
@@ -208,10 +246,12 @@ void d_sftp_client_close(
  *         client already open; or D_SFTP_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_sftp_error d_sftp_client_open(
+enum dj_sftp_error
+d_sftp_client_open(
     struct dj_sftp_client* _client,
     struct dj_ssh_session* _session
 );
+
 /**
  * @brief Agrees on the protocol version over a connection the caller
  *        provides.
@@ -231,11 +271,11 @@ enum dj_sftp_error d_sftp_client_open(
  *         or D_SFTP_ERROR_INVALID_ARGUMENT for a NULL client or an
  *         incomplete connection.
  */
-enum dj_sftp_error d_sftp_client_open_connection(
+enum dj_sftp_error
+d_sftp_client_open_connection(
     struct dj_sftp_client*    _client,
     struct dj_net_connection* _connection
 );
-
 
 // 3.2    Paths and attributes
 //------------------------------------------------------------------------------
@@ -255,49 +295,186 @@ enum dj_sftp_error d_sftp_client_open_connection(
 // RENAME refuses to replace. d_sftp_client_symlink() sends its paths in the
 // order OpenSSH's server reads them - target, then link - which is the
 // reverse of draft 02's and what every deployed server expects.
-enum dj_sftp_error d_sftp_client_realpath(
+/**
+ * @brief Asks for a path's canonical absolute form.
+ *
+ * @param[in,out] _client    the client, open.
+ * @param[in]     _path      the path.
+ * @param[out]    _out       the result, terminated.
+ * @param[in]     _capacity  its room.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit, or
+ *         a result beyond `_capacity`; D_SFTP_ERROR_STATE for a closed client;
+ *         or D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_realpath(
     struct dj_sftp_client* _client,
     const char*            _path,
     char*                  _out,
     size_t                 _capacity
 );
-enum dj_sftp_error d_sftp_client_stat(
+
+/**
+ * @brief Reads a path's attributes, following a final symbolic link.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _path    the path.
+ * @param[out]    _out     the attributes.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_stat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
-enum dj_sftp_error d_sftp_client_lstat(
+
+/**
+ * @brief Reads a path's attributes, not following a final symbolic link.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _path    the path.
+ * @param[out]    _out     the attributes.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_lstat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
-enum dj_sftp_error d_sftp_client_setstat(
+
+/**
+ * @brief Sets a path's attributes.
+ *
+ * @param[in,out] _client      the client, open.
+ * @param[in]     _path        the path.
+ * @param[in]     _attributes  the attributes to set.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments, or attributes with
+ *         flags version 3 cannot send.
+ */
+enum dj_sftp_error
+d_sftp_client_setstat(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
-enum dj_sftp_error d_sftp_client_remove(
+
+/**
+ * @brief Removes a file.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _path    the path.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_remove(
     struct dj_sftp_client* _client,
     const char*            _path
 );
-enum dj_sftp_error d_sftp_client_rename(
+
+/**
+ * @brief Renames a path.
+ *
+ * @param[in,out] _client   the client, open.
+ * @param[in]     _from     the path.
+ * @param[in]     _to       its new path.
+ * @param[in]     _replace  whether to replace an existing target, atomically,
+ *                          through posix-rename@openssh.com.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ *         D_SFTP_ERROR_UNSUPPORTED when `_replace` is asked of a server without
+ *         the extension; without `_replace`, version 3's RENAME refuses to
+ *         replace.
+ */
+enum dj_sftp_error
+d_sftp_client_rename(
     struct dj_sftp_client* _client,
     const char*            _from,
     const char*            _to,
     bool                   _replace
 );
-enum dj_sftp_error d_sftp_client_readlink(
+
+/**
+ * @brief Reads a symbolic link's target.
+ *
+ * @param[in,out] _client    the client, open.
+ * @param[in]     _path      the path.
+ * @param[out]    _out       the target, terminated.
+ * @param[in]     _capacity  its room.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit, or
+ *         a result beyond `_capacity`; D_SFTP_ERROR_STATE for a closed client;
+ *         or D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_readlink(
     struct dj_sftp_client* _client,
     const char*            _path,
     char*                  _out,
     size_t                 _capacity
 );
-enum dj_sftp_error d_sftp_client_symlink(
+
+/**
+ * @brief Makes a symbolic link.
+ *
+ * @note The paths go in the order OpenSSH's server reads them - target, then
+ *       link - the reverse of draft 02's, and what every deployed server
+ *       expects.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _target  the link's target.
+ * @param[in]     _link    the link's path.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_symlink(
     struct dj_sftp_client* _client,
     const char*            _target,
     const char*            _link
 );
-
 
 // 3.3    Directories
 //------------------------------------------------------------------------------
@@ -307,22 +484,66 @@ enum dj_sftp_error d_sftp_client_symlink(
 // included where the server sends them, and returns D_SFTP_OK once the
 // server reports the directory's end; a callback's error stops it, and is
 // returned, after the directory is closed.
-enum dj_sftp_error d_sftp_client_mkdir(
+/**
+ * @brief Makes a directory.
+ *
+ * @param[in,out] _client      the client, open.
+ * @param[in]     _path        the path.
+ * @param[in]     _attributes  its attributes, or NULL for the server's
+ *                             defaults.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_mkdir(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
-enum dj_sftp_error d_sftp_client_rmdir(
+
+/**
+ * @brief Removes a directory.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _path    the path.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_rmdir(
     struct dj_sftp_client* _client,
     const char*            _path
 );
-enum dj_sftp_error d_sftp_client_list(
+
+/**
+ * @brief Lists a directory, each entry passed to the callback.
+ *
+ * @param[in,out] _client    the client, open.
+ * @param[in]     _path      the path.
+ * @param[in]     _callback  takes each entry, "." and ".." included where the
+ *                           server sends them.
+ * @param[in]     _context   the callback's context.
+ * @return D_SFTP_OK once the server reports the directory's end; a callback's
+ *         error, which stops it and is returned after the directory is closed;
+ *         or a failure as for the operations on paths.
+ */
+enum dj_sftp_error
+d_sftp_client_list(
     struct dj_sftp_client* _client,
     const char*            _path,
     dj_sftp_entry_fn       _callback,
     void*                  _context
 );
-
 
 // 3.4    Open files
 //------------------------------------------------------------------------------
@@ -335,18 +556,66 @@ enum dj_sftp_error d_sftp_client_list(
 // asked. d_sftp_client_write() writes all of `_data`, pipelined in chunks
 // of `write_size`. d_sftp_client_fsync() needs fsync@openssh.com and
 // returns D_SFTP_ERROR_UNSUPPORTED without it.
-enum dj_sftp_error d_sftp_client_open_file(
+/**
+ * @brief Opens a file.
+ *
+ * @param[in,out] _client      the client, open.
+ * @param[in]     _path        the path.
+ * @param[in]     _flags       D_SFTP_OPEN_* flags.
+ * @param[in]     _attributes  for a file it creates, its attributes, or NULL.
+ * @param[out]    _out         the handle, which d_sftp_client_close_file must
+ *                             close.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_open_file(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     uint32_t                         _flags,
     const struct dj_sftp_attributes* _attributes,
     struct dj_sftp_handle*           _out
 );
-enum dj_sftp_error d_sftp_client_close_file(
+
+/**
+ * @brief Closes an open file's handle.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _handle  the handle.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments. The status is where
+ *         some servers report a failed write.
+ */
+enum dj_sftp_error
+d_sftp_client_close_file(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
-enum dj_sftp_error d_sftp_client_read(
+
+/**
+ * @brief Reads from an open file, in one request of at most `read_size` bytes.
+ *
+ * @param[in,out] _client    the client, open.
+ * @param[in]     _handle    the handle.
+ * @param[in]     _offset    where to read.
+ * @param[out]    _buffer    where the bytes go.
+ * @param[in]     _capacity  its room.
+ * @param[out]    _out_read  how many came, which may be fewer than asked.
+ * @return D_SFTP_OK; D_SFTP_ERROR_EOF at the end of the file; or a failure as
+ *         for the operations on paths.
+ */
+enum dj_sftp_error
+d_sftp_client_read(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
@@ -354,23 +623,74 @@ enum dj_sftp_error d_sftp_client_read(
     size_t                       _capacity,
     size_t*                      _out_read
 );
-enum dj_sftp_error d_sftp_client_write(
+
+/**
+ * @brief Writes all of `_data` to an open file, pipelined in chunks of
+ *        `write_size`.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _handle  the handle.
+ * @param[in]     _offset  where to write.
+ * @param[in]     _data    the bytes.
+ * @param[in]     _size    how many.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_write(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
     const void*                  _data,
     size_t                       _size
 );
-enum dj_sftp_error d_sftp_client_fstat(
+
+/**
+ * @brief Reads an open file's attributes.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _handle  the handle.
+ * @param[out]    _out     the attributes.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
+enum dj_sftp_error
+d_sftp_client_fstat(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     struct dj_sftp_attributes*   _out
 );
-enum dj_sftp_error d_sftp_client_fsync(
+
+/**
+ * @brief Asks the server to flush an open file to storage, through
+ *        fsync@openssh.com.
+ *
+ * @param[in,out] _client  the client, open.
+ * @param[in]     _handle  the handle.
+ * @return D_SFTP_OK, or the first failure: the server's status, with
+ *         `status_code` and `status_message` kept; D_SFTP_ERROR_PROTOCOL for a
+ *         reply of the wrong kind or shape; D_SFTP_ERROR_TRANSPORT or
+ *         D_SFTP_ERROR_CONNECTION_LOST for a failed stream;
+ *         D_SFTP_ERROR_MESSAGE_TOO_LARGE for a path beyond the packet limit;
+ *         D_SFTP_ERROR_STATE for a closed client; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ *         D_SFTP_ERROR_UNSUPPORTED without the extension.
+ */
+enum dj_sftp_error
+d_sftp_client_fsync(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
-
 
 // 3.5    Whole files
 //------------------------------------------------------------------------------
@@ -391,12 +711,14 @@ enum dj_sftp_error d_sftp_client_fsync(
  *         arriving out of order could not be held; or as the functions of
  *         3.2 do.
  */
-enum dj_sftp_error d_sftp_client_get(
+enum dj_sftp_error
+d_sftp_client_get(
     struct dj_sftp_client* _client,
     const char*            _path,
     dj_sftp_sink_fn        _sink,
     void*                  _context
 );
+
 /**
  * @brief Uploads a file from a source, creating or truncating it,
  *        D_SFTP_CLIENT_PIPELINE writes at a time.
@@ -411,7 +733,8 @@ enum dj_sftp_error d_sftp_client_get(
  *         closed; the source's error; D_SFTP_ERROR_INVALID_ARGUMENT for a
  *         source that overfilled its buffer; or as the functions of 3.2 do.
  */
-enum dj_sftp_error d_sftp_client_put(
+enum dj_sftp_error
+d_sftp_client_put(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes,
@@ -427,4 +750,4 @@ D_EXTERN_C_END
     #error "sftp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_SFTP_SFTP_CLIENT_H
+#endif  // DJINTERP_C_NET_SFTP_CLIENT_H

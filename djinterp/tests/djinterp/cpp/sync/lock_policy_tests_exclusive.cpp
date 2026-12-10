@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                  lock_policy_tests_exclusive.cpp
-//   Section III: exclusive_lock_policy - std::mutex, no reader concurrency.
+//   Section III: DExclusiveLockPolicy - std::mutex, no reader concurrency.
 //
 //   The first real policy: it wraps std::mutex, and both its read and write
 // lock
@@ -37,15 +37,15 @@ tests_exclusive_aliases
 bool tests_exclusive_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<exclusive_lock_policy::mutex_type,
+        ( std::is_same<DExclusiveLockPolicy::mutex_type,
                        std::mutex>::value                              &&
-          std::is_same<exclusive_lock_policy::read_lock_type,
+          std::is_same<DExclusiveLockPolicy::read_lock_type,
                        std::unique_lock<std::mutex> >::value           &&
-          std::is_same<exclusive_lock_policy::write_lock_type,
+          std::is_same<DExclusiveLockPolicy::write_lock_type,
                        std::unique_lock<std::mutex> >::value );
 
     static_assert(aliases_ok,
-                  "exclusive_lock_policy must name std::mutex and unique_lock");
+                  "DExclusiveLockPolicy must name std::mutex and unique_lock");
 
     return aliases_ok;
 }
@@ -62,8 +62,8 @@ tests_exclusive_read_and_write_are_identical
 bool tests_exclusive_read_and_write_are_identical()
 {
     D_CONSTEXPR bool same =
-        std::is_same<exclusive_lock_policy::read_lock_type,
-                     exclusive_lock_policy::write_lock_type>::value;
+        std::is_same<DExclusiveLockPolicy::read_lock_type,
+                     DExclusiveLockPolicy::write_lock_type>::value;
 
     static_assert(same,
                   "exclusive policy read and write locks must be identical");
@@ -83,32 +83,32 @@ tests_exclusive_descriptors
 */
 bool tests_exclusive_descriptors()
 {
-    static_assert(exclusive_lock_policy::is_threadsafe,
+    static_assert(DExclusiveLockPolicy::is_threadsafe,
                   "exclusive policy is thread-safe");
-    static_assert(!exclusive_lock_policy::is_shared,
+    static_assert(!DExclusiveLockPolicy::is_shared,
                   "exclusive policy is not shared");
-    static_assert(!exclusive_lock_policy::is_timed,
+    static_assert(!DExclusiveLockPolicy::is_timed,
                   "exclusive policy is not timed");
 
-    return ( exclusive_lock_policy::is_threadsafe    &&
-             (!exclusive_lock_policy::is_shared)     &&
-             (!exclusive_lock_policy::is_timed) );
+    return ( DExclusiveLockPolicy::is_threadsafe    &&
+             (!DExclusiveLockPolicy::is_shared)     &&
+             (!DExclusiveLockPolicy::is_timed) );
 }
 
 /*
 tests_exclusive_level_is_exclusive
   the policy sits at the `exclusive` level.
   Tests the following:
-  - exclusive_lock_policy::level is DThreadSafetyLeavel::exclusive
+  - DExclusiveLockPolicy::level is DThreadSafetyLeavel::exclusive
   So DSelectLockPolicy<exclusive> and this policy's own level agree.
 */
 bool tests_exclusive_level_is_exclusive()
 {
     static_assert(
-        exclusive_lock_policy::level == DThreadSafetyLeavel::exclusive,
+        DExclusiveLockPolicy::level == DThreadSafetyLeavel::exclusive,
         "exclusive policy's level must be exclusive");
 
-    return (exclusive_lock_policy::level ==
+    return (DExclusiveLockPolicy::level ==
             DThreadSafetyLeavel::exclusive);
 }
 

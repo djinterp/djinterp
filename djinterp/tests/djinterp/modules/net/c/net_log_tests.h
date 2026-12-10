@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/c/net_log_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_NET_LOG_TESTS_H
@@ -18,11 +18,10 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_log
-  section: every test of the suite, under its module.
-*/
-void d_tests_net_log(
+// d_tests_net_log
+//   section: every test of the suite, under its module.
+void
+d_tests_net_log(
     struct dj_test_suite* _suite
 );
 

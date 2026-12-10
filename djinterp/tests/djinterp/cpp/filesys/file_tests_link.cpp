@@ -57,7 +57,7 @@ void tests_fs_link(
     _suite.test("a regular file is not a symlink")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               return (!is_symlink(fs_test_path(D_CF_TEST_FILE), ec));
           });
@@ -65,7 +65,7 @@ void tests_fs_link(
     _suite.test("a directory is not a symlink")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               return (!is_symlink(fs_test_root(), ec));
           });
@@ -73,7 +73,7 @@ void tests_fs_link(
     _suite.test("an absent path is not a symlink")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               return (!is_symlink(fs_test_path("no_such_link_query"), ec));
           });
@@ -81,7 +81,7 @@ void tests_fs_link(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               is_symlink(fs_test_invalid_path(), ec);
 
@@ -93,9 +93,9 @@ void tests_fs_link(
     _suite.test("create_symlink rejects an invalid target or link path")
           .assert_([]() -> bool
           {
-              error ec_target;
-              error ec_link;
-              path  real = fs_test_path(D_CF_TEST_FILE);
+              DError ec_target;
+              DError ec_link;
+              DPath  real = fs_test_path(D_CF_TEST_FILE);
 
               return ( (!create_symlink(fs_test_invalid_path(), real, ec_target)) &&
                        (ec_target.value() == EINVAL)                              &&
@@ -106,8 +106,8 @@ void tests_fs_link(
     _suite.test("read_symlink rejects an invalid path")
           .assert_([]() -> bool
           {
-              error ec;
-              path  result = read_symlink(fs_test_invalid_path(), ec);
+              DError ec;
+              DPath  result = read_symlink(fs_test_invalid_path(), ec);
 
               // the failure result is an invalid path (file_link.hpp,
               // read_symlink's @return), so a caller testing result.valid()
@@ -120,7 +120,7 @@ void tests_fs_link(
     _suite.test("read_symlink on a REGULAR file fails")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               // a file is not a link, and asking what it points at has no
               // answer - EINVAL from the platform
@@ -141,10 +141,10 @@ void tests_fs_link(
                       _b.test("a link is created, recognised, and read back")
                         .assert_([]() -> bool
                         {
-                            error ec(EIO);
-                            path  target = fs_test_path(D_CF_TEST_FILE);
-                            path  link   = fs_test_path("link_basic.symlink");
-                            bool  ok;
+                            DError ec(EIO);
+                            DPath  target = fs_test_path(D_CF_TEST_FILE);
+                            DPath  link   = fs_test_path("link_basic.symlink");
+                            bool   ok;
 
                             remove(link, ec);
 
@@ -165,22 +165,22 @@ void tests_fs_link(
                       _b.test("read_symlink returns the target TEXT, unresolved")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  link = fs_test_path("link_relative.symlink");
-                            path  told;
-                            bool  ok;
+                            DError ec;
+                            DPath  link = fs_test_path("link_relative.symlink");
+                            DPath  told;
+                            bool   ok;
 
                             remove(link, ec);
 
                             // a RELATIVE target: a resolving implementation
                             // would hand back an absolute path instead
-                            if (!create_symlink(path("./sample.txt"), link, ec))
+                            if (!create_symlink(DPath("./sample.txt"), link, ec))
                             {
                                 return false;
                             }
 
                             told = read_symlink(link, ec);
-                            ok   = (told == path("./sample.txt"));
+                            ok   = (told == DPath("./sample.txt"));
 
                             remove(link, ec);
 
@@ -190,10 +190,10 @@ void tests_fs_link(
                       _b.test("a DANGLING link is still a perfectly valid link")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  missing = fs_test_path("no_such_link_target");
-                            path  link    = fs_test_path("link_dangling.symlink");
-                            bool  ok;
+                            DError ec;
+                            DPath  missing = fs_test_path("no_such_link_target");
+                            DPath  link    = fs_test_path("link_dangling.symlink");
+                            bool   ok;
 
                             remove(link, ec);
 
@@ -203,7 +203,7 @@ void tests_fs_link(
                             }
 
                             {
-                                error ec_follow;
+                                DError ec_follow;
 
                                 // the link exists and is readable; what it
                                 // points AT does not exist. Both are true at
@@ -222,9 +222,9 @@ void tests_fs_link(
                       _b.test("a link to a DIRECTORY is a link, not a directory")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  link = fs_test_path("link_to_dir.symlink");
-                            bool  ok;
+                            DError ec;
+                            DPath  link = fs_test_path("link_to_dir.symlink");
+                            bool   ok;
 
                             remove(link, ec);
 
@@ -234,7 +234,7 @@ void tests_fs_link(
                             }
 
                             {
-                                error ec_direct;
+                                DError ec_direct;
 
                                 // symlink_status stops at the link; status
                                 // follows it through to the directory
@@ -250,9 +250,9 @@ void tests_fs_link(
                       _b.test("creating a link where something already exists fails")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  link = fs_test_path("link_occupied.symlink");
-                            bool  ok;
+                            DError ec;
+                            DPath  link = fs_test_path("link_occupied.symlink");
+                            bool   ok;
 
                             if (!fs_test_write(link, "in the way", 10))
                             {
@@ -272,10 +272,10 @@ void tests_fs_link(
                       _b.test("removing a link removes the LINK, not its target")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  target = fs_test_path(D_CF_TEST_FILE);
-                            path  link   = fs_test_path("link_removed.symlink");
-                            bool  ok;
+                            DError ec;
+                            DPath  target = fs_test_path(D_CF_TEST_FILE);
+                            DPath  link   = fs_test_path("link_removed.symlink");
+                            bool   ok;
 
                             remove(link, ec);
 

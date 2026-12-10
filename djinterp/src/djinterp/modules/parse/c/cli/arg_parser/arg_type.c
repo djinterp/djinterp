@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // corresponding header
 // std
@@ -21,12 +21,14 @@
 #include <string.h>  // memchr, memcpy, memset
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
-                                                                // dj_pack_sink
+#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer, sinks
 #include "./arg_internal.h"  // numbers, spans
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t, uintN_t, intmax_t, uintmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t,
+                                                                // uintN_t,
+                                                                // intmax_t,
+                                                                // uintmax_t
 
 
 //==============================================================================
@@ -43,10 +45,10 @@ static const char* const FALSE_WORDS[] = { "false", "off", "no", "disable" };
 //   constant: how many words each of TRUE_WORDS and FALSE_WORDS holds.
 #define D_INTERNAL_ARG_WORD_COUNT 4u
 
-D_STATIC_ASSERT( ( (sizeof(TRUE_WORDS) / sizeof(TRUE_WORDS[0])) ==
-                   D_INTERNAL_ARG_WORD_COUNT ) &&
-                 ( (sizeof(FALSE_WORDS) / sizeof(FALSE_WORDS[0])) ==
-                   D_INTERNAL_ARG_WORD_COUNT ),
+D_STATIC_ASSERT( ( ( (sizeof(TRUE_WORDS) / sizeof(TRUE_WORDS[0])) ==
+                     D_INTERNAL_ARG_WORD_COUNT ) &&
+                   ( (sizeof(FALSE_WORDS) / sizeof(FALSE_WORDS[0])) ==
+                     D_INTERNAL_ARG_WORD_COUNT ) ),
                  "the truth words come in pairs" );
 
 /**
@@ -61,13 +63,14 @@ D_STATIC_ASSERT( ( (sizeof(TRUE_WORDS) / sizeof(TRUE_WORDS[0])) ==
  * the first string, or the empty text when there is none.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_first_value(
+struct dj_pack_text
+d_arg_internal_first_value(
     const struct dj_pack_text* _values,
     size_t                     _count
 )
 {
     struct dj_pack_text first = d_arg_internal_span("",
-                                                   0u);
+                                                    0u);
 
     // a missing or NULL value reads as empty
     if ( (_values != NULL)         &&
@@ -90,7 +93,8 @@ struct dj_pack_text d_arg_internal_first_value(
  * one.
  */
 D_STATIC
-int d_arg_internal_rule_of(
+int
+d_arg_internal_rule_of(
     const struct dj_arg_convert_context* _context
 )
 {
@@ -113,7 +117,8 @@ int d_arg_internal_rule_of(
  * INTMAX_MAX, so the negative bound is checked in uintmax_t.
  */
 D_STATIC
-int d_arg_internal_signed_value(
+int
+d_arg_internal_signed_value(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
@@ -171,7 +176,8 @@ int d_arg_internal_signed_value(
  * zero, since strtoull would silently wrap it; `true` is not a number here.
  */
 D_STATIC
-int d_arg_internal_unsigned_value(
+int
+d_arg_internal_unsigned_value(
     struct dj_pack_text _text,
     int                 _rule,
     uintmax_t*          _out
@@ -206,7 +212,8 @@ int d_arg_internal_unsigned_value(
  * are 1; anything else is not a flag value.
  */
 D_STATIC
-bool d_arg_internal_flag_character(
+bool
+d_arg_internal_flag_character(
     char  _c,
     long* _out
 )
@@ -258,7 +265,8 @@ bool d_arg_internal_flag_character(
  * it.
  */
 D_STATIC
-bool d_arg_internal_flag_word(
+bool
+d_arg_internal_flag_word(
     struct dj_pack_text _text,
     long*               _out
 )
@@ -309,12 +317,11 @@ bool d_arg_internal_flag_word(
  * follow it, glibc's among them, where CLI11 is built most.
  */
 D_STATIC
-bool d_arg_internal_flag_shaped(
+bool
+d_arg_internal_flag_shaped(
     struct dj_pack_text _text
 )
 {
-    size_t index = 0u;
-
     // a separator anywhere stops strtoll short of the end
     if ( (memchr(_text.data,
                  '_',
@@ -325,6 +332,8 @@ bool d_arg_internal_flag_shaped(
     {
         return false;
     }
+
+    size_t index = 0u;
 
     // past the space before the number
     while ( (index < _text.length) &&
@@ -365,7 +374,8 @@ bool d_arg_internal_flag_shaped(
  * type but text from an empty value.
  */
 D_STATIC
-int d_arg_internal_convert_bool(
+int
+d_arg_internal_convert_bool(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -376,7 +386,7 @@ int d_arg_internal_convert_bool(
     (void)_type;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -418,7 +428,8 @@ int d_arg_internal_convert_bool(
  * reads whatever the signedness of `char`; the empty text is NUL.
  */
 D_STATIC
-int d_arg_internal_convert_char(
+int
+d_arg_internal_convert_char(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -429,7 +440,7 @@ int d_arg_internal_convert_char(
     (void)_type;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -488,7 +499,8 @@ int d_arg_internal_convert_char(
  * The empty text stores the number 0 of the descriptor's kind.
  */
 D_STATIC
-int d_arg_internal_convert_integer(
+int
+d_arg_internal_convert_integer(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -496,9 +508,9 @@ int d_arg_internal_convert_integer(
     const struct dj_arg_convert_context* _context
 )
 {
-    const struct dj_pack_text     text = d_arg_internal_first_value(_values,
-                                                                   _count);
-    const int                    rule = d_arg_internal_rule_of(_context);
+    const struct dj_pack_text     text   = d_arg_internal_first_value(_values,
+                                                                      _count);
+    const int                     rule   = d_arg_internal_rule_of(_context);
     struct dj_arg_internal_number number = D_INTERNAL_ARG_NUMBER_INIT;
 
     memset(&number,
@@ -556,7 +568,8 @@ int d_arg_internal_convert_integer(
  * every type as long double and rounds again. The empty text is zero.
  */
 D_STATIC
-int d_arg_internal_convert_float(
+int
+d_arg_internal_convert_float(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -568,7 +581,7 @@ int d_arg_internal_convert_float(
     (void)_context;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -599,7 +612,8 @@ int d_arg_internal_convert_float(
  * As d_arg_internal_convert_float, through strtod.
  */
 D_STATIC
-int d_arg_internal_convert_double(
+int
+d_arg_internal_convert_double(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -611,7 +625,7 @@ int d_arg_internal_convert_double(
     (void)_context;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -642,7 +656,8 @@ int d_arg_internal_convert_double(
  * As d_arg_internal_convert_float, through strtold.
  */
 D_STATIC
-int d_arg_internal_convert_long_double(
+int
+d_arg_internal_convert_long_double(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -654,7 +669,7 @@ int d_arg_internal_convert_long_double(
     (void)_context;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -684,7 +699,8 @@ int d_arg_internal_convert_long_double(
  * produces keeps NUL-terminated for as long as the parse's results live.
  */
 D_STATIC
-int d_arg_internal_convert_string(
+int
+d_arg_internal_convert_string(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -696,7 +712,7 @@ int d_arg_internal_convert_string(
     (void)_context;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     memcpy(_target,
            &text.data,
@@ -718,7 +734,8 @@ int d_arg_internal_convert_string(
  * Copies the span itself, with the same lifetime as a string's.
  */
 D_STATIC
-int d_arg_internal_convert_text(
+int
+d_arg_internal_convert_text(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -730,7 +747,7 @@ int d_arg_internal_convert_text(
     (void)_context;
 
     const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                               _count);
+                                                                _count);
 
     memcpy(_target,
            &text,
@@ -750,7 +767,8 @@ int d_arg_internal_convert_text(
  * "true" or "false", the words d_arg_parse_bool reads first.
  */
 D_STATIC
-int d_arg_internal_format_bool(
+int
+d_arg_internal_format_bool(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -773,7 +791,8 @@ int d_arg_internal_format_bool(
  * The character itself, which its converter reads back as itself.
  */
 D_STATIC
-int d_arg_internal_format_char(
+int
+d_arg_internal_format_char(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -798,14 +817,14 @@ int d_arg_internal_format_char(
  * Decimal, through the widened value, for any integer descriptor.
  */
 D_STATIC
-int d_arg_internal_format_integer(
+int
+d_arg_internal_format_integer(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
 )
 {
-    struct dj_arg_internal_number      number = D_INTERNAL_ARG_NUMBER_INIT;
-    struct dj_arg_internal_number_text text   = D_INTERNAL_ARG_NUMBER_TEXT_INIT;
+    struct dj_arg_internal_number number = D_INTERNAL_ARG_NUMBER_INIT;
 
     // only an integer descriptor has an integer to write
     if (!d_arg_internal_number_load(_type,
@@ -814,6 +833,8 @@ int d_arg_internal_format_integer(
     {
         return D_ARG_ERROR_UNSUPPORTED;
     }
+
+    struct dj_arg_internal_number_text text = D_INTERNAL_ARG_NUMBER_TEXT_INIT;
 
     // signed and unsigned through their own digits
     if (number.kind == D_ARG_INTERNAL_NUMBER_SIGNED)
@@ -846,7 +867,8 @@ int d_arg_internal_format_integer(
  * shared by the three floating-point descriptors.
  */
 D_STATIC
-int d_arg_internal_format_real(
+int
+d_arg_internal_format_real(
     int                 _real,
     const void*         _value,
     struct dj_pack_sink _sink
@@ -880,7 +902,8 @@ int d_arg_internal_format_real(
  * d_arg_internal_format_real for `float`.
  */
 D_STATIC
-int d_arg_internal_format_float(
+int
+d_arg_internal_format_float(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -905,7 +928,8 @@ int d_arg_internal_format_float(
  * d_arg_internal_format_real for `double`.
  */
 D_STATIC
-int d_arg_internal_format_double(
+int
+d_arg_internal_format_double(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -930,7 +954,8 @@ int d_arg_internal_format_double(
  * d_arg_internal_format_real for `long double`.
  */
 D_STATIC
-int d_arg_internal_format_long_double(
+int
+d_arg_internal_format_long_double(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -954,7 +979,8 @@ int d_arg_internal_format_long_double(
  * The string itself; NULL writes nothing.
  */
 D_STATIC
-int d_arg_internal_format_string(
+int
+d_arg_internal_format_string(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -983,7 +1009,8 @@ int d_arg_internal_format_string(
  * The span itself.
  */
 D_STATIC
-int d_arg_internal_format_text(
+int
+d_arg_internal_format_text(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -992,7 +1019,7 @@ int d_arg_internal_format_text(
     (void)_type;
 
     struct dj_pack_text text = d_arg_internal_span("",
-                                                  0u);
+                                                   0u);
 
     memcpy(&text,
            _value,
@@ -1109,7 +1136,8 @@ D_STATIC_ASSERT( (sizeof(BUILTINS) / sizeof(BUILTINS[0])) ==
  * to floating point.
  */
 D_STATIC
-bool d_arg_internal_sum_integers(
+bool
+d_arg_internal_sum_integers(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,
@@ -1162,7 +1190,8 @@ bool d_arg_internal_sum_integers(
  * kept, so that the sum is rounded at every step, as CLI11's is.
  */
 D_STATIC
-bool d_arg_internal_sum_reals(
+bool
+d_arg_internal_sum_reals(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,
@@ -1208,7 +1237,8 @@ bool d_arg_internal_sum_reals(
 d_arg_type_builtin
   A table lookup; see BUILTINS.
 */
-const struct dj_arg_type* d_arg_type_builtin(
+const struct dj_arg_type*
+d_arg_type_builtin(
     int _builtin
 )
 {
@@ -1230,7 +1260,8 @@ const struct dj_arg_type* d_arg_type_builtin(
 d_arg_parse_long
   The signed reading into intmax_t, then `long`'s range.
 */
-int d_arg_parse_long(
+int
+d_arg_parse_long(
     struct dj_pack_text _text,
     int                 _rule,
     long*               _out
@@ -1263,7 +1294,8 @@ int d_arg_parse_long(
 d_arg_parse_ulong
   The unsigned reading into uintmax_t, then `unsigned long`'s range.
 */
-int d_arg_parse_ulong(
+int
+d_arg_parse_ulong(
     struct dj_pack_text _text,
     int                 _rule,
     unsigned long*      _out
@@ -1295,7 +1327,8 @@ int d_arg_parse_ulong(
 d_arg_parse_intmax
   The signed reading, which is already intmax_t's.
 */
-int d_arg_parse_intmax(
+int
+d_arg_parse_intmax(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
@@ -1325,7 +1358,8 @@ int d_arg_parse_intmax(
 d_arg_parse_uintmax
   The unsigned reading, which is already uintmax_t's.
 */
-int d_arg_parse_uintmax(
+int
+d_arg_parse_uintmax(
     struct dj_pack_text _text,
     int                 _rule,
     uintmax_t*          _out
@@ -1355,7 +1389,8 @@ int d_arg_parse_uintmax(
 d_arg_parse_double
   d_arg_internal_read_real for a double.
 */
-int d_arg_parse_double(
+int
+d_arg_parse_double(
     struct dj_pack_text _text,
     double*             _out
 )
@@ -1375,7 +1410,8 @@ int d_arg_parse_double(
 d_arg_parse_long_double
   d_arg_internal_read_real for a long double.
 */
-int d_arg_parse_long_double(
+int
+d_arg_parse_long_double(
     struct dj_pack_text _text,
     long double*        _out
 )
@@ -1397,7 +1433,8 @@ d_arg_parse_bool
 the rule, true above 0. An integer too wide for any type is still read by
 its sign, as CLI11 reads strtoll's ERANGE.
 */
-int d_arg_parse_bool(
+int
+d_arg_parse_bool(
     struct dj_pack_text _text,
     int                 _rule,
     bool*               _out
@@ -1451,7 +1488,8 @@ int d_arg_parse_bool(
 d_arg_flag_value
   d_arg_flag_value_intmax's number, which must also fit `long`.
 */
-int d_arg_flag_value(
+int
+d_arg_flag_value(
     struct dj_pack_text _text,
     int                 _rule,
     long*               _out
@@ -1486,7 +1524,8 @@ d_arg_flag_value_intmax
 long`: CLI11's strtoll reads it into one, and a number one cannot hold is
 no flag value there.
 */
-int d_arg_flag_value_intmax(
+int
+d_arg_flag_value_intmax(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
@@ -1542,7 +1581,8 @@ d_arg_convert
   Supplies the default context when none is given, so a descriptor's convert
 function always receives one.
 */
-int d_arg_convert(
+int
+d_arg_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -1578,7 +1618,8 @@ int d_arg_convert(
 d_arg_format
   A descriptor without a format function has no text form.
 */
-int d_arg_format(
+int
+d_arg_format(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -1618,7 +1659,8 @@ int d_arg_format(
  * neither applies.
  */
 D_STATIC
-bool d_arg_internal_sum_numbers(
+bool
+d_arg_internal_sum_numbers(
     const struct dj_pack_text*          _values,
     size_t                              _count,
     int                                 _rule,
@@ -1626,7 +1668,6 @@ bool d_arg_internal_sum_numbers(
 )
 {
     int64_t integer = 0;
-    double  real    = 0.0;
 
     // every value an integer
     if (d_arg_internal_sum_integers(_values,
@@ -1639,6 +1680,8 @@ bool d_arg_internal_sum_numbers(
 
         return true;
     }
+
+    double real = 0.0;
 
     return ( (d_arg_internal_sum_reals(_values,
                                        _count,
@@ -1655,7 +1698,8 @@ d_arg_sum_values
   CLI11's sum_string_vector in its three tiers: exact integers, then doubles
 written to sixteen significant digits, then the values side by side.
 */
-int d_arg_sum_values(
+int
+d_arg_sum_values(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,

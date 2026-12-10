@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/scan.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/scan.h"  // corresponding header
 
@@ -28,7 +28,6 @@
 // 1.  BYTES
 //==============================================================================
 
-
 /**
  * @brief Whether a byte may begin a name: a letter, `_`, or a byte from
  *        0x80, so that a UTF-8 name passes whole.
@@ -41,9 +40,11 @@ d_internal_scan_name_start(
     unsigned char _c
 )
 {
-    return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= 'A') && (_c <= 'Z') ) ||
-             (_c == '_')                    ||
+    return ( ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             (_c == '_')     ||
              (_c >= 0x80u) );
 }
 
@@ -58,7 +59,8 @@ d_internal_scan_digit(
     unsigned char _c
 )
 {
-    return ( (_c >= '0') && (_c <= '9') );
+    return ( (_c >= '0') &&
+             (_c <= '9') );
 }
 
 /**
@@ -77,8 +79,10 @@ d_internal_scan_name_byte(
 }
 
 /**
- * @brief Whether a byte is a blank: a space, a tab, a carriage return, a
- *        form feed or a vertical tab. A newline is not.
+ * @brief Whether a byte is a blank: a space, a tab, a carriage return, a form
+ *        feed or a vertical tab.
+ *
+ * @note A newline is not.
  *
  * @param[in] _c  the byte.
  * @return true where it is.
@@ -88,15 +92,16 @@ d_internal_scan_blank(
     unsigned char _c
 )
 {
-    return ( (_c == ' ') || (_c == '\t') || (_c == '\r') ||
-             (_c == '\f') || (_c == '\v') );
+    return ( (_c == ' ')  ||
+             (_c == '\t') ||
+             (_c == '\r') ||
+             (_c == '\f') ||
+             (_c == '\v') );
 }
-
 
 //==============================================================================
 // 2.  SPELLINGS
 //==============================================================================
-
 
 // dj_internal_scan_best
 //   struct: the best spelling found so far: its length and its class.
@@ -110,9 +115,11 @@ struct dj_internal_scan_best
 };
 
 /**
- * @brief Weighs one spelling against the text: where it matches, and is
- *        longer than the best so far, it is the best. A whole match must be
- *        the whole of what is offered; any other, a prefix of it.
+ * @brief Weighs one spelling against the text: where it matches, and is longer
+ *        than the best so far, it is the best.
+ *
+ * @note A whole match must be the whole of what is offered; any other, a prefix
+ *       of it.
  *
  * @param[in,out] _best      the best so far, and what is offered.
  * @param[in]     _spelling  the spelling; may be NULL or empty.
@@ -135,10 +142,14 @@ d_internal_scan_weigh(
 
     const size_t length = strlen(_spelling);
 
-    if ( (length > (size_t)_best->avail)                         ||
-         (length <= (size_t)_best->length)                       ||
-         ( (_best->whole) && (length != (size_t)_best->avail) )  ||
-         (memcmp(_spelling, _best->text, length) != 0) )
+    // too long for the text, no longer than the best, or not the whole offered
+    if ( (length > (size_t)_best->avail)      ||
+         (length <= (size_t)_best->length)    ||
+         ( (_best->whole) &&
+           (length != (size_t)_best->avail) ) ||
+         (memcmp(_spelling,
+                 _best->text,
+                 length) != 0) )
     {
         return;
     }
@@ -164,16 +175,23 @@ d_internal_scan_mixfix(
 {
     const struct dj_parse_expr_mixfix* m = &_op->mixfix;
 
+    // each part's spelling
     for (uint32_t k = 0u; ( (k < m->parts) &&
                             (k < D_PARSE_EXPR_MAX_PARTS) ); ++k)
     {
-        d_internal_scan_weigh(_best, m->part_spelling[k], m->part[k]);
+        d_internal_scan_weigh(_best,
+                              m->part_spelling[k],
+                              m->part[k]);
     }
 
+    // and the list's separator
     if (m->list_hole)
     {
-        d_internal_scan_weigh(_best, m->separator_spelling, m->separator);
-        d_internal_scan_weigh(_best, m->row_separator_spelling,
+        d_internal_scan_weigh(_best,
+                              m->separator_spelling,
+                              m->separator);
+        d_internal_scan_weigh(_best,
+                              m->row_separator_spelling,
                               m->row_separator);
     }
 
@@ -203,7 +221,7 @@ d_internal_scan_spelling(
 )
 {
     const struct dj_parse_expr_signature* sig = _s->signature;
-    struct dj_internal_scan_best          best;
+    struct dj_internal_scan_best          best = {0};
 
     best.text   = _s->text + _at;
     best.avail  = _avail;
@@ -211,9 +229,11 @@ d_internal_scan_spelling(
     best.length = 0u;
     best.cls    = D_PARSE_EXPR_CLASS_END;
 
+    // each further spelling the configuration gives
     for (uint32_t i = 0u; i < _s->config.word_count; ++i)
     {
-        d_internal_scan_weigh(&best, _s->config.words[i].spelling,
+        d_internal_scan_weigh(&best,
+                              _s->config.words[i].spelling,
                               _s->config.words[i].cls);
     }
 
@@ -223,21 +243,28 @@ d_internal_scan_spelling(
         const struct dj_parse_expr_role* role = &sig->roles[i];
         const struct dj_parse_expr_op*   op   =
             (role->kind == D_PARSE_EXPR_ROLE_OP)
-            ? d_parse_expr_find_op(sig, role->op)
+            ? d_parse_expr_find_op(sig,
+                                   role->op)
             : NULL;
 
+        // an operator that is not mixfix, by its own spelling
         if ( (op) &&
              (op->form != D_PARSE_EXPR_FORM_MIXFIX) )
         {
-            d_internal_scan_weigh(&best, op->spelling, role->cls);
+            d_internal_scan_weigh(&best,
+                                  op->spelling,
+                                  role->cls);
         }
     }
 
+    // each mixfix operator, by its parts
     for (uint32_t i = 0u; i < sig->op_count; ++i)
     {
+        // only mixfix operators
         if (sig->ops[i].form == D_PARSE_EXPR_FORM_MIXFIX)
         {
-            d_internal_scan_mixfix(&best, &sig->ops[i]);
+            d_internal_scan_mixfix(&best,
+                                   &sig->ops[i]);
         }
     }
 
@@ -246,11 +273,9 @@ d_internal_scan_spelling(
     return best.length;
 }
 
-
 //==============================================================================
 // 3.  TOKENS
 //==============================================================================
-
 
 /**
  * @brief The end of a number begun at a digit: digits, then a point and
@@ -270,7 +295,9 @@ d_internal_scan_number(
     const uint32_t       n = _s->length;
     uint32_t             i = _at;
 
-    while ( (i < n) && (d_internal_scan_digit(t[i])) )
+    // the integer digits
+    while ( (i < n) &&
+            (d_internal_scan_digit(t[i])) )
     {
         ++i;
     }
@@ -282,27 +309,38 @@ d_internal_scan_number(
     {
         i += 2u;
 
-        while ( (i < n) && (d_internal_scan_digit(t[i])) )
+        // the fraction's digits
+        while ( (i < n) &&
+                (d_internal_scan_digit(t[i])) )
         {
             ++i;
         }
     }
 
     // an exponent, where a digit follows it, after a sign or none
-    if ( (i < n) && ( (t[i] == 'e') || (t[i] == 'E') ) )
+    if ( (i < n) &&
+         ( (t[i] == 'e') ||
+           (t[i] == 'E') ) )
     {
         uint32_t k = i + 1u;
 
-        if ( (k < n) && ( (t[k] == '+') || (t[k] == '-') ) )
+        // the exponent's optional sign
+        if ( (k < n) &&
+             ( (t[k] == '+') ||
+               (t[k] == '-') ) )
         {
             ++k;
         }
 
-        if ( (k < n) && (d_internal_scan_digit(t[k])) )
+        // the exponent's digits, where there are some
+        if ( (k < n) &&
+             (d_internal_scan_digit(t[k])) )
         {
             i = k;
 
-            while ( (i < n) && (d_internal_scan_digit(t[i])) )
+            // its digits
+            while ( (i < n) &&
+                    (d_internal_scan_digit(t[i])) )
             {
                 ++i;
             }
@@ -338,6 +376,7 @@ d_internal_scan_string(
             continue;
         }
 
+        // the closing quote ends the string
         if (_s->text[i] == quote)
         {
             return i + 1u;
@@ -362,9 +401,10 @@ d_internal_scan_blanks(
 )
 {
     // what the token before left: a newline that was a token of its own
-    *_flags      |= _s->pending;
-    _s->pending   = 0u;
+    *_flags     |= _s->pending;
+    _s->pending  = 0u;
 
+    // pass blanks and newlines, noting which were met
     while (_s->at < _s->length)
     {
         const unsigned char c = (unsigned char)_s->text[_s->at];
@@ -415,6 +455,7 @@ d_internal_scan_word(
 {
     uint32_t end = _s->at;
 
+    // the name's bytes
     while ( (end < _s->length) &&
             (d_internal_scan_name_byte((unsigned char)_s->text[end])) )
     {
@@ -422,7 +463,10 @@ d_internal_scan_word(
     }
 
     // a word the signature spells is its token, as a whole name only
-    if (d_internal_scan_spelling(_s, _s->at, end - _s->at, true,
+    if (d_internal_scan_spelling(_s,
+                                 _s->at,
+                                 end - _s->at,
+                                 true,
                                  _class) == 0u)
     {
         *_class = _s->config.name_class;
@@ -449,13 +493,15 @@ d_internal_scan_one(
 )
 {
     const unsigned char c = (unsigned char)_s->text[_s->at];
-    uint32_t            length;
+    uint32_t            length = 0u;
 
     // a name is read whole, whatever it turns out to be
     if (d_internal_scan_name_start(c))
     {
-        length = d_internal_scan_word(_s, _class);
+        length = d_internal_scan_word(_s,
+                                      _class);
 
+        // a name no spelling claims is a stray
         if (*_class == D_PARSE_EXPR_CLASS_END)
         {
             *_class = _s->config.stray_class;
@@ -464,24 +510,30 @@ d_internal_scan_one(
         return length;
     }
 
+    // a number, where numbers have a class
     if ( (d_internal_scan_digit(c)) &&
          (_s->config.number_class != D_PARSE_EXPR_CLASS_END) )
     {
         *_class = _s->config.number_class;
 
-        return d_internal_scan_number(_s, _s->at) - _s->at;
+        return d_internal_scan_number(_s,
+                                      _s->at) - _s->at;
     }
 
-    if ( ( (c == '"') || (c == '\'') ) &&
+    // a string, where strings have a class
+    if ( ( (c == '"') ||
+           (c == '\'') ) &&
          (_s->config.string_class != D_PARSE_EXPR_CLASS_END) )
     {
-        const uint32_t end = d_internal_scan_string(_s, _s->at);
+        const uint32_t end = d_internal_scan_string(_s,
+                                                    _s->at);
 
         // a string never closed is a stray, to the end of the text, which
         // more text may finish
         *_class = (end != 0u) ? _s->config.string_class
                               : _s->config.stray_class;
 
+        // marked unfinished, for more text to finish
         if (end == 0u)
         {
             *_flags |= D_PARSE_EXPR_TOKEN_UNFINISHED;
@@ -491,9 +543,13 @@ d_internal_scan_one(
     }
 
     // the longest spelling here; else one stray byte
-    length = d_internal_scan_spelling(_s, _s->at, _s->length - _s->at, false,
+    length = d_internal_scan_spelling(_s,
+                                      _s->at,
+                                      _s->length - _s->at,
+                                      false,
                                       _class);
 
+    // a spelling was found
     if (length > 0u)
     {
         return length;
@@ -521,18 +577,21 @@ d_internal_scan_next(
     struct dj_parse_expr_token* _out
 )
 {
-    struct dj_parse_expr_scanner* s     = (struct dj_parse_expr_scanner*)_ctx;
-    uint32_t                      flags = 0u;
-    uint32_t                      cls   = D_PARSE_EXPR_CLASS_END;
-    uint32_t                      length;
+    struct dj_parse_expr_scanner* s      = (struct dj_parse_expr_scanner*)_ctx;
+    uint32_t                      flags  = 0u;
+    uint32_t                      cls    = D_PARSE_EXPR_CLASS_END;
+    uint32_t                      length = 0u;
 
     (void)_position;
     (void)_mode;
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // a newline of its own class, or the token after the blanks
-    if (d_internal_scan_blanks(s, &flags))
+    if (d_internal_scan_blanks(s,
+                               &flags))
     {
         cls    = s->config.newline_class;
         length = 1u;
@@ -547,7 +606,9 @@ d_internal_scan_next(
     }
     else
     {
-        length = d_internal_scan_one(s, &cls, &flags);
+        length = d_internal_scan_one(s,
+                                     &cls,
+                                     &flags);
     }
 
     // a stray with no class for it fails the source
@@ -565,11 +626,9 @@ d_internal_scan_next(
     return 1;
 }
 
-
 //==============================================================================
 // 4.  BINDING
 //==============================================================================
-
 
 /*
 d_parse_expr_scan
@@ -587,18 +646,22 @@ d_parse_expr_scan(
 )
 {
     // everything given, and a text whose offsets fit 32 bits
-    if ( (!_source)                                       ||
-         (!_scanner)                                      ||
-         (!_signature)                                    ||
-         (!_config)                                       ||
-         ( (!_text) && (_length > 0u) )                   ||
-         (_length >= (size_t)0xFFFFFFFFu)                 ||
-         ( (_config->word_count > 0u) && (!_config->words) ) )
+    if ( (!_source)                       ||
+         (!_scanner)                      ||
+         (!_signature)                    ||
+         (!_config)                       ||
+         ( (!_text) &&
+           (_length > 0u) )               ||
+         (_length >= (size_t)0xFFFFFFFFu) ||
+         ( (_config->word_count > 0u) &&
+           (!_config->words) ) )
     {
         return false;
     }
 
-    memset(_scanner, 0, sizeof(*_scanner));
+    memset(_scanner,
+           0,
+           sizeof(*_scanner));
     _scanner->signature = _signature;
     _scanner->config    = *_config;
     _scanner->text      = (_text) ? _text : "";
@@ -608,6 +671,5 @@ d_parse_expr_scan(
 
     return true;
 }
-
 
 #endif  // D_INTERNAL_PARSE_EXPR_SCAN

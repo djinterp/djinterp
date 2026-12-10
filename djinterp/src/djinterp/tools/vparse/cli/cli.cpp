@@ -616,7 +616,7 @@ struct dj_arg_option* add_text(
  */
 template<typename Record>
 void add_subcommand(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const char*    _name,
     const char*    _description,
     const char*    _answers,
@@ -631,7 +631,7 @@ void add_subcommand(
     _record.command = _program.add_command(
         _name,
         _description,
-        [record, io, _handler](kit::program&, kit::command)
+        [record, io, _handler](kit::DProgram&, kit::command)
         {
             return _handler(*record,
                             *io);
@@ -651,7 +651,7 @@ void add_subcommand(
  * @param[out]    _check    receives its record.
  */
 void define_check(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const context& _context,
     check_command& _check
 )
@@ -684,7 +684,7 @@ void define_check(
  * @param[out]    _compile  receives its record.
  */
 void define_compile(
-    kit::program&    _program,
+    kit::DProgram&    _program,
     const context&   _context,
     compile_command& _compile
 )
@@ -722,7 +722,7 @@ void define_compile(
  * @param[out]    _match    receives its record.
  */
 void define_match(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const context& _context,
     match_command& _match
 )
@@ -768,7 +768,7 @@ void define_match(
  * @param[out]    _run      receives its record.
  */
 void define_run(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const context& _context,
     run_command&   _run
 )
@@ -818,7 +818,7 @@ void define_run(
  * @param[out]    _saved    receives saved's record.
  */
 void define_stores(
-    kit::program&   _program,
+    kit::DProgram&   _program,
     const context&  _context,
     replay_command& _replay,
     saved_command&  _saved
@@ -868,7 +868,7 @@ void define_stores(
  * @param[out]    _bench    receives its record.
  */
 void define_bench(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const context& _context,
     bench_command& _bench
 )
@@ -923,7 +923,7 @@ void define_bench(
  * @param[out]    _corpus   receives its record.
  */
 void define_corpus(
-    kit::program&   _program,
+    kit::DProgram&   _program,
     const context&  _context,
     corpus_command& _corpus
 )
@@ -967,7 +967,7 @@ void define_corpus(
  * @param[out]    _compare  receives its record.
  */
 void define_compare(
-    kit::program&    _program,
+    kit::DProgram&    _program,
     const context&   _context,
     compare_command& _compare
 )
@@ -1026,7 +1026,7 @@ void define_compare(
  * @param[out]    _line     receives a record for each subcommand.
  */
 void define(
-    kit::program&  _program,
+    kit::DProgram&  _program,
     const context& _context,
     command_line&  _line
 )
@@ -1082,7 +1082,7 @@ int run(
     const context&     _context
 )
 {
-    kit::program program(PROGRAM,
+    kit::DProgram program(PROGRAM,
                          VPARSE_VERSION,
                          DESCRIPTION,
                          FLAGS);

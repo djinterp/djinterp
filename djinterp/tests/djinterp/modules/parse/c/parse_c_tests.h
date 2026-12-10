@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/parse_c_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_C_PARSE_C_TESTS_H

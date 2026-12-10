@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                      lock_policy_tests_timed.cpp
-//   Section IV: timed_lock_policy - std::timed_mutex, exclusive with timeouts.
+//   Section IV: DTimedLockPolicy - std::timed_mutex, exclusive with timeouts.
 //
 //   Like the exclusive policy, but over std::timed_mutex, whose try_lock_for /
 // try_lock_until enable timed acquisition; is_timed is true here where it was
@@ -38,15 +38,15 @@ tests_timed_aliases
 bool tests_timed_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<timed_lock_policy::mutex_type,
+        ( std::is_same<DTimedLockPolicy::mutex_type,
                        std::timed_mutex>::value                        &&
-          std::is_same<timed_lock_policy::read_lock_type,
+          std::is_same<DTimedLockPolicy::read_lock_type,
                        std::unique_lock<std::timed_mutex> >::value     &&
-          std::is_same<timed_lock_policy::write_lock_type,
+          std::is_same<DTimedLockPolicy::write_lock_type,
                        std::unique_lock<std::timed_mutex> >::value );
 
     static_assert(aliases_ok,
-                  "timed_lock_policy must name timed_mutex + unique_lock");
+                  "DTimedLockPolicy must name timed_mutex + unique_lock");
 
     return aliases_ok;
 }
@@ -62,8 +62,8 @@ tests_timed_read_and_write_are_identical
 bool tests_timed_read_and_write_are_identical()
 {
     D_CONSTEXPR bool same =
-        std::is_same<timed_lock_policy::read_lock_type,
-                     timed_lock_policy::write_lock_type>::value;
+        std::is_same<DTimedLockPolicy::read_lock_type,
+                     DTimedLockPolicy::write_lock_type>::value;
 
     static_assert(same,
                   "timed policy read and write locks must be identical");
@@ -82,37 +82,37 @@ tests_timed_descriptors
 */
 bool tests_timed_descriptors()
 {
-    static_assert(timed_lock_policy::is_threadsafe,
+    static_assert(DTimedLockPolicy::is_threadsafe,
                   "timed policy is thread-safe");
-    static_assert(!timed_lock_policy::is_shared,
+    static_assert(!DTimedLockPolicy::is_shared,
                   "timed policy is not shared");
-    static_assert(timed_lock_policy::is_timed,
+    static_assert(DTimedLockPolicy::is_timed,
                   "timed policy IS timed");
 
-    return ( timed_lock_policy::is_threadsafe    &&
-             (!timed_lock_policy::is_shared)     &&
-             timed_lock_policy::is_timed );
+    return ( DTimedLockPolicy::is_threadsafe    &&
+             (!DTimedLockPolicy::is_shared)     &&
+             DTimedLockPolicy::is_timed );
 }
 
 /*
 tests_timed_level_is_timed
   the policy sits at the `timed` level.
   Tests the following:
-  - timed_lock_policy::level is DThreadSafetyLeavel::timed
+  - DTimedLockPolicy::level is DThreadSafetyLeavel::timed
   - which is strictly above exclusive in the hierarchy, matching that timed is a
     superset of exclusive (it can do everything exclusive can, plus timeouts)
 */
 bool tests_timed_level_is_timed()
 {
-    static_assert(timed_lock_policy::level == DThreadSafetyLeavel::timed,
+    static_assert(DTimedLockPolicy::level == DThreadSafetyLeavel::timed,
                   "timed policy's level must be timed");
 
     // and it outranks exclusive
     const bool above_exclusive =
-        ( static_cast<int>(timed_lock_policy::level) >
-          static_cast<int>(exclusive_lock_policy::level) );
+        ( static_cast<int>(DTimedLockPolicy::level) >
+          static_cast<int>(DExclusiveLockPolicy::level) );
 
-    return ( (timed_lock_policy::level == DThreadSafetyLeavel::timed) &&
+    return ( (DTimedLockPolicy::level == DThreadSafetyLeavel::timed) &&
              above_exclusive );
 }
 

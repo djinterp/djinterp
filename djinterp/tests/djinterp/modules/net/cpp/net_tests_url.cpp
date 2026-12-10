@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_url.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -35,10 +35,13 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // same
-    //   function: whether a view holds exactly a string's characters.
+    /*
+    same
+      Whether a view holds exactly a string's characters.
+    */
     static
-    bool same(
+    bool
+    same(
         net::url::view_type _view,
         const std::string&  _text
     )
@@ -51,11 +54,14 @@ NS_INTERNAL
                                   _view.size()) == 0) ) );
     }
 
-    // owns
-    //   function: whether every present view of a url lies inside its own
-    // text; absent views point nowhere.
+    /*
+    owns
+      Whether every present view of a url lies inside its own text; absent views
+    point nowhere.
+    */
     static
-    bool owns(
+    bool
+    owns(
         const net::url& _url
     )
     {
@@ -92,11 +98,14 @@ NS_INTERNAL
         return true;
     }
 
-    // intact
-    //   function: whether a url holds a text, owns its views, and has the
-    // query "q" and the fragment "f" every ownership text ends with.
+    /*
+    intact
+      Whether a url holds a text, owns its views, and has the query "q" and the
+    fragment "f" every ownership text ends with.
+    */
     static
-    bool intact(
+    bool
+    intact(
         const net::url&    _url,
         const std::string& _text
     )
@@ -111,7 +120,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_net_url_vocabulary
   Tests the following:
@@ -119,7 +127,8 @@ tests_net_url_vocabulary
   - error names are the C foundation's
   - url_error_to_net is d_net_url_error_to_net, error for error
 */
-bool tests_net_url_vocabulary()
+bool
+tests_net_url_vocabulary()
 {
     bool mapped = true;
     bool result = true;
@@ -166,7 +175,8 @@ tests_net_url_parse
   - presence, host kind, effective port, and TLS
   - a refusal's error and position, with the empty reference as its url
 */
-bool tests_net_url_parse()
+bool
+tests_net_url_parse()
 {
     const net::url_result full   = net::url::parse(
                                        "https://user@Example.COM/a/b?q#f");
@@ -177,13 +187,13 @@ bool tests_net_url_parse()
     result = D_TESTS_NET_CHECK(
                  ( (full.ok())                     &&
                    (internal::same(parsed.scheme(),
-                                     "https"))       &&
+                                   "https"))       &&
                    (internal::same(parsed.userinfo(),
-                                     "user"))        &&
+                                   "user"))        &&
                    (internal::same(parsed.host(),
-                                     "Example.COM")) &&
+                                   "Example.COM")) &&
                    (internal::same(parsed.path(),
-                                     "/a/b"))        &&
+                                   "/a/b"))        &&
                    (internal::owns(parsed)) ),
                  "a url's components are views into its own text") &&
              result;
@@ -217,7 +227,8 @@ tests_net_url_ownership
   - a url swapped with the empty reference, or from C++11 moved from, is the
     empty reference; self-assignment changes nothing
 */
-bool tests_net_url_ownership()
+bool
+tests_net_url_ownership()
 {
     const std::string texts[] =
     {
@@ -255,11 +266,11 @@ bool tests_net_url_ownership()
 
         result = D_TESTS_NET_CHECK(
                      ( (internal::intact(copied,
-                                           text)) &&
+                                         text)) &&
                        (internal::intact(taken,
-                                           text)) &&
+                                         text)) &&
                        (internal::intact(duplicate,
-                                           text)) ),
+                                         text)) ),
                      "copies and swaps own their views") && result;
 
 #if (D_MOVE_ENABLED == 1)
@@ -285,7 +296,7 @@ bool tests_net_url_ownership()
 
         result = D_TESTS_NET_CHECK(
                      ( (internal::intact(constructed,
-                                           text)) &&
+                                         text)) &&
                        (moved.str().empty()) ),
                      "moves own their views") && result;
 #endif  // D_MOVE_ENABLED
@@ -301,7 +312,8 @@ tests_net_url_resolution
   - a relative base is refused
   - a normal form, parsed as a url of its own
 */
-bool tests_net_url_resolution()
+bool
+tests_net_url_resolution()
 {
     const std::string     tail    = std::string(300u,
                                                 'x');
@@ -344,7 +356,8 @@ tests_net_url_encoding
   - decoding reverses encoding, keeps interior NULs, and refuses a
     malformed escape
 */
-bool tests_net_url_encoding()
+bool
+tests_net_url_encoding()
 {
     const std::string          raw     = "a b/c?d#e%f";
     const std::string          spaces(300u,
@@ -358,10 +371,10 @@ bool tests_net_url_encoding()
 
     result = D_TESTS_NET_CHECK(
                  ( (net::url_encode(raw,
-                                      net::url_part::component) ==
+                                    net::url_part::component) ==
                     "a%20b%2Fc%3Fd%23e%25f") &&
                    (net::url_encode(raw,
-                                      net::url_part::path) ==
+                                    net::url_part::path) ==
                     "a%20b/c%3Fd%23e%25f")   &&
                    (encoded.size() == 900u) ),
                  "each part encodes what it must") && result;
@@ -369,7 +382,7 @@ bool tests_net_url_encoding()
                  ( (net::url_decode(encoded).text == spaces) &&
                    (nul.ok())                                &&
                    (nul.text == std::string("x\0y",
-                                              3u))             &&
+                                            3u))             &&
                    (!bad.ok())                               &&
                    (bad.error == net::url_error::percent)    &&
                    (bad.text.empty()) ),
@@ -387,7 +400,8 @@ tests_net_url_endpoints
   - a URL naming no host is refused, and the output left untouched
   - default ports and TLS schemes
 */
-bool tests_net_url_endpoints()
+bool
+tests_net_url_endpoints()
 {
     net::endpoint web;
     net::endpoint zoned;

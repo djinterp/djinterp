@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_guard_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                      lock_guard_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -67,9 +67,9 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
-          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) &&
-          (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0) );
+        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
+          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
+          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0) );
 
     return intact;
 }
@@ -78,7 +78,7 @@ bool tests_header_is_idempotent()
 tests_header_is_self_sufficient
   lock_guard.hpp can be the FIRST djinterp header in a translation unit.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - lock_policy.hpp's LIVE #error would
+  - DJINTERP_ENV_H is defined here - lock_policy.hpp's LIVE #error would
     have fired otherwise, since lock_guard.hpp pulls it in
   - and lock_policy.hpp itself is present, by its guard
   This is the crucial difference from cow.hpp.  Both headers have their own
@@ -92,7 +92,7 @@ tests_header_is_self_sufficient
 */
 bool tests_header_is_self_sufficient()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_is_in = true;
 #else
     const bool environment_is_in = false;
@@ -114,7 +114,7 @@ tests_header_pulls_its_dependencies
   - ../djinterp.hpp (the environment) and ./lock_policy.hpp are both present, by
     their guards
   - and the policy types they carry are nameable here: a null policy, an
-    exclusive policy, the no_op_mutex
+    exclusive policy, the DNoOpMutex
   - so a consumer of lock_guard.hpp needs no further djinterp include to name a
     policy and construct a guard over it
 */
@@ -127,9 +127,9 @@ bool tests_header_pulls_its_dependencies()
 #endif
 
     const bool policies_are_nameable =
-        ( (sizeof(null_lock_policy) > 0)      &&
-          (sizeof(exclusive_lock_policy) > 0) &&
-          (sizeof(no_op_mutex) > 0) );
+        ( (sizeof(DNullLockPolicy) > 0)      &&
+          (sizeof(DExclusiveLockPolicy) > 0) &&
+          (sizeof(DNoOpMutex) > 0) );
 
     return (has_lock_policy && policies_are_nameable);
 }
@@ -165,7 +165,7 @@ bool tests_header_provides_the_std_facilities()
 tests_header_precondition_guards_are_commented_out
   the "include env.h first" guards in lock_guard.hpp are inert.
   Tests the following:
-  - the environment is in scope regardless (checked via DJINTERP_ENV_ENV_H) -
+  - the environment is in scope regardless (checked via DJINTERP_ENV_H) -
     but NOT because lock_guard.hpp enforced it: its own #ifndef/#error blocks
     are
     commented out
@@ -181,7 +181,7 @@ bool tests_header_precondition_guards_are_commented_out()
 {
     // the environment is present (or this TU would not have compiled through
     // lock_policy.hpp's live #error)
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_present = true;
 #else
     const bool environment_present = false;
@@ -190,7 +190,7 @@ bool tests_header_precondition_guards_are_commented_out()
     // the guards being inert is not directly observable at run time; what IS
     // observable is that the header compiled and its types are whole
     const bool header_is_whole =
-        (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0);
+        (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0);
 
     return (environment_present && header_is_whole);
 }
@@ -209,15 +209,15 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool flat =
-        ( std::is_same<DScopedReadLock<exclusive_lock_policy>,
+        ( std::is_same<DScopedReadLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedReadLock<
-                           exclusive_lock_policy> >::value        &&
-          std::is_same<DScopedWriteLock<exclusive_lock_policy>,
+                           DExclusiveLockPolicy> >::value        &&
+          std::is_same<DScopedWriteLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedWriteLock<
-                           exclusive_lock_policy> >::value        &&
-          std::is_same<DScopedTryLock<exclusive_lock_policy>,
+                           DExclusiveLockPolicy> >::value        &&
+          std::is_same<DScopedTryLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedTryLock<
-                           exclusive_lock_policy> >::value );
+                           DExclusiveLockPolicy> >::value );
 
     static_assert(flat,
                   "the lock guards must live directly in namespace djinterp");
@@ -269,15 +269,15 @@ bool tests_the_guards_are_gated_by_standard()
 {
     // always at the floor
     const bool blocking_present =
-        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
-          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) &&
-          (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0)   &&
-          (sizeof(DScopedTimedLock<timed_lock_policy>) > 0) );
+        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
+          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
+          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0)   &&
+          (sizeof(DScopedTimedLock<DTimedLockPolicy>) > 0) );
 
     // DUpgradeLock exactly tracks C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     const bool upgrade_matches_cpp17 =
-        (sizeof(DUpgradeLock<shared_lock_policy>) > 0);
+        (sizeof(DUpgradeLock<DSharedLockPolicy>) > 0);
 #else
     // below C++17 the type is not defined; the correspondence still holds
     const bool upgrade_matches_cpp17 = true;

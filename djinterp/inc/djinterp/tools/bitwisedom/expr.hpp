@@ -24,7 +24,7 @@
 * HOW TO USE
 * ----------
 *   parse_expression turns text into an expression, or an error and its place;
-* evaluate gives its value, each name looked up through a name_lookup,
+* evaluate gives its value, each name looked up through a DNameLookup,
 * evaluate_wide its bits for a sheet wider than an integer; print_c writes it
 * back as C with each name its macro name; referenced_names lists the names it
 * uses.
@@ -50,14 +50,22 @@ TABLE OF CONTENTS
 =================
 1.  THE TREE
     --------
-    1.  expr_op
-    2.  expr_node
+    1.  DExprOp
+         1.  DExprOp
+    2.  DExprNode
+         1.  DExprNode
     3.  expression
+         1.  DExpression
 2.  OPERATIONS
     ----------
     1.  Parsing
     2.  Evaluation
+         1.  DNameLookup
+         2.  DEvaluation
+         3.  DWideLookup
     3.  Printing
+         1.  DLiteralPrinter
+         2.  DNamePrinter
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_EXPR_HPP
@@ -76,7 +84,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./bits.hpp"  // u64
+#include "./bits.hpp"  // DU64
 
 
 namespace bitwisedom
@@ -88,12 +96,12 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    expr_op
+// 1.1    DExprOp
 //------------------------------------------------------------------------------
 // 1.1.1
-// expr_op
+// DExprOp
 //   enum: what one node of an expression does.
-enum class expr_op : int
+enum class DExprOp : int
 {
     literal,
     name,
@@ -113,17 +121,17 @@ enum class expr_op : int
     bit_or
 };
 
-// 1.2    expr_node
+// 1.2    DExprNode
 //------------------------------------------------------------------------------
 // 1.2.1
-// expr_node
+// DExprNode
 //   struct: one node. `text` is a literal's spelling or a name; `args` are
 // indices of the operands within the expression's node list.
-struct expr_node
+struct DExprNode
 {
-    expr_op          op    = expr_op::literal;
-    u64              value = 0;
-    bool             big   = false;   // a literal wider than 64 bits
+    DExprOp          op    = DExprOp::literal;
+    DU64             value = 0;
+    bool             big   = false;  // a literal wider than 64 bits
     std::string      text;
     std::vector<int> args;
 };
@@ -131,17 +139,23 @@ struct expr_node
 // 1.3    expression
 //------------------------------------------------------------------------------
 // 1.3.1
-// expression
+// DExpression
 //   struct: a parsed expression - its nodes, the root's index, and the
 // error that stopped the parse, if one did (then `root` is -1).
-struct expression
+struct DExpression
 {
-    std::vector<expr_node> nodes;
-    int                    root = -1;
+    std::vector<DExprNode> nodes;
+    int                    root     = -1;
     std::string            error;
     std::size_t            error_at = 0;
 
-    D_NODISCARD bool ok() const
+    /**
+     * @brief Says whether the parse succeeded: the root is a node's index.
+     *
+     * @return whether it did.
+     */
+    D_NODISCARD
+    bool ok() const
     {
         return (root >= 0);
     }
@@ -162,32 +176,41 @@ struct expression
  * @return the tree, or `ok() == false` with the error and its position. An
  *         empty text is an error: there is nothing to evaluate.
  */
-D_NODISCARD expression parse_expression(
+D_NODISCARD
+DExpression
+parse_expression(
     std::string_view _text
 );
 
-// names - every name an expression refers to, in order of appearance
-D_NODISCARD std::vector<std::string> referenced_names(
-    const expression& _expression
+/**
+ * @brief Lists every name an expression refers to, in order of appearance.
+ *
+ * @param[in] _expression  the expression.
+ * @return the names; none for an expression that did not parse.
+ */
+D_NODISCARD
+std::vector<std::string>
+referenced_names(
+    const DExpression& _expression
 );
 
 // 2.2    Evaluation
 //------------------------------------------------------------------------------
 // 2.2.1
-// name_lookup
+// DNameLookup
 //   type: resolves a name to its value; returns false and sets the message
 // when it cannot.
-using name_lookup = std::function<bool(const std::string& _name,
-                                       u64&               _value,
+using DNameLookup = std::function<bool(const std::string& _name,
+                                       DU64&              _value,
                                        std::string&       _error)>;
 
 // 2.2.2
-// evaluation
+// DEvaluation
 //   struct: what came of evaluating an expression.
-struct evaluation
+struct DEvaluation
 {
     bool        ok        = false;
-    u64         value     = 0;
+    DU64        value     = 0;
     bool        overshift = false;
     std::string error;
 };
@@ -202,22 +225,28 @@ struct evaluation
  *         division by zero, or the parse error. `overshift` reports a shift
  *         by 64 or more, which gave zero.
  */
-D_NODISCARD evaluation evaluate(
-    const expression&  _expression,
-    const name_lookup& _lookup
+D_NODISCARD
+DEvaluation
+evaluate(
+    const DExpression& _expression,
+    const DNameLookup& _lookup
 );
 
 // 2.2.3
-// wide_lookup / wide_evaluation
-//   the lookup and the result of an evaluation over sets of bits.
-using wide_lookup = std::function<bool(const std::string& _name,
-                                       wide&              _value,
+// DWideLookup
+//   type: what an evaluation over sets of bits asks a name's value of: `true`
+// with the value, or `false` with why.
+using DWideLookup = std::function<bool(const std::string& _name,
+                                       DWide&             _value,
                                        std::string&       _error)>;
 
-struct wide_evaluation
+// DWideEvaluation
+//   struct: the result of an evaluation over sets of bits: the value, whether a
+// shift went past 63 bits, or why there is none.
+struct DWideEvaluation
 {
     bool        ok        = false;
-    wide        value;
+    DWide       value;
     bool        overshift = false;
     std::string error;
 };
@@ -234,23 +263,25 @@ struct wide_evaluation
  *         wider than an integer, a quotient of any, BIT or GENMASK past
  *         the width. `overshift` reports a shift past the width.
  */
-D_NODISCARD wide_evaluation evaluate_wide(
-    const expression&  _expression,
-    const wide_lookup& _lookup,
+D_NODISCARD
+DWideEvaluation
+evaluate_wide(
+    const DExpression& _expression,
+    const DWideLookup& _lookup,
     int                _width
 );
 
 // 2.3    Printing
 //------------------------------------------------------------------------------
 // 2.3.1
-// literal_printer
+// DLiteralPrinter
 //   type: prints a literal the way the generated header wants it.
-using literal_printer = std::function<std::string(u64 _value)>;
+using DLiteralPrinter = std::function<std::string(DU64 _value)>;
 
 // 2.3.2
-// name_printer
+// DNamePrinter
 //   type: prints a name: a symbol's local name becomes its macro name.
-using name_printer = std::function<std::string(const std::string& _name)>;
+using DNamePrinter = std::function<std::string(const std::string& _name)>;
 
 /**
  * @brief Prints an expression back as C.
@@ -266,11 +297,13 @@ using name_printer = std::function<std::string(const std::string& _name)>;
  * @return the C text, or the empty string for an expression that did not
  *         parse.
  */
-D_NODISCARD std::string print_c(
-    const expression&      _expression,
-    const name_printer&    _names,
-    const literal_printer& _literals,
-    const name_lookup&     _lookup
+D_NODISCARD
+std::string
+print_c(
+    const DExpression&     _expression,
+    const DNamePrinter&    _names,
+    const DLiteralPrinter& _literals,
+    const DNameLookup&     _lookup
 );
 
 

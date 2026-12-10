@@ -39,12 +39,12 @@
 * (mutable + unsynchronised => sequential).
 *
 *   The two axes (LEVEL and STRATEGY) are independent.  A
-* DCowArray<T, N, L, I, shared_lock_policy> is BOTH `shared` level AND
+* DCowArray<T, N, L, I, DSharedLockPolicy> is BOTH `shared` level AND
 * `cow` strategy.  An DAtomicArray<T, N> is `atomic_only` level AND
 * `atomic` strategy.
 *   Detection has two paths:
 *     1. Tag-alias (preferred): containers expose
-*        `using concurrency_strategy_tag = locked_strategy_tag;`
+*        `using concurrency_strategy_tag = DLockedStrategyTag;`
 *        and the trait reads it directly.  Fast and unambiguous.
 *     2. Structural fallback: when no tag is present, the trait
 *        looks for canonical members (e.g. `lock_policy_type` +
@@ -54,7 +54,7 @@
 * DEPENDENCIES:
 *   threadsafe_container_traits.hpp  - level detection, mutex extraction
 *   threadsafe.hpp                   - strategy primitives (DCowState,
-*                                      DRcuProtected, hazard_domain)
+*                                      DRcuProtected, DHazardDomain)
 *
 *            concurrency_strategy_traits.hpp
 *
@@ -122,7 +122,7 @@ NS_DJINTERP
 
 // DConcurrencyStrategy
 //   enum: classifies the synchronization strategy. Orthogonal to
-// thread_safety_level - the two axes combine to fully describe a container's
+// DThreadSafetyLevel - the two axes combine to fully describe a container's
 // concurrency.
 enum class DConcurrencyStrategy
 {
@@ -217,55 +217,55 @@ NS_INTERNAL
             DConcurrencyStrategy::none;
     };
 
-    // tag_to_strategy<locked_strategy_tag>
-    //   trait: the `locked_strategy_tag` case; it reports
+    // tag_to_strategy<DLockedStrategyTag>
+    //   trait: the `DLockedStrategyTag` case; it reports
     // `DConcurrencyStrategy::locked`.
     template<>
-    struct tag_to_strategy<locked_strategy_tag>
+    struct tag_to_strategy<DLockedStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::locked;
     };
 
-    // tag_to_strategy<cow_strategy_tag>
-    //   trait: the `cow_strategy_tag` case; it reports
+    // tag_to_strategy<DCowStrategyTag>
+    //   trait: the `DCowStrategyTag` case; it reports
     // `DConcurrencyStrategy::cow`.
     template<>
-    struct tag_to_strategy<cow_strategy_tag>
+    struct tag_to_strategy<DCowStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::cow;
     };
 
-    // tag_to_strategy<rcu_strategy_tag>
-    //   trait: the `rcu_strategy_tag` case; it reports
+    // tag_to_strategy<DRcuStrategyTag>
+    //   trait: the `DRcuStrategyTag` case; it reports
     // `DConcurrencyStrategy::rcu`.
     template<>
-    struct tag_to_strategy<rcu_strategy_tag>
+    struct tag_to_strategy<DRcuStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::rcu;
     };
 
-    // tag_to_strategy<atomic_strategy_tag>
-    //   trait: the `atomic_strategy_tag` case; it reports
+    // tag_to_strategy<DAtomicStrategyTag>
+    //   trait: the `DAtomicStrategyTag` case; it reports
     // `DConcurrencyStrategy::atomic`.
     template<>
-    struct tag_to_strategy<atomic_strategy_tag>
+    struct tag_to_strategy<DAtomicStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::atomic;
     };
 
     template<>
-    struct tag_to_strategy<hazard_strategy_tag>
+    struct tag_to_strategy<DHazardStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::hazard;
     };
 
     template<>
-    struct tag_to_strategy<hybrid_strategy_tag>
+    struct tag_to_strategy<DHybridStrategyTag>
     {
         static constexpr DConcurrencyStrategy value =
             DConcurrencyStrategy::hybrid;
@@ -273,7 +273,7 @@ NS_INTERNAL
 
     // safe_strategy_tag
     //   helper: yields Type::concurrency_strategy_tag if the alias exists,
-    // otherwise none_strategy_tag. The SFINAE indirection is required because
+    // otherwise DNoneStrategyTag. The SFINAE indirection is required because
     // `&&` short-
     // circuits value evaluation but NOT type instantiation
     // - a bare `typename Type::concurrency_strategy_tag` hard-fails for types
@@ -281,13 +281,13 @@ NS_INTERNAL
     // same expression. Using this helper makes the tag lookup always
     // well-formed; types without the alias
     // yield
-    // none_strategy_tag, which never matches any real strategy tag in the
+    // DNoneStrategyTag, which never matches any real strategy tag in the
     // per-predicate is_same<> checks.
     template<typename Type,
              bool = has_concurrency_strategy_tag_v<Type>>
     struct safe_strategy_tag
     {
-        using type = none_strategy_tag;
+        using type = DNoneStrategyTag;
     };
 
     // safe_strategy_tag<Type, true>
@@ -380,7 +380,7 @@ D_TYPE_TRAIT_DETECTED(has_atomic_load_at,
         std::declval<std::size_t>())))
 
 
-// --- hazard: container has a hazard_domain member type ---
+// --- hazard: container has a DHazardDomain member type ---
 
 D_TYPE_TRAIT_DETECTED(has_hazard_domain_type,
     typename Type::hazard_domain_type)
@@ -415,7 +415,7 @@ private:
         ( tag_present &&
           std::is_same<
               internal::safe_strategy_tag_t<clean_type>,
-              locked_strategy_tag>::value );
+              DLockedStrategyTag>::value );
 #else
     static const bool tag_present = false;
     static const bool by_tag      = false;
@@ -469,7 +469,7 @@ private:
         ( tag_present &&
           std::is_same<
               internal::safe_strategy_tag_t<clean_type>,
-              cow_strategy_tag>::value );
+              DCowStrategyTag>::value );
 #else
     static const bool tag_present = false;
     static const bool by_tag      = false;
@@ -507,7 +507,7 @@ private:
         ( tag_present &&
           std::is_same<
               internal::safe_strategy_tag_t<clean_type>,
-              rcu_strategy_tag>::value );
+              DRcuStrategyTag>::value );
 #else
     static const bool tag_present = false;
     static const bool by_tag      = false;
@@ -546,7 +546,7 @@ private:
         ( tag_present &&
           std::is_same<
               internal::safe_strategy_tag_t<clean_type>,
-              atomic_strategy_tag>::value );
+              DAtomicStrategyTag>::value );
 
     static constexpr bool by_structure =
         ( internal::value_is_atomic_check<clean_type>::value ||
@@ -585,7 +585,7 @@ private:
         ( tag_present &&
           std::is_same<
               internal::safe_strategy_tag_t<clean_type>,
-              hazard_strategy_tag>::value );
+              DHazardStrategyTag>::value );
 #else
     static const bool tag_present = false;
     static const bool by_tag      = false;
@@ -767,8 +767,8 @@ inline constexpr DConcurrencyStrategy concurrency_strategy_of_v =
 // that tuple first-class, so a container's realisation can be read off its
 // strategy rather than restated by hand.
 //
-//   The four coordinate enums (concurrency_progress, concurrency_arity,
-// iteration_consistency, reclamation_obligation) are the shared concurrency
+//   The four coordinate enums (DConcurrencyProgress, DConcurrencyArity,
+// DIterationConsistency, DReclamationObligation) are the shared concurrency
 // VOCABULARY and are defined once in concurrency_strategy_tags.hpp (included
 // above), so the lower mechanism layer can name a progress grade without a
 // cycle.  This header owns only the strategy -> signature MAPPING and the
@@ -782,11 +782,11 @@ inline constexpr DConcurrencyStrategy concurrency_strategy_of_v =
 // copy-on-write and RCU are wait-free for readers while serializing writers).
 struct DConcurrencySignature
 {
-    concurrency_progress::value   read_progress;
-    concurrency_progress::value   write_progress;
-    concurrency_arity::value      arity;
-    iteration_consistency::value  iteration;
-    reclamation_obligation::value reclamation;
+    DConcurrencyProgress::value   read_progress;
+    DConcurrencyProgress::value   write_progress;
+    DConcurrencyArity::value      arity;
+    DIterationConsistency::value  iteration;
+    DReclamationObligation::value reclamation;
 };
 
 
@@ -804,11 +804,11 @@ NS_INTERNAL
         // that is a property of the VALUE, tested by is_vacuously_concurrent,
         // not of this strategy classification.)
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::sequential,
-            concurrency_progress::sequential,
-            concurrency_arity::swmr,
-            iteration_consistency::inconsistent,
-            reclamation_obligation::none
+            DConcurrencyProgress::sequential,
+            DConcurrencyProgress::sequential,
+            DConcurrencyArity::swmr,
+            DIterationConsistency::inconsistent,
+            DReclamationObligation::none
         };
     };
 
@@ -819,18 +819,18 @@ NS_INTERNAL
     // lock, so no agent can hold a stale reference.
     // concurrency_signature_for<DConcurrencyStrategy::locked>
     //   trait: the `DConcurrencyStrategy::locked` case; it reports `{
-    // concurrency_progress::blocking,
-    // concurrency_arity::mwmr, iteration_consistency::snapshot,
-    // reclamation_obligation::individual }`.
+    // DConcurrencyProgress::blocking,
+    // DConcurrencyArity::mwmr, DIterationConsistency::snapshot,
+    // DReclamationObligation::individual }`.
     template<>
     struct concurrency_signature_for<DConcurrencyStrategy::locked>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::blocking,
-            concurrency_progress::blocking,
-            concurrency_arity::mwmr,
-            iteration_consistency::snapshot,
-            reclamation_obligation::individual
+            DConcurrencyProgress::blocking,
+            DConcurrencyProgress::blocking,
+            DConcurrencyArity::mwmr,
+            DIterationConsistency::snapshot,
+            DReclamationObligation::individual
         };
     };
 
@@ -844,11 +844,11 @@ NS_INTERNAL
     struct concurrency_signature_for<DConcurrencyStrategy::cow>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::wait_free,
-            concurrency_progress::lock_free,
-            concurrency_arity::swmr,
-            iteration_consistency::snapshot,
-            reclamation_obligation::reference_count
+            DConcurrencyProgress::wait_free,
+            DConcurrencyProgress::lock_free,
+            DConcurrencyArity::swmr,
+            DIterationConsistency::snapshot,
+            DReclamationObligation::reference_count
         };
     };
 
@@ -861,11 +861,11 @@ NS_INTERNAL
     struct concurrency_signature_for<DConcurrencyStrategy::rcu>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::wait_free,
-            concurrency_progress::blocking,
-            concurrency_arity::swmr,
-            iteration_consistency::weakly_consistent,
-            reclamation_obligation::grace_period
+            DConcurrencyProgress::wait_free,
+            DConcurrencyProgress::blocking,
+            DConcurrencyArity::swmr,
+            DIterationConsistency::weakly_consistent,
+            DReclamationObligation::grace_period
         };
     };
 
@@ -877,11 +877,11 @@ NS_INTERNAL
     struct concurrency_signature_for<DConcurrencyStrategy::atomic>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::lock_free,
-            concurrency_progress::lock_free,
-            concurrency_arity::mwmr,
-            iteration_consistency::weakly_consistent,
-            reclamation_obligation::none
+            DConcurrencyProgress::lock_free,
+            DConcurrencyProgress::lock_free,
+            DConcurrencyArity::mwmr,
+            DIterationConsistency::weakly_consistent,
+            DReclamationObligation::none
         };
     };
 
@@ -893,11 +893,11 @@ NS_INTERNAL
     struct concurrency_signature_for<DConcurrencyStrategy::hazard>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::lock_free,
-            concurrency_progress::lock_free,
-            concurrency_arity::mwmr,
-            iteration_consistency::weakly_consistent,
-            reclamation_obligation::hazard
+            DConcurrencyProgress::lock_free,
+            DConcurrencyProgress::lock_free,
+            DConcurrencyArity::mwmr,
+            DIterationConsistency::weakly_consistent,
+            DReclamationObligation::hazard
         };
     };
 
@@ -909,11 +909,11 @@ NS_INTERNAL
     struct concurrency_signature_for<DConcurrencyStrategy::hybrid>
     {
         static constexpr DConcurrencySignature value = {
-            concurrency_progress::blocking,
-            concurrency_progress::blocking,
-            concurrency_arity::mwmr,
-            iteration_consistency::weakly_consistent,
-            reclamation_obligation::individual
+            DConcurrencyProgress::blocking,
+            DConcurrencyProgress::blocking,
+            DConcurrencyArity::mwmr,
+            DIterationConsistency::weakly_consistent,
+            DReclamationObligation::individual
         };
     };
 
@@ -941,29 +941,29 @@ inline constexpr DConcurrencySignature concurrency_signature_of_v =
 // read_progress_of / write_progress_of
 //   trait: the per-side progress grade of Type's realisation.
 template<typename Type>
-inline constexpr concurrency_progress::value read_progress_of_v =
+inline constexpr DConcurrencyProgress::value read_progress_of_v =
     concurrency_signature_of<Type>::value.read_progress;
 
 template<typename Type>
-inline constexpr concurrency_progress::value write_progress_of_v =
+inline constexpr DConcurrencyProgress::value write_progress_of_v =
     concurrency_signature_of<Type>::value.write_progress;
 
 // concurrency_arity_of
 //   trait: the interface arity (SWMR / MWMR) of Type's realisation.
 template<typename Type>
-inline constexpr concurrency_arity::value concurrency_arity_of_v =
+inline constexpr DConcurrencyArity::value concurrency_arity_of_v =
     concurrency_signature_of<Type>::value.arity;
 
 // iteration_consistency_of
 //   trait: the overlap-semantics of a concurrent traversal of Type.
 template<typename Type>
-inline constexpr iteration_consistency::value iteration_consistency_of_v =
+inline constexpr DIterationConsistency::value iteration_consistency_of_v =
     concurrency_signature_of<Type>::value.iteration;
 
 // reclamation_obligation_of
 //   trait: the safe-reclamation discipline Type owes.
 template<typename Type>
-inline constexpr reclamation_obligation::value reclamation_obligation_of_v =
+inline constexpr DReclamationObligation::value reclamation_obligation_of_v =
     concurrency_signature_of<Type>::value.reclamation;
 
 // is_lock_free_container / is_wait_free_reader_container
@@ -972,18 +972,18 @@ inline constexpr reclamation_obligation::value reclamation_obligation_of_v =
 // wait-free (the property COW and RCU buy).
 template<typename Type>
 inline constexpr bool is_lock_free_container_v =
-    ( read_progress_of_v<Type>  >= concurrency_progress::lock_free &&
-      write_progress_of_v<Type> >= concurrency_progress::lock_free );
+    ( read_progress_of_v<Type>  >= DConcurrencyProgress::lock_free &&
+      write_progress_of_v<Type> >= DConcurrencyProgress::lock_free );
 
 template<typename Type>
 inline constexpr bool is_wait_free_reader_container_v =
-    ( read_progress_of_v<Type> == concurrency_progress::wait_free );
+    ( read_progress_of_v<Type> == DConcurrencyProgress::wait_free );
 
 // offers_snapshot_iteration_v
 //   trait: true if a concurrent traversal sees one frozen value.
 template<typename Type>
 inline constexpr bool offers_snapshot_iteration_v =
-    ( iteration_consistency_of_v<Type> == iteration_consistency::snapshot );
+    ( iteration_consistency_of_v<Type> == DIterationConsistency::snapshot );
 
 #endif  // C++11
 
@@ -1012,7 +1012,7 @@ struct DContainerConcurrencyClass
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     // level (forwarded from threadsafe traits)
-    static constexpr thread_safety_level::value level =
+    static constexpr DThreadSafetyLevel::value level =
         container_thread_safety_level_v<Type>;
 
     // aggregate concurrency (monograph axis)
@@ -1028,15 +1028,15 @@ struct DContainerConcurrencyClass
     // monograph signature (progress / arity / iteration / reclamation)
     static constexpr DConcurrencySignature         signature =
         concurrency_signature_of_v<Type>;
-    static constexpr concurrency_progress::value   read_progress =
+    static constexpr DConcurrencyProgress::value   read_progress =
         signature.read_progress;
-    static constexpr concurrency_progress::value   write_progress =
+    static constexpr DConcurrencyProgress::value   write_progress =
         signature.write_progress;
-    static constexpr concurrency_arity::value      arity =
+    static constexpr DConcurrencyArity::value      arity =
         signature.arity;
-    static constexpr iteration_consistency::value  iteration =
+    static constexpr DIterationConsistency::value  iteration =
         signature.iteration;
-    static constexpr reclamation_obligation::value reclamation =
+    static constexpr DReclamationObligation::value reclamation =
         signature.reclamation;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 };

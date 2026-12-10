@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 1.  THE MEDIUM, READER SIDE
     -----------------------
     1.  Types
-         1.  byte
+         1.  DByte
          2.  DByteString
          3.  DDecodeLengthType
 2.  THE READER
@@ -126,7 +126,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  THE MEDIUM, READER SIDE
 //==============================================================================
-//   byte and DByteString are the same medium encode.hpp names; declared here
+//   DByte and DByteString are the same medium encode.hpp names; declared here
 // too so this header stands alone. Identical using aliases are compatible, so
 // the two coexist when both headers are included.
 
@@ -134,14 +134,17 @@ NS_DJINTERP
 // 1.1    Types
 //------------------------------------------------------------------------------
 // 1.1.1
-// byte
+// DByte
 //   type: one octet of the binary medium.
-using byte = unsigned char;
+using DByte = unsigned char;
+
+// old name, until 0.9.0-rc.1
+using byte = DByte;
 
 // 1.1.2
 // DByteString
 //   type: a finite run of bytes - the concrete realisation of B*.
-using DByteString = std::vector<byte>;
+using DByteString = std::vector<DByte>;
 
 // byte_string
 //   type: DByteString's old name, until 0.9.0-rc.1.
@@ -184,10 +187,10 @@ public:
           m_good(true)
     {}
 
-    // over a raw byte range [ _data, _data + _size )
+    // over a raw DByte range [ _data, _data + _size )
     D_CONSTEXPR
     DByteReader(
-        const byte* _data,
+        const DByte* _data,
         size_type   _size
     )
         : m_cur(_data),
@@ -253,7 +256,7 @@ public:
      *       cleared.
      */
     bool take(
-        byte*     _out,
+        DByte*     _out,
         size_type _n
     )
     {
@@ -283,8 +286,8 @@ public:
     }
 
 private:
-    const byte* m_cur;
-    const byte* m_end;
+    const DByte* m_cur;
+    const DByte* m_end;
     bool        m_good;
 };
 
@@ -405,7 +408,7 @@ NS_INTERNAL
             return false;
         }
 
-        byte tmp[8] = {0};
+        DByte tmp[8] = {0};
 
         // pull the raw field; underflow fails the whole decode
         if (!_reader.take(tmp,
@@ -584,7 +587,7 @@ NS_INTERNAL
             DByteReader& _reader
         )
         {
-            byte b = 0;
+            DByte b = 0;
 
             // no byte left
             if (!_reader.take(&b,

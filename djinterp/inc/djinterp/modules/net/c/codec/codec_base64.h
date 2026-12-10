@@ -13,11 +13,29 @@
 * the length the output needs even when the buffer is too small; a call with
 * no buffer at all measures. A refused input writes nothing.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_base64.h"
+*     size_t need = d_net_base64_encoded_length(size,
+*                                               D_NET_BASE64_STANDARD);
+*     d_net_base64_encode(d_pack_bytes_from_span(data, size),
+*                         D_NET_BASE64_STANDARD, text, capacity, &length);
+*   A call with no buffer measures; a refused input writes nothing.
+*
+* OPTIONS
+* -------
+*   Each call's flags choose the variant: D_NET_BASE64_STANDARD, or any of
+* D_NET_BASE64_UNPADDED, _BLANKS, _CANONICAL and _MODIFIED.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_base64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -34,15 +52,15 @@ TABLE OF CONTENTS
     3.  Single characters
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_BASE64_H
-#define DJINTERP_C_NET_CODEC_CODEC_BASE64_H 1
+#ifndef DJINTERP_C_NET_CODEC_BASE64_H
+#define DJINTERP_C_NET_CODEC_BASE64_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
-#include "./codec_common.h"            // dj_net_codec_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "./codec_common.h"                  // dj_net_codec_error
 
 
 D_EXTERN_C_BEGIN
@@ -89,7 +107,9 @@ enum dj_net_base64_flag
  *         two either four, padded, or one more than their count, unpadded;
  *         or 0 if the length and a NUL after it would overflow a `size_t`.
  */
-D_NODISCARD size_t d_net_base64_encoded_length(
+D_NODISCARD
+size_t
+d_net_base64_encoded_length(
     size_t       _size,
     unsigned int _flags
 );
@@ -113,13 +133,16 @@ D_NODISCARD size_t d_net_base64_encoded_length(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument, an unknown
  *         flag, or an encoding too long for a `size_t`.
  */
-D_NODISCARD enum dj_net_codec_error d_net_base64_encode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_base64_encode(
     struct dj_pack_bytes _data,
     unsigned int         _flags,
     char*                _text,
     size_t               _capacity,
     size_t*              _length
 );
+
 /**
  * @brief Decodes base64 into octets.
  *
@@ -141,7 +164,9 @@ D_NODISCARD enum dj_net_codec_error d_net_base64_encode(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument or an
  *         unknown flag. Nothing is written unless the call succeeds.
  */
-D_NODISCARD enum dj_net_codec_error d_net_base64_decode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_base64_decode(
     struct dj_pack_text _text,
     unsigned int        _flags,
     void*               _data,
@@ -157,11 +182,16 @@ D_NODISCARD enum dj_net_codec_error d_net_base64_decode(
 //   d_net_base64_digit gives the character for a six-bit value, or '\0' for a
 // value past 63; d_net_base64_value gives a character's six-bit value, or -1
 // for a character outside the alphabet, '=' included.
-D_NODISCARD char d_net_base64_digit(
+D_NODISCARD
+char
+d_net_base64_digit(
     unsigned int _sextet,
     unsigned int _flags
 );
-D_NODISCARD int d_net_base64_value(
+
+D_NODISCARD
+int
+d_net_base64_value(
     char         _c,
     unsigned int _flags
 );
@@ -170,4 +200,4 @@ D_NODISCARD int d_net_base64_value(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_BASE64_H
+#endif  // DJINTERP_C_NET_CODEC_BASE64_H

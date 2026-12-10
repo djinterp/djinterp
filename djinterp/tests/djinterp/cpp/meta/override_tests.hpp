@@ -323,7 +323,7 @@ template<typename _B,
          typename _D>
 struct ov_merge_payloads
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 // ov_merge_payloads (matching pair)
@@ -597,7 +597,7 @@ template<typename _Policy,
          typename _D>
 struct ov_lazy_delta_only<true, _Policy, _D>
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 
@@ -666,7 +666,7 @@ struct ov_append_kept<ov_list<_Kept...>, _Type>
 // ov_append_kept (drop case)
 //   trait: `dropped` leaves the accumulator untouched.
 template<typename... _Kept>
-struct ov_append_kept<ov_list<_Kept...>, dropped>
+struct ov_append_kept<ov_list<_Kept...>, DDropped>
 {
     using type = ov_list<_Kept...>;
 };

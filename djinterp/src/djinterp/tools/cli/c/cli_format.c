@@ -56,7 +56,8 @@ d_cli_help_width
 page bound for anything else, the fixed width, so a captured page does not
 depend on the window it was captured in.
 */
-size_t d_cli_help_width(void)
+size_t
+d_cli_help_width(void)
 {
     // not a terminal: the fixed width
     if (!d_cli_is_terminal((int)D_CLI_STREAM_OUTPUT))
@@ -78,7 +79,6 @@ size_t d_cli_help_width(void)
              ? (size_t)D_INTERNAL_CLI_HELP_WIDTH_MAX
              : columns;
 }
-
 
 // d_cli_internal_exit_meanings
 //   constant: what each exit status of a program the kit made means
@@ -106,15 +106,18 @@ const char* const d_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS] =
  * @return its columns.
  */
 static
-size_t d_cli_internal_columns(
+size_t
+d_cli_internal_columns(
     const char* _text,
     size_t      _length
 )
 {
     size_t columns = 0u;
 
+    // each byte
     for (size_t index = 0u; index < _length; ++index)
     {
+        // one that does not continue a sequence: a column
         if (((unsigned char)_text[index] & 0xC0u) != 0x80u)
         {
             ++columns;
@@ -132,14 +135,19 @@ size_t d_cli_internal_columns(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_spaces(
+int
+d_cli_internal_spaces(
     struct dj_arg_buffer* _out,
     size_t                _count
 )
 {
     int status = D_ARG_OK;
 
-    for (size_t index = 0u; (status == D_ARG_OK) && (index < _count); ++index)
+    // each space, while the buffer holds
+    for (size_t index = 0u;
+         ( (status == D_ARG_OK) &&
+           (index < _count) );
+         ++index)
     {
         status = d_arg_buffer_append_char(_out,
                                           ' ');
@@ -156,7 +164,8 @@ int d_cli_internal_spaces(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_new_line(
+int
+d_cli_internal_new_line(
     struct dj_arg_buffer* _out,
     size_t                _indent
 )
@@ -180,7 +189,8 @@ int d_cli_internal_new_line(
  * @return the index just past the word.
  */
 static
-size_t d_cli_internal_word_end(
+size_t
+d_cli_internal_word_end(
     const char* _text,
     size_t      _index,
     size_t      _length
@@ -188,6 +198,7 @@ size_t d_cli_internal_word_end(
 {
     size_t end = _index;
 
+    // on to the next space, line break or end
     while ( (end < _length)     &&
             (_text[end] != ' ') &&
             (_text[end] != '\n') )
@@ -213,7 +224,8 @@ size_t d_cli_internal_word_end(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_wrap(
+int
+d_cli_internal_wrap(
     struct dj_arg_buffer* _out,
     const char*           _text,
     size_t                _length,
@@ -227,6 +239,7 @@ int d_cli_internal_wrap(
     bool   fresh  = true;   // nothing yet on this line of the text
     int    status = D_ARG_OK;
 
+    // each word and each run of spaces, while the buffer holds
     while ( (status == D_ARG_OK) &&
             (index < _length) )
     {
@@ -266,14 +279,13 @@ int d_cli_internal_wrap(
                                        _text + index,
                                        end - index)
                  : status;
-        at    += columns;
+        at     += columns;
         fresh  = (own);
         index  = (own) ? (index + 1u) : end;
     }
 
     return status;
 }
-
 
 //==============================================================================
 // 3.  ENTRIES
@@ -286,7 +298,8 @@ int d_cli_internal_wrap(
  * @return `true` if it is shown.
  */
 static
-bool d_cli_internal_shown_option(
+bool
+d_cli_internal_shown_option(
     const struct dj_arg_option* _option
 )
 {
@@ -303,13 +316,14 @@ bool d_cli_internal_shown_option(
  * @return `true` if it is listed.
  */
 static
-bool d_cli_internal_shown_command(
+bool
+d_cli_internal_shown_command(
     const struct dj_arg_command* _command
 )
 {
-    return ( (!d_arg_command_is_option_group(_command))             &&
+    return ( (!d_arg_command_is_option_group(_command)) &&
              ( (_command->group == NULL) ||
-               (_command->group[0] != '\0') )                       &&
+               (_command->group[0] != '\0') )           &&
              (!d_arg_command_has_flag(_command,
                                       D_ARG_COMMAND_DISABLED)) );
 }
@@ -322,7 +336,8 @@ bool d_cli_internal_shown_command(
  * @return the placeholder.
  */
 static
-const char* d_cli_internal_placeholder(
+const char*
+d_cli_internal_placeholder(
     const struct dj_arg_option* _option
 )
 {
@@ -342,7 +357,8 @@ const char* d_cli_internal_placeholder(
  * @return `true` if `[=TYPE]` follows it.
  */
 static
-bool d_cli_internal_optional_value(
+bool
+d_cli_internal_optional_value(
     const struct dj_arg_option* _option,
     const char*                 _name
 )
@@ -355,11 +371,13 @@ bool d_cli_internal_optional_value(
         return false;
     }
 
+    // each of the flag's long names
     for (size_t index = 0u; index < _option->flag_names.count; ++index)
     {
+        // this one, with a default value other than false
         if ( (strcmp(_option->flag_names.items[index],
-                     _name) == 0)                          &&
-             (index < _option->flag_values.count)          &&
+                     _name) == 0)                 &&
+             (index < _option->flag_values.count) &&
              (strcmp(_option->flag_values.items[index],
                      "false") != 0) )
         {
@@ -379,15 +397,18 @@ bool d_cli_internal_optional_value(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_short_names(
+int
+d_cli_internal_short_names(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
 {
     int status = D_ARG_OK;
 
+    // each short name, after a comma but the first
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->short_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->short_names.count) );
          ++index)
     {
         status = d_arg_buffer_printf(_out,
@@ -413,7 +434,8 @@ int d_cli_internal_short_names(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_long_names(
+int
+d_cli_internal_long_names(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -423,8 +445,10 @@ int d_cli_internal_long_names(
     bool              first  = (_option->short_names.count == 0u);
     int               status = D_ARG_OK;
 
+    // each long name, after a comma but the first
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->long_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->long_names.count) );
          ++index)
     {
         const char* const name = _option->long_names.items[index];
@@ -465,7 +489,8 @@ int d_cli_internal_long_names(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_option_left(
+int
+d_cli_internal_option_left(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -492,8 +517,8 @@ int d_cli_internal_option_left(
              : status;
 
     // a short name alone takes its value after a space
-    return ( (status == D_ARG_OK)              &&
-             (_option->expected_max != 0)      &&
+    return ( (status == D_ARG_OK)         &&
+             (_option->expected_max != 0) &&
              (_option->long_names.count == 0u) )
            ? d_arg_buffer_printf(_out,
                                  " %s",
@@ -510,7 +535,8 @@ int d_cli_internal_option_left(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_option_right(
+int
+d_cli_internal_option_right(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -519,9 +545,9 @@ int d_cli_internal_option_right(
                                           d_arg_option_description(_option));
 
     // the default, for an option that takes a value
-    if ( (status == D_ARG_OK)                   &&
-         (_option->expected_max != 0)           &&
-         (_option->default_text != NULL)        &&
+    if ( (status == D_ARG_OK)            &&
+         (_option->expected_max != 0)    &&
+         (_option->default_text != NULL) &&
          (_option->default_text[0] != '\0') )
     {
         status = d_arg_buffer_printf(_out,
@@ -572,11 +598,13 @@ struct dj_cli_internal_page
  *                          the page.
  */
 static
-void d_cli_internal_section(
+void
+d_cli_internal_section(
     struct dj_cli_internal_page* _page,
     const char*                  _heading
 )
 {
+    // a heading, where the page has room
     if (_page->sections < D_INTERNAL_CLI_ENTRIES_MAX)
     {
         _page->headings[_page->sections++] = _heading;
@@ -593,7 +621,8 @@ void d_cli_internal_section(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_add_option(
+int
+d_cli_internal_add_option(
     struct dj_cli_internal_page* _page,
     const struct dj_arg_option*  _option
 )
@@ -606,7 +635,6 @@ int d_cli_internal_add_option(
     }
 
     struct dj_cli_internal_entry* const entry = &_page->entries[_page->count];
-    struct dj_arg_buffer                right = D_ARG_BUFFER_INIT;
 
     entry->section = _page->sections - 1u;
     entry->left    = _page->scratch.length;
@@ -615,21 +643,24 @@ int d_cli_internal_add_option(
                                             &_page->scratch);
 
     entry->left_length = _page->scratch.length - entry->left;
-    status             = (status == D_ARG_OK)
-                         ? d_cli_internal_option_right(_option,
-                                                       &right)
-                         : status;
-    entry->right       = _page->scratch.length;
-    status             = ( (status == D_ARG_OK) &&
-                           (right.length > 0u) )
-                         ? d_arg_buffer_append(&_page->scratch,
-                                               right.data,
-                                               right.length)
-                         : status;
+
+    struct dj_arg_buffer right = D_ARG_BUFFER_INIT;
+    status              = (status == D_ARG_OK)
+                          ? d_cli_internal_option_right(_option,
+                                                        &right)
+                          : status;
+    entry->right        = _page->scratch.length;
+    status              = ( (status == D_ARG_OK) &&
+                            (right.length > 0u) )
+                          ? d_arg_buffer_append(&_page->scratch,
+                                                right.data,
+                                                right.length)
+                          : status;
     entry->right_length = _page->scratch.length - entry->right;
 
     d_arg_buffer_release(&right);
 
+    // kept: counted
     if (status == D_ARG_OK)
     {
         ++_page->count;
@@ -647,7 +678,8 @@ int d_cli_internal_add_option(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_add_command(
+int
+d_cli_internal_add_command(
     struct dj_cli_internal_page* _page,
     const struct dj_arg_command* _command
 )
@@ -677,6 +709,7 @@ int d_cli_internal_add_command(
                           : status;
     entry->right_length = _page->scratch.length - entry->right;
 
+    // kept: counted
     if (status == D_ARG_OK)
     {
         ++_page->count;
@@ -684,7 +717,6 @@ int d_cli_internal_add_command(
 
     return status;
 }
-
 
 /**
  * @brief Adds an entry of the page's own to its current section: a name and
@@ -696,7 +728,8 @@ int d_cli_internal_add_command(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_add_text(
+int
+d_cli_internal_add_text(
     struct dj_cli_internal_page* _page,
     const char*                  _left,
     const char*                  _right
@@ -711,20 +744,21 @@ int d_cli_internal_add_text(
 
     struct dj_cli_internal_entry* const entry = &_page->entries[_page->count];
 
-    entry->section     = _page->sections - 1u;
-    entry->left        = _page->scratch.length;
+    entry->section = _page->sections - 1u;
+    entry->left    = _page->scratch.length;
 
     int status = d_arg_buffer_append_cstr(&_page->scratch,
                                           _left);
 
-    entry->left_length = _page->scratch.length - entry->left;
-    entry->right       = _page->scratch.length;
-    status             = (status == D_ARG_OK)
-                         ? d_arg_buffer_append_cstr(&_page->scratch,
-                                                    _right)
-                         : status;
+    entry->left_length  = _page->scratch.length - entry->left;
+    entry->right        = _page->scratch.length;
+    status              = (status == D_ARG_OK)
+                          ? d_arg_buffer_append_cstr(&_page->scratch,
+                                                     _right)
+                          : status;
     entry->right_length = _page->scratch.length - entry->right;
 
+    // kept: counted
     if (status == D_ARG_OK)
     {
         ++_page->count;
@@ -732,7 +766,6 @@ int d_cli_internal_add_text(
 
     return status;
 }
-
 
 //==============================================================================
 // 4.  THE PAGE
@@ -745,12 +778,15 @@ int d_cli_internal_add_text(
  * @return `true` if it has one.
  */
 static
-bool d_cli_internal_lists_commands(
+bool
+d_cli_internal_lists_commands(
     const struct dj_arg_command* _command
 )
 {
+    // each subcommand
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
+        // one help shows
         if (d_cli_internal_shown_command(_command->subcommands.items[index]))
         {
             return true;
@@ -770,7 +806,8 @@ bool d_cli_internal_lists_commands(
  * @return `true` if a subcommand is required.
  */
 static
-bool d_cli_internal_needs_command(
+bool
+d_cli_internal_needs_command(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command
 )
@@ -787,8 +824,10 @@ bool d_cli_internal_needs_command(
         const struct dj_cli_program* const program =
             (const struct dj_cli_program*)_formatter->context;
 
+        // each command the program handles
         for (size_t index = 0u; index < program->handler_count; ++index)
         {
+            // this one: required where it asks for a subcommand
             if (program->handlers[index].command == _command)
             {
                 return (_command->require_subcommand_min > 0u);
@@ -814,7 +853,8 @@ bool d_cli_internal_needs_command(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_usage_words(
+int
+d_cli_internal_usage_words(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _words
@@ -827,21 +867,23 @@ int d_cli_internal_usage_words(
     if ( (status == D_ARG_OK) &&
          (d_cli_internal_lists_commands(_command)) )
     {
-        status = d_arg_buffer_append_cstr(
-                     _words,
-                     (d_cli_internal_needs_command(_formatter,
-                                                   _command))
-                     ? " COMMAND [ARGUMENT]..."
-                     : " [COMMAND [ARGUMENT]...]");
+        status =
+            d_arg_buffer_append_cstr(_words,
+                                     (d_cli_internal_needs_command(_formatter,
+                                                                   _command))
+                                     ? " COMMAND [ARGUMENT]..."
+                                     : " [COMMAND [ARGUMENT]...]");
     }
 
     // each positional, in order
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         const struct dj_arg_option* const each = _command->options.items[index];
 
+        // a positional help shows
         if ( (!d_arg_option_is_positional(each)) ||
              (!d_cli_internal_shown_option(each)) )
         {
@@ -874,7 +916,8 @@ int d_cli_internal_usage_words(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_usage_line(
+int
+d_cli_internal_usage_line(
     struct dj_pack_text         _name,
     const struct dj_arg_buffer* _words,
     size_t                      _width,
@@ -919,7 +962,8 @@ int d_cli_internal_usage_line(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_append_line(
+int
+d_cli_internal_append_line(
     struct dj_arg_buffer*       _out,
     const struct dj_arg_buffer* _text
 )
@@ -948,7 +992,8 @@ int d_cli_internal_append_line(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_usage(
+int
+d_cli_internal_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -958,10 +1003,10 @@ int d_cli_internal_usage(
 {
     struct dj_arg_buffer own    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer words  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_command_usage(_command,
-                                                     d_arg_buffer_sink(&own));
-    const bool          stands = ( (status == D_ARG_OK) &&
-                                   (own.length > 0u) );
+    int                  status = d_arg_command_usage(_command,
+                                                      d_arg_buffer_sink(&own));
+    const bool           stands = ( (status == D_ARG_OK) &&
+                                    (own.length > 0u) );
 
     // the command's own usage stands for the line
     status = (status != D_ARG_OK)
@@ -996,7 +1041,8 @@ int d_cli_internal_usage(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_description(
+int
+d_cli_internal_description(
     const struct dj_arg_command* _command,
     size_t                       _width,
     struct dj_arg_buffer*        _out
@@ -1012,17 +1058,19 @@ int d_cli_internal_description(
     }
 
     struct dj_arg_buffer sentence = D_ARG_BUFFER_INIT;
-    int                 status   = d_arg_buffer_append(&sentence,
-                                                       text,
-                                                       length);
+    int                  status   = d_arg_buffer_append(&sentence,
+                                                        text,
+                                                        length);
 
-    if ( (status == D_ARG_OK)        &&
-         (sentence.data[0] >= 'a')   &&
+    // the first letter upper-cased
+    if ( (status == D_ARG_OK)      &&
+         (sentence.data[0] >= 'a') &&
          (sentence.data[0] <= 'z') )
     {
         sentence.data[0] = (char)(sentence.data[0] - 'a' + 'A');
     }
 
+    // back over the spaces and line breaks at the end
     while ( (length > 0u) &&
             ( (text[length - 1u] == ' ') ||
               (text[length - 1u] == '\n') ) )
@@ -1030,8 +1078,9 @@ int d_cli_internal_description(
         --length;
     }
 
-    if ( (status == D_ARG_OK)     &&
-         (length > 0u)            &&
+    // a full stop, where the text ends without a mark
+    if ( (status == D_ARG_OK)       &&
+         (length > 0u)              &&
          (text[length - 1u] != '.') &&
          (text[length - 1u] != '?') &&
          (text[length - 1u] != '!') &&
@@ -1073,7 +1122,8 @@ int d_cli_internal_description(
  * @return the group's name.
  */
 static
-const char* d_cli_internal_command_group(
+const char*
+d_cli_internal_command_group(
     const struct dj_arg_command* _command
 )
 {
@@ -1089,7 +1139,8 @@ const char* d_cli_internal_command_group(
  * @return the group's name.
  */
 static
-const char* d_cli_internal_option_group(
+const char*
+d_cli_internal_option_group(
     const struct dj_arg_option* _option
 )
 {
@@ -1109,12 +1160,14 @@ const char* d_cli_internal_option_group(
  * @param[in]     _name   the name.
  */
 static
-void d_cli_internal_remember(
+void
+d_cli_internal_remember(
     const char** _names,
     size_t*      _count,
     const char*  _name
 )
 {
+    // each name held
     for (size_t index = 0u; index < *_count; ++index)
     {
         // there already
@@ -1125,6 +1178,7 @@ void d_cli_internal_remember(
         }
     }
 
+    // a new one, where there is room
     if (*_count < (size_t)D_INTERNAL_CLI_GROUPS_MAX)
     {
         _names[(*_count)++] = _name;
@@ -1141,7 +1195,8 @@ void d_cli_internal_remember(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_arguments(
+int
+d_cli_internal_collect_arguments(
     const struct dj_arg_command* _command,
     struct dj_cli_internal_page* _page
 )
@@ -1149,8 +1204,10 @@ int d_cli_internal_collect_arguments(
     int  status  = D_ARG_OK;
     bool started = false;
 
+    // each option, while the buffer holds
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         const struct dj_arg_option* const each = _command->options.items[index];
@@ -1162,6 +1219,7 @@ int d_cli_internal_collect_arguments(
             continue;
         }
 
+        // the heading, before the first
         if (!started)
         {
             d_cli_internal_section(_page,
@@ -1185,20 +1243,22 @@ int d_cli_internal_collect_arguments(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_commands(
+int
+d_cli_internal_collect_commands(
     const struct dj_arg_command* _command,
     struct dj_cli_internal_page* _page
 )
 {
-    const char* groups[D_INTERNAL_CLI_GROUPS_MAX];
-    size_t      count  = 0u;
-    int         status = D_ARG_OK;
+    const char* groups[D_INTERNAL_CLI_GROUPS_MAX] = {0};
+    size_t      count                             = 0u;
 
+    // each subcommand's group, as help shows them
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
         const struct dj_arg_command* const each =
             _command->subcommands.items[index];
 
+        // one help shows
         if (d_cli_internal_shown_command(each))
         {
             d_cli_internal_remember(groups,
@@ -1207,20 +1267,27 @@ int d_cli_internal_collect_commands(
         }
     }
 
+    int status = D_ARG_OK;
+
+    // each group, in the order first met
     for (size_t known = 0u;
-         (status == D_ARG_OK) && (known < count);
+         ( (status == D_ARG_OK) &&
+           (known < count) );
          ++known)
     {
         d_cli_internal_section(_page,
                                groups[known]);
 
+        // each subcommand
         for (size_t index = 0u;
-             (status == D_ARG_OK) && (index < _command->subcommands.count);
+             ( (status == D_ARG_OK) &&
+               (index < _command->subcommands.count) );
              ++index)
         {
             const struct dj_arg_command* const each =
                 _command->subcommands.items[index];
 
+            // one help shows, in this group
             if ( (d_cli_internal_shown_command(each)) &&
                  (strcmp(d_cli_internal_command_group(each),
                          groups[known]) == 0) )
@@ -1245,7 +1312,8 @@ int d_cli_internal_collect_commands(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_group(
+int
+d_cli_internal_collect_group(
     const struct dj_arg_command* _command,
     const char*                  _group,
     bool                         _standard,
@@ -1254,20 +1322,23 @@ int d_cli_internal_collect_group(
 {
     int status = D_ARG_OK;
 
+    // each option, while the buffer holds
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         const struct dj_arg_option* const each     =
             _command->options.items[index];
-        const bool                       standard =
+        const bool                        standard =
             ( (each == _command->help)     ||
               (each == _command->help_all) ||
               (each == _command->version) );
 
-        if ( (!d_arg_option_is_positional(each))  &&
-             (d_cli_internal_shown_option(each))  &&
-             (standard == _standard)              &&
+        // a named option help shows, standard or not as asked, in the group
+        if ( (!d_arg_option_is_positional(each)) &&
+             (d_cli_internal_shown_option(each)) &&
+             (standard == _standard)             &&
              (strcmp(d_cli_internal_option_group(each),
                      _group) == 0) )
         {
@@ -1288,7 +1359,8 @@ int d_cli_internal_collect_group(
  * @return `true` if it is.
  */
 static
-bool d_cli_internal_reads_responses(
+bool
+d_cli_internal_reads_responses(
     const struct dj_arg_formatter* _formatter
 )
 {
@@ -1296,8 +1368,8 @@ bool d_cli_internal_reads_responses(
     const struct dj_cli_program* const program =
         (const struct dj_cli_program*)_formatter->context;
 
-    return ( (program != NULL)                                      &&
-             (program->parser != NULL)                              &&
+    return ( (program != NULL)         &&
+             (program->parser != NULL) &&
              ((program->flags & D_CLI_PROGRAM_RESPONSE_FILES) != 0u) );
 #else
     (void)_formatter;
@@ -1313,7 +1385,8 @@ bool d_cli_internal_reads_responses(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_add_responses(
+int
+d_cli_internal_add_responses(
     struct dj_cli_internal_page* _page
 )
 {
@@ -1331,7 +1404,8 @@ int d_cli_internal_add_responses(
  * @return the parent, or NULL.
  */
 static
-const struct dj_arg_command* d_cli_internal_above(
+const struct dj_arg_command*
+d_cli_internal_above(
     const struct dj_arg_command* _command
 )
 {
@@ -1355,7 +1429,8 @@ const struct dj_arg_command* d_cli_internal_above(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_options(
+int
+d_cli_internal_collect_options(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_cli_internal_page*   _page
@@ -1364,15 +1439,15 @@ int d_cli_internal_collect_options(
     const bool responses = ( (d_cli_internal_reads_responses(_formatter)) &&
                              (d_cli_internal_above(_command) == NULL) );
 
-    const char* groups[D_INTERNAL_CLI_GROUPS_MAX];
-    size_t      count  = 0u;
-    int         status = D_ARG_OK;
-    bool        said   = false;
+    const char* groups[D_INTERNAL_CLI_GROUPS_MAX] = {0};
+    size_t      count                             = 0u;
 
+    // each option's group, as help shows them
     for (size_t index = 0u; index < _command->options.count; ++index)
     {
         const struct dj_arg_option* const each = _command->options.items[index];
 
+        // a named option help shows
         if ( (!d_arg_option_is_positional(each)) &&
              (d_cli_internal_shown_option(each)) )
         {
@@ -1382,8 +1457,13 @@ int d_cli_internal_collect_options(
         }
     }
 
+    int  status = D_ARG_OK;
+    bool said   = false;
+
+    // each group, in the order first met
     for (size_t known = 0u;
-         (status == D_ARG_OK) && (known < count);
+         ( (status == D_ARG_OK) &&
+           (known < count) );
          ++known)
     {
         d_cli_internal_section(_page,
@@ -1431,15 +1511,18 @@ int d_cli_internal_collect_options(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_option_groups(
+int
+d_cli_internal_collect_option_groups(
     const struct dj_arg_command* _command,
     struct dj_cli_internal_page* _page
 )
 {
     int status = D_ARG_OK;
 
+    // each option group, while the buffer holds
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* const group =
@@ -1456,8 +1539,10 @@ int d_cli_internal_collect_option_groups(
         d_cli_internal_section(_page,
                                d_arg_command_group(group));
 
+        // each of its options help shows
         for (size_t at = 0u;
-             (status == D_ARG_OK) && (at < group->options.count);
+             ( (status == D_ARG_OK) &&
+               (at < group->options.count) );
              ++at)
         {
             status = (d_cli_internal_shown_option(group->options.items[at]))
@@ -1484,7 +1569,8 @@ int d_cli_internal_collect_option_groups(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_held(
+int
+d_cli_internal_collect_held(
     const struct dj_arg_command* _holder,
     const struct dj_arg_command* _above,
     struct dj_cli_internal_page* _page,
@@ -1493,12 +1579,15 @@ int d_cli_internal_collect_held(
 {
     int status = D_ARG_OK;
 
+    // each option, while the buffer holds
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _holder->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _holder->options.count) );
          ++index)
     {
         const struct dj_arg_option* const each = _holder->options.items[index];
 
+        // only a named option help shows, not the standard ones
         if ( (d_arg_option_is_positional(each))   ||
              (!d_cli_internal_shown_option(each)) ||
              (each == _above->help)               ||
@@ -1508,6 +1597,7 @@ int d_cli_internal_collect_held(
             continue;
         }
 
+        // the heading, before the first
         if (!*_started)
         {
             d_cli_internal_section(_page,
@@ -1534,7 +1624,8 @@ int d_cli_internal_collect_held(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect_global(
+int
+d_cli_internal_collect_global(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_cli_internal_page*   _page
@@ -1543,8 +1634,10 @@ int d_cli_internal_collect_global(
     int  status  = D_ARG_OK;
     bool started = false;
 
+    // each command above, nearest first
     for (const struct dj_arg_command* above = d_cli_internal_above(_command);
-         (status == D_ARG_OK) && (above != NULL);
+         ( (status == D_ARG_OK) &&
+           (above != NULL) );
          above = d_cli_internal_above(above))
     {
         status = d_cli_internal_collect_held(above,
@@ -1554,7 +1647,8 @@ int d_cli_internal_collect_global(
 
         // each option group of the command above, enabled
         for (size_t index = 0u;
-             (status == D_ARG_OK) && (index < above->subcommands.count);
+             ( (status == D_ARG_OK) &&
+               (index < above->subcommands.count) );
              ++index)
         {
             const struct dj_arg_command* const group =
@@ -1572,10 +1666,11 @@ int d_cli_internal_collect_global(
     }
 
     // `@FILE`, with the options the program reads wherever they stand
-    if ( (status == D_ARG_OK)                           &&
-         (d_cli_internal_above(_command) != NULL)       &&
+    if ( (status == D_ARG_OK)                     &&
+         (d_cli_internal_above(_command) != NULL) &&
          (d_cli_internal_reads_responses(_formatter)) )
     {
+        // the heading, where no global option gave it
         if (!started)
         {
             d_cli_internal_section(_page,
@@ -1599,7 +1694,8 @@ int d_cli_internal_collect_global(
  * @return D_ARG_OK, or the scratch buffer's status.
  */
 static
-int d_cli_internal_collect(
+int
+d_cli_internal_collect(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_cli_internal_page*   _page
@@ -1637,19 +1733,22 @@ int d_cli_internal_collect(
  * @param[in,out] _page  the page.
  */
 static
-void d_cli_internal_choose_column(
+void
+d_cli_internal_choose_column(
     struct dj_cli_internal_page* _page
 )
 {
     size_t widest = 0u;
 
+    // each entry
     for (size_t index = 0u; index < _page->count; ++index)
     {
         const struct dj_cli_internal_entry* const each = &_page->entries[index];
-        const size_t columns = d_cli_internal_columns(
-                                   _page->scratch.data + each->left,
+        const size_t                              columns =
+            d_cli_internal_columns(_page->scratch.data + each->left,
                                    each->left_length);
 
+        // the widest left that leaves room for the right
         if ( (columns + 4u <= (size_t)D_INTERNAL_CLI_HELP_COLUMN_MAX) &&
              (columns > widest) )
         {
@@ -1675,7 +1774,8 @@ void d_cli_internal_choose_column(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_entry_line(
+int
+d_cli_internal_entry_line(
     const struct dj_cli_internal_page*  _page,
     const struct dj_cli_internal_entry* _entry,
     struct dj_arg_buffer*               _out
@@ -1729,26 +1829,32 @@ int d_cli_internal_entry_line(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_sections(
+int
+d_cli_internal_sections(
     const struct dj_cli_internal_page* _page,
     struct dj_arg_buffer*              _out
 )
 {
     int status = D_ARG_OK;
 
+    // each section, while the buffer holds
     for (size_t section = 0u;
-         (status == D_ARG_OK) && (section < _page->sections);
+         ( (status == D_ARG_OK) &&
+           (section < _page->sections) );
          ++section)
     {
         bool headed = false;
 
+        // each entry
         for (size_t index = 0u;
-             (status == D_ARG_OK) && (index < _page->count);
+             ( (status == D_ARG_OK) &&
+               (index < _page->count) );
              ++index)
         {
             const struct dj_cli_internal_entry* const each =
                 &_page->entries[index];
 
+            // one in another section
             if (each->section != section)
             {
                 continue;
@@ -1782,7 +1888,8 @@ int d_cli_internal_sections(
  * @return D_ARG_OK, or the buffer's status.
  */
 static
-int d_cli_internal_exit_statuses(
+int
+d_cli_internal_exit_statuses(
     size_t                _width,
     struct dj_arg_buffer* _out
 )
@@ -1791,8 +1898,10 @@ int d_cli_internal_exit_statuses(
     int          status = d_arg_buffer_append_cstr(_out,
                                                    "\nExit status:\n");
 
+    // each exit status and what it means
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < count);
+         ( (status == D_ARG_OK) &&
+           (index < count) );
          ++index)
     {
         const char* const meaning = d_cli_internal_exit_meanings[index];
@@ -1828,7 +1937,8 @@ int d_cli_internal_exit_statuses(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_footer(
+int
+d_cli_internal_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     size_t                         _width,
@@ -1836,10 +1946,11 @@ int d_cli_internal_footer(
 )
 {
     struct dj_arg_buffer footer = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_command_footer(_command,
-                                                      d_arg_buffer_sink(
-                                                          &footer));
+    int                  status = d_arg_command_footer(_command,
+                                                       d_arg_buffer_sink(
+                                                           &footer));
 
+    // back over the line breaks at the end
     while ( (footer.length > 0u) &&
             (footer.data[footer.length - 1u] == '\n') )
     {
@@ -1869,8 +1980,8 @@ int d_cli_internal_footer(
     d_arg_buffer_release(&footer);
 
     // the root of a program the kit made: what its exit statuses mean
-    return ( (status == D_ARG_OK)            &&
-             (_command->parent == NULL)      &&
+    return ( (status == D_ARG_OK)       &&
+             (_command->parent == NULL) &&
              (_formatter->context != NULL) )
            ? d_cli_internal_exit_statuses(_width,
                                           _out)
@@ -1888,7 +1999,8 @@ int d_cli_internal_footer(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_lay_out(
+int
+d_cli_internal_lay_out(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -1941,7 +2053,8 @@ int d_cli_internal_lay_out(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_make_help(
+int
+d_cli_internal_make_help(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -2006,7 +2119,8 @@ int d_cli_internal_make_help(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_make_usage(
+int
+d_cli_internal_make_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -2070,15 +2184,20 @@ const struct dj_arg_formatter_vtable d_cli_formatter_steps =
  * @return `true` if it is.
  */
 static
-bool d_cli_internal_is_options(
+bool
+d_cli_internal_is_options(
     struct dj_pack_text _group
 )
 {
-    static const char options[] = "options";
+    static const char OPTIONS[] = "options";
 
-    bool same = (_group.length == (sizeof(options) - 1u));
+    bool same = (_group.length == (sizeof(OPTIONS) - 1u));
 
-    for (size_t index = 0u; (same) && (index < _group.length); ++index)
+    // each character, while they match, in any case
+    for (size_t index = 0u;
+         ( (same) &&
+           (index < _group.length) );
+         ++index)
     {
         const char each = _group.data[index];
         const char low  = ( (each >= 'A') &&
@@ -2086,7 +2205,7 @@ bool d_cli_internal_is_options(
                           ? (char)(each - 'A' + 'a')
                           : each;
 
-        same = (low == options[index]);
+        same = (low == OPTIONS[index]);
     }
 
     return same;
@@ -2106,7 +2225,8 @@ bool d_cli_internal_is_options(
  * @return D_ARG_OK, or the status that stopped it.
  */
 static
-int d_cli_internal_parser_group(
+int
+d_cli_internal_parser_group(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
@@ -2114,48 +2234,53 @@ int d_cli_internal_parser_group(
     struct dj_arg_buffer*            _out
 )
 {
-    static const char name[] = "  @FILE";
+    static const char NAME[] = "  @FILE";
 
     const struct dj_cli_program* const program =
         (const struct dj_cli_program*)_formatter->context;
-    int                               status  =
+    int                                status  =
         d_arg_format_group_default(_formatter,
                                    _group,
                                    _positional,
                                    _options,
                                    _out);
-    const size_t                      column  = _formatter->column_width;
 
     // not the page's options, or a program that reads no response files
-    if ( (status != D_ARG_OK)                                     ||
-         (_positional)                                            ||
-         (!d_cli_internal_is_options(_group))                     ||
-         (program == NULL)                                        ||
+    if ( (status != D_ARG_OK)                 ||
+         (_positional)                        ||
+         (!d_cli_internal_is_options(_group)) ||
+         (program == NULL)                    ||
          ((program->flags & D_CLI_PROGRAM_RESPONSE_FILES) == 0u) )
     {
         return status;
     }
 
     status = d_arg_buffer_append_cstr(_out,
-                                      name);
+                                      NAME);
+
+    const size_t column = _formatter->column_width;
 
     // to the column, or onto a line of its own past it
-    for (size_t at = sizeof(name) - 1u;
-         (status == D_ARG_OK) && (at < column);
+    for (size_t at = sizeof(NAME) - 1u;
+         ( (status == D_ARG_OK) &&
+           (at < column) );
          ++at)
     {
         status = d_arg_buffer_append_char(_out,
                                           ' ');
     }
 
+    // past the column: the description on a line of its own
     if ( (status == D_ARG_OK) &&
-         (sizeof(name) - 1u >= column) )
+         (sizeof(NAME) - 1u >= column) )
     {
         status = d_arg_buffer_append_char(_out,
                                           '\n');
 
+        // and indented to the column
         for (size_t at = 0u;
-             (status == D_ARG_OK) && (at < column);
+             ( (status == D_ARG_OK) &&
+               (at < column) );
              ++at)
         {
             status = d_arg_buffer_append_char(_out,
@@ -2198,7 +2323,8 @@ d_cli_internal_parser_layout
   The parser's steps with the kit's group step, where response files are
 read.
 */
-void d_cli_internal_parser_layout(
+void
+d_cli_internal_parser_layout(
     struct dj_arg_formatter* _formatter
 )
 {
@@ -2219,7 +2345,8 @@ void d_cli_internal_parser_layout(
 d_cli_formatter_use
   The steps, when the kit lays help out.
 */
-void d_cli_formatter_use(
+void
+d_cli_formatter_use(
     struct dj_arg_formatter* _formatter
 )
 {

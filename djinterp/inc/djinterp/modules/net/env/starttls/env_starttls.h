@@ -20,11 +20,26 @@
 *   It requires env_ssl.h, and includes it itself. It is an opt-in module and
 * may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_STARTTLS_AVAILABLE
+* says whether an in-band upgrade can run here.
+*
+* OPTIONS
+* -------
+*   None: whether a peer offers the upgrade is a run-time fact.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from env_ssl.h's answers.
+*
 *
 * path:      /inc/djinterp/modules/net/env/starttls/env_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

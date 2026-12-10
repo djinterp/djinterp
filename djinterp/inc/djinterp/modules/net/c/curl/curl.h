@@ -22,11 +22,38 @@
 * put inc/djinterp/net on its include path would let this file answer for
 * libcurl's own <curl/curl.h>.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/curl/curl.h"
+*     struct dj_curl_request req = { "GET", "https://example.com/" };
+*     struct dj_curl_options opt;
+*     struct dj_curl_result  res;
+*     d_curl_global_init();
+*     d_curl_options_init(&opt);
+*     d_curl_perform(&req, &opt, &sink, &res);
+*     d_curl_global_cleanup();
+*   The sink's body and header callbacks receive the response as it arrives.
+* Call d_curl_global_init once, before any thread performs a transfer. Link
+* curl.c and, where cfg_curl.h builds the binding, libcurl.
+*
+* OPTIONS
+* -------
+*   Each transfer's dj_curl_options: timeout_ms and connect_timeout_ms,
+* follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
+* user_agent, proxy and http_version. d_curl_options_init sets libcurl's
+* defaults, made explicit.
+*
+* CONFIGURATION
+* -------------
+*   cfg_curl.h's D_CFG_CURL: 0, or no libcurl, and every transfer reports
+* D_CURL_ERROR_UNSUPPORTED while the queries report nothing, so a caller decides
+* at run time.
+*
 *
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -66,17 +93,17 @@ TABLE OF CONTENTS
     2.  Performing a transfer
 */
 
-#ifndef DJINTERP_C_NET_CURL_CURL_H
-#define DJINTERP_C_NET_CURL_CURL_H 1
+#ifndef DJINTERP_C_NET_CURL_H
+#define DJINTERP_C_NET_CURL_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_bytes
-#include "../net_common.h"             // dj_net_error
-#include "../http/http.h"              // dj_http_version
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_bytes
+#include "../net_common.h"                   // dj_net_error
+#include "../http/http.h"                    // dj_http_version
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -155,13 +182,18 @@ enum dj_curl_error
 // dj_curl_result.code carries them, or NULL without libcurl.
 // d_curl_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it.
-const char* d_curl_error_string(
+const char*
+d_curl_error_string(
     enum dj_curl_error _error
 );
-const char* d_curl_code_message(
+
+const char*
+d_curl_code_message(
     int _code
 );
-enum dj_net_error d_curl_error_to_net(
+
+enum dj_net_error
+d_curl_error_to_net(
     enum dj_curl_error _error
 );
 
@@ -208,9 +240,14 @@ enum dj_curl_feature
 // its version text ("8.5.0") and d_curl_version_number its version as
 // 0xMMmmpp, or NULL and 0 without libcurl. d_curl_supports reports a
 // feature, false for one the build's headers predate and without libcurl.
-const char* d_curl_version(void);
-uint32_t d_curl_version_number(void);
-bool d_curl_supports(
+const char*
+d_curl_version(void);
+
+uint32_t
+d_curl_version_number(void);
+
+bool
+d_curl_supports(
     enum dj_curl_feature _feature
 );
 
@@ -231,8 +268,17 @@ bool d_curl_supports(
  *         D_CURL_ERROR_UNKNOWN if libcurl fails; or
  *         D_CURL_ERROR_UNSUPPORTED without libcurl.
  */
-enum dj_curl_error d_curl_global_init(void);
-void d_curl_global_cleanup(void);
+enum dj_curl_error
+d_curl_global_init(void);
+
+/**
+ * @brief Balances one successful d_curl_global_init; the last releases
+ *        libcurl's global state.
+ *
+ * @note Without libcurl it does nothing.
+ */
+void
+d_curl_global_cleanup(void);
 
 
 //==============================================================================
@@ -361,7 +407,8 @@ struct dj_curl_options
 // every coding accepted, the default User-Agent, libcurl's default proxy, and
 // libcurl's choice of HTTP version.
 // A NULL _options is ignored.
-void d_curl_options_init(
+void
+d_curl_options_init(
     struct dj_curl_options* _options
 );
 
@@ -451,7 +498,8 @@ struct dj_curl_result
  *         asked anything; D_CURL_ERROR_UNSUPPORTED without libcurl; or the
  *         category of the transfer's failure.
  */
-enum dj_curl_error d_curl_perform(
+enum dj_curl_error
+d_curl_perform(
     const struct dj_curl_request* _request,
     const struct dj_curl_options* _options,
     const struct dj_curl_sink*    _sink,
@@ -462,4 +510,4 @@ enum dj_curl_error d_curl_perform(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CURL_CURL_H
+#endif  // DJINTERP_C_NET_CURL_H

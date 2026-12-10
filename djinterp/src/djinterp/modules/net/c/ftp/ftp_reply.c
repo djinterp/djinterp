@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_reply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // corresponding header
 // std
@@ -18,10 +18,10 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcmp, memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_digit
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "./ftp_internal.h"                             // shared helpers
 
 
 //==============================================================================
@@ -179,7 +179,8 @@ static const struct dj_ftp_internal_reply_error REPLY_ERRORS[] =
 d_ftp_reply_is_valid
   Strict: the class digit 1 through 6 and the category digit 0 through 5.
 */
-bool d_ftp_reply_is_valid(
+bool
+d_ftp_reply_is_valid(
     unsigned _code
 )
 {
@@ -234,7 +235,8 @@ d_ftp_reply_text
   The texts follow RFC 959 4.2.2 and RFC 2228 wording where those give one;
 the table is short enough that a scan beats any index.
 */
-const char* d_ftp_reply_text(
+const char*
+d_ftp_reply_text(
     unsigned _code
 )
 {
@@ -252,14 +254,18 @@ const char* d_ftp_reply_text(
     return NULL;
 }
 
-/*
-d_ftp_internal_reply_clear
-  File-local: forgets the reply in progress. The stored text is left in place,
-so a reply just handed out stays readable until new bytes overwrite it; the
-Telnet state is kept, since a sequence may straddle two replies.
-*/
+/**
+ * @brief Forgets the reply in progress.
+ *
+ * @param[in,out] _parser  the parser.
+ *
+ * File-local: forgets the reply in progress. The stored text is left in place,
+ * so a reply just handed out stays readable until new bytes overwrite it; the
+ * Telnet state is kept, since a sequence may straddle two replies.
+ */
 D_STATIC
-void d_ftp_internal_reply_clear(
+void
+d_ftp_internal_reply_clear(
     struct dj_ftp_reply_parser* _parser
 )
 {
@@ -278,7 +284,8 @@ d_ftp_internal_reply_store
 last byte of storage is reserved for the terminator.
 */
 D_STATIC
-void d_ftp_internal_reply_store(
+void
+d_ftp_internal_reply_store(
     struct dj_ftp_reply_parser* _parser,
     char                        _c
 )
@@ -305,7 +312,8 @@ the reply's code, bare or followed by a space or hyphen - the prefix that
 marks the line as the reply's own rather than as text.
 */
 D_STATIC
-bool d_ftp_internal_reply_repeats_code(
+bool
+d_ftp_internal_reply_repeats_code(
     const struct dj_ftp_reply_parser* _parser,
     size_t                            _count
 )
@@ -333,7 +341,8 @@ shows it. On the first line they are the code and separator; on a later line
 they are text unless they repeat the code.
 */
 D_STATIC
-void d_ftp_internal_reply_settle(
+void
+d_ftp_internal_reply_settle(
     struct dj_ftp_reply_parser* _parser,
     size_t                      _count
 )
@@ -368,7 +377,8 @@ in `prefix` until the fifth, or the line's end, shows whether they were a
 code; every later byte is stored directly.
 */
 D_STATIC
-void d_ftp_internal_reply_take(
+void
+d_ftp_internal_reply_take(
     struct dj_ftp_reply_parser* _parser,
     char                        _c
 )
@@ -402,10 +412,11 @@ d_ftp_internal_reply_open
 be 1 through 6; the other two are only required to be digits, since servers
 occasionally send categories RFC 959 does not define.
 */
-D_STATIC enum dj_ftp_internal_line
+D_STATIC
+enum dj_ftp_internal_line
 d_ftp_internal_reply_open(
     struct dj_ftp_reply_parser* _parser,
-    size_t                     _count
+    size_t                      _count
 )
 {
     const char* const prefix = _parser->prefix;
@@ -453,7 +464,8 @@ d_ftp_internal_reply_end_line
 line that repeats the code followed by a space, or bare (RFC 959 4.2); every
 other line is text, joined to the next by '\n'.
 */
-D_STATIC enum dj_ftp_internal_line
+D_STATIC
+enum dj_ftp_internal_line
 d_ftp_internal_reply_end_line(
     struct dj_ftp_reply_parser* _parser
 )
@@ -500,7 +512,8 @@ d_ftp_reply_parser_init
   Zeroes the parser first so every private field starts defined, whatever
 the caller's storage held.
 */
-void d_ftp_reply_parser_init(
+void
+d_ftp_reply_parser_init(
     struct dj_ftp_reply_parser* _parser,
     char*                       _storage,
     size_t                      _capacity
@@ -534,7 +547,8 @@ d_ftp_reply_parser_reset
   Unlike the clearing between replies, this also drops the Telnet state and
 the failure flag: the caller is starting over.
 */
-void d_ftp_reply_parser_reset(
+void
+d_ftp_reply_parser_reset(
     struct dj_ftp_reply_parser* _parser
 )
 {
@@ -559,10 +573,11 @@ being line control, never text; LF ends the line; every other byte joins
 it. Returns what the byte ended: MORE when it ended nothing, or a line
 short of the last.
 */
-D_STATIC enum dj_ftp_internal_line
+D_STATIC
+enum dj_ftp_internal_line
 d_ftp_internal_reply_step(
     struct dj_ftp_reply_parser* _parser,
-    unsigned char              _byte
+    unsigned char               _byte
 )
 {
     // Telnet command sequences, CR, and NUL are not reply text
@@ -593,7 +608,8 @@ next. The reserved last byte of the storage always has room for the
 terminator.
 */
 D_STATIC
-void d_ftp_internal_reply_deliver(
+void
+d_ftp_internal_reply_deliver(
     struct dj_ftp_reply_parser* _parser,
     struct dj_ftp_reply*        _out
 )
@@ -624,9 +640,9 @@ after a completing LF is what lets pipelined replies come back one per call.
 enum dj_ftp_status
 d_ftp_reply_parser_feed(
     struct dj_ftp_reply_parser* _parser,
-    const char*                _data,
-    size_t                     _length,
-    size_t*                    _out_used,
+    const char*                 _data,
+    size_t                      _length,
+    size_t*                     _out_used,
     struct dj_ftp_reply*        _out
 )
 {
@@ -686,7 +702,8 @@ d_ftp_internal_after_break
 CR LF as one break; `_length` when no break remains.
 */
 D_STATIC
-size_t d_ftp_internal_after_break(
+size_t
+d_ftp_internal_after_break(
     const char* _text,
     size_t      _length,
     size_t      _position
@@ -714,7 +731,8 @@ d_ftp_internal_append_line
   File-local: appends a lead, a line of text, and CR LF, all or nothing.
 */
 D_STATIC
-bool d_ftp_internal_append_line(
+bool
+d_ftp_internal_append_line(
     struct dj_ftp_buffer* _out,
     const char*           _lead,
     size_t                _lead_length,
@@ -750,7 +768,8 @@ middle line that begins with a digit - which could otherwise pass for a
 closing line - and nothing before any other.
 */
 D_STATIC
-size_t d_ftp_internal_reply_lead(
+size_t
+d_ftp_internal_reply_lead(
     unsigned _code,
     bool     _first,
     bool     _last,
@@ -789,8 +808,8 @@ early or forge a second one.
 */
 enum dj_ftp_error
 d_ftp_reply_format(
-    unsigned             _code,
-    const char*          _text,
+    unsigned              _code,
+    const char*           _text,
     struct dj_ftp_buffer* _out
 )
 {

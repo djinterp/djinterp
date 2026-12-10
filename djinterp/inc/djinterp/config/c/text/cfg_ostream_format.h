@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][text]                                        cfg_ostream_format.h
 *
-*   Configuration for formatted output onto a stream (c/text/ostream_format.h):
+* Configuration for formatted output onto a stream (c/text/ostream_format.h):
 * how a double is formatted in a locale of the caller's choosing, without
 * touching the program's locale.
 *
@@ -9,41 +9,62 @@
 *                                        d_ostream_grouping_init
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
-*   A LOCALE PER CALL, WHERE THE PLATFORM HAS ONE. snprintf takes its decimal
+*   A locale per call, where the platform has one. snprintf takes its decimal
 * point from the locale, and setlocale changes the locale for every thread at
-* once, so a double formatted while another thread calls setlocale can come
-* out in either locale. A locale object used for one call - POSIX 2008's
-* newlocale and uselocale, or the Windows CRT's _create_locale and
-* _snprintf_s_l - is unaffected by setlocale, and also lets a caller write a
-* double for people in a locale the program never set (stream 2). Where the
-* platform has neither, the stream formats in the program's locale and
-* rewrites its decimal point to '.', as it always has: the C form is still
-* right, but races with setlocale, and a named locale cannot be made.
+* once, so a double formatted while another thread calls setlocale can come out
+* in either locale. A locale object used for one call - POSIX 2008's newlocale
+* and uselocale, or the Windows CRT's _create_locale and _snprintf_s_l - is
+* unaffected by setlocale, and also lets a caller write a double for people in a
+* locale the program never set (stream 2). Where the platform has neither, the
+* stream formats in the program's locale and rewrites its decimal point to '.',
+* as it always has: the C form is still right, but races with setlocale, and a
+* named locale cannot be made.
 *
-*   THE KNOB CHOOSES THE MECHANISM, NOT THE LOCALE. A double for machines is
+*   The knob chooses the mechanism, not the locale. A double for machines is
 * written in the C form under every setting (the decimal-point ruling, stream
 * 1): a knob that changed it would break every PDF, JSON and CSV the build
 * writes. The locale for people is chosen per call, at run time, with a
 * dj_ostream_locale.
 *
-*   AUTO IS DECIDED BY WHAT ostream_format.c SEES. It asks for POSIX 2008
+*   AUTO is decided by what ostream_format.c sees. It asks for POSIX 2008
 * itself, and takes POSIX where <locale.h> then declares newlocale (keyed on
-* LC_NUMERIC_MASK, not on the _l functions, which musl lacks), WINDOWS under
-* the Microsoft CRT, and REWRITE otherwise. A pinned mechanism the target
-* cannot supply is a build error: a silent downgrade would ship a binary
-* without the behaviour it was pinned for.
+* LC_NUMERIC_MASK, not on the _l functions, which musl lacks), WINDOWS under the
+* Microsoft CRT, and REWRITE otherwise. A pinned mechanism the target cannot
+* supply is a build error: a silent downgrade would ship a binary without the
+* behaviour it was pinned for.
 *
-*   GROUPING'S DEFAULT IS A RECORD'S. A template's "L" form takes its
-* separators from a dj_ostream_grouping the caller hands to the run; with
-* none, from these three knobs, which d_ostream_grouping_init copies. A
-* program that wants the reader's convention fills a record from the C
-* library's locale at run time instead (d_ostream_grouping_from_locale).
+*   Grouping's default is a record's. A template's "L" form takes its separators
+* from a dj_ostream_grouping the caller hands to the run; with none, from these
+* three knobs, which d_ostream_grouping_init copies. A program that wants the
+* reader's convention fills a record from the C library's locale at run time
+* instead (d_ostream_grouping_from_locale).
+*
+* HOW TO USE
+* ----------
+*   Define a knob before the first header that reads it is included, or on the
+* compiler's command line:
+* -DD_CFG_OSTREAM_FORMAT_LOCALE=D_CFG_OSTREAM_FORMAT_LOCALE_REWRITE, say. Each
+* is checked here, and a value out of range stops the build with its #error.
+*
+* OPTIONS
+* -------
+*   None here: the locale for people is chosen per call (a dj_ostream_locale),
+* and the grouping per run (a dj_ostream_grouping).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_FORMAT_LOCALE, the mechanism:
+* D_CFG_OSTREAM_FORMAT_LOCALE_AUTO, the default, or one of
+* D_CFG_OSTREAM_FORMAT_LOCALE_REWRITE, D_CFG_OSTREAM_FORMAT_LOCALE_POSIX and
+* D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS. D_CFG_OSTREAM_FORMAT_POINT ("."),
+* D_CFG_OSTREAM_FORMAT_SEPARATOR (",") and D_CFG_OSTREAM_FORMAT_SIZES ("\3"),
+* the default grouping record.
 *
 *
 * path:      /inc/djinterp/config/c/text/cfg_ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

@@ -13,7 +13,7 @@
 *   COMMANDS. A command's work is any function object - a function, a
 * functor, a lambda - called as `work(program, command)` with the program
 * and the command the parse reached, and returning the status the program
-* exits with, an int or an exit_status. The program keeps a copy of it, and
+* exits with, an int or a DExitStatus. The program keeps a copy of it, and
 * frees it with itself. The work runs behind the C boundary's guard: an
 * exception it lets out is reported as the program's error - its what(),
 * or "out of memory" - and the run is trouble.
@@ -47,7 +47,7 @@
 * -------
 *   The kit's standard options and commands (cli_program.h), and the
 * settings the kit keeps (cli_settings.h), on every program; each flag of
-* program_flags adds or takes away one of the standard behaviours.
+* DProgramFlags adds or takes away one of the standard behaviours.
 *
 * CONFIGURATION
 * -------------
@@ -68,23 +68,19 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Exit statuses and severities
-         1.  exit_status
-         2.  severity
+         1.  DExitStatus
+         2.  DSeverity
     2.  Program flags
-         1.  program_flags
-         2.  plugin_versions
-         3.  plugin_privileged
+         1.  DProgramFlags
+         2.  DPluginVersions
+         3.  DPluginPrivileged
 2.  THE PROGRAM
     -----------
     1.  The class
-         1.  program
+         1.  DProgram
 3.  INTERNALS
     ---------
     1.  A command's work
-         1.  DWorkHolder
-         2.  DWorkCall
-         3.  DWorkFailure
-         4.  work_function
 4.  DEFINITIONS
     -----------
     1.  Making and releasing
@@ -108,13 +104,13 @@ TABLE OF CONTENTS
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser, command,
                                                       // DCString, text, guard
-#include "./c/cli_plugin.h"                           // dj_cli_plugin_host,
+#include "./c/cli_plugin.h"  // dj_cli_plugin_host,
                                                       // the plugin calls
-#include "./c/cli_program.h"                          // dj_cli_program,
+#include "./c/cli_program.h"  // dj_cli_program,
                                                       // D_CLI_BUILD_INIT
-#include "./cli_io.hpp"                               // stream
+#include "./cli_io.hpp"  // DStream
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"        // re_std::uint32_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 namespace djinterp
@@ -135,11 +131,13 @@ using namespace ::djinterp::parse::cli;
 // 1.1    Exit statuses and severities
 //------------------------------------------------------------------------------
 // 1.1.1
-// exit_status
+// DExitStatus
 //   enum: the grammar's exit statuses (GRAMMAR.html, section 8): done, done
 // and the answer is no, and trouble.
-struct exit_status
+struct DExitStatus
 {
+    // value
+    //   enum: the statuses, as the kit numbers them.
     enum value
     {
         ok      = D_CLI_EXIT_OK,
@@ -149,10 +147,12 @@ struct exit_status
 };
 
 // 1.1.2
-// severity
+// DSeverity
 //   enum: the dj_cli_severity values: what a diagnostic names itself.
-struct severity
+struct DSeverity
 {
+    // value
+    //   enum: the severities, as the kit numbers them.
     enum value
     {
         error   = D_CLI_SEVERITY_ERROR,
@@ -164,15 +164,17 @@ struct severity
 // 1.2    Program flags
 //------------------------------------------------------------------------------
 // 1.2.1
-// program_flags
+// DProgramFlags
 //   enum: the D_CLI_PROGRAM_* flags, combined with `|`: a program with
 // commands; one that reads response files; one whose help keeps the
 // argument parser's own layout; one that says an error without its word;
 // one that takes a unique prefix of a long name for the name; and one whose
 // commands that change a file write standard output unless given `-i`.
 // djinterp's own programs set none of the last four.
-struct program_flags
+struct DProgramFlags
 {
+    // value
+    //   enum: the flags, as the kit numbers them.
     enum value
     {
         commands        = D_CLI_PROGRAM_COMMANDS,
@@ -185,12 +187,14 @@ struct program_flags
 };
 
 // 1.2.2
-// plugin_versions
+// DPluginVersions
 //   enum: the dj_cli_plugin_versions values: what a program does with a
 // module of another version of it - the build's choice, refuse it, or load
 // it with a warning.
-struct plugin_versions
+struct DPluginVersions
 {
+    // value
+    //   enum: the choices, as the kit numbers them.
     enum value
     {
         build_default = D_CLI_PLUGIN_VERSIONS_DEFAULT,
@@ -200,12 +204,14 @@ struct plugin_versions
 };
 
 // 1.2.3
-// plugin_privileged
+// DPluginPrivileged
 //   enum: the dj_cli_plugin_privileged values: what a privileged run does
 // with the plugin settings from its caller's sources - the build's choice,
 // refuse them, or take them, said.
-struct plugin_privileged
+struct DPluginPrivileged
 {
+    // value
+    //   enum: the choices, as the kit numbers them.
     enum value
     {
         build_default = D_CLI_PLUGIN_PRIVILEGED_DEFAULT,
@@ -223,12 +229,12 @@ struct plugin_privileged
 // 2.1    The class
 //------------------------------------------------------------------------------
 // 2.1.1
-// program
+// DProgram
 //   class: a parser with the kit's conventions, and the commands' work.
 // Every member that names a C call does what the call's contract says
 // (cli_program.h, cli_plugin.h); kit() is the record those calls take. Like
 // the parser it is, a program is neither copied nor moved.
-class program
+class DProgram
     : public DArgParser
 {
 public:
@@ -242,17 +248,18 @@ public:
      * @param[in] _version      its version, as `--version` prints it after
      *                          the name; empty for none.
      * @param[in] _description  what it does, as its help begins.
-     * @param[in] _flags        program_flags values.
+     * @param[in] _flags        DProgramFlags values.
      * @post   made() says whether the kit's record was made; a program that
-     *         was not ends every run with exit_status::trouble. The build is
+     *         was not ends every run with DExitStatus::trouble. The build is
      *         the one the constructor was compiled in.
      */
-    program(
+    DProgram(
         DCString         _name,
         DCString         _version,
         DCString         _description = DCString(),
         re_std::uint32_t _flags = 0u
     ) D_NOEXCEPT;
+
     /**
      * @brief Makes a module's program from the host that runs it;
      *        d_arg_parser_init under the host's command, then
@@ -261,34 +268,65 @@ public:
      * @param[in] _host         the host, as the module's run function was
      *                          given it.
      * @param[in] _description  what the module does, as its help begins.
-     * @param[in] _flags        program_flags values.
+     * @param[in] _flags        DProgramFlags values.
      * @post   made() says whether the kit's record was made. The build is
      *         the module's, as the constructor was compiled in it.
      */
     explicit
-    program(
+    DProgram(
         const ::dj_cli_plugin_host& _host,
         DCString                    _description = DCString(),
         re_std::uint32_t            _flags = 0u
     ) D_NOEXCEPT;
-    ~program();
 
-    // whether the program was made whole: the kit's record, its standard
-    // options, and every command's work kept; one that was not ends every
-    // run in trouble, and says why
+    /**
+     * @brief Lets go of the kit's record before the parser goes, freeing the
+     *        copies of the commands' work.
+     */
+    ~DProgram();
+
+    /**
+     * @brief Says whether the program was made whole: the kit's record, its
+     *        standard options, and every command's work kept.
+     *
+     * @return whether it was; a program that was not ends every run in trouble,
+     *         and says why.
+     */
     bool made() const D_NOEXCEPT;
 
-    // commands: d_cli_program_add_command with the work a copy of the
-    // function object given, or with none - a command that only groups
-    // subcommands; under the root, or under a command given. The command,
-    // or a NULL handle when it could not be made. Making the copy throws
-    // what its copy constructor or `new` throws.
+    /**
+     * @brief Adds a command under the root, its work a copy of a function
+     *        object; d_cli_program_add_command.
+     *
+     * @note Making the copy throws what its copy constructor or `new` throws.
+     *
+     * @param[in] _name         the command's name.
+     * @param[in] _description  its line in the help.
+     * @param[in] _work         the work, copied.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     template<typename Function>
     cli::command add_command(
         DCString _name,
         DCString _description,
         Function _work
     );
+
+    /**
+     * @brief Adds a command under a command given, its work a copy of a
+     *        function object; d_cli_program_add_command.
+     *
+     * @note The copy is held in a holder made with `new`, which the program
+     *       frees with `delete` through release_context, or at once when the
+     *       command could not be made; making it throws what the copy
+     *       constructor or `new` throws.
+     *
+     * @param[in] _parent       the command it goes under.
+     * @param[in] _name         the command's name.
+     * @param[in] _description  its line in the help.
+     * @param[in] _work         the work, copied.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     template<typename Function>
     cli::command add_command(
         cli::command _parent,
@@ -296,52 +334,111 @@ public:
         DCString     _description,
         Function     _work
     );
+
+    /**
+     * @brief Adds a command under the root that only groups subcommands, with
+     *        no work of its own; d_cli_program_add_command.
+     *
+     * @param[in] _name         the command's name.
+     * @param[in] _description  its line in the help.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     cli::command add_command(
         DCString _name,
         DCString _description
     );
+
+    /**
+     * @brief Adds a command under a command given that only groups subcommands,
+     *        with no work of its own; d_cli_program_add_command.
+     *
+     * @param[in] _parent       the command it goes under.
+     * @param[in] _name         the command's name.
+     * @param[in] _description  its line in the help.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     cli::command add_command(
         cli::command _parent,
         DCString     _name,
         DCString     _description
     );
 
-    // the root's own work, for a program of one command or a module:
-    // d_cli_program_set_main; a failure - memory alone - leaves the root
-    // with none
+    /**
+     * @brief Sets the root's own work, for a program of one command or a
+     *        module; d_cli_program_set_main.
+     *
+     * @param[in] _work  the work, copied into a holder made with `new`, freed
+     *                   as add_command's is.
+     * @return the program; a failure - memory alone - leaves the root with no
+     *         work.
+     */
     template<typename Function>
-    program& set_main(
+    DProgram& set_main(
         Function _work
     );
 
-    // a command whose work is a module's: d_cli_program_add_plugin
+    /**
+     * @brief Adds a command under the root whose work is a module's;
+     *        d_cli_program_add_plugin.
+     *
+     * @param[in] _name         the command's name, and the module's.
+     * @param[in] _description  its line in the help.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     cli::command add_plugin(
         DCString _name,
         DCString _description
     );
+
+    /**
+     * @brief Adds a command under a command given whose work is a module's;
+     *        d_cli_program_add_plugin.
+     *
+     * @param[in] _parent       the command it goes under.
+     * @param[in] _name         the command's name, and the module's.
+     * @param[in] _description  its line in the help.
+     * @return the command, or a NULL handle when it could not be made.
+     */
     cli::command add_plugin(
         cli::command _parent,
         DCString     _name,
         DCString     _description
     );
 
-    // where a run looks for modules first, and what it does with one of
-    // another version: d_cli_program_set_plugin_path, which copies the list
-    // - empty for none, a want of memory leaving the setting as it was -
-    // and d_cli_program_set_plugin_versions; each overrides the build's
-    // knob for the program's runs
+    /**
+     * @brief Sets where a run looks for modules first, over the build's knob,
+     *        for the program's runs; d_cli_program_set_plugin_path.
+     *
+     * @param[in] _path  the list, copied; empty for none.
+     * @return the C call's status; a want of memory leaves the setting as it
+     *         was.
+     */
     status plugin_path(
         DCString _path
     ) D_NOEXCEPT;
-    program& plugin_versions(
-        cli::plugin_versions::value _versions
+
+    /**
+     * @brief Sets what a run does with a module of another version, over the
+     *        build's knob, for the program's runs;
+     *        d_cli_program_set_plugin_versions.
+     *
+     * @param[in] _versions  what it does.
+     * @return the program.
+     */
+    DProgram& plugin_versions(
+        cli::DPluginVersions::value _versions
     ) D_NOEXCEPT;
 
-    // what a privileged run does with the plugin settings from the
-    // caller's sources: d_cli_program_set_plugin_privileged; false where it
-    // came after the program's first parse, or the build takes no say
+    /**
+     * @brief Sets what a privileged run does with the plugin settings from the
+     *        caller's sources; d_cli_program_set_plugin_privileged.
+     *
+     * @param[in] _privileged  what it does.
+     * @return whether it was set: false where it came after the program's first
+     *         parse, or the build takes no say.
+     */
     bool plugin_privileged(
-        cli::plugin_privileged::value _privileged
+        cli::DPluginPrivileged::value _privileged
     ) D_NOEXCEPT;
 
     // running: d_cli_program_run, d_cli_program_parse and
@@ -361,6 +458,7 @@ public:
         int                _argc,
         const char* const* _argv
     );
+
     /**
      * @brief Parses main's arguments, and ends a parse that called for an
      *        end; d_cli_program_parse.
@@ -377,27 +475,69 @@ public:
         const char* const* _argv,
         int&               _exit_status
     );
+
+    /**
+     * @brief Runs the work of the command the last parse reached;
+     *        d_cli_program_dispatch.
+     *
+     * @return the work's status; DExitStatus::trouble for a command with no
+     *         work, a usage error.
+     */
     int dispatch();
+
+    /**
+     * @brief Says which command the last parse reached; d_cli_program_command.
+     *
+     * @return the command; a NULL handle before a parse.
+     */
     cli::command reached() const D_NOEXCEPT;
 
-    // output: where results and diagnostics go, the parser's help and
-    // failure messages with them - d_cli_program_set_output - as sinks or
-    // as streams, which must outlive their use; DArgParser's output(),
-    // which would leave the kit's own, is hidden
-    program& output(
+    /**
+     * @brief Sets where results and diagnostics go, the parser's help and
+     *        failure messages with them; d_cli_program_set_output.
+     *
+     * @note DArgParser's output(), which would leave the kit's own, is hidden.
+     *
+     * @param[in] _out  the sink for results, which must outlive its use.
+     * @param[in] _err  the sink for diagnostics, which must outlive its use.
+     * @return the program.
+     */
+    DProgram& output(
         ::dj_pack_sink _out,
         ::dj_pack_sink _err
     ) D_NOEXCEPT;
-    program& output(
+
+    /**
+     * @brief Sets where results and diagnostics go, as streams; each through
+     *        the face's stream_sink.
+     *
+     * @param[in,out] _out  the stream for results, which must outlive its use.
+     * @param[in,out] _err  the stream for diagnostics, which must outlive its
+     *                      use.
+     * @return the program.
+     */
+    DProgram& output(
         std::ostream& _out,
         std::ostream& _err
     ) D_NOEXCEPT;
 
-    // the standard options' values, as the last parse left them:
-    // d_cli_program_verbosity, d_cli_program_colour
+    /**
+     * @brief Says the verbosity the last parse left, from -v and -q;
+     *        d_cli_program_verbosity.
+     *
+     * @return the verbosity.
+     */
     int verbosity() const D_NOEXCEPT;
+
+    /**
+     * @brief Says whether a stream takes colour, as the last parse left
+     *        `--colour`; d_cli_program_colour.
+     *
+     * @param[in] _stream  the stream.
+     * @return whether it does.
+     */
     bool coloured(
-        stream::value _stream
+        DStream::value _stream
     ) const D_NOEXCEPT;
 
     /**
@@ -412,53 +552,119 @@ public:
         cli::command _command
     ) const;
 
-    // the build: a line of the program's own, `KEY: VALUE`, after how the
-    // program was built in what `--version --verbose` says -
-    // d_cli_program_add_build, a want of memory kept as made() says
+    /**
+     * @brief Adds a line of the program's own, `KEY: VALUE`, after how the
+     *        program was built in what `--version --verbose` says;
+     *        d_cli_program_add_build.
+     *
+     * @param[in] _key    the line's key.
+     * @param[in] _value  its value.
+     * @return the C call's status; a want of memory is kept, as made() says.
+     */
     status add_build(
         DCString _key,
         DCString _value
     ) D_NOEXCEPT;
 
-    // diagnostics: d_cli_report, d_cli_report_at and d_cli_note with the
-    // message given whole - lower case, no full stop; d_cli_usage_error,
-    // for a command or the root, and d_cli_file_error, which return
-    // exit_status::trouble for the work to return. None fails.
+    /**
+     * @brief Says a diagnostic as the program's, its message given whole -
+     *        lower case, no full stop; d_cli_report.
+     *
+     * @note The message is written as `%.*s`, so that one holding `%` is
+     *       written as it is, and one holding a NUL is cut there. It does not
+     *       fail.
+     *
+     * @param[in] _severity  the severity.
+     * @param[in] _message   the message.
+     */
     void report(
-        severity::value _severity,
-        const text&     _message
+        DSeverity::value _severity,
+        const text&      _message
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says a diagnostic at a place in a file, as report does;
+     *        d_cli_report_at.
+     *
+     * @param[in] _severity  the severity.
+     * @param[in] _file      the file, or NULL for none.
+     * @param[in] _line      its line, or 0 or less for none.
+     * @param[in] _column    its column, or 0 or less for none.
+     * @param[in] _message   the message.
+     */
     void report_at(
-        severity::value _severity,
-        DCString        _file,
-        long            _line,
-        long            _column,
-        const text&     _message
+        DSeverity::value _severity,
+        DCString         _file,
+        long             _line,
+        long             _column,
+        const text&      _message
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says a note at a level of verbosity, as report does; d_cli_note.
+     *
+     * @param[in] _level    the least verbosity it is said at.
+     * @param[in] _message  the message.
+     */
     void note(
         int         _level,
         const text& _message
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says a usage error over a command, as report does;
+     *        d_cli_usage_error.
+     *
+     * @param[in] _command  the command whose help the error points to.
+     * @param[in] _message  the message.
+     * @return DExitStatus::trouble, for the work to return.
+     */
     int usage_error(
         cli::command _command,
         const text&  _message
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says a usage error over the program's own command, as report does.
+     *
+     * @param[in] _message  the message.
+     * @return DExitStatus::trouble, for the work to return.
+     */
     int usage_error(
         const text& _message
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says a file's failure; d_cli_file_error.
+     *
+     * @param[in] _doing   what was being done: "reading", "writing".
+     * @param[in] _path    the file.
+     * @param[in] _errnum  the errno value.
+     * @return DExitStatus::trouble, for the work to return.
+     */
     int file_error(
         DCString _doing,
         DCString _path,
         int      _errnum
     ) const D_NOEXCEPT;
 
-    // the kit's record, for the C calls
+    /**
+     * @brief The kit's record, for the C calls.
+     *
+     * @return the record.
+     */
     ::dj_cli_program& kit() D_NOEXCEPT;
+
+    /**
+     * @brief The kit's record, for the C calls.
+     *
+     * @return the record.
+     */
     const ::dj_cli_program& kit() const D_NOEXCEPT;
 
 private:
-    D_DELETED_FN(program(const program& _other))
-    D_DELETED_FN(program& operator=(const program& _other))
+    D_DELETED_FN(DProgram(const DProgram& _other))
+    D_DELETED_FN(DProgram& operator=(const DProgram& _other))
 
     ::dj_cli_program m_program;
 };
@@ -484,61 +690,102 @@ NS_INTERNAL
     // 3.1.1
     // DWorkHolder
     //   class: a command's work as the program keeps it: the program, and a
-    //   copy of the function object.
+    // copy of the function object.
     template<typename Function>
     class DWorkHolder
     {
     public:
+        /**
+         * @brief Keeps the program, and a copy of the function.
+         *
+         * @param[in,out] _program   the program, which outlives the holder.
+         * @param[in]     _function  the function, copied.
+         */
         DWorkHolder(
-            program&        _program,
+            DProgram&       _program,
             const Function& _function
         );
 
+        /**
+         * @brief Calls the function with the program and the command.
+         *
+         * @param[in,out] _command  the command the parse reached.
+         * @return what the function returns, cast to an int: the status.
+         */
         int run(
             ::dj_arg_command* _command
         );
 
     private:
-        program* m_program;
-        Function m_function;
+        DProgram* m_program;
+        Function  m_function;
     };
 
     // 3.1.2
     // DWorkCall
     //   class: the work work_function guards: the holder's function called
-    //   with the program and the command.
+    // with the program and the command.
     template<typename Function>
     class DWorkCall
     {
     public:
         typedef int result_type;
 
+        /**
+         * @brief Takes the holder from the context the C program hands back,
+         *        and the command.
+         *
+         * @param[in,out] _context  the context: the holder.
+         * @param[in,out] _command  the command the parse reached.
+         */
         DWorkCall(
             void*             _context,
             ::dj_arg_command* _command
         ) D_NOEXCEPT;
 
+        /**
+         * @brief Runs the holder's function, with the command.
+         *
+         * @return the status the function returns.
+         */
         int operator()() const;
 
     private:
         DWorkHolder<Function>* m_holder;
-        ::dj_arg_command*       m_command;
+        ::dj_arg_command*      m_command;
     };
 
     // 3.1.3
     // DWorkFailure
     //   class: guard's handler for a command's work: what was thrown, said
-    //   as the program's error, and trouble.
+    // as the program's error, and trouble.
     class DWorkFailure
     {
     public:
         typedef int result_type;
 
+        /**
+         * @brief Keeps the program a failure is said through.
+         *
+         * @param[in] _program  the program.
+         */
         explicit
         DWorkFailure(
             const ::dj_cli_program* _program
         ) D_NOEXCEPT;
 
+        /**
+         * @brief Says what was thrown, or that memory ran out, as the program's
+         *        error.
+         *
+         * @note Out of memory first; then the words exception_words finds, or a
+         *       sentence for a throw of no standard type.
+         *
+         * @param[in] _exception      what was thrown; NULL for a throw of no
+         *                            standard type.
+         * @param[in] _out_of_memory  whether memory ran out.
+         * @return DExitStatus::trouble.
+         */
         int operator()(
             const std::exception* _exception,
             bool                  _out_of_memory
@@ -549,11 +796,20 @@ NS_INTERNAL
     };
 
     // 3.1.4
-    // work_function
-    //   function: a command's work as dj_cli_command_fn: DWorkCall under the
-    //   guard.
+    /**
+     * @brief Runs a command's work as a dj_cli_command_fn: DWorkCall, under the
+     *        guard.
+     *
+     * @param[in,out] _program  the program.
+     * @param[in,out] _command  the command the parse reached.
+     * @param[in,out] _context  the holder, which the C program hands back.
+     * @return the status the work returns - an int, or anything that converts
+     *         to one; trouble for a throw, said as the program's error, where
+     *         C++ exceptions are on.
+     */
     template<typename Function>
-    int work_function(
+    int
+    work_function(
         ::dj_cli_program* _program,
         ::dj_arg_command* _command,
         void*             _context
@@ -569,13 +825,14 @@ NS_END  // internal
 
 // 4.1    Making and releasing
 //------------------------------------------------------------------------------
-// program::program / ~program
-//   The parser first, as DArgParser makes it; then the kit's record over
-// it, before any definition of the program's, and the build the
-// constructor is compiled in. The record goes before the parser does,
-// freeing the copies of the commands' work.
+/*
+DProgram
+  The parser first, as DArgParser makes it; then the kit's record over it,
+before any definition of the program's, and the build the constructor is
+compiled in.
+*/
 inline
-program::program(
+DProgram::DProgram(
     DCString         _name,
     DCString         _version,
     DCString         _description,
@@ -596,11 +853,16 @@ program::program(
                             &build);
 }
 
+/*
+DProgram
+  As the first, for a plugin host's command: the parser is named for the host's
+command, and the record is made as a module's, over the host.
+*/
 inline
-program::program(
+DProgram::DProgram(
     const ::dj_cli_plugin_host& _host,
-    DCString                   _description,
-    re_std::uint32_t           _flags
+    DCString                    _description,
+    re_std::uint32_t            _flags
 ) D_NOEXCEPT
     : DArgParser(_description,
                  DCString(_host.command)),
@@ -616,17 +878,24 @@ program::program(
                             &build);
 }
 
+/*
+DProgram::~DProgram
+  The record goes before the parser does, freeing the copies of the commands'
+work.
+*/
 inline
-program::~program()
+DProgram::~DProgram()
 {
     d_cli_program_release(&m_program);
 }
 
-// program::made
-//   A record made has its name, and a status that says nothing failed since;
-// a failed one was released to nothing but why.
+/*
+DProgram::made
+  A record made has its name, and a status that says nothing failed since; a
+failed one was released to nothing but why.
+*/
 inline
-bool program::made() const D_NOEXCEPT
+bool DProgram::made() const D_NOEXCEPT
 {
     return ( (m_program.name != D_NULLPTR) &&
              (m_program.status == static_cast<int>(D_ARG_OK)) );
@@ -634,13 +903,13 @@ bool program::made() const D_NOEXCEPT
 
 // 4.2    Commands
 //------------------------------------------------------------------------------
-// program::add_command / set_main / add_plugin
-//   The C calls; the work a holder made with `new`, which the program frees
-// with `delete` through release_context, or at once when the command could
-// not be made.
+/*
+DProgram::add_command
+  A top-level command: add_command under no parent.
+*/
 template<typename Function>
 inline
-cli::command program::add_command(
+cli::command DProgram::add_command(
     DCString _name,
     DCString _description,
     Function _work
@@ -652,9 +921,15 @@ cli::command program::add_command(
                        _work);
 }
 
+/*
+DProgram::add_command
+  The C call, with the work in a holder made with `new`; the program frees it
+with `delete` through release_context, or at once when the command could not be
+made.
+*/
 template<typename Function>
 inline
-cli::command program::add_command(
+cli::command DProgram::add_command(
     cli::command _parent,
     DCString     _name,
     DCString     _description,
@@ -673,8 +948,12 @@ cli::command program::add_command(
                                 internal::DWorkHolder<Function> >));
 }
 
+/*
+DProgram::add_command
+  A top-level command with no work of its own: add_command under no parent.
+*/
 inline
-cli::command program::add_command(
+cli::command DProgram::add_command(
     DCString _name,
     DCString _description
 )
@@ -684,8 +963,12 @@ cli::command program::add_command(
                        _description);
 }
 
+/*
+DProgram::add_command
+  The C call: d_cli_program_add_command, with no work.
+*/
 inline
-cli::command program::add_command(
+cli::command DProgram::add_command(
     cli::command _parent,
     DCString     _name,
     DCString     _description
@@ -700,9 +983,14 @@ cli::command program::add_command(
                                                   D_NULLPTR));
 }
 
+/*
+DProgram::set_main
+  The C call, d_cli_program_set_main, with the work in a holder made with `new`,
+freed as add_command's is.
+*/
 template<typename Function>
 inline
-program& program::set_main(
+DProgram& DProgram::set_main(
     Function _work
 )
 {
@@ -716,8 +1004,12 @@ program& program::set_main(
     return *this;
 }
 
+/*
+DProgram::add_plugin
+  A top-level plugin command: add_plugin under no parent.
+*/
 inline
-cli::command program::add_plugin(
+cli::command DProgram::add_plugin(
     DCString _name,
     DCString _description
 )
@@ -727,8 +1019,12 @@ cli::command program::add_plugin(
                       _description);
 }
 
+/*
+DProgram::add_plugin
+  The C call: d_cli_program_add_plugin.
+*/
 inline
-cli::command program::add_plugin(
+cli::command DProgram::add_plugin(
     cli::command _parent,
     DCString     _name,
     DCString     _description
@@ -742,10 +1038,12 @@ cli::command program::add_plugin(
 
 // 4.3    Running
 //------------------------------------------------------------------------------
-// program::run / parse_or_exit / dispatch / reached
-//   The C calls.
+/*
+DProgram::run
+  The C call: d_cli_program_run.
+*/
 inline
-int program::run(
+int DProgram::run(
     int                _argc,
     const char* const* _argv
 )
@@ -755,8 +1053,12 @@ int program::run(
                              _argv);
 }
 
+/*
+DProgram::parse_or_exit
+  The C call: d_cli_program_parse.
+*/
 inline
-bool program::parse_or_exit(
+bool DProgram::parse_or_exit(
     int                _argc,
     const char* const* _argv,
     int&               _exit_status
@@ -768,24 +1070,34 @@ bool program::parse_or_exit(
                                &_exit_status);
 }
 
+/*
+DProgram::dispatch
+  The C call: d_cli_program_dispatch.
+*/
 inline
-int program::dispatch()
+int DProgram::dispatch()
 {
     return d_cli_program_dispatch(&m_program);
 }
 
+/*
+DProgram::reached
+  The C call: d_cli_program_command.
+*/
 inline
-cli::command program::reached() const D_NOEXCEPT
+cli::command DProgram::reached() const D_NOEXCEPT
 {
     return cli::command(d_cli_program_command(&m_program));
 }
 
 // 4.4    Settings and queries
 //------------------------------------------------------------------------------
-// program::output / verbosity / coloured / path_of / add_build / kit
-//   The C calls; the streams' sinks the face's stream_sink.
+/*
+DProgram::output
+  The C call: d_cli_program_set_output.
+*/
 inline
-program& program::output(
+DProgram& DProgram::output(
     ::dj_pack_sink _out,
     ::dj_pack_sink _err
 ) D_NOEXCEPT
@@ -797,8 +1109,12 @@ program& program::output(
     return *this;
 }
 
+/*
+DProgram::output
+  Each stream as a sink, through the face's stream_sink.
+*/
 inline
-program& program::output(
+DProgram& DProgram::output(
     std::ostream& _out,
     std::ostream& _err
 ) D_NOEXCEPT
@@ -807,39 +1123,55 @@ program& program::output(
                   stream_sink(_err));
 }
 
+/*
+DProgram::verbosity
+  The C call: d_cli_program_verbosity.
+*/
 inline
-int program::verbosity() const D_NOEXCEPT
+int DProgram::verbosity() const D_NOEXCEPT
 {
     return d_cli_program_verbosity(&m_program);
 }
 
+/*
+DProgram::coloured
+  The C call: d_cli_program_colour.
+*/
 inline
-bool program::coloured(
-    stream::value _stream
+bool DProgram::coloured(
+    DStream::value _stream
 ) const D_NOEXCEPT
 {
     return d_cli_program_colour(&m_program,
                                 static_cast<int>(_stream));
 }
 
+/*
+DProgram::path_of
+  The C call, d_cli_command_path, into a scratch buffer; no command is the
+program's own.
+*/
 inline
-std::string program::path_of(
+std::string DProgram::path_of(
     cli::command _command
 ) const
 {
     internal::scratch name;
 
-    (void)d_cli_command_path(
-              (_command.get() != D_NULLPTR)
-              ? _command.get()
-              : &m_program.parser->command,
-              name.get());
+    (void)d_cli_command_path((_command.get() != D_NULLPTR)
+                             ? _command.get()
+                             : &m_program.parser->command,
+                             name.get());
 
     return name.str();
 }
 
+/*
+DProgram::add_build
+  The C call: d_cli_program_add_build.
+*/
 inline
-status program::add_build(
+status DProgram::add_build(
     DCString _key,
     DCString _value
 ) D_NOEXCEPT
@@ -849,10 +1181,12 @@ status program::add_build(
                                           _value.get()));
 }
 
-// program::plugin_path / plugin_versions / plugin_privileged
-//   The C calls.
+/*
+DProgram::plugin_path
+  The C call: d_cli_program_set_plugin_path.
+*/
 inline
-status program::plugin_path(
+status DProgram::plugin_path(
     DCString _path
 ) D_NOEXCEPT
 {
@@ -860,9 +1194,13 @@ status program::plugin_path(
                                                 _path.get()));
 }
 
+/*
+DProgram::plugin_versions
+  The C call: d_cli_program_set_plugin_versions.
+*/
 inline
-program& program::plugin_versions(
-    cli::plugin_versions::value _versions
+DProgram& DProgram::plugin_versions(
+    cli::DPluginVersions::value _versions
 ) D_NOEXCEPT
 {
     d_cli_program_set_plugin_versions(&m_program,
@@ -871,36 +1209,50 @@ program& program::plugin_versions(
     return *this;
 }
 
+/*
+DProgram::plugin_privileged
+  The C call: d_cli_program_set_plugin_privileged.
+*/
 inline
-bool program::plugin_privileged(
-    cli::plugin_privileged::value _privileged
+bool DProgram::plugin_privileged(
+    cli::DPluginPrivileged::value _privileged
 ) D_NOEXCEPT
 {
     return d_cli_program_set_plugin_privileged(&m_program,
                                                static_cast<int>(_privileged));
 }
 
+/*
+DProgram::kit
+  The record itself.
+*/
 inline
-::dj_cli_program& program::kit() D_NOEXCEPT
+::dj_cli_program& DProgram::kit() D_NOEXCEPT
 {
     return m_program;
 }
 
+/*
+DProgram::kit
+  The record itself, to read.
+*/
 inline
-const ::dj_cli_program& program::kit() const D_NOEXCEPT
+const ::dj_cli_program& DProgram::kit() const D_NOEXCEPT
 {
     return m_program;
 }
 
 // 4.5    Diagnostics
 //------------------------------------------------------------------------------
-// program::report / report_at / note / usage_error / file_error
-//   The C reports with the message as `%.*s`, so that a message holding `%`
-// is written as it is, and one that holds a NUL is cut there.
+/*
+DProgram::report
+  The C report, d_cli_report, with the message as `%.*s`, so that a message
+holding `%` is written as it is, and one that holds a NUL is cut there.
+*/
 inline
-void program::report(
-    severity::value _severity,
-    const text&     _message
+void DProgram::report(
+    DSeverity::value _severity,
+    const text&      _message
 ) const D_NOEXCEPT
 {
     d_cli_report(&m_program,
@@ -912,13 +1264,17 @@ void program::report(
     return;
 }
 
+/*
+DProgram::report_at
+  As report, at a place in a file: d_cli_report_at.
+*/
 inline
-void program::report_at(
-    severity::value _severity,
-    DCString        _file,
-    long            _line,
-    long            _column,
-    const text&     _message
+void DProgram::report_at(
+    DSeverity::value _severity,
+    DCString         _file,
+    long             _line,
+    long             _column,
+    const text&      _message
 ) const D_NOEXCEPT
 {
     d_cli_report_at(&m_program,
@@ -933,8 +1289,12 @@ void program::report_at(
     return;
 }
 
+/*
+DProgram::note
+  As report, at a level of verbosity: d_cli_note.
+*/
 inline
-void program::note(
+void DProgram::note(
     int         _level,
     const text& _message
 ) const D_NOEXCEPT
@@ -948,8 +1308,13 @@ void program::note(
     return;
 }
 
+/*
+DProgram::usage_error
+  As report, as a usage error over a command: d_cli_usage_error, whose status it
+returns.
+*/
 inline
-int program::usage_error(
+int DProgram::usage_error(
     cli::command _command,
     const text&  _message
 ) const D_NOEXCEPT
@@ -961,8 +1326,12 @@ int program::usage_error(
                              _message.data());
 }
 
+/*
+DProgram::usage_error
+  A usage error over the program's own command.
+*/
 inline
-int program::usage_error(
+int DProgram::usage_error(
     const text& _message
 ) const D_NOEXCEPT
 {
@@ -970,8 +1339,12 @@ int program::usage_error(
                        _message);
 }
 
+/*
+DProgram::file_error
+  The C call: d_cli_file_error.
+*/
 inline
-int program::file_error(
+int DProgram::file_error(
     DCString _doing,
     DCString _path,
     int      _errnum
@@ -985,21 +1358,25 @@ int program::file_error(
 
 // 4.6    Internals
 //------------------------------------------------------------------------------
-// internal::DWorkHolder / DWorkCall / DWorkFailure / work_function
-//   The work is called through the holder, which the C program hands back
-// as the context; what it returns - an int, or anything that converts to
-// one, an exit_status among them - is the status. A throw is caught by the
-// guard where C++ exceptions are on, and said as the program's error.
+/*
+DWorkHolder::DWorkHolder<Function>
+  Keeps the program, and a copy of the function.
+*/
 template<typename Function>
 inline
 internal::DWorkHolder<Function>::DWorkHolder(
-    program&        _program,
+    DProgram&       _program,
     const Function& _function
 )
     : m_program(&_program),
       m_function(_function)
 {}
 
+/*
+DWorkHolder::run
+  The function, called with the program and the command; what it returns, cast
+to an int, is the status.
+*/
 template<typename Function>
 inline
 int internal::DWorkHolder<Function>::run(
@@ -1010,16 +1387,24 @@ int internal::DWorkHolder<Function>::run(
                                        cli::command(_command)));
 }
 
+/*
+DWorkCall::DWorkCall<Function>
+  The context the C program hands back is the holder.
+*/
 template<typename Function>
 inline
 internal::DWorkCall<Function>::DWorkCall(
-    void*            _context,
+    void*             _context,
     ::dj_arg_command* _command
 ) D_NOEXCEPT
     : m_holder(static_cast<DWorkHolder<Function>*>(_context)),
       m_command(_command)
 {}
 
+/*
+DWorkCall::operator()
+  The holder's run, with the command.
+*/
 template<typename Function>
 inline
 int internal::DWorkCall<Function>::operator()() const
@@ -1027,6 +1412,10 @@ int internal::DWorkCall<Function>::operator()() const
     return m_holder->run(m_command);
 }
 
+/*
+DWorkFailure::DWorkFailure
+  Keeps the program the failure is said through.
+*/
 inline
 internal::DWorkFailure::DWorkFailure(
     const ::dj_cli_program* _program
@@ -1034,6 +1423,11 @@ internal::DWorkFailure::DWorkFailure(
     : m_program(_program)
 {}
 
+/*
+DWorkFailure::operator()
+  Out of memory first; then the words exception_words finds for what was thrown,
+or a sentence for a throw of no standard type.
+*/
 inline
 int internal::DWorkFailure::operator()(
     const std::exception* _exception,
@@ -1055,9 +1449,17 @@ int internal::DWorkFailure::operator()(
     return D_CLI_EXIT_TROUBLE;
 }
 
+/*
+work_function
+  The work is called through the holder, which the C program hands back as the
+context; what it returns - an int, or anything that converts to one, an
+DExitStatus among them - is the status. A throw is caught by the guard where C++
+exceptions are on, and said as the program's error.
+*/
 template<typename Function>
 inline
-int internal::work_function(
+int
+internal::work_function(
     ::dj_cli_program* _program,
     ::dj_arg_command* _command,
     void*             _context

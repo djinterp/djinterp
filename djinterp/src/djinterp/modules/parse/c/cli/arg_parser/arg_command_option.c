@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -29,7 +29,9 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, d_arg_parse_bool
 #include "./arg_internal.h"  // failures, lists, spans
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, INT64_MIN, INT64_MAX
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
+                                                                // INT64_MIN,
+                                                                // INT64_MAX
 
 
 //==============================================================================
@@ -47,7 +49,8 @@
  * allocation leaves it empty.
  */
 D_STATIC
-const char* d_arg_internal_command_display(
+const char*
+d_arg_internal_command_display(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -74,7 +77,8 @@ const char* d_arg_internal_command_display(
  * name '--x'" or "name 'x'".
  */
 D_STATIC
-int d_arg_internal_command_clash_local(
+int
+d_arg_internal_command_clash_local(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option,
     const char*                 _names
@@ -85,7 +89,7 @@ int d_arg_internal_command_clash_local(
     {
         const struct dj_arg_option* const existing =
             _command->options.items[index];
-        const char* const                match    =
+        const char* const                 match    =
             d_arg_option_matching_name(existing,
                                        _option);
         struct dj_arg_buffer              name     = D_ARG_BUFFER_INIT;
@@ -96,22 +100,23 @@ int d_arg_internal_command_clash_local(
         }
 
         const struct dj_pack_text shared = d_arg_internal_text_of(match);
-        const int                status = d_arg_internal_fail_definition(
-            _command,
-            NULL,
-            D_ARG_ERROR_OPTION_ALREADY_ADDED,
-            "cannot add '%s': %s%s' already used by '%s'",
-            _names,
-            d_arg_option_check_short_name(existing,
-                                          shared)
-            ? "short name '-"
-            : ( d_arg_option_check_long_name(existing,
-                                             shared)
-                ? "long name '--"
-                : "name '" ),
-            match,
-            d_arg_internal_command_display(existing,
-                                           &name));
+        const int                 status =
+            d_arg_internal_fail_definition(
+                _command,
+                NULL,
+                D_ARG_ERROR_OPTION_ALREADY_ADDED,
+                "cannot add '%s': %s%s' already used by '%s'",
+                _names,
+                d_arg_option_check_short_name(existing,
+                                              shared)
+                ? "short name '-"
+                : ( d_arg_option_check_long_name(existing,
+                                                 shared)
+                    ? "long name '--"
+                    : "name '" ),
+                match,
+                d_arg_internal_command_display(existing,
+                                               &name));
 
         d_arg_buffer_release(&name);
 
@@ -132,7 +137,8 @@ int d_arg_internal_command_clash_local(
  * has a parent.
  */
 D_STATIC
-struct dj_arg_command* d_arg_internal_command_top(
+struct dj_arg_command*
+d_arg_internal_command_top(
     struct dj_arg_command* _command
 )
 {
@@ -163,7 +169,8 @@ struct dj_arg_command* d_arg_internal_command_top(
  * before it; a name that cannot be built is a refused allocation.
  */
 D_STATIC
-int d_arg_internal_command_lookup(
+int
+d_arg_internal_command_lookup(
     const struct dj_arg_command* _top,
     const char*                  _prefix,
     const char*                  _name,
@@ -208,7 +215,8 @@ int d_arg_internal_command_lookup(
  * "<message><prefix><name> is already added".
  */
 D_STATIC
-int d_arg_internal_command_clash_with(
+int
+d_arg_internal_command_clash_with(
     struct dj_arg_command* _command,
     const char*            _message,
     const char*            _prefix,
@@ -217,7 +225,7 @@ int d_arg_internal_command_clash_with(
 )
 {
     struct dj_arg_option* found  = NULL;
-    const int            status =
+    const int             status =
         d_arg_internal_command_lookup(d_arg_internal_command_top(_command),
                                       _prefix,
                                       _name,
@@ -262,7 +270,8 @@ int d_arg_internal_command_clash_with(
  * positional-only option there.
  */
 D_STATIC
-int d_arg_internal_command_clash_positional(
+int
+d_arg_internal_command_clash_positional(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -316,14 +325,15 @@ int d_arg_internal_command_clash_positional(
  * short name.
  */
 D_STATIC
-int d_arg_internal_command_clash_long(
+int
+d_arg_internal_command_clash_long(
     struct dj_arg_command* _command,
     const char*            _name
 )
 {
-    const struct dj_arg_command* const top = d_arg_internal_command_top(
-                                                _command);
-    int                               status =
+    const struct dj_arg_command* const top    = d_arg_internal_command_top(
+                                                    _command);
+    int                                status =
         d_arg_internal_command_clash_with(_command,
                                           "added option matches existing "
                                           "positional option: ",
@@ -371,7 +381,8 @@ int d_arg_internal_command_clash_long(
  * top-level command: as a positional name, a short name and a long name.
  */
 D_STATIC
-int d_arg_internal_command_clash_short(
+int
+d_arg_internal_command_clash_short(
     struct dj_arg_command* _command,
     const char*            _name
 )
@@ -417,7 +428,8 @@ int d_arg_internal_command_clash_short(
  * its long names, then each of its short names.
  */
 D_STATIC
-int d_arg_internal_command_clash_group(
+int
+d_arg_internal_command_clash_group(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -426,17 +438,19 @@ int d_arg_internal_command_clash_group(
 
     // the long names
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->long_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->long_names.count) );
          ++index)
     {
-        status = d_arg_internal_command_clash_long(
-                     _command,
-                     _option->long_names.items[index]);
+        status =
+            d_arg_internal_command_clash_long(_command,
+                                              _option->long_names.items[index]);
     }
 
     // the short names
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->short_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->short_names.count) );
          ++index)
     {
         status = d_arg_internal_command_clash_short(
@@ -462,13 +476,14 @@ int d_arg_internal_command_clash_group(
  * short name.
  */
 D_STATIC
-int d_arg_internal_command_interferes(
+int
+d_arg_internal_command_interferes(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
 {
     struct dj_arg_option_list listed = D_ARG_LIST_INIT;
-    int                      status =
+    int                       status =
         d_arg_internal_command_options(d_arg_internal_command_top(_command),
                                        true,
                                        &listed);
@@ -483,13 +498,15 @@ int d_arg_internal_command_interferes(
 
     // each listed option's short names longer than a character
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < listed.count);
+         ( (status == D_ARG_OK) &&
+           (index < listed.count) );
          ++index)
     {
         const struct dj_arg_string_list* const shorts =
             &listed.items[index]->short_names;
 
-        for (size_t at = 0u; (status == D_ARG_OK) && (at < shorts->count); ++at)
+        for (size_t at = 0u; ( (status == D_ARG_OK) &&
+                               (at < shorts->count) ); ++at)
         {
             const char* const other = shorts->items[at];
 
@@ -528,18 +545,19 @@ int d_arg_internal_command_interferes(
  * is the conflict, named by the whole short name.
  */
 D_STATIC
-int d_arg_internal_command_clash_first(
+int
+d_arg_internal_command_clash_first(
     struct dj_arg_command* _command,
     const char*            _name
 )
 {
-    const char           first[2] = { _name[0], '\0' };
+    const char            first[2] = { _name[0], '\0' };
     struct dj_arg_option* found    = NULL;
-    const int            status   = d_arg_internal_command_lookup(
-                                        d_arg_internal_command_top(_command),
-                                        "-",
-                                        first,
-                                        &found);
+    const int             status   =
+        d_arg_internal_command_lookup(d_arg_internal_command_top(_command),
+                                      "-",
+                                      first,
+                                      &found);
 
     // a refused allocation, or nothing in the way
     if ( (status != D_ARG_OK) ||
@@ -575,7 +593,8 @@ int d_arg_internal_command_clash_first(
  * longer than a character, then every listed option's.
  */
 D_STATIC
-int d_arg_internal_command_clash_non_standard(
+int
+d_arg_internal_command_clash_non_standard(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -584,7 +603,8 @@ int d_arg_internal_command_clash_non_standard(
 
     // each short name longer than a character
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->short_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->short_names.count) );
          ++index)
     {
         const char* const name = _option->short_names.items[index];
@@ -613,9 +633,9 @@ int d_arg_internal_command_clash_non_standard(
 struct dj_arg_internal_command_new
 {
     dj_arg_results_fn         callback;
-    void*                    context;
+    void*                     context;
     dj_arg_release_fn         release;
-    void*                    target;
+    void*                     target;
     const struct dj_arg_type* type;
 };
 
@@ -634,7 +654,8 @@ struct dj_arg_internal_command_new
  * command's; then the non-standard short names.
  */
 D_STATIC
-int d_arg_internal_command_check_names(
+int
+d_arg_internal_command_check_names(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option,
     const char*                 _names
@@ -682,16 +703,17 @@ int d_arg_internal_command_check_names(
  * is not kept.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_new_option(
+struct dj_arg_option*
+d_arg_internal_command_new_option(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
 )
 {
-    struct dj_arg_option* const option = d_arg_internal_option_create(
-                                            _command,
-                                            d_arg_internal_text_of(_names),
-                                            _description);
+    struct dj_arg_option* const option =
+        d_arg_internal_option_create(_command,
+                                     d_arg_internal_text_of(_names),
+                                     _description);
 
     // a bad name, recorded
     if (!option)
@@ -741,7 +763,8 @@ struct dj_arg_option* d_arg_internal_command_new_option(
  * configurable, flag overrides and default capture.
  */
 D_STATIC
-int d_arg_internal_command_switch_defaults(
+int
+d_arg_internal_command_switch_defaults(
     struct dj_arg_option*                _option,
     const struct dj_arg_option_defaults* _defaults
 )
@@ -751,9 +774,9 @@ int d_arg_internal_command_switch_defaults(
     d_arg_option_set_required(_option,
                               (flags & D_ARG_OPTION_REQUIRED) != 0u);
 
-    int status = d_arg_option_set_ignore_case(
-                     _option,
-                     (flags & D_ARG_OPTION_IGNORE_CASE) != 0u);
+    int status =
+        d_arg_option_set_ignore_case(_option,
+                                     (flags & D_ARG_OPTION_IGNORE_CASE) != 0u);
 
     if (status == D_ARG_OK)
     {
@@ -789,7 +812,8 @@ int d_arg_internal_command_switch_defaults(
  * default.
  */
 D_STATIC
-int d_arg_internal_command_adopt_defaults(
+int
+d_arg_internal_command_adopt_defaults(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -837,7 +861,8 @@ int d_arg_internal_command_adopt_defaults(
  * promise to on failure.
  */
 D_STATIC
-void d_arg_internal_command_release_new(
+void
+d_arg_internal_command_release_new(
     const struct dj_arg_internal_command_new* _new
 )
 {
@@ -869,7 +894,8 @@ void d_arg_internal_command_release_new(
  * copy_to throws (ISSUES 64).
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_add(
+struct dj_arg_option*
+d_arg_internal_command_add(
     struct dj_arg_command*                    _command,
     const char*                               _names,
     const char*                               _description,
@@ -923,7 +949,8 @@ struct dj_arg_option* d_arg_internal_command_add(
 d_arg_command_add_option
   d_arg_internal_command_add with nothing else.
 */
-struct dj_arg_option* d_arg_command_add_option(
+struct dj_arg_option*
+d_arg_command_add_option(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
@@ -949,7 +976,8 @@ then is its value, then bound, as CLI11's add_option(name, variable) sets
 the type's sizes and count after add_option; an option that cannot be
 bound is refused whole.
 */
-struct dj_arg_option* d_arg_command_add_option_bound(
+struct dj_arg_option*
+d_arg_command_add_option_bound(
     struct dj_arg_command*    _command,
     const char*               _names,
     void*                     _target,
@@ -967,15 +995,16 @@ struct dj_arg_option* d_arg_command_add_option_bound(
     }
 
     const struct dj_arg_internal_command_new bound = { NULL,
-                                                      NULL,
-                                                      NULL,
-                                                      _target,
-                                                      _type };
+                                                       NULL,
+                                                       NULL,
+                                                       _target,
+                                                       _type };
 
-    struct dj_arg_option* const option = d_arg_internal_command_add(_command,
-                                                                   _names,
-                                                                   _description,
-                                                                   &bound);
+    struct dj_arg_option* const option =
+        d_arg_internal_command_add(_command,
+                                   _names,
+                                   _description,
+                                   &bound);
 
     // refused, recorded
     if (!option)
@@ -999,7 +1028,8 @@ d_arg_command_add_option_callback
   d_arg_internal_command_add with the callback, whose context is freed with
 the option or on failure.
 */
-struct dj_arg_option* d_arg_command_add_option_callback(
+struct dj_arg_option*
+d_arg_command_add_option_callback(
     struct dj_arg_command* _command,
     const char*            _names,
     dj_arg_results_fn      _callback,
@@ -1008,20 +1038,24 @@ struct dj_arg_option* d_arg_command_add_option_callback(
     const char*            _description
 )
 {
-    const struct dj_arg_internal_command_new call = { _callback,
-                                                     _context,
-                                                     _release,
-                                                     NULL,
-                                                     NULL };
-
-    // validate the parameters
+    // validate the parameters; the context goes either way
     if ( (!_command) ||
          (!_names) )
     {
-        d_arg_internal_command_release_new(&call);
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
+        d_arg_internal_context_release(&context,
+                                       &release);
 
         return NULL;
     }
+
+    const struct dj_arg_internal_command_new call = { _callback,
+                                                      _context,
+                                                      _release,
+                                                      NULL,
+                                                      NULL };
 
     return d_arg_internal_command_add(_command,
                                       _names,
@@ -1051,7 +1085,8 @@ struct dj_arg_internal_command_flag_names
  * Every `!` taken out, the rest closed up.
  */
 D_STATIC
-void d_arg_internal_command_drop_bangs(
+void
+d_arg_internal_command_drop_bangs(
     struct dj_arg_buffer* _plain
 )
 {
@@ -1085,7 +1120,8 @@ void d_arg_internal_command_drop_bangs(
  * the cut one began, as CLI11's does - then every `!` is dropped.
  */
 D_STATIC
-void d_arg_internal_command_strip_values(
+void
+d_arg_internal_command_strip_values(
     struct dj_arg_buffer* _plain
 )
 {
@@ -1141,7 +1177,8 @@ void d_arg_internal_command_strip_values(
  * its name back out, so the lists stay parallel.
  */
 D_STATIC
-int d_arg_internal_command_keep_value(
+int
+d_arg_internal_command_keep_value(
     struct dj_pack_text                        _flag,
     struct dj_pack_text                        _value,
     struct dj_arg_internal_command_flag_names* _out
@@ -1180,7 +1217,8 @@ int d_arg_internal_command_keep_value(
  * dashes and bangs at its front taken off; any other is passed over.
  */
 D_STATIC
-int d_arg_internal_command_flag_value(
+int
+d_arg_internal_command_flag_value(
     struct dj_pack_text                        _name,
     struct dj_arg_internal_command_flag_names* _out
 )
@@ -1202,10 +1240,10 @@ int d_arg_internal_command_flag_value(
     }
 
     struct dj_pack_text flag = valued
-                              ? d_arg_internal_span(_name.data,
-                                                    (size_t)(open -
-                                                             _name.data))
-                              : _name;
+                             ? d_arg_internal_span(_name.data,
+                                                   (size_t)(open -
+                                                            _name.data))
+                             : _name;
 
     // the dashes and bangs in front
     while ( (flag.length > 0u) &&
@@ -1240,14 +1278,15 @@ int d_arg_internal_command_flag_value(
  * commas, trimmed - and remove_default_flag_values on a copy.
  */
 D_STATIC
-int d_arg_internal_command_split_flag(
+int
+d_arg_internal_command_split_flag(
     const char*                                _names,
     struct dj_arg_internal_command_flag_names* _out
 )
 {
     const struct dj_pack_text names  = d_arg_internal_text_of(_names);
-    size_t                   start  = 0u;
-    int                      status = D_ARG_OK;
+    size_t                    start  = 0u;
+    int                       status = D_ARG_OK;
 
     // each name between commas
     while ( (status == D_ARG_OK) &&
@@ -1289,7 +1328,8 @@ int d_arg_internal_command_split_flag(
  * The names that carry values, and the values, to the flag.
  */
 D_STATIC
-int d_arg_internal_command_give_values(
+int
+d_arg_internal_command_give_values(
     struct dj_arg_option*                            _option,
     const struct dj_arg_internal_command_flag_names* _split
 )
@@ -1298,7 +1338,8 @@ int d_arg_internal_command_give_values(
 
     // each name and its value, side by side
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _split->names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _split->names.count) );
          ++index)
     {
         status = d_arg_internal_string_copy(
@@ -1331,7 +1372,8 @@ int d_arg_internal_command_give_values(
  * its last value, expects none, and is never required.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_finish_flag(
+struct dj_arg_option*
+d_arg_internal_command_finish_flag(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -1344,12 +1386,11 @@ struct dj_arg_option* d_arg_internal_command_finish_flag(
         (void)d_arg_option_name(_option,
                                 D_ARG_NAME_POSITIONAL,
                                 &name);
-        (void)d_arg_internal_fail_definition(
-                  _command,
-                  NULL,
-                  D_ARG_ERROR_INCORRECT_CONSTRUCTION,
-                  "%s: Flags cannot be positional",
-                  d_arg_buffer_text(&name).data);
+        (void)d_arg_internal_fail_definition(_command,
+                                             NULL,
+                                             D_ARG_ERROR_INCORRECT_CONSTRUCTION,
+                                             "%s: Flags cannot be positional",
+                                             d_arg_buffer_text(&name).data);
         d_arg_buffer_release(&name);
         (void)d_arg_command_remove_option(_command,
                                           _option);
@@ -1386,7 +1427,8 @@ struct dj_arg_option* d_arg_internal_command_finish_flag(
  * NULL when it was refused - in `*_option`.
  */
 D_STATIC
-int d_arg_internal_command_add_valued(
+int
+d_arg_internal_command_add_valued(
     struct dj_arg_command*                    _command,
     const char*                               _names,
     const char*                               _description,
@@ -1395,20 +1437,20 @@ int d_arg_internal_command_add_valued(
 )
 {
     struct dj_arg_internal_command_flag_names split  = { D_ARG_BUFFER_INIT,
-                                                        D_ARG_LIST_INIT,
-                                                        D_ARG_LIST_INIT };
-    int                                      status =
+                                                         D_ARG_LIST_INIT,
+                                                         D_ARG_LIST_INIT };
+    int                                       status =
         d_arg_internal_command_split_flag(_names,
                                           &split);
 
     // the option, under the names without values, then the values
     if (status == D_ARG_OK)
     {
-        *_option = d_arg_internal_command_add(
-                       _command,
-                       d_arg_buffer_text(&split.plain).data,
-                       _description,
-                       _new);
+        *_option =
+            d_arg_internal_command_add(_command,
+                                       d_arg_buffer_text(&split.plain).data,
+                                       _description,
+                                       _new);
         status   = (*_option != NULL)
                    ? d_arg_internal_command_give_values(*_option,
                                                         &split)
@@ -1441,7 +1483,8 @@ int d_arg_internal_command_add_valued(
  * values is removed and the failure recorded.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_add_flag(
+struct dj_arg_option*
+d_arg_internal_command_add_flag(
     struct dj_arg_command*                    _command,
     const char*                               _names,
     const char*                               _description,
@@ -1449,7 +1492,7 @@ struct dj_arg_option* d_arg_internal_command_add_flag(
 )
 {
     struct dj_arg_option* option = NULL;
-    int                  status = D_ARG_OK;
+    int                   status = D_ARG_OK;
 
     // names carrying values are split off first
     if (strpbrk(_names,
@@ -1492,7 +1535,8 @@ struct dj_arg_option* d_arg_internal_command_add_flag(
 d_arg_command_add_flag
   A flag with nothing else.
 */
-struct dj_arg_option* d_arg_command_add_flag(
+struct dj_arg_option*
+d_arg_command_add_flag(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
@@ -1526,7 +1570,8 @@ struct dj_arg_option* d_arg_command_add_flag(
  * never does, its variable not being its default function.
  */
 D_STATIC
-int d_arg_internal_command_flag_modifiers(
+int
+d_arg_internal_command_flag_modifiers(
     struct dj_arg_option*     _option,
     const struct dj_arg_type* _type
 )
@@ -1568,7 +1613,8 @@ the variable - attached without becoming the default function, and with no
 type name, as CLI11's flag has neither - then the type's modifiers; a flag
 that cannot be given them is refused whole.
 */
-struct dj_arg_option* d_arg_command_add_flag_bound(
+struct dj_arg_option*
+d_arg_command_add_flag_bound(
     struct dj_arg_command*    _command,
     const char*               _names,
     void*                     _target,
@@ -1596,11 +1642,11 @@ struct dj_arg_option* d_arg_command_add_flag_bound(
         return NULL;
     }
 
-    struct dj_arg_option* const option = d_arg_internal_command_add_flag(
-                                            _command,
-                                            _names,
-                                            _description,
-                                            NULL);
+    struct dj_arg_option* const option =
+        d_arg_internal_command_add_flag(_command,
+                                        _names,
+                                        _description,
+                                        NULL);
 
     // refused, recorded
     if (!option)
@@ -1637,7 +1683,7 @@ struct dj_arg_internal_command_flag_call
 {
     dj_arg_flag_fn        function;
     dj_arg_flag_intmax_fn wide;
-    void*                context;
+    void*                 context;
     dj_arg_release_fn     release;
 };
 
@@ -1649,7 +1695,8 @@ struct dj_arg_internal_command_flag_call
  * The caller's context through its function, then the record.
  */
 D_STATIC
-void d_arg_internal_command_flag_call_release(
+void
+d_arg_internal_command_flag_call_release(
     void* _context
 )
 {
@@ -1684,7 +1731,8 @@ void d_arg_internal_command_flag_call_release(
  * The first value a flag's callback is given, or the empty text.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_command_flag_first(
+struct dj_pack_text
+d_arg_internal_command_flag_first(
     const struct dj_pack_text* _values,
     size_t                     _count
 )
@@ -1711,16 +1759,15 @@ struct dj_pack_text d_arg_internal_command_flag_first(
  * it is true.
  */
 D_STATIC
-int d_arg_internal_command_flag_trigger(
+int
+d_arg_internal_command_flag_trigger(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _values,
     size_t                     _count,
     void*                      _context
 )
 {
-    const struct dj_arg_internal_command_flag_call* const call =
-        (const struct dj_arg_internal_command_flag_call*)_context;
-    bool                                                 trigger = false;
+    bool trigger = false;
 
     // a value that is no truth value refuses the values
     if (d_arg_parse_bool(d_arg_internal_command_flag_first(_values,
@@ -1730,6 +1777,9 @@ int d_arg_internal_command_flag_trigger(
     {
         return D_ARG_ERROR_CONVERSION;
     }
+
+    const struct dj_arg_internal_command_flag_call* const call =
+        (const struct dj_arg_internal_command_flag_call*)_context;
 
     return trigger
            ? call->function(_option,
@@ -1752,16 +1802,17 @@ int d_arg_internal_command_flag_trigger(
  * integer, 0 when it is none, and the function called with it.
  */
 D_STATIC
-int d_arg_internal_command_flag_count(
+int
+d_arg_internal_command_flag_count(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _values,
     size_t                     _count,
     void*                      _context
 )
 {
-    const struct dj_arg_internal_command_flag_call* const call =
+    const struct dj_arg_internal_command_flag_call* const call  =
         (const struct dj_arg_internal_command_flag_call*)_context;
-    long                                                 total = 0;
+    long                                                  total = 0;
 
     // a sum that is no integer counts as 0
     if (d_arg_parse_long(d_arg_internal_command_flag_first(_values,
@@ -1791,16 +1842,17 @@ int d_arg_internal_command_flag_count(
  * integer: 0 when the sum is no integer or does not fit one.
  */
 D_STATIC
-int d_arg_internal_command_flag_count_intmax(
+int
+d_arg_internal_command_flag_count_intmax(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _values,
     size_t                     _count,
     void*                      _context
 )
 {
-    const struct dj_arg_internal_command_flag_call* const call =
+    const struct dj_arg_internal_command_flag_call* const call  =
         (const struct dj_arg_internal_command_flag_call*)_context;
-    intmax_t                                             total = 0;
+    intmax_t                                              total = 0;
 
     // a sum that is no 64-bit integer counts as 0
     if ( (d_arg_parse_intmax(d_arg_internal_command_flag_first(_values,
@@ -1834,7 +1886,8 @@ int d_arg_internal_command_flag_count_intmax(
  * caller's context is freed with the flag or, on any failure, at once.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_add_flag_call(
+struct dj_arg_option*
+d_arg_internal_command_add_flag_call(
     struct dj_arg_command*                          _command,
     const char*                                     _names,
     const char*                                     _description,
@@ -1883,7 +1936,8 @@ struct dj_arg_option* d_arg_internal_command_add_flag_call(
 d_arg_command_add_flag_callback
   A flag calling the function with 1 when given true.
 */
-struct dj_arg_option* d_arg_command_add_flag_callback(
+struct dj_arg_option*
+d_arg_command_add_flag_callback(
     struct dj_arg_command* _command,
     const char*            _names,
     dj_arg_flag_fn         _function,
@@ -1892,11 +1946,6 @@ struct dj_arg_option* d_arg_command_add_flag_callback(
     const char*            _description
 )
 {
-    const struct dj_arg_internal_command_flag_call call = { _function,
-                                                           NULL,
-                                                           _context,
-                                                           _release };
-
     // validate the parameters; the context goes either way
     if ( (!_command) ||
          (!_names)   ||
@@ -1910,6 +1959,11 @@ struct dj_arg_option* d_arg_command_add_flag_callback(
 
         return NULL;
     }
+
+    const struct dj_arg_internal_command_flag_call call = { _function,
+                                                            NULL,
+                                                            _context,
+                                                            _release };
 
     return d_arg_internal_command_add_flag_call(
                _command,
@@ -1937,7 +1991,8 @@ struct dj_arg_option* d_arg_command_add_flag_callback(
  * the sum policy set.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_add_flag_sum(
+struct dj_arg_option*
+d_arg_internal_command_add_flag_sum(
     struct dj_arg_command*                          _command,
     const char*                                     _names,
     const char*                                     _description,
@@ -1981,7 +2036,8 @@ struct dj_arg_option* d_arg_internal_command_add_flag_sum(
 d_arg_command_add_flag_function
   A flag summing its values and calling the function with the sum.
 */
-struct dj_arg_option* d_arg_command_add_flag_function(
+struct dj_arg_option*
+d_arg_command_add_flag_function(
     struct dj_arg_command* _command,
     const char*            _names,
     dj_arg_flag_fn         _function,
@@ -1991,9 +2047,9 @@ struct dj_arg_option* d_arg_command_add_flag_function(
 )
 {
     const struct dj_arg_internal_command_flag_call call = { _function,
-                                                           NULL,
-                                                           _context,
-                                                           _release };
+                                                            NULL,
+                                                            _context,
+                                                            _release };
 
     return d_arg_internal_command_add_flag_sum(
                _command,
@@ -2005,10 +2061,13 @@ struct dj_arg_option* d_arg_command_add_flag_function(
 
 /*
 d_arg_command_add_flag_function_intmax
-  A flag summing its values and calling the function with the sum, read as
-CLI11 reads it.
+  The call is put together on the stack and handed to
+d_arg_internal_command_add_flag_sum, with
+d_arg_internal_command_flag_count_intmax as the counter; a call with no function
+has its context released there rather than kept.
 */
-struct dj_arg_option* d_arg_command_add_flag_function_intmax(
+struct dj_arg_option*
+d_arg_command_add_flag_function_intmax(
     struct dj_arg_command* _command,
     const char*            _names,
     dj_arg_flag_intmax_fn  _function,
@@ -2018,9 +2077,9 @@ struct dj_arg_option* d_arg_command_add_flag_function_intmax(
 )
 {
     const struct dj_arg_internal_command_flag_call call = { NULL,
-                                                           _function,
-                                                           _context,
-                                                           _release };
+                                                            _function,
+                                                            _context,
+                                                            _release };
 
     return d_arg_internal_command_add_flag_sum(
                _command,
@@ -2045,7 +2104,8 @@ struct dj_arg_option* d_arg_command_add_flag_function_intmax(
  * and the last parse's order.
  */
 D_STATIC
-void d_arg_internal_command_sweep_option(
+void
+d_arg_internal_command_sweep_option(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -2097,7 +2157,8 @@ d_arg_internal_command_forget_option
   The sweep from the root of the command's tree down, then the parser's
 completion option.
 */
-void d_arg_internal_command_forget_option(
+void
+d_arg_internal_command_forget_option(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -2129,7 +2190,8 @@ d_arg_command_remove_option
 whole tree is dropped - CLI11 drops only its own command's options' - and
 it is released.
 */
-bool d_arg_command_remove_option(
+bool
+d_arg_command_remove_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -2158,7 +2220,8 @@ d_arg_internal_command_refuse_option
 the failing step recorded, when it recorded one - then the option removed
 as d_arg_command_remove_option removes one, with every reference to it.
 */
-struct dj_arg_option* d_arg_internal_command_refuse_option(
+struct dj_arg_option*
+d_arg_internal_command_refuse_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option,
     int                    _status

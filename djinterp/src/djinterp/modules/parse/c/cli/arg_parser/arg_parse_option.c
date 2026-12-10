@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -53,8 +53,8 @@ struct dj_arg_internal_parse_split
     struct dj_pack_text name;
     struct dj_pack_text value;
     struct dj_pack_text rest;
-    int                classifier;
-    bool               separated;
+    int                 classifier;
+    bool                separated;
 };
 
 // SPLIT_NONE
@@ -79,7 +79,8 @@ static const struct dj_arg_internal_parse_split SPLIT_NONE;
  * not split, which recognizing never lets happen.
  */
 D_STATIC
-int d_arg_internal_parse_split_arg(
+int
+d_arg_internal_parse_split_arg(
     const struct dj_arg_command*        _command,
     int                                 _class,
     struct dj_arg_internal_parse_split* _split
@@ -159,7 +160,8 @@ int d_arg_internal_parse_split_arg(
  * argument, its short names for a short one, either for a Windows-style one.
  */
 D_STATIC
-bool d_arg_internal_parse_answers(
+bool
+d_arg_internal_parse_answers(
     const struct dj_arg_option* _option,
     int                         _class,
     struct dj_pack_text         _name
@@ -195,7 +197,8 @@ bool d_arg_internal_parse_answers(
  * The command's own option, the first that answers to the split name.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_parse_own_option(
+struct dj_arg_option*
+d_arg_internal_parse_own_option(
     const struct dj_arg_command*              _command,
     const struct dj_arg_internal_parse_split* _split
 )
@@ -233,7 +236,8 @@ struct dj_arg_option* d_arg_internal_parse_own_option(
  * pre-parse step.
  */
 D_STATIC
-int d_arg_internal_parse_group_arg(
+int
+d_arg_internal_parse_group_arg(
     struct dj_arg_command* _command,
     int                    _class,
     bool                   _local,
@@ -283,7 +287,8 @@ int d_arg_internal_parse_group_arg(
  * with `name` among its short names takes it, the split made over to match.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_parse_non_standard(
+struct dj_arg_option*
+d_arg_internal_parse_non_standard(
     const struct dj_arg_command*        _command,
     struct dj_arg_internal_parse_split* _split
 )
@@ -341,7 +346,8 @@ struct dj_arg_option* d_arg_internal_parse_non_standard(
  * follows the dot.
  */
 D_STATIC
-struct dj_arg_command* d_arg_internal_parse_dotted_sub(
+struct dj_arg_command*
+d_arg_internal_parse_dotted_sub(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _whole,
     struct dj_pack_text*         _name
@@ -360,13 +366,13 @@ struct dj_arg_command* d_arg_internal_parse_dotted_sub(
         return NULL;
     }
 
-    const size_t                at  = (size_t)(dot - _whole.data);
-    struct dj_arg_command* const sub = d_arg_internal_find_subcommand(
-                                          _command,
-                                          d_arg_internal_span(_whole.data,
-                                                              at),
-                                          true,
-                                          false);
+    const size_t                 at  = (size_t)(dot - _whole.data);
+    struct dj_arg_command* const sub =
+        d_arg_internal_find_subcommand(_command,
+                                       d_arg_internal_span(_whole.data,
+                                                           at),
+                                       true,
+                                       false);
 
     *_name = d_arg_internal_span(dot + 1,
                                  _whole.length - at - 1u);
@@ -399,17 +405,14 @@ struct dj_arg_command* d_arg_internal_parse_dotted_sub(
  * `=` cannot follow a short name. `_class` receives the rebuilt one's class.
  */
 D_STATIC
-int d_arg_internal_parse_dotted_push(
+int
+d_arg_internal_parse_dotted_push(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     struct dj_pack_text          _value,
     int*                         _class
 )
 {
-    const struct dj_pack_text none   = d_arg_internal_span(_name.data,
-                                                          0u);
-    int                      status = D_ARG_OK;
-
     // a long name, with its value
     if (_name.length > 1u)
     {
@@ -420,6 +423,10 @@ int d_arg_internal_parse_dotted_push(
                                                _name,
                                                _value);
     }
+
+    const struct dj_pack_text none   = d_arg_internal_span(_name.data,
+                                                           0u);
+    int                       status = D_ARG_OK;
 
     *_class = (int)D_ARG_CLASS_SHORT;
 
@@ -457,7 +464,8 @@ int d_arg_internal_parse_dotted_push(
  * callback.
  */
 D_STATIC
-int d_arg_internal_parse_dotted_taken(
+int
+d_arg_internal_parse_dotted_taken(
     struct dj_arg_command* _command,
     struct dj_arg_command* _sub
 )
@@ -496,19 +504,20 @@ int d_arg_internal_parse_dotted_taken(
  * as CLI11's check before its offer refuses it.
  */
 D_STATIC
-int d_arg_internal_parse_dotted_arg(
+int
+d_arg_internal_parse_dotted_arg(
     struct dj_arg_command*                    _command,
     const struct dj_arg_internal_parse_split* _split,
     bool*                                     _taken
 )
 {
     struct dj_pack_text          name   = _split->name;
-    struct dj_arg_command* const sub    = d_arg_internal_parse_dotted_sub(
-                                             _command,
-                                             _split->name,
-                                             &name);
-    const size_t                before = d_arg_internal_parse_left(_command);
-    int                         type   = (int)D_ARG_CLASS_NONE;
+    struct dj_arg_command* const sub    =
+        d_arg_internal_parse_dotted_sub(_command,
+                                        _split->name,
+                                        &name);
+    const size_t                 before = d_arg_internal_parse_left(_command);
+    int                          type   = (int)D_ARG_CLASS_NONE;
 
     *_taken = false;
 
@@ -561,7 +570,8 @@ int d_arg_internal_parse_dotted_arg(
  * none otherwise.
  */
 D_STATIC
-size_t d_arg_internal_parse_allowance(
+size_t
+d_arg_internal_parse_allowance(
     const struct dj_arg_command* _command
 )
 {
@@ -587,7 +597,8 @@ size_t d_arg_internal_parse_allowance(
  * positionals that follow as the extras mode keeps, each an unused argument.
  */
 D_STATIC
-int d_arg_internal_parse_followers(
+int
+d_arg_internal_parse_followers(
     struct dj_arg_command* _command
 )
 {
@@ -604,10 +615,9 @@ int d_arg_internal_parse_followers(
     while ( (status == D_ARG_OK)                                     &&
             (allowance > 0u)                                         &&
             (d_arg_internal_parse_left(_command) > 0u)               &&
-            (d_arg_internal_recognize(
-                 _command,
-                 d_arg_internal_parse_back(_command),
-                 false) == (int)D_ARG_CLASS_NONE) )
+            (d_arg_internal_recognize(_command,
+                                      d_arg_internal_parse_back(_command),
+                                      false) == (int)D_ARG_CLASS_NONE) )
     {
         status = d_arg_internal_parse_to_missing(_command,
                                                  (int)D_ARG_CLASS_NONE,
@@ -638,7 +648,8 @@ int d_arg_internal_parse_followers(
  * keeps that.
  */
 D_STATIC
-int d_arg_internal_parse_unclaimed(
+int
+d_arg_internal_parse_unclaimed(
     struct dj_arg_command*                    _command,
     const struct dj_arg_internal_parse_split* _split,
     bool                                      _local,
@@ -697,7 +708,8 @@ int d_arg_internal_parse_unclaimed(
  * or the unused arguments.
  */
 D_STATIC
-int d_arg_internal_parse_unknown(
+int
+d_arg_internal_parse_unknown(
     struct dj_arg_command*              _command,
     struct dj_arg_internal_parse_split* _split,
     bool                                _local,
@@ -771,7 +783,8 @@ typedef bool (*dj_arg_internal_parse_reach_fn)(
  * through, its fallthrough parent's, as far as that one's search reaches.
  */
 D_STATIC
-bool d_arg_internal_parse_reach(
+bool
+d_arg_internal_parse_reach(
     const struct dj_arg_command*   _command,
     dj_arg_internal_parse_reach_fn _visit,
     void*                          _context
@@ -824,10 +837,10 @@ bool d_arg_internal_parse_reach(
 struct dj_arg_internal_parse_prefix
 {
     struct dj_pack_text        name;
-    bool                      shown;
+    bool                       shown;
     struct dj_arg_option_list* found;
-    bool                      whole;
-    int                       status;
+    bool                       whole;
+    int                        status;
 };
 
 /**
@@ -838,7 +851,8 @@ struct dj_arg_internal_parse_prefix
  * @return `false`, stopping the walk, when it has.
  */
 D_STATIC
-bool d_arg_internal_parse_whole(
+bool
+d_arg_internal_parse_whole(
     struct dj_arg_option* _option,
     void*                 _context
 )
@@ -861,7 +875,8 @@ bool d_arg_internal_parse_whole(
  * @return that long name; NULL when the name begins none.
  */
 D_STATIC
-const char* d_arg_internal_parse_begun(
+const char*
+d_arg_internal_parse_begun(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -891,7 +906,8 @@ const char* d_arg_internal_parse_begun(
  * @return `false`, stopping the walk, when it could not be kept.
  */
 D_STATIC
-bool d_arg_internal_parse_begins(
+bool
+d_arg_internal_parse_begins(
     struct dj_arg_option* _option,
     void*                 _context
 )
@@ -935,14 +951,15 @@ bool d_arg_internal_parse_begins(
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
 D_STATIC
-int d_arg_internal_parse_expand(
+int
+d_arg_internal_parse_expand(
     const struct dj_arg_command*        _command,
     struct dj_arg_internal_parse_split* _split,
     const struct dj_arg_option*         _option
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = D_ARG_OK;
+    int                  status = D_ARG_OK;
 
     (void)d_arg_buffer_append_cstr(&text,
                                    "--");
@@ -990,32 +1007,34 @@ int d_arg_internal_parse_expand(
  * @return D_ARG_ERROR_EXTRAS, or D_ARG_ERROR_OUT_OF_MEMORY; recorded.
  */
 D_STATIC
-int d_arg_internal_parse_ambiguous(
+int
+d_arg_internal_parse_ambiguous(
     const struct dj_arg_command*              _command,
     const struct dj_arg_internal_parse_split* _split,
     const struct dj_arg_option_list*          _found
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_buffer_printf(
-                                     &text,
-                                     "'--%.*s' is ambiguous: ",
-                                     d_arg_internal_print_length(_split->name),
-                                     _split->name.data);
+    int                  status =
+        d_arg_buffer_printf(&text,
+                            "'--%.*s' is ambiguous: ",
+                            d_arg_internal_print_length(_split->name),
+                            _split->name.data);
 
     // each, the last two joined by `or`
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _found->count);
+         ( (status == D_ARG_OK) &&
+           (index < _found->count) );
          ++index)
     {
-        status = d_arg_buffer_printf(
-                     &text,
-                     "--%s%s",
-                     d_arg_internal_parse_begun(_found->items[index],
-                                                _split->name),
-                     (index + 2u < _found->count)  ? ", "
-                     : (index + 2u == _found->count) ? " or "
-                     : "");
+        status =
+            d_arg_buffer_printf(&text,
+                                "--%s%s",
+                                d_arg_internal_parse_begun(_found->items[index],
+                                                           _split->name),
+                                (index + 2u < _found->count)  ? ", "
+                                : (index + 2u == _found->count) ? " or "
+                                : "");
     }
 
     status = (status == D_ARG_OK)
@@ -1051,7 +1070,8 @@ int d_arg_internal_parse_ambiguous(
  * notation's, and left to it.
  */
 D_STATIC
-int d_arg_internal_parse_abbreviated(
+int
+d_arg_internal_parse_abbreviated(
     const struct dj_arg_command*        _command,
     struct dj_arg_internal_parse_split* _split,
     bool                                _local
@@ -1059,10 +1079,10 @@ int d_arg_internal_parse_abbreviated(
 {
     struct dj_arg_option_list           found  = D_ARG_LIST_INIT;
     struct dj_arg_internal_parse_prefix prefix = { _split->name,
-                                                  true,
-                                                  &found,
-                                                  false,
-                                                  D_ARG_OK };
+                                                   true,
+                                                   &found,
+                                                   false,
+                                                   D_ARG_OK };
 
     // where none is taken, or the word is a name some option has whole
     if ( ((_command->parser->flags & D_ARG_PARSER_ABBREVIATIONS) == 0u) ||
@@ -1125,9 +1145,9 @@ struct dj_arg_internal_parse_take
     struct dj_arg_command*              command;
     struct dj_arg_option*               option;
     struct dj_arg_internal_parse_split* split;
-    int                                min;
-    int                                max;
-    int                                collected;
+    int                                 min;
+    int                                 max;
+    int                                 collected;
 };
 
 /*
@@ -1135,7 +1155,8 @@ d_arg_internal_parse_min
   CLI11's min_num: the fewest values an option takes from the arguments -
 its type's size, or fewer when it expects fewer items.
 */
-int d_arg_internal_parse_min(
+int
+d_arg_internal_parse_min(
     const struct dj_arg_option* _option
 )
 {
@@ -1152,7 +1173,8 @@ d_arg_internal_parse_max
 very many without taking extra arguments, its type's largest size for each
 value it expects at least - the unlimited count should that overflow.
 */
-int d_arg_internal_parse_max(
+int
+d_arg_internal_parse_max(
     const struct dj_arg_option* _option
 )
 {
@@ -1183,7 +1205,8 @@ int d_arg_internal_parse_max(
  * each value it takes.
  */
 D_STATIC
-int d_arg_internal_parse_order(
+int
+d_arg_internal_parse_order(
     const struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1207,7 +1230,8 @@ int d_arg_internal_parse_order(
  * option in the parse order.
  */
 D_STATIC
-int d_arg_internal_parse_collect(
+int
+d_arg_internal_parse_collect(
     struct dj_arg_internal_parse_take* _take,
     struct dj_pack_text                _value
 )
@@ -1238,18 +1262,19 @@ int d_arg_internal_parse_collect(
  * becoming the option's own - and the option in the parse order.
  */
 D_STATIC
-int d_arg_internal_parse_flag(
+int
+d_arg_internal_parse_flag(
     struct dj_arg_internal_parse_take* _take,
     struct dj_pack_text                _input
 )
 {
     struct dj_arg_option* const option = _take->option;
     struct dj_arg_buffer        value  = D_ARG_BUFFER_INIT;
-    int                        status = d_arg_option_flag_value(
-                                            option,
-                                            _take->split->name,
-                                            _input,
-                                            &value);
+    int                         status =
+        d_arg_option_flag_value(option,
+                                _take->split->name,
+                                _input,
+                                &value);
 
     // the value, or the buffer's refusal, which flag_value leaves unrecorded
     if (status == D_ARG_OK)
@@ -1288,7 +1313,8 @@ int d_arg_internal_parse_flag(
  * follows a short name, which is then used up.
  */
 D_STATIC
-int d_arg_internal_parse_first(
+int
+d_arg_internal_parse_first(
     struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1337,7 +1363,8 @@ int d_arg_internal_parse_first(
  * partially specified: <count> required for each element".
  */
 D_STATIC
-int d_arg_internal_parse_mismatch(
+int
+d_arg_internal_parse_mismatch(
     const struct dj_arg_internal_parse_take* _take,
     int                                      _count,
     bool                                     _partial
@@ -1345,9 +1372,9 @@ int d_arg_internal_parse_mismatch(
 {
     struct dj_arg_buffer name   = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer type   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_option_name(_take->option,
-                                                   0u,
-                                                   &name);
+    int                  status = d_arg_option_name(_take->option,
+                                                    0u,
+                                                    &name);
 
     status = (status == D_ARG_OK)
              ? d_arg_option_type_name(_take->option,
@@ -1402,7 +1429,8 @@ int d_arg_internal_parse_mismatch(
  * arguments look like; too few left is its TypedAtLeast mismatch.
  */
 D_STATIC
-int d_arg_internal_parse_minimum(
+int
+d_arg_internal_parse_minimum(
     struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1414,7 +1442,7 @@ int d_arg_internal_parse_minimum(
             (d_arg_internal_parse_left(_take->command) > 0u) )
     {
         const struct dj_pack_text value = d_arg_internal_parse_back(
-                                             _take->command);
+                                              _take->command);
 
         d_arg_internal_parse_pop(_take->command);
         status = d_arg_internal_parse_collect(_take,
@@ -1443,15 +1471,16 @@ int d_arg_internal_parse_minimum(
  * validates optional arguments - validators that accept it.
  */
 D_STATIC
-int d_arg_internal_parse_wants(
+int
+d_arg_internal_parse_wants(
     const struct dj_arg_internal_parse_take* _take,
     size_t                                   _waiting,
     bool*                                    _wants
 )
 {
     const struct dj_arg_command* const command = _take->command;
-    const size_t                      left    = d_arg_internal_parse_left(
-                                                    command);
+    const size_t                       left    = d_arg_internal_parse_left(
+                                                     command);
 
     *_wants = false;
 
@@ -1494,7 +1523,8 @@ int d_arg_internal_parse_wants(
  * value only when given one, given none, takes its flag value.
  */
 D_STATIC
-int d_arg_internal_parse_optional(
+int
+d_arg_internal_parse_optional(
     struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1532,9 +1562,8 @@ int d_arg_internal_parse_optional(
     // `--` ends the values, and is eaten
     if ( (status == D_ARG_OK)                                     &&
          (d_arg_internal_parse_left(_take->command) > 0u)         &&
-         (d_arg_internal_equal_cstr(
-              d_arg_internal_parse_back(_take->command),
-              "--")) )
+         (d_arg_internal_equal_cstr(d_arg_internal_parse_back(_take->command),
+                                    "--")) )
     {
         d_arg_internal_parse_pop(_take->command);
     }
@@ -1563,7 +1592,8 @@ int d_arg_internal_parse_optional(
  * not.
  */
 D_STATIC
-int d_arg_internal_parse_partial(
+int
+d_arg_internal_parse_partial(
     struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1598,7 +1628,8 @@ int d_arg_internal_parse_partial(
  * then an item given in part marked or refused.
  */
 D_STATIC
-int d_arg_internal_parse_gather(
+int
+d_arg_internal_parse_gather(
     struct dj_arg_internal_parse_take* _take
 )
 {
@@ -1631,7 +1662,8 @@ int d_arg_internal_parse_gather(
  * followed a short name back on the stack as an argument of its own.
  */
 D_STATIC
-int d_arg_internal_parse_values(
+int
+d_arg_internal_parse_values(
     struct dj_arg_command*              _command,
     struct dj_arg_option*               _option,
     struct dj_arg_internal_parse_split* _split
@@ -1649,12 +1681,15 @@ int d_arg_internal_parse_values(
                                      NULL);
     }
 
-    struct dj_arg_internal_parse_take take = { _command,
-                                              _option,
-                                              _split,
-                                              d_arg_internal_parse_min(_option),
-                                              d_arg_internal_parse_max(_option),
-                                              0 };
+    struct dj_arg_internal_parse_take take =
+    {
+        _command,
+        _option,
+        _split,
+        d_arg_internal_parse_min(_option),
+        d_arg_internal_parse_max(_option),
+        0
+    };
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_parse_gather(&take)
@@ -1685,7 +1720,8 @@ d_arg_internal_parse_arg
 command's that answers to the name - or one the further search finds -
 takes it, with its values; otherwise the search has dealt with it.
 */
-int d_arg_internal_parse_arg(
+int
+d_arg_internal_parse_arg(
     struct dj_arg_command* _command,
     int                    _class,
     bool                   _local,
@@ -1693,10 +1729,10 @@ int d_arg_internal_parse_arg(
 )
 {
     struct dj_arg_internal_parse_split split  = SPLIT_NONE;
-    int                               status = d_arg_internal_parse_split_arg(
-                                                   _command,
-                                                   _class,
-                                                   &split);
+    int                                status =
+        d_arg_internal_parse_split_arg(_command,
+                                       _class,
+                                       &split);
 
     *_go_on = true;
 
@@ -1714,7 +1750,7 @@ int d_arg_internal_parse_arg(
     }
 
     struct dj_arg_option* option = d_arg_internal_parse_own_option(_command,
-                                                                  &split);
+                                                                   &split);
 
     // not the command's own: the further search
     if (!option)
@@ -1761,7 +1797,8 @@ int d_arg_internal_parse_arg(
  * notation once more; never abbreviated, and never handed to a parent.
  */
 D_STATIC
-bool d_arg_internal_parse_setting_local(
+bool
+d_arg_internal_parse_setting_local(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 )
@@ -1803,10 +1840,10 @@ bool d_arg_internal_parse_setting_local(
     }
 
     struct dj_pack_text                rest = _name;
-    const struct dj_arg_command* const sub  = d_arg_internal_parse_dotted_sub(
-                                                 _command,
-                                                 _name,
-                                                 &rest);
+    const struct dj_arg_command* const sub  =
+        d_arg_internal_parse_dotted_sub(_command,
+                                        _name,
+                                        &rest);
 
     return ( (sub != NULL)                                   &&
              (rest.length > 0u)                              &&
@@ -1833,17 +1870,13 @@ bool d_arg_internal_parse_setting_local(
  * unrecognized keeps the argument and those after it.
  */
 D_STATIC
-bool d_arg_internal_parse_setting_unknown(
+bool
+d_arg_internal_parse_setting_unknown(
     const struct dj_arg_command* _command
 )
 {
-    struct dj_pack_text                 name   = { NULL, 0u };
-    struct dj_pack_text                 value  = { NULL, 0u };
-    struct dj_arg_internal_parse_prefix prefix = { { NULL, 0u },
-                                                  true,
-                                                  NULL,
-                                                  false,
-                                                  D_ARG_OK };
+    struct dj_pack_text name  = { NULL, 0u };
+    struct dj_pack_text value = { NULL, 0u };
 
     // `--name`, as recognizing found it
     if (!d_arg_internal_parse_split_long(d_arg_internal_parse_back(_command),
@@ -1852,6 +1885,12 @@ bool d_arg_internal_parse_setting_unknown(
     {
         return false;
     }
+
+    struct dj_arg_internal_parse_prefix prefix = { { NULL, 0u },
+                                                   true,
+                                                   NULL,
+                                                   false,
+                                                   D_ARG_OK };
 
     prefix.name = name;
 
@@ -1909,7 +1948,8 @@ bool d_arg_internal_parse_setting_unknown(
  * here, once, through a union rather than a cast at each use.
  */
 D_STATIC
-char* d_arg_internal_parse_setting_arg(
+char*
+d_arg_internal_parse_setting_arg(
     const char* _text
 )
 {
@@ -1943,7 +1983,8 @@ char* d_arg_internal_parse_setting_arg(
  * those before it all the same.
  */
 D_STATIC
-int d_arg_internal_parse_setting_call(
+int
+d_arg_internal_parse_setting_call(
     struct dj_arg_command* _command,
     int*                   _count,
     size_t*                _taken
@@ -2043,14 +2084,15 @@ of the stack is one it is offered: the arguments it took off the stack; a
 refusal the parse's failure, naming the argument as typed; more taken than
 there are, CLI11's HorribleError.
 */
-int d_arg_internal_parse_setting(
+int
+d_arg_internal_parse_setting(
     struct dj_arg_command* _command,
     bool*                  _taken
 )
 {
     struct dj_arg_parser* const parser = _command->parser;
-    int                        count  = 0;
-    size_t                     taken  = 0u;
+    int                         count  = 0;
+    size_t                      taken  = 0u;
 
     *_taken = false;
 
@@ -2062,10 +2104,10 @@ int d_arg_internal_parse_setting(
     }
 
     const struct dj_pack_text offered = d_arg_internal_parse_back(_command);
-    const int                 status  = d_arg_internal_parse_setting_call(
-                                            _command,
-                                            &count,
-                                            &taken);
+    const int                 status  =
+        d_arg_internal_parse_setting_call(_command,
+                                          &count,
+                                          &taken);
 
     if (status != D_ARG_OK)
     {

@@ -94,17 +94,17 @@ TABLE OF CONTENTS
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/decomp.h"                         // d_decomp_sym_eigensystem
-#include "../../c/elementary.h"                     // d_math_sqrt
-#include "../../c/value.h"                          // d_math_value_cmp
+#include "../../c/linear_algebra/decomp/decomp.h"   // d_decomp_sym_eigensystem
+#include "../../c/real/elementary.h"                // d_math_sqrt
+#include "../../c/number/value.h"                   // d_math_value_cmp
 #include "../linear_algebra/matrix.hpp"             // linalg::matrix
-#include "../math_common.hpp"                  // NS_MATH
-#include "../quaternion.hpp"                   // to_matrix3, from_matrix, slerp
-#include "../value.hpp"                        // value, value_root_of
-#include "./complex_kind.hpp"                  // expr_complex_flagged
-#include "./expr_common.hpp"                   // expr_result
-#include "./matrix_kind.hpp"                   // expr_vector, expr_matrix
-#include "./quaternion_kind.hpp"               // the kind, its parts
+#include "../math_common.hpp"                       // NS_MATH
+#include "../quaternion.hpp"                        // to_matrix3, from_matrix, slerp
+#include "../value.hpp"                             // value, value_root_of
+#include "./complex_kind.hpp"                       // expr_complex_flagged
+#include "./expr_common.hpp"                        // expr_result
+#include "./matrix_kind.hpp"                        // expr_vector, expr_matrix
+#include "./quaternion_kind.hpp"                    // the kind, its parts
 
 
 NS_DJINTERP

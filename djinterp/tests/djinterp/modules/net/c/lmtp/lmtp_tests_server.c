@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -25,7 +25,8 @@ d_tests_lmtp_said
 after the one before; a NULL ends the list.
 */
 static
-bool d_tests_lmtp_said(
+bool
+d_tests_lmtp_said(
     const struct dj_tests_net_peer* _peer,
     const char* const*              _parts
 )
@@ -62,7 +63,8 @@ d_tests_lmtp_count
   How many times the server's output holds `_part`.
 */
 static
-size_t d_tests_lmtp_count(
+size_t
+d_tests_lmtp_count(
     const struct dj_tests_net_peer* _peer,
     const char*                     _part
 )
@@ -87,7 +89,8 @@ test handler; the peer is left for the caller to read and free, NULL when
 it could not be made.
 */
 static
-struct dj_tests_net_peer* d_tests_lmtp_serve(
+struct dj_tests_net_peer*
+d_tests_lmtp_serve(
     const char*                     _script,
     bool                            _lmtp,
     bool                            _each,
@@ -96,9 +99,9 @@ struct dj_tests_net_peer* d_tests_lmtp_serve(
     enum dj_smtp_error*             _result
 )
 {
-    struct dj_smtp_server_config  config;
-    struct dj_smtp_server_handler handler;
-    struct dj_tests_net_peer*     peer = d_tests_lmtp_peer(_script);
+    struct dj_smtp_server_config  config  = {0};
+    struct dj_smtp_server_handler handler = {0};
+    struct dj_tests_net_peer*     peer    = d_tests_lmtp_peer(_script);
 
     *_result = D_SMTP_ERROR_STATE;
 
@@ -140,6 +143,7 @@ struct dj_tests_net_peer* d_tests_lmtp_serve(
 
 /*
 d_tests_lmtp_server_each
+  Server, each recipient.
   Tests the following:
   - the greeting says LMTP, and LHLO is answered as EHLO is, PIPELINING and
     ENHANCEDSTATUSCODES among what it offers
@@ -147,7 +151,8 @@ d_tests_lmtp_server_each
     bob's and carol's 250, full's 452 from `deliver`
   - `deliver` is called for each, with its index, and `message` not at all
 */
-bool d_tests_lmtp_server_each(
+bool
+d_tests_lmtp_server_each(
     struct dj_test_suite* _suite
 )
 {
@@ -166,7 +171,7 @@ bool d_tests_lmtp_server_each(
         NULL
     };
     const char* const              TEST  = "LMTP server (each recipient)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<alice@example.org>\r\n"
@@ -219,13 +224,15 @@ bool d_tests_lmtp_server_each(
 
 /*
 d_tests_lmtp_server_hellos
+  Server, hellos.
   Tests the following:
   - EHLO and HELO are refused with 500, never with a positive reply (RFC
     2033 section 4.1), and count as the client's errors
   - MAIL before LHLO is out of sequence
   - LHLO then opens the session
 */
-bool d_tests_lmtp_server_hellos(
+bool
+d_tests_lmtp_server_hellos(
     struct dj_test_suite* _suite
 )
 {
@@ -239,7 +246,7 @@ bool d_tests_lmtp_server_hellos(
         NULL
     };
     const char* const              TEST  = "LMTP server (hellos)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "EHLO c.example\r\nHELO c.example\r\nMAIL FROM:<a@example.org>\r\n"
@@ -277,11 +284,13 @@ bool d_tests_lmtp_server_hellos(
 
 /*
 d_tests_lmtp_server_no_recipient
+  Server, no recipient.
   Tests the following:
   - DATA with no recipient accepted fails with 503 (RFC 2033 section 4.2),
     where SMTP's 554 would be, and no data is read
 */
-bool d_tests_lmtp_server_no_recipient(
+bool
+d_tests_lmtp_server_no_recipient(
     struct dj_test_suite* _suite
 )
 {
@@ -293,7 +302,7 @@ bool d_tests_lmtp_server_no_recipient(
         NULL
     };
     const char* const              TEST  = "LMTP server (no recipient)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
@@ -330,12 +339,14 @@ bool d_tests_lmtp_server_no_recipient(
 
 /*
 d_tests_lmtp_server_one_verdict
+  Server, one verdict.
   Tests the following:
   - without `deliver`, `message` decides once, and its verdict is every
     recipient's: two 554s for a message it refuses, two 250s for one it
     takes
 */
-bool d_tests_lmtp_server_one_verdict(
+bool
+d_tests_lmtp_server_one_verdict(
     struct dj_test_suite* _suite
 )
 {
@@ -349,7 +360,7 @@ bool d_tests_lmtp_server_one_verdict(
         NULL
     };
     const char* const              TEST  = "LMTP server (one verdict)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
@@ -389,11 +400,13 @@ bool d_tests_lmtp_server_one_verdict(
 
 /*
 d_tests_lmtp_server_oversize
+  Server, oversize.
   Tests the following:
   - data over the size limit is refused for every recipient, and `deliver`
     is not asked
 */
-bool d_tests_lmtp_server_oversize(
+bool
+d_tests_lmtp_server_oversize(
     struct dj_test_suite* _suite
 )
 {
@@ -405,7 +418,7 @@ bool d_tests_lmtp_server_oversize(
         NULL
     };
     const char* const              TEST  = "LMTP server (oversize)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
@@ -441,12 +454,14 @@ bool d_tests_lmtp_server_oversize(
 
 /*
 d_tests_lmtp_server_smtp
+  Server, SMTP's.
   Tests the following:
   - SMTP's server knows no LHLO, and still says EHLO's reply to EHLO
   - its DATA with no recipient accepted is still 554 (RFC 2920)
   - its greeting still says ESMTP
 */
-bool d_tests_lmtp_server_smtp(
+bool
+d_tests_lmtp_server_smtp(
     struct dj_test_suite* _suite
 )
 {
@@ -459,7 +474,7 @@ bool d_tests_lmtp_server_smtp(
         NULL
     };
     const char* const              TEST  = "SMTP server (no LHLO)";
-    struct dj_tests_lmtp_mailboxes boxes;
+    struct dj_tests_lmtp_mailboxes boxes = {0};
     enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
     struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
         "LHLO c.example\r\nEHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"

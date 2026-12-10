@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                          condvar_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -21,7 +21,7 @@
 // djinterp
 #include "condvar_tests.hpp"
 // ... and the header under test a SECOND time, directly.  Two definitions of
-// portable_once and portable_condvar would collide here if the guard did not
+// DPortableOnce and DPortableCondvar would collide here if the guard did not
 // hold; the successful build IS tests_header_is_idempotent's assertion.
 #include "../../../../inc/djinterp/cpp/sync/condvar.hpp"
 
@@ -62,10 +62,10 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(portable_once) > 0)                              &&
-          (sizeof(portable_condvar<null_lock_policy>) > 0)         &&
-          (sizeof(portable_condvar<exclusive_lock_policy>) > 0)    &&
-          (sizeof(internal::no_op_condvar) > 0) );
+        ( (sizeof(DPortableOnce) > 0)                             &&
+          (sizeof(DPortableCondvar<DNullLockPolicy>) > 0)         &&
+          (sizeof(DPortableCondvar<DExclusiveLockPolicy>) > 0)    &&
+          (sizeof(internal::DNoOpCondvar) > 0) );
 
     return intact;
 }
@@ -75,12 +75,12 @@ tests_header_inherits_its_guards_from_lock_policy
   the header's own precondition guards are COMMENTED OUT; the protection it
   still has is inherited.
   Tests the following:
-  - condvar.hpp's `#ifndef __cplusplus` and `#ifndef DJINTERP_ENV_ENV_H`
+  - condvar.hpp's `#ifndef __cplusplus` and `#ifndef DJINTERP_ENV_H`
     blocks are commented out at the top of the file, so it asserts neither
   - lock_policy.hpp, which it includes, asserts BOTH - and is live
   - condvar.hpp includes ../djinterp.hpp (hence env.h) BEFORE ./lock_policy.hpp,
     so that live precondition is satisfied by construction:
-    DJINTERP_ENV_ENV_H
+    DJINTERP_ENV_H
     is defined here, and this TU compiled at all
   - the ordering is the load-bearing part.  Swap those two includes and
     lock_policy.hpp's #error fires; this test is what says so out loud.
@@ -95,7 +95,7 @@ bool tests_header_inherits_its_guards_from_lock_policy()
 
     // lock_policy.hpp errors out without this; that the TU built proves
     // condvar.hpp brought it in first
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_first = true;
 #else
     const bool environment_first = false;
@@ -112,7 +112,7 @@ tests_header_pulls_its_dependencies
       are
     defined
   - lock_policy.hpp's guard (DJINTERP_SYNC_LOCK_POLICY_HPP) is defined - the
-    header cannot be used without it, since portable_condvar is keyed on a
+    header cannot be used without it, since DPortableCondvar is keyed on a
     policy's mutex_type
   - so a consumer needs to include condvar.hpp and nothing else to name a policy
 */
@@ -124,7 +124,7 @@ bool tests_header_pulls_its_dependencies()
     const bool has_cpp_core = false;
 #endif
 
-#if defined(DJINTERP_)
+#if defined(DJINTERP)
     const bool has_c_core = true;
 #else
     const bool has_c_core = false;
@@ -138,9 +138,9 @@ bool tests_header_pulls_its_dependencies()
 
     // and the policies really are nameable from here
     const bool policies_are_nameable =
-        ( (sizeof(null_lock_policy) > 0)      &&
-          (sizeof(exclusive_lock_policy) > 0) &&
-          (sizeof(timed_lock_policy) > 0) );
+        ( (sizeof(DNullLockPolicy) > 0)      &&
+          (sizeof(DExclusiveLockPolicy) > 0) &&
+          (sizeof(DTimedLockPolicy) > 0) );
 
     return ( has_cpp_core        &&
              has_c_core          &&
@@ -159,7 +159,7 @@ tests_header_provides_the_std_facilities
     header deliberately does not, precisely so that this test has teeth): every
     one of those names arrived through condvar.hpp's own C++11 gate
   - so a consumer writing `std::unique_lock<std::mutex> lock(m);` beside a
-    portable_condvar needs no further include
+    DPortableCondvar needs no further include
 */
 bool tests_header_provides_the_std_facilities()
 {
@@ -190,8 +190,8 @@ tests_header_defines_no_stray_macros
   the header publishes types and functions, not macros - with one deliberate,
   platform-specific exception.
   Tests the following:
-  - none of d_thread_yield / hardware_concurrency / portable_once /
-    portable_condvar / no_op_condvar / condvar_selector is a macro
+  - none of d_thread_yield / hardware_concurrency / DPortableOnce /
+    DPortableCondvar / DNoOpCondvar / condvar_selector is a macro
   - WIN32_LEAN_AND_MEAN: on Windows the header DOES define it (to trim
     <windows.h> before pulling it in), and that is a TU-wide side effect a
     consumer inherits.  Off Windows, the header defines no macro at all.
@@ -200,9 +200,9 @@ bool tests_header_defines_no_stray_macros()
 {
 #if ( defined(d_thread_yield)       || \
       defined(hardware_concurrency) || \
-      defined(portable_once)        || \
-      defined(portable_condvar)     || \
-      defined(no_op_condvar)        || \
+      defined(DPortableOnce)        || \
+      defined(DPortableCondvar)     || \
+      defined(DNoOpCondvar)         || \
       defined(condvar_selector) )
     const bool names_are_not_macros = false;
 #else
@@ -236,8 +236,8 @@ tests_entities_live_in_the_djinterp_namespace
   Tests the following:
   - d_thread_yield and hardware_concurrency, found by unqualified lookup from
     djinterp::testing, ARE ::djinterp's (same address, same type)
-  - portable_once and portable_condvar likewise
-  - no_op_condvar and condvar_selector are ::djinterp::internal's - hidden, as
+  - DPortableOnce and DPortableCondvar likewise
+  - DNoOpCondvar and condvar_selector are ::djinterp::internal's - hidden, as
     an implementation detail should be, but nameable by a test
 */
 bool tests_entities_live_in_the_djinterp_namespace()
@@ -257,21 +257,21 @@ bool tests_entities_live_in_the_djinterp_namespace()
           (hardware_here == hardware_qual) );
 
     D_CONSTEXPR bool types_are_flat =
-        ( std::is_same<portable_once, ::djinterp::portable_once>::value &&
-          std::is_same<portable_condvar<null_lock_policy>,
-                       ::djinterp::portable_condvar<
-                           ::djinterp::null_lock_policy>>::value );
+        ( std::is_same<DPortableOnce, ::djinterp::DPortableOnce>::value &&
+          std::is_same<DPortableCondvar<DNullLockPolicy>,
+                       ::djinterp::DPortableCondvar<
+                           ::djinterp::DNullLockPolicy>>::value );
 
     D_CONSTEXPR bool details_are_internal =
-        ( std::is_same<internal::no_op_condvar,
-                       ::djinterp::internal::no_op_condvar>::value &&
+        ( std::is_same<internal::DNoOpCondvar,
+                       ::djinterp::internal::DNoOpCondvar>::value &&
           std::is_same<
               internal::condvar_selector<std::mutex>::type,
               ::djinterp::internal::condvar_selector<std::mutex>::type>::value
               );
 
     static_assert(types_are_flat,
-                  "portable_once / portable_condvar must live in djinterp");
+                  "DPortableOnce / DPortableCondvar must live in djinterp");
     static_assert(details_are_internal,
                   "the condvar selector must live in djinterp::internal");
 
@@ -282,12 +282,12 @@ bool tests_entities_live_in_the_djinterp_namespace()
 
 /*
 tests_sections_three_and_four_are_gated_to_cpp11
-  sections I and II are C++98-shaped; III (portable_once) and IV
-  (portable_condvar) sit behind D_ENV_LANG_IS_CPP11_OR_HIGHER.
+  sections I and II are C++98-shaped; III (DPortableOnce) and IV
+  (DPortableCondvar) sit behind D_ENV_LANG_IS_CPP11_OR_HIGHER.
   Tests the following:
   - the gate is on for this build (the suite's floor is C++11, as the
     framework's is)
-  - with the gate on, portable_once and portable_condvar are complete types
+  - with the gate on, DPortableOnce and DPortableCondvar are complete types
   - the two free functions of sections I and II exist EITHER WAY - they are the
     part of the header a C++98 TU still gets, and they are declared outside the
     gate
@@ -297,8 +297,8 @@ bool tests_sections_three_and_four_are_gated_to_cpp11()
     const bool gate_is_on = (D_ENV_LANG_IS_CPP11_OR_HIGHER) ? true : false;
 
     const bool gated_sections_are_present =
-        ( (sizeof(portable_once) > 0) &&
-          (sizeof(portable_condvar<exclusive_lock_policy>) > 0) );
+        ( (sizeof(DPortableOnce) > 0) &&
+          (sizeof(DPortableCondvar<DExclusiveLockPolicy>) > 0) );
 
     // sections I and II live OUTSIDE the gate: declared, and callable, with
     // the return types they carry at every standard

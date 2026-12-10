@@ -2,11 +2,12 @@
 * djinterp [c][test]                                                 test_cvar.h
 *
 * The test registry: DTest's config and metadata schema, as one table.
-*   Each row is a key, its flag (a DTestConfigKey or a DTestMetadataFlag),
-* whether it is a config or a metadata entry, the d_type_info its value is read
-* by, the value and a help text. The registry looks rows up by key (aliases
-* included) or by flag, and keeps every row's default so a value can be reset.
-* It is a dj_registry over a static table, test_cvar.c.
+*   Each row is a key, its flag (a dj_test_config_key or a
+* dj_test_metadata_flag), whether it is a config or a metadata entry, the
+* d_type_info its value is read by, the value and a help text. The registry
+* looks rows up by key (aliases included) or by flag, and keeps every row's
+* default so a value can be reset. It is a dj_registry over a static table,
+* test_cvar.c.
 *
 *   A planned revision, not yet made: the union becomes a uint64_t carrier
 * (a row storing `b = true` leaves seven bytes indeterminate, so two equal rows
@@ -36,7 +37,7 @@
 * path:      /inc/djinterp/modules/test/c/test_cvar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,13 +46,13 @@ TABLE OF CONTENTS
 1.  KEYS
     ----
     1.  Config keys
-         1.  DTestConfigKey
+         1.  dj_test_config_key
     2.  Metadata flags
-         1.  DTestMetadataFlag
+         1.  dj_test_metadata_flag
 2.  REGISTRY ROW FLAGS
     ------------------
     1.  Row flags
-         1.  DTestRegistryRowFlag
+         1.  dj_test_registry_row_flag
 3.  VALUE UNION
     -----------
     1.  Value
@@ -109,7 +110,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                     // framework root
 #include "../../../c/container/registry/registry.h"  // dj_registry, iterators
-#include "../../../c/meta/type_info.h"               // D_TYPE_INFO_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                    // uint32_t
@@ -125,9 +125,9 @@ TABLE OF CONTENTS
 // 1.1    Config keys
 //------------------------------------------------------------------------------
 // 1.1.1
-// DTestConfigKey
+// dj_test_config_key
 //   enum: the keys of the configuration settings, each with its value's type.
-enum DTestConfigKey
+enum dj_test_config_key
 {
     D_TEST_OPTIONS_ENABLED,          // bool: custom config is enabled
     D_TEST_OPTIONS_INDENT_MAX_LEVEL, // uint16_t: the deepest indentation
@@ -143,11 +143,11 @@ enum DTestConfigKey
 // 1.2    Metadata flags
 //------------------------------------------------------------------------------
 // 1.2.1
-// DTestMetadataFlag
+// dj_test_metadata_flag
 //   enum: the keys of a test tree node's metadata, each with its value's type.
-// Starts at 0x100, past every DTestConfigKey, so d_test_registry_get, _set and
-// _reset, which scan by flag, cannot confuse the two.
-enum DTestMetadataFlag
+// Starts at 0x100, past every dj_test_config_key, so d_test_registry_get, _set
+// and _reset, which scan by flag, cannot confuse the two.
+enum dj_test_metadata_flag
 {
     D_TEST_METADATA_UNKNOWN = 0x100,
     D_TEST_METADATA_AUTHORS,            // char**: author(s)' name(s)
@@ -178,10 +178,10 @@ enum DTestMetadataFlag
 // 2.1    Row flags
 //------------------------------------------------------------------------------
 // 2.1.1
-// DTestRegistryRowFlag
+// dj_test_registry_row_flag
 //   enum: a row's command flags: what kind of entry it is, and where it
 // applies.
-enum DTestRegistryRowFlag
+enum dj_test_registry_row_flag
 {
     D_TEST_REGISTRY_FLAG_IS_REQUIRED = 1u << 0,
     D_TEST_REGISTRY_FLAG_IS_CONFIG   = 1u << 1,
@@ -230,8 +230,8 @@ union dj_test_value
 struct dj_test_registry_row
 {
     const char*         key;           // primary lookup key (must be first)
-    uint32_t            flag;          // DTestConfigKey or DTestMetadataFlag
-    uint16_t            command_flags; // row flags (DTestRegistryRowFlag)
+    uint32_t            flag;          // a config key or a metadata flag
+    uint16_t            command_flags; // row flags (dj_test_registry_row_flag)
     uint32_t            value_type;    // d_type_info: how to read the value
     union dj_test_value value;         // current value
     const char*         help;          // help text
@@ -277,7 +277,7 @@ d_test_registry_find(
 /**
  * @brief Finds a row by its flag.
  *
- * @param[in] _flag  a DTestConfigKey or a DTestMetadataFlag.
+ * @param[in] _flag  a dj_test_config_key or a dj_test_metadata_flag.
  * @return the row, or `NULL` if no row has `_flag`.
  */
 struct dj_test_registry_row*
@@ -337,7 +337,7 @@ d_test_registry_reset_all(void);
  * @brief Whether a key names a row that carries a command flag.
  *
  * @param[in] _key                    the key or an alias; may be `NULL`.
- * @param[in] _required_command_flag  the DTestRegistryRowFlag bits, any of
+ * @param[in] _required_command_flag  the dj_test_registry_row_flag bits, any of
  *                                    which will do.
  * @return `true` if `_key` names a row with any of those bits set.
  */

@@ -77,7 +77,7 @@ VI.   Edge Primitives
 
 VII.  Property / Weight Policies
       --------------------------
-      1.    no_property
+      1.    DNoProperty
       2.    weight_policy<W>
       3.    property_policy<P>
 
@@ -807,14 +807,17 @@ NS_CONTAINER
     // VII. PROPERTY / WEIGHT POLICIES
     // =========================================================================
 
-    // no_property
+    // DNoProperty
     //   struct: empty placeholder type for "no property attached".
     // Specifically chosen over `void` so it can be a member of structs and a
     // template argument. Sized to one byte by C++ rules, but
     // [[no_unique_address]] (C++20) or empty-base optimisation will typically
     // erase it.
-    struct no_property
+    struct DNoProperty
     {};
+
+    // old name, until 0.9.0-rc.1
+    using no_property = DNoProperty;
 
     // DWeightPolicy
     //   struct: tag carrying a weight type. Use `DWeightPolicy<void>` (or the
@@ -841,18 +844,18 @@ NS_CONTAINER
 
     // DPropertyPolicy
     //   struct: tag carrying a vertex / edge / graph property type.
-    template<typename Property = no_property>
+    template<typename Property = DNoProperty>
     struct DPropertyPolicy
     {
         using property_type = Property;
 
         static D_CONSTEXPR bool has_property =
-            !std::is_same<Property, no_property>::value &&
+            !std::is_same<Property, DNoProperty>::value &&
             !std::is_same<Property, void>::value;
     };
 
     // old name, until 0.9.0-rc.1
-    template<typename Property = no_property>
+    template<typename Property = DNoProperty>
     using property_policy = DPropertyPolicy<Property>;
 
 

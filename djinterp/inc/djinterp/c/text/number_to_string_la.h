@@ -1,21 +1,69 @@
 /*******************************************************************************
 * djinterp [c][text]                                       number_to_string_la.h
 *
-* TBA
+* Latin number words: cardinals, ordinal words and abbreviated ordinals for
+* every signed 64-bit value.
+*   Classical vocabulary throughout: past the thousands the words stack
+* "mille" and "milia" rather than borrow a later word for a million. The
+* ordinals are masculine, nominative and singular; an abbreviated ordinal is a
+* Roman numeral and a period, with a choice of forms past 3999.
+*
+* HOW TO USE
+* ----------
+*   Size a buffer with D_NTS_LA_I64_BUFFER_SIZE and pass it with the value and
+* the flags: nts_la_cardinal_i64(buffer, sizeof(buffer), 1234,
+* D_NTS_LA_FLAGS_DEFAULT) writes "mille ducenti triginta quattuor", and
+* nts_la_ordinal_abbrev_i64 with 21 writes "XXI.". Each function returns the
+* length the text needs, so a NULL buffer measures it first.
+*
+* OPTIONS
+* -------
+*   Each call's flags: D_NTS_LA_FLAG_COMMAS, D_NTS_LA_FLAG_ET, and the forms
+* past 3999 in D_NTS_LA_FLAG_LARGE and D_NTS_LA_FLAG_FALLBACK; or
+* D_NTS_LA_FLAGS_PROGRAM, for the program's. A struct dj_nts_la_large given to
+* nts_la_ordinal_abbrev_i64_with chooses the forms past 3999 for one call. The
+* program's flags and forms are what nts_la_set_program_flags,
+* nts_la_set_program_large and the djin nts_la (number_to_string_djin.h) set.
+*
+* CONFIGURATION
+* -------------
+*   In config/c/text/cfg_number_to_string.h: D_CFG_NTS_LA_FLAGS, the flags a
+* program starts with (none unless the build says otherwise); and
+* D_CFG_NTS_LA_LARGE, D_CFG_NTS_LA_LARGE_FALLBACK and D_CFG_NTS_LA_M_LIMIT, the
+* forms past 3999 it starts with (digits and a period unless the build says
+* otherwise).
 *
 *
 * path:      /inc/djinterp/c/text/number_to_string_la.h
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.10.04
-*                                                            revised: 2026.11.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FLAGS, FORMS AND SIZES
+    ----------------------
+    1.  Flags
+    2.  Forms past 3999
+    3.  Sizes
+2.  WRITING NUMBERS
+    ---------------
+    1.  Cardinals and ordinals
+3.  THE PROGRAM'S CHOICES
+    ---------------------
+    1.  Forms past 3999
+    2.  Flags
+*/
+
 #ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_LA_H
 #define DJINTERP_C_TEXT_NUMBER_TO_STRING_LA_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../config/c/text/cfg_number_to_string.h"  // the knobs
+#include "../../config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_LA_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -27,190 +75,272 @@
 #if RE_STD_HAS_INT64
 
 #ifdef __cplusplus
-extern "C" {
-#endif
-
-/*
- * Flags controlling Classical Latin formatting.
- *
- * NTS_LA_FLAG_COMMAS:
- *   Insert ", " between major recursive thousand-segments in cardinal output.
- *   Disabled by default because plain spacing is the more Latin-looking style.
- *
- * NTS_LA_FLAG_ET:
- *   Insert " et " in a few optional two-part compounds where Latin permits it,
- *   e.g. "viginti et unus" / "centum et unus". The formatter keeps the usual
- *   additive descending order rather than inverting to "unus et viginti".
- */
-enum
+extern "C"
 {
-    NTS_LA_FLAG_COMMAS = 1u << 0,
-    NTS_LA_FLAG_ET     = 1u << 1,
+#endif  // __cplusplus
 
-    // the knob's, D_CFG_NTS_LA_FLAGS: none unless the build says otherwise
-    NTS_LA_FLAGS_DEFAULT = D_CFG_NTS_LA_FLAGS
+
+//==============================================================================
+// 1.  FLAGS, FORMS AND SIZES
+//==============================================================================
+
+
+// 1.1    Flags
+//------------------------------------------------------------------------------
+// 1.1.1
+// dj_nts_la_flag
+//   enum: what a call's flags may combine; the default is the knob's.
+enum dj_nts_la_flag
+{
+    // ", " between the recursive groups of thousands in a cardinal: off by
+    // default, plain spaces being the more Latin-looking style.
+    D_NTS_LA_FLAG_COMMAS   = 1u << 0,
+    // " et " in the two-part compounds where Latin allows it: "viginti et
+    // unus", "centum et unus", keeping the descending order.
+    D_NTS_LA_FLAG_ET       = 1u << 1,
+    // the knob's, D_CFG_NTS_LA_FLAGS
+    D_NTS_LA_FLAGS_DEFAULT = D_CFG_NTS_LA_FLAGS
 };
 
-// passed as flags, takes the program's flags in their place:
-// nts_la_program_flags()
-#define NTS_LA_FLAGS_PROGRAM 0x80000000u
+// 1.1.2
+// D_NTS_LA_FLAGS_PROGRAM
+//   constant: passed as a call's flags, takes the program's in their place
+// (nts_la_program_flags).
+#define D_NTS_LA_FLAGS_PROGRAM 0x80000000u
 
-/*
- * How an abbreviated ordinal is written past 3999, where the standard
- * numerals end (config/c/text/cfg_number_to_string.h, 1.2): a form, the
- * fallback past a numeral form's reach, and the most Ms the repeating form
- * writes. A field left NTS_LA_LARGE_PROGRAM, or an m_limit of 0, takes the
- * program's.
- *
- *   DIGITS       "4000.", as for 0; every value.
- *   VINCULUM     the thousands with a bar over each letter, U+0305 after
- *                it, then the rest: 4000 -> "I\xCC\x85V\xCC\x85."; to
- *                3,999,999.
- *   APOSTROPHUS  the thousands in U+2180 (1,000), U+2181 (5,000), U+2182
- *                (10,000), U+2187 (50,000) and U+2188 (100,000), then the
- *                rest; to 399,999.
- *   REPEAT       one M for every thousand, as clock faces write IIII:
- *                4000 -> "MMMM."; to m_limit Ms.
- *   REFUSE       nothing: the call returns 0 and writes an empty string.
- *
- * The fallback is DIGITS or REFUSE. 0, and every magnitude to 3999, is
- * written as before whatever the form.
- */
+// 1.2    Forms past 3999
+//------------------------------------------------------------------------------
+//   an abbreviated ordinal past 3999 (MMMCMXCIX), where the standard numerals
+// end, is written in a form, with a fallback past a numeral form's reach and,
+// for the repeating form, a limit on its Ms. 0, and every magnitude to 3999,
+// is written the same whatever the form.
+
+// 1.2.1
+// dj_nts_la_large_form
+//   enum: the forms past 3999 (config/c/text/cfg_number_to_string.h, 1.2).
 enum dj_nts_la_large_form
 {
-    NTS_LA_LARGE_PROGRAM     = 0,
-    NTS_LA_LARGE_DIGITS      = D_CFG_NTS_LA_LARGE_DIGITS,
-    NTS_LA_LARGE_VINCULUM    = D_CFG_NTS_LA_LARGE_VINCULUM,
-    NTS_LA_LARGE_APOSTROPHUS = D_CFG_NTS_LA_LARGE_APOSTROPHUS,
-    NTS_LA_LARGE_REPEAT      = D_CFG_NTS_LA_LARGE_REPEAT,
-    NTS_LA_LARGE_REFUSE      = D_CFG_NTS_LA_LARGE_REFUSE
+    // not given: the program's form is used.
+    D_NTS_LA_LARGE_PROGRAM     = 0,
+    // "4000.", as for 0; every value.
+    D_NTS_LA_LARGE_DIGITS      = D_CFG_NTS_LA_LARGE_DIGITS,
+    // the thousands with a bar over each letter, U+0305 after it, then the
+    // rest: 4000 -> "I\xCC\x85V\xCC\x85."; to 3,999,999.
+    D_NTS_LA_LARGE_VINCULUM    = D_CFG_NTS_LA_LARGE_VINCULUM,
+    // the thousands in U+2180 (1,000), U+2181 (5,000), U+2182 (10,000),
+    // U+2187 (50,000) and U+2188 (100,000), then the rest; to 399,999.
+    D_NTS_LA_LARGE_APOSTROPHUS = D_CFG_NTS_LA_LARGE_APOSTROPHUS,
+    // one M for every thousand, as clock faces write IIII: 4000 -> "MMMM.";
+    // to m_limit Ms.
+    D_NTS_LA_LARGE_REPEAT      = D_CFG_NTS_LA_LARGE_REPEAT,
+    // nothing: the call returns 0 and writes an empty string.
+    D_NTS_LA_LARGE_REFUSE      = D_CFG_NTS_LA_LARGE_REFUSE
 };
 
-/*
- * The form, the fallback and the Ms' limit, for one call or for the program.
- * A value out of range counts as not given.
- */
+// 1.2.2
+// dj_nts_la_large
+//   struct: the form, the fallback and the Ms' limit, for one call or for the
+// program. A field left 0 (D_NTS_LA_LARGE_PROGRAM) is not given; for one call,
+// neither is a field out of range.
 struct dj_nts_la_large
 {
     int      form;      // a dj_nts_la_large_form
-    int      fallback;  // NTS_LA_LARGE_DIGITS or NTS_LA_LARGE_REFUSE
+    int      fallback;  // D_NTS_LA_LARGE_DIGITS or D_NTS_LA_LARGE_REFUSE
     unsigned m_limit;   // 4 to 700
 };
 
-/*
- * The form and the fallback in a call's flags, beside NTS_LA_FLAG_COMMAS and
- * NTS_LA_FLAG_ET: NTS_LA_FLAG_LARGE(NTS_LA_LARGE_VINCULUM), say. 0 in either
- * field takes the program's.
- */
-#define NTS_LA_FLAG_LARGE(form)     ( ((unsigned)(form) & 7u) << 4 )
-#define NTS_LA_FLAG_FALLBACK(form)  ( ((unsigned)(form) & 7u) << 8 )
+// 1.2.3
+// D_NTS_LA_FLAG_LARGE
+//   macro: the form past 3999 as a field of a call's flags, beside
+// D_NTS_LA_FLAG_COMMAS and D_NTS_LA_FLAG_ET:
+// D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_VINCULUM). 0 takes the program's.
+#define D_NTS_LA_FLAG_LARGE(form)     ( ((unsigned)(form) & 7u) << 4 )
 
-/*
- * A comfortably safe buffer size for any signed 64-bit Classical-Latin-style
- * cardinal, ordinal word, or abbreviated ordinal produced by this module.
- */
-#define NTS_LA_I64_BUFFER_SIZE 768u
+// 1.2.4
+// D_NTS_LA_FLAG_FALLBACK
+//   macro: the fallback as a field of a call's flags. 0 takes the program's.
+#define D_NTS_LA_FLAG_FALLBACK(form)  ( ((unsigned)(form) & 7u) << 8 )
 
-/*
- * Writes the Classical Latin cardinal form of value into dst.
+// 1.3    Sizes
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_NTS_LA_I64_BUFFER_SIZE
+//   constant: a buffer that holds any of this header's texts for a signed
+// 64-bit value, the repeating form's 700 Ms and the terminating '\0' included.
+#define D_NTS_LA_I64_BUFFER_SIZE 768u
+
+
+//==============================================================================
+// 2.  WRITING NUMBERS
+//==============================================================================
+// each writes its text into _dst, as much as fits in _dst_cap bytes, always
+// terminated when _dst_cap is not 0, and returns the length the whole text
+// needs, its '\0' not counted: a NULL _dst or a _dst_cap of 0 measures it.
+
+
+// 2.1    Cardinals and ordinals
+//------------------------------------------------------------------------------
+/**
+ * @brief Writes the Latin cardinal form of a value.
  *
- * Notes:
- * - 0 is rendered as "nihil" as a practical modern convenience.
- * - For values beyond the native thousand-scale, the formatter stays within
- *   classical vocabulary by recursively stacking "mille/milia" segments rather
- *   than using post-classical million/billion words.
+ * @note 1234 -> "mille ducenti triginta quattuor"; 0 -> "nihil", a modern
+ *       convenience. Past the thousands the words stack "mille" and "milia":
+ *       2,000,000 -> "duo milia milia".
  *
- * Returns the number of bytes that would have been written, excluding the
- * terminating '\0'. Pass dst = NULL and/or dst_cap = 0 to query length.
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_LA_FLAG_* combined, or D_NTS_LA_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_la_cardinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_la_cardinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes the Classical Latin ordinal word form of value into dst.
+/**
+ * @brief Writes the Latin ordinal word of a value.
  *
- * Masculine nominative singular forms are used: primus, vicesimus primus,
- * centesimus primus, millesimus, bis millesimus, etc.
+ * @note 21 -> "vicesimus primus"; 2000 -> "bis millesimus". Masculine,
+ *       nominative and singular.
  *
- * Returns the number of bytes that would have been written, excluding the
- * terminating '\0'. Pass dst = NULL and/or dst_cap = 0 to query length.
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_LA_FLAG_* combined, or D_NTS_LA_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_la_ordinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_la_ordinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes an abbreviated Classical-Latin-style ordinal into dst.
+/**
+ * @brief Writes the abbreviated Latin ordinal of a value: a Roman numeral and
+ *        a period.
  *
- * This function uses Roman numerals followed by a period, e.g.:
- *   1  -> I.
- *   21 -> XXI.
+ * @note 21 -> "XXI."; -44 -> "-XLIV."; 0 -> "0.", Latin having no numeral
+ *       for it. Past 3999 the form is the flags' D_NTS_LA_FLAG_LARGE field,
+ *       else the program's: digits and a period by default, 4000 -> "4000.".
  *
- * 0 falls back to "0." because Classical Latin has no native zero numeral.
- * A magnitude past 3999 (MMMCMXCIX), where the standard numerals end, is
- * written in the form the flags' NTS_LA_FLAG_LARGE field chooses, else the
- * program's (dj_nts_la_large_form): digits and a period by default, so 4000
- * -> "4000.". -44 -> "-XLIV.". Refused, it returns 0 and writes "".
- *
- * Returns the number of bytes that would have been written, excluding the
- * terminating '\0'. Pass dst = NULL and/or dst_cap = 0 to query length.
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_LA_FLAG_* combined with the forms' fields, or
+ *                       D_NTS_LA_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short; 0, with an empty string written,
+ *         when the form refuses the value.
  */
-size_t nts_la_ordinal_abbrev_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_la_ordinal_abbrev_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * nts_la_ordinal_abbrev_i64 with the forms past 3999 given by a record as
- * well: each field of _large that is given wins over the flags', and each
- * flag field that is given over the program's. _large may be NULL.
+/**
+ * @brief nts_la_ordinal_abbrev_i64, with the forms past 3999 given by a record
+ *        as well.
+ *
+ * @note Each field of _large that is given wins over the flags', and each of
+ *       the flags' fields that is given wins over the program's.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_LA_FLAG_* combined with the forms' fields, or
+ *                       D_NTS_LA_FLAGS_PROGRAM.
+ * @param[in]  _large    the forms for this call, or NULL for none.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short; 0, with an empty string written,
+ *         when the form refuses the value.
  */
-size_t nts_la_ordinal_abbrev_i64_with(
-    char*                         dst,
-    size_t                        dst_cap,
-    int64_t                       value,
-    unsigned                      flags,
-    const struct dj_nts_la_large* large
+size_t
+nts_la_ordinal_abbrev_i64_with(
+    char*                         _dst,
+    size_t                        _dst_cap,
+    int64_t                       _value,
+    unsigned                      _flags,
+    const struct dj_nts_la_large* _large
 );
 
-/*
- * The program's forms past 3999: they start as the knobs' (D_CFG_NTS_LA_LARGE,
- * _LARGE_FALLBACK and _M_LIMIT); nts_la_set_program_large sets each field
- * given, and so does d_nts_apply (number_to_string_djin.h) from the djin
- * nts_la. Set them before the program starts its threads. The setter returns
- * 1, or 0, changing nothing, when a field given is out of range.
+
+//==============================================================================
+// 3.  THE PROGRAM'S CHOICES
+//==============================================================================
+// what a call that leaves a choice to the program gets. They start as the
+// knobs'; the setters set them, and so does d_nts_apply
+// (number_to_string_djin.h) from the djin nts_la. Set them before the program
+// starts its threads.
+
+
+// 3.1    Forms past 3999
+//------------------------------------------------------------------------------
+/**
+ * @brief The program's forms past 3999.
+ *
+ * @note They start as the knobs': D_CFG_NTS_LA_LARGE,
+ *       D_CFG_NTS_LA_LARGE_FALLBACK and D_CFG_NTS_LA_M_LIMIT.
+ *
+ * @param[out] _out  the record filled with them, every field given; or NULL,
+ *                   to do nothing.
  */
-void nts_la_program_large(
-    struct dj_nts_la_large* out
-);
-int  nts_la_set_program_large(
-    const struct dj_nts_la_large* large
+void
+nts_la_program_large(
+    struct dj_nts_la_large* _out
 );
 
-/*
- * The program's flags: what NTS_LA_FLAGS_PROGRAM takes. They start as the
- * knob's, D_CFG_NTS_LA_FLAGS; nts_la_set_program_flags sets them, keeping the
- * module's own flags (commas and et) and dropping the rest, and so does
- * d_nts_apply (number_to_string_djin.h) from the module's djin. Set them
- * before the program starts its threads.
+/**
+ * @brief Sets the program's forms past 3999: each field of _large that is
+ *        given.
+ *
+ * @warning Not safe while another thread writes a number.
+ *
+ * @param[in] _large  the forms.
+ * @return 1; or 0, changing nothing, when _large is NULL or a field given is
+ *         out of range.
  */
-unsigned nts_la_program_flags(void);
-void     nts_la_set_program_flags(
-    unsigned flags
+int
+nts_la_set_program_large(
+    const struct dj_nts_la_large* _large
+);
+
+// 3.2    Flags
+//------------------------------------------------------------------------------
+/**
+ * @brief The program's flags: what D_NTS_LA_FLAGS_PROGRAM takes.
+ *
+ * @return the flags; D_CFG_NTS_LA_FLAGS's until they are set.
+ */
+unsigned
+nts_la_program_flags(void);
+
+/**
+ * @brief Sets the program's flags: the module's own (commas and et) of
+ *        _flags; the rest are dropped.
+ *
+ * @warning Not safe while another thread writes a number.
+ *
+ * @param[in] _flags  the flags.
+ */
+void
+nts_la_set_program_flags(
+    unsigned _flags
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
 

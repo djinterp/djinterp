@@ -9,15 +9,10 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// enable POSIX.1-2008 (alarm) under a strict C compiler; a feature-test
-// macro must precede every include, so it sits ahead of the suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./starttls_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix
 #include <unistd.h>  // alarm
@@ -96,7 +91,8 @@ d_tests_starttls_run_cases
 True if every one passed.
 */
 static
-bool d_tests_starttls_run_cases(
+bool
+d_tests_starttls_run_cases(
     const struct dj_tests_starttls_case* _cases,
     size_t                               _count,
     struct dj_test_suite*                _suite
@@ -119,11 +115,16 @@ bool d_tests_starttls_run_cases(
 
 /*
 d_tests_starttls
-  The suite's section: arms the watchdog, opens its module, then a test
-per case; the OpenSSL-family engine's tests run only once their setup
-succeeds, and are a skipped test otherwise.
+  The suite's section: arms the watchdog, opens its module, then a test per
+  case.
+  Tests the following:
+  - every case, in order, each a test of its own: the upgrade of a plain session
+    over the scripted peer's toy engine, and over TCP
+  - the OpenSSL-family engine's cases, once their setup succeeds, and a skipped
+    test otherwise
 */
-bool d_tests_starttls(
+bool
+d_tests_starttls(
     struct dj_test_suite* _suite
 )
 {
@@ -135,7 +136,8 @@ bool d_tests_starttls(
 
     // a run that hangs ends instead of waiting forever
     (void)alarm(120u);
-    (void)d_test_suite_module(_suite, "starttls");
+    (void)d_test_suite_module(_suite,
+                              "starttls");
     (void)d_test_suite_describe(_suite,
                                 "STARTTLS: the upgrade of a plain session, "
                                 "over the scripted peer's toy engine, over "
@@ -148,7 +150,8 @@ bool d_tests_starttls(
     // no engine, or no certificates: the engine's tests cannot run
     if (!d_tests_starttls_openssl_setup())
     {
-        (void)d_test_suite_test(_suite, "OpenSSL tests");
+        (void)d_test_suite_test(_suite,
+                                "OpenSSL tests");
         (void)d_test_suite_skip(_suite,
                                 "no OpenSSL-family engine, or no "
                                 "certificates");
@@ -164,5 +167,3 @@ bool d_tests_starttls(
 
     return all;
 }
-
-

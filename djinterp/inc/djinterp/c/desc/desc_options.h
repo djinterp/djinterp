@@ -20,11 +20,28 @@
 * With D_CFG_DESC_OPTIONS 0, or below the option core's 64-bit floor, there
 * is no djin, and the knobs decide alone.
 *
+* HOW TO USE
+* ----------
+*   d_desc_register adds the djin to a registry; d_desc_declare (desc_units.h)
+* makes a type a scope of it, so its variables can be set for that type alone.
+* d_desc_djin is the djin's frame.
+*
+* OPTIONS
+* -------
+*   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
+* desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
+* desc.<type>.<name> for a declared type.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
+* D_CFG_DESC_SCOPES: how many types it can declare; and each variable's knob.
+*
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -32,10 +49,20 @@ TABLE OF CONTENTS
 =================
 1.  THE DJIN
     --------
-    1.  D_DESC_OPTIONS_BUILT
-    2.  D_DESC_VAR_*
-    3.  d_desc_djin
-    4.  d_desc_register
+    1.  The build and the variables
+         1.  D_DESC_OPTIONS_BUILT
+         2.  D_DESC_VAR_*
+              1.  D_DESC_VAR_RING
+              2.  D_DESC_VAR_LAYERS
+              3.  D_DESC_VAR_STYLE
+              4.  D_DESC_VAR_FORM
+              5.  D_DESC_VAR_FORMAT
+              6.  D_DESC_VAR_TEXT
+              7.  D_DESC_VAR_JSON_INTEGERS
+              8.  D_DESC_VAR_JSON_NONFINITE
+              9.  D_DESC_VAR_JSON_UTF8
+              10. D_DESC_VARS
+    2.  Registering
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -51,7 +78,10 @@ TABLE OF CONTENTS
 // 1.  THE DJIN
 //==============================================================================
 
-// 1.1
+
+// 1.1    The build and the variables
+//------------------------------------------------------------------------------
+// 1.1.1
 // D_DESC_OPTIONS_BUILT
 //   constant: 1 when this build has desc's djin.
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_OPTIONS && RE_STD_HAS_INT64
@@ -64,36 +94,82 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// 1.2
+// 1.1.2
 // D_DESC_VAR_*
 //   constants: the djin's variables, by their place among its declarations;
 // D_OPTION_ENV_ID(d_desc_djin()->depth, place) is a variable's id.
-#define D_DESC_VAR_RING    0u
+
+// 1.1.2.1
+// D_DESC_VAR_RING
+//   constant: desc.ring's place among the djin's declarations.
+#define D_DESC_VAR_RING  0u
+
+// 1.1.2.2
+// D_DESC_VAR_LAYERS
+//   constant: desc.layers's place among the djin's declarations.
 #define D_DESC_VAR_LAYERS  1u
-#define D_DESC_VAR_STYLE   2u
-#define D_DESC_VAR_FORM    3u
+
+// 1.1.2.3
+// D_DESC_VAR_STYLE
+//   constant: desc.style's place among the djin's declarations.
+#define D_DESC_VAR_STYLE  2u
+
+// 1.1.2.4
+// D_DESC_VAR_FORM
+//   constant: desc.form's place among the djin's declarations.
+#define D_DESC_VAR_FORM  3u
+
+// 1.1.2.5
+// D_DESC_VAR_FORMAT
+//   constant: desc.format's place among the djin's declarations.
 #define D_DESC_VAR_FORMAT  4u
-#define D_DESC_VAR_TEXT    5u
-#define D_DESC_VAR_JSON_INTEGERS   6u
+
+// 1.1.2.6
+// D_DESC_VAR_TEXT
+//   constant: desc.text's place among the djin's declarations.
+#define D_DESC_VAR_TEXT  5u
+
+// 1.1.2.7
+// D_DESC_VAR_JSON_INTEGERS
+//   constant: desc.json_integers's place among the djin's declarations.
+#define D_DESC_VAR_JSON_INTEGERS  6u
+
+// 1.1.2.8
+// D_DESC_VAR_JSON_NONFINITE
+//   constant: desc.json_nonfinite's place among the djin's declarations.
 #define D_DESC_VAR_JSON_NONFINITE  7u
-#define D_DESC_VAR_JSON_UTF8       8u
-#define D_DESC_VARS        9u
+
+// 1.1.2.9
+// D_DESC_VAR_JSON_UTF8
+//   constant: desc.json_utf8's place among the djin's declarations.
+#define D_DESC_VAR_JSON_UTF8  8u
+
+// 1.1.2.10
+// D_DESC_VARS
+//   constant: the djin's variables, how many it declares.
+#define D_DESC_VARS  9u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
  *
  * @return the frame; never null.
  */
-struct dj_option_env* d_desc_djin(void);
+struct dj_option_env*
+d_desc_djin(void);
 
+
+// 1.2    Registering
+//------------------------------------------------------------------------------
 /**
  * @brief Registers desc's djin, so the registry's settings reach it.
  *
  * @param[in,out] _registry  the registry; null for the program's.
  * @return as d_option_env_registry_add.
  */
-struct dj_option_result d_desc_register(
-                            struct dj_option_env_registry* _registry);
+struct dj_option_result
+d_desc_register(
+    struct dj_option_env_registry* _registry
+);
 
 D_EXTERN_C_END
 

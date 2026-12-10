@@ -53,25 +53,27 @@
  * @return D_CLI_EXIT_OK; D_CLI_EXIT_TROUBLE when the read said a failure.
  */
 static
-int d_tests_cli_operand_work_show(
+int
+d_tests_cli_operand_work_show(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char        word[64];
-    const char* name   = NULL;
-    const int   status = d_cli_named_operand(_program,
-                                             d_tests_cli_values(_command,
-                                                                "WORD",
-                                                                word,
-                                                                sizeof(word)),
-                                             "example",
-                                             "the built-in example",
-                                             &name);
+    char        word[64] = {0};
+    const char* name     = NULL;
+    const int   status   = d_cli_named_operand(_program,
+                                               d_tests_cli_values(_command,
+                                                                  "WORD",
+                                                                  word,
+                                                                  sizeof(word)),
+                                               "example",
+                                               "the built-in example",
+                                               &name);
 
     (void)_context;
 
+    // a value that could not be read
     if (status != D_ARG_OK)
     {
         return D_CLI_EXIT_TROUBLE;
@@ -93,11 +95,13 @@ int d_tests_cli_operand_work_show(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_operand_make(
+bool
+d_tests_cli_operand_make(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
+    // the program, then its command
     if (d_cli_program_init(_program,
                            _parser,
                            "prog",
@@ -107,14 +111,14 @@ bool d_tests_cli_operand_make(
         return false;
     }
 
-    struct dj_arg_command* const show = d_cli_program_add_command(
-                                           _program,
-                                           NULL,
-                                           "show",
-                                           "say what a word names",
-                                           d_tests_cli_operand_work_show,
-                                           NULL,
-                                           NULL);
+    struct dj_arg_command* const show =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "show",
+                                  "say what a word names",
+                                  d_tests_cli_operand_work_show,
+                                  NULL,
+                                  NULL);
     struct dj_arg_option* const  word = (show != NULL)
                                        ? d_arg_command_add_option(
                                              show,
@@ -122,6 +126,7 @@ bool d_tests_cli_operand_make(
                                              "a file, or example:NAME")
                                        : NULL;
 
+    // the operand required where it was made
     if (word != NULL)
     {
         d_arg_option_set_required(word,
@@ -130,7 +135,6 @@ bool d_tests_cli_operand_make(
 
     return (word != NULL);
 }
-
 
 //==============================================================================
 // 1.  NAMED OPERANDS
@@ -182,7 +186,8 @@ static const struct dj_tests_cli_case FILES[] =
  * @return whether everything was made.
  */
 static
-bool d_tests_cli_operand_files(
+bool
+d_tests_cli_operand_files(
     struct dj_tests_arg_files* _files
 )
 {
@@ -191,18 +196,18 @@ bool d_tests_cli_operand_files(
                                        "one\n");
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    made = (made)                                        &&
-           (d_tests_arg_files_file(_files,
-                                   "example:x",
-                                   "a file\n"))         &&
-           (d_tests_arg_files_folder(_files,
-                                     "example:dir"))     &&
-           (d_tests_arg_files_link(_files,
-                                   "example:link",
-                                   "notes.txt"))         &&
-           (d_tests_arg_files_link(_files,
-                                   "example:gone",
-                                   "nowhere.txt"));
+    made = ( (made)                                    &&
+             (d_tests_arg_files_file(_files,
+                                     "example:x",
+                                     "a file\n"))      &&
+             (d_tests_arg_files_folder(_files,
+                                       "example:dir")) &&
+             (d_tests_arg_files_link(_files,
+                                     "example:link",
+                                     "notes.txt"))     &&
+             (d_tests_arg_files_link(_files,
+                                     "example:gone",
+                                     "nowhere.txt")) );
 #endif
 
     return made;
@@ -212,15 +217,28 @@ bool d_tests_cli_operand_files(
 d_tests_cli_operand_named
   NAMES, and where a name may hold a colon FILES, on NAMED, in a scratch
 directory.
+  Tests the following:
+  - makes what the cases look at in the scratch directory: `notes.txt` and,
+    where a name may hold a colon, the file, the directory and the two links
+  - O01: the scratch directory could not be made
+  - NAMES: a named operand, where no file has its name; then words that are
+    files' names: another file's, the prefix with no name, the prefix spelled
+    otherwise, the word written as a path, a prefix a letter short and one a
+    letter long
+  - FILES: a named operand that is a file's name too: said, and still the
+    example; not said under `-q`; a directory, not said; a link to a file, said;
+    a link that leads nowhere, not said
 */
-bool d_tests_cli_operand_named(void)
+bool
+d_tests_cli_operand_named(void)
 {
-    struct dj_tests_arg_files files;
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
-    held = (held) &&
-           (d_tests_cli_operand_files(&files));
+    held = ( (held) &&
+             (d_tests_cli_operand_files(&files)) );
 
+    // no scratch directory: nothing to test in
     if (!D_TESTS_CLI_CHECK(held,
                            "O01",
                            "the scratch directory could not be made"))
@@ -234,16 +252,16 @@ bool d_tests_cli_operand_named(void)
                                  D_TESTS_CLI_OPERAND_COUNT(NAMES),
                                  d_tests_cli_operand_make);
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    held = d_tests_cli_cases_run(FILES,
-                                 D_TESTS_CLI_OPERAND_COUNT(FILES),
-                                 d_tests_cli_operand_make) && held;
+    held = ( (d_tests_cli_cases_run(FILES,
+                                    D_TESTS_CLI_OPERAND_COUNT(FILES),
+                                    d_tests_cli_operand_make)) &&
+             (held) );
 #endif
 
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  NULLS
@@ -259,7 +277,8 @@ bool d_tests_cli_operand_named(void)
  * @return whether it was refused so.
  */
 static
-bool d_tests_cli_operand_refused(
+bool
+d_tests_cli_operand_refused(
     const struct dj_cli_program* _program,
     const char*                  _word,
     const char*                  _prefix,
@@ -268,32 +287,38 @@ bool d_tests_cli_operand_refused(
 {
     const char* name = "untouched";
 
-    return (d_cli_named_operand(_program,
-                                _word,
-                                _prefix,
-                                _what,
-                                &name) == D_ARG_ERROR_BAD_ARGUMENT) &&
-           (name == NULL);
+    return ( (d_cli_named_operand(_program,
+                                  _word,
+                                  _prefix,
+                                  _what,
+                                  &name) == D_ARG_ERROR_BAD_ARGUMENT) &&
+             (name == NULL) );
 }
 
 /*
 d_tests_cli_operand_nulls
-  Each argument given nothing; then prefixes R13 does not allow: a letter,
-the empty prefix, a capital, a digit - and one it does, `ex`.
+  Each argument given nothing; then prefixes R13 does not allow: a letter, the
+empty prefix, a capital, a digit - and one it does, `ex`.
+  Tests the following:
+  - N01: the program could not be made
+  - N01: each argument given nothing
+  - whether a call is refused, unsaid, with no name given
+  - N02: prefixes R13 does not allow, and one it does
 */
-bool d_tests_cli_operand_nulls(void)
+bool
+d_tests_cli_operand_nulls(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err  = D_ARG_BUFFER_INIT;
-    const char*          name = NULL;
-    bool                 held = d_tests_cli_start(&program,
-                                                  &parser,
-                                                  d_tests_cli_operand_make,
-                                                  &out,
-                                                  &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    bool                  held    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_operand_make,
+                                                      &out,
+                                                      &err);
 
+    // no program: nothing to test
     if (!D_TESTS_CLI_CHECK(held,
                            "N01",
                            "the program could not be made"))
@@ -301,28 +326,62 @@ bool d_tests_cli_operand_nulls(void)
         return false;
     }
 
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_cli_operand_refused(NULL, "ex:a", "ex", "x"))     &&
-               (d_tests_cli_operand_refused(&program, NULL, "ex", "x"))   &&
-               (d_tests_cli_operand_refused(&program, "ex:a", NULL, "x")) &&
-               (d_tests_cli_operand_refused(&program, "ex:a", "ex", NULL)) &&
-               (d_cli_named_operand(&program, "ex:a", "ex", "x", NULL) ==
-                D_ARG_ERROR_BAD_ARGUMENT),
-               "N01",
-               "each argument given nothing");
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_cli_operand_refused(&program, "c:a", "c", "x"))   &&
-               (d_tests_cli_operand_refused(&program, ":a", "", "x"))     &&
-               (d_tests_cli_operand_refused(&program, "Ex:a", "Ex", "x")) &&
-               (d_tests_cli_operand_refused(&program, "e1:a", "e1", "x")) &&
-               (d_cli_named_operand(&program, "ex:a", "ex", "x", &name) ==
-                D_ARG_OK)                                                 &&
-               (name != NULL)                                             &&
-               (name[0] == 'a')                                           &&
-               (out.length == 0u)                                         &&
-               (err.length == 0u),
-               "N02",
-               "prefixes R13 does not allow, and one it does") && held;
+    held = D_TESTS_CLI_CHECK(( (d_tests_cli_operand_refused(NULL,
+                                                            "ex:a",
+                                                            "ex",
+                                                            "x"))  &&
+                               (d_tests_cli_operand_refused(&program,
+                                                            NULL,
+                                                            "ex",
+                                                            "x"))  &&
+                               (d_tests_cli_operand_refused(&program,
+                                                            "ex:a",
+                                                            NULL,
+                                                            "x"))  &&
+                               (d_tests_cli_operand_refused(&program,
+                                                            "ex:a",
+                                                            "ex",
+                                                            NULL)) &&
+                               (d_cli_named_operand(&program,
+                                                    "ex:a",
+                                                    "ex",
+                                                    "x",
+                                                    NULL) ==
+                                D_ARG_ERROR_BAD_ARGUMENT) ),
+                             "N01",
+                             "each argument given nothing");
+
+    const char* name = NULL;
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_tests_cli_operand_refused(&program,
+                                               "c:a",
+                                               "c",
+                                               "x")) &&
+                  (d_tests_cli_operand_refused(&program,
+                                               ":a",
+                                               "",
+                                               "x")) &&
+                  (d_tests_cli_operand_refused(&program,
+                                               "Ex:a",
+                                               "Ex",
+                                               "x")) &&
+                  (d_tests_cli_operand_refused(&program,
+                                               "e1:a",
+                                               "e1",
+                                               "x")) &&
+                  (d_cli_named_operand(&program,
+                                       "ex:a",
+                                       "ex",
+                                       "x",
+                                       &name) ==
+                   D_ARG_OK)                         &&
+                  (name != NULL)                     &&
+                  (name[0] == 'a')                   &&
+                  (out.length == 0u)                 &&
+                  (err.length == 0u) ),
+                "N02",
+                "prefixes R13 does not allow, and one it does")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -331,7 +390,6 @@ bool d_tests_cli_operand_nulls(void)
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -362,4 +420,3 @@ const struct dj_test_block_spec d_tests_cli_operand_block =
     NULL,
     NULL
 };
-

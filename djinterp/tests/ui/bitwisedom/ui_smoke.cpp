@@ -563,7 +563,7 @@ void every_row(
 
     std::vector<long> ids;
 
-    for (const bitwisedom::resolved_row& each : _window.state().res.rows)
+    for (const bitwisedom::DResolvedRow& each : _window.state().res.rows)
     {
         ids.push_back(each.id);
     }
@@ -600,29 +600,29 @@ void every_setting(
 
         switch (each.kind)
         {
-            case bitwisedom::setting_kind::flag:
+            case bitwisedom::DSettingKind::flag:
                 made.payload.set("value",
                                  each.read(_window.state().doc) == 0.0);
                 break;
 
-            case bitwisedom::setting_kind::integer:
-            case bitwisedom::setting_kind::choice:
+            case bitwisedom::DSettingKind::integer:
+            case bitwisedom::DSettingKind::choice:
                 made.payload.set("value",
                                  static_cast<long>(each.high));
                 break;
 
-            case bitwisedom::setting_kind::real:
+            case bitwisedom::DSettingKind::real:
                 made.payload.set("value", (each.low + each.high) * 0.5);
                 break;
 
-            case bitwisedom::setting_kind::colour:
+            case bitwisedom::DSettingKind::colour:
                 made.payload.set("r", 0.9);
                 made.payload.set("g", 0.4);
                 made.payload.set("b", 0.2);
                 made.payload.set("a", 1.0);
                 break;
 
-            case bitwisedom::setting_kind::text:
+            case bitwisedom::DSettingKind::text:
                 // the width stays sane; text settings take a name
                 made.payload.set("value", std::string("X_"));
                 break;
@@ -657,7 +657,7 @@ void an_operation(
     post(_window, "tab.show", 0L);
     frames(_window, 1);
 
-    const bitwisedom::resolution& before = _window.state().res;
+    const bitwisedom::DResolution& before = _window.state().res;
     const int                    en     = before.by_full.at("UART_CR_EN");
     const int                    parity = before.by_full.at("UART_CR_PARITY");
 
@@ -672,7 +672,7 @@ void an_operation(
     post(_window, "ops.apply", 0L);
     frames(_window, 2);
 
-    const bitwisedom::resolution& after = _window.state().res;
+    const bitwisedom::DResolution& after = _window.state().res;
 
     expect(after.find(en)->value == 0x2u, "EN moved to bit 1");
     expect(after.find(parity)->value == 0x30u, "PARITY did not move");
@@ -886,7 +886,7 @@ void a_rename_in_the_grid(
     frames(_window, 2);
     type(_window, "ENABLE");
 
-    const bitwisedom::sheet& doc = _window.state().doc;
+    const bitwisedom::DSheet& doc = _window.state().doc;
 
     expect( (id_of(_window, "UART_CR_ENABLE") == en) &&
             (id_of(_window, "UART_CR_EN") == 0),
@@ -1045,7 +1045,7 @@ void columns_resized(
     post(_window, "file.example", 0L);
     frames(_window, 3);
 
-    const bitwisedom::grid_settings& grid  = _window.state().doc.grid;
+    const bitwisedom::DGridSettings& grid  = _window.state().doc.grid;
     const float                      names = grid.name_width;
 
     // the name column's edge, dragged
@@ -1101,7 +1101,7 @@ void columns_resized(
     expect(move_to(_window, grid_spot("boundary", 0, 4)),
            "the widened boundary is drawn");
     double_click(_window);
-    expect(std::fabs(grid.cell_width - bitwisedom::grid_settings{}.cell_width) <
+    expect(std::fabs(grid.cell_width - bitwisedom::DGridSettings{}.cell_width) <
                0.01f,
            "a double-click on one puts the cells back");
 
@@ -1153,7 +1153,7 @@ void code_in_and_out(
             (!_window.state().res.issues.empty()),
            "and what it found of the code is in the issues");
     expect(_window.state().doc.grid.name_width >
-               bitwisedom::grid_settings{}.name_width,
+               bitwisedom::DGridSettings{}.name_width,
            "with the name column fitted to its long names");
 
     // every page of it drawn
@@ -1200,9 +1200,9 @@ void the_grid_fills(
     post(_window, "file.example", 9L);   // win32_hresult: 32 bits
     frames(_window, 4);
 
-    const bitwisedom::grid_settings& grid = _window.state().doc.grid;
+    const bitwisedom::DGridSettings& grid = _window.state().doc.grid;
 
-    expect(grid.fill == bitwisedom::grid_fill::cells,
+    expect(grid.fill == bitwisedom::DGridFill::cells,
            "a sheet's spare room goes to its cells");
 
     bitwisedom::gui::grid_point end  = grid_spot("end", 0, 0);
@@ -1257,7 +1257,7 @@ void the_grid_fills(
     post(_window, "edit.undo", 0L);
     post(_window, "edit.undo", 0L);
     frames(_window, 2);
-    expect(grid.fill == bitwisedom::grid_fill::cells,
+    expect(grid.fill == bitwisedom::DGridFill::cells,
            "and the choice is undone like any setting");
 
     return;
@@ -1494,7 +1494,7 @@ std::size_t in_view(
 {
     std::size_t count = 0;
 
-    for (const bitwisedom::resolved_row& each : _window.state().res.rows)
+    for (const bitwisedom::DResolvedRow& each : _window.state().res.rows)
     {
         count += each.visible ? 1u : 0u;
     }
@@ -1517,9 +1517,9 @@ void a_thousand_rows(
     const bitwisedom::gui::model& state = _window.state();
     std::vector<long>             groups;
 
-    for (const bitwisedom::resolved_row& each : state.res.rows)
+    for (const bitwisedom::DResolvedRow& each : state.res.rows)
     {
-        if (each.kind == bitwisedom::row_kind::group)
+        if (each.kind == bitwisedom::DRowKind::group)
         {
             groups.push_back(each.id);
         }
@@ -1612,9 +1612,9 @@ void every_group_at_once(
     int               dxgi     = 0;
     std::size_t       codes    = 0;
 
-    for (const bitwisedom::row& each : state.doc.root.children)
+    for (const bitwisedom::DRow& each : state.doc.root.children)
     {
-        groups += (each.kind == bitwisedom::row_kind::group) ? 1u : 0u;
+        groups += (each.kind == bitwisedom::DRowKind::group) ? 1u : 0u;
 
         if (each.name == "DXGI")
         {
@@ -1834,7 +1834,7 @@ float row_height(
 
     std::vector<int> shown;
 
-    for (const bitwisedom::resolved_row& each : _window.state().res.rows)
+    for (const bitwisedom::DResolvedRow& each : _window.state().res.rows)
     {
         if (each.visible)
         {
@@ -1865,7 +1865,7 @@ void a_new_sheet(
     frames(_window, 3);
 
     const bitwisedom::gui::model& state = _window.state();
-    const bitwisedom::row&        root  = state.doc.root.children.front();
+    const bitwisedom::DRow&       root  = state.doc.root.children.front();
     const int              flag = id_of(_window, "FLAG");
 
     expect( (state.doc.root.children.size() == 1) &&
@@ -2010,7 +2010,7 @@ void square_cells(
     post(_window, "file.example", 9L);   // win32_hresult: 32 bits
     frames(_window, 4);
 
-    const bitwisedom::grid_settings& grid = _window.state().doc.grid;
+    const bitwisedom::DGridSettings& grid = _window.state().doc.grid;
 
     const int ok    = id_of(_window, "WIN_S_OK");
     auto      width = [&_window, ok]()
@@ -2052,7 +2052,7 @@ void square_cells(
     wide = width();
 
     expect( (std::fabs(wide - 30.0f) <= 1.0f) &&
-            (grid.fill == bitwisedom::grid_fill::none) &&
+            (grid.fill == bitwisedom::DGridFill::none) &&
             (std::fabs(row_height(_window) - 24.0f) <= 1.0f),
            "a cell width set by hand is the cells' width, and the rows "
            "follow it");
@@ -2085,7 +2085,7 @@ void square_cells(
         frames(_window, 2);
     }
 
-    expect( (grid.fill == bitwisedom::grid_fill::cells) &&
+    expect( (grid.fill == bitwisedom::DGridFill::cells) &&
             (std::fabs(grid.cell_width - 20.0f) < 0.001f) &&
             (std::fabs(grid.cell_ratio - 0.8f) < 0.001f) &&
             (width() > grid.cell_width + 1.0f),
@@ -2205,7 +2205,7 @@ int first_shown(
     app& _window
 )
 {
-    for (const bitwisedom::resolved_row& each : _window.state().res.rows)
+    for (const bitwisedom::DResolvedRow& each : _window.state().res.rows)
     {
         if (each.visible)
         {
@@ -2259,7 +2259,7 @@ void symbols_by(
     frames(_window, 4);
 
     const bitwisedom::gui::model&    state = _window.state();
-    const bitwisedom::grid_settings& grid  = state.doc.grid;
+    const bitwisedom::DGridSettings& grid  = state.doc.grid;
     const float                      line  = ImGui::GetStyle().FontSizeBase;
 
     const grid_point full  = grid_spot("names_by.symbol", 0, 0);
@@ -2438,7 +2438,7 @@ void values_every_way(
     app& _window
 )
 {
-    using bitwisedom::value_form;
+    using bitwisedom::DValueForm;
     using bitwisedom::gui::grid_spot;
     using bitwisedom::gui::grid_written;
 
@@ -2446,7 +2446,7 @@ void values_every_way(
     frames(_window, 4);
 
     const bitwisedom::gui::model&    state = _window.state();
-    const bitwisedom::grid_settings& grid  = state.doc.grid;
+    const bitwisedom::DGridSettings& grid  = state.doc.grid;
 
     post(_window, "set", 320.0, std::string("grid.name_width"));
     frames(_window, 3);
@@ -2462,7 +2462,7 @@ void values_every_way(
            "the value button is drawn");
     click(_window);
     expect( (grid.names_by_value) &&
-            (grid.names_value_form == value_form::written) &&
+            (grid.names_value_form == DValueForm::written) &&
             (grid_written(en).label == "0x00 00 00 01") &&
             (grid_written(even).label == "= 2"),
            "a first press lists the rows by value, as the header writes "
@@ -2474,19 +2474,19 @@ void values_every_way(
     //   one way of writing values, and three rows written that way.
     struct way
     {
-        value_form  form;
+        DValueForm  form;
         const char* en;
         const char* even;
         const char* parity;
     };
 
     const way ways[] = {
-        { value_form::hex,   "0x00 00 00 01", "0x00 00 00 20",
+        { DValueForm::hex,   "0x00 00 00 01", "0x00 00 00 20",
                              "0x00 00 00 30" },
-        { value_form::dec,   "1", "32", "48" },
-        { value_form::bin,   "0b0001", "0b0010 0000", "0b0011 0000" },
-        { value_form::shift, "1 << 0", "0x2 << 4", "0x3 << 4" },
-        { value_form::bits,  "bit 0", "bit 5", "bits 5:4" } };
+        { DValueForm::dec,   "1", "32", "48" },
+        { DValueForm::bin,   "0b0001", "0b0010 0000", "0b0011 0000" },
+        { DValueForm::shift, "1 << 0", "0x2 << 4", "0x3 << 4" },
+        { DValueForm::bits,  "bit 0", "bit 5", "bits 5:4" } };
     bool written = true;
     bool lined   = true;
 
@@ -2514,7 +2514,7 @@ void values_every_way(
 
     click(_window);
     expect( (grid.names_by_value) &&
-            (grid.names_value_form == value_form::written),
+            (grid.names_value_form == DValueForm::written),
            "and round again to the way the header writes them");
 
     // presses one after another are one step, as a slider's drag is
@@ -2540,7 +2540,7 @@ void values_every_way(
          std::string("grid.names_by"));
     frames(_window, 2);
     expect( (grid.names_by_value) &&
-            (grid.names_value_form == value_form::shift) &&
+            (grid.names_value_form == DValueForm::shift) &&
             (grid_written(parity).label == "0x3 << 4"),
            "a way chosen from the list lists the rows so");
 
@@ -2550,7 +2550,7 @@ void values_every_way(
     post(_window, "tree.close_all", 0L);
     frames(_window, 2);
 
-    for (const bitwisedom::resolved_row& each : state.res.rows)
+    for (const bitwisedom::DResolvedRow& each : state.res.rows)
     {
         if (each.local == "Presets")
         {
@@ -2577,7 +2577,7 @@ void values_every_way(
          std::string("grid.names_by"));
     frames(_window, 2);
 
-    std::vector<value_form> seen;
+    std::vector<DValueForm> seen;
 
     for (int i = 0; i < 4; ++i)
     {
@@ -2588,10 +2588,10 @@ void values_every_way(
     }
 
     expect( (seen.size() == 4) &&
-            (seen[0] == value_form::hex) &&
-            (seen[1] == value_form::shift) &&
-            (seen[2] == value_form::bits) &&
-            (seen[3] == value_form::written),
+            (seen[0] == DValueForm::hex) &&
+            (seen[1] == DValueForm::shift) &&
+            (seen[2] == DValueForm::bits) &&
+            (seen[3] == DValueForm::written),
            "a sheet wider than an integer passes over decimal and binary");
 
     expect(clashes == 0, "every way has no ID clash");
@@ -3300,7 +3300,7 @@ int order_of(
     int  _id
 )
 {
-    const std::vector<bitwisedom::resolved_row>& rows =
+    const std::vector<bitwisedom::DResolvedRow>& rows =
         _window.state().res.rows;
 
     for (std::size_t i = 0; i < rows.size(); ++i)
@@ -3429,13 +3429,13 @@ void special_rows(
 {
     using bitwisedom::gui::grid_spot;
     using bitwisedom::gui::grid_special;
-    using bitwisedom::special_kind;
-    using bitwisedom::special_place;
+    using bitwisedom::DSpecialKind;
+    using bitwisedom::DSpecialPlace;
 
     post(_window, "file.example", 0L);   // uart_cr: 32 bits
     frames(_window, 4);
 
-    const bitwisedom::grid_settings& grid = _window.state().doc.grid;
+    const bitwisedom::DGridSettings& grid = _window.state().doc.grid;
 
     expect( (grid.specials.size() == 2) &&
             (!grid.show_probe)          &&
@@ -3488,11 +3488,11 @@ void special_rows(
             grid_spot("special", usage, 0),
             grid_spot("name", enables, 0));
 
-    const bitwisedom::special_row* moved =
+    const bitwisedom::DSpecialRow* moved =
         bitwisedom::find_special(grid, usage);
 
     expect( (moved != nullptr)                        &&
-            (moved->place == special_place::tree)     &&
+            (moved->place == DSpecialPlace::tree)     &&
             (moved->parent == enables),
            "dragged onto a group's name, the usage row goes into it");
     expect( (grid_spot("special", usage, 0).y >
@@ -3537,7 +3537,7 @@ void special_rows(
     }
 
     expect( (bitwisedom::find_special(grid, probe)->place ==
-             special_place::top)                                 &&
+             DSpecialPlace::top)                                 &&
             (grid_spot("special", probe, 0).y <
              grid_spot("name", enables, 0).y),
            "pinned at the top, it is the first row");
@@ -3549,9 +3549,9 @@ void special_rows(
 
     int added = 0;
 
-    for (const bitwisedom::special_row& each : grid.specials)
+    for (const bitwisedom::DSpecialRow& each : grid.specials)
     {
-        added = ( (each.kind == special_kind::usage) &&
+        added = ( (each.kind == DSpecialKind::usage) &&
                   (each.id != usage) ) ? each.id : added;
     }
 
@@ -3580,7 +3580,7 @@ void special_rows(
     expect( (grid.show_usage)                                       &&
             (grid.specials.size() == 2)                             &&
             (bitwisedom::find_special(grid, usage)->place ==
-             special_place::tree)                                   &&
+             DSpecialPlace::tree)                                   &&
             (bitwisedom::find_special(grid, probe)->before == loopback),
            "each a step to undo");
 
@@ -3674,7 +3674,7 @@ void the_add_node(
     post(_window, "node.name", std::string("WIDE"));
     post(_window, "node.width", 3L);
     frames(_window, 2);
-    expect( (n.draft.def == bitwisedom::def_kind::range) &&
+    expect( (n.draft.def == bitwisedom::DDefKind::range) &&
             (n.resolves) &&
             (n.resolved.full == "UART_CR_WIDE") &&
             (n.refused.empty()),
@@ -4309,7 +4309,7 @@ void the_keyboard(
 
     std::size_t shown = 0;
 
-    for (const bitwisedom::resolved_row* each :
+    for (const bitwisedom::DResolvedRow* each :
          bitwisedom::gui::shown_rows(_window.state()))
     {
         shown += each->visible ? 1 : 0;
@@ -4357,10 +4357,10 @@ void the_keyboard(
 
     int probe = 0;
 
-    for (const bitwisedom::special_row& each :
+    for (const bitwisedom::DSpecialRow& each :
          _window.state().doc.grid.specials)
     {
-        probe = (each.kind == bitwisedom::special_kind::probe) ? each.id
+        probe = (each.kind == bitwisedom::DSpecialKind::probe) ? each.id
                                                                : probe;
     }
 
@@ -4473,12 +4473,12 @@ void definition_files(
     app& _window
 )
 {
-    const std::string path = "ui_definitions.bitwisedom.json";
-    bitwisedom::sheet made = bitwisedom::make_example("uart_cr");
-    std::string       error;
+    const std::string  path = "ui_definitions.bitwisedom.json";
+    bitwisedom::DSheet made = bitwisedom::make_example("uart_cr");
+    std::string        error;
 
     made.definitions.push_back(
-        bitwisedom::definition_source{ "flags.h",
+        bitwisedom::DDefinitionSource{ "flags.h",
                                        "#define GOOD 1\n#define BAD(\n",
                                        false });
 
@@ -4606,7 +4606,7 @@ void sorted_and_shown(
 {
     using bitwisedom::gui::grid_spot;
     using bitwisedom::gui::grid_written;
-    using bitwisedom::sort_key;
+    using bitwisedom::DSortKey;
 
     post(_window, "file.example", 0L);   // uart_cr
     frames(_window, 4);
@@ -4634,7 +4634,7 @@ void sorted_and_shown(
     key(_window, ImGuiKey_Escape);
 
     // by name; then the last first
-    post(_window, "set", static_cast<long>(sort_key::name),
+    post(_window, "set", static_cast<long>(DSortKey::name),
          std::string("grid.sort_by"));
     frames(_window, 3);
     expect( (above(en, loopback)) &&
@@ -4655,21 +4655,21 @@ void sorted_and_shown(
     // made the sheet's own
     post(_window, "grid.sort_keep", 0L);
     frames(_window, 3);
-    expect( (_window.state().doc.grid.sort_by == sort_key::sheet) &&
+    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet) &&
             (order_of(_window, txen) < order_of(_window, en)) &&
             (above(txen, en)),
            "the order made the sheet's own: as it was shown");
 
     post(_window, "edit.undo", 0L);
     frames(_window, 2);
-    expect( (_window.state().doc.grid.sort_by == sort_key::name) &&
+    expect( (_window.state().doc.grid.sort_by == DSortKey::name) &&
             (order_of(_window, en) < order_of(_window, txen)),
            "a step to undo");
 
     post(_window, "edit.undo", 0L);
     post(_window, "edit.undo", 0L);
     frames(_window, 3);
-    expect( (_window.state().doc.grid.sort_by == sort_key::sheet) &&
+    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet) &&
             (!_window.state().doc.grid.sort_descending) &&
             (above(en, txen)),
            "and so is each sort");
@@ -4791,7 +4791,7 @@ void sorted_and_shown(
 
 // selected_row
 //   the first row selected, in the sheet; nullptr for none.
-const bitwisedom::row* selected_row(
+const bitwisedom::DRow* selected_row(
     app& _window
 )
 {
@@ -4807,22 +4807,22 @@ const bitwisedom::row* selected_row(
 // group.
 bool added_where(
     app&                 _window,
-    bitwisedom::def_kind _kind,
+    bitwisedom::DDefKind _kind,
     int                  _group
 )
 {
-    const bitwisedom::row* made = selected_row(_window);
+    const bitwisedom::DRow* made = selected_row(_window);
 
     if (made == nullptr)
     {
         return false;
     }
 
-    const bitwisedom::resolved_row* resolved =
+    const bitwisedom::DResolvedRow* resolved =
         _window.state().res.find(made->id);
 
     return ( (resolved != nullptr)                        &&
-             (made->kind == bitwisedom::row_kind::symbol) &&
+             (made->kind == bitwisedom::DRowKind::symbol) &&
              (made->def == _kind)                         &&
              (resolved->parent == _group) );
 }
@@ -4830,8 +4830,8 @@ bool added_where(
 // set_colour
 //   the colour every new row takes, as the add control's swatch sets it.
 void set_colour(
-    app&             _window,
-    bitwisedom::rgba _colour
+    app&              _window,
+    bitwisedom::DRgba _colour
 )
 {
     uxoxo::event made;
@@ -4864,13 +4864,13 @@ void the_add_control(
     app& _window
 )
 {
-    using bitwisedom::def_kind;
+    using bitwisedom::DDefKind;
     using bitwisedom::gui::add_style;
     using bitwisedom::gui::control_spot;
     using bitwisedom::gui::new_colour;
 
     const bitwisedom::gui::shell_state& shell = _window.shell();
-    const bitwisedom::rgba              was   = shell.prefs.colour_rgba;
+    const bitwisedom::DRgba             was   = shell.prefs.colour_rgba;
 
     post(_window, "file.example", 0L);   // uart_cr
     frames(_window, 4);
@@ -4894,7 +4894,7 @@ void the_add_control(
     click(_window);
     frames(_window, 2);
     expect( (popups() == 0) &&
-            (added_where(_window, def_kind::range, enables)) &&
+            (added_where(_window, DDefKind::range, enables)) &&
             (selected_row(_window)->transparent),
            "chosen, a range is added into the group, with no colour");
 
@@ -4910,7 +4910,7 @@ void the_add_control(
     click(_window);
     frames(_window, 2);
     expect( (popups() == 0) &&
-            (added_where(_window, def_kind::bit, enables)),
+            (added_where(_window, DDefKind::bit, enables)),
            "its face adds the kind it shows: a bit");
 
     post(_window, "select", static_cast<long>(enables));
@@ -4923,7 +4923,7 @@ void the_add_control(
            "which lists a literal");
     click(_window);
     frames(_window, 2);
-    expect( (added_where(_window, def_kind::literal, enables)) &&
+    expect( (added_where(_window, DDefKind::literal, enables)) &&
             (shell.prefs.add_kind == 3),
            "chosen, a literal is added, and is the face's kind now");
 
@@ -4933,7 +4933,7 @@ void the_add_control(
            "the face, again");
     click(_window);
     frames(_window, 2);
-    expect(added_where(_window, def_kind::literal, enables),
+    expect(added_where(_window, DDefKind::literal, enables),
            "which adds a literal from then on");
 
     // the colour new rows take: the palette's, from the menu's own list,
@@ -4959,7 +4959,7 @@ void the_add_control(
     post(_window, "select", static_cast<long>(enables));
     post(_window, "edit.add", 0L);
     frames(_window, 2);
-    expect( (added_where(_window, def_kind::bit, enables)) &&
+    expect( (added_where(_window, DDefKind::bit, enables)) &&
             (!selected_row(_window)->transparent) &&
             (selected_row(_window)->colour == 0u),
            "new rows' colour the palette's: each its own");
@@ -4977,7 +4977,7 @@ void the_add_control(
         frames(_window, 2);
 
         alike = ( (alike) &&
-                  (added_where(_window, def_kind::bit, enables)) &&
+                  (added_where(_window, DDefKind::bit, enables)) &&
                   (!selected_row(_window)->transparent) &&
                   (selected_row(_window)->colour == 0xE04040FFu) );
     }
@@ -5030,7 +5030,7 @@ void readable_text(
 
     // every theme and scheme: the ink on any fill, at any alpha a cell or
     // a label is drawn with, reads; and a row's colour as text reads
-    const bitwisedom::rgba colours[] = {
+    const bitwisedom::DRgba colours[] = {
         0x000000FFu, 0xFFFFFFFFu, 0xFFE000FFu, 0x101850FFu, 0xFF4D4DFFu,
         0x2EC4B6FFu, 0x808080FFu, 0x7A7A7AFFu, 0xF2A541FFu, 0x4C8DFFFFu };
     const float alphas[] = { 0.92f, 0.85f, 0.45f, 0.30f, 1.0f };
@@ -5041,12 +5041,12 @@ void readable_text(
     {
         for (int scheme = 0; scheme < bitwisedom::SCHEME_COUNT; ++scheme)
         {
-            const bitwisedom::scheme_colours surfaces =
+            const bitwisedom::DSchemeColours surfaces =
                 bitwisedom::scheme_for(theme, scheme);
             const ImU32 panel = to_u32(surfaces.panel);
             const ImU32 text  = to_u32(surfaces.text);
 
-            for (bitwisedom::rgba each : colours)
+            for (bitwisedom::DRgba each : colours)
             {
                 for (float alpha : alphas)
                 {

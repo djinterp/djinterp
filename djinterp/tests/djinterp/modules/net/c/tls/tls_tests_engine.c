@@ -14,9 +14,10 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>   // snprintf
@@ -73,7 +74,8 @@ d_tests_tls_switch_throw
   Throws the switch: `_operation` answers `_answer` until the switch is
 thrown again. NONE resets it.
 */
-static void
+static
+void
 d_tests_tls_switch_throw(
     enum dj_tests_tls_switched _operation,
     enum dj_tls_error          _answer
@@ -90,7 +92,8 @@ d_tests_tls_switch_note
   Copies a name session_create was handed, or "(null)" for none.
 */
 static
-void d_tests_tls_switch_note(
+void
+d_tests_tls_switch_note(
     char*       _out,
     size_t      _capacity,
     const char* _name
@@ -109,7 +112,8 @@ d_tests_tls_switched_create
   Notes the names, then answers in the engine's place, making no session,
 or passes the call on.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_tls_switched_create(
     void*       _context,
     const char* _host,
@@ -141,7 +145,8 @@ d_tests_tls_switched_feed
   Answers in the engine's place, the ciphertext untaken, or passes the call
 on.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_tls_switched_feed(
     void*       _session,
     const void* _data,
@@ -164,7 +169,8 @@ d_tests_tls_switched_drain
   Answers in the engine's place, moving nothing - with OK, it claims a byte
 more than `_capacity` - or passes the call on.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_tls_switched_drain(
     void*   _session,
     void*   _buffer,
@@ -193,7 +199,8 @@ d_tests_tls_switched_close
   Each context's destroy accepts one never made.
 */
 static
-void d_tests_tls_switched_close(
+void
+d_tests_tls_switched_close(
     struct dj_tests_tls_switched_set* _set
 )
 {
@@ -211,7 +218,8 @@ then the three contexts over it, configured as the world's are; false,
 leaving none, on any failure.
 */
 static
-bool d_tests_tls_switched_open(
+bool
+d_tests_tls_switched_open(
     struct dj_tests_tls_switched_set* _set,
     const struct dj_tests_tls_world*  _world
 )
@@ -257,7 +265,8 @@ d_tests_tls_names_handed
 handed `_name` as the identity to check and `_sni` as the name to send.
 */
 static
-bool d_tests_tls_names_handed(
+bool
+d_tests_tls_names_handed(
     const struct dj_tls_context* _context,
     const char*                  _host,
     const char*                  _name,
@@ -295,6 +304,7 @@ bool d_tests_tls_names_handed(
 
 /*
 d_tests_tls_engine_names
+  Names an engine gets.
   Tests the following:
   - a client that checks names hands its engine the host to check and, a
     name, to send as SNI - a name of one letter as much as any
@@ -303,7 +313,8 @@ d_tests_tls_engine_names
   - a client that checks no names still sends one
   - a server hands over neither
 */
-bool d_tests_tls_engine_names(
+bool
+d_tests_tls_engine_names(
     struct dj_test_suite* _suite
 )
 {
@@ -355,7 +366,8 @@ d_tests_tls_create_refused
 `_answer`, is refused with `_expected` and left an empty record and a
 closed connection.
 */
-static bool
+static
+bool
 d_tests_tls_create_refused(
     const struct dj_tls_context* _context,
     enum dj_tls_error            _answer,
@@ -398,6 +410,7 @@ d_tests_tls_create_refused(
 
 /*
 d_tests_tls_engine_creates
+  Engine session_create.
   Tests the following:
   - an engine whose session_create answers WANT_READ or CLOSED, neither of
     which it may, has init fail with BACKEND
@@ -405,7 +418,8 @@ d_tests_tls_engine_creates
   - each refused session is an empty record, its host forgotten, and a
     closed connection
 */
-bool d_tests_tls_engine_creates(
+bool
+d_tests_tls_engine_creates(
     struct dj_test_suite* _suite
 )
 {
@@ -441,7 +455,8 @@ d_tests_tls_fed
   Whether a server over `_server`, its engine's feed answering `_answer` to
 the hello of a client over `_client`, fails its handshake with `_expected`.
 */
-static bool
+static
+bool
 d_tests_tls_fed(
     const struct dj_tls_context* _client,
     const struct dj_tls_context* _server,
@@ -479,7 +494,8 @@ d_tests_tls_drained
   Whether a client over `_client`, its engine's drain answering `_answer`
 when the hello should go out, fails its handshake with BACKEND.
 */
-static bool
+static
+bool
 d_tests_tls_drained(
     const struct dj_tls_context* _client,
     const struct dj_tls_context* _server,
@@ -510,6 +526,7 @@ d_tests_tls_drained(
 
 /*
 d_tests_tls_engine_steps
+  Engine feed and drain.
   Tests the following:
   - a server whose engine's feed answers WANT_READ or CLOSED, neither of
     which it may, fails its handshake with BACKEND; one answering
@@ -517,7 +534,8 @@ d_tests_tls_engine_steps
   - a client whose engine's drain fails, or claims more than its room,
     fails its handshake with BACKEND
 */
-bool d_tests_tls_engine_steps(
+bool
+d_tests_tls_engine_steps(
     struct dj_test_suite* _suite
 )
 {
@@ -558,8 +576,9 @@ bool d_tests_tls_engine_steps(
                                 "feed's forbidden answers are BACKEND",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(drained,
-                              "engine contract",
-                              "a failed or overfull drain is BACKEND",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(drained,
+                                 "engine contract",
+                                 "a failed or overfull drain is BACKEND",
+                                 _suite)) &&
+             (result) );
 }

@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_auth.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@
 
 
 // dj_ssh_internal_password
-//   the context of the answerer that gives keyboard-interactive the password.
+//   struct: the context of the answerer that gives keyboard-interactive the
+// password.
 struct dj_ssh_internal_password
 {
     const char* password;  // borrowed from the credentials
@@ -39,7 +40,8 @@ d_ssh_internal_answer_password
 declines any that echoes, which is asking for something else.
 */
 D_STATIC
-bool d_ssh_internal_answer_password(
+bool
+d_ssh_internal_answer_password(
     void*       _context,
     const char* _prompt,
     bool        _echo,
@@ -77,7 +79,8 @@ d_ssh_internal_final
   File-local: whether an attempt ends authentication: it succeeded, or it
 broke the session.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ssh_internal_final(
     enum dj_ssh_error _status
 )
@@ -86,13 +89,21 @@ d_ssh_internal_final(
              (d_ssh_internal_is_fatal(_status)) );
 }
 
-/*
-d_ssh_internal_auth_outcome
-  File-local: folds a failed attempt into the overall result. A method that
-could not run here offered nothing; a key file that failed to load counts
-only until the server has refused something.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Folds a failed attempt into the overall result.
+ *
+ * @param[in] _outcome  the result so far.
+ * @param[in] _attempt  the attempt's error.
+ * @return the result with the attempt folded in: a method that could not run
+ *         changes nothing, and a key file that failed to load counts only until
+ *         the server has refused something.
+ *
+ * File-local: folds a failed attempt into the overall result. A method that
+ * could not run here offered nothing; a key file that failed to load counts
+ * only until the server has refused something.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_auth_outcome(
     enum dj_ssh_error _outcome,
     enum dj_ssh_error _attempt
@@ -112,12 +123,20 @@ d_ssh_internal_auth_outcome(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_ssh_internal_try_publickey
-  File-local: the agent's keys, then the key file. Returns a final status, or
-the outcome so far.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Tries public-key authentication: the agent's keys, then the key file.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @param[in,out] _outcome      the result so far, with any refusal folded in.
+ * @return D_SSH_OK once authenticated, a final error such as a broken
+ *         transport, or `*_outcome` to go on with the next method.
+ *
+ * File-local: the agent's keys, then the key file. Returns a final status, or
+ * the outcome so far.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_publickey(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
@@ -161,12 +180,19 @@ d_ssh_internal_try_publickey(
     return *_outcome;
 }
 
-/*
-d_ssh_internal_try_interactive
-  File-local: keyboard-interactive, answered by the caller's prompt, or else
-with the password for every hidden prompt.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Tries keyboard-interactive authentication, answered by the caller's
+ *        prompt, or else with the password for every hidden prompt.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @return D_SSH_OK once authenticated, or the attempt's error.
+ *
+ * File-local: keyboard-interactive, answered by the caller's prompt, or else
+ * with the password for every hidden prompt.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_interactive(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials
@@ -188,17 +214,27 @@ d_ssh_internal_try_interactive(
                                       &password);
 }
 
-/*
-d_ssh_internal_try_methods
-  File-local: tries what the credentials allow, in OpenSSH's order and only
-where the server offers the method: publickey, keyboard-interactive, then
-password.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Tries what the credentials allow, where the server offers it:
+ *        publickey, keyboard-interactive, then password.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @param[in]     _methods      the methods the server offers, a comma-separated
+ *                              list.
+ * @return D_SSH_OK once authenticated, a final error, or the folded outcome of
+ *         every method tried.
+ *
+ * File-local: tries what the credentials allow, in OpenSSH's order and only
+ * where the server offers the method: publickey, keyboard-interactive, then
+ * password.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_methods(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
-    const char*                     _methods
+    const char*                      _methods
 )
 {
     const struct dj_ssh_engine_vtable* const engine = _session->engine;
@@ -265,7 +301,8 @@ d_ssh_internal_try_methods(
 d_ssh_credentials_default
   Offers nothing but the agent, and that only where one can be reached.
 */
-struct dj_ssh_credentials d_ssh_credentials_default(void)
+struct dj_ssh_credentials
+d_ssh_credentials_default(void)
 {
     const struct dj_ssh_credentials credentials =
     {

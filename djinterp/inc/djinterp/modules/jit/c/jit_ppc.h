@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_ppc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -121,50 +121,166 @@ TABLE OF CONTENTS
 // as the base of addi/addis or a load/store; CR0 is the field the '.' record
 // forms and the simple compares target by default.
 
-// D_JIT_PPC_REG_R<0-31>
-//   constant: general-purpose register rN's number, for N from 0 to 31.
+// D_JIT_PPC_REG_R0
+//   constant: general-purpose register r0's number; as the base of addi, addis,
+// a load or a store it means the value 0, not the register.
 #define D_JIT_PPC_REG_R0     0
+
+// D_JIT_PPC_REG_R1
+//   constant: general-purpose register r1's number.
 #define D_JIT_PPC_REG_R1     1
+
+// D_JIT_PPC_REG_R2
+//   constant: general-purpose register r2's number.
 #define D_JIT_PPC_REG_R2     2
+
+// D_JIT_PPC_REG_R3
+//   constant: general-purpose register r3's number.
 #define D_JIT_PPC_REG_R3     3
+
+// D_JIT_PPC_REG_R4
+//   constant: general-purpose register r4's number.
 #define D_JIT_PPC_REG_R4     4
+
+// D_JIT_PPC_REG_R5
+//   constant: general-purpose register r5's number.
 #define D_JIT_PPC_REG_R5     5
+
+// D_JIT_PPC_REG_R6
+//   constant: general-purpose register r6's number.
 #define D_JIT_PPC_REG_R6     6
+
+// D_JIT_PPC_REG_R7
+//   constant: general-purpose register r7's number.
 #define D_JIT_PPC_REG_R7     7
+
+// D_JIT_PPC_REG_R8
+//   constant: general-purpose register r8's number.
 #define D_JIT_PPC_REG_R8     8
+
+// D_JIT_PPC_REG_R9
+//   constant: general-purpose register r9's number.
 #define D_JIT_PPC_REG_R9     9
+
+// D_JIT_PPC_REG_R10
+//   constant: general-purpose register r10's number.
 #define D_JIT_PPC_REG_R10    10
+
+// D_JIT_PPC_REG_R11
+//   constant: general-purpose register r11's number.
 #define D_JIT_PPC_REG_R11    11
+
+// D_JIT_PPC_REG_R12
+//   constant: general-purpose register r12's number.
 #define D_JIT_PPC_REG_R12    12
+
+// D_JIT_PPC_REG_R13
+//   constant: general-purpose register r13's number.
 #define D_JIT_PPC_REG_R13    13
+
+// D_JIT_PPC_REG_R14
+//   constant: general-purpose register r14's number.
 #define D_JIT_PPC_REG_R14    14
+
+// D_JIT_PPC_REG_R15
+//   constant: general-purpose register r15's number.
 #define D_JIT_PPC_REG_R15    15
+
+// D_JIT_PPC_REG_R16
+//   constant: general-purpose register r16's number.
 #define D_JIT_PPC_REG_R16    16
+
+// D_JIT_PPC_REG_R17
+//   constant: general-purpose register r17's number.
 #define D_JIT_PPC_REG_R17    17
+
+// D_JIT_PPC_REG_R18
+//   constant: general-purpose register r18's number.
 #define D_JIT_PPC_REG_R18    18
+
+// D_JIT_PPC_REG_R19
+//   constant: general-purpose register r19's number.
 #define D_JIT_PPC_REG_R19    19
+
+// D_JIT_PPC_REG_R20
+//   constant: general-purpose register r20's number.
 #define D_JIT_PPC_REG_R20    20
+
+// D_JIT_PPC_REG_R21
+//   constant: general-purpose register r21's number.
 #define D_JIT_PPC_REG_R21    21
+
+// D_JIT_PPC_REG_R22
+//   constant: general-purpose register r22's number.
 #define D_JIT_PPC_REG_R22    22
+
+// D_JIT_PPC_REG_R23
+//   constant: general-purpose register r23's number.
 #define D_JIT_PPC_REG_R23    23
+
+// D_JIT_PPC_REG_R24
+//   constant: general-purpose register r24's number.
 #define D_JIT_PPC_REG_R24    24
+
+// D_JIT_PPC_REG_R25
+//   constant: general-purpose register r25's number.
 #define D_JIT_PPC_REG_R25    25
+
+// D_JIT_PPC_REG_R26
+//   constant: general-purpose register r26's number.
 #define D_JIT_PPC_REG_R26    26
+
+// D_JIT_PPC_REG_R27
+//   constant: general-purpose register r27's number.
 #define D_JIT_PPC_REG_R27    27
+
+// D_JIT_PPC_REG_R28
+//   constant: general-purpose register r28's number.
 #define D_JIT_PPC_REG_R28    28
+
+// D_JIT_PPC_REG_R29
+//   constant: general-purpose register r29's number.
 #define D_JIT_PPC_REG_R29    29
+
+// D_JIT_PPC_REG_R30
+//   constant: general-purpose register r30's number.
 #define D_JIT_PPC_REG_R30    30
+
+// D_JIT_PPC_REG_R31
+//   constant: general-purpose register r31's number.
 #define D_JIT_PPC_REG_R31    31
 
-// D_JIT_PPC_CR<0-7>
-//   constant: condition register field crN's number, for N from 0 to 7.
+// D_JIT_PPC_CR0
+//   constant: condition register field cr0's number; the field the '.' record
+// forms and the simple compares set by default.
 #define D_JIT_PPC_CR0        0
+
+// D_JIT_PPC_CR1
+//   constant: condition register field cr1's number.
 #define D_JIT_PPC_CR1        1
+
+// D_JIT_PPC_CR2
+//   constant: condition register field cr2's number.
 #define D_JIT_PPC_CR2        2
+
+// D_JIT_PPC_CR3
+//   constant: condition register field cr3's number.
 #define D_JIT_PPC_CR3        3
+
+// D_JIT_PPC_CR4
+//   constant: condition register field cr4's number.
 #define D_JIT_PPC_CR4        4
+
+// D_JIT_PPC_CR5
+//   constant: condition register field cr5's number.
 #define D_JIT_PPC_CR5        5
+
+// D_JIT_PPC_CR6
+//   constant: condition register field cr6's number.
 #define D_JIT_PPC_CR6        6
+
+// D_JIT_PPC_CR7
+//   constant: condition register field cr7's number.
 #define D_JIT_PPC_CR7        7
 
 

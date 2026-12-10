@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/modules/parse/c/lex/lex_unicode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -102,38 +102,81 @@ enum dj_lex_nfc_check
 
 // 2.1    UTF-8
 //------------------------------------------------------------------------------
-// decoding is phase 1's and lives in source_reader.h as d_source_utf8_decode;
-// the encoded length of a code point, 0 for one that is not a scalar value
-size_t d_lex_utf8_length(
+/**
+ * @brief The length of a code point's UTF-8 form.
+ *
+ * @note Decoding is phase 1's, d_source_utf8_decode in source_reader.h.
+ *
+ * @param[in] _code_point  the code point.
+ * @return 1 to 4; 0 for one that is not a scalar value.
+ */
+size_t
+d_lex_utf8_length(
     uint32_t _code_point
 );
 
 // 2.2    Code points
 //------------------------------------------------------------------------------
-// a Unicode scalar value: at most U+10FFFF and not a surrogate
-bool d_lex_unicode_is_scalar(
+/**
+ * @brief Whether a code point is a Unicode scalar value: at most U+10FFFF and
+ *        not a surrogate.
+ *
+ * @param[in] _code_point  the code point.
+ * @return true for a scalar value, false otherwise.
+ */
+bool
+d_lex_unicode_is_scalar(
     uint32_t _code_point
 );
 
 // 2.3    Identifier classes
 //------------------------------------------------------------------------------
-// both answer false for an unknown set and for ASCII, whose identifier
-// characters the scanner tests directly; `_set` is a D_LEX_IDSET_* value
-bool d_lex_unicode_is_id_start(
+/**
+ * @brief Whether a code point may begin an identifier under an identifier set.
+ *
+ * @note ASCII is answered false, for the scanner tests the basic characters
+ *       itself.
+ *
+ * @param[in] _set         a D_LEX_IDSET_* value.
+ * @param[in] _code_point  the code point.
+ * @return true where it may, false otherwise and for an unknown set.
+ */
+bool
+d_lex_unicode_is_id_start(
     unsigned _set,
     uint32_t _code_point
 );
-bool d_lex_unicode_is_id_continue(
+
+/**
+ * @brief Whether a code point may continue an identifier under an identifier
+ *        set.
+ *
+ * @note ASCII is answered false, for the scanner tests the basic characters
+ *       itself.
+ *
+ * @param[in] _set         a D_LEX_IDSET_* value.
+ * @param[in] _code_point  the code point.
+ * @return true where it may, false otherwise and for an unknown set.
+ */
+bool
+d_lex_unicode_is_id_continue(
     unsigned _set,
     uint32_t _code_point
 );
 
 // 2.4    Normalization
 //------------------------------------------------------------------------------
-// the quick check and the release the tables were generated from
-int d_lex_unicode_nfc_check(
+/**
+ * @brief The NFC quick check of a code point.
+ *
+ * @param[in] _code_point  the code point.
+ * @return D_LEX_NFC_YES, D_LEX_NFC_MAYBE or D_LEX_NFC_NO.
+ */
+int
+d_lex_unicode_nfc_check(
     uint32_t _code_point
 );
+
 /**
  * @brief Decides whether a sequence of code points is in NFC.
  *
@@ -148,12 +191,20 @@ int d_lex_unicode_nfc_check(
  * @param[in] _complete     whether the sequence is the whole name.
  * @return `true` if the sequence is in NFC, or could not be shown not to be.
  */
-bool d_lex_unicode_is_nfc(
+bool
+d_lex_unicode_is_nfc(
     const uint32_t* _code_points,
     size_t          _count,
     bool            _complete
 );
-const char* d_lex_unicode_version(void);
+
+/**
+ * @brief The Unicode release the tables were generated from.
+ *
+ * @return its version, as text.
+ */
+const char*
+d_lex_unicode_version(void);
 
 
 #endif  // DJINTERP_C_PARSE_LEX_LEX_UNICODE_H

@@ -9,17 +9,17 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
+#include "./ftp_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
@@ -28,12 +28,19 @@
 // 3.  TRANSFER PARAMETERS
 //==============================================================================
 
-/*
-d_ftp_internal_type_append_control
-  File-local: appends an A or E type's format control, when one is named:
-one space and the control's letter, of the three RFC 959 defines.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Appends an A or E type's format control, when one is named.
+ *
+ * @param[in]     _type   the type.
+ * @param[in,out] _local  the buffer the argument is written into.
+ * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT for a control RFC 959 does
+ *         not define, or one that does not fit.
+ *
+ * File-local: appends an A or E type's format control, when one is named: one
+ * space and the control's letter, of the three RFC 959 defines.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_append_control(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _local
@@ -122,12 +129,19 @@ d_ftp_type_format(
                                                        &local);
 }
 
-/*
-d_ftp_internal_type_local
-  File-local: reads the local type's argument: "L", one space, and a byte
-size of 1 to 255.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Reads the local type's argument: "L", one space, and a byte size.
+ *
+ * @param[in]  _text  the argument.
+ * @param[out] _out   takes the type and its byte size.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for anything but a byte size of 1
+ *         to 255 after one space.
+ *
+ * File-local: reads the local type's argument: "L", one space, and a byte size
+ * of 1 to 255.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_local(
     struct dj_pack_text _text,
     struct dj_ftp_type* _out
@@ -153,15 +167,22 @@ d_ftp_internal_type_local(
     return D_FTP_OK;
 }
 
-/*
-d_ftp_internal_type_control
-  File-local: reads the format control after an A or E type: one space,
-then N, T, or C, in either case.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Reads the format control after an A or E type.
+ *
+ * @param[in]  _text  what follows the type.
+ * @param[out] _out   takes the control.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for anything but one space and N,
+ *         T or C.
+ *
+ * File-local: reads the format control after an A or E type: one space, then N,
+ * T, or C, in either case.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_control(
-    struct dj_pack_text          _text,
-    enum dj_ftp_format_control*  _out
+    struct dj_pack_text         _text,
+    enum dj_ftp_format_control* _out
 )
 {
     // exactly one space and one letter
@@ -203,8 +224,8 @@ only on success.
 */
 enum dj_ftp_error
 d_ftp_type_parse(
-    const char*        _text,
-    size_t             _length,
+    const char*         _text,
+    size_t              _length,
     struct dj_ftp_type* _out
 )
 {
@@ -216,7 +237,7 @@ d_ftp_type_parse(
     }
 
     const struct dj_pack_text text = d_ftp_internal_trim(_text,
-                                                        _length);
+                                                         _length);
 
     // an argument is at least its type code
     if (text.length == 0u)
@@ -264,7 +285,7 @@ d_ftp_structure_from_code
 */
 bool
 d_ftp_structure_from_code(
-    char                  _code,
+    char                   _code,
     enum dj_ftp_structure* _out
 )
 {
@@ -304,7 +325,7 @@ d_ftp_mode_from_code
 */
 bool
 d_ftp_mode_from_code(
-    char                      _code,
+    char                       _code,
     enum dj_ftp_transfer_mode* _out
 )
 {
@@ -351,7 +372,8 @@ d_ftp_mode_from_code(
 d_ftp_ascii_init
   No CR is pending at the start of a transfer.
 */
-void d_ftp_ascii_init(
+void
+d_ftp_ascii_init(
     struct dj_ftp_ascii_state* _state
 )
 {
@@ -374,9 +396,9 @@ split across chunks - is passed through rather than doubled.
 enum dj_ftp_error
 d_ftp_ascii_to_network(
     struct dj_ftp_ascii_state* _state,
-    const char*               _data,
-    size_t                    _length,
-    size_t*                   _out_used,
+    const char*                _data,
+    size_t                     _length,
+    size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 )
 {
@@ -436,7 +458,8 @@ byte keeps the CR and is itself examined next. Returns whether the byte
 was consumed.
 */
 D_STATIC
-bool d_ftp_internal_ascii_resolve(
+bool
+d_ftp_internal_ascii_resolve(
     struct dj_ftp_ascii_state* _state,
     char                       _byte,
     struct dj_ftp_buffer*      _out
@@ -469,9 +492,9 @@ held CR survives across calls in the state.
 enum dj_ftp_error
 d_ftp_ascii_from_network(
     struct dj_ftp_ascii_state* _state,
-    const char*               _data,
-    size_t                    _length,
-    size_t*                   _out_used,
+    const char*                _data,
+    size_t                     _length,
+    size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 )
 {

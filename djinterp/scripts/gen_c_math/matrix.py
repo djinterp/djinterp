@@ -1379,8 +1379,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_MATRIX_H
-#define DJINTERP_C_MATH_MATRIX_H 1
+#ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_MATRIX_H
+#define DJINTERP_C_MATH_LINEAR_ALGEBRA_MATRIX_H 1
 
 // std
 #include <stddef.h>          // size_t
@@ -1393,7 +1393,7 @@ TABLE OF CONTENTS
 
 MAT_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_MATRIX_H
+#endif  // DJINTERP_C_MATH_LINEAR_ALGEBRA_MATRIX_H
 """
 
 _MA = ("const @T@*", "_a")

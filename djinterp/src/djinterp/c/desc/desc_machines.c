@@ -11,11 +11,9 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding
-                                                             // header
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
 // std
 #include <errno.h>   // EILSEQ
@@ -25,7 +23,7 @@
 
 
 //==============================================================================
-// WRITING
+// 1.  WRITING
 //==============================================================================
 
 // D_INTERNAL_DESC_CHUNK
@@ -33,11 +31,14 @@
 // six times it, and two quotes, fit the scratch stream.
 #define D_INTERNAL_DESC_CHUNK  128u
 
-// D_INTERNAL_DESC_PENDING, D_INTERNAL_DESC_QUOTED
-//   constants: the text machine's `open` bits: a report line not yet ended,
-// and a quoted text value not yet closed.
+// D_INTERNAL_DESC_PENDING
+//   constant: the text machine's `open` bit for a report line not yet ended.
 #define D_INTERNAL_DESC_PENDING  0x1u
-#define D_INTERNAL_DESC_QUOTED   0x2u
+
+// D_INTERNAL_DESC_QUOTED
+//   constant: the text machine's `open` bit for a quoted text value not yet
+// closed.
+#define D_INTERNAL_DESC_QUOTED  0x2u
 
 // D_INTERNAL_DESC_WRITERS
 //   constant: 1 when a machine that writes - text or JSON - is built.
@@ -46,12 +47,17 @@
       D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) )
 
 #if D_INTERNAL_DESC_WRITERS
-/*
-d_internal_desc_value
-  One value, raw or converted, by the stream; _utf8 is the value's own
-choice for invalid UTF-8, D_OSTREAM_SPEC_UTF8_*, or 0 for the stream's.
-*/
-static void
+/**
+ * @brief Writes one value, raw or converted, by the stream.
+ *
+ * @param[in,out] _os       the stream written to.
+ * @param[in]     _value    the value.
+ * @param[in]     _convert  how the stream converts it, D_OSTREAM_CONVERT_*.
+ * @param[in]     _utf8     the value's own choice for invalid UTF-8,
+ *                          D_OSTREAM_SPEC_UTF8_*, or 0 for the stream's.
+ */
+static
+void
 d_internal_desc_value(
     struct dj_ostream*             _os,
     const struct dj_ostream_value* _value,
@@ -59,12 +65,14 @@ d_internal_desc_value(
     uint8_t                        _utf8
 )
 {
-    struct dj_ostream_spec spec;
+    struct dj_ostream_spec spec = { 0 };
 
     d_ostream_spec_init(&spec);
     spec.convert = (uint8_t)_convert;
     spec.flags   = (uint8_t)(spec.flags | _utf8);
-    (void)d_ostream_write_value(_os, _value, &spec);
+    (void)d_ostream_write_value(_os,
+                                _value,
+                                &spec);
 
     return;
 }
@@ -72,14 +80,21 @@ d_internal_desc_value(
 #endif  // D_INTERNAL_DESC_WRITERS
 
 #if D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
-/*
-d_internal_desc_inner
-  Words escaped as a JSON string's inside, without its quotes: each piece of
-at most D_INTERNAL_DESC_CHUNK bytes, cut where a UTF-8 character starts, is
-written by the stream's escaper into a scratch stream, and what lies between
-its quotes is copied out.
-*/
-static void
+/**
+ * @brief Writes words escaped as a JSON string's inside, without its quotes.
+ *
+ * @note Each piece of at most D_INTERNAL_DESC_CHUNK bytes, cut where a UTF-8
+ *       character starts, is written by the stream's escaper into a scratch
+ *       stream, and what lies between its quotes is copied out.
+ *
+ * @param[in,out] _os    the stream written to.
+ * @param[in]     _text  the words.
+ * @param[in]     _size  the words' length in bytes.
+ * @param[in]     _utf8  the value's own choice for invalid UTF-8,
+ *                       D_OSTREAM_SPEC_UTF8_*, or 0 for the stream's.
+ */
+static
+void
 d_internal_desc_inner(
     struct dj_ostream* _os,
     const char*        _text,
@@ -87,15 +102,14 @@ d_internal_desc_inner(
     uint8_t            _utf8
 )
 {
-    char                    scratch[D_INTERNAL_DESC_CHUNK * 6u + 8u];
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    char                    scratch[D_INTERNAL_DESC_CHUNK * 6u + 8u] = { 0 };
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
     size_t                  at = 0u;
 
     while (at < _size)
     {
         size_t take = _size - at;
-        size_t used;
 
         // a cut never falls inside a character: back off its continuations
         if (take > D_INTERNAL_DESC_CHUNK)
@@ -111,32 +125,44 @@ d_internal_desc_inner(
 
         // the scratch takes the stream's choice for invalid UTF-8, and a
         // refusal there is the stream's
-        (void)d_ostream_init_fixed(&os, &fixed, scratch, sizeof(scratch), 0);
-        (void)d_ostream_set_utf8(&os, d_ostream_utf8(_os));
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   scratch,
+                                   sizeof(scratch),
+                                   0);
+        (void)d_ostream_set_utf8(&os,
+                                 d_ostream_utf8(_os));
         {
             const struct dj_ostream_value piece =
-                d_ostream_value_text_n(_text + at, take);
+                d_ostream_value_text_n(_text + at,
+                                       take);
 
-            d_internal_desc_value(&os, &piece,
-                                  (uint32_t)D_OSTREAM_CONVERT_JSON, _utf8);
+            d_internal_desc_value(&os,
+                                  &piece,
+                                  (uint32_t)D_OSTREAM_CONVERT_JSON,
+                                  _utf8);
         }
 
         if ( (d_ostream_status(&os) == (int32_t)D_OSTREAM_INVALID) &&
              (d_ostream_last_errno(&os) == EILSEQ) )
         {
             (void)d_ostream_close(&os);
-            (void)d_ostream_fail(_os, (int32_t)D_OSTREAM_INVALID, EILSEQ);
+            (void)d_ostream_fail(_os,
+                                 (int32_t)D_OSTREAM_INVALID,
+                                 EILSEQ);
 
             return;
         }
 
         (void)d_ostream_close(&os);
-        used = d_ostream_fixed_length(&fixed);
+        size_t used = d_ostream_fixed_length(&fixed);
 
         if ( (used >= 2u) &&
              (d_ostream_fixed_truncated(&fixed) == 0) )
         {
-            (void)d_ostream_write(_os, scratch + 1, used - 2u);
+            (void)d_ostream_write(_os,
+                                  scratch + 1,
+                                  used - 2u);
         }
 
         at += take;
@@ -146,9 +172,8 @@ d_internal_desc_inner(
 }
 #endif  // D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
 
-
 //==============================================================================
-// THE TEXT MACHINE
+// 2.  THE TEXT MACHINE
 //==============================================================================
 
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)
@@ -168,23 +193,28 @@ static const char* const LAYERS[] =
     "provenance", "contents", "cost"
 };
 
-/*
-d_internal_desc_text_close
-  Ends what a text describer left open: a quoted value, or a report's line.
-*/
-static void
+/**
+ * @brief Ends what a text describer left open: a quoted value, or a report's
+ *        line.
+ *
+ * @param[in,out] _state  the text machine's state.
+ */
+static
+void
 d_internal_desc_text_close(
     struct dj_desc_text_state* _state
 )
 {
     if ((_state->open & D_INTERNAL_DESC_QUOTED) != 0u)
     {
-        (void)d_ostream_write_char(_state->os, '"');
+        (void)d_ostream_write_char(_state->os,
+                                   '"');
     }
 
     if ((_state->open & D_INTERNAL_DESC_PENDING) != 0u)
     {
-        (void)d_ostream_write_char(_state->os, '\n');
+        (void)d_ostream_write_char(_state->os,
+                                   '\n');
     }
 
     _state->open = 0u;
@@ -192,11 +222,15 @@ d_internal_desc_text_close(
     return;
 }
 
-/*
-d_internal_desc_text_path
-  A line's key: the open levels' keys, then the fact's, joined by '.'.
-*/
-static void
+/**
+ * @brief Writes a line's key: the open levels' keys, then the fact's, joined
+ *        by '.'.
+ *
+ * @param[in,out] _state  the text machine's state.
+ * @param[in]     _key    the fact's key.
+ */
+static
+void
 d_internal_desc_text_path(
     struct dj_desc_text_state* _state,
     const char*                _key
@@ -204,51 +238,59 @@ d_internal_desc_text_path(
 {
     const uint32_t levels = (_state->depth < D_DESC_TEXT_PATH_MAX)
                                 ? _state->depth : D_DESC_TEXT_PATH_MAX;
-    uint32_t       level;
 
     if (_state->written != 0u)
     {
-        (void)d_ostream_write_char(_state->os, ' ');
+        (void)d_ostream_write_char(_state->os,
+                                   ' ');
     }
 
-    for (level = 0u; level < levels; ++level)
+    for (uint32_t level = 0u; level < levels; ++level)
     {
-        (void)d_ostream_write_cstr(_state->os, (_state->path[level] != NULL)
-                                                   ? _state->path[level]
-                                                   : "?");
-        (void)d_ostream_write_char(_state->os, '.');
+        (void)d_ostream_write_cstr(_state->os,
+                                   (_state->path[level] != NULL)
+                                       ? _state->path[level]
+                                       : "?");
+        (void)d_ostream_write_char(_state->os,
+                                   '.');
     }
 
-    (void)d_ostream_write_cstr(_state->os, (_key != NULL) ? _key : "?");
-    (void)d_ostream_write_char(_state->os, '=');
+    (void)d_ostream_write_cstr(_state->os,
+                               (_key != NULL) ? _key : "?");
+    (void)d_ostream_write_char(_state->os,
+                               '=');
     ++_state->written;
 
     return;
 }
 
-/*
-d_internal_desc_text_bare
-  Whether a text needs no quotes in a line: not empty, and no space, control
-character, '=', '"' or '\'.
-*/
-static int
+/**
+ * @brief Whether a text needs no quotes in a line: not empty, and no space,
+ *        control character, '=', '"' or '\'.
+ *
+ * @param[in] _value  the value, a text.
+ * @return 1 when it needs none; else 0.
+ */
+static
+int
 d_internal_desc_text_bare(
     const struct dj_ostream_value* _value
 )
 {
-    size_t at;
-
     if (_value->size == 0u)
     {
         return 0;
     }
 
-    for (at = 0u; at < _value->size; ++at)
+    for (size_t at = 0u; at < _value->size; ++at)
     {
         const unsigned char c = (unsigned char)_value->text[at];
 
-        if ( (c <= 0x20u) || (c == 0x7Fu) ||
-             (c == '=')   || (c == '"')   || (c == '\\') )
+        if ( (c <= 0x20u) ||
+             (c == 0x7Fu) ||
+             (c == '=') ||
+             (c == '"') ||
+             (c == '\\') )
         {
             return 0;
         }
@@ -257,12 +299,19 @@ d_internal_desc_text_bare(
     return 1;
 }
 
-/*
-d_internal_desc_text_name
-  A report's name for a fact or a level: the label, or the key when asked or
-when there is none; with its layer before it when asked.
-*/
-static void
+/**
+ * @brief Writes a report's name for a fact or a level: the label, or the key
+ *        when asked or when there is none; with its layer before it when
+ *        asked.
+ *
+ * @param[in,out] _state  the text machine's state.
+ * @param[in]     _key    the fact's or the level's key.
+ * @param[in]     _label  its label, or null.
+ * @param[in]     _layer  its layer.
+ * @param[in]     _colon  nonzero for a level, whose name ends in a colon.
+ */
+static
+void
 d_internal_desc_text_name(
     struct dj_desc_text_state* _state,
     const char*                _key,
@@ -278,27 +327,36 @@ d_internal_desc_text_name(
                                          : _label;
     const size_t      used = (size_t)_state->depth * 2u + strlen(name);
 
-    (void)d_ostream_fill(_state->os, ' ', (size_t)_state->depth * 2u);
+    (void)d_ostream_fill(_state->os,
+                         ' ',
+                         (size_t)_state->depth * 2u);
 
     if ( ((_state->flags & D_DESC_TEXT_SHOW_LAYER) != 0u) &&
          (_layer < (uint32_t)D_DESC_LAYER_COUNT) )
     {
-        (void)d_ostream_write_char(_state->os, '[');
-        (void)d_ostream_write_cstr(_state->os, LAYERS[_layer]);
-        (void)d_ostream_write(_state->os, "] ", 2u);
+        (void)d_ostream_write_char(_state->os,
+                                   '[');
+        (void)d_ostream_write_cstr(_state->os,
+                                   LAYERS[_layer]);
+        (void)d_ostream_write(_state->os,
+                              "] ",
+                              2u);
     }
 
-    (void)d_ostream_write_cstr(_state->os, name);
+    (void)d_ostream_write_cstr(_state->os,
+                               name);
 
     if ( (_colon != 0) ||
          (_state->key_width == 0u) )
     {
-        (void)d_ostream_write(_state->os, (_colon != 0) ? ":" : ": ",
+        (void)d_ostream_write(_state->os,
+                              (_colon != 0) ? ":" : ": ",
                               (_colon != 0) ? 1u : 2u);
     }
     else
     {
-        (void)d_ostream_fill(_state->os, ' ',
+        (void)d_ostream_fill(_state->os,
+                             ' ',
                              (used < (size_t)_state->key_width)
                                  ? ((size_t)_state->key_width - used) : 1u);
     }
@@ -306,7 +364,14 @@ d_internal_desc_text_name(
     return;
 }
 
-static int
+/**
+ * @brief The text machine's begin: no level open, nothing written.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ * @return 0, always.
+ */
+static
+int
 d_internal_desc_text_begin(
     void* _context
 )
@@ -321,7 +386,17 @@ d_internal_desc_text_begin(
     return 0;
 }
 
-static int
+/**
+ * @brief The text machine's fact: in a line, its dotted key, '=' and its
+ *        value, quoted when it must be; in a report, its name, its value and
+ *        its truth when asked, a line of its own.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ * @param[in]     _fact     the fact.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_text_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -334,37 +409,61 @@ d_internal_desc_text_fact(
 
     if (state->preset == D_DESC_TEXT_LINE)
     {
-        d_internal_desc_text_path(state, _fact->key);
-        d_internal_desc_value(state->os, &_fact->value,
+        d_internal_desc_text_path(state,
+                                  _fact->key);
+        d_internal_desc_value(state->os,
+                              &_fact->value,
                               ( (_fact->value.kind ==
                                  (int32_t)D_OSTREAM_VALUE_TEXT) &&
                                 (d_internal_desc_text_bare(&_fact->value)
                                  == 0) )
                                   ? (uint32_t)D_OSTREAM_CONVERT_JSON
-                                  : (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
+                                  : (uint32_t)D_OSTREAM_CONVERT_RAW,
+                              0u);
     }
     else
     {
-        d_internal_desc_text_name(state, _fact->key, _fact->label,
-                                  _fact->layer, 0);
-        d_internal_desc_value(state->os, &_fact->value,
-                              (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
+        d_internal_desc_text_name(state,
+                                  _fact->key,
+                                  _fact->label,
+                                  _fact->layer,
+                                  0);
+        d_internal_desc_value(state->os,
+                              &_fact->value,
+                              (uint32_t)D_OSTREAM_CONVERT_RAW,
+                              0u);
 
         if ( ((state->flags & D_DESC_TEXT_SHOW_TRUTH) != 0u) &&
              (_fact->truth <= (uint8_t)D_DESC_TRUTH_OBSERVED) )
         {
-            (void)d_ostream_write(state->os, " (", 2u);
-            (void)d_ostream_write_cstr(state->os, TRUTHS[_fact->truth]);
-            (void)d_ostream_write_char(state->os, ')');
+            (void)d_ostream_write(state->os,
+                                  " (",
+                                  2u);
+            (void)d_ostream_write_cstr(state->os,
+                                       TRUTHS[_fact->truth]);
+            (void)d_ostream_write_char(state->os,
+                                       ')');
         }
 
-        (void)d_ostream_write_char(state->os, '\n');
+        (void)d_ostream_write_char(state->os,
+                                   '\n');
     }
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 
-static int
+/**
+ * @brief The text machine's enter: in a line, the level's key joins the path;
+ *        in a report, the level's name and a colon, a line of its own.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ * @param[in]     _key      the level's key.
+ * @param[in]     _label    the level's label, or null.
+ * @param[in]     _depth    the level's depth.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_text_enter(
     void*       _context,
     const char* _key,
@@ -387,9 +486,13 @@ d_internal_desc_text_enter(
     }
     else
     {
-        d_internal_desc_text_name(state, _key, _label,
-                                  (uint32_t)D_DESC_LAYER_CONTENTS, 1);
-        (void)d_ostream_write_char(state->os, '\n');
+        d_internal_desc_text_name(state,
+                                  _key,
+                                  _label,
+                                  (uint32_t)D_DESC_LAYER_CONTENTS,
+                                  1);
+        (void)d_ostream_write_char(state->os,
+                                   '\n');
     }
 
     state->depth = _depth + 1u;
@@ -397,7 +500,16 @@ d_internal_desc_text_enter(
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 
-static int
+/**
+ * @brief The text machine's leave: what was open is closed, and the depth goes
+ *        back.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ * @param[in]     _depth    the depth left to.
+ * @return 0, always.
+ */
+static
+int
 d_internal_desc_text_leave(
     void*    _context,
     uint32_t _depth
@@ -413,7 +525,17 @@ d_internal_desc_text_leave(
 }
 
 #if D_CFG_DESC_TEXT
-static int
+/**
+ * @brief The text machine's text: in a line, a quoted text value, opened at
+ *        its first piece; in a report, the words, indented at a line's start.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ * @param[in]     _text     the words.
+ * @param[in]     _size     the words' length in bytes.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_text_text(
     void*       _context,
     const char* _text,
@@ -432,21 +554,30 @@ d_internal_desc_text_text(
     {
         if ((state->open & D_INTERNAL_DESC_QUOTED) == 0u)
         {
-            d_internal_desc_text_path(state, "text");
-            (void)d_ostream_write_char(state->os, '"');
+            d_internal_desc_text_path(state,
+                                      "text");
+            (void)d_ostream_write_char(state->os,
+                                       '"');
             state->open |= D_INTERNAL_DESC_QUOTED;
         }
 
-        d_internal_desc_inner(state->os, _text, _size, 0u);
+        d_internal_desc_inner(state->os,
+                              _text,
+                              _size,
+                              0u);
     }
     else
     {
         if ((state->open & D_INTERNAL_DESC_PENDING) == 0u)
         {
-            (void)d_ostream_fill(state->os, ' ', (size_t)state->depth * 2u);
+            (void)d_ostream_fill(state->os,
+                                 ' ',
+                                 (size_t)state->depth * 2u);
         }
 
-        (void)d_ostream_write(state->os, _text, _size);
+        (void)d_ostream_write(state->os,
+                              _text,
+                              _size);
         state->open = (_text[_size - 1u] != '\n') ? D_INTERNAL_DESC_PENDING
                                                   : 0u;
     }
@@ -455,7 +586,14 @@ d_internal_desc_text_text(
 }
 #endif  // D_CFG_DESC_TEXT
 
-static void
+/**
+ * @brief The text machine's end: what was open is closed, and a line that
+ *        asked for it ends in a line break.
+ *
+ * @param[in,out] _context  the text machine's state, a dj_desc_text_state.
+ */
+static
+void
 d_internal_desc_text_end(
     void* _context
 )
@@ -469,7 +607,8 @@ d_internal_desc_text_end(
          ((state->flags & D_DESC_TEXT_NEWLINE) != 0u)          &&
          (state->written != 0u) )
     {
-        (void)d_ostream_write_char(state->os, '\n');
+        (void)d_ostream_write_char(state->os,
+                                   '\n');
     }
 
     return;
@@ -493,6 +632,12 @@ static const struct dj_desc_machine TEXT_MACHINE =
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)
 
+/*
+d_desc_text_init
+  Sets the state's stream, preset and switches; a preset other than the line is
+the report. No level is open, nothing is written, and the path is empty; keys
+are padded to 20 columns.
+*/
 void
 d_desc_text_init(
     struct dj_desc_text_state* _state,
@@ -501,8 +646,6 @@ d_desc_text_init(
     uint32_t                   _flags
 )
 {
-    uint32_t level;
-
     if (_state == NULL)
     {
         return;
@@ -517,7 +660,7 @@ d_desc_text_init(
     _state->written   = 0u;
     _state->open      = 0u;
 
-    for (level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
+    for (uint32_t level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
     {
         _state->path[level] = NULL;
     }
@@ -525,6 +668,10 @@ d_desc_text_init(
     return;
 }
 
+/*
+d_desc_text_machine
+  The text machine's operations, static; null when it is not built.
+*/
 const struct dj_desc_machine*
 d_desc_text_machine(void)
 {
@@ -535,9 +682,8 @@ d_desc_text_machine(void)
 #endif
 }
 
-
 //==============================================================================
-// THE JSON MACHINE
+// 3.  THE JSON MACHINE
 //==============================================================================
 
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
@@ -546,11 +692,16 @@ d_desc_text_machine(void)
 //   constant: the levels the JSON machine opens; one more stops the sink.
 #define D_INTERNAL_DESC_JSON_LEVELS  63u
 
-/*
-d_internal_desc_json_key
-  A key as a JSON string.
-*/
-static void
+/**
+ * @brief Writes a key as a JSON string.
+ *
+ * @param[in,out] _os    the stream written to.
+ * @param[in]     _key   the key.
+ * @param[in]     _utf8  the value's own choice for invalid UTF-8,
+ *                       D_OSTREAM_SPEC_UTF8_*, or 0 for the stream's.
+ */
+static
+void
 d_internal_desc_json_key(
     struct dj_ostream* _os,
     const char*        _key,
@@ -560,17 +711,24 @@ d_internal_desc_json_key(
     const struct dj_ostream_value key =
         d_ostream_value_text((_key != NULL) ? _key : "");
 
-    d_internal_desc_value(_os, &key, (uint32_t)D_OSTREAM_CONVERT_JSON, _utf8);
+    d_internal_desc_value(_os,
+                          &key,
+                          (uint32_t)D_OSTREAM_CONVERT_JSON,
+                          _utf8);
 
     return;
 }
 
-/*
-d_internal_desc_json_utf8
-  The JSON machine's own choice for invalid UTF-8, as a value's
-D_OSTREAM_SPEC_UTF8_*; 0 leaves it to the stream (the log's decision 52).
-*/
-static uint8_t
+/**
+ * @brief The JSON machine's own choice for invalid UTF-8 (the log's decision
+ *        52).
+ *
+ * @param[in] _state  the JSON machine's state.
+ * @return the choice as a value's D_OSTREAM_SPEC_UTF8_*; 0 leaves it to the
+ *         stream.
+ */
+static
+uint8_t
 d_internal_desc_json_utf8(
     const struct dj_desc_json_state* _state
 )
@@ -584,11 +742,14 @@ d_internal_desc_json_utf8(
                ? (uint8_t)D_OSTREAM_SPEC_UTF8_REPLACE : 0u;
 }
 
-/*
-d_internal_desc_json_line
-  In pretty output, a line break and the indent of a level.
-*/
-static void
+/**
+ * @brief In pretty output, writes a line break and the indent of a level.
+ *
+ * @param[in,out] _state  the JSON machine's state.
+ * @param[in]     _level  the level indented to.
+ */
+static
+void
 d_internal_desc_json_line(
     struct dj_desc_json_state* _state,
     uint32_t                   _level
@@ -596,19 +757,25 @@ d_internal_desc_json_line(
 {
     if ((_state->flags & D_DESC_JSON_PRETTY) != 0u)
     {
-        (void)d_ostream_write_char(_state->os, '\n');
-        (void)d_ostream_fill(_state->os, ' ', (size_t)_level * 2u);
+        (void)d_ostream_write_char(_state->os,
+                                   '\n');
+        (void)d_ostream_fill(_state->os,
+                             ' ',
+                             (size_t)_level * 2u);
     }
 
     return;
 }
 
-/*
-d_internal_desc_json_member
-  Ends an open text value, then starts a member of the level open: a comma
-unless it is the first, then its key and a colon.
-*/
-static void
+/**
+ * @brief Ends an open text value, then starts a member of the level open: a
+ *        comma unless it is the first, then its key and a colon.
+ *
+ * @param[in,out] _state  the JSON machine's state.
+ * @param[in]     _key    the member's key.
+ */
+static
+void
 d_internal_desc_json_member(
     struct dj_desc_json_state* _state,
     const char*                _key
@@ -618,32 +785,41 @@ d_internal_desc_json_member(
 
     if (_state->text != 0u)
     {
-        (void)d_ostream_write_char(_state->os, '"');
+        (void)d_ostream_write_char(_state->os,
+                                   '"');
         _state->text = 0u;
     }
 
     if ((_state->empty & bit) == 0u)
     {
-        (void)d_ostream_write_char(_state->os, ',');
+        (void)d_ostream_write_char(_state->os,
+                                   ',');
     }
 
     _state->empty &= ~bit;
-    d_internal_desc_json_line(_state, _state->depth + 1u);
-    d_internal_desc_json_key(_state->os, _key,
+    d_internal_desc_json_line(_state,
+                              _state->depth + 1u);
+    d_internal_desc_json_key(_state->os,
+                             _key,
                              d_internal_desc_json_utf8(_state));
-    (void)d_ostream_write(_state->os, ": ",
+    (void)d_ostream_write(_state->os,
+                          ": ",
                           ((_state->flags & D_DESC_JSON_PRETTY) != 0u) ? 2u
                                                                        : 1u);
 
     return;
 }
 
-/*
-d_internal_desc_json_value
-  A value: an integer as a string when asked, a real that is not finite as
-its name when asked, and otherwise as the stream's JSON writes it.
-*/
-static void
+/**
+ * @brief Writes a value: an integer as a string when asked, a real that is not
+ *        finite as its name when asked, and otherwise as the stream's JSON
+ *        writes it.
+ *
+ * @param[in,out] _state  the JSON machine's state.
+ * @param[in]     _value  the value.
+ */
+static
+void
 d_internal_desc_json_value(
     struct dj_desc_json_state*     _state,
     const struct dj_ostream_value* _value
@@ -652,10 +828,14 @@ d_internal_desc_json_value(
     if ( (_value->kind == (int32_t)D_OSTREAM_VALUE_INTEGER) &&
          ((_state->flags & D_DESC_JSON_INTEGER_STRINGS) != 0u) )
     {
-        (void)d_ostream_write_char(_state->os, '"');
-        d_internal_desc_value(_state->os, _value,
-                              (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
-        (void)d_ostream_write_char(_state->os, '"');
+        (void)d_ostream_write_char(_state->os,
+                                   '"');
+        d_internal_desc_value(_state->os,
+                              _value,
+                              (uint32_t)D_OSTREAM_CONVERT_RAW,
+                              0u);
+        (void)d_ostream_write_char(_state->os,
+                                   '"');
 
         return;
     }
@@ -677,14 +857,23 @@ d_internal_desc_json_value(
         return;
     }
 
-    d_internal_desc_value(_state->os, _value,
+    d_internal_desc_value(_state->os,
+                          _value,
                           (uint32_t)D_OSTREAM_CONVERT_JSON,
                           d_internal_desc_json_utf8(_state));
 
     return;
 }
 
-static int
+/**
+ * @brief The JSON machine's begin: the object's '{', unless bare, and its
+ *        format member when a shape is set.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @return 0, always.
+ */
+static
+int
 d_internal_desc_json_begin(
     void* _context
 )
@@ -698,7 +887,8 @@ d_internal_desc_json_begin(
 
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
-        (void)d_ostream_write_char(state->os, '{');
+        (void)d_ostream_write_char(state->os,
+                                   '{');
 
         // the shape first, so a reader knows what follows
         if (state->shape != NULL)
@@ -706,15 +896,25 @@ d_internal_desc_json_begin(
             const struct dj_ostream_value shape =
                 d_ostream_value_text(state->shape);
 
-            d_internal_desc_json_member(state, "format");
-            d_internal_desc_json_value(state, &shape);
+            d_internal_desc_json_member(state,
+                                        "format");
+            d_internal_desc_json_value(state,
+                                       &shape);
         }
     }
 
     return 0;
 }
 
-static int
+/**
+ * @brief The JSON machine's fact: a member, its key and its value.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @param[in]     _fact     the fact.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_json_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -723,13 +923,26 @@ d_internal_desc_json_fact(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
-    d_internal_desc_json_member(state, _fact->key);
-    d_internal_desc_json_value(state, &_fact->value);
+    d_internal_desc_json_member(state,
+                                _fact->key);
+    d_internal_desc_json_value(state,
+                               &_fact->value);
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 
-static int
+/**
+ * @brief The JSON machine's enter: a member whose value is an object, opened.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @param[in]     _key      the level's key.
+ * @param[in]     _label    the level's label, or null.
+ * @param[in]     _depth    the level's depth.
+ * @return 0 to go on; 1 past D_INTERNAL_DESC_JSON_LEVELS levels, or when the
+ *         stream has failed.
+ */
+static
+int
 d_internal_desc_json_enter(
     void*       _context,
     const char* _key,
@@ -748,15 +961,26 @@ d_internal_desc_json_enter(
         return 1;
     }
 
-    d_internal_desc_json_member(state, _key);
-    (void)d_ostream_write_char(state->os, '{');
+    d_internal_desc_json_member(state,
+                                _key);
+    (void)d_ostream_write_char(state->os,
+                               '{');
     state->depth  = _depth + 1u;
     state->empty |= (uint64_t)1u << state->depth;
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 
-static int
+/**
+ * @brief The JSON machine's leave: an open text value closed, then the level's
+ *        object.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @param[in]     _depth    the depth left to.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_json_leave(
     void*    _context,
     uint32_t _depth
@@ -768,23 +992,36 @@ d_internal_desc_json_leave(
 
     if (state->text != 0u)
     {
-        (void)d_ostream_write_char(state->os, '"');
+        (void)d_ostream_write_char(state->os,
+                                   '"');
         state->text = 0u;
     }
 
     if ((state->empty & bit) == 0u)
     {
-        d_internal_desc_json_line(state, _depth + 1u);
+        d_internal_desc_json_line(state,
+                                  _depth + 1u);
     }
 
-    (void)d_ostream_write_char(state->os, '}');
+    (void)d_ostream_write_char(state->os,
+                               '}');
     state->depth = _depth;
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 
 #if D_CFG_DESC_TEXT
-static int
+/**
+ * @brief The JSON machine's text: a "text" member's string, opened at its
+ *        first piece.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @param[in]     _text     the words.
+ * @param[in]     _size     the words' length in bytes.
+ * @return 0 to go on; 1 when the stream has failed.
+ */
+static
+int
 d_internal_desc_json_text(
     void*       _context,
     const char* _text,
@@ -796,19 +1033,30 @@ d_internal_desc_json_text(
 
     if (state->text == 0u)
     {
-        d_internal_desc_json_member(state, "text");
-        (void)d_ostream_write_char(state->os, '"');
+        d_internal_desc_json_member(state,
+                                    "text");
+        (void)d_ostream_write_char(state->os,
+                                   '"');
         state->text = 1u;
     }
 
-    d_internal_desc_inner(state->os, _text, _size,
+    d_internal_desc_inner(state->os,
+                          _text,
+                          _size,
                           d_internal_desc_json_utf8(state));
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
 #endif  // D_CFG_DESC_TEXT
 
-static void
+/**
+ * @brief The JSON machine's end: an open text value and every open level
+ *        closed, then the object, unless bare, and a line break when asked.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ */
+static
+void
 d_internal_desc_json_end(
     void* _context
 )
@@ -818,29 +1066,34 @@ d_internal_desc_json_end(
 
     if (state->text != 0u)
     {
-        (void)d_ostream_write_char(state->os, '"');
+        (void)d_ostream_write_char(state->os,
+                                   '"');
         state->text = 0u;
     }
 
     // levels a stopped describer left open are closed, so the JSON is whole
     while (state->depth > 0u)
     {
-        (void)d_internal_desc_json_leave(state, state->depth - 1u);
+        (void)d_internal_desc_json_leave(state,
+                                         state->depth - 1u);
     }
 
     if ((state->flags & D_DESC_JSON_BARE) == 0u)
     {
         if ((state->empty & 1u) == 0u)
         {
-            d_internal_desc_json_line(state, 0u);
+            d_internal_desc_json_line(state,
+                                      0u);
         }
 
-        (void)d_ostream_write_char(state->os, '}');
+        (void)d_ostream_write_char(state->os,
+                                   '}');
     }
 
     if ((state->flags & D_DESC_JSON_NEWLINE) != 0u)
     {
-        (void)d_ostream_write_char(state->os, '\n');
+        (void)d_ostream_write_char(state->os,
+                                   '\n');
     }
 
     return;
@@ -864,6 +1117,11 @@ static const struct dj_desc_machine JSON_MACHINE =
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
 
+/*
+d_desc_json_init
+  Sets the state's stream and switches; no shape, no level open, and the object
+empty.
+*/
 void
 d_desc_json_init(
     struct dj_desc_json_state* _state,
@@ -887,6 +1145,10 @@ d_desc_json_init(
     return;
 }
 
+/*
+d_desc_json_shape
+  Sets the shape the next begin writes as its format member; null for none.
+*/
 void
 d_desc_json_shape(
     struct dj_desc_json_state* _state,
@@ -901,6 +1163,10 @@ d_desc_json_shape(
     return;
 }
 
+/*
+d_desc_json_machine
+  The JSON machine's operations, static; null when it is not built.
+*/
 const struct dj_desc_machine*
 d_desc_json_machine(void)
 {
@@ -911,14 +1177,23 @@ d_desc_json_machine(void)
 #endif
 }
 
-
 //==============================================================================
-// THE COLLECTING MACHINE
+// 4.  THE COLLECTING MACHINE
 //==============================================================================
 
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
 
-static int
+/**
+ * @brief The collecting machine's fact: kept while there is room, else counted
+ *        as dropped.
+ *
+ * @param[in,out] _context  the collecting machine's state, a
+ *                          dj_desc_collect_state.
+ * @param[in]     _fact     the fact.
+ * @return 0, always: a full collector drops, and does not stop.
+ */
+static
+int
 d_internal_desc_collect_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -941,7 +1216,19 @@ d_internal_desc_collect_fact(
     return 0;
 }
 
-static int
+/**
+ * @brief The collecting machine's enter: an item of its own, its key, label
+ *        and depth, while there is room.
+ *
+ * @param[in,out] _context  the collecting machine's state, a
+ *                          dj_desc_collect_state.
+ * @param[in]     _key      the level's key.
+ * @param[in]     _label    the level's label, or null.
+ * @param[in]     _depth    the level's depth.
+ * @return 0, always.
+ */
+static
+int
 d_internal_desc_collect_enter(
     void*       _context,
     const char* _key,
@@ -985,6 +1272,11 @@ static const struct dj_desc_machine COLLECT_MACHINE =
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
 
+/*
+d_desc_collect_init
+  Points the state at the caller's items; with no items there is no room.
+Nothing is kept, and nothing dropped, yet.
+*/
 void
 d_desc_collect_init(
     struct dj_desc_collect_state* _state,
@@ -1005,6 +1297,10 @@ d_desc_collect_init(
     return;
 }
 
+/*
+d_desc_collect_machine
+  The collecting machine's operations, static; null when it is not built.
+*/
 const struct dj_desc_machine*
 d_desc_collect_machine(void)
 {
@@ -1028,7 +1324,6 @@ d_desc_replay(
 )
 {
     uint32_t depth = 0u;
-    size_t   index;
 
     if ( (_state == NULL) ||
          (_machine == NULL) )
@@ -1036,7 +1331,7 @@ d_desc_replay(
         return 0;
     }
 
-    for (index = 0u; index < _state->count; ++index)
+    for (size_t index = 0u; index < _state->count; ++index)
     {
         const struct dj_desc_item* const item = &_state->items[index];
 
@@ -1045,7 +1340,8 @@ d_desc_replay(
             --depth;
 
             if ( (_machine->leave != NULL) &&
-                 (_machine->leave(_context, depth) != 0) )
+                 (_machine->leave(_context,
+                                  depth) != 0) )
             {
                 return 1;
             }
@@ -1054,7 +1350,9 @@ d_desc_replay(
         if (item->kind == D_DESC_ITEM_ENTER)
         {
             if ( (_machine->enter != NULL) &&
-                 (_machine->enter(_context, item->fact.key, item->fact.label,
+                 (_machine->enter(_context,
+                                  item->fact.key,
+                                  item->fact.label,
                                   item->fact.depth) != 0) )
             {
                 return 1;
@@ -1063,7 +1361,8 @@ d_desc_replay(
             depth = item->fact.depth + 1u;
         }
         else if ( (_machine->fact != NULL) &&
-                  (_machine->fact(_context, &item->fact) != 0) )
+                  (_machine->fact(_context,
+                                  &item->fact) != 0) )
         {
             return 1;
         }
@@ -1074,7 +1373,8 @@ d_desc_replay(
         --depth;
 
         if ( (_machine->leave != NULL) &&
-             (_machine->leave(_context, depth) != 0) )
+             (_machine->leave(_context,
+                              depth) != 0) )
         {
             return 1;
         }
@@ -1083,11 +1383,14 @@ d_desc_replay(
     return 0;
 }
 
-
 //==============================================================================
-// DESCRIBING TO A STREAM
+// 5.  DESCRIBING TO A STREAM
 //==============================================================================
 
+/*
+d_desc_put_ostream
+  A put that writes the words to the stream its context is.
+*/
 int
 d_desc_put_ostream(
     void*       _context,
@@ -1097,17 +1400,22 @@ d_desc_put_ostream(
 {
     struct dj_ostream* const os = (struct dj_ostream*)_context;
 
-    (void)d_ostream_write(os, _text, _size);
+    (void)d_ostream_write(os,
+                          _text,
+                          _size);
 
     return (d_ostream_is_ok(os) != 0) ? 0 : 1;
 }
 
-/*
-d_internal_desc_utf8_flags
-  desc.json_utf8's value as the JSON machine's switch: 0 as the stream says,
-1 replace, 2 refuse.
-*/
-static uint32_t
+/**
+ * @brief desc.json_utf8's value as the JSON machine's switch.
+ *
+ * @param[in] _option  desc.json_utf8's value: 0 as the stream says, 1 replace,
+ *                     2 refuse.
+ * @return D_DESC_JSON_UTF8_REPLACE or _REFUSE; 0 for as the stream says.
+ */
+static
+uint32_t
 d_internal_desc_utf8_flags(
     uint32_t _option
 )
@@ -1120,6 +1428,14 @@ d_internal_desc_utf8_flags(
     return (_option == 1u) ? D_DESC_JSON_UTF8_REPLACE : 0u;
 }
 
+/*
+d_desc_output_init
+  Picks the format, as given or as desc.format says for the type, and sets its
+machine's state up with the type's options: the text preset, or the JSON
+switches for integers, numbers that are not finite and invalid UTF-8. The sink
+takes the machine and desc.layers. A format whose machine is not built leaves
+the sink without one.
+*/
 int
 d_desc_output_init(
     struct dj_desc_output*     _output,
@@ -1143,7 +1459,9 @@ d_desc_output_init(
     if (format == D_DESC_FORMAT_TEXT)
     {
         machine = d_desc_text_machine();
-        d_desc_text_init(&_output->as.text, _os, d_desc_option_text(_type),
+        d_desc_text_init(&_output->as.text,
+                         _os,
+                         d_desc_option_text(_type),
                          _flags);
         context = &_output->as.text;
     }
@@ -1152,7 +1470,8 @@ d_desc_output_init(
         // desc.json_integers, desc.json_nonfinite and desc.json_utf8 add
         // their switches
         machine = d_desc_json_machine();
-        d_desc_json_init(&_output->as.json, _os,
+        d_desc_json_init(&_output->as.json,
+                         _os,
                          _flags |
                          ((d_desc_option_json_integers(_type) != 0u)
                               ? D_DESC_JSON_INTEGER_STRINGS : 0u) |
@@ -1165,12 +1484,16 @@ d_desc_output_init(
 
     if (machine == NULL)
     {
-        d_desc_sink_init(&_output->sink, NULL, NULL);
+        d_desc_sink_init(&_output->sink,
+                         NULL,
+                         NULL);
 
         return -1;
     }
 
-    d_desc_sink_init(&_output->sink, machine, context);
+    d_desc_sink_init(&_output->sink,
+                     machine,
+                     context);
     _output->sink.layers = d_desc_option_layers();
     _output->format      = format;
     _output->reserved    = 0u;
@@ -1178,6 +1501,10 @@ d_desc_output_init(
     return 0;
 }
 
+/*
+d_desc_output_shape
+  Sets the JSON machine's shape; a text output has none.
+*/
 void
 d_desc_output_shape(
     struct dj_desc_output* _output,
@@ -1187,18 +1514,22 @@ d_desc_output_shape(
     if ( (_output != NULL) &&
          (_output->format == D_DESC_FORMAT_JSON) )
     {
-        d_desc_json_shape(&_output->as.json, _shape);
+        d_desc_json_shape(&_output->as.json,
+                          _shape);
     }
 
     return;
 }
 
-/*
-d_internal_desc_flags
-  The switches describe writes with: a line ends in a line break, and JSON
-is one value a line.
-*/
-static uint32_t
+/**
+ * @brief The switches describe writes with: a line ends in a line break, and
+ *        JSON is one value a line.
+ *
+ * @param[in] _format  the format, D_DESC_FORMAT_*.
+ * @return D_DESC_JSON_NEWLINE for JSON; else D_DESC_TEXT_NEWLINE.
+ */
+static
+uint32_t
 d_internal_desc_flags(
     uint32_t _format
 )
@@ -1207,6 +1538,13 @@ d_internal_desc_flags(
                                            : D_DESC_TEXT_NEWLINE;
 }
 
+/*
+d_desc_write
+  Picks the style, as given or as desc.style says, falling back to the other
+where the type has only it. Units are said as a sentence and a line break;
+facts go through an output of the format the options choose, bracketed by its
+machine's begin and end.
+*/
 int
 d_desc_write(
     struct dj_ostream*         _os,
@@ -1215,8 +1553,7 @@ d_desc_write(
     uint32_t                   _style
 )
 {
-    struct dj_desc_output out;
-    uint32_t              style;
+    struct dj_desc_output out = { 0 };
     const int             units = ( (D_CFG_DESC_UNITS) &&
                                     (_type != NULL)    &&
                                     (_type->unit_count != 0u) );
@@ -1225,41 +1562,58 @@ d_desc_write(
                                     ( (_type->field_count != 0u) ||
                                       (_type->contents != NULL) ) );
 
-    if ( (_os == NULL) || (_type == NULL) || (_object == NULL) )
+    if ( (_os == NULL) ||
+         (_type == NULL) ||
+         (_object == NULL) )
     {
         return -1;
     }
 
-    style = (_style == D_DESC_CHOICE_OPTION) ? d_desc_option_style(_type)
-                                             : _style;
-    style = ( (style == D_DESC_STYLE_UNITS) && (units == 0) && (facts != 0) )
+    uint32_t style = (_style == D_DESC_CHOICE_OPTION)
+                         ? d_desc_option_style(_type)
+                         : _style;
+    style = ( (style == D_DESC_STYLE_UNITS) &&
+              (units == 0) &&
+              (facts != 0) )
                 ? D_DESC_STYLE_FACTS
-          : ( (style == D_DESC_STYLE_FACTS) && (facts == 0) && (units != 0) )
+          : ( (style == D_DESC_STYLE_FACTS) &&
+              (facts == 0) &&
+              (units != 0) )
                 ? D_DESC_STYLE_UNITS
                 : style;
 
     if (style == D_DESC_STYLE_UNITS)
     {
-        const int said = d_desc_say(_type, _object, D_DESC_RING_OPTION,
-                                    D_DESC_LAYERS_OPTION, D_DESC_CAPITAL,
-                                    d_desc_put_ostream, _os);
+        const int said = d_desc_say(_type,
+                                    _object,
+                                    D_DESC_RING_OPTION,
+                                    D_DESC_LAYERS_OPTION,
+                                    D_DESC_CAPITAL,
+                                    d_desc_put_ostream,
+                                    _os);
 
         if (said == 0)
         {
-            (void)d_ostream_write_char(_os, '\n');
+            (void)d_ostream_write_char(_os,
+                                       '\n');
         }
 
         return (said < 0) ? -1 : ((d_ostream_is_ok(_os) != 0) ? 0 : 1);
     }
 
-    if (d_desc_output_init(&out, _os, _type, D_DESC_CHOICE_OPTION,
+    if (d_desc_output_init(&out,
+                           _os,
+                           _type,
+                           D_DESC_CHOICE_OPTION,
                            d_internal_desc_flags(
                                d_desc_option_format(_type))) != 0)
     {
         return -1;
     }
 
-    if (d_desc_run_facts(&out.sink, _type, _object) < 0)
+    if (d_desc_run_facts(&out.sink,
+                         _type,
+                         _object) < 0)
     {
         return -1;
     }
@@ -1267,6 +1621,10 @@ d_desc_write(
     return (d_ostream_is_ok(_os) != 0) ? 0 : 1;
 }
 
+/*
+d_desc_write_with
+  d_desc_write_shaped, with no shape.
+*/
 int
 d_desc_write_with(
     struct dj_ostream*         _os,
@@ -1276,9 +1634,20 @@ d_desc_write_with(
     const void*                _object
 )
 {
-    return d_desc_write_shaped(_os, _scope, _facts, _text, _object, NULL);
+    return d_desc_write_shaped(_os,
+                               _scope,
+                               _facts,
+                               _text,
+                               _object,
+                               NULL);
 }
 
+/*
+d_desc_write_shaped
+  Picks the form, as desc.form says for the scope, falling back to the
+describer there is; then runs it through an output of the format the options
+choose, its shape set first.
+*/
 int
 d_desc_write_shaped(
     struct dj_ostream*         _os,
@@ -1289,7 +1658,7 @@ d_desc_write_shaped(
     const char*                _shape
 )
 {
-    struct dj_desc_output out;
+    struct dj_desc_output out = { 0 };
     uint32_t              form = d_desc_option_form(_scope);
 
     if ( (_os == NULL) ||
@@ -1299,23 +1668,33 @@ d_desc_write_shaped(
         return -1;
     }
 
-    form = ( (form == D_DESC_FORM_TEXT) && (_text == NULL) )
+    form = ( (form == D_DESC_FORM_TEXT) &&
+             (_text == NULL) )
                ? D_DESC_FORM_FACTS
-         : ( (form == D_DESC_FORM_FACTS) && (_facts == NULL) )
+         : ( (form == D_DESC_FORM_FACTS) &&
+             (_facts == NULL) )
                ? D_DESC_FORM_TEXT
                : form;
 
-    if (d_desc_output_init(&out, _os, _scope, D_DESC_CHOICE_OPTION,
+    if (d_desc_output_init(&out,
+                           _os,
+                           _scope,
+                           D_DESC_CHOICE_OPTION,
                            d_internal_desc_flags(
                                d_desc_option_format(_scope))) != 0)
     {
         return -1;
     }
 
-    d_desc_output_shape(&out, _shape);
+    d_desc_output_shape(&out,
+                        _shape);
     (void)((form == D_DESC_FORM_TEXT)
-               ? d_desc_run_text(&out.sink, _text, _object)
-               : d_desc_run(&out.sink, _facts, _object));
+               ? d_desc_run_text(&out.sink,
+                                 _text,
+                                 _object)
+               : d_desc_run(&out.sink,
+                            _facts,
+                            _object));
 
     return (d_ostream_is_ok(_os) != 0) ? 0 : 1;
 }

@@ -66,21 +66,61 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Enumerations
+         1.  DRowKind
+         2.  DDefKind
+         3.  DEF_KIND_COUNT
+         4.  DRadix
+         5.  DIntSuffix
+         6.  DNumbering
+         7.  DByteOrder
+         8.  DLineStyle
+         9.  DCollapsedStyle
+         10. DGridFill
+         11. DValueForm
+         12. VALUE_FORM_COUNT
+         13. DColourMode
+         14. DDataModel
+         15. DATA_MODEL_COUNT
+         16. DSortKey
+         17. SORT_KEY_COUNT
+         18. DSpecialKind
+         19. SPECIAL_KIND_COUNT
+         20. DSpecialPlace
     2.  Colours
+         1.  DRgba
 2.  ROWS
     ----
     1.  row
+         1.  DRow
 3.  SETTINGS
     --------
     1.  Grid
+         1.  DLineSpec
+         2.  DColumnSegment
+         3.  DDisplayRule
+         4.  DSpecialRow
+         5.  DGridSettings
     2.  Colours, themes and schemes
+         1.  THEME_COUNT / SCHEME_COUNT
+         2.  DColourSettings
+         3.  DSchemeColours
+         4.  DLook
     3.  Generator
+         1.  DLanguage
+         2.  STANDARD_COUNT
+         3.  DMacroTemplate
+         4.  DGenSettings
 4.  THE SHEET
     ---------
     1.  sheet
+         1.  DSheet
     2.  Tree operations
     3.  What the grid shows
+         1.  DShownPart
+         2.  SHOWN_PART_COUNT
+         3.  DCellShows
     4.  Special rows
+         1.  special_name
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_SHEET_HPP
@@ -97,7 +137,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./bits.hpp"  // u64, i64, encoding
+#include "./bits.hpp"  // DU64, DI64, DEncoding
 // re_std
 #include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -114,18 +154,18 @@ namespace bitwisedom
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
-// row_kind
+// DRowKind
 //   enum: whether a row holds rows or defines a symbol.
-enum class row_kind : int
+enum class DRowKind : int
 {
     group = 0,
     symbol
 };
 
 // 1.1.2
-// def_kind
+// DDefKind
 //   enum: where a symbol's value comes from.
-enum class def_kind : int
+enum class DDefKind : int
 {
     bit = 0,
     range,
@@ -141,10 +181,10 @@ enum class def_kind : int
 const int DEF_KIND_COUNT = 6;
 
 // 1.1.4
-// radix
+// DRadix
 //   enum: how a literal is written in the generated header. shift writes a
 // bit as (1u << n) and a run as (mask << lsb).
-enum class radix : int
+enum class DRadix : int
 {
     inherit = -1,
     hex     = 0,
@@ -155,9 +195,9 @@ enum class radix : int
 };
 
 // 1.1.5
-// int_suffix
+// DIntSuffix
 //   enum: the integer suffix a generated literal carries.
-enum class int_suffix : int
+enum class DIntSuffix : int
 {
     inherit = -1,
     none    = 0,
@@ -167,28 +207,28 @@ enum class int_suffix : int
 };
 
 // 1.1.6
-// numbering
+// DNumbering
 //   enum: which bit is called bit 0 on screen. The generated header always
 // counts from the least significant bit, as C does.
-enum class numbering : int
+enum class DNumbering : int
 {
     lsb0 = 0,
     msb0
 };
 
 // 1.1.7
-// byte_order
+// DByteOrder
 //   enum: which byte is called byte 0, for byte ranges and labels.
-enum class byte_order : int
+enum class DByteOrder : int
 {
     little = 0,
     big
 };
 
 // 1.1.8
-// line_style
+// DLineStyle
 //   enum: how a grid line is drawn.
-enum class line_style : int
+enum class DLineStyle : int
 {
     solid = 0,
     dashed,
@@ -196,9 +236,9 @@ enum class line_style : int
 };
 
 // 1.1.9
-// collapsed_style
+// DCollapsedStyle
 //   enum: what a collapsed column segment shows of each row.
-enum class collapsed_style : int
+enum class DCollapsedStyle : int
 {
     hex = 0,
     dots,
@@ -207,11 +247,11 @@ enum class collapsed_style : int
 };
 
 // 1.1.10
-// grid_fill
+// DGridFill
 //   enum: what takes the width the grid has beyond what it needs: the bits'
 // cells, widened alike; the name column; or nothing, the grid ending where
 // its columns do.
-enum class grid_fill : int
+enum class DGridFill : int
 {
     cells = 0,
     names,
@@ -219,12 +259,12 @@ enum class grid_fill : int
 };
 
 // 1.1.11
-// value_form
+// DValueForm
 //   enum: how the symbols column writes a row's value when it lists rows
 // by value: as the header writes it, in the row's own radix; or every row
 // alike - in hex, decimal or binary, as the run from its lowest set bit
 // shifted there, or as the bits it sets.
-enum class value_form : int
+enum class DValueForm : int
 {
     written = 0,
     hex,
@@ -240,9 +280,9 @@ enum class value_form : int
 const int VALUE_FORM_COUNT = 6;
 
 // 1.1.13
-// colour_mode
+// DColourMode
 //   enum: where a set bit's colour comes from.
-enum class colour_mode : int
+enum class DColourMode : int
 {
     row = 0,
     group,
@@ -251,11 +291,11 @@ enum class colour_mode : int
 };
 
 // 1.1.14
-// data_model
+// DDataModel
 //   enum: the widths C leaves to the target, as the evaluator of macros
 // takes them. lp64 is Linux's and macOS's 64-bit model (a 64-bit long),
 // llp64 Windows' (a 32-bit long), ilp32 any 32-bit target's.
-enum class data_model : int
+enum class DDataModel : int
 {
     lp64 = 0,
     llp64,
@@ -268,14 +308,14 @@ enum class data_model : int
 const int DATA_MODEL_COUNT = 3;
 
 // 1.1.16
-// sort_key
+// DSortKey
 //   enum: the order the grid and the tree show each group's rows in: the
 // sheet's own, or sorted - by symbol name, the macro the header defines;
 // by name, the row's own; by short name; by value; by lowest bit; by width
 // in bits; by kind; or by note. Groups come first among their siblings,
 // sorted by name where the key is a name, in the sheet's order where it is
 // not. The sheet's order is what its header follows, sorted or not.
-enum class sort_key : int
+enum class DSortKey : int
 {
     sheet = 0,
     symbol,
@@ -294,10 +334,10 @@ enum class sort_key : int
 const int SORT_KEY_COUNT = 9;
 
 // 1.1.18
-// special_kind
+// DSpecialKind
 //   enum: a row of the grid's own, not the sheet's: the probe, a scratch
 // value; or the usage - how many symbols allocate each bit.
-enum class special_kind : int
+enum class DSpecialKind : int
 {
     probe = 0,
     usage
@@ -309,11 +349,11 @@ enum class special_kind : int
 const int SPECIAL_KIND_COUNT = 2;
 
 // 1.1.20
-// special_place
+// DSpecialPlace
 //   enum: where a special row is shown: pinned below every row - at the
 // grid's foot while the rows leave room - or above every row; or among the
 // rows, in the tree, where a usage row counts only its group's rows.
-enum class special_place : int
+enum class DSpecialPlace : int
 {
     bottom = 0,
     top,
@@ -323,49 +363,140 @@ enum class special_place : int
 // 1.2    Colours
 //------------------------------------------------------------------------------
 // 1.2.1
-// rgba
+// DRgba
 //   type: a colour packed as 0xRRGGBBAA. Zero, transparent black, is never a
 // useful colour for a row, a role or a line, so a zero means "choose one for
 // me": the palette chooses a row's, the theme and scheme everything else's.
-using rgba = re_std::uint32_t;
+using DRgba = re_std::uint32_t;
 
-// colour helpers - packing, unpacking, and the automatic palette
-D_NODISCARD rgba make_rgba(
+/**
+ * @brief Packs a colour from its channels.
+ *
+ * @param[in] _r  red, in [0, 1].
+ * @param[in] _g  green, in [0, 1].
+ * @param[in] _b  blue, in [0, 1].
+ * @param[in] _a  alpha, in [0, 1].
+ * @return the colour: each channel clamped and rounded to a byte, red in the
+ *         top byte and alpha in the lowest.
+ */
+D_NODISCARD
+DRgba
+make_rgba(
     float _r,
     float _g,
     float _b,
     float _a
 );
-D_NODISCARD float channel(
-    rgba _colour,
-    int  _index
+
+/**
+ * @brief Reads a colour's channel.
+ *
+ * @param[in] _colour  the colour.
+ * @param[in] _index   the channel, red at 0; held to 0 to 3.
+ * @return the channel, in [0, 1].
+ */
+D_NODISCARD
+float
+channel(
+    DRgba _colour,
+    int   _index
 );
-D_NODISCARD rgba with_alpha(
-    rgba  _colour,
+
+/**
+ * @brief Gives a colour another alpha.
+ *
+ * @param[in] _colour  the colour.
+ * @param[in] _alpha   the alpha, in [0, 1].
+ * @return the colour, its lowest byte replaced.
+ */
+D_NODISCARD
+DRgba
+with_alpha(
+    DRgba _colour,
     float _alpha
 );
-D_NODISCARD rgba from_hsv(
+
+/**
+ * @brief Makes a colour from hue, saturation and value.
+ *
+ * @param[in] _h  the hue, in turns; it wraps, so any real is one.
+ * @param[in] _s  the saturation, in [0, 1].
+ * @param[in] _v  the value, in [0, 1].
+ * @param[in] _a  alpha, in [0, 1].
+ * @return the colour.
+ */
+D_NODISCARD
+DRgba
+from_hsv(
     float _h,
     float _s,
     float _v,
     float _a
 );
-D_NODISCARD rgba palette_colour(
+
+/**
+ * @brief Picks a palette's colour for an index.
+ *
+ * @note Successive indices step round the hue circle by the golden ratio, so
+ *       any run of neighbours is well spread; each palette then bends the hue,
+ *       saturation and value. The colour-blind-safe palette is Okabe and Ito's
+ *       seven, round again darker, then lighter.
+ *
+ * @param[in] _palette     the palette.
+ * @param[in] _index       the index.
+ * @param[in] _saturation  the saturation, in [0, 1].
+ * @param[in] _value       the brightness, in [0, 1].
+ * @return the colour.
+ */
+D_NODISCARD
+DRgba
+palette_colour(
     int   _palette,
     int   _index,
     float _saturation,
     float _value
 );
-D_NODISCARD rgba or_else(
-    rgba _colour,
-    rgba _automatic
+
+/**
+ * @brief Takes the automatic colour, 0, as another.
+ *
+ * @param[in] _colour     the colour.
+ * @param[in] _automatic  the colour 0 stands for.
+ * @return `_colour`, or `_automatic` for 0.
+ */
+D_NODISCARD
+DRgba
+or_else(
+    DRgba _colour,
+    DRgba _automatic
 );
-D_NODISCARD std::string rgba_text(
-    rgba _colour
+
+/**
+ * @brief Writes a colour as a sheet file does: eight hex digits after #, alpha
+ *        last.
+ *
+ * @param[in] _colour  the colour.
+ * @return the text.
+ */
+D_NODISCARD
+std::string
+rgba_text(
+    DRgba _colour
 );
-D_NODISCARD bool parse_rgba(
+
+/**
+ * @brief Reads a colour: six or eight hex digits, with or without #; six are
+ *        opaque.
+ *
+ * @param[in]  _text    the text.
+ * @param[out] _colour  receives the colour, only when every digit is one.
+ * @return whether it was read.
+ */
+D_NODISCARD
+bool
+parse_rgba(
     const std::string& _text,
-    rgba&              _colour
+    DRgba&             _colour
 );
 
 
@@ -377,64 +508,72 @@ D_NODISCARD bool parse_rgba(
 // 2.1    row
 //------------------------------------------------------------------------------
 // 2.1.1
-// row
+// DRow
 //   struct: one row of the sheet - a group, or a symbol and its definition.
 // Every field is meaningful for the kinds its comment names; the others keep
 // their values, so switching a symbol's kind back and forth loses nothing.
-struct row
+struct DRow
 {
     // every row
-    int          id    = 0;
-    row_kind     kind  = row_kind::symbol;
-    std::string  name;
-    std::string  short_name;   // the abbreviation the grid may show
-    std::string  note;         // the brief comment in the generated header
-    rgba         colour    = 0;
-    bool         transparent = false;  // no fill (distinct from automatic)
-    bool         emit      = true;
-    std::string  prefix;
-    std::string  suffix;
+    int         id          = 0;
+    DRowKind    kind        = DRowKind::symbol;
+    std::string name;
+    std::string short_name;           // the abbreviation the grid may show
+    std::string note;                 // the brief comment in the generated
+                                      // header
+    DRgba       colour      = 0;
+    bool        transparent = false;  // no fill (distinct from automatic)
+    bool        emit        = true;
+    std::string prefix;
+    std::string suffix;
 
     // groups
-    bool         collapsed = false;
-    bool         isolate   = false;   // ignore enclosing groups' affixes
-    bool         name_children = false;  // use this container's name as a prefix
-    bool         exclusive = true;    // warn when its allocations overlap
+    bool collapsed     = false;
+    bool isolate       = false;  // ignore enclosing groups' affixes
+    bool name_children = false;  // use this container's name as a prefix
+    bool exclusive     = true;   // warn when its allocations overlap
 
     // symbols
-    def_kind     def      = def_kind::bit;
-    int          bit      = 0;        // bit
-    int          lsb      = 0;        // range; field_value without a field
-    int          width    = 1;        // range; field_value without a field
-    int          field    = 0;        // field_value: the range row's id
-    encoding     enc      = encoding::unsigned_binary;
-    i64          bias     = 0;        // field_value, offset binary
-    i64          number   = 0;        // field_value: the number placed
-    wide         literal;             // literal: the bits
-    bool         negative = false;    // literal: written as negative
-    int          digits   = 0;        // literal: at least this many digits
-    std::string  expr;                // expression
-    std::string  params;              // macro: "x, v", or "x, ..."
-    std::string  body;                // macro: C, with {name} for symbols;
-                                      // its lines keep their indentation
-    bool         callable = false;    // macro: function-like, even with no
-                                      // parameters - NAME()
-    radix        fmt      = radix::inherit;
-    int_suffix   suf      = int_suffix::inherit;
+    DDefKind    def      = DDefKind::bit;
+    int         bit      = 0;      // bit
+    int         lsb      = 0;      // range; field_value without a field
+    int         width    = 1;      // range; field_value without a field
+    int         field    = 0;      // field_value: the range row's id
+    DEncoding   enc      = DEncoding::unsigned_binary;
+    DI64        bias     = 0;      // field_value, offset binary
+    DI64        number   = 0;      // field_value: the number placed
+    DWide       literal;           // literal: the bits
+    bool        negative = false;  // literal: written as negative
+    int         digits   = 0;      // literal: at least this many digits
+    std::string expr;              // expression
+    std::string params;            // macro: "x, v", or "x, ..."
+    std::string body;              // macro: C, with {name} for symbols;
+                                   // its lines keep their indentation
+    bool        callable = false;  // macro: function-like, even with no
+                                   // parameters - NAME()
+    DRadix      fmt      = DRadix::inherit;
+    DIntSuffix  suf      = DIntSuffix::inherit;
 
-    std::vector<row> children;
+    std::vector<DRow> children;
 };
 
 
-// A group or range can contain nested rows; all other symbols are leaves.
+/**
+ * @brief Says whether a row can contain nested rows: a group or a range can;
+ *        every other symbol is a leaf.
+ *
+ * @param[in] _row  the row.
+ * @return whether it can.
+ */
 inline
-bool can_contain(
-    const row& _row
+bool
+can_contain(
+    const DRow& _row
 )
 {
-    return (_row.kind == row_kind::group) ||
-           ((_row.kind == row_kind::symbol) &&
-            (_row.def == def_kind::range));
+    return ( (_row.kind == DRowKind::group) ||
+             ( (_row.kind == DRowKind::symbol) &&
+               (_row.def == DDefKind::range) ) );
 }
 
 
@@ -446,31 +585,31 @@ bool can_contain(
 // 3.1    Grid
 //------------------------------------------------------------------------------
 // 3.1.1
-// line_spec
+// DLineSpec
 //   struct: one kind of grid line - whether it shows, and how. Its colour is
 // automatic while it is zero.
-struct line_spec
+struct DLineSpec
 {
     bool       show      = true;
     float      thickness = 1.0f;
-    rgba       colour    = 0;
-    line_style style     = line_style::solid;
+    DRgba      colour    = 0;
+    DLineStyle style     = DLineStyle::solid;
 };
 
 // 3.1.2
-// column_segment
+// DColumnSegment
 //   struct: a named run of columns, collapsible to one narrow column.
-struct column_segment
+struct DColumnSegment
 {
     std::string name;
     int         lsb       = 0;
     int         msb       = 7;
-    rgba        colour    = 0;
+    DRgba       colour    = 0;
     bool        collapsed = false;
 };
 
 // 3.1.3
-// display_rule
+// DDisplayRule
 //   struct: how a region of the grid shows its cells, against the sheet's
 // own settings: its digits, a range's name across its cells, and its
 // colour. The region is rows - those named, by id, and every row within
@@ -479,7 +618,7 @@ struct column_segment
 // shown - the colour, its bits drawn plain - or 1 shown. Rules apply in
 // order; a later one over a cell wins. A rule that names rows no longer in
 // the sheet covers nothing - never every row.
-struct display_rule
+struct DDisplayRule
 {
     std::vector<int> rows;
     int              lsb    = 0;
@@ -490,7 +629,7 @@ struct display_rule
 };
 
 // 3.1.4
-// special_row
+// DSpecialRow
 //   struct: one of the grid's special rows, and where it is shown. Among
 // the rows, it comes just before the row `before`; with none - or that row
 // gone - at the end of the rows of `parent`, a group or range, or of the
@@ -499,65 +638,65 @@ struct display_rule
 // row in a group counting the group's rows, a subtotal. The grid's
 // show_probe and show_usage show or hide every row of their kind at once.
 // `id` is the row's own among the specials, from 1.
-struct special_row
+struct DSpecialRow
 {
     int           id     = 0;
-    special_kind  kind   = special_kind::probe;
-    special_place place  = special_place::bottom;
+    DSpecialKind  kind   = DSpecialKind::probe;
+    DSpecialPlace place  = DSpecialPlace::bottom;
     int           parent = 0;
     int           before = 0;
 };
 
 // 3.1.5
-// grid_settings
+// DGridSettings
 //   struct: how the grid is drawn: its lines, cells, columns and labels,
 // the order its rows are shown in, the regions that show their cells
 // otherwise, and where its special rows are.
-struct grid_settings
+struct DGridSettings
 {
-    bool            lines = true;     // every grid line at once
-    line_spec       minor;            // between bits
-    line_spec       major;            // every major_every bits
-    line_spec       rows;             // between rows
-    line_spec       groups;           // above each group
-    line_spec       segments;         // between column segments
-    line_spec       border;           // around the grid
-    int             major_every   = 8;
-    float           cell_width    = 20.0f;
-    float           cell_height   = 22.0f;
-    float           cell_gap      = 2.0f;
-    float           rounding      = 3.0f;
-    float           name_width    = 190.0f;
-    float           value_width   = 104.0f;
-    float           indent        = 14.0f;
-    int             index_every   = 1;
-    int             auto_segments = 8;      // 0, 4, 8 or 16 bits
-    bool            show_indices  = true;
-    bool            show_digits   = false;
-    bool            show_probe    = false;  // every probe row
-    bool            show_usage    = false;  // every usage row
-    bool            lines_past_rows = false;  // lines down the room below
-    bool            show_labels   = true;   // a range's name across its cells
-    bool            show_colours  = true;   // its rows' colours in its cells
-    bool            show_names    = true;
-    bool            show_values   = false;  // opt in to the value column
-    bool            show_bits     = true;
-    bool            values_first  = false;  // swap the two text columns
-    bool            show_cell_boxes = false;  // draw each cell as its own box
-    bool            square_cells  = true;   // rows follow the cells' width
-    float           cell_ratio    = 0.8f;   // ... as this share of it
-    bool            full_names    = false;  // macro names, not local ones
-    bool            names_by_value = false;  // the symbols column: values
-    value_form      names_value_form = value_form::written;  // ... as
-    bool            abbreviate_unused = false;
-    int             unused_run    = 4;
-    collapsed_style collapsed     = collapsed_style::hex;
-    grid_fill       fill          = grid_fill::cells;
-    sort_key        sort_by       = sort_key::sheet;
-    bool            sort_descending = false;
-    std::vector<display_rule> rules;
-    std::vector<special_row>  specials;   // settle_specials keeps one of
-                                          // each kind at least
+    bool       lines             = true;   // every grid line at once
+    DLineSpec  minor;                      // between bits
+    DLineSpec  major;                      // every major_every bits
+    DLineSpec  rows;                       // between rows
+    DLineSpec  groups;                     // above each group
+    DLineSpec  segments;                   // between column segments
+    DLineSpec  border;                     // around the grid
+    int        major_every       = 8;
+    float      cell_width        = 20.0f;
+    float      cell_height       = 22.0f;
+    float      cell_gap          = 2.0f;
+    float      rounding          = 3.0f;
+    float      name_width        = 190.0f;
+    float      value_width       = 104.0f;
+    float      indent            = 14.0f;
+    int        index_every       = 1;
+    int        auto_segments     = 8;      // 0, 4, 8 or 16 bits
+    bool       show_indices      = true;
+    bool       show_digits       = false;
+    bool       show_probe        = false;  // every probe row
+    bool       show_usage        = false;  // every usage row
+    bool       lines_past_rows   = false;  // lines down the room below
+    bool       show_labels       = true;   // a range's name across its cells
+    bool       show_colours      = true;   // its rows' colours in its cells
+    bool       show_names        = true;
+    bool       show_values       = false;  // opt in to the value column
+    bool       show_bits         = true;
+    bool       values_first      = false;  // swap the two text columns
+    bool       show_cell_boxes   = false;  // draw each cell as its own box
+    bool       square_cells      = true;   // rows follow the cells' width
+    float      cell_ratio        = 0.8f;   // ... as this share of it
+    bool       full_names        = false;  // macro names, not local ones
+    bool       names_by_value    = false;  // the symbols column: values
+    DValueForm names_value_form  = DValueForm::written;  // ... as
+    bool       abbreviate_unused = false;
+    int        unused_run        = 4;
+    DCollapsedStyle collapsed         = DCollapsedStyle::hex;
+    DGridFill  fill              = DGridFill::cells;
+    DSortKey   sort_by           = DSortKey::sheet;
+    bool       sort_descending   = false;
+    std::vector<DDisplayRule> rules;
+    std::vector<DSpecialRow> specials;     // settle_specials keeps one of
+                                           // each kind at least
 };
 
 // 3.2    Colours, themes and schemes
@@ -570,83 +709,115 @@ struct grid_settings
 const int THEME_COUNT  = 2;
 const int SCHEME_COUNT = 5;
 
-// theme_name / scheme_name
-//   the name a menu shows.
-D_NODISCARD const char* theme_name(
+/**
+ * @brief Names a theme, as a menu shows it.
+ *
+ * @param[in] _theme  the theme: 1 light; anything else dark, the default.
+ * @return the name.
+ */
+D_NODISCARD
+const char*
+theme_name(
     int _theme
 );
-D_NODISCARD const char* scheme_name(
+
+/**
+ * @brief Names a colour scheme, as a menu shows it.
+ *
+ * @param[in] _scheme  the scheme, held to the schemes there are.
+ * @return the name.
+ */
+D_NODISCARD
+const char*
+scheme_name(
     int _scheme
 );
 
 // 3.2.2
-// colour_settings
+// DColourSettings
 //   struct: how a sheet is coloured. A zero colour, and a negative palette,
 // saturation or brightness, is automatic: the theme and scheme the sheet is
 // shown with choose it. `theme` is the theme a look was made for - it is
 // the window's, and is not saved with the sheet.
-struct colour_settings
+struct DColourSettings
 {
     int         theme       = 0;
     int         palette     = -1;
     float       saturation  = -1.0f;
     float       value       = -1.0f;
-    colour_mode mode        = colour_mode::row;
+    DColourMode mode        = DColourMode::row;
     float       set_alpha   = 0.92f;
     float       range_alpha = 0.30f;
-    rgba        accent      = 0;
-    rgba        empty_cell  = 0;
-    rgba        collision   = 0;
-    rgba        probe       = 0;
-    rgba        selection   = 0;
-    rgba        hover       = 0;
-    rgba        ghost       = 0;
+    DRgba       accent      = 0;
+    DRgba       empty_cell  = 0;
+    DRgba       collision   = 0;
+    DRgba       probe       = 0;
+    DRgba       selection   = 0;
+    DRgba       hover       = 0;
+    DRgba       ghost       = 0;
 };
 
 // 3.2.3
-// scheme_colours
+// DSchemeColours
 //   struct: what a colour scheme gives one theme: the window's surfaces -
 // behind everything, behind the panels, behind fields, and the text - and
 // a value for everything a sheet may leave automatic.
-struct scheme_colours
+struct DSchemeColours
 {
-    rgba            window = 0;
-    rgba            panel  = 0;
-    rgba            frame  = 0;
-    rgba            text   = 0;
-    colour_settings colours;
-    rgba            minor    = 0;
-    rgba            major    = 0;
-    rgba            rows     = 0;
-    rgba            groups   = 0;
-    rgba            segments = 0;
-    rgba            border   = 0;
+    DRgba           window   = 0;
+    DRgba           panel    = 0;
+    DRgba           frame    = 0;
+    DRgba           text     = 0;
+    DColourSettings colours;
+    DRgba           minor    = 0;
+    DRgba           major    = 0;
+    DRgba           rows     = 0;
+    DRgba           groups   = 0;
+    DRgba           segments = 0;
+    DRgba           border   = 0;
 };
 
-// scheme_for
-//   a scheme's colours for a theme; out-of-range numbers are held to the
-// nearest.
-D_NODISCARD scheme_colours scheme_for(
+/**
+ * @brief A colour scheme's colours for a theme.
+ *
+ * @param[in] _theme   the theme: 0 dark, 1 light; out of range, held to the
+ *                     nearest.
+ * @param[in] _scheme  the scheme, from 0 to SCHEME_COUNT - 1; out of range,
+ *                     held to the nearest.
+ * @return the scheme's colours, for that theme.
+ */
+D_NODISCARD
+DSchemeColours
+scheme_for(
     int _theme,
     int _scheme
 );
 
 // 3.2.4
-// look
+// DLook
 //   struct: a sheet's colours and grid as the window draws them, every
 // automatic colour filled in.
-struct look
+struct DLook
 {
-    colour_settings colours;
-    grid_settings   grid;
+    DColourSettings colours;
+    DGridSettings   grid;
 };
 
-// make_look
-//   colours and a grid with what they leave automatic filled in from a
-// theme and a scheme.
-D_NODISCARD look make_look(
-    const colour_settings& _colours,
-    const grid_settings&   _grid,
+/**
+ * @brief Colours and a grid, with what they leave automatic filled in.
+ *
+ * @param[in] _colours  the sheet's colours: a zero colour, and a negative
+ *                      palette, saturation or brightness, is automatic.
+ * @param[in] _grid     the sheet's grid settings.
+ * @param[in] _theme    the theme the automatic values come from.
+ * @param[in] _scheme   the colour scheme the automatic values come from.
+ * @return the look, with every automatic value resolved.
+ */
+D_NODISCARD
+DLook
+make_look(
+    const DColourSettings& _colours,
+    const DGridSettings&   _grid,
     int                    _theme,
     int                    _scheme
 );
@@ -654,15 +825,44 @@ D_NODISCARD look make_look(
 // 3.3    Generator
 //------------------------------------------------------------------------------
 // 3.3.1
-// language / gen_form / gen_style / standard
-//   enums: what the generator writes, and for which language level.
-enum class language : int { c = 0, cpp };
-enum class gen_form : int { macros = 0, constants };
-enum class gen_style : int { djinterp = 0, plain };
-enum class standard : int
+// DLanguage
+//   enum: the language the generator writes, C or C++.
+enum class DLanguage : int
 {
-    c99 = 0, c11, c17, c23,
-    cpp98, cpp11, cpp14, cpp17, cpp20, cpp23
+    c = 0,
+    cpp
+};
+
+// DGenForm
+//   enum: what the generator writes a symbol as: a macro, or a constant.
+enum class DGenForm : int
+{
+    macros = 0,
+    constants
+};
+
+// DGenStyle
+//   enum: the generated header's style: djinterp's, or plain.
+enum class DGenStyle : int
+{
+    djinterp = 0,
+    plain
+};
+
+// DStandard
+//   enum: the language level the generator writes for.
+enum class DStandard : int
+{
+    c99 = 0,
+    c11,
+    c17,
+    c23,
+    cpp98,
+    cpp11,
+    cpp14,
+    cpp17,
+    cpp20,
+    cpp23
 };
 
 // 3.3.2
@@ -670,12 +870,17 @@ enum class standard : int
 //   constant: how many language levels the generator knows.
 const int STANDARD_COUNT = 10;
 
-// host_data_model
-//   the data model of the machine bitwisedom was built for: a new sheet's.
-D_NODISCARD data_model host_data_model();
+/**
+ * @brief The data model of the machine bitwisedom was built for.
+ *
+ * @return the data model, which a new sheet takes.
+ */
+D_NODISCARD
+DDataModel
+host_data_model();
 
 // 3.3.3
-// macro_template
+// DMacroTemplate
 //   struct: a macro written beside every symbol of the kinds it applies to.
 // name, params and body take placeholders: {NAME} the symbol's macro name,
 // {LOCAL} its local name, {VALUE} its value as a literal, {MASK} its mask,
@@ -688,10 +893,10 @@ D_NODISCARD data_model host_data_model();
 // there, {WORD_BITS} a word's width; {BITSET} the prefix of the sheet's
 // array macros; and {GET} and {PUT}, the expressions that read a range of
 // an array and write one, across words.
-struct macro_template
+struct DMacroTemplate
 {
     bool        enabled = true;
-    int         applies = 0;   // a bit per def_kind
+    int         applies = 0;  // a bit per DDefKind
     std::string name;
     std::string params;
     std::string body;
@@ -700,32 +905,34 @@ struct macro_template
 };
 
 // 3.3.4
-// gen_settings
+// DGenSettings
 //   struct: everything the C/C++ generator is told.
-struct gen_settings
+struct DGenSettings
 {
-    language    lang       = language::c;
-    gen_form    form       = gen_form::macros;
-    gen_style   style      = gen_style::djinterp;
-    standard    level      = standard::c99;
-    radix       base       = radix::hex;
-    int_suffix  suffix     = int_suffix::u;
-    bool        upper_hex  = true;
+    DLanguage   lang         = DLanguage::c;
+    DGenForm    form         = DGenForm::macros;
+    DGenStyle   style        = DGenStyle::djinterp;
+    DStandard   level        = DStandard::c99;
+    DRadix      base         = DRadix::hex;
+    DIntSuffix  suffix       = DIntSuffix::u;
+    bool        upper_hex    = true;
     bool        upper_suffix = false;
-    bool        pad        = true;
-    bool        banner     = true;
-    bool        guard      = true;
-    bool        pragma_once = false;
-    bool        comments   = true;
-    bool        sections   = true;
-    bool        align      = true;
-    std::string file_name  = "bitfields.h";
-    std::string guard_name;        // empty: derived from the file name
-    std::string name_space;        // C++ constants: the namespace
-    std::string author     = "bitwisedom";
-    data_model  model      = host_data_model();
-    int         word       = 32;   // a wide sheet's array words, in bits
-    std::vector<macro_template> templates;
+    bool        pad          = true;
+    bool        banner       = true;
+    bool        guard        = true;
+    bool        pragma_once  = false;
+    bool        comments     = true;
+    bool        sections     = true;
+    bool        align        = true;
+    std::string file_name    = "bitfields.h";
+    std::string guard_name;  // empty: derived from the file name
+    std::string name_space;  // C++ constants: the namespace
+    std::string author       = "bitwisedom";
+    DDataModel  model        = host_data_model();
+
+    int                         word = 32;  // a wide sheet's array words, in
+                                            // bits
+    std::vector<DMacroTemplate> templates;
 };
 
 
@@ -736,10 +943,10 @@ struct gen_settings
 
 // 4.1    sheet
 //------------------------------------------------------------------------------
-// definition_source
-//   An imported preprocessor file. Text is embedded in the JSON document,
-//   so the sheet remains reproducible if the original file moves.
-struct definition_source
+// DDefinitionSource
+//   struct: an imported preprocessor file. Its text is kept in the sheet's
+// JSON document, so the sheet still reads the same if the file moves.
+struct DDefinitionSource
 {
     std::string path;
     std::string text;
@@ -747,108 +954,249 @@ struct definition_source
 };
 
 // 4.1.1
-// sheet
+// DSheet
 //   struct: the document.
-struct sheet
+struct DSheet
 {
-    std::string     title  = "untitled";
-    int             width  = 32;
-    numbering       bits   = numbering::lsb0;
-    bool            msb_left = true;
-    byte_order      bytes  = byte_order::little;
-    std::string     prefix;
-    std::string     suffix;
-    std::string     trim_both;   // comma-separated tokens at either end
-    std::string     trim_left;   // tokens at the start of each local name
-    std::string     trim_right;  // tokens at the end of each local name
-    row             root;
-    wide            probe;
-    std::vector<column_segment> segments;
-    grid_settings   grid;
-    colour_settings colours;
-    gen_settings    gen;
-    std::vector<definition_source> definitions; // imported preprocessor files
-    std::string     environment;   // #defines its macros are evaluated in,
-                                   // which the header does not write
-    int             next_id = 1;
+    std::string                    title    = "untitled";
+    int                            width    = 32;
+    DNumbering                     bits     = DNumbering::lsb0;
+    bool                           msb_left = true;
+    DByteOrder                     bytes    = DByteOrder::little;
+    std::string                    prefix;
+    std::string                    suffix;
+    std::string                    trim_both;    // comma-separated tokens at
+                                                 // either end
+    std::string                    trim_left;    // tokens at the start of each
+                                                 // local name
+    std::string                    trim_right;   // tokens at the end of each
+                                                 // local name
+    DRow                           root;
+    DWide                          probe;
+    std::vector<DColumnSegment>    segments;
+    DGridSettings                  grid;
+    DColourSettings                colours;
+    DGenSettings                   gen;
+    std::vector<DDefinitionSource> definitions;  // imported preprocessor files
+    std::string                    environment;  // #defines its macros are
+                                                 // evaluated in, which the
+                                                 // header does not write
+    int                            next_id  = 1;
 };
 
 // 4.2    Tree operations
 //------------------------------------------------------------------------------
-// construction - a sheet with its root group, default lines and templates;
-// and File > New's document: that sheet holding an editable full-width
-// range named root, with no fill, and in it one bit, FLAG, at bit 0
-D_NODISCARD sheet make_sheet(
+/**
+ * @brief Makes a sheet with its root group, default lines and templates, and no
+ *        rows.
+ *
+ * @param[in] _title  its title.
+ * @param[in] _width  its width, in bits.
+ * @return the sheet, for the importers, the examples and the other callers that
+ *         fill a sheet themselves.
+ */
+D_NODISCARD
+DSheet
+make_sheet(
     const std::string& _title,
     int                _width
 );
-D_NODISCARD sheet make_document(
+
+/**
+ * @brief Makes File > New's document: a sheet holding an editable full-width
+ *        range named root, with no fill, and in it one bit, FLAG, at bit 0.
+ *
+ * @param[in] _title  its title.
+ * @param[in] _width  its width, in bits.
+ * @return the sheet.
+ */
+D_NODISCARD
+DSheet
+make_document(
     const std::string& _title,
     int                _width
 );
-void reset_view(
-    sheet& _sheet
-);
-void automatic_colours(
-    sheet& _sheet
-);
-D_NODISCARD look make_look(
-    const sheet& _sheet,
-    int          _theme,
-    int          _scheme
-);
-D_NODISCARD std::vector<macro_template> default_templates();
-D_NODISCARD std::vector<macro_template> default_wide_templates();
 
-// word_bits
-//   a wide sheet's array words, in bits: 8, 16, 32 or 64.
-D_NODISCARD int word_bits(
-    const sheet& _sheet
-);
-D_NODISCARD int applies_bit(
-    def_kind _kind
+/**
+ * @brief Sets the grid's lines and the colours back as a new sheet has them:
+ *        every colour automatic, so the theme and scheme it is shown with
+ *        choose them.
+ *
+ * @param[in,out] _sheet  the sheet.
+ */
+void
+reset_view(
+    DSheet& _sheet
 );
 
-// lookup - by id; nullptr when no row has it (the root has id 0)
-D_NODISCARD row* find_row(
-    sheet& _sheet,
-    int    _id
-);
-D_NODISCARD const row* find_row(
-    const sheet& _sheet,
-    int          _id
-);
-D_NODISCARD row* parent_of(
-    sheet& _sheet,
-    int    _id
+/**
+ * @brief Gives every colour the sheet sets back to the theme and scheme: the
+ *        roles, the palette and its saturation and brightness, and the lines'
+ *        colours.
+ *
+ * @note The rows' own colours, and everything that is not a colour, are left
+ *       alone.
+ *
+ * @param[in,out] _sheet  the sheet.
+ */
+void
+automatic_colours(
+    DSheet& _sheet
 );
 
-// row_index
+/**
+ * @brief Makes the look a sheet is drawn with, under a theme and a scheme.
+ *
+ * @param[in] _sheet   the sheet.
+ * @param[in] _theme   the theme.
+ * @param[in] _scheme  the colour scheme.
+ * @return the look.
+ */
+D_NODISCARD
+DLook
+make_look(
+    const DSheet& _sheet,
+    int           _theme,
+    int           _scheme
+);
+
+/**
+ * @brief Makes the narrow templates a new sheet starts with: a range's shift,
+ *        width, getter and setter; a bit's place and test; a value's test; and
+ *        a bit's width.
+ *
+ * @return the templates.
+ */
+D_NODISCARD
+std::vector<DMacroTemplate>
+default_templates();
+
+/**
+ * @brief Makes the templates a sheet wider than an integer writes beside its
+ *        symbols, where a symbol is a place in an array of words.
+ *
+ * @return the templates: a range's width, where it begins, and its value read
+ *         from and written into an array; a bit's word and mask, and a test of
+ *         it; a value compared with its field. Only the ranges' are on to begin
+ *         with.
+ */
+D_NODISCARD
+std::vector<DMacroTemplate>
+default_wide_templates();
+
+/**
+ * @brief A wide sheet's array words, in bits.
+ *
+ * @param[in] _sheet  the sheet.
+ * @return 8, 16, 32 or 64.
+ */
+D_NODISCARD
+int
+word_bits(
+    const DSheet& _sheet
+);
+
+/**
+ * @brief Says a kind's bit, by its place in DDefKind, so the kinds a template
+ *        applies to are one int.
+ *
+ * @param[in] _kind  the kind.
+ * @return the bit.
+ */
+D_NODISCARD
+int
+applies_bit(
+    DDefKind _kind
+);
+
+/**
+ * @brief Finds a row by its id.
+ *
+ * @param[in,out] _sheet  the sheet.
+ * @param[in]     _id     the id; the root has 0.
+ * @return the row; nullptr when no row has it.
+ */
+D_NODISCARD
+DRow*
+find_row(
+    DSheet& _sheet,
+    int     _id
+);
+
+/**
+ * @brief Finds a row by its id.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _id     the id; the root has 0.
+ * @return the row; nullptr when no row has it.
+ */
+D_NODISCARD
+const DRow*
+find_row(
+    const DSheet& _sheet,
+    int           _id
+);
+
+/**
+ * @brief Finds the parent of a row.
+ *
+ * @param[in,out] _sheet  the sheet.
+ * @param[in]     _id     the row's id.
+ * @return the parent; nullptr when no row has the id, or for the root.
+ */
+D_NODISCARD
+DRow*
+parent_of(
+    DSheet& _sheet,
+    int     _id
+);
+
+// DRowIndex
 //   class: every row of a sheet by its id, found at once. find_row walks
 // the tree, which is quick for one row and slow for each of a thousand; an
 // index walks it once. It is as good as the rows it points at: anything
 // that invalidates pointers into the sheet's rows invalidates it.
-class row_index
+class DRowIndex
 {
 public:
+    /**
+     * @brief Indexes every row of a sheet by its id.
+     *
+     * @param[in] _sheet  the sheet, whose rows the index points at; anything
+     *                    that invalidates a pointer into them invalidates the
+     *                    index.
+     */
     explicit
-    row_index(
-        const sheet& _sheet
+    DRowIndex(
+        const DSheet& _sheet
     );
 
-    // the row with an id; nullptr when no row has it
-    D_NODISCARD const row* find(
+    /**
+     * @brief Finds the row with an id.
+     *
+     * @param[in] _id  the id.
+     * @return the row; nullptr when no row has it.
+     */
+    D_NODISCARD
+    const DRow* find(
         int _id
     ) const;
 
 private:
-    std::vector<const row*> m_rows;  // by id
+    std::vector<const DRow*> m_rows;  // by id
 };
 
-// walking - depth first, parents before children; _depth starts at 0
-void walk(
-    const sheet& _sheet,
-    const std::function<void(const row&, const row&, int)>& _visit
+/**
+ * @brief Walks a sheet's rows depth first, parents before children; the root
+ *        itself is not visited.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _visit  called with each row, its parent and its depth, from 0.
+ */
+void
+walk(
+    const DSheet&                                             _sheet,
+    const std::function<void(const DRow&, const DRow&, int)>& _visit
 );
 
 /**
@@ -862,11 +1210,12 @@ void walk(
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return the new row's id, or 0 if _parent names no row.
  */
-int insert_row(
-    sheet&     _sheet,
-    int        _parent,
-    int        _index,
-    const row& _row
+int
+insert_row(
+    DSheet&     _sheet,
+    int         _parent,
+    int         _index,
+    const DRow& _row
 );
 
 /**
@@ -877,9 +1226,10 @@ int insert_row(
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return `true` if a row was removed.
  */
-bool remove_row(
-    sheet& _sheet,
-    int    _id
+bool
+remove_row(
+    DSheet& _sheet,
+    int     _id
 );
 
 /**
@@ -892,11 +1242,12 @@ bool remove_row(
  * @post   Pointers and references into _sheet's rows are invalid.
  * @return `true` if it moved: not into itself, nor into its own subtree.
  */
-bool move_row(
-    sheet& _sheet,
-    int    _id,
-    int    _parent,
-    int    _index
+bool
+move_row(
+    DSheet& _sheet,
+    int     _id,
+    int     _parent,
+    int     _index
 );
 
 /**
@@ -910,33 +1261,49 @@ bool move_row(
  * @param[in]     _open   true to open them, false to close them.
  * @return how many groups were changed: 0 when each already was so.
  */
-int open_groups(
-    sheet& _sheet,
-    int    _id,
-    bool   _open
+int
+open_groups(
+    DSheet& _sheet,
+    int     _id,
+    bool    _open
 );
 
-// allocation - the lowest bit a group's bit and range rows leave free
-D_NODISCARD int next_free_bit(
-    const sheet& _sheet,
-    int          _group
+/**
+ * @brief Finds the lowest bit a group's bit and range rows leave free.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _group  the group's id; a symbol stands for its group.
+ * @return the bit, within the tightest range the group is in, however far up.
+ */
+D_NODISCARD
+int
+next_free_bit(
+    const DSheet& _sheet,
+    int           _group
 );
 
-// macros - whether a macro row takes arguments: it has parameters, or is
-// marked callable
-D_NODISCARD bool function_like(
-    const row& _row
+/**
+ * @brief Says whether a macro row takes arguments: it has parameters, or is
+ *        marked callable.
+ *
+ * @param[in] _row  the row.
+ * @return whether it does.
+ */
+D_NODISCARD
+bool
+function_like(
+    const DRow& _row
 );
 
 
 // 4.3    What the grid shows
 //------------------------------------------------------------------------------
 // 4.3.1
-// shown_part
+// DShownPart
 //   enum: a part of what a cell shows, which a display rule sets: its
 // digit; the name of a range, or a value's number, written across it; and
 // its row's colour.
-enum class shown_part : int
+enum class DShownPart : int
 {
     digits = 0,
     names,
@@ -949,45 +1316,97 @@ enum class shown_part : int
 const int SHOWN_PART_COUNT = 3;
 
 // 4.3.3
-// cell_shows
+// DCellShows
 //   struct: what one cell of the grid shows.
-struct cell_shows
+struct DCellShows
 {
     bool digits = false;
     bool names  = true;
     bool colour = true;
 };
 
-// parts - a rule's setting of one part, and the grid's own: -1 as the
-// sheet says, 0 hidden, 1 shown; and what a cell_shows says of it
-D_NODISCARD int rule_part(
-    const display_rule& _rule,
-    shown_part          _part
-);
-int& rule_part(
-    display_rule& _rule,
-    shown_part    _part
-);
-D_NODISCARD bool grid_shows(
-    const grid_settings& _grid,
-    shown_part           _part
-);
-bool& grid_shows(
-    grid_settings& _grid,
-    shown_part     _part
-);
-D_NODISCARD bool shows(
-    const cell_shows& _cell,
-    shown_part        _part
+/**
+ * @brief Reads a rule's setting of one part.
+ *
+ * @param[in] _rule  the rule.
+ * @param[in] _part  the part.
+ * @return -1 as the sheet says, 0 hidden, 1 shown; -1 for a part there is not.
+ */
+D_NODISCARD
+int
+rule_part(
+    const DDisplayRule& _rule,
+    DShownPart          _part
 );
 
-// lineage
-//   a row's id, then those of the groups and ranges it is in, innermost
-// first - the root's excluded: what a rule over rows is matched against,
-// so one over a group covers every row in it.
-D_NODISCARD std::vector<int> lineage(
-    const sheet& _sheet,
-    int          _id
+/**
+ * @brief The rule's setting of one part, to set.
+ *
+ * @param[in,out] _rule  the rule.
+ * @param[in]     _part  the part.
+ * @return the setting; colour's for a part there is not.
+ */
+int&
+rule_part(
+    DDisplayRule& _rule,
+    DShownPart    _part
+);
+
+/**
+ * @brief Reads whether the grid shows a part.
+ *
+ * @param[in] _grid  the grid's settings.
+ * @param[in] _part  the part.
+ * @return whether it does; true for a part there is not.
+ */
+D_NODISCARD
+bool
+grid_shows(
+    const DGridSettings& _grid,
+    DShownPart           _part
+);
+
+/**
+ * @brief The grid's flag for a part, to set.
+ *
+ * @param[in,out] _grid  the grid's settings.
+ * @param[in]     _part  the part.
+ * @return the flag; colour's for a part there is not.
+ */
+bool&
+grid_shows(
+    DGridSettings& _grid,
+    DShownPart     _part
+);
+
+/**
+ * @brief Reads what a cell shows of a part.
+ *
+ * @param[in] _cell  the cell's parts.
+ * @param[in] _part  the part.
+ * @return whether it shows it; true for a part there is not.
+ */
+D_NODISCARD
+bool
+shows(
+    const DCellShows& _cell,
+    DShownPart        _part
+);
+
+/**
+ * @brief A row's id, then the ids of the groups and ranges it is in, innermost
+ *        first, the root's left out.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _id     the row's id.
+ * @return the ids, the row's own first: what a rule over rows is matched
+ *         against, so a rule over a group covers every row in it.
+ */
+D_NODISCARD
+std::vector<int>
+lineage(
+    const DSheet& _sheet,
+    int           _id
 );
 
 /**
@@ -998,8 +1417,10 @@ D_NODISCARD std::vector<int> lineage(
  * @param[in] _lineage  the row's lineage.
  * @return the rules, pointing into _grid.
  */
-D_NODISCARD std::vector<const display_rule*> rules_over(
-    const grid_settings&    _grid,
+D_NODISCARD
+std::vector<const DDisplayRule*>
+rules_over(
+    const DGridSettings&    _grid,
     const std::vector<int>& _lineage
 );
 
@@ -1015,9 +1436,11 @@ D_NODISCARD std::vector<const display_rule*> rules_over(
  * @param[in] _msb   its highest.
  * @return what it shows.
  */
-D_NODISCARD cell_shows shown_at(
-    const grid_settings&                    _grid,
-    const std::vector<const display_rule*>& _over,
+D_NODISCARD
+DCellShows
+shown_at(
+    const DGridSettings&                    _grid,
+    const std::vector<const DDisplayRule*>& _over,
     int                                     _lsb,
     int                                     _msb
 );
@@ -1040,12 +1463,13 @@ D_NODISCARD cell_shows shown_at(
  *                        setting and every other rule's taken back first,
  *                        and _value taken as 1.
  */
-void set_shown(
-    grid_settings&          _grid,
+void
+set_shown(
+    DGridSettings&          _grid,
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb,
-    shown_part              _part,
+    DShownPart              _part,
     int                     _value,
     bool                    _only
 );
@@ -1057,20 +1481,38 @@ void set_shown(
  * @param[in,out] _sheet  the sheet.
  * @return how many rules were changed or dropped.
  */
-int prune_rules(
-    sheet& _sheet
+int
+prune_rules(
+    DSheet& _sheet
 );
 
 // 4.4    Special rows
 //------------------------------------------------------------------------------
 // 4.4.1
 // special_name
-//   the name a kind of special row is listed by: "probe", "usage".
-D_NODISCARD const char* special_name(
-    special_kind _kind
+/**
+ * @brief Names a kind of special row, as a sheet file writes it: "probe",
+ *        "usage".
+ *
+ * @param[in] _kind  the kind.
+ * @return the name.
+ */
+D_NODISCARD
+const char*
+special_name(
+    DSpecialKind _kind
 );
-D_NODISCARD const char* place_name(
-    special_place _place
+
+/**
+ * @brief Names a special row's place, as a sheet file writes it.
+ *
+ * @param[in] _place  the place; any other is bottom.
+ * @return the name.
+ */
+D_NODISCARD
+const char*
+place_name(
+    DSpecialPlace _place
 );
 
 /**
@@ -1083,17 +1525,36 @@ D_NODISCARD const char* place_name(
  * @param[in,out] _sheet  the sheet.
  * @return whether anything was changed.
  */
-bool settle_specials(
-    sheet& _sheet
+bool
+settle_specials(
+    DSheet& _sheet
 );
 
-// lookup - by id; nullptr when no special row has it
-D_NODISCARD special_row* find_special(
-    grid_settings& _grid,
+/**
+ * @brief Finds a special row by its id.
+ *
+ * @param[in,out] _grid  the grid's settings.
+ * @param[in]     _id    the id.
+ * @return the row; nullptr when no special row has it.
+ */
+D_NODISCARD
+DSpecialRow*
+find_special(
+    DGridSettings& _grid,
     int            _id
 );
-D_NODISCARD const special_row* find_special(
-    const grid_settings& _grid,
+
+/**
+ * @brief Finds a special row by its id.
+ *
+ * @param[in] _grid  the grid's settings.
+ * @param[in] _id    the id.
+ * @return the row; nullptr when no special row has it.
+ */
+D_NODISCARD
+const DSpecialRow*
+find_special(
+    const DGridSettings& _grid,
     int                  _id
 );
 
@@ -1107,9 +1568,10 @@ D_NODISCARD const special_row* find_special(
  *                       pinned at the bottom, last.
  * @return its id.
  */
-int add_special(
-    grid_settings& _grid,
-    special_kind   _kind,
+int
+add_special(
+    DGridSettings& _grid,
+    DSpecialKind   _kind,
     int            _like
 );
 
@@ -1121,8 +1583,9 @@ int add_special(
  * @param[in]     _id    the special row.
  * @return whether it went, or its kind was hidden.
  */
-bool remove_special(
-    grid_settings& _grid,
+bool
+remove_special(
+    DGridSettings& _grid,
     int            _id
 );
 
@@ -1141,10 +1604,11 @@ bool remove_special(
  *                         0 for last.
  * @return whether it moved.
  */
-bool place_special(
-    grid_settings& _grid,
+bool
+place_special(
+    DGridSettings& _grid,
     int            _id,
-    special_place  _place,
+    DSpecialPlace  _place,
     int            _parent,
     int            _before,
     int            _ahead

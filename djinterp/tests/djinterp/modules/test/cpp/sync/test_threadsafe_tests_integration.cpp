@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                     test_threadsafe_tests_integration.cpp
+* djinterp [cpp][test.sync]                test_threadsafe_tests_integration.cpp
 *
 *   Section TU: short end-to-end flows spanning several submodules at once.
 *
@@ -137,7 +137,7 @@ bool tests_uintegration_race_over_concurrent()
     const std::size_t iters   = 50;
     const std::size_t runs    = 3;
 
-    dt::atomic_size shared;
+    dt::DAtomicSize shared;
 
     dt::DRaceProbe probe;
     probe.set_thread_count(threads);

@@ -80,7 +80,7 @@ namespace
 //   variable: the absolute scratch directory, filled by setup. A function
 // local would be re-initialized on first use; this is written once and read by
 // every deferred clause afterwards.
-path g_root;
+DPath g_root;
 
 // g_ready
 //   variable: true once setup has resolved g_root.
@@ -152,28 +152,28 @@ bool remove_tree_c(
  * ENVIRONMENT
  *****************************************************************************/
 
-const path& fs_test_root(void)
+const DPath& fs_test_root(void)
 {
     return g_root;
 }
 
 
-path fs_test_path(
+DPath fs_test_path(
     const char* _name
 )
 {
     if ( (!_name) ||
          (!g_ready) )
     {
-        return path();
+        return DPath();
     }
 
-    return g_root / path(_name);
+    return g_root / DPath(_name);
 }
 
 
 bool fs_test_write(
-    const path&   _p,
+    const DPath&  _p,
     const void*   _data,
     ::std::size_t _size
 )
@@ -207,7 +207,7 @@ bool fs_test_write(
 
 
 bool fs_test_contents_are(
-    const path& _p,
+    const DPath& _p,
     const char* _expect
 )
 {
@@ -247,7 +247,7 @@ bool fs_test_contents_are(
 
 
 bool fs_test_exists(
-    const path& _p
+    const DPath& _p
 )
 {
     if (!_p.valid())
@@ -261,10 +261,10 @@ bool fs_test_exists(
 }
 
 
-path fs_test_invalid_path(void)
+DPath fs_test_invalid_path(void)
 {
-    path source("placeholder");
-    path sink(static_cast<path&&>(source));
+    DPath source("placeholder");
+    DPath sink(static_cast<DPath&&>(source));
 
     // `source` handed its representation to `sink`, so it is now the invalid
     // path - valid() false - which is exactly what every free function's
@@ -276,8 +276,8 @@ path fs_test_invalid_path(void)
 bool fs_test_symlinks_creatable(void)
 {
 #if D_FILE_LINK_IS_AVAILABLE
-    path target;
-    path link;
+    DPath target;
+    DPath link;
 
     if (g_symlink_probe >= 0)
     {
@@ -316,14 +316,14 @@ bool fs_test_symlinks_creatable(void)
 bool fs_test_setup(void)
 {
     char cwd[1024];
-    path fixture;
+    DPath fixture;
 
     if (!d_dir_get_current(cwd, sizeof(cwd)))
     {
         return false;
     }
 
-    g_root  = path(cwd) / path(D_CF_TEST_DIR);
+    g_root  = DPath(cwd) / DPath(D_CF_TEST_DIR);
     g_ready = g_root.valid();
 
     if (!g_ready)

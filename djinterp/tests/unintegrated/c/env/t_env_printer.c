@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/c/env/t_env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -130,7 +130,8 @@ static const struct dj_env_report* d_tests_env_printer_source;
  * @param[in] _line        its line.
  * @return whether it held.
  */
-static bool
+static
+bool
 d_tests_env_printer_check(
     int         _ok,
     const char* _expression,
@@ -157,7 +158,8 @@ d_tests_env_printer_check(
  * @param[in,out] _printer  the printer.
  * @return 1 when the print succeeded, else 0.
  */
-static int
+static
+int
 d_tests_env_printer_run(
     struct dj_env_printer* _printer
 )
@@ -192,7 +194,8 @@ d_tests_env_printer_run(
  * Every template is set empty but the entry's and the note's, which print
  * "{path}\n".
  */
-static const char*
+static
+const char*
 d_tests_env_printer_paths(
     const char* _script
 )
@@ -224,7 +227,8 @@ d_tests_env_printer_paths(
  * @param[in] _expected  the paths, one a line.
  * @return 1 when it does, else 0; a difference is reported.
  */
-static int
+static
+int
 d_tests_env_printer_shows(
     const char* _script,
     const char* _expected
@@ -253,7 +257,8 @@ d_tests_env_printer_report
   - a C unit's report: the eight sections a C unit has, in order
   - every name unique in its section and fit for a path; every label set
 */
-static void
+static
+void
 d_tests_env_printer_report(void)
 {
     static const char* const SLUGS[] =
@@ -310,7 +315,8 @@ d_tests_env_printer_defaults
   - the measure pass agrees with the text; a short array is cut
   - d_env_print and d_env_print_file; a script that fails prints nothing
 */
-static void
+static
+void
 d_tests_env_printer_defaults(void)
 {
     struct dj_env_printer   printer = { 0 };
@@ -401,7 +407,8 @@ d_tests_env_printer_selection
     section's glob alone takes its items; '*' and '?'
   - a section with nothing to show is left out whole
 */
-static void
+static
+void
 d_tests_env_printer_selection(void)
 {
     printf("  sections and select\n");
@@ -447,7 +454,8 @@ d_tests_env_printer_styles
   - a title with no section: no blank line after it; JSON stays JSON
   - key_width set, and scoped to one section
 */
-static void
+static
+void
 d_tests_env_printer_styles(void)
 {
     struct dj_env_printer printer = { 0 };
@@ -528,7 +536,8 @@ d_tests_env_printer_presets
     and in JSON, and select can hide it
   - markdown's, csv's and keyvalue's shapes
 */
-static void
+static
+void
 d_tests_env_printer_presets(void)
 {
     struct dj_env_printer printer = { 0 };
@@ -604,7 +613,8 @@ d_tests_env_printer_templates
   - a program's own variable in a template; a field's name refused for one
   - the presets given out; unknown ones null
 */
-static void
+static
+void
 d_tests_env_printer_templates(void)
 {
     static const struct dj_option_env_var MARKER[] =
@@ -714,7 +724,8 @@ d_tests_env_printer_templates(void)
  * @param[in]     _item     the item printed.
  * @return 1 to show the item, 0 to hide it.
  */
-static int32_t
+static
+int32_t
 d_tests_env_printer_hide_false(
     void*                     _context,
     const struct dj_env_item* _item
@@ -737,7 +748,8 @@ d_tests_env_printer_hide_false(
  * @param[out] _value    the field's value, where the hook gives one.
  * @return 1 when it gave a value, -1 to stop the print, 0 to leave the field.
  */
-static int32_t
+static
+int32_t
 d_tests_env_printer_rename(
     void*                     _context,
     const struct dj_env_item* _item,
@@ -778,7 +790,8 @@ d_tests_env_printer_hooks
   - a field hook renames; one that stops ends the print as INVALID
   - a change made through d_env_printer_env is seen at the next print
 */
-static void
+static
+void
 d_tests_env_printer_hooks(void)
 {
     struct dj_env_printer printer = { 0 };
@@ -845,7 +858,8 @@ d_tests_env_printer_dump
   - loading a dump into a fresh printer prints the same report
   - with defaults, every variable is listed, the unbound commented out
 */
-static void
+static
+void
 d_tests_env_printer_dump(void)
 {
     static char             first[D_TESTS_ENV_PRINTER_TEXT];
@@ -937,7 +951,8 @@ d_tests_env_printer_dump(void)
  * @param[in]  _capacity  its room.
  * @return 1 when it all fit, else 0.
  */
-static int
+static
+int
 d_tests_env_printer_dump_into(
     const struct dj_env_printer* _printer,
     char*                        _buffer,
@@ -987,7 +1002,8 @@ d_tests_env_printer_djin_reads
     the same source, and reset takes it back to them; a printer standing
     alone does not see them
 */
-static void
+static
+void
 d_tests_env_printer_djin_reads(void)
 {
     struct dj_option_env* const          djin     = d_env_printer_djin();
@@ -1088,7 +1104,8 @@ d_tests_env_printer_djin_sources
   - command-line options, a misspelling's suggestion; the environment under
     the registry's prefix
 */
-static void
+static
+void
 d_tests_env_printer_djin_sources(void)
 {
     static char*                         ARGV[] =
@@ -1200,7 +1217,8 @@ d_tests_env_printer_djin_last
     frame above has is refused; a variable the root declares is named
   - released, the djin can leave the registry, and its bindings with it
 */
-static void
+static
+void
 d_tests_env_printer_djin_last(void)
 {
     static const struct dj_option_env_var OWN[] =
@@ -1310,7 +1328,8 @@ d_tests_env_printer_djin
   - sources' standing in the djin
   - dumps across frames, and a program's own variables
 */
-static void
+static
+void
 d_tests_env_printer_djin(void)
 {
     printf("  the djin\n");
@@ -1333,7 +1352,8 @@ d_tests_env_printer_djin(void)
  * @param[out] _value    "@@", for the field marked.
  * @return 1 for the field marked, else 0.
  */
-static int32_t
+static
+int32_t
 d_tests_env_printer_marked(
     void*                     _context,
     const struct dj_env_item* _item,
@@ -1360,7 +1380,8 @@ d_tests_env_printer_moved
   - a printer whose frame is given a parent after it was made follows its
     variables' new ids, and keeps its declared fields' numbers
 */
-static void
+static
+void
 d_tests_env_printer_moved(void)
 {
     static const struct dj_option_env_var OWN[] =
@@ -1419,7 +1440,8 @@ d_tests_env_printer_environment
   Tests the following:
   - variables read from the process's environment under the prefix
 */
-static void
+static
+void
 d_tests_env_printer_environment(void)
 {
     struct dj_env_printer printer = { 0 };
@@ -1456,7 +1478,8 @@ d_tests_env_printer_environment(void)
  * @param[in] _json  the JSON file's path.
  * @param[in] _csv   the CSV file's path.
  */
-static void
+static
+void
 d_tests_env_printer_files(
     const char* _json,
     const char* _csv

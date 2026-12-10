@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -41,7 +41,8 @@ d_arg_format_group_default
   CLI11's make_group: a blank line, the heading and a colon, then each
 option's line.
 */
-int d_arg_format_group_default(
+int
+d_arg_format_group_default(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
@@ -71,7 +72,8 @@ int d_arg_format_group_default(
 
     // each option's line
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _options->count);
+         ( (status == D_ARG_OK) &&
+           (index < _options->count) );
          ++index)
     {
         status = d_arg_format_option(_formatter,
@@ -88,7 +90,8 @@ d_arg_format_option_name_default
   CLI11's make_option_name: the positional name for a positional's line;
 otherwise every name, with the flag values unless they are switched off.
 */
-int d_arg_format_option_name_default(
+int
+d_arg_format_option_name_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
@@ -117,9 +120,10 @@ int d_arg_format_option_name_default(
 
 /*
 d_arg_format_option_desc_default
-  CLI11's make_option_desc: the description.
+  Appends d_arg_option_description's text as it is, "" for an option with none.
 */
-int d_arg_format_option_desc_default(
+int
+d_arg_format_option_desc_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -142,7 +146,8 @@ d_arg_format_option_usage_default
   CLI11's make_option_usage: the positional name, "..." for any number of
 values or "(Nx)" for more than one, in brackets unless required.
 */
-int d_arg_format_option_usage_default(
+int
+d_arg_format_option_usage_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -223,7 +228,8 @@ int d_arg_format_option_usage_default(
  * written into the two scratch buffers given.
  */
 D_STATIC
-bool d_arg_internal_help_before(
+bool
+d_arg_internal_help_before(
     const struct dj_arg_option* _first,
     const struct dj_arg_option* _second,
     struct dj_arg_buffer*       _scratch_first,
@@ -267,18 +273,20 @@ bool d_arg_internal_help_before(
  * leaves it unspecified.
  */
 D_STATIC
-int d_arg_internal_help_sorted(
+int
+d_arg_internal_help_sorted(
     const struct dj_arg_option_list* _options,
     struct dj_arg_option_list*       _sorted
 )
 {
     struct dj_arg_buffer first  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer second = D_ARG_BUFFER_INIT;
-    int                 status = D_ARG_OK;
+    int                  status = D_ARG_OK;
 
     // each option slid back into place
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _options->count);
+         ( (status == D_ARG_OK) &&
+           (index < _options->count) );
          ++index)
     {
         status = d_arg_internal_option_push(_sorted,
@@ -286,12 +294,12 @@ int d_arg_internal_help_sorted(
 
         // back past each name that sorts after its own
         for (size_t at = _sorted->count - 1u;
-             (status == D_ARG_OK) &&
-             (at > 0u)            &&
-             (d_arg_internal_help_before(_sorted->items[at],
-                                         _sorted->items[at - 1u],
-                                         &first,
-                                         &second));
+             ( (status == D_ARG_OK) &&
+               (at > 0u)            &&
+               (d_arg_internal_help_before(_sorted->items[at],
+                                           _sorted->items[at - 1u],
+                                           &first,
+                                           &second)) );
              --at)
         {
             struct dj_arg_option* const moved = _sorted->items[at];
@@ -324,18 +332,20 @@ int d_arg_internal_help_sorted(
  * help.
  */
 D_STATIC
-int d_arg_internal_help_linked(
+int
+d_arg_internal_help_linked(
     const struct dj_arg_option_list* _options,
     struct dj_arg_buffer*            _out
 )
 {
     struct dj_arg_option_list sorted = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_help_sorted(_options,
-                                                                 &sorted);
+    int                       status = d_arg_internal_help_sorted(_options,
+                                                                  &sorted);
 
     // each name after a space
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < sorted.count);
+         ( (status == D_ARG_OK) &&
+           (index < sorted.count) );
          ++index)
     {
         status = d_arg_buffer_append_char(_out,
@@ -364,15 +374,16 @@ int d_arg_internal_help_linked(
  * may be joined by one; nothing when there is no type name.
  */
 D_STATIC
-int d_arg_internal_help_typed(
+int
+d_arg_internal_help_typed(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 )
 {
     struct dj_arg_buffer type   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_option_type_name(_option,
-                                                        &type);
+    int                  status = d_arg_option_type_name(_option,
+                                                         &type);
 
     // a type name, labelled
     if ( (status == D_ARG_OK) &&
@@ -416,7 +427,8 @@ int d_arg_internal_help_typed(
  * nothing when it has none.
  */
 D_STATIC
-int d_arg_internal_help_shown_default(
+int
+d_arg_internal_help_shown_default(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -454,19 +466,20 @@ int d_arg_internal_help_shown_default(
  * any number, " x N" for a fixed count above one.
  */
 D_STATIC
-int d_arg_internal_help_shown_count(
+int
+d_arg_internal_help_shown_count(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
 {
-    int status = D_ARG_OK;
-
     // any number of values
     if (_option->expected_max == (int)D_ARG_EXPECTED_UNLIMITED)
     {
         return d_arg_buffer_append_cstr(_out,
                                         " ...");
     }
+
+    int status = D_ARG_OK;
 
     // more than one
     if (_option->expected_min > 1)
@@ -494,7 +507,8 @@ int d_arg_internal_help_shown_count(
  * and the REQUIRED label.
  */
 D_STATIC
-int d_arg_internal_help_valued(
+int
+d_arg_internal_help_valued(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -545,7 +559,8 @@ int d_arg_internal_help_valued(
  * One kind of link: a space, the label and a colon, then the names.
  */
 D_STATIC
-int d_arg_internal_help_links(
+int
+d_arg_internal_help_links(
     const struct dj_arg_formatter*   _formatter,
     const char*                      _key,
     const struct dj_arg_option_list* _options,
@@ -583,7 +598,8 @@ int d_arg_internal_help_links(
  * label; nothing when it reads none.
  */
 D_STATIC
-int d_arg_internal_help_environment(
+int
+d_arg_internal_help_environment(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -620,7 +636,8 @@ otherwise, for an option whose type takes values, what
 d_arg_internal_help_valued writes, then for any option its environment
 variable and the options it needs and excludes.
 */
-int d_arg_format_option_opts_default(
+int
+d_arg_format_option_opts_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -684,8 +701,8 @@ struct dj_arg_internal_help_names
 {
     struct dj_arg_buffer shorts;
     struct dj_arg_buffer longs;
-    size_t              short_count;
-    size_t              long_count;
+    size_t               short_count;
+    size_t               long_count;
 };
 
 /**
@@ -699,7 +716,8 @@ struct dj_arg_internal_help_names
  * anywhere, as CLI11's find("--") decides.
  */
 D_STATIC
-int d_arg_internal_help_sort_name(
+int
+d_arg_internal_help_sort_name(
     struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                _name
 )
@@ -715,15 +733,15 @@ int d_arg_internal_help_sort_name(
     }
 
     struct dj_arg_buffer* const list  = (long_name)
-                                       ? &_names->longs
-                                       : &_names->shorts;
-    size_t* const              count = (long_name)
-                                       ? &_names->long_count
-                                       : &_names->short_count;
-    const int                  joint = (*count > 0u)
-                                       ? d_arg_buffer_append_cstr(list,
-                                                                  ", ")
-                                       : D_ARG_OK;
+                                        ? &_names->longs
+                                        : &_names->shorts;
+    size_t* const               count = (long_name)
+                                        ? &_names->long_count
+                                        : &_names->short_count;
+    const int                   joint = (*count > 0u)
+                                        ? d_arg_buffer_append_cstr(list,
+                                                                   ", ")
+                                        : D_ARG_OK;
 
     *count += 1u;
 
@@ -745,7 +763,8 @@ int d_arg_internal_help_sort_name(
  * as getline gives them.
  */
 D_STATIC
-int d_arg_internal_help_split_names(
+int
+d_arg_internal_help_split_names(
     struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                _all
 )
@@ -794,7 +813,8 @@ int d_arg_internal_help_split_names(
  * hold it.
  */
 D_STATIC
-int d_arg_internal_help_scaled(
+int
+d_arg_internal_help_scaled(
     size_t _width,
     float  _ratio
 )
@@ -822,7 +842,8 @@ int d_arg_internal_help_scaled(
  * them: a width below 1 is reached by anything.
  */
 D_STATIC
-bool d_arg_internal_help_wide(
+bool
+d_arg_internal_help_wide(
     size_t _written,
     int    _width
 )
@@ -848,7 +869,8 @@ bool d_arg_internal_help_wide(
  * it ran past.
  */
 D_STATIC
-int d_arg_internal_help_short_column(
+int
+d_arg_internal_help_short_column(
     const struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                      _opts,
     int                                      _width,
@@ -910,7 +932,8 @@ int d_arg_internal_help_short_column(
  * when they reach the column's width, padded to that width.
  */
 D_STATIC
-int d_arg_internal_help_long_column(
+int
+d_arg_internal_help_long_column(
     const struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                      _opts,
     int                                      _width,
@@ -966,7 +989,8 @@ int d_arg_internal_help_long_column(
  * ran past the left one.
  */
 D_STATIC
-int d_arg_internal_help_named_line(
+int
+d_arg_internal_help_named_line(
     const struct dj_arg_formatter*     _formatter,
     const struct dj_arg_option*        _option,
     struct dj_arg_buffer*              _parts,
@@ -1041,7 +1065,8 @@ int d_arg_internal_help_named_line(
  * - on the next line when the left part fills the column.
  */
 D_STATIC
-int d_arg_internal_help_positional_line(
+int
+d_arg_internal_help_positional_line(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _description,
@@ -1092,7 +1117,8 @@ d_arg_format_option_default
 feed. The scratch buffers the line is built from are this function's, so
 the halves need not free them.
 */
-int d_arg_format_option_default(
+int
+d_arg_format_option_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
@@ -1120,7 +1146,7 @@ int d_arg_format_option_default(
         0u,                 // short_count
         0u                  // long_count
     };
-    int                              status   = D_ARG_OK;
+    int                               status   = D_ARG_OK;
 
     // a positional's line, or a named option's
     if (_positional)

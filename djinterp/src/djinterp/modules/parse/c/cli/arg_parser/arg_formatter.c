@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -65,7 +65,8 @@ static const struct dj_arg_string_list LABELS_EMPTY = D_ARG_LIST_INIT;
 d_arg_formatter_init
   CLI11's default Formatter.
 */
-void d_arg_formatter_init(
+void
+d_arg_formatter_init(
     struct dj_arg_formatter* _formatter
 )
 {
@@ -84,7 +85,8 @@ void d_arg_formatter_init(
 d_arg_formatter_release
   The labels freed, and every setting back to CLI11's default.
 */
-void d_arg_formatter_release(
+void
+d_arg_formatter_release(
     struct dj_arg_formatter* _formatter
 )
 {
@@ -114,7 +116,8 @@ void d_arg_formatter_release(
  * destination is left with none.
  */
 D_STATIC
-int d_arg_internal_formatter_copy_labels(
+int
+d_arg_internal_formatter_copy_labels(
     struct dj_arg_formatter*       _destination,
     const struct dj_arg_formatter* _source
 )
@@ -123,9 +126,9 @@ int d_arg_internal_formatter_copy_labels(
 
     // each key with its value
     for (size_t index = 0u;
-         (status == D_ARG_OK)                &&
-         (index < _source->label_keys.count) &&
-         (index < _source->label_values.count);
+         ( (status == D_ARG_OK)                &&
+           (index < _source->label_keys.count) &&
+           (index < _source->label_values.count) );
          ++index)
     {
         status = d_arg_formatter_set_label(_destination,
@@ -149,7 +152,8 @@ d_arg_formatter_copy
 that the copy's lists, which at first alias the source's, are replaced by
 empty ones before any label is copied into them.
 */
-int d_arg_formatter_copy(
+int
+d_arg_formatter_copy(
     struct dj_arg_formatter*       _destination,
     const struct dj_arg_formatter* _source
 )
@@ -183,7 +187,8 @@ d_arg_formatter_set_label
 labels as they were; a new key is copied next, and taken back out when its
 value cannot be added beside it.
 */
-int d_arg_formatter_set_label(
+int
+d_arg_formatter_set_label(
     struct dj_arg_formatter* _formatter,
     const char*              _key,
     const char*              _value
@@ -245,7 +250,8 @@ int d_arg_formatter_set_label(
 d_arg_formatter_label
   CLI11's get_label(): a map lookup, here a search of the parallel lists.
 */
-struct dj_pack_text d_arg_formatter_label(
+struct dj_pack_text
+d_arg_formatter_label(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _key
 )
@@ -271,7 +277,8 @@ struct dj_pack_text d_arg_formatter_label(
 d_arg_formatter_set_column_width
   CLI11's column_width().
 */
-void d_arg_formatter_set_column_width(
+void
+d_arg_formatter_set_column_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 )
@@ -289,7 +296,8 @@ void d_arg_formatter_set_column_width(
 d_arg_formatter_set_right_column_width
   CLI11's right_column_width().
 */
-void d_arg_formatter_set_right_column_width(
+void
+d_arg_formatter_set_right_column_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 )
@@ -307,7 +315,8 @@ void d_arg_formatter_set_right_column_width(
 d_arg_formatter_set_description_paragraph_width
   CLI11's description_paragraph_width().
 */
-void d_arg_formatter_set_description_paragraph_width(
+void
+d_arg_formatter_set_description_paragraph_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 )
@@ -325,7 +334,8 @@ void d_arg_formatter_set_description_paragraph_width(
 d_arg_formatter_set_footer_paragraph_width
   CLI11's footer_paragraph_width().
 */
-void d_arg_formatter_set_footer_paragraph_width(
+void
+d_arg_formatter_set_footer_paragraph_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 )
@@ -343,7 +353,8 @@ void d_arg_formatter_set_footer_paragraph_width(
 d_arg_formatter_set_line_width
   The longest line help is to write; 0 for no limit.
 */
-void d_arg_formatter_set_line_width(
+void
+d_arg_formatter_set_line_width(
     struct dj_arg_formatter* _formatter,
     size_t                   _width
 )
@@ -362,7 +373,8 @@ d_arg_formatter_set_long_option_alignment_ratio
   CLI11's long_option_alignment_ratio(), through the rule help reads the
 field by.
 */
-void d_arg_formatter_set_long_option_alignment_ratio(
+void
+d_arg_formatter_set_long_option_alignment_ratio(
     struct dj_arg_formatter* _formatter,
     float                    _ratio
 )
@@ -381,7 +393,8 @@ void d_arg_formatter_set_long_option_alignment_ratio(
 d_arg_formatter_set_flag
   One switch set or cleared.
 */
-void d_arg_formatter_set_flag(
+void
+d_arg_formatter_set_flag(
     struct dj_arg_formatter* _formatter,
     uint32_t                 _flag,
     bool                     _value
@@ -405,7 +418,8 @@ d_arg_command_formatter
   The nearest formatter up the tree, the parser's last: a command that has
 none of its own follows whatever its parent uses at the time help is made.
 */
-const struct dj_arg_formatter* d_arg_command_formatter(
+const struct dj_arg_formatter*
+d_arg_command_formatter(
     const struct dj_arg_command* _command
 )
 {
@@ -440,7 +454,8 @@ const struct dj_arg_formatter* d_arg_command_formatter(
 d_arg_format_help
   The table's make_help, or CLI11's.
 */
-int d_arg_format_help(
+int
+d_arg_format_help(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -475,7 +490,8 @@ int d_arg_format_help(
 d_arg_format_group
   The table's make_group, or CLI11's.
 */
-int d_arg_format_group(
+int
+d_arg_format_group(
     const struct dj_arg_formatter*   _formatter,
     struct dj_pack_text              _group,
     bool                             _positional,
@@ -509,7 +525,8 @@ int d_arg_format_group(
 d_arg_format_positionals
   The table's make_positionals, or CLI11's.
 */
-int d_arg_format_positionals(
+int
+d_arg_format_positionals(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -537,7 +554,8 @@ int d_arg_format_positionals(
 d_arg_format_subcommands
   The table's make_subcommands, or CLI11's.
 */
-int d_arg_format_subcommands(
+int
+d_arg_format_subcommands(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -569,7 +587,8 @@ int d_arg_format_subcommands(
 d_arg_format_subcommand
   The table's make_subcommand, or CLI11's.
 */
-int d_arg_format_subcommand(
+int
+d_arg_format_subcommand(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -597,7 +616,8 @@ int d_arg_format_subcommand(
 d_arg_format_expanded
   The table's make_expanded, or CLI11's.
 */
-int d_arg_format_expanded(
+int
+d_arg_format_expanded(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -629,7 +649,8 @@ int d_arg_format_expanded(
 d_arg_format_footer
   The table's make_footer, or CLI11's.
 */
-int d_arg_format_footer(
+int
+d_arg_format_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -657,7 +678,8 @@ int d_arg_format_footer(
 d_arg_format_description
   The table's make_description, or CLI11's.
 */
-int d_arg_format_description(
+int
+d_arg_format_description(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -685,7 +707,8 @@ int d_arg_format_description(
 d_arg_format_usage
   The table's make_usage, or CLI11's.
 */
-int d_arg_format_usage(
+int
+d_arg_format_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -716,7 +739,8 @@ int d_arg_format_usage(
 d_arg_format_option
   The table's make_option, or CLI11's.
 */
-int d_arg_format_option(
+int
+d_arg_format_option(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
@@ -747,7 +771,8 @@ int d_arg_format_option(
 d_arg_format_option_name
   The table's make_option_name, or CLI11's.
 */
-int d_arg_format_option_name(
+int
+d_arg_format_option_name(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     bool                           _positional,
@@ -778,7 +803,8 @@ int d_arg_format_option_name(
 d_arg_format_option_opts
   The table's make_option_opts, or CLI11's.
 */
-int d_arg_format_option_opts(
+int
+d_arg_format_option_opts(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -806,7 +832,8 @@ int d_arg_format_option_opts(
 d_arg_format_option_desc
   The table's make_option_desc, or CLI11's.
 */
-int d_arg_format_option_desc(
+int
+d_arg_format_option_desc(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -834,7 +861,8 @@ int d_arg_format_option_desc(
 d_arg_format_option_usage
   The table's make_option_usage, or CLI11's.
 */
-int d_arg_format_option_usage(
+int
+d_arg_format_option_usage(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -870,7 +898,8 @@ static const float RATIO_DEFAULT = 1.0f / 3.0f;
 d_arg_internal_help_mode
   Whether a value is one of dj_arg_help_mode's.
 */
-bool d_arg_internal_help_mode(
+bool
+d_arg_internal_help_mode(
     int _mode
 )
 {
@@ -888,7 +917,8 @@ behaviour, compares false with everything and is caught first. An inverse
 is the float CLI11's member holds (d_arg_internal_float_stored), not the
 quotient a unit with more precision computed.
 */
-float d_arg_internal_help_ratio(
+float
+d_arg_internal_help_ratio(
     float _ratio
 )
 {
@@ -916,7 +946,8 @@ d_arg_internal_help_int
   CLI11's static_cast<int> of a width, held at INT_MAX where the cast would
 wrap: a padding that large fails as memory rather than vanishing.
 */
-int d_arg_internal_help_int(
+int
+d_arg_internal_help_int(
     size_t _value
 )
 {
@@ -929,7 +960,8 @@ int d_arg_internal_help_int(
 d_arg_internal_help_spaces
   `_count` spaces appended, a block at a time.
 */
-int d_arg_internal_help_spaces(
+int
+d_arg_internal_help_spaces(
     struct dj_arg_buffer* _out,
     size_t                _count
 )
@@ -961,7 +993,8 @@ d_arg_internal_help_pad
 spaces to `_width` characters; a width it already fills, or one below 1,
 adds nothing.
 */
-int d_arg_internal_help_pad(
+int
+d_arg_internal_help_pad(
     struct dj_arg_buffer* _out,
     size_t                _start,
     int                   _width
@@ -991,7 +1024,8 @@ int d_arg_internal_help_pad(
  * the "C" locale's six.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_help_word(
+struct dj_pack_text
+d_arg_internal_help_word(
     struct dj_pack_text _line,
     size_t*             _at
 )
@@ -1030,18 +1064,19 @@ struct dj_pack_text d_arg_internal_help_word(
  * width.
  */
 D_STATIC
-int d_arg_internal_help_words(
+int
+d_arg_internal_help_words(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _line,
     size_t                _width,
     size_t                _prefix
 )
 {
-    size_t             written = 0u;
-    size_t             at      = 0u;
+    size_t              written = 0u;
+    size_t              at      = 0u;
     struct dj_pack_text word    = d_arg_internal_help_word(_line,
-                                                          &at);
-    int                status  = D_ARG_OK;
+                                                           &at);
+    int                 status  = D_ARG_OK;
 
     // each word in turn
     while ( (status == D_ARG_OK) &&
@@ -1085,7 +1120,8 @@ followed by one, so text without a final line feed gets none, and an empty
 text writes nothing. Each line starts with the prefix but, when asked, the
 first.
 */
-int d_arg_internal_help_paragraph(
+int
+d_arg_internal_help_paragraph(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     size_t                _width,
@@ -1140,7 +1176,8 @@ int d_arg_internal_help_paragraph(
 d_arg_internal_help_signed
   A count in decimal, as std::to_string or `<<` writes an int.
 */
-int d_arg_internal_help_signed(
+int
+d_arg_internal_help_signed(
     struct dj_arg_buffer* _out,
     intmax_t              _value
 )
@@ -1159,7 +1196,8 @@ int d_arg_internal_help_signed(
 d_arg_internal_help_unsigned
   A count in decimal, as std::to_string writes a size_t.
 */
-int d_arg_internal_help_unsigned(
+int
+d_arg_internal_help_unsigned(
     struct dj_arg_buffer* _out,
     uintmax_t             _value
 )
@@ -1181,7 +1219,8 @@ write it: nothing for an empty one; otherwise wrapped behind the column's
 indent, starting where the left part ends or, when that reached the
 column, on a line of its own.
 */
-int d_arg_internal_help_column(
+int
+d_arg_internal_help_column(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _text,
     bool                           _next_line,
@@ -1215,7 +1254,8 @@ int d_arg_internal_help_column(
 d_arg_internal_help_label
   CLI11's get_label(key), appended.
 */
-int d_arg_internal_help_label(
+int
+d_arg_internal_help_label(
     const struct dj_arg_formatter* _formatter,
     const char*                    _key,
     struct dj_arg_buffer*          _out
@@ -1234,7 +1274,8 @@ within the line width: unchanged without a line width; otherwise no more
 than the room the indent leaves, and one character at least, so that each
 word then stands on its own line.
 */
-size_t d_arg_internal_help_fitted(
+size_t
+d_arg_internal_help_fitted(
     const struct dj_arg_formatter* _formatter,
     size_t                         _width,
     size_t                         _indent
@@ -1265,7 +1306,8 @@ size_t d_arg_internal_help_fitted(
  * The terminal's width, as arg_system.c measures it; 0 when unknown.
  */
 D_STATIC
-size_t d_arg_internal_help_terminal(void)
+size_t
+d_arg_internal_help_terminal(void)
 {
     return d_arg_terminal_width();
 }
@@ -1281,7 +1323,8 @@ size_t d_arg_internal_help_terminal(void)
  * No terminal is measured in this build.
  */
 D_STATIC
-size_t d_arg_internal_help_terminal(void)
+size_t
+d_arg_internal_help_terminal(void)
 {
     return 0u;
 }
@@ -1302,7 +1345,8 @@ size_t d_arg_internal_help_terminal(void)
  * help it is part of leaves it (`_limit`, 0 for no such limit).
  */
 D_STATIC
-size_t d_arg_internal_help_fit(
+size_t
+d_arg_internal_help_fit(
     const struct dj_arg_formatter* _formatter,
     size_t                         _limit
 )
@@ -1346,7 +1390,8 @@ size_t d_arg_internal_help_fit(
  * CLI11.
  */
 D_STATIC
-const struct dj_arg_command* d_arg_internal_help_reached(
+const struct dj_arg_command*
+d_arg_internal_help_reached(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _name,
     int*                         _status
@@ -1385,7 +1430,8 @@ d_arg_internal_help_make
 formatter, copied so that the line width can be fitted without touching the
 original; the copy shares the original's labels and is never released.
 */
-int d_arg_internal_help_make(
+int
+d_arg_internal_help_make(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _prefix,
     int                          _mode,
@@ -1402,13 +1448,13 @@ int d_arg_internal_help_make(
     }
 
     struct dj_arg_buffer           name      = D_ARG_BUFFER_INIT;
-    int                           status    = d_arg_buffer_append_text(
-                                                  &name,
-                                                  _prefix);
-    const struct dj_arg_command*   current   = d_arg_internal_help_reached(
-                                                  _command,
-                                                  &name,
-                                                  &status);
+    int                            status    =
+        d_arg_buffer_append_text(&name,
+                                 _prefix);
+    const struct dj_arg_command*   current   =
+        d_arg_internal_help_reached(_command,
+                                    &name,
+                                    &status);
     const struct dj_arg_formatter* formatter = d_arg_command_formatter(current);
 
     // built with a fitted copy of the formatter
@@ -1438,7 +1484,8 @@ int d_arg_internal_help_make(
 d_arg_help
   Built whole, then written: a failure leaves the sink untouched.
 */
-int d_arg_help(
+int
+d_arg_help(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _prefix,
     int                          _mode,
@@ -1446,11 +1493,11 @@ int d_arg_help(
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_help_make(_command,
-                                                          _prefix,
-                                                          _mode,
-                                                          0u,
-                                                          &text);
+    int                  status = d_arg_internal_help_make(_command,
+                                                           _prefix,
+                                                           _mode,
+                                                           0u,
+                                                           &text);
 
     // written whole
     if (status == D_ARG_OK)

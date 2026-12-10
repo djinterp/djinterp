@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // the suite
 // std
@@ -21,10 +21,13 @@
 
 /*
 tests_lmtp_live_without_int64
-  A run with nothing to test: one test, skipped, saying why.
+  Without a 64-bit integer type: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
-bool tests_lmtp_live_without_int64()
+bool
+tests_lmtp_live_without_int64()
 {
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
@@ -34,11 +37,13 @@ tests_lmtp_live_without_int64_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_lmtp_live_without_int64_spec()
+const struct dj_test_module_spec*
+tests_lmtp_live_without_int64_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_lmtp_live_without_int64, "int64")
+        D_TEST_CASE(tests_lmtp_live_without_int64,
+                    "int64")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -57,14 +62,14 @@ const struct dj_test_module_spec* tests_lmtp_live_without_int64_spec()
 
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-
 /*
 main
   Arms the watchdog, ignores SIGPIPE for the sockets, and runs the test
 through DTest, which reports it and the tally; without a 64-bit integer type
 there is nothing to test, and the run says so as a skipped test.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

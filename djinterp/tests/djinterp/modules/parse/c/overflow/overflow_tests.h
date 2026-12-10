@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                           overflow_tests.h
 *
-* The upgrade audit's allocation sites in parse and parsegen (lane A's
+* The upgrade audit's allocation sites in parse and parsegen (the audit's
 * addendum of 2026.11.04, 22 sites) in DTest's C face (modules/test/c/
 * test_suite.h): each site computes its size with d_ckd_mul before the call,
 * and refuses a count too large cleanly.
@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_OVERFLOW_TESTS_H
@@ -65,11 +65,18 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TESTS
 //==============================================================================
-// Defined in overflow_tests_sites.c; each is described there.
-bool d_tests_overflow_syntax(void);
-bool d_tests_overflow_arg_grow(void);
-bool d_tests_overflow_heap_refused(void);
-bool d_tests_overflow_heap_sound(void);
+// defined in overflow_tests_sites.c; each is described there.
+bool
+d_tests_overflow_syntax(void);
+
+bool
+d_tests_overflow_arg_grow(void);
+
+bool
+d_tests_overflow_heap_refused(void);
+
+bool
+d_tests_overflow_heap_sound(void);
 
 
 //==============================================================================
@@ -126,8 +133,11 @@ static const struct dj_test_module_spec d_tests_parse_overflow_module =
     NULL
 };
 
-// d_tests_parse_overflow_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_overflow_spec(void)

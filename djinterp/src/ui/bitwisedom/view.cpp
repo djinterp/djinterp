@@ -133,8 +133,8 @@ const std::vector<std::string> KIND_NAMES = {
 // ------------------------------------------------------------------ helpers
 
 std::string hex(
-    u64 _value,
-    int _width
+    DU64 _value,
+    int  _width
 )
 {
     return "0x" + group_digits(
@@ -145,8 +145,8 @@ std::string hex(
 //   a value in a line: in hex, where an integer holds it; else as its
 // runs, the first few named.
 std::string brief(
-    const wide& _value,
-    int         _width
+    const DWide& _value,
+    int          _width
 )
 {
     return is_wide(_width) ? runs_text(_value, 3)
@@ -157,12 +157,12 @@ std::string brief(
 //   a row's value in a line: a wide sheet's macro is C's integer, and its
 // other symbols are sets of bits.
 std::string brief(
-    const resolved_row& _row,
+    const DResolvedRow& _row,
     int                 _width
 )
 {
     if ( (is_wide(_width)) &&
-         (_row.def == def_kind::macro) )
+         (_row.def == DDefKind::macro) )
     {
         return "0x" + group_digits(format_hex(_row.value, 0, true), 2);
     }
@@ -185,10 +185,10 @@ element_template muted(
 element_template coloured(
     const model&       _model,
     const std::string& _text,
-    rgba               _colour
+    DRgba              _colour
 )
 {
-    const scheme_colours surfaces = scheme_for(_model.ui.theme,
+    const DSchemeColours surfaces = scheme_for(_model.ui.theme,
                                                _model.ui.scheme);
     const ImVec4         shown    = ImGui::ColorConvertU32ToFloat4(
                                         legible(_colour,
@@ -206,16 +206,16 @@ element_template coloured(
 // notes muted.
 element_template level_label(
     const std::string& _text,
-    severity           _level,
+    DSeverity          _level,
     bool               _wrap
 )
 {
-    if (_level == severity::error)
+    if (_level == DSeverity::error)
     {
         return label(_text, attrs({ { "tone", "error" }, { "wrap", _wrap } }));
     }
 
-    if (_level == severity::warning)
+    if (_level == DSeverity::warning)
     {
         return label(_text, attrs({ { "r", 0.96 },
                                     { "g", 0.68 },
@@ -260,7 +260,7 @@ element_template form(
                          { "row_bg", false },
                          { "resizable", true },
                          { "key", "form." + _id },
-                         { "widths", format_dec(static_cast<u64>(
+                         { "widths", format_dec(static_cast<DU64>(
                                          _label_width)) + "\n0" } }));
 }
 
@@ -325,7 +325,7 @@ setting_control(
     if ( (_path.compare(0, 8, "colours.") == 0) ||
          (_path.compare(0, 5, "grid.") == 0) )
     {
-        sheet shown;
+        DSheet shown;
         shown.colours = _model.shown.colours;
         shown.grid    = _model.shown.grid;
 
@@ -350,10 +350,10 @@ setting_control(
 
     switch (found->kind)
     {
-        case setting_kind::flag:
+        case DSettingKind::flag:
             return toggle(found->label, value != 0.0, "set", base);
 
-        case setting_kind::integer:
+        case DSettingKind::integer:
             return int_field(static_cast<long>(value),
                              "set",
                              ::djinterp::overlay(
@@ -365,7 +365,7 @@ setting_control(
                                          { "width", 1.0 } }),
                                  base));
 
-        case setting_kind::real:
+        case DSettingKind::real:
             return slider(value,
                           found->low,
                           found->high,
@@ -376,9 +376,9 @@ setting_control(
                                       { "width", 1.0 } }),
                               base));
 
-        case setting_kind::colour:
+        case DSettingKind::colour:
         {
-            const rgba colour = static_cast<rgba>(value);
+            const DRgba colour = static_cast<DRgba>(value);
 
             return color_field(channel(colour, 0),
                                channel(colour, 1),
@@ -388,14 +388,14 @@ setting_control(
                                base);
         }
 
-        case setting_kind::choice:
+        case DSettingKind::choice:
             return combo(found->choices,
                          static_cast<long>(value),
                          "set",
                          ::djinterp::overlay(attrs({ { "width", 1.0 } }),
                                              base));
 
-        case setting_kind::text:
+        case DSettingKind::text:
             return text_field(found->read_text(_model.doc), "set", base);
     }
 
@@ -420,7 +420,7 @@ templates setting_rows(
             continue;
         }
 
-        if (found->kind == setting_kind::flag)
+        if (found->kind == DSettingKind::flag)
         {
             rows.push_back(table_row({ label(""),
                                        setting_control(_model, path) }));
@@ -518,14 +518,14 @@ templates sort_items(
     const model& _model
 )
 {
-    const grid_settings& grid   = _model.doc.grid;
+    const DGridSettings& grid   = _model.doc.grid;
     const long           chosen = static_cast<long>(grid.sort_by);
-    const bool           sorted = (grid.sort_by != sort_key::sheet);
+    const bool           sorted = (grid.sort_by != DSortKey::sheet);
 
     // choice
     //   one key, checked while it is the one.
     auto choice = [chosen](const char* _text,
-                           sort_key    _key)
+                           DSortKey    _key)
     {
         const long value = static_cast<long>(_key);
 
@@ -538,16 +538,16 @@ templates sort_items(
 
     return {
         label("sort each group's rows by", attrs({ { "tone", "muted" } })),
-        choice("The sheet's own order", sort_key::sheet),
+        choice("The sheet's own order", DSortKey::sheet),
         separator(),
-        choice("Symbol name", sort_key::symbol),
-        choice("Name", sort_key::name),
-        choice("Short name", sort_key::short_name),
-        choice("Value", sort_key::value),
-        choice("Lowest bit", sort_key::lowest),
-        choice("Width", sort_key::width),
-        choice("Kind", sort_key::kind),
-        choice("Note", sort_key::note),
+        choice("Symbol name", DSortKey::symbol),
+        choice("Name", DSortKey::name),
+        choice("Short name", DSortKey::short_name),
+        choice("Value", DSortKey::value),
+        choice("Lowest bit", DSortKey::lowest),
+        choice("Width", DSortKey::width),
+        choice("Kind", DSortKey::kind),
+        choice("Note", DSortKey::note),
         separator(),
         menu_item("Descending", "set",
                   attrs({ { "target", "grid.sort_descending" },
@@ -561,7 +561,7 @@ templates sort_items(
 }
 
 // SHOWN_NAMES
-//   constant: what a display rule sets, as shown_part numbers them: as a
+//   constant: what a display rule sets, as DShownPart numbers them: as a
 // menu calls each, and as the Display window's columns do.
 const char* const SHOWN_NAMES[SHOWN_PART_COUNT] = {
     "Digits in cells", "Names across ranges", "Colours" };
@@ -576,7 +576,7 @@ std::string ids_text(
 
     for (int each : _rows)
     {
-        out += (out.empty() ? "" : ",") + format_dec(static_cast<u64>(each));
+        out += (out.empty() ? "" : ",") + format_dec(static_cast<DU64>(each));
     }
 
     return out;
@@ -597,11 +597,11 @@ std::string bits_text(
 
     if (_msb == _lsb)
     {
-        return "bit " + format_dec(static_cast<u64>(_lsb));
+        return "bit " + format_dec(static_cast<DU64>(_lsb));
     }
 
-    return "bits " + format_dec(static_cast<u64>(_msb)) + ".." +
-           format_dec(static_cast<u64>(_lsb));
+    return "bits " + format_dec(static_cast<DU64>(_msb)) + ".." +
+           format_dec(static_cast<DU64>(_lsb));
 }
 
 // rows_text
@@ -624,17 +624,17 @@ std::string rows_text(
     {
         if (named == 3)
         {
-            out += " and " + format_dec(static_cast<u64>(_rows.size() - 3)) +
+            out += " and " + format_dec(static_cast<DU64>(_rows.size() - 3)) +
                    " more";
 
             break;
         }
 
         // a symbol by its symbol name; a group by its own
-        const resolved_row* found = _model.res.find(each);
+        const DResolvedRow* found = _model.res.find(each);
         const std::string   name  =
             (found == nullptr)                  ? "(gone)"
-          : ( (found->kind == row_kind::group) ||
+          : ( (found->kind == DRowKind::group) ||
               (found->full.empty()) )           ? found->local
                                                 : found->full;
 
@@ -654,7 +654,7 @@ std::vector<int> lineage_in(
 )
 {
     std::vector<int>    out;
-    const resolved_row* at = _model.res.find(_id);
+    const DResolvedRow* at = _model.res.find(_id);
 
     while (at != nullptr)
     {
@@ -674,16 +674,16 @@ int scope_shows(
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb,
-    shown_part              _part
+    DShownPart              _part
 )
 {
-    const grid_settings& grid  = _model.doc.grid;
+    const DGridSettings& grid  = _model.doc.grid;
     const int            low   = (_msb < _lsb) ? 0 : _lsb;
     const int            high  = (_msb < _lsb) ? (_model.doc.width - 1)
                                                : _msb;
     std::vector<int>     marks = { low };
 
-    for (const display_rule& each : grid.rules)
+    for (const DDisplayRule& each : grid.rules)
     {
         if (each.msb < each.lsb)
         {
@@ -704,7 +704,7 @@ int scope_shows(
 
     if (ids.empty())
     {
-        for (const resolved_row& each : _model.res.rows)
+        for (const DResolvedRow& each : _model.res.rows)
         {
             ids.push_back(each.id);
         }
@@ -715,7 +715,7 @@ int scope_shows(
 
     for (int id : ids)
     {
-        const std::vector<const display_rule*> over =
+        const std::vector<const DDisplayRule*> over =
             rules_over(grid, lineage_in(_model, id));
 
         for (int bit : marks)
@@ -757,7 +757,7 @@ templates display_items(
 
     std::sort(sorted.begin(), sorted.end());
 
-    for (const display_rule& each : _model.doc.grid.rules)
+    for (const DDisplayRule& each : _model.doc.grid.rules)
     {
         std::vector<int> held = each.rows;
 
@@ -771,7 +771,7 @@ templates display_items(
 
     // event
     //   a display.set over the region.
-    auto event = [&](shown_part _part,
+    auto event = [&](DShownPart _part,
                      long       _value,
                      bool       _only)
     {
@@ -785,7 +785,7 @@ templates display_items(
 
     for (int i = 0; i < SHOWN_PART_COUNT; ++i)
     {
-        const shown_part part  = static_cast<shown_part>(i);
+        const DShownPart part  = static_cast<DShownPart>(i);
         const int        state = scope_shows(_model, _rows, _lsb, _msb, part);
         const std::string text = std::string(SHOWN_NAMES[i]) +
                                  ((state == 1) ? " (in part)" : "");
@@ -803,7 +803,7 @@ templates display_items(
 
     for (int i = 0; i < SHOWN_PART_COUNT; ++i)
     {
-        const shown_part part = static_cast<shown_part>(i);
+        const DShownPart part = static_cast<DShownPart>(i);
 
         items.push_back(menu_item(std::string(SHOWN_NAMES[i]) +
                                       " here only",
@@ -815,7 +815,7 @@ templates display_items(
     items.push_back(menu_item("As the rest of the grid", "display.reset",
                               ::djinterp::overlay(
                                   attrs({ { "enabled", own } }),
-                                  event(shown_part::digits, -1L, false))));
+                                  event(DShownPart::digits, -1L, false))));
     items.push_back(menu_item("Every display rule...", "tool.open",
                               attrs({ { "value",
                                         static_cast<long>(tool::display) } })));
@@ -833,13 +833,13 @@ struct openness
 };
 
 openness openness_of(
-    const sheet& _sheet
+    const DSheet& _sheet
 )
 {
     openness found;
 
     walk(_sheet,
-         [&found](const row& _row, const row&, int)
+         [&found](const DRow& _row, const DRow&, int)
          {
              if (can_contain(_row) && !_row.children.empty())
              {
@@ -900,8 +900,8 @@ templates look_items(
     }
 
     // whether the sheet chooses any colour the scheme would
-    const colour_settings& own   = _view.front.doc.colours;
-    const grid_settings&   lines = _view.front.doc.grid;
+    const DColourSettings& own   = _view.front.doc.colours;
+    const DGridSettings&   lines = _view.front.doc.grid;
     const bool             owned =
         ( (own.palette >= 0) || (own.saturation >= 0.0f) ||
           (own.value >= 0.0f) || (own.accent != 0) ||
@@ -928,11 +928,11 @@ templates look_items(
 // each with its size beside it.
 templates example_items()
 {
-    const std::vector<example_info>& list = example_list();
+    const std::vector<DExampleInfo>& list = example_list();
     std::vector<std::string>         shelves;
     templates                        examples;
 
-    for (const example_info& each : list)
+    for (const DExampleInfo& each : list)
     {
         if (std::find(shelves.begin(), shelves.end(), each.shelf) ==
             shelves.end())
@@ -955,9 +955,9 @@ templates example_items()
             const int         width = list[i].width;
             const std::string size  =
                 ((width % 8) == 0)
-                    ? format_dec(static_cast<u64>(width / 8)) +
+                    ? format_dec(static_cast<DU64>(width / 8)) +
                           ((width == 8) ? " byte" : " bytes")
-                    : format_dec(static_cast<u64>(width)) + " bits";
+                    : format_dec(static_cast<DU64>(width)) + " bits";
 
             items.push_back(menu_item(list[i].title, "file.example",
                                       attrs({ { "value",
@@ -1285,22 +1285,22 @@ element_template menus(
 // ----------------------------------------------------------------- the tree
 
 std::string kind_tag(
-    const row& _row
+    const DRow& _row
 )
 {
-    if (_row.kind == row_kind::group)
+    if (_row.kind == DRowKind::group)
     {
         return "";
     }
 
     switch (_row.def)
     {
-        case def_kind::bit:         return "bit";
-        case def_kind::range:       return "range";
-        case def_kind::field_value: return "value";
-        case def_kind::literal:     return "literal";
-        case def_kind::expression:  return "expr";
-        case def_kind::macro:       return "macro";
+        case DDefKind::bit:         return "bit";
+        case DDefKind::range:       return "range";
+        case DDefKind::field_value: return "value";
+        case DDefKind::literal:     return "literal";
+        case DDefKind::expression:  return "expr";
+        case DDefKind::macro:       return "macro";
     }
 
     return "";
@@ -1322,7 +1322,7 @@ option_set child_attrs(
 )
 {
     option_set made = attrs({ { "key", "add." + format_dec(
-                                           static_cast<u64>(_parent)) },
+                                           static_cast<DU64>(_parent)) },
                               { "tooltip", "type a name and press Enter: a "
                                            "bit of that name, at the next "
                                            "bit free here" },
@@ -1344,26 +1344,26 @@ option_set child_attrs(
 // children_shown
 //   a group's rows in the order the tree shows them: the sheet's own, or
 // sorted as the grid is.
-std::vector<const row*> children_shown(
+std::vector<const DRow*> children_shown(
     const model& _model,
-    const row&   _row
+    const DRow&  _row
 )
 {
-    std::vector<const row*> out;
+    std::vector<const DRow*> out;
 
     out.reserve(_row.children.size());
 
-    for (const row& child : _row.children)
+    for (const DRow& child : _row.children)
     {
         out.push_back(&child);
     }
 
-    if (_model.doc.grid.sort_by != sort_key::sheet)
+    if (_model.doc.grid.sort_by != DSortKey::sheet)
     {
         std::stable_sort(out.begin(),
                          out.end(),
-                         [&_model](const row* _a,
-                                   const row* _b)
+                         [&_model](const DRow* _a,
+                                   const DRow* _b)
                          {
                              return (place_of(_model, _a->id) <
                                      place_of(_model, _b->id));
@@ -1375,11 +1375,11 @@ std::vector<const row*> children_shown(
 
 element_template tree_row(
     const model& _model,
-    const row&   _row
+    const DRow&  _row
 )
 {
     templates           children;
-    const resolved_row* resolved = _model.res.find(_row.id);
+    const DResolvedRow* resolved = _model.res.find(_row.id);
     const bool          group    = can_contain(_row);
 
     // a closed group's rows are not drawn, so they are not built: a sheet
@@ -1387,7 +1387,7 @@ element_template tree_row(
     if ( (!group) ||
          (!_row.collapsed) )
     {
-        for (const row* child : children_shown(_model, _row))
+        for (const DRow* child : children_shown(_model, _row))
         {
             children.push_back(tree_row(_model, *child));
         }
@@ -1403,8 +1403,8 @@ element_template tree_row(
                                                                 _row.id)));
     }
 
-    const rgba        colour = (resolved != nullptr) ? resolved->colour
-                                                     : rgba(0);
+    const DRgba       colour = (resolved != nullptr) ? resolved->colour
+                                                     : DRgba(0);
     const std::string name   = _row.name.empty() ? std::string("(unnamed)")
                                                  : _row.name;
     const bool        broken = ( (resolved != nullptr) &&
@@ -1444,7 +1444,7 @@ element_template tree_row(
                                                  "rename; right-click for "
                                                  "more)" },
                               { "key", "row" + format_dec(
-                                           static_cast<u64>(_row.id)) } });
+                                           static_cast<DU64>(_row.id)) } });
 
     // renamed here: the node's text is an input. Only the row being renamed
     // carries the input's attributes - the rest of a thousand rows are
@@ -1500,7 +1500,7 @@ element_template symbols_tool(
     const model& front = _view.front;
     templates    rows;
 
-    for (const row* child : children_shown(front, front.doc.root))
+    for (const DRow* child : children_shown(front, front.doc.root))
     {
         rows.push_back(tree_row(front, *child));
     }
@@ -1545,7 +1545,7 @@ element_template symbols_tool(
 
 templates value_rows(
     const model&        _model,
-    const resolved_row& _resolved
+    const DResolvedRow& _resolved
 )
 {
     const int width = _model.doc.width;
@@ -1573,7 +1573,7 @@ templates value_rows(
     {
         // a set of bits: how many, where, and in hex
         rows.push_back(form_row("bits set", label(format_dec(
-                                    static_cast<u64>(
+                                    static_cast<DU64>(
                                         _resolved.bits.count())))));
         rows.push_back(form_row("where", label(runs_text(_resolved.bits, 12),
                                                attrs({ { "wrap", true } }))));
@@ -1583,18 +1583,18 @@ templates value_rows(
         rows.push_back(form_row("hex",
                                 label( (digits.size() <= 1024)
                                            ? "0x" + group_digits(digits, 2)
-                                           : format_dec(static_cast<u64>(
+                                           : format_dec(static_cast<DU64>(
                                                  digits.size())) +
                                                  " digits, too many to "
                                                  "show",
                                       attrs({ { "wrap", true } }))));
 
-        const c_constant known = wide_constant(_resolved);
+        const DCConstant known = wide_constant(_resolved);
 
         rows.push_back(form_row("in C", label(known.ok
                                     ? (known.negative
                                            ? format_signed(
-                                                 static_cast<i64>(
+                                                 static_cast<DI64>(
                                                      known.value))
                                            : format_dec(known.value))
                                     : known.error,
@@ -1602,7 +1602,7 @@ templates value_rows(
     }
     else
     {
-        const u64 value = _resolved.value;
+        const DU64 value = _resolved.value;
 
         rows.push_back(form_row("hex", label(hex(value, width))));
         rows.push_back(form_row("unsigned", label(format_dec(value))));
@@ -1612,7 +1612,7 @@ templates value_rows(
                                 label(format_bin(value, width, 8, ' '),
                                       attrs({ { "wrap", true } }))));
         rows.push_back(form_row("bits set", label(format_dec(
-                                    static_cast<u64>(bit_count(value))))));
+                                    static_cast<DU64>(bit_count(value))))));
     }
 
     // a macro's value is C's: its type, and what its name expands to
@@ -1633,8 +1633,8 @@ templates value_rows(
 
 templates definition_rows(
     const model&        _model,
-    const row&          _row,
-    const resolved_row& _resolved,
+    const DRow&         _row,
+    const DResolvedRow& _resolved,
     const std::string&  _act = "row."
 )
 {
@@ -1659,11 +1659,11 @@ templates definition_rows(
 
     switch (_row.def)
     {
-        case def_kind::bit:
+        case DDefKind::bit:
             rows.push_back(form_row("bit", number(_row.bit, "bit", 0, top)));
             break;
 
-        case def_kind::range:
+        case DDefKind::range:
         {
             const int msb = _row.lsb + _row.width - 1;
 
@@ -1676,20 +1676,20 @@ templates definition_rows(
                                     number(msb, "msb", _row.lsb, top)));
             rows.push_back(form_row(
                 "from byte",
-                number((_model.doc.bytes == byte_order::little)
+                number((_model.doc.bytes == DByteOrder::little)
                            ? _row.lsb / 8
                            : (top - msb) / 8,
                        "byte_low", 0, top / 8)));
             rows.push_back(form_row(
                 "to byte",
-                number((_model.doc.bytes == byte_order::little)
+                number((_model.doc.bytes == DByteOrder::little)
                            ? msb / 8
                            : (top - _row.lsb) / 8,
                        "byte_high", 0, top / 8)));
             break;
         }
 
-        case def_kind::field_value:
+        case DDefKind::field_value:
         {
             const std::vector<int>   ranges = range_choices(_model.doc);
             std::vector<std::string> names  = { "(its own bits)" };
@@ -1697,7 +1697,7 @@ templates definition_rows(
 
             for (std::size_t i = 0; i < ranges.size(); ++i)
             {
-                const resolved_row* each = _model.res.find(ranges[i]);
+                const DResolvedRow* each = _model.res.find(ranges[i]);
                 names.push_back((each != nullptr) ? each->full : "?");
 
                 if (ranges[i] == _row.field)
@@ -1725,7 +1725,7 @@ templates definition_rows(
             for (int i = 0; i < ENCODING_COUNT; ++i)
             {
                 encodings.emplace_back(
-                    encoding_name(static_cast<encoding>(i)));
+                    encoding_name(static_cast<DEncoding>(i)));
             }
 
             rows.push_back(form_row("encoding",
@@ -1735,7 +1735,7 @@ templates definition_rows(
                                           attrs({ { "target", id },
                                                   { "width", 1.0 } }))));
 
-            if (_row.enc == encoding::offset_binary)
+            if (_row.enc == DEncoding::offset_binary)
             {
                 rows.push_back(form_row(
                     "bias",
@@ -1754,17 +1754,17 @@ templates definition_rows(
                                                 "0b101" } }))));
 
             const int         width = std::max(1, _resolved.span_width);
-            const value_range range = range_of(_row.enc, width, _row.bias);
+            const DValueRange range = range_of(_row.enc, width, _row.bias);
 
             rows.push_back(form_row(
                 "holds",
                 muted(format_signed(range.low) + " .. " +
                       format_signed(range.high) + " in " +
-                      format_dec(static_cast<u64>(width)) + " bits")));
+                      format_dec(static_cast<DU64>(width)) + " bits")));
             break;
         }
 
-        case def_kind::literal:
+        case DDefKind::literal:
             rows.push_back(form_row(
                 "value",
                 text_field(_row.negative
@@ -1795,7 +1795,7 @@ templates definition_rows(
                                                "few as it needs" } }))));
             break;
 
-        case def_kind::expression:
+        case DDefKind::expression:
             rows.push_back(form_row(
                 "C expression",
                 text_field(_row.expr, _act + "expr",
@@ -1811,7 +1811,7 @@ templates definition_rows(
                                                 "continuations." } }))));
             break;
 
-        case def_kind::macro:
+        case DDefKind::macro:
             rows.push_back(form_row("parameters",
                                     text_field(_row.params, _act + "params",
                                                attrs({ { "target", id },
@@ -1851,13 +1851,13 @@ templates definition_rows(
 
 templates common_rows(
     const model&       _model,
-    const row&         _row,
+    const DRow&        _row,
     const std::string& _act = "row."
 )
 {
     const long          id       = _row.id;
-    const resolved_row* resolved = _model.res.find(_row.id);
-    const rgba          colour   = (resolved != nullptr) ? resolved->colour
+    const DResolvedRow* resolved = _model.res.find(_row.id);
+    const DRgba         colour   = (resolved != nullptr) ? resolved->colour
                                                          : _row.colour;
 
     // text
@@ -1883,12 +1883,12 @@ templates common_rows(
                                  "the brief in the generated header")));
     rows.push_back(form_row("prefix",
                             text(_row.prefix, "prefix",
-                                 (_row.kind == row_kind::group)
+                                 (_row.kind == DRowKind::group)
                                      ? "put before every name in the group"
                                      : "put before this name")));
     rows.push_back(form_row("suffix",
                             text(_row.suffix, "suffix",
-                                 (_row.kind == row_kind::group)
+                                 (_row.kind == DRowKind::group)
                                      ? "put after every name in the group"
                                      : "put after this name")));
     rows.push_back(form_row(
@@ -1929,7 +1929,7 @@ element_template issue_list(
 {
     templates lines;
 
-    for (const issue& each : _model.res.issues)
+    for (const DIssue& each : _model.res.issues)
     {
         if (each.row != _id)
         {
@@ -1944,11 +1944,11 @@ element_template issue_list(
 
 element_template symbol_inspector(
     const model&      _model,
-    const row&        _row,
+    const DRow&       _row,
     const option_set& _add
 )
 {
-    const resolved_row* resolved = _model.res.find(_row.id);
+    const DResolvedRow* resolved = _model.res.find(_row.id);
 
     if (resolved == nullptr)
     {
@@ -1979,7 +1979,7 @@ element_template symbol_inspector(
         top.push_back(std::move(each));
     }
 
-    if (_row.def == def_kind::range)
+    if (_row.def == DDefKind::range)
     {
         top.push_back(table_row({ label(""),
             toggle("Use name as prefix", _row.name_children,
@@ -2003,7 +2003,7 @@ element_template symbol_inspector(
     // a range holds rows: the add control adds into it
     templates actions;
 
-    if (_row.def == def_kind::range)
+    if (_row.def == DDefKind::range)
     {
         actions.push_back(add_control(_add));
     }
@@ -2047,11 +2047,11 @@ element_template symbol_inspector(
 
 element_template group_inspector(
     const model&      _model,
-    const row&        _row,
+    const DRow&       _row,
     const option_set& _add
 )
 {
-    const resolved_row* resolved = _model.res.find(_row.id);
+    const DResolvedRow* resolved = _model.res.find(_row.id);
     const long          id       = _row.id;
 
     if (resolved == nullptr)
@@ -2117,7 +2117,7 @@ element_template group_inspector(
                  "group " + (_row.name.empty() ? std::string("(unnamed)")
                                                : _row.name),
                  resolved->colour),
-        muted(format_dec(static_cast<u64>(resolved->children)) +
+        muted(format_dec(static_cast<DU64>(resolved->children)) +
               (_row.name_children
                    ? " rows; group name prefixes descendants"
                    : " rows; group name is not inherited")),
@@ -2133,18 +2133,18 @@ element_template sheet_inspector(
 {
     int symbols = 0;
 
-    for (const resolved_row& each : _model.res.rows)
+    for (const DResolvedRow& each : _model.res.rows)
     {
-        symbols += (each.kind == row_kind::symbol) ? 1 : 0;
+        symbols += (each.kind == DRowKind::symbol) ? 1 : 0;
     }
 
     return column({
         coloured(_model, _model.doc.title, _model.shown.colours.accent),
-        muted(format_dec(static_cast<u64>(symbols)) + " symbols in " +
-              format_dec(static_cast<u64>(_model.doc.width)) + " bits; " +
-              format_dec(static_cast<u64>(_model.res.allocated.count())) +
+        muted(format_dec(static_cast<DU64>(symbols)) + " symbols in " +
+              format_dec(static_cast<DU64>(_model.doc.width)) + " bits; " +
+              format_dec(static_cast<DU64>(_model.res.allocated.count())) +
               " bits allocated, " +
-              format_dec(static_cast<u64>(_model.res.collisions.count())) +
+              format_dec(static_cast<DU64>(_model.res.collisions.count())) +
               " colliding."),
         muted("Select a row in the tree or the grid to inspect it. Click a "
               "cell to set or move a bit, drag across cells to define a "
@@ -2169,10 +2169,10 @@ element_template inspector_tool(
 {
     const model&     front    = _view.front;
     const option_set add      = add_attrs(_view.shell, "inspector.add");
-    const row*       selected = inspected(front);
+    const DRow*      selected = inspected(front);
     element_template content  =
         (selected == nullptr)                 ? sheet_inspector(front)
-      : (selected->kind == row_kind::group)   ? group_inspector(front,
+      : (selected->kind == DRowKind::group)   ? group_inspector(front,
                                                                 *selected,
                                                                 add)
                                               : symbol_inspector(front,
@@ -2201,23 +2201,23 @@ element_template operations_tab(
 
     for (int i = 0; i < OP_COUNT; ++i)
     {
-        const op_info info = describe(static_cast<op_kind>(i));
+        const DOpInfo info = describe(static_cast<DOpKind>(i));
         names.push_back(std::string(info.name) +
                         ((info.spelling[0] != '\0')
                              ? std::string("   ") + info.spelling
                              : std::string()));
     }
 
-    const op_kind op      = static_cast<op_kind>(_model.ui.op);
-    const op_info info    = describe(op);
+    const DOpKind op      = static_cast<DOpKind>(_model.ui.op);
+    const DOpInfo info    = describe(op);
     const bool    operand = (info.operand[0] != '\0');
     const auto    targets = op_targets(_model);
 
     templates rows;
 
-    for (const op_row& each : _model.preview.rows)
+    for (const DOpRow& each : _model.preview.rows)
     {
-        const resolved_row* resolved = _model.res.find(each.id);
+        const DResolvedRow* resolved = _model.res.find(each.id);
         const std::string   name     = (resolved != nullptr) ? resolved->full
                                                              : "?";
 
@@ -2228,10 +2228,10 @@ element_template operations_tab(
                                { "double_action", "rename.table" } })),
             label(brief(each.before, _model.doc.width)),
             label(brief(each.after, _model.doc.width)),
-            label(each.lost > 0 ? format_dec(static_cast<u64>(each.lost))
+            label(each.lost > 0 ? format_dec(static_cast<DU64>(each.lost))
                                 : std::string("-"),
                   attrs({ { "tone", (each.lost > 0) ? "error" : "muted" } })),
-            label(each.gained > 0 ? format_dec(static_cast<u64>(each.gained))
+            label(each.gained > 0 ? format_dec(static_cast<DU64>(each.gained))
                                   : std::string("-"),
                   attrs({ { "tone", "muted" } })),
             label(each.rewrite) }));
@@ -2270,8 +2270,8 @@ element_template operations_tab(
                                 "probe.")
                   : format_dec(_model.preview.rows.size()) +
                         " symbol(s). Collisions: " +
-                        format_dec(static_cast<u64>(before)) + " bit(s) " +
-                        "before, " + format_dec(static_cast<u64>(after)) +
+                        format_dec(static_cast<DU64>(before)) + " bit(s) " +
+                        "before, " + format_dec(static_cast<DU64>(after)) +
                         " after."),
         flow_view(attrs({ { "height", 128.0 } })),
         table("preview",
@@ -2347,7 +2347,7 @@ element_template templates_tab(
 
     for (std::size_t i = 0; i < _model.doc.gen.templates.size(); ++i)
     {
-        const macro_template& made   = _model.doc.gen.templates[i];
+        const DMacroTemplate& made   = _model.doc.gen.templates[i];
         const std::string     prefix = format_dec(i) + ".";
 
         // a sheet's own kind: a wide sheet's templates, or a narrow one's
@@ -2375,7 +2375,7 @@ element_template templates_tab(
                                      "template.set",
                                      attrs({ { "target", prefix + "applies." +
                                                          format_dec(
-                                                             static_cast<u64>(
+                                                             static_cast<DU64>(
                                                                  k)) } })));
         }
 
@@ -2431,13 +2431,13 @@ element_template issues_tab(
 {
     templates rows;
 
-    for (const issue& each : _model.res.issues)
+    for (const DIssue& each : _model.res.issues)
     {
-        const resolved_row* where = _model.res.find(each.row);
+        const DResolvedRow* where = _model.res.find(each.row);
         const char*         level =
-            (each.level == severity::error)   ? "error"
-          : (each.level == severity::warning) ? "warning"
-                                              : "note";
+            (each.level == DSeverity::error)   ? "error"
+          : (each.level == DSeverity::warning) ? "warning"
+                                               : "note";
 
         // a sheet-wide issue is the environment's
         if (where == nullptr)
@@ -2532,7 +2532,7 @@ element_template grid_tab(
     // the cells: proportional, a row is as tall as its share of a cell's
     // width, and the cell height waits, unused, for that to be turned off;
     // the gap and the rounding wait for the cells to be boxes
-    const grid_settings& grid  = _model.doc.grid;
+    const DGridSettings& grid  = _model.doc.grid;
     templates            cells = setting_rows(_model, { "grid.fill",
                                                         "grid.square_cells",
                                                         "grid.cell_width" });
@@ -2645,9 +2645,9 @@ element_template columns_tab(
 
     for (std::size_t i = 0; i < _model.doc.segments.size(); ++i)
     {
-        const column_segment& each   = _model.doc.segments[i];
+        const DColumnSegment& each   = _model.doc.segments[i];
         const std::string     prefix = format_dec(i) + ".";
-        const rgba            colour = (each.colour != 0)
+        const DRgba           colour = (each.colour != 0)
                                            ? each.colour
                                            : _model.shown.colours.accent;
 
@@ -2722,12 +2722,12 @@ element_template display_tab(
     static const std::vector<std::string> PART_CHOICES = {
         "as the grid", "shown", "hidden" };
 
-    const std::vector<display_rule>& rules = _model.doc.grid.rules;
+    const std::vector<DDisplayRule>& rules = _model.doc.grid.rules;
     templates                        rows;
 
     for (std::size_t i = 0; i < rules.size(); ++i)
     {
-        const display_rule& each   = rules[i];
+        const DDisplayRule& each   = rules[i];
         const std::string   prefix = format_dec(i) + ".";
         templates           cells  = { label(rows_text(_model, each.rows)),
                                        label(bits_text(each.lsb,
@@ -2735,16 +2735,16 @@ element_template display_tab(
 
         for (int part = 0; part < SHOWN_PART_COUNT; ++part)
         {
-            const int  value  = rule_part(each, static_cast<shown_part>(part));
+            const int  value  = rule_part(each, static_cast<DShownPart>(part));
             const long choice = (value < 0) ? 0L : ( (value > 0) ? 1L : 2L );
 
             cells.push_back(combo(PART_CHOICES, choice, "display.edit",
                                   attrs({ { "target",
                                             prefix + format_dec(
-                                                static_cast<u64>(part)) },
+                                                static_cast<DU64>(part)) },
                                           { "key", prefix + "part" +
                                                    format_dec(
-                                                       static_cast<u64>(
+                                                       static_cast<DU64>(
                                                            part)) },
                                           { "width", 1.0 } })));
         }
@@ -2835,9 +2835,9 @@ element_template naming_tab(
 )
 {
     templates preview;
-    const row* selected = find_row(_model.doc, _model.ui.selection.empty()
+    const DRow* selected = find_row(_model.doc, _model.ui.selection.empty()
         ? 0 : _model.ui.selection.front());
-    const resolved_row* resolved = selected != nullptr
+    const DResolvedRow* resolved = selected != nullptr
         ? _model.res.find(selected->id) : nullptr;
 
     if (resolved != nullptr)
@@ -2924,7 +2924,7 @@ std::string tool_caption(
     const int count = _model.res.errors + _model.res.warnings;
 
     return "Issues" + ((count > 0)
-                           ? " (" + format_dec(static_cast<u64>(count)) + ")"
+                           ? " (" + format_dec(static_cast<DU64>(count)) + ")"
                            : std::string());
 }
 
@@ -3104,12 +3104,12 @@ element_template context_menu(
     }
     else if (ui.menu_kind == "row")
     {
-        const row*          r        = find_row(front.doc, ui.menu_row);
-        const resolved_row* resolved = front.res.find(ui.menu_row);
+        const DRow*         r        = find_row(front.doc, ui.menu_row);
+        const DResolvedRow* resolved = front.res.find(ui.menu_row);
         const long          id       = ui.menu_row;
         bool                issues   = false;
 
-        for (const issue& each : front.res.issues)
+        for (const DIssue& each : front.res.issues)
         {
             issues = ( (issues) || (each.row == ui.menu_row) );
         }
@@ -3182,7 +3182,7 @@ element_template context_menu(
               : (resolved->full.empty())  ? resolved->local
                                           : resolved->full;
             const std::string what =
-                many ? format_dec(static_cast<u64>(ui.selection.size())) +
+                many ? format_dec(static_cast<DU64>(ui.selection.size())) +
                            " rows selected"
               : ( (can_contain(*r)) &&
                   (!r->children.empty()) ) ? name + " and its rows"
@@ -3190,7 +3190,7 @@ element_template context_menu(
 
             items.push_back(separator());
             items.push_back(menu(many ? "Show in the rows selected"
-                               : (r->kind == row_kind::group)
+                               : (r->kind == DRowKind::group)
                                     ? "Show in this group"
                                : ( (can_contain(*r)) &&
                                    (!r->children.empty()) )
@@ -3215,7 +3215,7 @@ element_template context_menu(
                                                    ui.grid_rect_low,
                                                    ui.grid_rect_high,
                                                    format_dec(
-                                                       static_cast<u64>(
+                                                       static_cast<DU64>(
                                                            ui.grid_rect_rows
                                                                .size())) +
                                                        " rows")));
@@ -3241,9 +3241,9 @@ element_template context_menu(
                     { "msb", static_cast<long>(ui.menu_msb) } });
 
         items.push_back(label("bits " +
-                                  format_dec(static_cast<u64>(ui.menu_msb)) +
+                                  format_dec(static_cast<DU64>(ui.menu_msb)) +
                                   ".." +
-                                  format_dec(static_cast<u64>(ui.menu_lsb)),
+                                  format_dec(static_cast<DU64>(ui.menu_lsb)),
                               attrs({ { "tone", "muted" } })));
         items.push_back(separator());
         items.push_back(menu_item("Rename", "rename.segment", band));
@@ -3269,18 +3269,18 @@ element_template context_menu(
     {
         // a right-click on a probe or usage row: where it is shown, and how
         // many there are
-        const special_row* one = find_special(front.doc.grid,
+        const DSpecialRow* one = find_special(front.doc.grid,
                                               ui.menu_special);
 
         if (one != nullptr)
         {
             const long id    = one->id;
-            const bool probe = (one->kind == special_kind::probe);
+            const bool probe = (one->kind == DSpecialKind::probe);
 
             // place
             //   a "special.place" item, checked where the row is.
             auto place = [&items, id, one](const char*   _label,
-                                           special_place _where)
+                                           DSpecialPlace _where)
             {
                 items.push_back(menu_item(
                     _label,
@@ -3294,7 +3294,7 @@ element_template context_menu(
                             { "checked", one->place == _where },
                             { "enabled", ( (one->place != _where) ||
                                            (_where !=
-                                            special_place::tree) ) } })));
+                                            DSpecialPlace::tree) ) } })));
 
                 return;
             };
@@ -3302,9 +3302,9 @@ element_template context_menu(
             items.push_back(label(probe ? "the probe" : "the usage",
                                   attrs({ { "tone", "muted" } })));
             items.push_back(separator());
-            place("Pin to the top", special_place::top);
-            place("Pin to the bottom", special_place::bottom);
-            place("Among the rows", special_place::tree);
+            place("Pin to the top", DSpecialPlace::top);
+            place("Pin to the bottom", DSpecialPlace::bottom);
+            place("Among the rows", DSpecialPlace::tree);
             items.push_back(label(probe ? "drag it by its name to place it "
                                           "among the rows"
                                         : "drag it by its name into a group "
@@ -3435,7 +3435,7 @@ std::string dock_text(
     const workspace& _workspace
 )
 {
-    return format_dec(static_cast<u64>(dock_id(_workspace.id)));
+    return format_dec(static_cast<DU64>(dock_id(_workspace.id)));
 }
 
 // definition_key
@@ -3446,7 +3446,7 @@ std::string definition_key(
 )
 {
     return document_key(_document) + ".def" +
-           format_dec(static_cast<u64>(_index));
+           format_dec(static_cast<DU64>(_index));
 }
 
 /*
@@ -3524,7 +3524,7 @@ element_template definition_window(
 {
     const shell_state&       shell  = _view.shell;
     const workspace&         here   = shell.workspaces[shell.current];
-    const definition_source& source = _document.doc.definitions[_index];
+    const DDefinitionSource& source = _document.doc.definitions[_index];
     const std::string        key    = definition_key(_document.id, _index);
     const long               id     = static_cast<long>(_document.id);
     const std::size_t        slash  = source.path.find_last_of("/\\");
@@ -3534,7 +3534,7 @@ element_template definition_window(
 
     if (name.empty())
     {
-        name = "definitions " + format_dec(static_cast<u64>(_index) + 1);
+        name = "definitions " + format_dec(static_cast<DU64>(_index) + 1);
     }
 
     return dock_window(key,
@@ -3613,19 +3613,19 @@ element_template env_control(
 
     switch (found->kind)
     {
-        case setting_kind::flag:
+        case DSettingKind::flag:
             return toggle(found->label, value != 0.0, "set", base);
 
-        case setting_kind::choice:
+        case DSettingKind::choice:
             return combo(found->choices,
                          static_cast<long>(value),
                          "set",
                          ::djinterp::overlay(attrs({ { "width", 1.0 } }),
                                              base));
 
-        case setting_kind::colour:
+        case DSettingKind::colour:
         {
-            const rgba colour = static_cast<rgba>(value);
+            const DRgba colour = static_cast<DRgba>(value);
 
             return color_field(channel(colour, 0),
                                channel(colour, 1),
@@ -3772,7 +3772,7 @@ templates option_rows(
                 continue;
             }
 
-            rows.push_back((found->kind == setting_kind::flag)
+            rows.push_back((found->kind == DSettingKind::flag)
                                ? table_row({ label(""),
                                              env_control(_view.shell, path) })
                                : form_row(found->label,
@@ -3791,7 +3791,7 @@ templates option_rows(
         // a flag's label is its own; a line's says which line
         const std::string said = full_label(path, found->label);
 
-        rows.push_back((found->kind == setting_kind::flag)
+        rows.push_back((found->kind == DSettingKind::flag)
                            ? table_row({ label(""),
                                          setting_control(
                                              _view.front, path,
@@ -3934,8 +3934,8 @@ templates node_content(
 )
 {
     const node_draft& n     = _model.ui.node;
-    const row&        draft = n.draft;
-    const bool        group = (draft.kind == row_kind::group);
+    const DRow&       draft = n.draft;
+    const bool        group = (draft.kind == DRowKind::group);
     templates         top;
 
     // where it goes: the sheet's own rows, or a group or range
@@ -3945,7 +3945,7 @@ templates node_content(
 
     for (std::size_t i = 0; i < places.size(); ++i)
     {
-        const resolved_row* each = _model.res.find(places[i]);
+        const DResolvedRow* each = _model.res.find(places[i]);
 
         names.push_back( (places[i] == 0) ? std::string("the sheet's own rows")
                        : (each == nullptr) ? std::string("?")
@@ -3988,7 +3988,7 @@ templates node_content(
 
     if (!group)
     {
-        const resolved_row shown = n.resolves ? n.resolved : resolved_row{};
+        const DResolvedRow shown = n.resolves ? n.resolved : DResolvedRow{};
 
         for (element_template& each : definition_rows(_model, draft, shown,
                                                        "node."))
@@ -4015,14 +4015,14 @@ templates node_content(
         }
     }
 
-    for (const issue& each : n.issues)
+    for (const DIssue& each : n.issues)
     {
         result.push_back(level_label(each.message, each.level, true));
     }
 
     if (!n.refused.empty())
     {
-        result.push_back(level_label(n.refused, severity::error, true));
+        result.push_back(level_label(n.refused, DSeverity::error, true));
     }
 
     const bool can = n.refused.empty();
@@ -4079,15 +4079,15 @@ std::string status_text(
 {
     int symbols = 0;
 
-    for (const resolved_row& each : _model.res.rows)
+    for (const DResolvedRow& each : _model.res.rows)
     {
-        symbols += (each.kind == row_kind::symbol) ? 1 : 0;
+        symbols += (each.kind == DRowKind::symbol) ? 1 : 0;
     }
 
     std::string text = file_name(_model) + "    " +
-                       format_dec(static_cast<u64>(_model.doc.width)) +
+                       format_dec(static_cast<DU64>(_model.doc.width)) +
                        " bits    " +
-                       format_dec(static_cast<u64>(symbols)) +
+                       format_dec(static_cast<DU64>(symbols)) +
                        " symbol(s)    ";
 
     if ( (_model.res.errors == 0) &&
@@ -4097,9 +4097,9 @@ std::string status_text(
     }
     else
     {
-        text += format_dec(static_cast<u64>(_model.res.errors)) +
+        text += format_dec(static_cast<DU64>(_model.res.errors)) +
                 " error(s), " +
-                format_dec(static_cast<u64>(_model.res.warnings)) +
+                format_dec(static_cast<DU64>(_model.res.warnings)) +
                 " warning(s)";
     }
 
@@ -4107,7 +4107,7 @@ std::string status_text(
 
     if (selection.size() == 1)
     {
-        const resolved_row* chosen = _model.res.find(selection.front());
+        const DResolvedRow* chosen = _model.res.find(selection.front());
 
         if (chosen != nullptr)
         {
@@ -4117,7 +4117,7 @@ std::string status_text(
     }
     else if (selection.size() > 1)
     {
-        text += "    " + format_dec(static_cast<u64>(selection.size())) +
+        text += "    " + format_dec(static_cast<DU64>(selection.size())) +
                 " rows selected";
     }
 
@@ -4129,11 +4129,11 @@ std::string status_text(
          (ui.cursor_column >= 0)           &&
          (ui.cursor_column < _model.doc.width) )
     {
-        const int shown = (_model.doc.bits == numbering::lsb0)
+        const int shown = (_model.doc.bits == DNumbering::lsb0)
                               ? ui.cursor_column
                               : (_model.doc.width - 1 - ui.cursor_column);
 
-        text += "    bit " + format_dec(static_cast<u64>(shown));
+        text += "    bit " + format_dec(static_cast<DU64>(shown));
     }
 
     return text;
@@ -4220,7 +4220,7 @@ element_template options_window(
                                  i,
                                  attrs({ { "key", "options.page." +
                                                   format_dec(
-                                                      static_cast<u64>(i)) } })));
+                                                      static_cast<DU64>(i)) } })));
     }
 
     if (found)
@@ -4242,7 +4242,7 @@ element_template options_window(
             {
                 shown.push_back(separator(OPTIONS_PAGES[i]));
                 shown.push_back(form("options.found." +
-                                         format_dec(static_cast<u64>(i)),
+                                         format_dec(static_cast<DU64>(i)),
                                      option_rows(_view, hits),
                                      170.0));
             }
@@ -4277,7 +4277,7 @@ element_template options_window(
         }
 
         shown.push_back(form("options.page." +
-                                 format_dec(static_cast<u64>(page)),
+                                 format_dec(static_cast<DU64>(page)),
                              option_rows(_view, page_paths(page)),
                              170.0));
 

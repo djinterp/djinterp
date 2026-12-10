@@ -14,11 +14,12 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
-#include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"    // URL helpers
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"   // DTest's C face
+// djinterp
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"  // URL helpers
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp
@@ -34,7 +35,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 namespace net = ::djinterp::net;
 
 /*
@@ -42,7 +42,8 @@ same
   Whether two C strings hold the same text.
 */
 static
-bool same(
+bool
+same(
     const char* _text,
     const char* _expected
 )
@@ -56,7 +57,8 @@ every_method
   Whether each method's token, in any mix of case, yields that method.
 */
 static
-bool every_method()
+bool
+every_method()
 {
     static const struct
     {
@@ -97,7 +99,8 @@ every_scheme
 other tokens yield unknown.
 */
 static
-bool every_scheme()
+bool
+every_scheme()
 {
     static const struct
     {
@@ -135,7 +138,8 @@ header_lookup
 set_header replaces the first match in place or appends.
 */
 static
-bool header_lookup()
+bool
+header_lookup()
 {
     net::header_list list;
 
@@ -162,10 +166,8 @@ bool header_lookup()
                                "accept") == &list[2]) );
 }
 
-/*
-split_case
-  A URL split_url accepts, and the parts it must give.
-*/
+// split_case
+//   struct: a URL split_url accepts, and the parts it must give.
 struct split_case
 {
     const char* url;
@@ -180,7 +182,8 @@ split_one
   Whether split_url accepts a case's URL and splits it into the case's parts.
 */
 static
-bool split_one(
+bool
+split_one(
     const split_case& _case
 )
 {
@@ -201,7 +204,8 @@ and fragments as RFC 3986 does, and refuses, leaving its output alone, a
 URL that does not parse or has no authority.
 */
 static
-bool split_urls()
+bool
+split_urls()
 {
     static const split_case cases[] =
     {
@@ -250,10 +254,13 @@ bool split_urls()
 
 /*
 tests_http_helpers_names
-  The names to_string gives, and "" for an extension method.
+  Names.
+  Tests the following:
+  - DELETE's name, "" for an extension method, and HTTP/1.1's
 */
 static
-bool tests_http_helpers_names()
+bool
+tests_http_helpers_names()
 {
     const bool names = ( (same(net::to_string(net::http_method::delete_),
                                "DELETE")) &&
@@ -268,11 +275,14 @@ bool tests_http_helpers_names()
 
 /*
 tests_http_helpers_lenient
-  Methods found by name without regard to case; no extension method is
-found.
+  Lenient method names.
+  Tests the following:
+  - a method found by name without regard to case
+  - no extension method found
 */
 static
-bool tests_http_helpers_lenient()
+bool
+tests_http_helpers_lenient()
 {
     net::http_method::value method = net::http_method::get;
 
@@ -288,10 +298,14 @@ bool tests_http_helpers_lenient()
 
 /*
 tests_http_helpers_tokens
-  Every method and scheme token, in any mix of case.
+  Every method and scheme token.
+  Tests the following:
+  - each method's token, in any mix of case, yields that method
+  - each scheme's token likewise, and other tokens yield unknown
 */
 static
-bool tests_http_helpers_tokens()
+bool
+tests_http_helpers_tokens()
 {
     const bool tokens = ( (every_method()) &&
                           (every_scheme()) );
@@ -302,10 +316,14 @@ bool tests_http_helpers_tokens()
 
 /*
 tests_http_helpers_statuses
-  The status classes, none below 100, and reason phrases.
+  Classes and phrases.
+  Tests the following:
+  - 404 a client error, 200 successful, and 99 none
+  - reason phrases by status and by code
 */
 static
-bool tests_http_helpers_statuses()
+bool
+tests_http_helpers_statuses()
 {
     const bool statuses = ( (net::classify(404) ==
                              net::http_status_class::client_error) &&
@@ -324,10 +342,13 @@ bool tests_http_helpers_statuses()
 
 /*
 tests_http_helpers_tables
-  The constant namespaces hold http.h's literals.
+  Constant tables.
+  Tests the following:
+  - Accept, Content-Type and application/json as http.h has them
 */
 static
-bool tests_http_helpers_tables()
+bool
+tests_http_helpers_tables()
 {
     const bool tables = ( (same(net::http_field::accept,
                                 "Accept"))       &&
@@ -342,10 +363,14 @@ bool tests_http_helpers_tables()
 
 /*
 tests_http_helpers_headers
-  Header names match without regard to case.
+  Header lookup.
+  Tests the following:
+  - header names matching in any mix of ASCII case, and only so
+  - set_header replacing the first match in place, or appending
 */
 static
-bool tests_http_helpers_headers()
+bool
+tests_http_helpers_headers()
 {
     return D_TESTS_NET_CHECK(header_lookup(),
                              "header lookup");
@@ -353,10 +378,16 @@ bool tests_http_helpers_headers()
 
 /*
 tests_http_helpers_urls
-  URLs split as RFC 3986 reads them.
+  URL splitting.
+  Tests the following:
+  - split_url reading IP literals and zones, userinfo, ports, queries and
+    fragments as RFC 3986 does
+  - a URL that does not parse, or has no authority, refused, the output left
+    alone
 */
 static
-bool tests_http_helpers_urls()
+bool
+tests_http_helpers_urls()
 {
     return D_TESTS_NET_CHECK(split_urls(),
                              "URL splitting");
@@ -367,20 +398,28 @@ main
   Runs the seven checks through DTest, a test each, in the order they were
 reported in; DTest reports each test and the tally.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_http_helpers_names, "names"),
-        D_TEST_CASE(tests_http_helpers_lenient, "lenient method names"),
-        D_TEST_CASE(tests_http_helpers_tokens, "every method and scheme token"),
-        D_TEST_CASE(tests_http_helpers_statuses, "classes and phrases"),
-        D_TEST_CASE(tests_http_helpers_tables, "constant tables"),
-        D_TEST_CASE(tests_http_helpers_headers, "header lookup"),
-        D_TEST_CASE(tests_http_helpers_urls, "URL splitting")
+        D_TEST_CASE(tests_http_helpers_names,
+                    "names"),
+        D_TEST_CASE(tests_http_helpers_lenient,
+                    "lenient method names"),
+        D_TEST_CASE(tests_http_helpers_tokens,
+                    "every method and scheme token"),
+        D_TEST_CASE(tests_http_helpers_statuses,
+                    "classes and phrases"),
+        D_TEST_CASE(tests_http_helpers_tables,
+                    "constant tables"),
+        D_TEST_CASE(tests_http_helpers_headers,
+                    "header lookup"),
+        D_TEST_CASE(tests_http_helpers_urls,
+                    "URL splitting")
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
     {

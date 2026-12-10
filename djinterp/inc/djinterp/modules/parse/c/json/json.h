@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/parse/c/json/json.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -253,11 +253,25 @@ enum dj_parse_json_event_kind
 // fraction, with an exponent. A number with none of the last two is written
 // as an integer. DUPLICATE is json_tree.h's, for a member whose name an
 // earlier member of its object has.
+// D_PARSE_JSON_FLAG_ESCAPED
+//   constant: a string or a name with an escape, its text decoded.
 #define D_PARSE_JSON_FLAG_ESCAPED    0x01u
+// D_PARSE_JSON_FLAG_REPLACED
+//   constant: an escaped string in which U+FFFD stands for an unpaired
+// surrogate.
 #define D_PARSE_JSON_FLAG_REPLACED   0x02u
+// D_PARSE_JSON_FLAG_NEGATIVE
+//   constant: a number with a minus sign.
 #define D_PARSE_JSON_FLAG_NEGATIVE   0x04u
+// D_PARSE_JSON_FLAG_FRACTION
+//   constant: a number with a fraction.
 #define D_PARSE_JSON_FLAG_FRACTION   0x08u
+// D_PARSE_JSON_FLAG_EXPONENT
+//   constant: a number with an exponent.
 #define D_PARSE_JSON_FLAG_EXPONENT   0x10u
+// D_PARSE_JSON_FLAG_DUPLICATE
+//   constant: a member whose name an earlier member of its object has
+// (json_tree.h).
 #define D_PARSE_JSON_FLAG_DUPLICATE  0x20u
 
 
@@ -268,7 +282,12 @@ enum dj_parse_json_event_kind
 //   constant: IJSON: the two conditions RFC 8259 leaves to the reader, an
 // unpaired surrogate and a name given twice in one object, are errors, as
 // I-JSON (RFC 7493) has them, rather than warnings.
+// D_PARSE_JSON_OPT_NONE
+//   constant: no reader option.
 #define D_PARSE_JSON_OPT_NONE        0x0000u
+// D_PARSE_JSON_OPT_IJSON
+//   constant: an unpaired surrogate and a name given twice are errors, as
+// I-JSON has them.
 #define D_PARSE_JSON_OPT_IJSON       0x0001u
 
 // 1.3.2
@@ -299,7 +318,9 @@ enum dj_parse_json_integer_status
 // 2.  TYPES
 //==============================================================================
 
-// 2.1
+
+// 2.1    dj_parse_json_event
+//------------------------------------------------------------------------------
 // dj_parse_json_event
 //   struct: one event. `depth` is how many containers are open around it,
 // 0 at the top: a container's begin and end events stand at the depth of
@@ -319,7 +340,8 @@ struct dj_parse_json_event
     uint32_t             size;
 };
 
-// 2.2
+// 2.2    dj_parse_json_reader
+//------------------------------------------------------------------------------
 // dj_parse_json_reader
 //   struct: a reader: where it stands in its source, what may come next, and
 // what is open. Initialize it with d_parse_json_reader_init; its members are
@@ -345,7 +367,8 @@ struct dj_parse_json_reader
     uint8_t                    nest[D_PARSE_JSON_NEST_BYTES];
 };
 
-// 2.3
+// 2.3    dj_parse_json_integer
+//------------------------------------------------------------------------------
 // dj_parse_json_integer
 //   struct: an integer as a magnitude, `high` and `low`, and a sign, so the
 // struct is the same in C and every C++, whether or not a build can spell a
@@ -363,6 +386,7 @@ struct dj_parse_json_integer
 // 3.  OPERATIONS
 //==============================================================================
 
+
 // 3.1    The reader
 //------------------------------------------------------------------------------
 /**
@@ -373,7 +397,8 @@ struct dj_parse_json_integer
  * @param[in]  _sink     where its diagnostics go; may be NULL.
  * @param[in]  _options  D_PARSE_JSON_OPT_* bits.
  */
-void d_parse_json_reader_init(
+void
+d_parse_json_reader_init(
     struct dj_parse_json_reader* _reader,
     const struct dj_source*      _source,
     struct dj_parse_diag_sink*   _sink,
@@ -387,7 +412,8 @@ void d_parse_json_reader_init(
  * @param[in]     _scratch   the buffer; NULL takes it away.
  * @param[in]     _capacity  its size in bytes.
  */
-void d_parse_json_reader_scratch(
+void
+d_parse_json_reader_scratch(
     struct dj_parse_json_reader* _reader,
     char*                        _scratch,
     uint32_t                     _capacity
@@ -401,7 +427,8 @@ void d_parse_json_reader_scratch(
  * @param[in,out] _reader  the reader, before its first event.
  * @param[in]     _limit   the most containers that may be open at once.
  */
-void d_parse_json_reader_depth(
+void
+d_parse_json_reader_depth(
     struct dj_parse_json_reader* _reader,
     uint32_t                     _limit
 );
@@ -413,11 +440,11 @@ void d_parse_json_reader_depth(
  * @param[out]    _event   the event; may be NULL to read past one.
  * @return the event's kind, enum dj_parse_json_event_kind.
  */
-int d_parse_json_next(
+int
+d_parse_json_next(
     struct dj_parse_json_reader* _reader,
     struct dj_parse_json_event*  _event
 );
-
 
 // 3.2    Strings
 //------------------------------------------------------------------------------
@@ -433,7 +460,8 @@ int d_parse_json_next(
  * @param[in]  _capacity  its size; no NUL is written.
  * @return the decoded size, which is written only where it fits.
  */
-uint32_t d_parse_json_string_decode(
+uint32_t
+d_parse_json_string_decode(
     const char* _text,
     uint32_t    _size,
     char*       _out,
@@ -450,13 +478,13 @@ uint32_t d_parse_json_string_decode(
  * @return true when the text was written; false for another kind of event,
  *         or a buffer too small.
  */
-bool d_parse_json_event_decode(
+bool
+d_parse_json_event_decode(
     const struct dj_parse_json_reader* _reader,
     const struct dj_parse_json_event*  _event,
     char*                              _out,
     uint32_t                           _capacity
 );
-
 
 // 3.3    Integers
 //------------------------------------------------------------------------------
@@ -470,7 +498,8 @@ bool d_parse_json_event_decode(
  * @param[out] _out   the integer, written only for EXACT.
  * @return enum dj_parse_json_integer_status.
  */
-int d_parse_json_integer(
+int
+d_parse_json_integer(
     const char*                   _text,
     uint32_t                      _size,
     struct dj_parse_json_integer* _out
@@ -483,7 +512,8 @@ int d_parse_json_integer(
  * @param[out] _out      the value, written only where it fits.
  * @return true when it fits.
  */
-bool d_parse_json_integer_i32(
+bool
+d_parse_json_integer_i32(
     const struct dj_parse_json_integer* _integer,
     int32_t*                            _out
 );

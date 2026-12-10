@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]       concurrency_strategy_tags_tests_reclamation.cpp
-//   Section II (d): reclamation_obligation - what a container owes when a cell
+//   Section II (d): DReclamationObligation - what a container owes when a cell
 // is freed while other agents are running.
 //
 //   Six disciplines, 0..5.  Two of the header's sentences are testable claims
@@ -36,10 +36,10 @@ namespace
 {
     // obligation
     //   type: the reclamation obligation, spelled short.  The tests that are
-    // ABOUT the type still name it in full (reclamation_obligation); the
+    // ABOUT the type still name it in full (DReclamationObligation); the
     // shorthand is for the ENUMERATORS, whose comparisons would otherwise
     // carry more qualification than content.
-    using obligation = reclamation_obligation;
+    using obligation = DReclamationObligation::value;
 
     // sound_for_lock_free_freeing
     //   trait: a policy keyed on the OBLIGATION as a non-type template
@@ -56,8 +56,8 @@ namespace
 
     // hazard
     //   type: a local entity deliberately named for one of the obligations.
-    // It compiles, and it is unrelated to both reclamation_obligation::hazard
-    // and hazard_strategy_tag - because the enum is SCOPED, so the word
+    // It compiles, and it is unrelated to both DReclamationObligation::hazard
+    // and DHazardStrategyTag - because the enum is SCOPED, so the word
     // `hazard` was never injected into namespace djinterp for it to collide
     // with.  (The same goes for `none`, `individual` and `collector`.)
     struct hazard
@@ -90,26 +90,31 @@ bool tests_reclamation_enumerator_values()
 
 /*
 tests_reclamation_is_scoped
-  it is an `enum class`.
+  the obligation is scoped by a struct (decision 3.4): an unscoped enum,
+  `value`, inside DReclamationObligation, so it is usable in C++98.
   Tests the following:
-  - no implicit conversion to int, to its underlying type, or to bool
-  - no implicit conversion from int
+  - DReclamationObligation is a class, the scope, and DReclamationObligation::value an enumeration
+  - no implicit conversion FROM int, so an int cannot pass for one
+  - DReclamationObligation::value converts to int, its underlying type and bool, as an unscoped
+    enum does: the price of C++98 use, which an enum class would not pay
+  - its enumerators are reached only as DReclamationObligation::x, so they collide with no
+    other name in namespace djinterp
 */
 bool tests_reclamation_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<reclamation_obligation>::type;
+        typename std::underlying_type<DReclamationObligation::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<reclamation_obligation>::value                &&
-          std::is_enum<reclamation_obligation>::value                         &&
-          !std::is_convertible<reclamation_obligation, int>::value            &&
-          !std::is_convertible<reclamation_obligation,
-                               underlying_type>::value                        &&
-          !std::is_convertible<reclamation_obligation, bool>::value           &&
-          !std::is_convertible<int, reclamation_obligation>::value );
+        ( std::is_class<DReclamationObligation>::value                &&
+          std::is_enum<DReclamationObligation::value>::value                         &&
+          std::is_convertible<DReclamationObligation::value, int>::value            &&
+          std::is_convertible<DReclamationObligation::value,
+                                underlying_type>::value                        &&
+          std::is_convertible<DReclamationObligation::value, bool>::value           &&
+          !std::is_convertible<int, DReclamationObligation::value>::value );
 
-    static_assert(scoped, "reclamation_obligation must be a scoped enum");
+    static_assert(scoped, "DReclamationObligation must scope an enum named value");
 
     return scoped;
 }
@@ -118,21 +123,22 @@ bool tests_reclamation_is_scoped()
 tests_reclamation_underlying_type
   the obligation's representation.
   Tests the following:
-  - the underlying type is int, as for the rest of the vocabulary
-  - sizeof and alignof match int's - six values do not shrink the type
+  - the underlying type is an integer type. With no fixed base, an unscoped
+    enum's is the implementation's pick (GCC picks unsigned int when every
+    enumerator is non-negative), so the test asks no more than that
 */
 bool tests_reclamation_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<reclamation_obligation>::type;
+        typename std::underlying_type<DReclamationObligation::value>::type;
 
-    D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
+    D_CONSTEXPR bool is_int = std::is_integral<underlying_type>::value;
 
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(reclamation_obligation)  == sizeof(int)) &&
-          (alignof(reclamation_obligation) == alignof(int)) );
+        ( (sizeof(DReclamationObligation::value)  == sizeof(int)) &&
+          (alignof(DReclamationObligation::value) == alignof(int)) );
 
-    static_assert(is_int, "reclamation_obligation must be backed by int");
+    static_assert(is_int, "DReclamationObligation::value must be backed by an integer");
 
     return (is_int && same_as_int);
 }
@@ -344,18 +350,22 @@ bool tests_reclamation_has_exactly_six_obligations()
 }
 
 /*
-tests_reclamation_out_of_range_value_falls_through
-  a value outside the six names is still a value of the type.
+tests_reclamation_unnamed_value_falls_through
+  a value of the type that no enumerator names.
   Tests the following:
-  - casting 11 to the obligation is well-defined and round-trips unchanged
-  - it falls through the switch to the default arm
+  - an unscoped enum with no fixed base holds the values of the smallest
+    bit-field that fits its enumerators, so 7 is a value of the type here,
+    though no enumerator names it (a cast beyond that range would be
+    undefined behaviour, and is not tested)
+  - such a value round-trips through the cast unchanged
+  - it falls through the switch to the default arm, which is why the default
+    arm exists at all, and it still orders after collector
 */
-bool tests_reclamation_out_of_range_value_falls_through()
+bool tests_reclamation_unnamed_value_falls_through()
 {
-    const obligation unnamed =
-        static_cast<obligation>(11);
+    const obligation unnamed = static_cast<obligation>(7);
 
-    const bool value_survives = (underlying(unnamed) == 11);
+    const bool value_survives = (underlying(unnamed) == 7);
     const bool falls_through  = (reclamation_name(unnamed) == nullptr);
     const bool still_ordered  = (unnamed > obligation::collector);
 
@@ -369,10 +379,10 @@ tests_reclamation_enumerators_do_not_collide_with_the_tags
   the scoping keeps six very generic words out of namespace djinterp.
   Tests the following:
   - a local type may be named `hazard` with no ambiguity, because the
-    obligation is reachable only as reclamation_obligation::hazard
-  - that local `hazard` is neither the obligation nor hazard_strategy_tag
-  - the tag names themselves are untouched: hazard_strategy_tag and
-    none_strategy_tag still name their one-byte tag types
+    obligation is reachable only as DReclamationObligation::hazard
+  - that local `hazard` is neither the obligation nor DHazardStrategyTag
+  - the tag names themselves are untouched: DHazardStrategyTag and
+    DNoneStrategyTag still name their one-byte tag types
   An unscoped enum here would have injected `none`, `individual`,
   `reference_count`, `grace_period`, `hazard` and `collector` into the
   namespace of every consumer of this header.
@@ -380,21 +390,21 @@ tests_reclamation_enumerators_do_not_collide_with_the_tags
 bool tests_reclamation_enumerators_do_not_collide_with_the_tags()
 {
     D_CONSTEXPR bool the_local_name_is_free =
-        ( std::is_class<hazard>::value                       &&
-          !std::is_same<hazard, hazard_strategy_tag>::value  &&
+        ( std::is_class<hazard>::value                      &&
+          !std::is_same<hazard, DHazardStrategyTag>::value  &&
           !std::is_enum<hazard>::value );
 
     D_CONSTEXPR bool the_obligation_is_qualified =
         ( std::is_enum<
               decltype(obligation::hazard)>::value &&
           std::is_same<decltype(obligation::hazard),
-                       reclamation_obligation>::value );
+                       DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool the_tags_are_untouched =
-        ( (sizeof(hazard_strategy_tag) == 1) &&
-          (sizeof(none_strategy_tag)   == 1) &&
-          is_strategy_tag<hazard_strategy_tag>::value &&
-          is_strategy_tag<none_strategy_tag>::value );
+        ( (sizeof(DHazardStrategyTag) == 1) &&
+          (sizeof(DNoneStrategyTag)   == 1) &&
+          is_strategy_tag<DHazardStrategyTag>::value &&
+          is_strategy_tag<DNoneStrategyTag>::value );
 
     const bool the_obligation_still_reads =
         (underlying(obligation::hazard) == 4);

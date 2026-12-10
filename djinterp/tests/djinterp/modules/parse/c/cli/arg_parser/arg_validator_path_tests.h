@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_VALIDATOR_PATH_TESTS_H
@@ -35,22 +35,33 @@
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
 
 // 1.  EXISTENCE AND SEARCH
-bool d_tests_arg_path_existence(void);
-bool d_tests_arg_path_search(void);
+bool
+d_tests_arg_path_existence(void);
+
+bool
+d_tests_arg_path_search(void);
 
 // 2.  PERMISSIONS AND SIZE
-bool d_tests_arg_path_permissions(void);
-bool d_tests_arg_path_size(void);
+bool
+d_tests_arg_path_permissions(void);
+
+bool
+d_tests_arg_path_size(void);
 
 // 3.  NAMES
-bool d_tests_arg_path_system(void);
-bool d_tests_arg_path_utf8(void);
+bool
+d_tests_arg_path_system(void);
+
+bool
+d_tests_arg_path_utf8(void);
 
 // 4.  CONSTRUCTION AND COMPLETION
-bool d_tests_arg_path_construction(void);
+bool
+d_tests_arg_path_construction(void);
 
 // 5.  IN A PARSE
-bool d_tests_arg_path_in_a_parse(void);
+bool
+d_tests_arg_path_in_a_parse(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_path[];

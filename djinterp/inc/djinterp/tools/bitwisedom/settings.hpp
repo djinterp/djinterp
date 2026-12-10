@@ -57,25 +57,28 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Kinds
-         1.  setting_kind
+         1.  DSettingKind
     2.  Choices of note
          1.  NAMES_BY_VALUE
 2.  THE REGISTRY
     ------------
-    1.  sheet_setting
-    2.  sheet_settings / find_sheet_setting
-    3.  is_preference
+    1.  The registry
+         1.  DSheetSetting
+         2.  sheet_settings / find_sheet_setting
+         3.  is_preference
 3.  AS TEXT
     -------
-    1.  setting_text
-    2.  set_setting
-    3.  setting_values
+    1.  As text
+         1.  setting_text
+         2.  set_setting
+         3.  setting_values
 4.  BY THE FILE'S PATHS
     -------------------
-    1.  sheet_file_paths
-    2.  sheet_file_value
-    3.  set_sheet_file_value
-    4.  compact_json
+    1.  By the file's paths
+         1.  sheet_file_paths
+         2.  sheet_file_value
+         3.  set_sheet_file_value
+         4.  compact_json
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_SETTINGS_HPP
@@ -92,8 +95,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./json.hpp"   // json_value
-#include "./sheet.hpp"  // sheet, rgba
+#include "./json.hpp"   // DJsonValue
+#include "./sheet.hpp"  // DSheet, DRgba
 
 
 namespace bitwisedom
@@ -108,9 +111,9 @@ namespace bitwisedom
 // 1.1    Kinds
 //------------------------------------------------------------------------------
 // 1.1.1
-// setting_kind
+// DSettingKind
 //   enum: what a setting holds, and so how it is edited and written.
-enum class setting_kind
+enum class DSettingKind
 {
     flag,
     integer,
@@ -125,7 +128,7 @@ enum class setting_kind
 // 1.2.1
 // NAMES_BY_VALUE
 //   constant: the first choice of "grid.names_by" that lists the symbols
-// column's rows by value - one choice for each value_form, in its order.
+// column's rows by value - one choice for each DValueForm, in its order.
 // The two before it list them by symbol name and by name.
 const int NAMES_BY_VALUE = 2;
 
@@ -135,8 +138,10 @@ const int NAMES_BY_VALUE = 2;
 //==============================================================================
 
 
+// 2.1    The registry
+//------------------------------------------------------------------------------
 // 2.1.1
-// sheet_setting
+// DSheetSetting
 //   struct: one sheet-wide setting. `read` gives a flag as 0 or 1, an
 // integer as itself, a choice as its index, a real as its value and a
 // colour as its packed bits; `write` takes the same, held to the setting's
@@ -146,38 +151,60 @@ const int NAMES_BY_VALUE = 2;
 // a setting the theme and scheme choose while the sheet holds none of its
 // own - a colour while it is 0, a real while it is below its bounds, which
 // `write` takes as -1 - whose text is then `auto`.
-struct sheet_setting
+struct DSheetSetting
 {
-    std::string                                       path;
-    std::string                                       label;
-    setting_kind                                      kind = setting_kind::flag;
-    double                                            low  = 0.0;
-    double                                            high = 1.0;
-    bool                                              automatic = false;
-    std::vector<std::string>                          choices;
-    std::vector<std::string>                          words;
-    std::string                                       help;
-    std::function<double(const sheet&)>               read;
-    std::function<std::string(const sheet&)>          read_text;
-    std::function<void(sheet&, double)>               write;
-    std::function<void(sheet&, const std::string&)>   write_text;
+    std::string                               path;
+    std::string                               label;
+    DSettingKind                              kind      = DSettingKind::flag;
+    double                                    low       = 0.0;
+    double                                    high      = 1.0;
+    bool                                      automatic = false;
+    std::vector<std::string>                  choices;
+    std::vector<std::string>                  words;
+    std::string                               help;
+    std::function<double(const DSheet&)>      read;
+    std::function<std::string(const DSheet&)> read_text;
+    std::function<void(DSheet&, double)>      write;
+    std::function<void(DSheet&, const std::string&)> write_text;
 };
 
 // 2.1.2
 // sheet_settings / find_sheet_setting
-//   functions: the table, in the order the window's panels list it; and
-// one entry by its path, nullptr when no setting has it.
-D_NODISCARD const std::vector<sheet_setting>& sheet_settings();
-D_NODISCARD const sheet_setting* find_sheet_setting(
+/**
+ * @brief The sheet settings' table, in the order the window's panels list it;
+ *        made the first time it is asked for.
+ *
+ * @return the table.
+ */
+D_NODISCARD
+const std::vector<DSheetSetting>&
+sheet_settings();
+
+/**
+ * @brief Finds a sheet setting by its path.
+ *
+ * @param[in] _path  the path.
+ * @return the entry; nullptr when no setting has it.
+ */
+D_NODISCARD
+const DSheetSetting*
+find_sheet_setting(
     const std::string& _path
 );
 
 // 2.1.3
 // is_preference
-//   predicate: whether a setting is a preference - how a sheet is drawn and
-// written, which a settings file carries from sheet to sheet - rather than
-// its content: its title, width, affixes and names are its own.
-D_NODISCARD bool is_preference(
+/**
+ * @brief Says whether a setting is a preference - how a sheet is drawn and
+ *        written, which a settings file carries from sheet to sheet - rather
+ *        than its content: its title, width, affixes and names are its own.
+ *
+ * @param[in] _path  the setting's path.
+ * @return whether it is.
+ */
+D_NODISCARD
+bool
+is_preference(
     const std::string& _path
 );
 
@@ -187,13 +214,23 @@ D_NODISCARD bool is_preference(
 //==============================================================================
 
 
+// 3.1    As text
+//------------------------------------------------------------------------------
 // 3.1.1
 // setting_text
-//   function: a setting's value as text: true or false, a number, a word,
-// #RRGGBBAA, the text itself, or auto, the theme's and scheme's choice.
-D_NODISCARD std::string setting_text(
-    const sheet_setting& _setting,
-    const sheet&         _sheet
+/**
+ * @brief Writes a setting's value as text: true or false, a number, a word,
+ *        #RRGGBBAA, the text itself, or auto, the theme's and scheme's choice.
+ *
+ * @param[in] _setting  the setting.
+ * @param[in] _sheet    the sheet it is read from.
+ * @return the text.
+ */
+D_NODISCARD
+std::string
+setting_text(
+    const DSheetSetting& _setting,
+    const DSheet&        _sheet
 );
 
 // 3.1.2
@@ -217,20 +254,29 @@ D_NODISCARD std::string setting_text(
  *         was, for a value of the wrong form or outside the setting's
  *         bounds.
  */
-D_NODISCARD bool set_setting(
-    sheet&               _sheet,
-    const sheet_setting& _setting,
+D_NODISCARD
+bool
+set_setting(
+    DSheet&              _sheet,
+    const DSheetSetting& _setting,
     const std::string&   _value,
     std::string&         _error
 );
 
 // 3.1.3
 // setting_values
-//   function: what values a setting takes, as help and a refusal say it:
-// "true or false", "an integer from 2 to 32", "lsb0 or msb0", "a number
-// from 0 to 1, or auto".
-D_NODISCARD std::string setting_values(
-    const sheet_setting& _setting
+/**
+ * @brief Says what values a setting takes, as help and a refusal say it: "true
+ *        or false", "an integer from 2 to 32", "lsb0 or msb0", "a number from 0
+ *        to 1, or auto".
+ *
+ * @param[in] _setting  the setting.
+ * @return the words, joined as English joins a list.
+ */
+D_NODISCARD
+std::string
+setting_values(
+    const DSheetSetting& _setting
 );
 
 
@@ -239,13 +285,22 @@ D_NODISCARD std::string setting_values(
 //==============================================================================
 
 
+// 4.1    By the file's paths
+//------------------------------------------------------------------------------
 // 4.1.1
 // sheet_file_paths
-//   function: every path a sheet's file holds, each member and each element
-// of an array, in the file's order: `format`, `version`, ..., `rows`,
-// `rows.0`, `rows.0.id`, ...
-D_NODISCARD std::vector<std::string> sheet_file_paths(
-    const sheet& _sheet
+/**
+ * @brief Lists every path a sheet's file holds, each member and each element of
+ *        an array, in the file's order: `format`, `version`, ..., `rows`,
+ *        `rows.0`, `rows.0.id`, ...
+ *
+ * @param[in] _sheet  the sheet.
+ * @return the paths.
+ */
+D_NODISCARD
+std::vector<std::string>
+sheet_file_paths(
+    const DSheet& _sheet
 );
 
 // 4.1.2
@@ -259,10 +314,12 @@ D_NODISCARD std::vector<std::string> sheet_file_paths(
  * @param[out] _value  the value, when the file holds the path.
  * @return `true` if the file holds the path.
  */
-D_NODISCARD bool sheet_file_value(
-    const sheet&       _sheet,
+D_NODISCARD
+bool
+sheet_file_value(
+    const DSheet&      _sheet,
     const std::string& _path,
-    json_value&        _value
+    DJsonValue&        _value
 );
 
 // 4.1.3
@@ -285,8 +342,10 @@ D_NODISCARD bool sheet_file_value(
  *         form, a sheet the file's object no longer makes, or a value the
  *         sheet does not keep.
  */
-D_NODISCARD bool set_sheet_file_value(
-    sheet&             _sheet,
+D_NODISCARD
+bool
+set_sheet_file_value(
+    DSheet&            _sheet,
     const std::string& _path,
     const std::string& _value,
     std::string&       _error
@@ -294,10 +353,18 @@ D_NODISCARD bool set_sheet_file_value(
 
 // 4.1.4
 // compact_json
-//   function: a value as one line of JSON, as `bitwisedom get` prints an
-// array or an object a path names; a scalar as write_json writes it.
-D_NODISCARD std::string compact_json(
-    const json_value& _value
+/**
+ * @brief Writes a value as one line of JSON, as `bitwisedom get` prints an
+ *        array or an object a path names.
+ *
+ * @param[in] _value  the value.
+ * @return the line: a scalar as write_json writes it, its line's end aside; an
+ *         array or an object, its parts so, joined without blanks.
+ */
+D_NODISCARD
+std::string
+compact_json(
+    const DJsonValue& _value
 );
 
 

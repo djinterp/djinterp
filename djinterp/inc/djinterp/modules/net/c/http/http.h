@@ -16,11 +16,29 @@
 *   Transfers go through libcurl (net/curl/curl.h) for now. Someday djinterp's
 * HTTP will hold a native implementation as well, beside it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/http/http.h"
+*     enum dj_http_method m;
+*     if (d_http_method_parse(name, &m) == D_HTTP_OK &&
+*         d_http_method_is_idempotent(m))
+*         ...
+*   and d_http_status_parse, d_http_status_reason and the field-syntax checks
+* the same way. Nothing allocates or blocks.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/http/http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -95,15 +113,15 @@ TABLE OF CONTENTS
     2.  Mapping
 */
 
-#ifndef DJINTERP_C_NET_HTTP_HTTP_H
-#define DJINTERP_C_NET_HTTP_HTTP_H 1
+#ifndef DJINTERP_C_NET_HTTP_H
+#define DJINTERP_C_NET_HTTP_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "../net_common.h"             // dj_net_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "../net_common.h"                   // dj_net_error
 
 
 D_EXTERN_C_BEGIN
@@ -448,7 +466,8 @@ enum dj_http_error
 //------------------------------------------------------------------------------
 // d_http_method_name - a method's name, or NULL for D_HTTP_METHOD_OTHER,
 // whose name only the caller has
-const char* d_http_method_name(
+const char*
+d_http_method_name(
     enum dj_http_method _method
 );
 
@@ -461,7 +480,8 @@ const char* d_http_method_name(
  * @return D_HTTP_OK, D_HTTP_ERROR_INVALID_ARGUMENT, or D_HTTP_ERROR_METHOD when
  *         the text is not a token.
  */
-enum dj_http_error d_http_method_parse(
+enum dj_http_error
+d_http_method_parse(
     struct dj_pack_text  _text,
     enum dj_http_method* _out
 );
@@ -470,10 +490,13 @@ enum dj_http_error d_http_method_parse(
 //------------------------------------------------------------------------------
 // safe and idempotent (RFC 9110, 9.2.1 and 9.2.2); D_HTTP_METHOD_OTHER is
 // neither, since nothing is known of it
-bool d_http_method_is_safe(
+bool
+d_http_method_is_safe(
     enum dj_http_method _method
 );
-bool d_http_method_is_idempotent(
+
+bool
+d_http_method_is_idempotent(
     enum dj_http_method _method
 );
 
@@ -487,7 +510,8 @@ bool d_http_method_is_idempotent(
 //------------------------------------------------------------------------------
 // d_http_version_name - "HTTP/1.0", "HTTP/1.1", "HTTP/2", or "HTTP/3"; NULL
 // for D_HTTP_VERSION_UNKNOWN
-const char* d_http_version_name(
+const char*
+d_http_version_name(
     enum dj_http_version _version
 );
 
@@ -502,7 +526,8 @@ const char* d_http_version_name(
  * @return D_HTTP_OK, D_HTTP_ERROR_INVALID_ARGUMENT, or D_HTTP_ERROR_VERSION for
  *         any other text, including a major version other than 1.
  */
-enum dj_http_error d_http_version_parse(
+enum dj_http_error
+d_http_version_parse(
     struct dj_pack_text   _text,
     enum dj_http_version* _out
 );
@@ -516,7 +541,8 @@ enum dj_http_error d_http_version_parse(
 // 5.1    Validity and parsing
 //------------------------------------------------------------------------------
 // d_http_status_is_valid - whether a number is a status code, 100 to 599
-bool d_http_status_is_valid(
+bool
+d_http_status_is_valid(
     unsigned int _status
 );
 
@@ -528,7 +554,8 @@ bool d_http_status_is_valid(
  * @param[out] _out   receives the code.
  * @return D_HTTP_OK, D_HTTP_ERROR_INVALID_ARGUMENT, or D_HTTP_ERROR_STATUS.
  */
-enum dj_http_error d_http_status_parse(
+enum dj_http_error
+d_http_status_parse(
     struct dj_pack_text _text,
     unsigned int*       _out
 );
@@ -538,10 +565,13 @@ enum dj_http_error d_http_status_parse(
 // class - by the first digit, D_HTTP_STATUS_CLASS_NONE for a number that is
 // no status code; reason - the registered phrase, or "" for a code with
 // none registered, and never NULL
-enum dj_http_status_class d_http_status_class_of(
+enum dj_http_status_class
+d_http_status_class_of(
     unsigned int _status
 );
-const char* d_http_status_reason(
+
+const char*
+d_http_status_reason(
     unsigned int _status
 );
 
@@ -551,10 +581,13 @@ const char* d_http_status_reason(
 // content (RFC 9110, 6.4.1), and for a number that is no status code;
 // is_redirect - 301, 302, 303, 307, and 308, the codes a client may follow
 // on its own (RFC 9110, 15.4)
-bool d_http_status_allows_content(
+bool
+d_http_status_allows_content(
     unsigned int _status
 );
-bool d_http_status_is_redirect(
+
+bool
+d_http_status_is_redirect(
     unsigned int _status
 );
 
@@ -571,13 +604,18 @@ bool d_http_status_is_redirect(
 // interior spaces and tabs, with no whitespace at either end and never CR,
 // LF, or NUL (RFC 9110, 5.5), and an empty value is one; trim_whitespace -
 // the text without the SP and HTAB at its ends, the OWS around a value
-bool d_http_is_token(
+bool
+d_http_is_token(
     struct dj_pack_text _text
 );
-bool d_http_is_field_value(
+
+bool
+d_http_is_field_value(
     struct dj_pack_text _text
 );
-struct dj_pack_text d_http_trim_whitespace(
+
+struct dj_pack_text
+d_http_trim_whitespace(
     struct dj_pack_text _text
 );
 
@@ -585,7 +623,8 @@ struct dj_pack_text d_http_trim_whitespace(
 //------------------------------------------------------------------------------
 // d_http_field_name_equal - whether two field names are the same, ASCII
 // case ignored (RFC 9110, 5.1)
-bool d_http_field_name_equal(
+bool
+d_http_field_name_equal(
     struct dj_pack_text _name,
     struct dj_pack_text _other
 );
@@ -599,7 +638,8 @@ bool d_http_field_name_equal(
 // 7.1    Names
 //------------------------------------------------------------------------------
 // d_http_error_name - a short phrase for each error, for messages
-const char* d_http_error_name(
+const char*
+d_http_error_name(
     enum dj_http_error _error
 );
 
@@ -607,7 +647,8 @@ const char* d_http_error_name(
 //------------------------------------------------------------------------------
 // d_http_error_to_net - the dj_net_error an error maps to, by the rules
 // net.h gives with it
-enum dj_net_error d_http_error_to_net(
+enum dj_net_error
+d_http_error_to_net(
     enum dj_http_error _error
 );
 
@@ -615,4 +656,4 @@ enum dj_net_error d_http_error_to_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_HTTP_HTTP_H
+#endif  // DJINTERP_C_NET_HTTP_H

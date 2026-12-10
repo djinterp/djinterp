@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -64,7 +64,8 @@ static uint64_t d_tests_option_env_state = 0x2545F4914F6CDD1Du;
  * @param[in] _line        its line.
  * @return whether it held.
  */
-static bool
+static
+bool
 d_tests_option_env_check(
     int         _ok,
     const char* _expression,
@@ -90,7 +91,8 @@ d_tests_option_env_check(
  * @param[in] _result  the result.
  * @return the status.
  */
-static int32_t
+static
+int32_t
 d_tests_option_env_status(
     struct dj_option_result _result
 )
@@ -105,7 +107,8 @@ d_tests_option_env_status(
  *
  * xorshift64*, from a fixed seed, so a failing run repeats.
  */
-static uint64_t
+static
+uint64_t
 d_tests_option_env_next(void)
 {
     d_tests_option_env_state ^= d_tests_option_env_state >> 12;
@@ -190,7 +193,8 @@ D_OPTION_ENV_DECLARE(dj_tests_child_storage,
  * @param[out]    _env      the frame.
  * @param[in,out] _storage  its storage.
  */
-static void
+static
+void
 d_tests_option_env_root(
     struct dj_option_env*         _env,
     struct dj_tests_root_storage* _storage
@@ -218,7 +222,8 @@ d_tests_option_env_root(
  * @param[in] _expected  the text.
  * @return 1 when it does, else 0.
  */
-static int
+static
+int
 d_tests_option_env_text_is(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
@@ -257,7 +262,8 @@ d_tests_option_env_declarations
   - malformed declarations, duplicates and a full frame are refused
   - every default reads, a choice with its name
 */
-static void
+static
+void
 d_tests_option_env_declarations(void)
 {
     static const struct dj_option_env_name NONE[1] = { { "x", 1 } };
@@ -471,7 +477,8 @@ d_tests_option_env_values
   - unbinding falls back to the default; unbinding twice is fine
   - every change moves the generation
 */
-static void
+static
+void
 d_tests_option_env_values(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -614,7 +621,8 @@ d_tests_option_env_scopes_and_frames
   - a frame with a child cannot take a parent; a cycle is refused; a
     child declares while it has room; detaching counts the child off
 */
-static void
+static
+void
 d_tests_option_env_scopes_and_frames(void)
 {
     struct dj_tests_root_storage  root_storage  = D_OPTION_ENV_STORAGE_INIT;
@@ -721,7 +729,8 @@ d_tests_option_env_scopes_and_frames(void)
  * statements that are not; flags no greedy choice of names covers; a buffer
  * too small.
  */
-static void
+static
+void
 d_tests_option_env_text_more(
     struct dj_option_env* _env
 )
@@ -881,7 +890,8 @@ d_tests_option_env_text
   - scoped names; "name" alone; "-name"
   - writing each back as text, and the round trip
 */
-static void
+static
+void
 d_tests_option_env_text(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -1049,7 +1059,8 @@ d_tests_option_env_scripts
   - the count of statements done; the first failure stops it, with its
     offset, and what came before stays done
 */
-static void
+static
+void
 d_tests_option_env_scripts(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -1115,7 +1126,8 @@ d_tests_option_env_environment
   - getenv under a prefix, names upper-cased
   - a value refused is reported, and the rest still read
 */
-static void
+static
+void
 d_tests_option_env_environment(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -1165,7 +1177,8 @@ d_tests_option_env_locale
   - under a locale whose decimal point is ',', reals are still read and
     written in C's form, and the locale's own form is refused
 */
-static void
+static
+void
 d_tests_option_env_locale(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -1211,7 +1224,8 @@ d_tests_option_env_arena
   - text no compaction can make room for is BUFFER_TOO_SMALL, and the
     binding it would have replaced is kept
 */
-static void
+static
+void
 d_tests_option_env_arena(void)
 {
     struct dj_tests_root_storage  root_storage  = D_OPTION_ENV_STORAGE_INIT;
@@ -1383,7 +1397,8 @@ D_OPTION_ENV_DECLARE(dj_tests_random_child_storage,
  * The highest source first; in it the child before the parent, and in each the
  * scoped binding before the global one.
  */
-static const struct dj_tests_option_env_slot*
+static
+const struct dj_tests_option_env_slot*
 d_tests_option_env_expect(
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES],
     uint32_t                        _scope,
@@ -1430,7 +1445,8 @@ d_tests_option_env_expect(
  *
  * A statement for key_width, a copy for text, a value for the rest.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_tests_option_env_random_bind(
     struct dj_option_env*            _frame,
     uint32_t                         _scope,
@@ -1526,7 +1542,8 @@ d_tests_option_env_random_bind(
  * A frame may refuse for want of room - the child has fewer bindings and less
  * arena than the model can ask of it - and only for that.
  */
-static size_t
+static
+size_t
 d_tests_option_env_random_step(
     struct dj_option_env*           _frames[2],
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES]
@@ -1601,7 +1618,8 @@ d_tests_option_env_random_step(
  * @param[in] _model  the model: frame, scope, variable and source.
  * @return how many reads disagreed.
  */
-static size_t
+static
+size_t
 d_tests_option_env_random_verify(
     const struct dj_option_env*     _child,
     struct dj_tests_option_env_slot _model[2][3][D_TESTS_VARS][D_TESTS_SOURCES]
@@ -1676,7 +1694,8 @@ d_tests_option_env_random
     times, each followed by a full read - value, bound, source - against
     the model
 */
-static void
+static
+void
 d_tests_option_env_random(void)
 {
     static struct dj_tests_option_env_slot
@@ -1758,7 +1777,8 @@ d_tests_option_env_random(void)
  * else; that DEFAULT and a source past OVERRIDE are refused; the sources'
  * names.
  */
-static void
+static
+void
 d_tests_option_env_sources_unset(
     struct dj_option_env*       _root,
     struct dj_option_env*       _child,
@@ -1847,7 +1867,8 @@ d_tests_option_env_sources
   - the value says its source and the binding frame's depth; the layers
     list every binding in the order they would take over
 */
-static void
+static
+void
 d_tests_option_env_sources(void)
 {
     struct dj_tests_root_storage  root_storage  = D_OPTION_ENV_STORAGE_INIT;
@@ -1987,7 +2008,8 @@ d_tests_option_env_deepest
   Tests the following:
   - the deepest chain allowed, and one frame past it
 */
-static void
+static
+void
 d_tests_option_env_deepest(void)
 {
     D_OPTION_ENV_DECLARE(dj_tests_link_storage,
@@ -2037,7 +2059,8 @@ d_tests_option_env_layered
     bindings go, and its generation passes any it had
   - a frame's own name may lead a name it resolves
 */
-static void
+static
+void
 d_tests_option_env_layered(void)
 {
     static const struct dj_option_env_var MINE[] =
@@ -2208,7 +2231,8 @@ d_tests_option_env_rows
     INVALID_ARGUMENT
   - a row whose default is a knob names the knob, and reads as the default
 */
-static void
+static
+void
 d_tests_option_env_rows(void)
 {
 // D_TESTS_KNOB_WIDTH
@@ -2474,7 +2498,8 @@ d_tests_option_env_named_ints
     with no name has no text and is written as a number
   - the range still holds for every other value
 */
-static void
+static
+void
 d_tests_option_env_named_ints(void)
 {
     const int64_t                unbounded = (int64_t)0xFFFFFFFFu;
@@ -2583,7 +2608,8 @@ d_tests_option_env_named_rules
   - a row naming no array of names, or with a default it does not accept,
     is not declared
 */
-static void
+static
+void
 d_tests_option_env_named_rules(void)
 {
     const int64_t                unbounded = (int64_t)0xFFFFFFFFu;
@@ -2716,7 +2742,8 @@ static const struct dj_option_env_var D_TESTS_TRIP_ROWS[] =
  * @return whether it came back: a real's bits, a text's bytes, the others'
  *         integers.
  */
-static bool
+static
+bool
 d_tests_option_env_trip(
     const struct dj_option_env* _from,
     struct dj_option_env*       _to,
@@ -2780,7 +2807,8 @@ d_tests_option_env_round_trip
     every kind but TEXT: a bool, an int at both ends of int64_t, a named
     int, reals to the last bit, a choice, flags, and flags of none
 */
-static void
+static
+void
 d_tests_option_env_round_trip(void)
 {
     static const double REALS[] = { 0.1, -2.5e-300, 1e300,
@@ -2880,7 +2908,8 @@ d_tests_option_env_round_trip_text
     inside, are written as d_option_env_format writes them
   - a null text writes nothing; a statement may have space around its '='
 */
-static void
+static
+void
 d_tests_option_env_round_trip_text(void)
 {
     static const char* const TEXTS[] =
@@ -3067,7 +3096,8 @@ d_tests_option_env_refused
   - import reports the refusal, and reads the rest
   - a row that refuses DEFAULT, or a source past OVERRIDE, is not declared
 */
-static void
+static
+void
 d_tests_option_env_refused(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -3169,7 +3199,8 @@ d_tests_option_env_suggestions
     an alias; a scope's name when the scope is the part that fails
   - nothing for a name too far from every one, or a short name two away
 */
-static void
+static
+void
 d_tests_option_env_suggestions(void)
 {
     struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
@@ -3238,7 +3269,8 @@ d_tests_option_env_hot_path
     a change in the frame or in its parent
   - a variable that does not exist caches as kind 0
 */
-static void
+static
+void
 d_tests_option_env_hot_path(void)
 {
     struct dj_tests_root_storage  root_storage  = D_OPTION_ENV_STORAGE_INIT;
@@ -3312,7 +3344,8 @@ d_tests_option_env_default_layer
     binding is the one in force
   - with no room the default is still counted
 */
-static void
+static
+void
 d_tests_option_env_default_layer(void)
 {
 // D_TESTS_LAYER_KNOB
@@ -3433,7 +3466,8 @@ struct dj_tests_reports
  * @param[out] _context  the record kept.
  * @param[in]  _report   the failure.
  */
-static void
+static
+void
 d_tests_option_env_report(
     void*                              _context,
     const struct dj_option_env_report* _report
@@ -3473,7 +3507,8 @@ d_tests_option_env_import_each
   - a variable read by its alias is reported by the alias's name
   - the result is import's: the first failure; a null report is import
 */
-static void
+static
+void
 d_tests_option_env_import_each(void)
 {
     static const struct dj_option_env_var ROWS[] =
@@ -3602,7 +3637,8 @@ d_tests_option_env_import_each(void)
  * @return 1 when they agree - the check binds nothing, and answers as binding
  *         does - else 0.
  */
-static int
+static
+int
 d_tests_option_env_check_case(
     struct dj_option_env* _checked,
     struct dj_option_env* _bound,
@@ -3675,7 +3711,8 @@ d_tests_option_env_check_case(
  * counted, cut and terminated, none at all counted, and a null buffer with
  * room refused.
  */
-static void
+static
+void
 d_tests_option_env_checking_more(
     struct dj_option_env* _checked
 )
@@ -3798,7 +3835,8 @@ d_tests_option_env_scoped_import
     against another variable's name or alias, and two scopes against each
     other; the frame is as it was
 */
-static void
+static
+void
 d_tests_option_env_scoped_import(void)
 {
     static const struct dj_option_env_var ROWS[] =
@@ -4026,7 +4064,8 @@ struct dj_tests_fake_env
  * @return 1 when it is set, 0 when it is not, -1 when the buffer is too small
  *         (the length still given).
  */
-static int32_t
+static
+int32_t
 d_tests_option_env_fake(
     void*       _context,
     const char* _name,
@@ -4085,7 +4124,8 @@ d_tests_option_env_reader
     a name no variable can have is unset; a room too small, or a variable
     unset, is left as it was
 */
-static void
+static
+void
 d_tests_option_env_reader(void)
 {
     static const struct dj_option_env_var ROWS[] =
@@ -4307,7 +4347,8 @@ d_tests_option_env_checking
   - nothing is bound: the generation does not move
   - a buffer too small is counted, as snprintf counts
 */
-static void
+static
+void
 d_tests_option_env_checking(void)
 {
     static const struct dj_option_env_var ROWS[] =
@@ -4538,7 +4579,8 @@ d_tests_option_env_checking(void)
  * @param[in]  _expected  the line wanted.
  * @return 1 when it is _expected, else 0.
  */
-static int
+static
+int
 d_tests_option_env_report_line(
     const struct dj_option_env_report* _report,
     char*                              _line,
@@ -4581,7 +4623,8 @@ d_tests_option_env_reasons
     setting's first part asked for, "no djin named net"; a record too old
     to carry its reason, and a null one, write nothing
 */
-static void
+static
+void
 d_tests_option_env_reasons(void)
 {
     static const struct dj_option_env_var ROWS[] =
@@ -4943,7 +4986,8 @@ D_OPTION_ENV_DECLARE(dj_tests_djin_root, 4u, 1u, 16u);
  * @param[in,out] _env  the djin.
  * @return how many bindings were taken.
  */
-static size_t
+static
+size_t
 d_tests_option_env_djin_room(
     struct dj_option_env* _env
 )
@@ -4996,7 +5040,8 @@ d_tests_option_env_djins
     text from any source and by value; one the build has takes true
   - one deeper, under a parent, as the registry sets it: the ids follow
 */
-static void
+static
+void
 d_tests_option_env_djins(void)
 {
     struct dj_option_env* const      env = d_tdjin_djin();

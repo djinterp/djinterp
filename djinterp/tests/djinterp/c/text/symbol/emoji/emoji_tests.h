@@ -5,14 +5,15 @@
 * spec form: d_text_emoji_utf8_encode at both ends of every UTF-8 length and
 * on each kind of value it must refuse; d_text_emoji_utf8, d_text_emoji_utf8_seq
 * and their macros against the header's own literals and at the edges of
-* D_EMOJI_SEQ_CAPACITY; and that a refused call leaves the last result as it
-* was, and each function its own buffer.
+* D_EMOJI_SEQ_CAPACITY; that a refused call leaves the last result as it
+* was, and each function its own buffer; and that a flag and a keycap
+* concatenate with other string literals.
 *
 *
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -36,10 +37,46 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-bool d_tests_emoji_encode(void);
-bool d_tests_emoji_utf8(void);
-bool d_tests_emoji_seq(void);
-bool d_tests_emoji_capacity(void);
+/**
+ * @brief Tests d_text_emoji_utf8_encode.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_encode(void);
+
+/**
+ * @brief Tests d_text_emoji_utf8 and D_EMOJI_UTF8.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_utf8(void);
+
+/**
+ * @brief Tests d_text_emoji_utf8_seq and D_EMOJI_SEQ.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_seq(void);
+
+/**
+ * @brief Tests D_EMOJI_SEQ_CAPACITY, and the two buffers.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_capacity(void);
+
+/**
+ * @brief Tests that D_EMOJI_FLAG and D_EMOJI_KEYCAP give string literals that
+ *        concatenate.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_concatenate(void);
 
 
 //==============================================================================
@@ -64,7 +101,9 @@ static const struct dj_test_case_spec d_tests_emoji_rows[] =
                 "ZWJ sequences as the header's literals; the 35-byte kiss"),
     D_TEST_CASE(d_tests_emoji_capacity,
                 "D_EMOJI_SEQ_CAPACITY - 1 bytes fit; each function its own "
-                "buffer")
+                "buffer"),
+    D_TEST_CASE(d_tests_emoji_concatenate,
+                "a flag and a keycap concatenate with other literals")
 };
 
 // d_tests_emoji_blocks
@@ -87,8 +126,11 @@ static const struct dj_test_module_spec d_tests_emoji_module =
     sizeof(d_tests_emoji_blocks) / sizeof(d_tests_emoji_blocks[0])
 };
 
-// d_tests_emoji_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_emoji_spec(void)

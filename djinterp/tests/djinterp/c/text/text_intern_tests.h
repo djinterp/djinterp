@@ -39,20 +39,73 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Lifecycle
 //------------------------------------------------------------------------------
-bool d_tests_text_intern_new(void);
-bool d_tests_text_intern_null(void);
+/**
+ * @brief Tests a new table.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_new(void);
+
+/**
+ * @brief Tests NULL anywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_null(void);
 
 // 1.2    Adding and finding
 //------------------------------------------------------------------------------
-bool d_tests_text_intern_dense(void);
-bool d_tests_text_intern_counted(void);
-bool d_tests_text_intern_find(void);
-bool d_tests_text_intern_growth(void);
+/**
+ * @brief Tests numbering.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_dense(void);
+
+/**
+ * @brief Tests a name is its length's bytes.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_counted(void);
+
+/**
+ * @brief Tests finding without adding.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_find(void);
+
+/**
+ * @brief Tests many names.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_growth(void);
 
 // 1.3    Reading
 //------------------------------------------------------------------------------
-bool d_tests_text_intern_text(void);
-bool d_tests_text_intern_embedded_nul(void);
+/**
+ * @brief Tests reading a name back.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_text(void);
+
+/**
+ * @brief Tests a name holding a NUL.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_embedded_nul(void);
 
 
 //==============================================================================
@@ -129,8 +182,11 @@ static const struct dj_test_module_spec d_tests_text_intern_module =
     sizeof(d_tests_text_intern_blocks) / sizeof(d_tests_text_intern_blocks[0])
 };
 
-// d_tests_text_intern_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_intern_spec(void)

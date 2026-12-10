@@ -387,21 +387,25 @@ struct DUpdateResult
 // old name, until 0.9.0-rc.1
 using update_result = DUpdateResult;
 
-// reject_rekey
+// DRejectRekey
 //   strategy (guarded): a value edit that would move the key is refused. The
 // edit is applied to a copy and, on a key change, the copy is discarded, so
 // the stored entry is left exactly as it was. The
 // invariant-free-by-construction default.
-struct reject_rekey
+struct DRejectRekey
 {};
 
-// reposition_rekey
+// DRepositionRekey
 //   strategy (relaxed): a value edit that moves the key is honoured by erasing
 // the stale slot and reinserting the mutated record at its new sorted position
 // (with mu re-validated for the map). A new sequencing of the erase/insert
 // primitives - no new structural machinery.
-struct reposition_rekey
+struct DRepositionRekey
 {};
+
+// old names, until 0.9.0-rc.1
+using reject_rekey     = DRejectRekey;
+using reposition_rekey = DRepositionRekey;
 
 
 NS_INTERNAL
@@ -414,7 +418,7 @@ NS_INTERNAL
              typename Cmp>
     DUpdateResult
     apply_rekey(
-        reject_rekey    /*strategy*/,
+        DRejectRekey    /*strategy*/,
         Vec&           /*_v*/,
         std::size_t     _pos,
         Rec&&          /*_rec*/,
@@ -434,7 +438,7 @@ NS_INTERNAL
              typename Cmp>
     DUpdateResult
     apply_rekey(
-        reposition_rekey /*strategy*/,
+        DRepositionRekey /*strategy*/,
         Vec&            _v,
         std::size_t      _pos,
         Rec&&           _rec,

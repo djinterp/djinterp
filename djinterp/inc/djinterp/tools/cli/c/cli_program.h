@@ -316,49 +316,57 @@ struct dj_cli_build
     const char* type;
 };
 
-// D_INTERNAL_CLI_BUILD_*
-//   macros (internal): D_CLI_BUILD_INIT's fields. The compiler and its
-// version are the compiler's own predefined macros', as env_vendor_attributes
-// takes the compiler actually compiling rather than one a build simulates,
-// and MSVC's version is `cl`'s own, `19.39.33523`, from _MSC_FULL_VER; any
-// other compiler is the environment layer's, its version unknown where the
-// layer says 0, and a compiler the layer does not know is unknown. The level,
-// the system, the machine and the build type are the environment layer's
-// (env.h).
-#if defined(__clang__)
-    #if defined(__apple_build_version__)
-        #define D_INTERNAL_CLI_BUILD_COMPILER "Apple Clang"
-    #else
-        #define D_INTERNAL_CLI_BUILD_COMPILER "Clang"
-    #endif  // __apple_build_version__
-    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
-        __clang_major__, __clang_minor__, __clang_patchlevel__
+// D_INTERNAL_CLI_BUILD_COMPILER
+//   constant: the compiler the kit is built with, or NULL: the compiler's
+// own predefined macros', as env_vendor_attributes takes the compiler
+// actually compiling rather than one a build simulates; any other compiler
+// the environment layer's (env.h); NULL for a compiler the layer does not
+// know.
+#if ( (defined(__clang__)) &&                                                  \
+      (defined(__apple_build_version__)) )
+    #define D_INTERNAL_CLI_BUILD_COMPILER "Apple Clang"
+#elif defined(__clang__)
+    #define D_INTERNAL_CLI_BUILD_COMPILER "Clang"
 #elif defined(__GNUC__)
     #define D_INTERNAL_CLI_BUILD_COMPILER "GCC"
-    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
-        __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__
 #elif defined(_MSC_FULL_VER)
     #define D_INTERNAL_CLI_BUILD_COMPILER "MSVC"
-    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
-        (_MSC_FULL_VER / 10000000), ((_MSC_FULL_VER / 100000) % 100),          \
-        (_MSC_FULL_VER % 100000)
 #elif ( (defined(D_ENV_COMPILER_NAME)) &&                                      \
         (!defined(D_ENV_COMPILER_UNKNOWN)) )
     #define D_INTERNAL_CLI_BUILD_COMPILER D_ENV_COMPILER_NAME
-    #if !defined(D_ENV_COMPILER_MAJOR)
-        #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
-    #elif (D_ENV_COMPILER_MAJOR > 0)
-        #define D_INTERNAL_CLI_BUILD_VERSION                                   \
-            D_ENV_COMPILER_MAJOR, D_ENV_COMPILER_MINOR,                        \
-            D_ENV_COMPILER_PATCHLEVEL
-    #else
-        #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
-    #endif  // D_ENV_COMPILER_MAJOR
 #else
     #define D_INTERNAL_CLI_BUILD_COMPILER NULL
+#endif
+
+// D_INTERNAL_CLI_BUILD_VERSION
+//   constant: the compiler's version, as its major, minor and patch - three
+// of D_CLI_BUILD_INIT's fields: the compiler's own predefined macros',
+// MSVC's `cl`'s own, `19.39.33523`, from _MSC_FULL_VER; any other
+// compiler's the environment layer's; -1, -1, -1 where the layer says 0,
+// and for a compiler it does not know.
+#if defined(__clang__)
+    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
+        __clang_major__, __clang_minor__, __clang_patchlevel__
+#elif defined(__GNUC__)
+    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
+        __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__
+#elif defined(_MSC_FULL_VER)
+    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
+        (_MSC_FULL_VER / 10000000), ((_MSC_FULL_VER / 100000) % 100),          \
+        (_MSC_FULL_VER % 100000)
+#elif ( (!defined(D_ENV_COMPILER_NAME))   ||                                   \
+        (defined(D_ENV_COMPILER_UNKNOWN)) ||                                   \
+        (!defined(D_ENV_COMPILER_MAJOR)) )
+    #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
+#elif (D_ENV_COMPILER_MAJOR > 0)
+    #define D_INTERNAL_CLI_BUILD_VERSION                                       \
+        D_ENV_COMPILER_MAJOR, D_ENV_COMPILER_MINOR, D_ENV_COMPILER_PATCHLEVEL
+#else
     #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
 #endif
 
+// D_INTERNAL_CLI_BUILD_LANGUAGE
+//   constant: the language and level the kit is built as, or NULL.
 #if ( (defined(__cplusplus)) &&                                                \
       (defined(D_ENV_LANG_CPP_STANDARD_NAME)) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_CPP_STANDARD_NAME
@@ -369,18 +377,24 @@ struct dj_cli_build
     #define D_INTERNAL_CLI_BUILD_LANGUAGE NULL
 #endif
 
+// D_INTERNAL_CLI_BUILD_SYSTEM
+//   constant: the system the kit is built for, or NULL.
 #if defined(D_ENV_OS_NAME)
     #define D_INTERNAL_CLI_BUILD_SYSTEM D_ENV_OS_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_SYSTEM NULL
 #endif  // D_ENV_OS_NAME
 
+// D_INTERNAL_CLI_BUILD_MACHINE
+//   constant: the machine the kit is built for, or NULL.
 #if defined(D_ENV_ARCH_NAME)
     #define D_INTERNAL_CLI_BUILD_MACHINE D_ENV_ARCH_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_MACHINE NULL
 #endif  // D_ENV_ARCH_NAME
 
+// D_INTERNAL_CLI_BUILD_TYPE
+//   constant: the build's type, Debug or Release, or NULL.
 #if defined(D_ENV_BUILD_TYPE)
     #define D_INTERNAL_CLI_BUILD_TYPE D_ENV_BUILD_TYPE
 #else
@@ -408,6 +422,8 @@ struct dj_cli_build
 
 // 2.3    The program
 //------------------------------------------------------------------------------
+struct dj_cli_plugin_host;
+
 // 2.3.1
 // dj_cli_program
 //   struct: a program over a parser it does not own. `name` is the program's
@@ -437,8 +453,6 @@ struct dj_cli_build
 // (d_cli_program_set_help_json).
 //   Public-payload layout: read any field; change one only through the calls
 // below.
-struct dj_cli_plugin_host;
-
 struct dj_cli_program
 {
     struct dj_arg_parser*            parser;
@@ -548,7 +562,9 @@ D_CLI_API int d_cli_program_init(
  * @param[in,out] _program  the program; may be NULL.
  * @post   the program holds nothing; its handlers' contexts are freed.
  */
-D_CLI_API void d_cli_program_release(
+D_CLI_API
+void
+d_cli_program_release(
     struct dj_cli_program* _program
 );
 
@@ -590,7 +606,9 @@ D_CLI_API void d_cli_program_release(
  *         `status`, D_ARG_ERROR_OUT_OF_MEMORY: either way the program's run
  *         ends in trouble and says why.
  */
-D_CLI_API struct dj_arg_command* d_cli_program_add_command(
+D_CLI_API
+struct dj_arg_command*
+d_cli_program_add_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _parent,
     const char*            _name,
@@ -614,7 +632,9 @@ D_CLI_API struct dj_arg_command* d_cli_program_add_command(
  *         and the failure kept as the program's `status`, which its run
  *         says; or D_ARG_ERROR_BAD_ARGUMENT for a NULL program.
  */
-D_CLI_API int d_cli_program_set_main(
+D_CLI_API
+int
+d_cli_program_set_main(
     struct dj_cli_program* _program,
     dj_cli_command_fn      _run,
     void*                  _context,
@@ -663,7 +683,9 @@ D_CLI_API int d_cli_program_set_main(
  *         `prog: error: out of memory`. One never made, zeroed, says
  *         nothing.
  */
-D_CLI_API bool d_cli_program_parse(
+D_CLI_API
+bool
+d_cli_program_parse(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv,
@@ -674,19 +696,34 @@ D_CLI_API bool d_cli_program_parse(
 //------------------------------------------------------------------------------
 // 5.2.1
 // d_cli_program_dispatch
-//   running: after a parse that succeeded, calls the work of the deepest
-// command the parse reached and returns its status. A command with no work,
-// and a program with commands given none, is a usage error - its usage and
-// commands to the error output - and D_CLI_EXIT_TROUBLE.
-D_CLI_API int d_cli_program_dispatch(
+/**
+ * @brief Calls, after a parse that succeeded, the work of the deepest command
+ *        the parse reached.
+ *
+ * @param[in,out] _program  the program.
+ * @return the work's status; D_CLI_EXIT_TROUBLE for a command with no work, or
+ *         a program with commands given none, which is a usage error: its usage
+ *         and commands to the error output.
+ */
+D_CLI_API
+int
+d_cli_program_dispatch(
     struct dj_cli_program* _program
 );
 
 // 5.2.2
 // d_cli_program_run
-//   running: d_cli_program_parse, then d_cli_program_dispatch: the status
-// main returns. D_CLI_EXIT_TROUBLE for a NULL program.
-D_CLI_API int d_cli_program_run(
+/**
+ * @brief Runs a program: d_cli_program_parse, then d_cli_program_dispatch.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _argc     how many arguments, the program's name among them.
+ * @param[in]     _argv     the arguments, as main has them.
+ * @return the status main returns; D_CLI_EXIT_TROUBLE for a NULL program.
+ */
+D_CLI_API
+int
+d_cli_program_run(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
@@ -696,9 +733,16 @@ D_CLI_API int d_cli_program_run(
 //------------------------------------------------------------------------------
 // 5.3.1
 // d_cli_program_command
-//   query: the deepest command the last parse reached - the root when it
-// reached no subcommand; NULL for a NULL program.
-D_CLI_API struct dj_arg_command* d_cli_program_command(
+/**
+ * @brief Says which command the last parse reached: the deepest, the root when
+ *        it reached no subcommand.
+ *
+ * @param[in] _program  the program.
+ * @return the command; NULL for a NULL program.
+ */
+D_CLI_API
+struct dj_arg_command*
+d_cli_program_command(
     const struct dj_cli_program* _program
 );
 
@@ -712,11 +756,19 @@ D_CLI_API struct dj_arg_command* d_cli_program_command(
 //------------------------------------------------------------------------------
 // 6.1.1
 // d_cli_program_set_output
-//   setting: where the program's results (`_out`) and diagnostics (`_err`)
-// go, the parser's help and failure messages with them; each sink must
-// outlive its use. A test captures a program's output this way. Does not
-// fail.
-D_CLI_API void d_cli_program_set_output(
+/**
+ * @brief Sets where the program's results and diagnostics go, the parser's help
+ *        and failure messages with them.
+ *
+ * @note A test captures a program's output this way. Does not fail.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _out      where results go; it must outlive its use.
+ * @param[in]     _err      where diagnostics go; it must outlive its use.
+ */
+D_CLI_API
+void
+d_cli_program_set_output(
     struct dj_cli_program* _program,
     struct dj_pack_sink    _out,
     struct dj_pack_sink    _err
@@ -724,12 +776,20 @@ D_CLI_API void d_cli_program_set_output(
 
 // 6.1.2
 // d_cli_program_watched
-//   query: a sink over the program's output that keeps, in `_watch`, the
-// system's reason for the first write the output refuses, so that a
-// command's results, written through it, are said as help is when the output
-// fails: `cannot write standard output: No space left on device`. `_watch`
-// is emptied, and must outlive the sink.
-D_CLI_API struct dj_pack_sink d_cli_program_watched(
+/**
+ * @brief Makes a sink over the program's output that keeps the system's reason
+ *        for the first write the output refuses, so that a command's results,
+ *        written through it, are said as help is when the output fails.
+ *
+ * @note As `cannot write standard output: No space left on device`.
+ *
+ * @param[in]  _program  the program.
+ * @param[out] _watch    the watch, emptied; it must outlive the sink.
+ * @return the sink.
+ */
+D_CLI_API
+struct dj_pack_sink
+d_cli_program_watched(
     const struct dj_cli_program* _program,
     struct dj_cli_watch*         _watch
 );
@@ -738,18 +798,32 @@ D_CLI_API struct dj_pack_sink d_cli_program_watched(
 //------------------------------------------------------------------------------
 // 6.2.1
 // d_cli_program_verbosity
-//   query: -1 after `-q`; otherwise how many times `-v` was given, plus the
-// verbosity the program was started with (d_cli_program_init_plugin); 0 for
-// a NULL program.
-D_CLI_API int d_cli_program_verbosity(
+/**
+ * @brief Says how much a program says.
+ *
+ * @param[in] _program  the program.
+ * @return -1 after `-q`; otherwise how many times `-v` was given, plus the
+ *         verbosity the program was started with (d_cli_program_init_plugin); 0
+ *         for a NULL program.
+ */
+D_CLI_API
+int
+d_cli_program_verbosity(
     const struct dj_cli_program* _program
 );
 
 // 6.2.2
 // d_cli_program_colour
-//   query: whether a stream, D_CLI_STREAM_OUTPUT or D_CLI_STREAM_ERROR, takes
-// colour, as decided after the last parse; false for anything else.
-D_CLI_API bool d_cli_program_colour(
+/**
+ * @brief Says whether a stream takes colour, as decided after the last parse.
+ *
+ * @param[in] _program  the program.
+ * @param[in] _stream   D_CLI_STREAM_OUTPUT or D_CLI_STREAM_ERROR.
+ * @return `true` if it does; `false` for any other stream.
+ */
+D_CLI_API
+bool
+d_cli_program_colour(
     const struct dj_cli_program* _program,
     int                          _stream
 );
@@ -768,7 +842,9 @@ D_CLI_API bool d_cli_program_colour(
  * @return D_ARG_OK, the buffer's status when it could not grow, or
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL argument.
  */
-D_CLI_API int d_cli_command_path(
+D_CLI_API
+int
+d_cli_command_path(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 );
@@ -777,12 +853,20 @@ D_CLI_API int d_cli_command_path(
 //------------------------------------------------------------------------------
 // 6.4.1
 // d_cli_program_set_build
-//   setting: how the program was built, as `--version --verbose` says it,
-// copied from `_build` - whose strings are the caller's literals, kept, not
-// copied: D_CLI_BUILD_INIT's. Set after d_cli_program_init, which clears it;
-// a program not given one says only how the kit was built. A NULL program or
-// build changes nothing; does not fail.
-D_CLI_API void d_cli_program_set_build(
+/**
+ * @brief Sets how the program was built, as `--version --verbose` says it.
+ *
+ * @note Set after d_cli_program_init, which clears it; a program not given one
+ *       says only how the kit was built. A NULL program or build changes
+ *       nothing; does not fail.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _build    the build, copied; its strings are the caller's
+                            literals, D_CLI_BUILD_INIT's, kept and not copied.
+ */
+D_CLI_API
+void
+d_cli_program_set_build(
     struct dj_cli_program*     _program,
     const struct dj_cli_build* _build
 );
@@ -808,7 +892,9 @@ D_CLI_API void d_cli_program_set_build(
  *         trouble and say so; D_ARG_ERROR_BAD_ARGUMENT for a NULL argument
  *         or a key or value refused above, nothing kept.
  */
-D_CLI_API int d_cli_program_add_build(
+D_CLI_API
+int
+d_cli_program_add_build(
     struct dj_cli_program* _program,
     const char*            _key,
     const char*            _value
@@ -816,9 +902,15 @@ D_CLI_API int d_cli_program_add_build(
 
 // 6.4.3
 // d_cli_kit_build
-//   query: how the kit itself was built - the compiler and level its C was
-// compiled with, which a program's own build need not share.
-D_CLI_API const struct dj_cli_build* d_cli_kit_build(void);
+/**
+ * @brief Says how the kit itself was built: the compiler and level its C was
+ *        compiled with, which a program's own build need not share.
+ *
+ * @return the kit's build, a constant.
+ */
+D_CLI_API
+const struct dj_cli_build*
+d_cli_kit_build(void);
 
 
 //==============================================================================
@@ -838,13 +930,20 @@ D_CLI_API const struct dj_cli_build* d_cli_kit_build(void);
 // `_column` is 0 or less and the line too when `_line` is. A NULL program
 // writes nothing. Neither fails: a diagnostic that cannot be written is
 // dropped.
-D_CLI_API void d_cli_report(
+D_CLI_API
+D_FORMAT_PRINTF(3, 4)
+void
+d_cli_report(
     const struct dj_cli_program* _program,
     int                          _severity,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
-D_CLI_API void d_cli_report_at(
+);
+
+D_CLI_API
+D_FORMAT_PRINTF(6, 7)
+void
+d_cli_report_at(
     const struct dj_cli_program* _program,
     int                          _severity,
     const char*                  _file,
@@ -852,13 +951,24 @@ D_CLI_API void d_cli_report_at(
     long                         _column,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(6, 7);
+);
 
 // 7.1.2
 // d_cli_vreport
-//   report: d_cli_report_at with its arguments in a va_list; `_file` NULL
-// for none.
-D_CLI_API void d_cli_vreport(
+/**
+ * @brief Reports as d_cli_report_at does, with its arguments in a va_list.
+ *
+ * @param[in] _program    the program.
+ * @param[in] _severity   a dj_cli_severity value.
+ * @param[in] _file       the file the diagnostic is about, or NULL for none.
+ * @param[in] _line       its line, or 0 or less for none.
+ * @param[in] _column     its column, or 0 or less for none.
+ * @param[in] _format     printf's format.
+ * @param[in] _arguments  its arguments.
+ */
+D_CLI_API
+void
+d_cli_vreport(
     const struct dj_cli_program* _program,
     int                          _severity,
     const char*                  _file,
@@ -872,12 +982,15 @@ D_CLI_API void d_cli_vreport(
 // d_cli_note
 //   report: a note, written only when the verbosity is at least `_level`
 // (1 for `-v`, 2 for `-vv`).
-D_CLI_API void d_cli_note(
+D_CLI_API
+D_FORMAT_PRINTF(3, 4)
+void
+d_cli_note(
     const struct dj_cli_program* _program,
     int                          _level,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
+);
 
 // 7.2    Reports that end a command
 //------------------------------------------------------------------------------
@@ -887,21 +1000,36 @@ D_CLI_API void d_cli_note(
 // take - `PROGRAM: error: COMMAND: MESSAGE` and `Try 'PROGRAM COMMAND --help'
 // for more information.` - the command NULL for the root. Returns
 // D_CLI_EXIT_TROUBLE, so that the work may `return` it.
-D_CLI_API int d_cli_usage_error(
+D_CLI_API
+D_FORMAT_PRINTF(3, 4)
+int
+d_cli_usage_error(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
+);
 
 // 7.2.2
 // d_cli_file_error
-//   report: `PROGRAM: error: cannot DOING 'PATH': REASON`, REASON the
-// system's words for `_errnum`, and `standard input` or `standard output`
-// for `-`, by whether `_doing` reads; ENOMEM, as every want of memory,
-// `PROGRAM: error: out of memory` (GRAMMAR.html, section 8). Returns
-// D_CLI_EXIT_TROUBLE.
-D_CLI_API int d_cli_file_error(
+/**
+ * @brief Says that a file could not be read or written: `PROGRAM: error: cannot
+ *        DOING 'PATH': REASON`.
+ *
+ * @note REASON is the system's words for `_errnum`; PATH `-` is said as
+ *       `standard input` or `standard output`, by whether `_doing` reads.
+ *       ENOMEM, as every want of memory, is `PROGRAM: error: out of memory`
+ *       (GRAMMAR.html, section 8).
+ *
+ * @param[in] _program  the program.
+ * @param[in] _doing    what failed: `open`, `read`, `write`...
+ * @param[in] _path     the file.
+ * @param[in] _errnum   the errno value.
+ * @return D_CLI_EXIT_TROUBLE.
+ */
+D_CLI_API
+int
+d_cli_file_error(
     const struct dj_cli_program* _program,
     const char*                  _doing,
     const char*                  _path,
@@ -910,11 +1038,20 @@ D_CLI_API int d_cli_file_error(
 
 // 7.2.3
 // d_cli_output_error
-//   report: the program's output refused what a command wrote through
-// `_watch` - `PROGRAM: error: cannot write standard output: REASON`, the
-// reason the watch kept, or, where it kept none, `PROGRAM: error: cannot
-// write standard output`. Returns D_CLI_EXIT_TROUBLE.
-D_CLI_API int d_cli_output_error(
+/**
+ * @brief Says that the program's output refused what a command wrote through a
+ *        watch: `PROGRAM: error: cannot write standard output: REASON`.
+ *
+ * @note REASON is the reason the watch kept; where it kept none, the line ends
+ *       at `standard output`.
+ *
+ * @param[in] _program  the program.
+ * @param[in] _watch    the watch the command wrote through.
+ * @return D_CLI_EXIT_TROUBLE.
+ */
+D_CLI_API
+int
+d_cli_output_error(
     const struct dj_cli_program* _program,
     const struct dj_cli_watch*   _watch
 );

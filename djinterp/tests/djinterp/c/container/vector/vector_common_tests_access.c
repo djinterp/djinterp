@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./vector_common_tests.h"
+#include "./vector_common_tests.h"  // d_tests_vector_common_at
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -23,52 +23,66 @@ d_tests_vector_common_at
   - valid negative index access
   - out-of-bounds index handling
 */
-bool d_tests_vector_common_at(
+bool
+d_tests_vector_common_at(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
-    void*  elem_ptr;
+    d_test_suite_test(_suite,
+                      "vector_common_at");
 
-    d_test_suite_test(_suite, "vector_common_at");
+    bool result = true;
 
-    result = true;
+    void* elem_ptr = NULL;
 
     // test 1: NULL elements should return NULL
-    (void)d_vector_common_at(NULL, 5, sizeof(int), 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_at(NULL,
+                             5,
+                             sizeof(int),
+                             0,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_null_elements",
                                 elem_ptr == NULL,
-                                "NULL elements should return NULL") && result;
+                                "NULL elements should return NULL");
 
     // test 2: zero element_size should return NULL
-    elements = malloc(10 * sizeof(int));
-    (void)d_vector_common_at(elements, 5, 0, 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    void* elements = malloc(10 * sizeof(int));
+    (void)d_vector_common_at(elements,
+                             5,
+                             0,
+                             0,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_zero_element_size",
                                 elem_ptr == NULL,
-                                "Zero element_size should return NULL") && result;
+                                "Zero element_size should return NULL");
 
     free(elements);
 
     // test 3: zero count should return NULL
     elements = malloc(10 * sizeof(int));
-    (void)d_vector_common_at(elements, 0, sizeof(int), 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_at(elements,
+                             0,
+                             sizeof(int),
+                             0,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_zero_count",
                                 elem_ptr == NULL,
-                                "Zero count should return NULL") && result;
+                                "Zero count should return NULL");
 
     free(elements);
 
     // test 4: valid positive index access
     elements = NULL;
-    count    = 0;
-    capacity = 0;
-    d_vector_common_init(&elements, &count, &capacity, sizeof(int), 10);
+    size_t count    = 0;
+    size_t capacity = 0;
+    d_vector_common_init(&elements,
+                         &count,
+                         &capacity,
+                         sizeof(int),
+                         10);
 
     {
         int* arr = (int*)elements;
@@ -78,55 +92,97 @@ bool d_tests_vector_common_at(
         count  = 3;
     }
 
-    (void)d_vector_common_at(elements, count, sizeof(int), 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             0,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_index_0",
-                                elem_ptr != NULL && *(int*)elem_ptr == 100,
-                                "Index 0 should return pointer to 100") && result;
+                                ( (elem_ptr != NULL) &&
+                                  (*(int*)elem_ptr == 100) ),
+                                "Index 0 should return pointer to 100");
 
-    (void)d_vector_common_at(elements, count, sizeof(int), 1, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             1,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_index_1",
-                                elem_ptr != NULL && *(int*)elem_ptr == 200,
-                                "Index 1 should return pointer to 200") && result;
+                                ( (elem_ptr != NULL) &&
+                                  (*(int*)elem_ptr == 200) ),
+                                "Index 1 should return pointer to 200");
 
-    (void)d_vector_common_at(elements, count, sizeof(int), 2, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             2,
+                             &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "at_index_2",
-                                elem_ptr != NULL && *(int*)elem_ptr == 300,
-                                "Index 2 should return pointer to 300") && result;
+                                ( (elem_ptr != NULL) &&
+                                  (*(int*)elem_ptr == 300) ),
+                                "Index 2 should return pointer to 300");
 
     // test 5: valid negative index access
-    (void)d_vector_common_at(elements, count, sizeof(int), -1, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "at_index_neg1",
-                                elem_ptr != NULL && *(int*)elem_ptr == 300,
-                                "Index -1 should return pointer to last element (300)") && result;
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             -1,
+                             &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "at_index_neg1",
+                  ( (elem_ptr != NULL) &&
+                    (*(int*)elem_ptr == 300) ),
+                  "Index -1 should return pointer to last element (300)");
 
-    (void)d_vector_common_at(elements, count, sizeof(int), -2, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "at_index_neg2",
-                                elem_ptr != NULL && *(int*)elem_ptr == 200,
-                                "Index -2 should return pointer to second-to-last (200)") && result;
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             -2,
+                             &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "at_index_neg2",
+                  ( (elem_ptr != NULL) &&
+                    (*(int*)elem_ptr == 200) ),
+                  "Index -2 should return pointer to second-to-last (200)");
 
-    (void)d_vector_common_at(elements, count, sizeof(int), -3, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "at_index_neg3",
-                                elem_ptr != NULL && *(int*)elem_ptr == 100,
-                                "Index -3 should return pointer to first (100)") && result;
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             -3,
+                             &elem_ptr);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "at_index_neg3",
+                               ( (elem_ptr != NULL) &&
+                                 (*(int*)elem_ptr == 100) ),
+                               "Index -3 should return pointer to first (100)");
 
     // test 6: out-of-bounds index handling
-    (void)d_vector_common_at(elements, count, sizeof(int), 10, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "at_out_of_bounds_positive",
-                                elem_ptr == NULL,
-                                "Out-of-bounds positive index should return NULL") && result;
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             10,
+                             &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "at_out_of_bounds_positive",
+                  elem_ptr == NULL,
+                  "Out-of-bounds positive index should return NULL");
 
-    (void)d_vector_common_at(elements, count, sizeof(int), -10, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "at_out_of_bounds_negative",
-                                elem_ptr == NULL,
-                                "Out-of-bounds negative index should return NULL") && result;
+    (void)d_vector_common_at(elements,
+                             count,
+                             sizeof(int),
+                             -10,
+                             &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "at_out_of_bounds_negative",
+                  elem_ptr == NULL,
+                  "Out-of-bounds negative index should return NULL");
 
     if (elements)
     {
@@ -135,7 +191,6 @@ bool d_tests_vector_common_at(
 
     return result;
 }
-
 
 /*
 d_tests_vector_common_front
@@ -145,42 +200,48 @@ d_tests_vector_common_front
   - zero count handling
   - valid front access
 */
-bool d_tests_vector_common_front(
+bool
+d_tests_vector_common_front(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
-    void*  elem_ptr;
+    d_test_suite_test(_suite,
+                      "vector_common_front");
 
-    d_test_suite_test(_suite, "vector_common_front");
+    bool result = true;
 
-    result = true;
+    void* elem_ptr = NULL;
 
     // test 1: NULL elements should return NULL
-    (void)d_vector_common_front(NULL, 5, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_front(NULL,
+                                5,
+                                &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "front_null_elements",
                                 elem_ptr == NULL,
-                                "NULL elements should return NULL") && result;
+                                "NULL elements should return NULL");
 
     // test 2: zero count should return NULL
-    elements = malloc(10 * sizeof(int));
-    (void)d_vector_common_front(elements, 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    void* elements = malloc(10 * sizeof(int));
+    (void)d_vector_common_front(elements,
+                                0,
+                                &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "front_zero_count",
                                 elem_ptr == NULL,
-                                "Zero count should return NULL") && result;
+                                "Zero count should return NULL");
 
     free(elements);
 
     // test 3: valid front access
     elements = NULL;
-    count    = 0;
-    capacity = 0;
-    d_vector_common_init(&elements, &count, &capacity, sizeof(int), 10);
+    size_t count    = 0;
+    size_t capacity = 0;
+    d_vector_common_init(&elements,
+                         &count,
+                         &capacity,
+                         sizeof(int),
+                         10);
 
     {
         int* arr = (int*)elements;
@@ -190,16 +251,21 @@ bool d_tests_vector_common_front(
         count  = 3;
     }
 
-    (void)d_vector_common_front(elements, count, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "front_valid",
-                                elem_ptr != NULL && *(int*)elem_ptr == 111,
-                                "Front should return pointer to first element (111)") && result;
+    (void)d_vector_common_front(elements,
+                                count,
+                                &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "front_valid",
+                  ( (elem_ptr != NULL) &&
+                    (*(int*)elem_ptr == 111) ),
+                  "Front should return pointer to first element (111)");
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "front_same_as_elements",
-                              elem_ptr == elements,
-                              "Front pointer should be same as elements pointer") && result;
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "front_same_as_elements",
+                  elem_ptr == elements,
+                  "Front pointer should be same as elements pointer");
 
     if (elements)
     {
@@ -208,7 +274,6 @@ bool d_tests_vector_common_front(
 
     return result;
 }
-
 
 /*
 d_tests_vector_common_back
@@ -219,52 +284,63 @@ d_tests_vector_common_back
   - zero element_size handling
   - valid back access
 */
-bool d_tests_vector_common_back(
+bool
+d_tests_vector_common_back(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
-    void*  elem_ptr;
+    d_test_suite_test(_suite,
+                      "vector_common_back");
 
-    d_test_suite_test(_suite, "vector_common_back");
+    bool result = true;
 
-    result = true;
+    void* elem_ptr = NULL;
 
     // test 1: NULL elements should return NULL
-    (void)d_vector_common_back(NULL, 5, sizeof(int), &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_back(NULL,
+                               5,
+                               sizeof(int),
+                               &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "back_null_elements",
                                 elem_ptr == NULL,
-                                "NULL elements should return NULL") && result;
+                                "NULL elements should return NULL");
 
     // test 2: zero count should return NULL
-    elements = malloc(10 * sizeof(int));
-    (void)d_vector_common_back(elements, 0, sizeof(int), &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    void* elements = malloc(10 * sizeof(int));
+    (void)d_vector_common_back(elements,
+                               0,
+                               sizeof(int),
+                               &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "back_zero_count",
                                 elem_ptr == NULL,
-                                "Zero count should return NULL") && result;
+                                "Zero count should return NULL");
 
     free(elements);
 
     // test 3: zero element_size should return NULL
     elements = malloc(10 * sizeof(int));
-    (void)d_vector_common_back(elements, 5, 0, &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_back(elements,
+                               5,
+                               0,
+                               &elem_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "back_zero_element_size",
                                 elem_ptr == NULL,
-                                "Zero element_size should return NULL") && result;
+                                "Zero element_size should return NULL");
 
     free(elements);
 
     // test 4: valid back access
     elements = NULL;
-    count    = 0;
-    capacity = 0;
-    d_vector_common_init(&elements, &count, &capacity, sizeof(int), 10);
+    size_t count    = 0;
+    size_t capacity = 0;
+    d_vector_common_init(&elements,
+                         &count,
+                         &capacity,
+                         sizeof(int),
+                         10);
 
     {
         int* arr = (int*)elements;
@@ -274,19 +350,29 @@ bool d_tests_vector_common_back(
         count  = 3;
     }
 
-    (void)d_vector_common_back(elements, count, sizeof(int), &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "back_valid",
-                                elem_ptr != NULL && *(int*)elem_ptr == 333,
-                                "Back should return pointer to last element (333)") && result;
+    (void)d_vector_common_back(elements,
+                               count,
+                               sizeof(int),
+                               &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "back_valid",
+                  ( (elem_ptr != NULL) &&
+                    (*(int*)elem_ptr == 333) ),
+                  "Back should return pointer to last element (333)");
 
     // test 5: single element vector
     count    = 1;
-    (void)d_vector_common_back(elements, count, sizeof(int), &elem_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "back_single_element",
-                                elem_ptr != NULL && *(int*)elem_ptr == 111,
-                                "Back of single-element vector should return first element") && result;
+    (void)d_vector_common_back(elements,
+                               count,
+                               sizeof(int),
+                               &elem_ptr);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "back_single_element",
+                  ( (elem_ptr != NULL) &&
+                    (*(int*)elem_ptr == 111) ),
+                  "Back of single-element vector should return first element");
 
     if (elements)
     {
@@ -295,7 +381,6 @@ bool d_tests_vector_common_back(
 
     return result;
 }
-
 
 /*
 d_tests_vector_common_data
@@ -304,38 +389,42 @@ d_tests_vector_common_data
   - NULL elements handling
   - valid data access
 */
-bool d_tests_vector_common_data(
+bool
+d_tests_vector_common_data(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
-    void*  data_ptr;
+    d_test_suite_test(_suite,
+                      "vector_common_data");
 
-    d_test_suite_test(_suite, "vector_common_data");
+    bool result = true;
 
-    result = true;
+    void* data_ptr = NULL;
 
     // test 1: NULL elements should return NULL
-    (void)d_vector_common_data(NULL, &data_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_data(NULL,
+                               &data_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "data_null",
                                 data_ptr == NULL,
-                                "NULL elements should return NULL") && result;
+                                "NULL elements should return NULL");
 
     // test 2: valid data access
-    elements = NULL;
-    count    = 0;
-    capacity = 0;
-    d_vector_common_init(&elements, &count, &capacity, sizeof(int), 10);
+    void*  elements = NULL;
+    size_t count    = 0;
+    size_t capacity = 0;
+    d_vector_common_init(&elements,
+                         &count,
+                         &capacity,
+                         sizeof(int),
+                         10);
 
-    (void)d_vector_common_data(elements, &data_ptr);
-    result   = D_TEST_CHECK_MSG(_suite,
+    (void)d_vector_common_data(elements,
+                               &data_ptr);
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "data_same_as_elements",
                                 data_ptr == elements,
-                                "Data should return same pointer as elements") && result;
+                                "Data should return same pointer as elements");
 
     if (elements)
     {
@@ -345,25 +434,25 @@ bool d_tests_vector_common_data(
     return result;
 }
 
-
 /*
 d_tests_vector_common_access_all
   Aggregation function that runs all access tests.
 */
-bool d_tests_vector_common_access_all(
+bool
+d_tests_vector_common_access_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "vector_common_access_all");
+    d_test_suite_block(_suite,
+                       "vector_common_access_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_vector_common_at(_suite) && result;
-    result = d_tests_vector_common_front(_suite) && result;
-    result = d_tests_vector_common_back(_suite) && result;
-    result = d_tests_vector_common_data(_suite) && result;
+    result &= d_tests_vector_common_at(_suite);
+    result &= d_tests_vector_common_front(_suite);
+    result &= d_tests_vector_common_back(_suite);
+    result &= d_tests_vector_common_data(_suite);
 
     return result;
 }

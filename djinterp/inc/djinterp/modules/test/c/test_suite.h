@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -213,9 +213,12 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
+#include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
 #if D_INTERNAL_TEST_SUITE_MACHINE
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry

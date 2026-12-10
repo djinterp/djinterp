@@ -91,7 +91,7 @@
 * path:      /inc/djinterp/modules/test/c/test_object.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -114,9 +114,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // offsetof
 // djinterp
-#include "../../../c/djinterp.h"          // framework root
-#include "../config/c/cfg_test_object.h"  // D_INTERNAL_TEST_OBJECT_*
-#include "./test_common.h"                // status, type_id, callable_id
+#include "../../../c/djinterp.h"  // framework root
+#include "./test_common.h"        // status, type_id, callable_id
 
 
 //   the framework root above is load-bearing, not conventional. This header

@@ -2,14 +2,13 @@
 * djinterp [c][env]                                            cfg_env_printer.h
 *
 * Configuration for env_printer.h and env_printer.hpp, the printers of the
-* detected environment.
-*   Resolves what a unit's report compiles in, the defaults the printer's
-* schema pins for its `style` and `sections` variables, and the room a
-* printer has: for bindings, variables, text and its compiled templates. The
-* defaults are compile-time; a program changes the variables at run time
-* (env_printer.h, 2.6), and the program's settings reach every printer made
-* in the djin (env_printer.h, 2.5). It sits beside the other env
-* configurations, under config/env.
+* detected environment. Resolves what a unit's report compiles in, the
+* defaults the printer's schema pins for its `style` and `sections`
+* variables, and the room a printer has: for bindings, variables, text and
+* its compiled templates. The defaults are compile-time; a program changes
+* the variables at run time (env_printer.h, 2.6), and the program's settings
+* reach every printer made in the djin (env_printer.h, 2.5). It sits beside
+* the other env configurations, under config/env.
 *   targets:  env/env_printer.h -> D_CFG_ENV_PRINTER_CPP_FEATURES,
 *                                  D_CFG_ENV_PRINTER_BINDINGS,
 *                                  D_CFG_ENV_PRINTER_VARIABLES,
@@ -19,16 +18,33 @@
 *                                  D_CFG_ENV_PRINTER_STYLE
 *   requires: cfg_common.h
 *
-*   THE OLD NAMES STILL WORK. env_printer.hpp's D_ENV_PRINTER_INCLUDE_FEATURES
+*   The old names still work. env_printer.hpp's D_ENV_PRINTER_INCLUDE_FEATURES
 * and D_ENV_PRINTER_INCLUDE_C_FEATURES, defined in the module itself before,
 * are read here as the defaults of the knobs that replace them, so a build
 * that set either prints what it printed before.
+*
+* HOW TO USE
+* ----------
+*   env_printer.h includes it. A build sets a knob by defining it before the
+* first include, or on the command line; each knob left undefined takes the
+* default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. The printer's
+* variables, `style` and `sections` among them, choose at run time, from the
+* defaults these knobs give (env_printer.h, 2.6).
+*
+* CONFIGURATION
+* -------------
+*   Every D_CFG_ENV_PRINTER_* knob the targets list, each described where it
+* is defined.
 *
 *
 * path:      /inc/djinterp/config/env/cfg_env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -91,6 +107,9 @@ TABLE OF CONTENTS
 // is 1 and the two C++ feature sections (0x0300) where the old
 // D_ENV_PRINTER_INCLUDE_FEATURES is.
 #ifndef D_CFG_ENV_PRINTER_SECTIONS
+    // D_INTERNAL_ENV_PRINTER_C_BITS
+    //   constant: the C runtime's section bit, 0x0080, where the old
+    // D_ENV_PRINTER_INCLUDE_C_FEATURES is 1; else none.
     #if ( (defined(D_ENV_PRINTER_INCLUDE_C_FEATURES)) &&                       \
           (D_CFG_IS_ON(D_ENV_PRINTER_INCLUDE_C_FEATURES)) )
         #define D_INTERNAL_ENV_PRINTER_C_BITS 0x0080
@@ -98,6 +117,9 @@ TABLE OF CONTENTS
         #define D_INTERNAL_ENV_PRINTER_C_BITS 0x0000
     #endif
 
+    // D_INTERNAL_ENV_PRINTER_CPP_BITS
+    //   constant: the two C++ feature sections' bits, 0x0300, where the old
+    // D_ENV_PRINTER_INCLUDE_FEATURES is 1; else none.
     #if ( (defined(D_ENV_PRINTER_INCLUDE_FEATURES)) &&                         \
           (D_CFG_IS_ON(D_ENV_PRINTER_INCLUDE_FEATURES)) )
         #define D_INTERNAL_ENV_PRINTER_CPP_BITS 0x0300

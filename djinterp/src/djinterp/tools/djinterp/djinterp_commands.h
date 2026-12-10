@@ -55,7 +55,8 @@ D_EXTERN_C_BEGIN
  * @return whether everything was made; on failure the program's run says
  *         why, as the kit's does.
  */
-bool d_djinterp_program_make(
+bool
+d_djinterp_program_make(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 );

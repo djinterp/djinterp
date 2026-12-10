@@ -9,11 +9,11 @@
 *
 * HOW TO USE
 * ----------
-*   A lens maps a state_source onto a scene for one frame, under a config:
-* build(state, config, frame) gives the scene, or a lens_error: no_axes,
+*   A lens maps a DStateSource onto a scene for one frame, under a config:
+* build(state, config, frame) gives the scene, or a DLensError: no_axes,
 * too_few_axes or too_many_axes for the display axes asked, frame_out_of_range,
-* or unsupported_mode. mode() says which lens_mode it implements. Use slice_lens
-* or heatmap_lens, or derive a new one; a visualization holds one and swaps it
+* or unsupported_mode. mode() says which DLensMode it implements. Use DSliceLens
+* or DHeatmapLens, or derive a new one; a visualization holds one and swaps it
 * at run time.
 *
 * OPTIONS
@@ -45,22 +45,22 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
 #include "../../cpp/functional/result.hpp"  // result<T,E>, ok, err
-#include "./types.hpp"
-#include "./state.hpp"
-#include "./config.hpp"
-#include "./scene.hpp"
+#include "./types.hpp"                      // DLensMode
+#include "./state.hpp"                      // DStateSource
+#include "./config.hpp"                     // DConfig
+#include "./scene.hpp"                      // DScene
 
 
 NS_DJINTERP
 NS_UI
 
-// lens_error
+// DLensError
 //   enum: why a lens could not produce a scene from the given state and
 // configuration.
-enum class lens_error
+enum class DLensError
 {
     no_axes,
     too_few_axes,
@@ -69,22 +69,39 @@ enum class lens_error
     unsupported_mode
 };
 
-// lens
+// DLens
 //   class: the abstract mapping from the n-dimensional state space onto a
 // render-space scene.  Concrete lenses implement `mode` and `build`; the
 // returned `result` carries either the scene or the reason it could not be
 // produced.
-class lens
+class DLens
 {
 public:
     virtual
-    ~lens() = default;
+    ~DLens() = default;
 
-    D_NODISCARD virtual lens_mode mode() const = 0;
+    /**
+     * @brief Says the mode the lens draws.
+     *
+     * @return the mode.
+     */
+    D_NODISCARD
+    virtual
+    DLensMode mode() const = 0;
 
-    D_NODISCARD virtual result<scene, lens_error> build(
-        const state_source& _state,
-        const config&       _config,
+    /**
+     * @brief Builds the scene for a frame.
+     *
+     * @param[in] _state   the state space.
+     * @param[in] _config  the visualization's settings.
+     * @param[in] _frame   the frame, from 0.
+     * @return the scene, or the reason it could not be built.
+     */
+    D_NODISCARD
+    virtual
+    result<DScene, DLensError> build(
+        const DStateSource& _state,
+        const DConfig&      _config,
         std::size_t         _frame
     ) const = 0;
 };

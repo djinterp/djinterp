@@ -8,9 +8,10 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
@@ -24,11 +25,13 @@ struct dj_tests_codec_mapping
 
 /*
 d_tests_codec_errors_to_net
+  Errors onto net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_codec_errors_to_net(
+bool
+d_tests_codec_errors_to_net(
     struct dj_test_suite* _suite
 )
 {

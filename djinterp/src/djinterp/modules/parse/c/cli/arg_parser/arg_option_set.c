@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -35,7 +35,8 @@
 d_arg_option_set_description
   A copy, or nothing for NULL.
 */
-int d_arg_option_set_description(
+int
+d_arg_option_set_description(
     struct dj_arg_option* _option,
     const char*           _description
 )
@@ -55,7 +56,8 @@ int d_arg_option_set_description(
 d_arg_option_set_option_text
   A copy, or nothing for NULL.
 */
-int d_arg_option_set_option_text(
+int
+d_arg_option_set_option_text(
     struct dj_arg_option* _option,
     const char*           _text
 )
@@ -77,7 +79,8 @@ d_arg_option_set_group
 cannot occur in a C string - with its IncorrectConstruction; NULL returns
 to "OPTIONS".
 */
-int d_arg_option_set_group(
+int
+d_arg_option_set_group(
     struct dj_arg_option* _option,
     const char*           _group
 )
@@ -111,7 +114,8 @@ d_arg_option_set_type_name
   CLI11's type_name(string) replaces the type-name function with one that
 returns the string, so a fixed name also drops the function.
 */
-int d_arg_option_set_type_name(
+int
+d_arg_option_set_type_name(
     struct dj_arg_option* _option,
     const char*           _type_name
 )
@@ -142,7 +146,8 @@ int d_arg_option_set_type_name(
 d_arg_option_set_env_name
   A copy, or nothing for NULL.
 */
-int d_arg_option_set_env_name(
+int
+d_arg_option_set_env_name(
     struct dj_arg_option* _option,
     const char*           _env_name
 )
@@ -164,19 +169,20 @@ d_arg_option_set_type_name_fn
 the two differ, so setting the same context again does not free it; with
 no option to keep it, the new context is freed at once.
 */
-void d_arg_option_set_type_name_fn(
+void
+d_arg_option_set_type_name_fn(
     struct dj_arg_option* _option,
     dj_arg_option_text_fn _write,
     void*                 _context,
     dj_arg_release_fn     _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_option)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -196,7 +202,8 @@ void d_arg_option_set_type_name_fn(
 d_arg_option_set_expected
   CLI11's expected(int), case for case.
 */
-void d_arg_option_set_expected(
+void
+d_arg_option_set_expected(
     struct dj_arg_option* _option,
     int                   _count
 )
@@ -253,7 +260,8 @@ d_arg_option_set_expected_range
   CLI11's expected(min, max): magnitudes for the minimum, unlimited for a
 negative maximum, and the pair put in order.
 */
-void d_arg_option_set_expected_range(
+void
+d_arg_option_set_expected_range(
     struct dj_arg_option* _option,
     int                   _minimum,
     int                   _maximum
@@ -282,7 +290,8 @@ d_arg_option_set_type_size
 and unlimited items, for compatibility; a size too large to bound is a
 variable size, the minimum kept and separators injected; 0 clears required.
 */
-void d_arg_option_set_type_size(
+void
+d_arg_option_set_type_size(
     struct dj_arg_option* _option,
     int                   _size
 )
@@ -331,7 +340,8 @@ d_arg_option_set_type_size_range
 its magnitude; the bounds put in order; 0 clears required, and an
 unbounded maximum injects separators.
 */
-void d_arg_option_set_type_size_range(
+void
+d_arg_option_set_type_size_range(
     struct dj_arg_option* _option,
     int                   _minimum,
     int                   _maximum
@@ -380,7 +390,8 @@ anything, and leaving THROW on an option taking at least two of an
 unlimited number limits it to its minimum, as CLI11 keeps for
 compatibility.
 */
-void d_arg_option_set_multi_option_policy(
+void
+d_arg_option_set_multi_option_policy(
     struct dj_arg_option* _option,
     int                   _policy
 )
@@ -413,7 +424,8 @@ void d_arg_option_set_multi_option_policy(
 d_arg_option_set_delimiter
   The character itself; NUL for none.
 */
-void d_arg_option_set_delimiter(
+void
+d_arg_option_set_delimiter(
     struct dj_arg_option* _option,
     char                  _delimiter
 )
@@ -431,7 +443,8 @@ void d_arg_option_set_delimiter(
 d_arg_option_set_callback_priority
   A dj_arg_callback_priority value; any other is ignored.
 */
-void d_arg_option_set_callback_priority(
+void
+d_arg_option_set_callback_priority(
     struct dj_arg_option* _option,
     int                   _priority
 )
@@ -452,7 +465,8 @@ void d_arg_option_set_callback_priority(
 d_arg_option_set_integer_rule
   A dj_arg_integer_rule value; any other is ignored.
 */
-void d_arg_option_set_integer_rule(
+void
+d_arg_option_set_integer_rule(
     struct dj_arg_option* _option,
     int                   _rule
 )
@@ -479,7 +493,8 @@ void d_arg_option_set_integer_rule(
  * Sets or clears one D_ARG_OPTION_* flag.
  */
 D_STATIC
-void d_arg_internal_option_switch(
+void
+d_arg_internal_option_switch(
     struct dj_arg_option* _option,
     uint32_t              _flag,
     bool                  _value
@@ -508,7 +523,8 @@ void d_arg_internal_option_switch(
 d_arg_option_set_required
   D_ARG_OPTION_REQUIRED alone; nothing else changes.
 */
-void d_arg_option_set_required(
+void
+d_arg_option_set_required(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -524,7 +540,8 @@ void d_arg_option_set_required(
 d_arg_option_set_configurable
   D_ARG_OPTION_CONFIGURABLE alone; nothing else changes.
 */
-void d_arg_option_set_configurable(
+void
+d_arg_option_set_configurable(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -540,7 +557,8 @@ void d_arg_option_set_configurable(
 d_arg_option_set_disable_flag_override
   D_ARG_OPTION_DISABLE_FLAG_OVERRIDE alone; nothing else changes.
 */
-void d_arg_option_set_disable_flag_override(
+void
+d_arg_option_set_disable_flag_override(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -556,7 +574,8 @@ void d_arg_option_set_disable_flag_override(
 d_arg_option_set_always_capture_default
   D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT alone; nothing else changes.
 */
-void d_arg_option_set_always_capture_default(
+void
+d_arg_option_set_always_capture_default(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -572,7 +591,8 @@ void d_arg_option_set_always_capture_default(
 d_arg_option_set_allow_extra_args
   D_ARG_OPTION_ALLOW_EXTRA_ARGS alone; nothing else changes.
 */
-void d_arg_option_set_allow_extra_args(
+void
+d_arg_option_set_allow_extra_args(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -588,7 +608,8 @@ void d_arg_option_set_allow_extra_args(
 d_arg_option_set_trigger_on_parse
   D_ARG_OPTION_TRIGGER_ON_PARSE alone; nothing else changes.
 */
-void d_arg_option_set_trigger_on_parse(
+void
+d_arg_option_set_trigger_on_parse(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -604,7 +625,8 @@ void d_arg_option_set_trigger_on_parse(
 d_arg_option_set_force_callback
   D_ARG_OPTION_FORCE_CALLBACK alone; nothing else changes.
 */
-void d_arg_option_set_force_callback(
+void
+d_arg_option_set_force_callback(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -620,7 +642,8 @@ void d_arg_option_set_force_callback(
 d_arg_option_set_run_callback_for_default
   D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT alone; nothing else changes.
 */
-void d_arg_option_set_run_callback_for_default(
+void
+d_arg_option_set_run_callback_for_default(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -636,7 +659,8 @@ void d_arg_option_set_run_callback_for_default(
 d_arg_option_set_inject_separator
   D_ARG_OPTION_INJECT_SEPARATOR alone; nothing else changes.
 */
-void d_arg_option_set_inject_separator(
+void
+d_arg_option_set_inject_separator(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -666,7 +690,8 @@ void d_arg_option_set_inject_separator(
  * the first that does. Turning it off, or on again, cannot conflict.
  */
 D_STATIC
-int d_arg_internal_option_fold(
+int
+d_arg_internal_option_fold(
     struct dj_arg_option* _option,
     uint32_t              _flag,
     bool                  _value,
@@ -691,15 +716,16 @@ int d_arg_internal_option_fold(
 
     // ask every other option of the command
     for (size_t index = 0u;
-         (parent != NULL) && (index < parent->options.count);
+         ( (parent != NULL) &&
+           (index < parent->options.count) );
          ++index)
     {
         const struct dj_arg_option* const other = parent->options.items[index];
-        const char* const                match = (other != _option)
-                                                 ? d_arg_option_matching_name(
-                                                       other,
-                                                       _option)
-                                                 : NULL;
+        const char* const                 match = (other != _option)
+                                                  ? d_arg_option_matching_name(
+                                                        other,
+                                                        _option)
+                                                  : NULL;
 
         // a conflict undoes the switch
         if (match != NULL)
@@ -724,7 +750,8 @@ int d_arg_internal_option_fold(
 d_arg_option_set_ignore_case
   d_arg_internal_option_fold with CLI11's wording for case.
 */
-int d_arg_option_set_ignore_case(
+int
+d_arg_option_set_ignore_case(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -745,7 +772,8 @@ int d_arg_option_set_ignore_case(
 d_arg_option_set_ignore_underscore
   d_arg_internal_option_fold with CLI11's wording for underscores.
 */
-int d_arg_option_set_ignore_underscore(
+int
+d_arg_option_set_ignore_underscore(
     struct dj_arg_option* _option,
     bool                  _value
 )
@@ -766,7 +794,8 @@ int d_arg_option_set_ignore_underscore(
 d_arg_option_set_default_text
   CLI11's default_str(): the text alone; nothing is checked.
 */
-int d_arg_option_set_default_text(
+int
+d_arg_option_set_default_text(
     struct dj_arg_option* _option,
     const char*           _text
 )
@@ -790,8 +819,8 @@ struct dj_arg_internal_option_trial
 {
     struct dj_arg_error     error;
     struct dj_arg_text_list results;
-    size_t                 first;
-    int                    state;
+    size_t                  first;
+    int                     state;
 };
 
 /**
@@ -805,7 +834,8 @@ struct dj_arg_internal_option_trial
  * values for the trial.
  */
 D_STATIC
-void d_arg_internal_option_trial_begin(
+void
+d_arg_internal_option_trial_begin(
     struct dj_arg_option*                _option,
     struct dj_arg_parser*                _parser,
     struct dj_arg_internal_option_trial* _trial
@@ -840,7 +870,8 @@ void d_arg_internal_option_trial_begin(
  * Reverses the strings of a list from `_from` up to `_to`.
  */
 D_STATIC
-void d_arg_internal_option_flip(
+void
+d_arg_internal_option_flip(
     char** _items,
     size_t _from,
     size_t _to
@@ -876,12 +907,12 @@ void d_arg_internal_option_flip(
  * copies the values made, without allocating.
  */
 D_STATIC
-void d_arg_internal_option_keep(
+void
+d_arg_internal_option_keep(
     struct dj_arg_option* _option,
     size_t                _first
 )
 {
-    char** const items = _option->owned.items;
     const size_t kept  = _option->kept;
     const size_t count = _option->owned.count;
 
@@ -891,6 +922,8 @@ void d_arg_internal_option_keep(
     {
         return;
     }
+
+    char** const items = _option->owned.items;
 
     d_arg_internal_option_flip(items,
                                kept,
@@ -923,7 +956,8 @@ void d_arg_internal_option_keep(
  * since its callback may have bound a variable to them.
  */
 D_STATIC
-void d_arg_internal_option_trial_end(
+void
+d_arg_internal_option_trial_end(
     struct dj_arg_option*                _option,
     struct dj_arg_parser*                _parser,
     struct dj_arg_internal_option_trial* _trial,
@@ -970,23 +1004,24 @@ void d_arg_internal_option_trial_end(
  * - else the validators alone, as CLI11's _validate_results.
  */
 D_STATIC
-int d_arg_internal_option_try_default(
+int
+d_arg_internal_option_try_default(
     struct dj_arg_option* _option,
     const char*           _text,
     struct dj_arg_buffer* _message
 )
 {
     struct dj_arg_parser* const         parser   = d_arg_internal_parser_of(
-                                                      _option);
-    const bool                         callback =
+                                                       _option);
+    const bool                          callback =
         ( (d_arg_option_has_flag(_option,
                                  D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT)) &&
           (!d_arg_option_has_flag(_option,
                                   D_ARG_OPTION_TRIGGER_ON_PARSE)) );
     struct dj_arg_internal_option_trial trial    = { D_ARG_ERROR_INIT,
-                                                    D_ARG_LIST_INIT,
-                                                    0u,
-                                                    0 };
+                                                     D_ARG_LIST_INIT,
+                                                     0u,
+                                                     0 };
 
     d_arg_internal_option_trial_begin(_option,
                                       parser,
@@ -1024,7 +1059,8 @@ two-string constructor, whose wording that is - and any other as raised;
 both as definition errors, since CLI11 throws them where the default is
 set.
 */
-int d_arg_option_set_default_value(
+int
+d_arg_option_set_default_value(
     struct dj_arg_option* _option,
     const char*           _text
 )
@@ -1038,9 +1074,9 @@ int d_arg_option_set_default_value(
 
     struct dj_arg_buffer message = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer name    = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_internal_option_try_default(_option,
-                                                                    _text,
-                                                                    &message);
+    int                  status  = d_arg_internal_option_try_default(_option,
+                                                                     _text,
+                                                                     &message);
 
     // a conversion failure in CLI11's words
     if (status == D_ARG_ERROR_CONVERSION)
@@ -1061,12 +1097,12 @@ int d_arg_option_set_default_value(
     // any other failure as raised
     else if (status != D_ARG_OK)
     {
-        status = d_arg_internal_fail_definition(
-                     NULL,
-                     _option,
-                     status,
-                     (message.data != NULL) ? "%s" : NULL,
-                     message.data);
+        status =
+            d_arg_internal_fail_definition(NULL,
+                                           _option,
+                                           status,
+                                           (message.data != NULL) ? "%s" : NULL,
+                                           message.data);
     }
     // the default text, once the trial passed
     else
@@ -1090,7 +1126,8 @@ not be written - its type has no text form, or its writer failed - is
 recorded as the definition error and the default kept, where CLI11 writes a
 value it cannot write as nothing and sets that as the default.
 */
-int d_arg_option_set_default_typed(
+int
+d_arg_option_set_default_typed(
     struct dj_arg_option*     _option,
     const struct dj_arg_type* _type,
     const void*               _value
@@ -1105,9 +1142,9 @@ int d_arg_option_set_default_typed(
     }
 
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_format(_type,
-                                              _value,
-                                              d_arg_buffer_sink(&text));
+    int                  status = d_arg_format(_type,
+                                               _value,
+                                               d_arg_buffer_sink(&text));
 
     status = ( (status == D_ARG_OK) &&
                (text.failed) )
@@ -1133,19 +1170,20 @@ int d_arg_option_set_default_typed(
 d_arg_option_set_default_fn
   As d_arg_option_set_type_name_fn, for the default function.
 */
-void d_arg_option_set_default_fn(
+void
+d_arg_option_set_default_fn(
     struct dj_arg_option* _option,
     dj_arg_option_text_fn _write,
     void*                 _context,
     dj_arg_release_fn     _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_option)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1167,7 +1205,8 @@ d_arg_option_capture_default
 buffer, replaces the default only once it is complete - a full buffer is a
 refused allocation; without a function nothing changes.
 */
-int d_arg_option_capture_default(
+int
+d_arg_option_capture_default(
     struct dj_arg_option* _option
 )
 {
@@ -1184,9 +1223,9 @@ int d_arg_option_capture_default(
     }
 
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = _option->default_fn(_option,
-                                                     d_arg_buffer_sink(&text),
-                                                     _option->default_context);
+    int                  status = _option->default_fn(_option,
+                                                      d_arg_buffer_sink(&text),
+                                                      _option->default_context);
 
     status = ( (status == D_ARG_OK) &&
                (text.failed) )

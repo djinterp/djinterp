@@ -6,11 +6,28 @@
 * and resolution of client paths against a working directory, clamped at the
 * root so that ".." can never climb out of it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_path.h"
+*     d_ftp_pathname_unquote(reply.text.data, reply.text.length, &cwd);
+*     d_ftp_path_resolve(cwd_text, "../a", &resolved);
+*   Resolution is clamped at the root. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -22,14 +39,14 @@ TABLE OF CONTENTS
     2.  Resolution
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_PATH_H
-#define DJINTERP_C_NET_FTP_FTP_PATH_H 1
+#ifndef DJINTERP_C_NET_FTP_PATH_H
+#define DJINTERP_C_NET_FTP_PATH_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -53,10 +70,12 @@ D_EXTERN_C_BEGIN
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_pathname_quote(
+enum dj_ftp_error
+d_ftp_pathname_quote(
     const char*           _path,
     struct dj_ftp_buffer* _out
 );
+
 /**
  * @brief Appends the pathname from the text of a 257 reply, undoubling
  *        embedded quotes.
@@ -68,7 +87,8 @@ enum dj_ftp_error d_ftp_pathname_quote(
  *         no complete quoted name is present, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_pathname_unquote(
+enum dj_ftp_error
+d_ftp_pathname_unquote(
     const char*           _text,
     size_t                _length,
     struct dj_ftp_buffer* _out
@@ -92,7 +112,8 @@ enum dj_ftp_error d_ftp_pathname_unquote(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT (including CR or LF in
  *         either path), or D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_path_resolve(
+enum dj_ftp_error
+d_ftp_path_resolve(
     const char*           _base,
     const char*           _path,
     struct dj_ftp_buffer* _out
@@ -102,4 +123,4 @@ enum dj_ftp_error d_ftp_path_resolve(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_PATH_H
+#endif  // DJINTERP_C_NET_FTP_PATH_H

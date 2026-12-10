@@ -24,31 +24,38 @@ main
   The program made over its parser and run; a parser that could not be made
 said, as the kit says the want of memory.
 */
-int main(
+int
+main(
     int    _argc,
     char** _argv
 )
 {
-    struct dj_arg_parser  parser;
-    struct dj_cli_program program;
-    int                   status;
+    struct dj_cli_program program = {0};
 
-    memset(&program, 0, sizeof(program));
+    memset(&program,
+           0,
+           sizeof(program));
 
+    struct dj_arg_parser parser = {0};
+
+    // the parser, its want of memory said where it cannot be made
     if (d_arg_parser_init(&parser,
                           "the djinterp language's command line: its djins "
                           "and their settings",
                           "djinterp") != D_ARG_OK)
     {
-        (void)fputs("djinterp: error: out of memory\n", stderr);
+        (void)fputs("djinterp: error: out of memory\n",
+                    stderr);
 
         return D_CLI_EXIT_TROUBLE;
     }
 
     // a program whose making failed says why when it runs
-    (void)d_djinterp_program_make(&program, &parser);
-    status = d_cli_program_run(&program, _argc,
-                               (const char* const*)_argv);
+    (void)d_djinterp_program_make(&program,
+                                  &parser);
+    const int status = d_cli_program_run(&program,
+                                         _argc,
+                                         (const char* const*)_argv);
 
     d_cli_program_release(&program);
     d_arg_parser_release(&parser);

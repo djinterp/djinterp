@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/jit/c/jit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit.h"  // corresponding header
@@ -38,15 +38,19 @@
 // 1.  INTERNAL HELPERS
 //==============================================================================
 
-// d_jit_internal_page_size
-//   function (internal): the OS page/allocation granularity, or 4096 as a
-// safe fallback when no backend is compiled in.
+/**
+ * @brief The OS's page, or allocation, granularity.
+ *
+ * @return the granularity in bytes, or 4096 as a safe fallback when no
+ *         backend is compiled in.
+ */
 static
 size_t
 d_jit_internal_page_size(void)
 {
 #if (D_ENV_JIT_BACKEND == D_ENV_JIT_BACKEND_WIN32_VIRTUALALLOC)
-    SYSTEM_INFO si;
+    SYSTEM_INFO si;  // filled before it is read
+
     GetSystemInfo(&si);
 
     return (size_t)si.dwPageSize;
@@ -99,13 +103,15 @@ d_jit_buffer_init(
     size_t         _capacity
 )
 {
-    size_t page = 0;
     if (_buf == NULL)
     {
         return -1;
     }
 
-    _buf->code = NULL; _buf->size = 0; _buf->capacity = 0; _buf->finalized = 0;
+    _buf->code      = NULL;
+    _buf->size      = 0;
+    _buf->capacity  = 0;
+    _buf->finalized = 0;
 
 #if !D_ENV_JIT_CAN_ALLOCATE_EXEC
     // no executable memory: no backend, or JIT prohibited - which an App
@@ -115,7 +121,8 @@ d_jit_buffer_init(
 
     return -1;
 #else
-    page = d_jit_internal_page_size();
+    const size_t page = d_jit_internal_page_size();
+
     _capacity = d_jit_internal_round_up(_capacity,
                                         page);
 
@@ -231,9 +238,9 @@ d_jit_emit_u16(
     uint16_t       _v
 )
 {
-    unsigned char b[2];
-    int i = 0;
-    for (i = 0; i < 2; ++i)
+    unsigned char b[2];  // filled before it is read
+
+    for (int i = 0; i < 2; ++i)
     {
         b[i] = (unsigned char)((_v >> (8 * i)) & 0xFF);
     }
@@ -254,9 +261,9 @@ d_jit_emit_u32(
     uint32_t       _v
 )
 {
-    unsigned char b[4];
-    int i = 0;
-    for (i = 0; i < 4; ++i)
+    unsigned char b[4];  // filled before it is read
+
+    for (int i = 0; i < 4; ++i)
     {
         b[i] = (unsigned char)((_v >> (8 * i)) & 0xFF);
     }
@@ -277,9 +284,9 @@ d_jit_emit_u64(
     uint64_t       _v
 )
 {
-    unsigned char b[8];
-    int i = 0;
-    for (i = 0; i < 8; ++i)
+    unsigned char b[8];  // filled before it is read
+
+    for (int i = 0; i < 8; ++i)
     {
         b[i] = (unsigned char)((_v >> (8 * i)) & 0xFF);
     }
@@ -371,7 +378,11 @@ d_jit_buffer_release(
     munmap(_buf->code,
            _buf->capacity);
 #endif
-    _buf->code = NULL; _buf->size = 0; _buf->capacity = 0; _buf->finalized = 0;
+
+    _buf->code      = NULL;
+    _buf->size      = 0;
+    _buf->capacity  = 0;
+    _buf->finalized = 0;
 
     return;
 }
@@ -380,12 +391,21 @@ d_jit_buffer_release(
 // 3.  DIAGNOSTICS
 //==============================================================================
 
+/*
+d_jit_backend_name
+  The name env_jit.h gives the backend it chose.
+*/
 const char*
 d_jit_backend_name(void)
 {
     return D_ENV_JIT_BACKEND_NAME;
 }
 
+/*
+d_jit_print_info
+  One printf a line: the backend's name, then each of env_jit.h's verdicts as
+a number.
+*/
 void
 d_jit_print_info(void)
 {
@@ -404,6 +424,8 @@ d_jit_print_info(void)
            (int)D_ENV_JIT_NEEDS_ICACHE_FLUSH);
     printf("  has encoder        : %d\n",
            (int)D_ENV_JIT_HAS_ENCODER);
+
+    return;
 }
 
 //==============================================================================

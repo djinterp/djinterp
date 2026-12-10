@@ -13,7 +13,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/arg_parser_c_sweep_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -23,11 +23,13 @@
 #include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_sweep_tests.h"  // the sweep
 
 
-/*
-main
-  Runs every section of the sweep, reporting each as it finishes.
-*/
-int main(void)
+/**
+ * @brief Runs every section of the sweep, reporting each as it finishes.
+ *
+ * @return 0 when every section passed, 1 otherwise.
+ */
+int
+main(void)
 {
     int passed = 0;
     int failed = 0;
@@ -38,7 +40,7 @@ int main(void)
     for (size_t i = 0u; i < d_tests_arg_sweep_count; i++)
     {
         const struct dj_tests_section* const section = &d_tests_arg_sweep[i];
-        const bool                          ok      = section->run();
+        const bool                           ok      = section->run();
 
         printf("  [%s] %s\n",
                ok ? "PASS" : "FAIL",

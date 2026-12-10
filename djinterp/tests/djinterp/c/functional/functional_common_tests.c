@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./functional_common_tests.h"  // corresponding header
 // djinterp
-#include "./functional_common_tests.h"
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -25,11 +25,11 @@ Return:
   - true, if all tests in all sections passed, or
   - false, if any test in any section failed, or _suite was NULL.
 */
-bool d_tests_functional_common_all(
+bool
+d_tests_functional_common_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
     // validate parameter
     if (!_suite)
@@ -37,9 +37,10 @@ bool d_tests_functional_common_all(
         return false;
     }
 
-    d_test_suite_block(_suite, "functional_common_all");
+    d_test_suite_block(_suite,
+                       "functional_common_all");
 
-    all_passed = true;
+    bool all_passed = true;
 
     // i.    identity function tests
     printf("\n  [identity functions]\n");

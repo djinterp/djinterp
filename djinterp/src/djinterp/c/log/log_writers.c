@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -55,7 +55,8 @@
  * @param[in]     _width   the digits, 20 at most; a number wider loses its
  *                         high digits.
  */
-static void
+static
+void
 d_internal_log_digits(
     struct dj_ostream* _os,
     uint64_t           _number,
@@ -85,7 +86,8 @@ d_internal_log_digits(
  * @param[in]     _value    the value.
  * @param[in]     _convert  D_OSTREAM_CONVERT_*, the conversion.
  */
-static void
+static
+void
 d_internal_log_value(
     struct dj_ostream*             _os,
     const struct dj_ostream_value* _value,
@@ -111,7 +113,8 @@ d_internal_log_value(
  * @param[in]     _text  the text.
  * @param[in]     _size  its length.
  */
-static void
+static
+void
 d_internal_log_string(
     struct dj_ostream* _os,
     const char*        _text,
@@ -137,7 +140,8 @@ d_internal_log_string(
  * @param[in]     _key    the key.
  * @param[in]     _first  1 for the first member, without a comma.
  */
-static void
+static
+void
 d_internal_log_member(
     struct dj_ostream* _os,
     const char*        _key,
@@ -170,7 +174,8 @@ d_internal_log_member(
  *
  * Where names are not built, by number whatever the style.
  */
-static void
+static
+void
 d_internal_log_code(
     struct dj_ostream*        _os,
     const struct dj_log_code* _code,
@@ -224,7 +229,8 @@ d_internal_log_code(
  * @param[in]  _capacity  the buffer's room.
  * @return the buffer.
  */
-static const char*
+static
+const char*
 d_internal_log_code_text(
     const struct dj_log_code* _code,
     uint32_t                  _style,
@@ -264,7 +270,8 @@ d_internal_log_code_text(
  * Howard Hinnant's civil_from_days, exact for every day of the proleptic
  * Gregorian calendar.
  */
-static void
+static
+void
 d_internal_log_civil(
     int64_t   _days,
     int64_t*  _year,
@@ -297,7 +304,8 @@ d_internal_log_civil(
  *
  * Hinnant's days_from_civil.
  */
-static int64_t
+static
+int64_t
 d_internal_log_days(
     int64_t  _year,
     uint32_t _month,
@@ -323,7 +331,8 @@ d_internal_log_days(
  *
  * The local date and time, as days and seconds, less the UTC ones.
  */
-static int64_t
+static
+int64_t
 d_internal_log_offset(
     int64_t _seconds
 )
@@ -466,7 +475,8 @@ d_log_write_time(
  * @param[in]     _entry    the record.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_text_record(
     void*                      _context,
     struct dj_ostream*         _os,
@@ -579,7 +589,8 @@ struct dj_internal_log_dotted
  *
  * The key is built in 256 bytes on the stack and cut to fit.
  */
-static int
+static
+int
 d_internal_log_dotted_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -630,7 +641,8 @@ d_internal_log_dotted_fact(
  * @param[in]     _depth    the object's depth.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_dotted_enter(
     void*       _context,
     const char* _key,
@@ -666,7 +678,8 @@ static const struct dj_desc_machine DOTTED =
  * The facts go through desc's JSON machine, bare, nested or dotted as
  * log.nesting says.
  */
-static void
+static
+void
 d_internal_log_json_attributes(
     struct dj_ostream*         _os,
     const struct dj_log_entry* _entry
@@ -733,7 +746,8 @@ d_internal_log_json_attributes(
  * @param[in,out] _os        the stream.
  * @param[in]     _settings  the record's settings.
  */
-static void
+static
+void
 d_internal_log_resource_json(
     struct dj_ostream*            _os,
     const struct dj_log_settings* _settings
@@ -784,7 +798,8 @@ d_internal_log_resource_json(
  * @param[in]     _entry    the record.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_json_record(
     void*                      _context,
     struct dj_ostream*         _os,
@@ -938,7 +953,8 @@ struct dj_internal_log_otlp
  * A string; a 64-bit integer as a decimal string; a bool; a double, its NaN
  * and infinities as protobuf's strings; none as {}.
  */
-static void
+static
+void
 d_internal_log_otlp_any(
     struct dj_ostream*             _os,
     const struct dj_ostream_value* _value
@@ -1017,7 +1033,8 @@ d_internal_log_otlp_any(
  * @param[in,out] _state  the list's state.
  * @param[in]     _key    the key.
  */
-static void
+static
+void
 d_internal_log_otlp_key(
     struct dj_internal_log_otlp* _state,
     const char*                  _key
@@ -1058,7 +1075,8 @@ d_internal_log_otlp_key(
  * the key under the module's name, module.key, built in 256 bytes on the
  * stack; else the key. Nested, the key.
  */
-static void
+static
+void
 d_internal_log_otlp_named(
     struct dj_internal_log_otlp* _state,
     const char*                  _key,
@@ -1115,7 +1133,8 @@ d_internal_log_otlp_named(
  * @param[in]     _fact     the fact.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_otlp_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -1144,7 +1163,8 @@ d_internal_log_otlp_fact(
  * @param[in]     _depth    the object's depth.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_otlp_enter(
     void*       _context,
     const char* _key,
@@ -1176,7 +1196,8 @@ d_internal_log_otlp_enter(
  * @param[in]     _depth    the object's depth.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_otlp_leave(
     void*    _context,
     uint32_t _depth
@@ -1207,7 +1228,8 @@ static const struct dj_desc_machine OTLP_ATTRIBUTES =
  * @param[in]     _key    the key.
  * @param[in]     _text   the text.
  */
-static void
+static
+void
 d_internal_log_otlp_text(
     struct dj_internal_log_otlp* _state,
     const char*                  _key,
@@ -1232,7 +1254,8 @@ d_internal_log_otlp_text(
  * @param[in,out] _os        the stream.
  * @param[in]     _settings  the record's settings.
  */
-static void
+static
+void
 d_internal_log_otlp_resource(
     struct dj_ostream*            _os,
     const struct dj_log_settings* _settings
@@ -1285,7 +1308,8 @@ d_internal_log_otlp_resource(
  * @param[in]     _time  the time, in nanoseconds since 1970.
  * @return what the stream returns for the last write.
  */
-static int
+static
+int
 d_internal_log_otlp_nanos_value(
     struct dj_ostream* _os,
     uint64_t           _time
@@ -1310,7 +1334,8 @@ d_internal_log_otlp_nanos_value(
  * @param[in]     _key   the member's key.
  * @param[in]     _time  the time, in nanoseconds since 1970.
  */
-static void
+static
+void
 d_internal_log_otlp_nanos(
     struct dj_ostream* _os,
     const char*        _key,
@@ -1333,7 +1358,8 @@ d_internal_log_otlp_nanos(
  * @param[in,out] _os     the stream.
  * @param[in]     _entry  the record.
  */
-static void
+static
+void
 d_internal_log_otlp_attributes(
     struct dj_ostream*         _os,
     const struct dj_log_entry* _entry
@@ -1394,7 +1420,8 @@ d_internal_log_otlp_attributes(
  * @param[in]     _entry    the record.
  * @return 0.
  */
-static int
+static
+int
 d_internal_log_otlp_record(
     void*                      _context,
     struct dj_ostream*         _os,

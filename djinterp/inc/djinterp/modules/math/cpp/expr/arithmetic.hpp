@@ -198,21 +198,21 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 // d_math_sin, _cos, double's
-#include "../../c/circular.h"
+#include "../../c/real/trigonometric/circular.h"
 // d_math_sqrt, _sin, _cos, ...
-#include "../../c/elementary.h"
+#include "../../c/real/elementary.h"
 // d_math_exp, _exp2, _log, ...
-#include "../../c/exponential.h"
+#include "../../c/real/exponential/exponential.h"
 // d_math_sinh, _cosh, _tanh
-#include "../../c/hyperbolic.h"
+#include "../../c/real/hyperbolic.h"
 // d_math_floor, _ceil, ...
-#include "../../c/nearest_integer.h"
+#include "../../c/core/nearest_integer.h"
 // d_math_pow, _cbrt, _hypot
-#include "../../c/power.h"
+#include "../../c/real/power.h"
 // d_math_fmod, _remainder
-#include "../../c/remainder.h"
+#include "../../c/core/remainder.h"
 // d_math_tan, _atan, _atan2
-#include "../../c/tangent.h"
+#include "../../c/real/trigonometric/tangent.h"
 #include "../math_common.hpp"                            // NS_MATH
 #include "../value.hpp"                                  // value
 // expr_complex, expr_real, ...

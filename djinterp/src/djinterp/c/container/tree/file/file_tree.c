@@ -10,12 +10,11 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"
-#include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-
+#include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
 // djinterp
+#include "../../../../../../inc/djinterp/c/dckdint.h"    // d_ckd_mul
 #include "../../../../../../inc/djinterp/c/string_fn.h"  // d_strdup, d_strtok_r
 
 
@@ -24,46 +23,38 @@
 // directory node.
 #define D_FILE_TREE_DEFAULT_CHILD_CAPACITY 8
 
+//==============================================================================
+// 1.  INTERNAL HELPERS
+//==============================================================================
 
-/*******************************************************************************
-* Internal helpers
-*
-*
-* path:      /src/djinterp/c/container/tree/file/file_tree.c
-*******************************************************************************/
-
-/*
-d_file_tree_internal_node_alloc
-  Allocates and zero-initializes a dj_file_tree_node.
-
-Parameter(s):
-  none.
-Return:
-  A pointer to the newly allocated node, or NULL on allocation failure.
-*/
+/**
+ * @brief Allocates and zero-initializes a dj_file_tree_node.
+ *
+ * @return the new node, or NULL if the allocation fails.
+ */
 static
-struct dj_file_tree_node* d_file_tree_internal_node_alloc(void)
+struct dj_file_tree_node*
+d_file_tree_internal_node_alloc(void)
 {
-    struct dj_file_tree_node* node;
-
-    node = (struct dj_file_tree_node*)calloc(1, sizeof(struct dj_file_tree_node));
+    struct dj_file_tree_node* node = (struct dj_file_tree_node*)calloc(
+                                         1,
+                                         sizeof(struct dj_file_tree_node));
 
     return node;
 }
 
-
-/*
-d_file_tree_internal_dir_init_children
-  Initializes the children array of a directory node to the given capacity.
-
-Parameter(s):
-  _node:     the directory node whose children array to initialize.
-  _capacity: the initial number of child slots to allocate.
-Return:
-  0 on success, -1 on allocation failure.
-*/
+/**
+ * @brief Initializes the children array of a directory node to the given
+ *        capacity.
+ *
+ * @param[in,out] _node      the directory node whose children array to
+ *                           initialize.
+ * @param[in]     _capacity  the initial number of child slots to allocate.
+ * @return 0 on success, -1 on allocation failure.
+ */
 static
-int d_file_tree_internal_dir_init_children(
+int
+d_file_tree_internal_dir_init_children(
     struct dj_file_tree_node* _node,
     size_t                    _capacity
 )
@@ -93,33 +84,29 @@ int d_file_tree_internal_dir_init_children(
     return 0;
 }
 
-
-/*
-d_file_tree_internal_dir_grow
-  Doubles the children array capacity of a directory node when full.
-
-Parameter(s):
-  _node: the directory node whose children array to grow.
-Return:
-  0 on success, -1 on failure.
-*/
+/**
+ * @brief Doubles the children array capacity of a directory node when full.
+ *
+ * @param[in,out] _node  the directory node whose children array to grow.
+ * @return 0 on success, -1 on failure.
+ */
 static
-int d_file_tree_internal_dir_grow(
+int
+d_file_tree_internal_dir_grow(
     struct dj_file_tree_node* _node
 )
 {
-    struct dj_file_tree_node** new_children;
-    size_t                    new_capacity;
-
     if (!_node)
     {
         return -1;
     }
 
-    size_t bytes = 0;
+    size_t new_capacity = 0;
 
     // a doubled capacity or a size that wraps would shrink the children
-    if (d_ckd_mul(&new_capacity, _node->capacity, 2))
+    if (d_ckd_mul(&new_capacity,
+                  _node->capacity,
+                  2))
     {
         return -1;
     }
@@ -129,6 +116,8 @@ int d_file_tree_internal_dir_grow(
         new_capacity = D_FILE_TREE_DEFAULT_CHILD_CAPACITY;
     }
 
+    size_t bytes = 0;
+
     // a size that wraps would shrink the children
     if (d_ckd_mul(&bytes,
                   new_capacity,
@@ -137,9 +126,9 @@ int d_file_tree_internal_dir_grow(
         return -1;
     }
 
-    new_children = (struct dj_file_tree_node**)realloc(
-                       _node->children,
-                       bytes);
+    struct dj_file_tree_node** new_children =
+        (struct dj_file_tree_node**)realloc(_node->children,
+                                            bytes);
 
     if (!new_children)
     {
@@ -152,20 +141,17 @@ int d_file_tree_internal_dir_grow(
     return 0;
 }
 
-
-/*
-d_file_tree_internal_dir_add_child
-  Appends a child node to a directory node, growing the array if necessary.
-Sets the child's parent pointer.
-
-Parameter(s):
-  _parent: the directory node to add the child to.
-  _child:  the child node to add.
-Return:
-  0 on success, -1 on failure.
-*/
+/**
+ * @brief Appends a child node to a directory node, growing the array if
+ *        necessary. Sets the child's parent pointer.
+ *
+ * @param[in,out] _parent  the directory node to add the child to.
+ * @param[in,out] _child   the child node to add.
+ * @return 0 on success, -1 on failure.
+ */
 static
-int d_file_tree_internal_dir_add_child(
+int
+d_file_tree_internal_dir_add_child(
     struct dj_file_tree_node* _parent,
     struct dj_file_tree_node* _child
 )
@@ -193,25 +179,21 @@ int d_file_tree_internal_dir_add_child(
     return 0;
 }
 
-
-/*
-d_file_tree_internal_dir_remove_child
-  Removes a child from a directory node by pointer identity. Does not free
-the removed child.
-
-Parameter(s):
-  _parent: the directory node to remove from.
-  _child:  the child node to detach.
-Return:
-  0 on success, -1 if the child was not found.
-*/
+/**
+ * @brief Removes a child from a directory node by pointer identity. Does not
+ *        free the removed child.
+ *
+ * @param[in,out] _parent  the directory node to remove from.
+ * @param[in,out] _child   the child node to detach.
+ * @return 0 on success, -1 if the child was not found.
+ */
 static
-int d_file_tree_internal_dir_remove_child(
+int
+d_file_tree_internal_dir_remove_child(
     struct dj_file_tree_node* _parent,
     struct dj_file_tree_node* _child
 )
 {
-    size_t i;
 
     if ( (!_parent) ||
          (!_child)  ||
@@ -220,7 +202,7 @@ int d_file_tree_internal_dir_remove_child(
         return -1;
     }
 
-    i = 0;
+    size_t i = 0;
     while (i < _parent->count)
     {
         if (_parent->children[i] == _child)
@@ -245,33 +227,23 @@ int d_file_tree_internal_dir_remove_child(
     return -1;
 }
 
-
-/*
-d_file_tree_internal_resolve_path
-  Walks from the root of the tree along the given slash-separated path,
-returning the node at the final component, or NULL if any component is
-missing.
-
-Parameter(s):
-  _tree: the file tree to search.
-  _path: the slash-separated path string (e.g. "src/core/main.c").
-Return:
-  A pointer to the resolved node, or NULL if the path does not exist.
-*/
+/**
+ * @brief Walks from the root of the tree along the given slash-separated path,
+ *        returning the node at the final component, or NULL if any component is
+ *        missing.
+ *
+ * @param[in] _tree  the file tree to search.
+ * @param[in] _path  the slash-separated path string (e.g. "src/core/main.c").
+ * @return A pointer to the resolved node, or NULL if the path does not exist.
+ */
 static
-struct dj_file_tree_node* d_file_tree_internal_resolve_path(
+struct dj_file_tree_node*
+d_file_tree_internal_resolve_path(
     const struct dj_file_tree* _tree,
     const char*                _path
 )
 {
-    struct dj_file_tree_node* current;
-    char*                    buf;
-    char*                    saveptr;
-    char*                    token;
-    size_t                   path_len;
-    char                     sep[2];
-    bool                     found;
-    size_t                   i;
+    char sep[2] = {0};
 
     if ( (!_tree)       ||
          (!_tree->root) ||
@@ -281,13 +253,13 @@ struct dj_file_tree_node* d_file_tree_internal_resolve_path(
     }
 
     // empty path means root
-    path_len = strlen(_path);
+    size_t path_len = strlen(_path);
     if (path_len == 0)
     {
         return _tree->root;
     }
 
-    buf = d_strdup(_path);
+    char* buf = d_strdup(_path);
     if (!buf)
     {
         return NULL;
@@ -296,9 +268,11 @@ struct dj_file_tree_node* d_file_tree_internal_resolve_path(
     sep[0] = _tree->separator;
     sep[1] = '\0';
 
-    current = _tree->root;
-    saveptr = NULL;
-    token   = d_strtok_r(buf, sep, &saveptr);
+    struct dj_file_tree_node* current = _tree->root;
+    char*                     saveptr = NULL;
+    char* token = d_strtok_r(buf,
+                             sep,
+                             &saveptr);
 
     while (token)
     {
@@ -310,8 +284,8 @@ struct dj_file_tree_node* d_file_tree_internal_resolve_path(
             return NULL;
         }
 
-        found = false;
-        for (i = 0; i < current->count; i++)
+        bool found = false;
+        for (size_t i = 0; i < current->count; i++)
         {
             if ( (current->children[i])       &&
                  (current->children[i]->name) &&
@@ -331,7 +305,9 @@ struct dj_file_tree_node* d_file_tree_internal_resolve_path(
             return NULL;
         }
 
-        token = d_strtok_r(NULL, sep, &saveptr);
+        token = d_strtok_r(NULL,
+                           sep,
+                           &saveptr);
     }
 
     free(buf);
@@ -339,33 +315,28 @@ struct dj_file_tree_node* d_file_tree_internal_resolve_path(
     return current;
 }
 
-
-/*
-d_file_tree_internal_split_parent_child
-  Splits a path into the parent directory path and the final component
-name. The caller must free the returned strings.
-
-Parameter(s):
-  _path:       the full path to split.
-  _separator:  the path separator character.
-  _parent_out: receives a newly allocated string for the parent portion (empty
-               string if the path has no separator).
-  _child_out:  receives a newly allocated string for the final component.
-Return:
-  0 on success, -1 on failure.
-*/
+/**
+ * @brief Splits a path into the parent directory path and the final component
+ *        name. The caller must free the returned strings.
+ *
+ * @param[in]     _path        the full path to split.
+ * @param[in]     _separator   the path separator character.
+ * @param[out]    _parent_out  receives a newly allocated string for the parent
+ *                             portion (empty string if the path has no
+ *                             separator).
+ * @param[out]    _child_out   receives a newly allocated string for the final
+ *                             component.
+ * @return 0 on success, -1 on failure.
+ */
 static
-int d_file_tree_internal_split_parent_child(
+int
+d_file_tree_internal_split_parent_child(
     const char* _path,
     char        _separator,
     char**      _parent_out,
     char**      _child_out
 )
 {
-    const char* last_sep;
-    size_t      parent_len;
-    size_t      path_len;
-
     if ( (!_path)       ||
          (!_parent_out) ||
          (!_child_out) )
@@ -373,14 +344,14 @@ int d_file_tree_internal_split_parent_child(
         return -1;
     }
 
-    path_len = strlen(_path);
+    size_t path_len = strlen(_path);
     if (path_len == 0)
     {
         return -1;
     }
 
     // find last separator
-    last_sep = NULL;
+    const char* last_sep = NULL;
     for (size_t i = 0; i < path_len; i++)
     {
         if (_path[i] == _separator)
@@ -397,8 +368,9 @@ int d_file_tree_internal_split_parent_child(
     }
     else
     {
-        parent_len   = (size_t)(last_sep - _path);
-        *_parent_out = d_strndup(_path, parent_len);
+        size_t parent_len = (size_t)(last_sep - _path);
+        *_parent_out = d_strndup(_path,
+                                 parent_len);
         *_child_out  = d_strdup(last_sep + 1);
     }
 
@@ -416,23 +388,17 @@ int d_file_tree_internal_split_parent_child(
     return 0;
 }
 
-
-/*
-d_file_tree_internal_node_free_recursive
-  Recursively frees a node and all of its descendants.
-
-Parameter(s):
-  _node: the node to free; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Recursively frees a node and all of its descendants.
+ *
+ * @param[in,out] _node  the node to free; may be NULL.
+ */
 static
-void d_file_tree_internal_node_free_recursive(
+void
+d_file_tree_internal_node_free_recursive(
     struct dj_file_tree_node* _node
 )
 {
-    size_t i;
-
     if (!_node)
     {
         return;
@@ -441,7 +407,7 @@ void d_file_tree_internal_node_free_recursive(
     // free children recursively for directory nodes
     if (_node->type == D_FILE_NODE_TYPE_DIR)
     {
-        for (i = 0; i < _node->count; i++)
+        for (size_t i = 0; i < _node->count; i++)
         {
             d_file_tree_internal_node_free_recursive(_node->children[i]);
         }
@@ -464,31 +430,24 @@ void d_file_tree_internal_node_free_recursive(
     return;
 }
 
-
-/*
-d_file_tree_internal_copy_node
-  Recursively deep-copies a node and all of its descendants.
-
-Parameter(s):
-  _node: the node to copy.
-Return:
-  A pointer to the newly allocated copy, or NULL on failure.
-*/
+/**
+ * @brief Recursively deep-copies a node and all of its descendants.
+ *
+ * @param[in] _node  the node to copy.
+ * @return A pointer to the newly allocated copy, or NULL on failure.
+ */
 static
-struct dj_file_tree_node* d_file_tree_internal_copy_node(
+struct dj_file_tree_node*
+d_file_tree_internal_copy_node(
     const struct dj_file_tree_node* _node
 )
 {
-    struct dj_file_tree_node* copy;
-    struct dj_file_tree_node* child_copy;
-    size_t                   i;
-
     if (!_node)
     {
         return NULL;
     }
 
-    copy = d_file_tree_internal_node_alloc();
+    struct dj_file_tree_node* copy = d_file_tree_internal_node_alloc();
     if (!copy)
     {
         return NULL;
@@ -538,9 +497,10 @@ struct dj_file_tree_node* d_file_tree_internal_copy_node(
             return NULL;
         }
 
-        for (i = 0; i < _node->count; i++)
+        for (size_t i = 0; i < _node->count; i++)
         {
-            child_copy = d_file_tree_internal_copy_node(_node->children[i]);
+            struct dj_file_tree_node* child_copy =
+                d_file_tree_internal_copy_node(_node->children[i]);
             if (!child_copy)
             {
                 d_file_tree_internal_node_free_recursive(copy);
@@ -557,34 +517,28 @@ struct dj_file_tree_node* d_file_tree_internal_copy_node(
     return copy;
 }
 
-
-/*
-d_file_tree_internal_count_nodes
-  Recursively counts a node and all of its descendants.
-
-Parameter(s):
-  _node: the subtree root to count from.
-Return:
-  The total number of nodes in the subtree (including the root).
-*/
+/**
+ * @brief Recursively counts a node and all of its descendants.
+ *
+ * @param[in] _node  the subtree root to count from.
+ * @return The total number of nodes in the subtree (including the root).
+ */
 static
-size_t d_file_tree_internal_count_nodes(
+size_t
+d_file_tree_internal_count_nodes(
     const struct dj_file_tree_node* _node
 )
 {
-    size_t total;
-    size_t i;
-
     if (!_node)
     {
         return 0;
     }
 
-    total = 1;
+    size_t total = 1;
 
     if (_node->type == D_FILE_NODE_TYPE_DIR)
     {
-        for (i = 0; i < _node->count; i++)
+        for (size_t i = 0; i < _node->count; i++)
         {
             total += d_file_tree_internal_count_nodes(_node->children[i]);
         }
@@ -593,39 +547,35 @@ size_t d_file_tree_internal_count_nodes(
     return total;
 }
 
-
-/*
-d_file_tree_internal_traverse_preorder
-  Recursive pre-order traversal helper.
-
-Parameter(s):
-  _node:    the current node.
-  _depth:   the current depth.
-  _visitor: the callback to invoke.
-  _context: opaque context passed to the visitor.
-Return:
-  none.
-*/
+/**
+ * @brief Recursive pre-order traversal helper.
+ *
+ * @param[in,out] _node     the current node.
+ * @param[in]     _depth    the current depth.
+ * @param[in]     _visitor  the callback to invoke.
+ * @param[in]     _context  opaque context passed to the visitor.
+ */
 static
-void d_file_tree_internal_traverse_preorder(
+void
+d_file_tree_internal_traverse_preorder(
     struct dj_file_tree_node* _node,
     size_t                    _depth,
     fn_file_tree_visitor      _visitor,
     void*                     _context
 )
 {
-    size_t i;
-
     if (!_node)
     {
         return;
     }
 
-    _visitor(_node, _depth, _context);
+    _visitor(_node,
+             _depth,
+             _context);
 
     if (_node->type == D_FILE_NODE_TYPE_DIR)
     {
-        for (i = 0; i < _node->count; i++)
+        for (size_t i = 0; i < _node->count; i++)
         {
             d_file_tree_internal_traverse_preorder(_node->children[i],
                                                    _depth + 1,
@@ -637,29 +587,23 @@ void d_file_tree_internal_traverse_preorder(
     return;
 }
 
-
-/*
-d_file_tree_internal_traverse_postorder
-  Recursive post-order traversal helper.
-
-Parameter(s):
-  _node:    the current node.
-  _depth:   the current depth.
-  _visitor: the callback to invoke.
-  _context: opaque context passed to the visitor.
-Return:
-  none.
-*/
+/**
+ * @brief Recursive post-order traversal helper.
+ *
+ * @param[in,out] _node     the current node.
+ * @param[in]     _depth    the current depth.
+ * @param[in]     _visitor  the callback to invoke.
+ * @param[in]     _context  opaque context passed to the visitor.
+ */
 static
-void d_file_tree_internal_traverse_postorder(
+void
+d_file_tree_internal_traverse_postorder(
     struct dj_file_tree_node* _node,
     size_t                    _depth,
     fn_file_tree_visitor      _visitor,
     void*                     _context
 )
 {
-    size_t i;
-
     if (!_node)
     {
         return;
@@ -667,7 +611,7 @@ void d_file_tree_internal_traverse_postorder(
 
     if (_node->type == D_FILE_NODE_TYPE_DIR)
     {
-        for (i = 0; i < _node->count; i++)
+        for (size_t i = 0; i < _node->count; i++)
         {
             d_file_tree_internal_traverse_postorder(_node->children[i],
                                                     _depth + 1,
@@ -676,32 +620,30 @@ void d_file_tree_internal_traverse_postorder(
         }
     }
 
-    _visitor(_node, _depth, _context);
+    _visitor(_node,
+             _depth,
+             _context);
 
     return;
 }
 
-
-/*
-d_file_tree_internal_print_node
-  Recursive helper for d_file_tree_print. Prints the tree with
-indentation to visualize the hierarchy.
-
-Parameter(s):
-  _node:   the current node.
-  _depth:  the current depth (for indentation).
-  _stream: the output stream.
-Return:
-  none.
-*/
+/**
+ * @brief Recursive helper for d_file_tree_print. Prints the tree with
+ *        indentation to visualize the hierarchy.
+ *
+ * @param[in]     _node    the current node.
+ * @param[in]     _depth   the current depth (for indentation).
+ * @param[in,out] _stream  the output stream.
+ */
 static
-void d_file_tree_internal_print_node(
+void
+d_file_tree_internal_print_node(
     const struct dj_file_tree_node* _node,
     size_t                          _depth,
     FILE*                           _stream
 )
 {
-    size_t i;
+    size_t i = 0;
 
     if (!_node)
     {
@@ -711,7 +653,8 @@ void d_file_tree_internal_print_node(
     // indent
     for (i = 0; i < _depth; i++)
     {
-        fprintf(_stream, "  ");
+        fprintf(_stream,
+                "  ");
     }
 
     // print name and type indicator
@@ -757,29 +700,20 @@ void d_file_tree_internal_print_node(
     return;
 }
 
-
-/*******************************************************************************
-* II.   Node creation and destruction
-*******************************************************************************/
+//==============================================================================
+// 2.  NODE CREATION AND DESTRUCTION
+//==============================================================================
 
 /*
 d_file_tree_node_new_file
   Creates a new file node with the given name.
-
-Parameter(s):
-  _name: the filename for this node; must not be NULL.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated file
-  node; NULL_ARGUMENT if _name or _out is NULL; NO_MEMORY if an allocation
-  fails. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_node_new_file(
-    const char* _name,
+dj_container_status_t
+d_file_tree_node_new_file(
+    const char*                _name,
     struct dj_file_tree_node** _out
 )
 {
-    struct dj_file_tree_node* node;
 
     if (!_out)
     {
@@ -793,7 +727,7 @@ dj_container_status_t d_file_tree_node_new_file(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    node = d_file_tree_internal_node_alloc();
+    struct dj_file_tree_node* node = d_file_tree_internal_node_alloc();
     if (!node)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -814,22 +748,13 @@ dj_container_status_t d_file_tree_node_new_file(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_node_new_dir
-  Creates a new directory node with the given name and default child
-capacity.
-
-Parameter(s):
-  _name: the directory name for this node; must not be NULL.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated directory
-  node; NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
-  failure, *_out is NULL.
+  Creates a new directory node with the given name and default child capacity.
 */
-dj_container_status_t d_file_tree_node_new_dir(
-    const char* _name,
+dj_container_status_t
+d_file_tree_node_new_dir(
+    const char*                _name,
     struct dj_file_tree_node** _out
 )
 {
@@ -841,33 +766,23 @@ dj_container_status_t d_file_tree_node_new_dir(
     *_out = NULL;
 
     return d_file_tree_node_new_dir_with_capacity(
-                                                  _name,
-                                                  D_FILE_TREE_DEFAULT_CHILD_CAPACITY,
-                                                  _out);
+               _name,
+               D_FILE_TREE_DEFAULT_CHILD_CAPACITY,
+               _out);
 }
-
 
 /*
 d_file_tree_node_new_dir_with_capacity
-  Creates a new directory node with the given name and specified initial
-child capacity.
-
-Parameter(s):
-  _name:     the directory name; must not be NULL.
-  _capacity: the initial number of child slots.
-  _out:      receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated directory
-  node; NULL_ARGUMENT if _name or _out is NULL; NO_MEMORY if an allocation
-  fails. On a failure, *_out is NULL.
+  Creates a new directory node with the given name and specified initial child
+capacity.
 */
-dj_container_status_t d_file_tree_node_new_dir_with_capacity(
-    const char* _name,
-    size_t      _capacity,
+dj_container_status_t
+d_file_tree_node_new_dir_with_capacity(
+    const char*                _name,
+    size_t                     _capacity,
     struct dj_file_tree_node** _out
 )
 {
-    struct dj_file_tree_node* node;
 
     if (!_out)
     {
@@ -881,7 +796,7 @@ dj_container_status_t d_file_tree_node_new_dir_with_capacity(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    node = d_file_tree_internal_node_alloc();
+    struct dj_file_tree_node* node = d_file_tree_internal_node_alloc();
     if (!node)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -897,7 +812,8 @@ dj_container_status_t d_file_tree_node_new_dir_with_capacity(
 
     node->type = D_FILE_NODE_TYPE_DIR;
 
-    if (d_file_tree_internal_dir_init_children(node, _capacity) != 0)
+    if (d_file_tree_internal_dir_init_children(node,
+                                               _capacity) != 0)
     {
         d_string_free(node->name);
         free(node);
@@ -910,27 +826,17 @@ dj_container_status_t d_file_tree_node_new_dir_with_capacity(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_node_new_symlink
   Creates a new symbolic link node with the given name and target path.
-
-Parameter(s):
-  _name:   the link name; must not be NULL.
-  _target: the target path the symlink points to; must not be NULL.
-  _out:    receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated symlink
-  node; NULL_ARGUMENT if _name, _target or _out is NULL; NO_MEMORY if an
-  allocation fails. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_node_new_symlink(
-    const char* _name,
-    const char* _target,
+dj_container_status_t
+d_file_tree_node_new_symlink(
+    const char*                _name,
+    const char*                _target,
     struct dj_file_tree_node** _out
 )
 {
-    struct dj_file_tree_node* node;
 
     if (!_out)
     {
@@ -945,7 +851,7 @@ dj_container_status_t d_file_tree_node_new_symlink(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    node = d_file_tree_internal_node_alloc();
+    struct dj_file_tree_node* node = d_file_tree_internal_node_alloc();
     if (!node)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -975,18 +881,13 @@ dj_container_status_t d_file_tree_node_new_symlink(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_node_free
-  Frees a single file tree node and its owned strings. Does NOT free
-children; use d_file_tree_free or the internal recursive free for that.
-
-Parameter(s):
-  _node: the node to free; may be NULL.
-Return:
-  none.
+  Frees a single file tree node and its owned strings. Does NOT free children;
+use d_file_tree_free or the internal recursive free for that.
 */
-void d_file_tree_node_free(
+void
+d_file_tree_node_free(
     struct dj_file_tree_node* _node
 )
 {
@@ -1016,26 +917,18 @@ void d_file_tree_node_free(
     return;
 }
 
-
-/*******************************************************************************
-* III.  Tree creation and destruction
-*******************************************************************************/
+//==============================================================================
+// 3.  TREE CREATION AND DESTRUCTION
+//==============================================================================
 
 /*
 d_file_tree_new
-  Creates a new file tree with a root directory node of the given name,
-using the platform default path separator.
-
-Parameter(s):
-  _root_name: the name for the root directory; must not be NULL.
-  _out:       receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated file
-  tree; NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
-  failure, *_out is NULL.
+  Creates a new file tree with a root directory node of the given name, using
+the platform default path separator.
 */
-dj_container_status_t d_file_tree_new(
-    const char* _root_name,
+dj_container_status_t
+d_file_tree_new(
+    const char*           _root_name,
     struct dj_file_tree** _out
 )
 {
@@ -1051,29 +944,18 @@ dj_container_status_t d_file_tree_new(
                                           _out);
 }
 
-
 /*
 d_file_tree_new_with_separator
   Creates a new file tree with a root directory node and a specific path
 separator character.
-
-Parameter(s):
-  _root_name: the name for the root directory; must not be NULL.
-  _separator: the character used to delimit path components.
-  _out:       receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated file
-  tree; NULL_ARGUMENT if _root_name or _out is NULL; NO_MEMORY if an
-  allocation fails. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_new_with_separator(
-    const char* _root_name,
-    char        _separator,
+dj_container_status_t
+d_file_tree_new_with_separator(
+    const char*           _root_name,
+    char                  _separator,
     struct dj_file_tree** _out
 )
 {
-    dj_container_status_t status;
-    struct dj_file_tree*  tree;
 
     if (!_out)
     {
@@ -1087,13 +969,16 @@ dj_container_status_t d_file_tree_new_with_separator(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    tree = (struct dj_file_tree*)calloc(1, sizeof(struct dj_file_tree));
+    struct dj_file_tree* tree = (struct dj_file_tree*)calloc(
+                                    1,
+                                    sizeof(struct dj_file_tree));
     if (!tree)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    status = d_file_tree_node_new_dir(_root_name, &tree->root);
+    dj_container_status_t status = d_file_tree_node_new_dir(_root_name,
+                                                            &tree->root);
     if (d_container_failed(status))
     {
         free(tree);
@@ -1109,33 +994,31 @@ dj_container_status_t d_file_tree_new_with_separator(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
-/*
-d_file_tree_internal_scan_node
-  The node for one directory entry that the scan does not descend into: a
-directory; a symlink, with its target where it can be read and fits, or
-"?"; or a file or other entry, with its size, mode and modification time
-where they can be read.
-
-Parameter(s):
-  _entry:      the directory entry.
-  _child_path: its full path.
-Return:
-  The new node, or NULL if it cannot be allocated.
-*/
-static struct dj_file_tree_node*
+/**
+ * @brief The node for one directory entry that the scan does not descend into:
+ *        a directory; a symlink, with its target where it can be read and fits,
+ *        or "?"; or a file or other entry, with its size, mode and modification
+ *        time where they can be read.
+ *
+ * @param[in] _entry       the directory entry.
+ * @param[in] _child_path  its full path.
+ * @return The new node, or NULL if it cannot be allocated.
+ */
+static
+struct dj_file_tree_node*
 d_file_tree_internal_scan_node(
     const struct dj_dirent64_t* _entry,
     const char*                 _child_path
 )
 {
-    struct dj_file_tree_node* node;
-    struct dj_stat64_t        st;
-    char                      target_buf[D_FILE_PATH_MAX];
+    char target_buf[D_FILE_PATH_MAX] = {0};
+
+    struct dj_file_tree_node* node = NULL;
 
     if (_entry->d_type == DT_DIR)
     {
-        (void)d_file_tree_node_new_dir(_entry->d_name, &node);
+        (void)d_file_tree_node_new_dir(_entry->d_name,
+                                       &node);
 
         return node;
     }
@@ -1173,10 +1056,14 @@ d_file_tree_internal_scan_node(
     }
 
     // regular file or other type, with its metadata where it can be read
-    (void)d_file_tree_node_new_file(_entry->d_name, &node);
+    (void)d_file_tree_node_new_file(_entry->d_name,
+                                    &node);
+
+    struct dj_stat64_t st = {0};
 
     if ( (node) &&
-         (d_file_stat64(_child_path, &st) == 0) )
+         (d_file_stat64(_child_path,
+                        &st) == 0) )
     {
         node->file_size = st.st_size;
         node->mode      = st.st_mode;
@@ -1186,34 +1073,34 @@ d_file_tree_internal_scan_node(
     return node;
 }
 
-/*
-d_file_tree_internal_graft
-  Scans the subdirectory at _child_path recursively and adds its tree's
-root, with everything under it, to _tree's root. A subdirectory that
-cannot be scanned is left out.
-
-Parameter(s):
-  _tree:       the tree being built.
-  _child_path: the subdirectory's full path.
-Return:
-  none.
-*/
-static void
+/**
+ * @brief Scans the subdirectory at _child_path recursively and adds its tree's
+ *        root, with everything under it, to _tree's root. A subdirectory that
+ *        cannot be scanned is left out.
+ *
+ * @param[in,out] _tree        the tree being built.
+ * @param[in]     _child_path  the subdirectory's full path.
+ */
+static
+void
 d_file_tree_internal_graft(
     struct dj_file_tree* _tree,
     const char*          _child_path
 )
 {
-    struct dj_file_tree* subtree;
+    struct dj_file_tree* subtree = NULL;
 
-    (void)d_file_tree_new_from_path(_child_path, true, &subtree);
+    (void)d_file_tree_new_from_path(_child_path,
+                                    true,
+                                    &subtree);
 
     if (!subtree)
     {
         return;
     }
 
-    d_file_tree_internal_dir_add_child(_tree->root, subtree->root);
+    d_file_tree_internal_dir_add_child(_tree->root,
+                                       subtree->root);
     _tree->size += subtree->size;
 
     // detach root from subtree so free does not destroy it
@@ -1224,36 +1111,86 @@ d_file_tree_internal_graft(
     return;
 }
 
+/**
+ * @brief Adds each entry of the open directory _dir, other than . and .., to
+ *        _tree's root; with _recursive, a subdirectory is scanned and grafted
+ *        whole. An entry that cannot be examined is left out.
+ *
+ * @param[in,out] _tree       the tree being built.
+ * @param[in,out] _dir        the directory, open; read to its end.
+ * @param[in]     _dir_path   the directory's path.
+ * @param[in]     _recursive  whether to descend into subdirectories.
+ */
+static
+void
+d_file_tree_internal_scan_dir(
+    struct dj_file_tree* _tree,
+    struct dj_dir_t*     _dir,
+    const char*          _dir_path,
+    bool                 _recursive
+)
+{
+    for (struct dj_dirent64_t* entry = d_dir_read64(_dir);
+         entry;
+         entry = d_dir_read64(_dir))
+    {
+        // skip . and ..
+        if ( (strcmp(entry->d_name,
+                     ".") == 0) ||
+             (strcmp(entry->d_name,
+                     "..") == 0) )
+        {
+            continue;
+        }
+
+        char child_path[D_FILE_PATH_MAX] = {0};
+
+        // build full path to child, as the kernel reads paths; an entry
+        // whose path does not fit cannot be examined, and is left out
+        if (!d_dir_entry_path(child_path,
+                              D_FILE_PATH_MAX,
+                              _dir_path,
+                              entry->d_name))
+        {
+            continue;
+        }
+
+        if ( (entry->d_type == DT_DIR) &&
+             (_recursive) )
+        {
+            d_file_tree_internal_graft(_tree,
+                                       child_path);
+
+            continue;
+        }
+
+        struct dj_file_tree_node* child_node = d_file_tree_internal_scan_node(
+                                                   entry,
+                                                   child_path);
+
+        if (child_node)
+        {
+            d_file_tree_internal_dir_add_child(_tree->root,
+                                               child_node);
+            _tree->size++;
+        }
+    }
+
+    return;
+}
+
 /*
 d_file_tree_new_from_path
   Creates a file tree by scanning an actual filesystem directory. When
 _recursive is true, descends into all subdirectories.
-
-Parameter(s):
-  _filesystem_path: the path to the directory to scan; must not be NULL.
-  _recursive:       if true, scan subdirectories recursively.
-  _out:             receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated file
-  tree; NULL_ARGUMENT if _filesystem_path or _out is NULL; INVALID_ARGUMENT
-  if _filesystem_path is not a directory; IO if it is one but cannot be
-  read; NO_MEMORY if an allocation fails. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_new_from_path(
-    const char* _filesystem_path,
-    bool        _recursive,
+dj_container_status_t
+d_file_tree_new_from_path(
+    const char*           _filesystem_path,
+    bool                  _recursive,
     struct dj_file_tree** _out
 )
 {
-    dj_container_status_t     status;
-    struct dj_file_tree*      tree;
-    struct dj_dir_t*          dir;
-    struct dj_dirent64_t*     entry;
-    char                      child_path[D_FILE_PATH_MAX];
-    char                      name_buf[D_FILE_NAME_MAX];
-    const char*               root_name;
-    struct dj_file_tree_node* child_node;
-
     if (!_out)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1272,10 +1209,12 @@ dj_container_status_t d_file_tree_new_from_path(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
+    char name_buf[D_FILE_NAME_MAX] = {0};
+
     // extract the directory's own name for the tree root
-    root_name = d_path_basename(_filesystem_path,
-                                name_buf,
-                                sizeof(name_buf));
+    const char* root_name = d_path_basename(_filesystem_path,
+                                            name_buf,
+                                            sizeof(name_buf));
 
     if ( (!root_name) ||
          (root_name[0] == '\0') )
@@ -1283,15 +1222,19 @@ dj_container_status_t d_file_tree_new_from_path(
         root_name = _filesystem_path;
     }
 
-    status = d_file_tree_new_with_separator(root_name,
-                                          D_FILE_PATH_SEP, &tree);
+    struct dj_file_tree* tree = NULL;
+
+    dj_container_status_t status = d_file_tree_new_with_separator(
+                                       root_name,
+                                       D_FILE_PATH_SEP,
+                                       &tree);
 
     if (d_container_failed(status))
     {
         return status;
     }
 
-    dir = d_dir_open(_filesystem_path);
+    struct dj_dir_t* dir = d_dir_open(_filesystem_path);
 
     // the directory is there but cannot be read
     if (!dir)
@@ -1301,41 +1244,10 @@ dj_container_status_t d_file_tree_new_from_path(
         return d_container_status_of(D_CONTAINER_STATUS_IO);
     }
 
-    for (entry = d_dir_read64(dir); entry; entry = d_dir_read64(dir))
-    {
-        // skip . and ..
-        if ( (strcmp(entry->d_name, ".") == 0) ||
-             (strcmp(entry->d_name, "..") == 0) )
-        {
-            continue;
-        }
-
-        // build full path to child, as the kernel reads paths; an entry
-        // whose path does not fit cannot be examined, and is left out
-        if (!d_dir_entry_path(child_path,
-                              D_FILE_PATH_MAX,
-                              _filesystem_path,
-                              entry->d_name))
-        {
-            continue;
-        }
-
-        if ( (entry->d_type == DT_DIR) &&
-             (_recursive) )
-        {
-            d_file_tree_internal_graft(tree, child_path);
-
-            continue;
-        }
-
-        child_node = d_file_tree_internal_scan_node(entry, child_path);
-
-        if (child_node)
-        {
-            d_file_tree_internal_dir_add_child(tree->root, child_node);
-            tree->size++;
-        }
-    }
+    d_file_tree_internal_scan_dir(tree,
+                                  dir,
+                                  _filesystem_path,
+                                  _recursive);
 
     d_dir_close(dir);
 
@@ -1344,26 +1256,16 @@ dj_container_status_t d_file_tree_new_from_path(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_new_copy
   Creates a deep copy of an existing file tree.
-
-Parameter(s):
-  _other: the file tree to copy; must not be NULL.
-  _out:   receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated copy;
-  NULL_ARGUMENT if _other or _out is NULL; INVALID_ARGUMENT if an argument is
-  outside its domain; NO_MEMORY if an allocation fails. On a failure, *_out
-  is NULL.
 */
-dj_container_status_t d_file_tree_new_copy(
+dj_container_status_t
+d_file_tree_new_copy(
     const struct dj_file_tree* _other,
     struct dj_file_tree**      _out
 )
 {
-    struct dj_file_tree* copy;
 
     if (!_out)
     {
@@ -1377,7 +1279,9 @@ dj_container_status_t d_file_tree_new_copy(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    copy = (struct dj_file_tree*)calloc(1, sizeof(struct dj_file_tree));
+    struct dj_file_tree* copy = (struct dj_file_tree*)calloc(
+                                    1,
+                                    sizeof(struct dj_file_tree));
     if (!copy)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -1403,17 +1307,12 @@ dj_container_status_t d_file_tree_new_copy(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_free
   Frees a file tree and all of its nodes.
-
-Parameter(s):
-  _tree: the file tree to free; may be NULL.
-Return:
-  none.
 */
-void d_file_tree_free(
+void
+d_file_tree_free(
     struct dj_file_tree* _tree
 )
 {
@@ -1432,23 +1331,16 @@ void d_file_tree_free(
     return;
 }
 
-
-/*******************************************************************************
-* IV.   Navigation
-*******************************************************************************/
+//==============================================================================
+// 4.  NAVIGATION
+//==============================================================================
 
 /*
 d_file_tree_get_root
   Returns the root node of the file tree.
-
-Parameter(s):
-  _tree: the file tree; must not be NULL.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the root node; NULL_ARGUMENT
-  if _tree or _out is NULL. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_get_root(
+dj_container_status_t
+d_file_tree_get_root(
     const struct dj_file_tree* _tree,
     struct dj_file_tree_node** _out
 )
@@ -1470,21 +1362,12 @@ dj_container_status_t d_file_tree_get_root(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_get_node
   Resolves a path string to its corresponding node in the tree.
-
-Parameter(s):
-  _tree: the file tree to search.
-  _path: the path to resolve (e.g. "src/core/main.c").
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the node at the given path;
-  NO if not found; NULL_ARGUMENT if _tree, _path or _out is NULL. On a
-  failure or NO, *_out is NULL.
 */
-dj_container_status_t d_file_tree_get_node(
+dj_container_status_t
+d_file_tree_get_node(
     const struct dj_file_tree* _tree,
     const char*                _path,
     struct dj_file_tree_node** _out
@@ -1503,7 +1386,8 @@ dj_container_status_t d_file_tree_get_node(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    *_out = d_file_tree_internal_resolve_path(_tree, _path);
+    *_out = d_file_tree_internal_resolve_path(_tree,
+                                              _path);
 
     // no node at that path
     return d_container_status_of((*_out)
@@ -1511,19 +1395,12 @@ dj_container_status_t d_file_tree_get_node(
                                  : D_CONTAINER_STATUS_NO);
 }
 
-
 /*
 d_file_tree_get_parent
   Returns the parent of the given node.
-
-Parameter(s):
-  _node: the node whose parent to retrieve.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the parent node;
-  NULL_ARGUMENT if _node or _out is NULL. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_get_parent(
+dj_container_status_t
+d_file_tree_get_parent(
     const struct dj_file_tree_node* _node,
     struct dj_file_tree_node**      _out
 )
@@ -1545,21 +1422,12 @@ dj_container_status_t d_file_tree_get_parent(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_get_child
   Returns the child at the given index from a directory node.
-
-Parameter(s):
-  _node:  the directory node; must not be NULL.
-  _index: the zero-based index of the child.
-  _out:   receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the child node; NULL_ARGUMENT
-  if _node or _out is NULL; INDEX_RANGE if an index or a range is past the
-  end. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_get_child(
+dj_container_status_t
+d_file_tree_get_child(
     const struct dj_file_tree_node* _node,
     size_t                          _index,
     struct dj_file_tree_node**      _out
@@ -1588,29 +1456,18 @@ dj_container_status_t d_file_tree_get_child(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_get_child_by_name
-  Searches the immediate children of a directory node for one matching
-the given name.
-
-Parameter(s):
-  _node: the directory node to search; must not be NULL.
-  _name: the name to match; must not be NULL.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the matching child; NO if not
-  found; NULL_ARGUMENT if _node, _name or _out is NULL; INDEX_RANGE if an
-  index or a range is past the end. On a failure or NO, *_out is NULL.
+  Searches the immediate children of a directory node for one matching the given
+name.
 */
-dj_container_status_t d_file_tree_get_child_by_name(
+dj_container_status_t
+d_file_tree_get_child_by_name(
     const struct dj_file_tree_node* _node,
     const char*                     _name,
     struct dj_file_tree_node**      _out
 )
 {
-    size_t i;
-
     if (!_out)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1629,11 +1486,12 @@ dj_container_status_t d_file_tree_get_child_by_name(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    for (i = 0; i < _node->count; i++)
+    for (size_t i = 0; i < _node->count; i++)
     {
         if ( (_node->children[i])       &&
              (_node->children[i]->name) &&
-             (d_string_equals_cstr(_node->children[i]->name, _name)) )
+             (d_string_equals_cstr(_node->children[i]->name,
+                                   _name)) )
         {
             *_out = _node->children[i];
 
@@ -1644,38 +1502,29 @@ dj_container_status_t d_file_tree_get_child_by_name(
     return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
-
-/*******************************************************************************
-* V.    Modification
-*******************************************************************************/
+//==============================================================================
+// 5.  MODIFICATION
+//==============================================================================
 
 /*
 d_file_tree_add_file
-  Adds a file node at the given path. All intermediate directories must
-already exist.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path for the new file (e.g. "src/main.c").
-Return:
-  0 on success, -1 on failure (missing parent, duplicate, etc.).
+  Adds a file node at the given path. All intermediate directories must already
+exist.
 */
-int d_file_tree_add_file(
+int
+d_file_tree_add_file(
     struct dj_file_tree* _tree,
     const char*          _path
 )
 {
-    char*                    parent_path;
-    char*                    child_name;
-    struct dj_file_tree_node* parent_node;
-    struct dj_file_tree_node* new_node;
-    struct dj_file_tree_node* existing;
-
     if ( (!_tree) ||
          (!_path) )
     {
         return -1;
     }
+
+    char* parent_path = NULL;
+    char* child_name  = NULL;
 
     // split path into parent + child
     if (d_file_tree_internal_split_parent_child(_path,
@@ -1687,7 +1536,9 @@ int d_file_tree_add_file(
     }
 
     // resolve parent directory
-    parent_node = d_file_tree_internal_resolve_path(_tree, parent_path);
+    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
+                                                _tree,
+                                                parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1696,6 +1547,8 @@ int d_file_tree_add_file(
 
         return -1;
     }
+
+    struct dj_file_tree_node* existing = NULL;
 
     // check for duplicate
     if (d_container_yes(d_file_tree_get_child_by_name(parent_node,
@@ -1708,7 +1561,10 @@ int d_file_tree_add_file(
         return -1;
     }
 
-    (void)d_file_tree_node_new_file(child_name, &new_node);
+    struct dj_file_tree_node* new_node = NULL;
+
+    (void)d_file_tree_node_new_file(child_name,
+                                    &new_node);
     if (!new_node)
     {
         free(parent_path);
@@ -1717,7 +1573,8 @@ int d_file_tree_add_file(
         return -1;
     }
 
-    if (d_file_tree_internal_dir_add_child(parent_node, new_node) != 0)
+    if (d_file_tree_internal_dir_add_child(parent_node,
+                                           new_node) != 0)
     {
         d_file_tree_node_free(new_node);
         free(parent_path);
@@ -1733,34 +1590,25 @@ int d_file_tree_add_file(
     return 0;
 }
 
-
 /*
 d_file_tree_add_dir
-  Adds a directory node at the given path. The immediate parent directory
-must already exist.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path for the new directory (e.g. "src/core").
-Return:
-  0 on success, -1 on failure.
+  Adds a directory node at the given path. The immediate parent directory must
+already exist.
 */
-int d_file_tree_add_dir(
+int
+d_file_tree_add_dir(
     struct dj_file_tree* _tree,
     const char*          _path
 )
 {
-    char*                    parent_path;
-    char*                    child_name;
-    struct dj_file_tree_node* parent_node;
-    struct dj_file_tree_node* new_node;
-    struct dj_file_tree_node* existing;
-
     if ( (!_tree) ||
          (!_path) )
     {
         return -1;
     }
+
+    char* parent_path = NULL;
+    char* child_name  = NULL;
 
     if (d_file_tree_internal_split_parent_child(_path,
                                                 _tree->separator,
@@ -1770,7 +1618,9 @@ int d_file_tree_add_dir(
         return -1;
     }
 
-    parent_node = d_file_tree_internal_resolve_path(_tree, parent_path);
+    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
+                                                _tree,
+                                                parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1779,6 +1629,8 @@ int d_file_tree_add_dir(
 
         return -1;
     }
+
+    struct dj_file_tree_node* existing = NULL;
 
     // check for duplicate
     if (d_container_yes(d_file_tree_get_child_by_name(parent_node,
@@ -1791,7 +1643,10 @@ int d_file_tree_add_dir(
         return -1;
     }
 
-    (void)d_file_tree_node_new_dir(child_name, &new_node);
+    struct dj_file_tree_node* new_node = NULL;
+
+    (void)d_file_tree_node_new_dir(child_name,
+                                   &new_node);
     if (!new_node)
     {
         free(parent_path);
@@ -1800,7 +1655,8 @@ int d_file_tree_add_dir(
         return -1;
     }
 
-    if (d_file_tree_internal_dir_add_child(parent_node, new_node) != 0)
+    if (d_file_tree_internal_dir_add_child(parent_node,
+                                           new_node) != 0)
     {
         d_file_tree_node_free(new_node);
         free(parent_path);
@@ -1816,30 +1672,17 @@ int d_file_tree_add_dir(
     return 0;
 }
 
-
 /*
 d_file_tree_add_symlink
   Adds a symbolic link node at the given path.
-
-Parameter(s):
-  _tree:   the file tree.
-  _path:   the path for the new symlink.
-  _target: the target the symlink points to.
-Return:
-  0 on success, -1 on failure.
 */
-int d_file_tree_add_symlink(
+int
+d_file_tree_add_symlink(
     struct dj_file_tree* _tree,
     const char*          _path,
     const char*          _target
 )
 {
-    char*                    parent_path;
-    char*                    child_name;
-    struct dj_file_tree_node* parent_node;
-    struct dj_file_tree_node* new_node;
-    struct dj_file_tree_node* existing;
-
     if ( (!_tree)   ||
          (!_path)   ||
          (!_target) )
@@ -1847,6 +1690,9 @@ int d_file_tree_add_symlink(
         return -1;
     }
 
+    char* parent_path = NULL;
+    char* child_name  = NULL;
+
     if (d_file_tree_internal_split_parent_child(_path,
                                                 _tree->separator,
                                                 &parent_path,
@@ -1855,7 +1701,9 @@ int d_file_tree_add_symlink(
         return -1;
     }
 
-    parent_node = d_file_tree_internal_resolve_path(_tree, parent_path);
+    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
+                                                _tree,
+                                                parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1864,6 +1712,8 @@ int d_file_tree_add_symlink(
 
         return -1;
     }
+
+    struct dj_file_tree_node* existing = NULL;
 
     // check for duplicate
     if (d_container_yes(d_file_tree_get_child_by_name(parent_node,
@@ -1876,7 +1726,11 @@ int d_file_tree_add_symlink(
         return -1;
     }
 
-    (void)d_file_tree_node_new_symlink(child_name, _target, &new_node);
+    struct dj_file_tree_node* new_node = NULL;
+
+    (void)d_file_tree_node_new_symlink(child_name,
+                                       _target,
+                                       &new_node);
     if (!new_node)
     {
         free(parent_path);
@@ -1885,7 +1739,8 @@ int d_file_tree_add_symlink(
         return -1;
     }
 
-    if (d_file_tree_internal_dir_add_child(parent_node, new_node) != 0)
+    if (d_file_tree_internal_dir_add_child(parent_node,
+                                           new_node) != 0)
     {
         d_file_tree_node_free(new_node);
         free(parent_path);
@@ -1901,31 +1756,18 @@ int d_file_tree_add_symlink(
     return 0;
 }
 
-
 /*
 d_file_tree_mkdir_p
-  Creates all intermediate directories along the given path, similar to
-`mkdir -p`. Components that already exist (and are directories) are
-silently skipped.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the full directory path to create.
-Return:
-  0 on success, -1 on failure (a non-directory component blocks the path).
+  Creates all intermediate directories along the given path, similar to `mkdir
+-p`. Components that already exist (and are directories) are silently skipped.
 */
-int d_file_tree_mkdir_p(
+int
+d_file_tree_mkdir_p(
     struct dj_file_tree* _tree,
     const char*          _path
 )
 {
-    char*                    buf;
-    char*                    saveptr;
-    char*                    token;
-    char                     sep[2];
-    struct dj_file_tree_node* current;
-    struct dj_file_tree_node* child;
-    struct dj_file_tree_node* new_dir;
+    char sep[2] = {0};
 
     if ( (!_tree) ||
          (!_path) )
@@ -1933,7 +1775,7 @@ int d_file_tree_mkdir_p(
         return -1;
     }
 
-    buf = d_strdup(_path);
+    char* buf = d_strdup(_path);
     if (!buf)
     {
         return -1;
@@ -1941,9 +1783,14 @@ int d_file_tree_mkdir_p(
 
     sep[0]  = _tree->separator;
     sep[1]  = '\0';
-    current = _tree->root;
-    saveptr = NULL;
-    token   = d_strtok_r(buf, sep, &saveptr);
+    struct dj_file_tree_node* current = _tree->root;
+    char*                     saveptr = NULL;
+    char* token = d_strtok_r(buf,
+                             sep,
+                             &saveptr);
+
+    struct dj_file_tree_node* child   = NULL;
+    struct dj_file_tree_node* new_dir = NULL;
 
     while (token)
     {
@@ -1954,7 +1801,9 @@ int d_file_tree_mkdir_p(
             return -1;
         }
 
-        (void)d_file_tree_get_child_by_name(current, token, &child);
+        (void)d_file_tree_get_child_by_name(current,
+                                            token,
+                                            &child);
 
         if (child)
         {
@@ -1971,7 +1820,8 @@ int d_file_tree_mkdir_p(
         else
         {
             // create the missing directory
-            (void)d_file_tree_node_new_dir(token, &new_dir);
+            (void)d_file_tree_node_new_dir(token,
+                                           &new_dir);
             if (!new_dir)
             {
                 free(buf);
@@ -1992,7 +1842,9 @@ int d_file_tree_mkdir_p(
             current = new_dir;
         }
 
-        token = d_strtok_r(NULL, sep, &saveptr);
+        token = d_strtok_r(NULL,
+                           sep,
+                           &saveptr);
     }
 
     free(buf);
@@ -2000,25 +1852,17 @@ int d_file_tree_mkdir_p(
     return 0;
 }
 
-
 /*
 d_file_tree_remove
-  Removes the node at the given path and all of its descendants. The root
-cannot be removed.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path of the node to remove.
-Return:
-  0 on success, -1 on failure.
+  Removes the node at the given path and all of its descendants. The root cannot
+be removed.
 */
-int d_file_tree_remove(
+int
+d_file_tree_remove(
     struct dj_file_tree* _tree,
     const char*          _path
 )
 {
-    struct dj_file_tree_node* node;
-    size_t                   removed_count;
 
     if ( (!_tree) ||
          (!_path) )
@@ -2026,7 +1870,8 @@ int d_file_tree_remove(
         return -1;
     }
 
-    node = d_file_tree_internal_resolve_path(_tree, _path);
+    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(_tree,
+                                                                       _path);
     if (!node)
     {
         return -1;
@@ -2038,12 +1883,13 @@ int d_file_tree_remove(
         return -1;
     }
 
-    removed_count = d_file_tree_internal_count_nodes(node);
+    size_t removed_count = d_file_tree_internal_count_nodes(node);
 
     // detach from parent
     if (node->parent)
     {
-        d_file_tree_internal_dir_remove_child(node->parent, node);
+        d_file_tree_internal_dir_remove_child(node->parent,
+                                              node);
     }
 
     d_file_tree_internal_node_free_recursive(node);
@@ -2052,32 +1898,18 @@ int d_file_tree_remove(
     return 0;
 }
 
-
 /*
 d_file_tree_move
-  Moves a node from one path to another within the tree. The destination
-parent must already exist and be a directory.
-
-Parameter(s):
-  _tree:     the file tree.
-  _old_path: the current path of the node.
-  _new_path: the desired new path.
-Return:
-  0 on success, -1 on failure.
+  Moves a node from one path to another within the tree. The destination parent
+must already exist and be a directory.
 */
-int d_file_tree_move(
+int
+d_file_tree_move(
     struct dj_file_tree* _tree,
     const char*          _old_path,
     const char*          _new_path
 )
 {
-    struct dj_file_tree_node* node;
-    struct dj_file_tree_node* new_parent;
-    char*                    parent_path;
-    char*                    child_name;
-    struct dj_string*         new_name;
-    struct dj_file_tree_node* existing;
-
     if ( (!_tree)     ||
          (!_old_path) ||
          (!_new_path) )
@@ -2085,12 +1917,17 @@ int d_file_tree_move(
         return -1;
     }
 
-    node = d_file_tree_internal_resolve_path(_tree, _old_path);
+    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(
+                                         _tree,
+                                         _old_path);
     if ( (!node) ||
          (node == _tree->root) )
     {
         return -1;
     }
+
+    char* parent_path = NULL;
+    char* child_name  = NULL;
 
     if (d_file_tree_internal_split_parent_child(_new_path,
                                                 _tree->separator,
@@ -2100,7 +1937,9 @@ int d_file_tree_move(
         return -1;
     }
 
-    new_parent = d_file_tree_internal_resolve_path(_tree, parent_path);
+    struct dj_file_tree_node* new_parent = d_file_tree_internal_resolve_path(
+                                               _tree,
+                                               parent_path);
     if ( (!new_parent) ||
          (new_parent->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -2109,6 +1948,8 @@ int d_file_tree_move(
 
         return -1;
     }
+
+    struct dj_file_tree_node* existing = NULL;
 
     // check for duplicate at destination
     if (d_container_yes(d_file_tree_get_child_by_name(new_parent,
@@ -2122,7 +1963,7 @@ int d_file_tree_move(
     }
 
     // rename the node
-    new_name = d_string_new_from_cstr(child_name);
+    struct dj_string* new_name = d_string_new_from_cstr(child_name);
     if (!new_name)
     {
         free(parent_path);
@@ -2134,7 +1975,8 @@ int d_file_tree_move(
     // detach from old parent
     if (node->parent)
     {
-        d_file_tree_internal_dir_remove_child(node->parent, node);
+        d_file_tree_internal_dir_remove_child(node->parent,
+                                              node);
     }
 
     // update name
@@ -2142,7 +1984,8 @@ int d_file_tree_move(
     node->name = new_name;
 
     // attach to new parent
-    d_file_tree_internal_dir_add_child(new_parent, node);
+    d_file_tree_internal_dir_add_child(new_parent,
+                                       node);
 
     free(parent_path);
     free(child_name);
@@ -2150,23 +1993,16 @@ int d_file_tree_move(
     return 0;
 }
 
-
 /*
 d_file_tree_clear
-  Removes all children from the root, leaving an empty tree with just
-the root directory.
-
-Parameter(s):
-  _tree: the file tree; may be NULL.
-Return:
-  none.
+  Removes all children from the root, leaving an empty tree with just the root
+directory.
 */
-void d_file_tree_clear(
+void
+d_file_tree_clear(
     struct dj_file_tree* _tree
 )
 {
-    size_t i;
-
     if ( (!_tree) ||
          (!_tree->root) )
     {
@@ -2175,10 +2011,9 @@ void d_file_tree_clear(
 
     if (_tree->root->type == D_FILE_NODE_TYPE_DIR)
     {
-        for (i = 0; i < _tree->root->count; i++)
+        for (size_t i = 0; i < _tree->root->count; i++)
         {
-            d_file_tree_internal_node_free_recursive(
-                _tree->root->children[i]);
+            d_file_tree_internal_node_free_recursive(_tree->root->children[i]);
             _tree->root->children[i] = NULL;
         }
 
@@ -2190,22 +2025,16 @@ void d_file_tree_clear(
     return;
 }
 
-
-/*******************************************************************************
-* VI.   Query
-*******************************************************************************/
+//==============================================================================
+// 6.  QUERY
+//==============================================================================
 
 /*
 d_file_tree_is_empty
   Returns true if the tree contains only the root node with no children.
-
-Parameter(s):
-  _tree: the file tree.
-Return:
-  D_CONTAINER_STATUS_OK if the tree has no children under the root, false
-  otherwise; NO if not; NULL_ARGUMENT if _tree is NULL.
 */
-dj_container_status_t d_file_tree_is_empty(
+dj_container_status_t
+d_file_tree_is_empty(
     const struct dj_file_tree* _tree
 )
 {
@@ -2219,17 +2048,12 @@ dj_container_status_t d_file_tree_is_empty(
                                  : D_CONTAINER_STATUS_NO);
 }
 
-
 /*
 d_file_tree_size
   Returns the total number of nodes in the tree, including the root.
-
-Parameter(s):
-  _tree: the file tree.
-Return:
-  The total node count, or 0 if the tree is NULL.
 */
-size_t d_file_tree_size(
+size_t
+d_file_tree_size(
     const struct dj_file_tree* _tree
 )
 {
@@ -2241,19 +2065,12 @@ size_t d_file_tree_size(
     return _tree->size;
 }
 
-
 /*
 d_file_tree_contains
   Returns true if a node exists at the given path.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path to check.
-Return:
-  D_CONTAINER_STATUS_OK if the path resolves to a node, false otherwise; NO
-  if not; NULL_ARGUMENT if _tree or _path is NULL.
 */
-dj_container_status_t d_file_tree_contains(
+dj_container_status_t
+d_file_tree_contains(
     const struct dj_file_tree* _tree,
     const char*                _path
 )
@@ -2264,29 +2081,23 @@ dj_container_status_t d_file_tree_contains(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of((d_file_tree_internal_resolve_path(_tree, _path) != NULL)
-                                 ? D_CONTAINER_STATUS_OK
-                                 : D_CONTAINER_STATUS_NO);
+    return d_container_status_of((d_file_tree_internal_resolve_path(
+                                      _tree,
+                                      _path) != NULL)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
 }
-
 
 /*
 d_file_tree_is_file
   Returns true if the node at the given path is a regular file.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path to check.
-Return:
-  D_CONTAINER_STATUS_OK if the node exists and is a file, false otherwise; NO
-  if not; NULL_ARGUMENT if _tree or _path is NULL.
 */
-dj_container_status_t d_file_tree_is_file(
+dj_container_status_t
+d_file_tree_is_file(
     const struct dj_file_tree* _tree,
     const char*                _path
 )
 {
-    struct dj_file_tree_node* node;
 
     if ( (!_tree) ||
          (!_path) )
@@ -2294,31 +2105,25 @@ dj_container_status_t d_file_tree_is_file(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    node = d_file_tree_internal_resolve_path(_tree, _path);
+    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(_tree,
+                                                                       _path);
 
-    return d_container_status_of((node && node->type == D_FILE_NODE_TYPE_FILE)
+    return d_container_status_of(( (node) &&
+                                   (node->type == D_FILE_NODE_TYPE_FILE) )
                                  ? D_CONTAINER_STATUS_OK
                                  : D_CONTAINER_STATUS_NO);
 }
-
 
 /*
 d_file_tree_is_dir
   Returns true if the node at the given path is a directory.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path to check.
-Return:
-  D_CONTAINER_STATUS_OK if the node exists and is a directory, false
-  otherwise; NO if not; NULL_ARGUMENT if _tree or _path is NULL.
 */
-dj_container_status_t d_file_tree_is_dir(
+dj_container_status_t
+d_file_tree_is_dir(
     const struct dj_file_tree* _tree,
     const char*                _path
 )
 {
-    struct dj_file_tree_node* node;
 
     if ( (!_tree) ||
          (!_path) )
@@ -2326,30 +2131,25 @@ dj_container_status_t d_file_tree_is_dir(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    node = d_file_tree_internal_resolve_path(_tree, _path);
+    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(_tree,
+                                                                       _path);
 
-    return d_container_status_of((node && node->type == D_FILE_NODE_TYPE_DIR)
+    return d_container_status_of(( (node) &&
+                                   (node->type == D_FILE_NODE_TYPE_DIR) )
                                  ? D_CONTAINER_STATUS_OK
                                  : D_CONTAINER_STATUS_NO);
 }
 
-
 /*
 d_file_tree_child_count
   Returns the number of immediate children of the node at the given path.
-
-Parameter(s):
-  _tree: the file tree.
-  _path: the path to the directory node.
-Return:
-  The number of children, or 0 if the path is invalid or not a directory.
 */
-size_t d_file_tree_child_count(
+size_t
+d_file_tree_child_count(
     const struct dj_file_tree* _tree,
     const char*                _path
 )
 {
-    struct dj_file_tree_node* node;
 
     if ( (!_tree) ||
          (!_path) )
@@ -2357,7 +2157,8 @@ size_t d_file_tree_child_count(
         return 0;
     }
 
-    node = d_file_tree_internal_resolve_path(_tree, _path);
+    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(_tree,
+                                                                       _path);
     if ( (!node) ||
          (node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -2367,30 +2168,23 @@ size_t d_file_tree_child_count(
     return node->count;
 }
 
-
 /*
 d_file_tree_depth
   Returns the depth of a node in the tree (root is depth 0).
-
-Parameter(s):
-  _node: the node whose depth to compute.
-Return:
-  The depth of the node, or 0 if the node is NULL.
 */
-size_t d_file_tree_depth(
+size_t
+d_file_tree_depth(
     const struct dj_file_tree_node* _node
 )
 {
-    size_t                         depth;
-    const struct dj_file_tree_node* current;
-
     if (!_node)
     {
         return 0;
     }
 
-    depth   = 0;
-    current = _node;
+    const struct dj_file_tree_node* current = _node;
+
+    size_t depth = 0;
 
     while (current->parent)
     {
@@ -2401,23 +2195,16 @@ size_t d_file_tree_depth(
     return depth;
 }
 
-
-/*******************************************************************************
-* VII.  Traversal
-*******************************************************************************/
+//==============================================================================
+// 7.  TRAVERSAL
+//==============================================================================
 
 /*
 d_file_tree_traverse_preorder
   Visits every node in the tree in pre-order (parent before children).
-
-Parameter(s):
-  _tree:    the file tree.
-  _visitor: the callback to invoke on each node.
-  _context: opaque pointer forwarded to the visitor.
-Return:
-  none.
 */
-void d_file_tree_traverse_preorder(
+void
+d_file_tree_traverse_preorder(
     const struct dj_file_tree* _tree,
     fn_file_tree_visitor       _visitor,
     void*                      _context
@@ -2437,19 +2224,12 @@ void d_file_tree_traverse_preorder(
     return;
 }
 
-
 /*
 d_file_tree_traverse_postorder
   Visits every node in the tree in post-order (children before parent).
-
-Parameter(s):
-  _tree:    the file tree.
-  _visitor: the callback to invoke on each node.
-  _context: opaque pointer forwarded to the visitor.
-Return:
-  none.
 */
-void d_file_tree_traverse_postorder(
+void
+d_file_tree_traverse_postorder(
     const struct dj_file_tree* _tree,
     fn_file_tree_visitor       _visitor,
     void*                      _context
@@ -2469,7 +2249,6 @@ void d_file_tree_traverse_postorder(
     return;
 }
 
-
 /**
  * @brief Doubles a breadth-first traversal's queue and its depths, refusing
  *        a capacity or a size that wraps.
@@ -2485,7 +2264,8 @@ void d_file_tree_traverse_postorder(
  * holds, grown or not, so the caller only returns. Given two NULL arrays
  * and a capacity of half what it wants, it makes the first ones.
  */
-static bool
+static
+bool
 d_internal_file_tree_grow_queue(
     struct dj_file_tree_node*** _queue,
     size_t**                    _depths,
@@ -2497,11 +2277,15 @@ d_internal_file_tree_grow_queue(
     size_t depth_bytes = 0;
 
     // a capacity or a size that wraps would shrink the queue
-    if ( (d_ckd_mul(&capacity, *_capacity, 2))                         ||
+    if ( (d_ckd_mul(&capacity,
+                    *_capacity,
+                    2))                         ||
          (d_ckd_mul(&queue_bytes,
                     capacity,
                     sizeof(struct dj_file_tree_node*)))                ||
-         (d_ckd_mul(&depth_bytes, capacity, sizeof(size_t))) )
+         (d_ckd_mul(&depth_bytes,
+                    capacity,
+                    sizeof(size_t))) )
     {
         free(*_queue);
         free(*_depths);
@@ -2510,7 +2294,8 @@ d_internal_file_tree_grow_queue(
     }
 
     struct dj_file_tree_node** queue =
-        (struct dj_file_tree_node**)realloc(*_queue, queue_bytes);
+        (struct dj_file_tree_node**)realloc(*_queue,
+                                            queue_bytes);
 
     // a failed realloc leaves the old block, which is freed with the depths
     if (!queue)
@@ -2523,7 +2308,8 @@ d_internal_file_tree_grow_queue(
 
     *_queue = queue;
 
-    size_t* depths = (size_t*)realloc(*_depths, depth_bytes);
+    size_t* depths = (size_t*)realloc(*_depths,
+                                      depth_bytes);
 
     // as above, for the depths, with the grown queue
     if (!depths)
@@ -2542,33 +2328,16 @@ d_internal_file_tree_grow_queue(
 
 /*
 d_file_tree_traverse_breadth_first
-  Visits every node in the tree in breadth-first (level) order using an
-internal queue allocated on the heap.
-
-Parameter(s):
-  _tree:    the file tree.
-  _visitor: the callback to invoke on each node.
-  _context: opaque pointer forwarded to the visitor.
-Return:
-  none. If the queue cannot be allocated or grown (the bytes needed do
-  not fit in a size_t, or allocation fails), the traversal stops there,
-  after the nodes already visited, and the caller is not told.
+  Visits every node in the tree in breadth-first (level) order using an internal
+queue allocated on the heap.
 */
-void d_file_tree_traverse_breadth_first(
+void
+d_file_tree_traverse_breadth_first(
     const struct dj_file_tree* _tree,
     fn_file_tree_visitor       _visitor,
     void*                      _context
 )
 {
-    struct dj_file_tree_node** queue;
-    size_t*                   depths;
-    size_t                    queue_capacity;
-    size_t                    head;
-    size_t                    tail;
-    struct dj_file_tree_node*  current;
-    size_t                    current_depth;
-    size_t                    i;
-
     if ( (!_tree)       ||
          (!_tree->root) ||
          (!_visitor) )
@@ -2577,35 +2346,41 @@ void d_file_tree_traverse_breadth_first(
     }
 
     // the first 16 slots come from the same checked doubling as the rest
-    queue          = NULL;
-    depths         = NULL;
-    queue_capacity = 8;
+    size_t queue_capacity = 8;
 
-    if (!d_internal_file_tree_grow_queue(&queue, &depths, &queue_capacity))
+    struct dj_file_tree_node** queue  = NULL;
+    size_t*                    depths = NULL;
+
+    if (!d_internal_file_tree_grow_queue(&queue,
+                                         &depths,
+                                         &queue_capacity))
     {
         return;
     }
 
-    head = 0;
-    tail = 0;
+    size_t tail = 0;
 
     // enqueue root
     queue[tail]  = _tree->root;
     depths[tail] = 0;
     tail++;
 
+    size_t head = 0;
+
     while (head < tail)
     {
-        current       = queue[head];
-        current_depth = depths[head];
+        struct dj_file_tree_node* current       = queue[head];
+        size_t                    current_depth = depths[head];
         head++;
 
-        _visitor(current, current_depth, _context);
+        _visitor(current,
+                 current_depth,
+                 _context);
 
         // enqueue children
         if (current->type == D_FILE_NODE_TYPE_DIR)
         {
-            for (i = 0; i < current->count; i++)
+            for (size_t i = 0; i < current->count; i++)
             {
                 // grow queue if necessary; a failure has freed both
                 if ( (tail >= queue_capacity) &&
@@ -2629,74 +2404,58 @@ void d_file_tree_traverse_breadth_first(
     return;
 }
 
+//==============================================================================
+// 8.  UTILITY
+//==============================================================================
 
-/*******************************************************************************
-* VIII. Utility
-*******************************************************************************/
-
-/*
-d_file_tree_node_path
-  Builds the full path string from the root to the given node by walking
-up the parent chain.
-
-Parameter(s):
-  _tree: the file tree (used for the separator character).
-  _node: the node whose path to construct.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_string containing
-  the full path; NULL_ARGUMENT if _tree, _node or _out is NULL; NO_MEMORY if
-  an allocation fails; OVERFLOW if a size computed from a count does not fit.
-  On a failure, *_out is NULL.
-*/
-dj_container_status_t d_file_tree_node_path(
-    const struct dj_file_tree*      _tree,
-    const struct dj_file_tree_node* _node,
-    struct dj_string**              _out
+/**
+ * @brief Collects _node and each of its ancestors, nearest first, into a
+ *        stack from malloc.
+ *
+ * @param[in]  _node   the node; not NULL.
+ * @param[out] _stack  receives the stack, which the caller frees; NULL on a
+ *                     failure.
+ * @param[out] _size   receives the number of nodes in it.
+ * @return D_CONTAINER_STATUS_OK, or OVERFLOW or NO_MEMORY when the stack
+ *         cannot grow.
+ */
+static
+dj_container_status_t
+d_file_tree_internal_ancestors(
+    const struct dj_file_tree_node*   _node,
+    const struct dj_file_tree_node*** _stack,
+    size_t*                           _size
 )
 {
-    const struct dj_file_tree_node** stack;
-    size_t                          stack_size;
-    size_t                          stack_capacity;
-    const struct dj_file_tree_node*  current;
-    struct dj_string*                result;
-    char                            sep[2];
-    size_t                          i;
+    *_stack = NULL;
+    *_size  = 0;
 
-    if (!_out)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    *_out = NULL;
-
-    if ( (!_tree) ||
-         (!_node) )
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    //   collect ancestors into a stack; its first size is a constant,
-    // sixteen pointers, which cannot wrap, and each later one is checked
-    stack_capacity = 16;
-    stack_size     = 0;
-    stack = (const struct dj_file_tree_node**)malloc(
-                stack_capacity * sizeof(const struct dj_file_tree_node*));
+    //   its first size is a constant, sixteen pointers, which cannot wrap,
+    // and each later one is checked
+    size_t                           stack_capacity = 16;
+    const struct dj_file_tree_node** stack          =
+        (const struct dj_file_tree_node**)malloc(
+            stack_capacity * sizeof(const struct dj_file_tree_node*));
 
     if (!stack)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    current = _node;
-    while (current)
+    size_t stack_size = 0;
+
+    for (const struct dj_file_tree_node* current = _node;
+         current;
+         current = current->parent)
     {
         if (stack_size >= stack_capacity)
         {
             size_t bytes = 0;
 
             // a capacity or a size that wraps would shrink the stack
-            if ( (d_ckd_mul(&stack_capacity, stack_capacity, 2)) ||
+            if ( (d_ckd_mul(&stack_capacity,
+                            stack_capacity,
+                            2)) ||
                  (d_ckd_mul(&bytes,
                             stack_capacity,
                             sizeof(const struct dj_file_tree_node*))) )
@@ -2723,14 +2482,53 @@ dj_container_status_t d_file_tree_node_path(
 
         stack[stack_size] = current;
         stack_size++;
-        current = current->parent;
     }
 
-    // build path from root to node
-    sep[0] = _tree->separator;
-    sep[1] = '\0';
+    *_stack = stack;
+    *_size  = stack_size;
 
-    result = d_string_new();
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
+}
+
+/*
+d_file_tree_node_path
+  Builds the full path string from the root to the given node by walking up the
+parent chain.
+*/
+dj_container_status_t
+d_file_tree_node_path(
+    const struct dj_file_tree*      _tree,
+    const struct dj_file_tree_node* _node,
+    struct dj_string**              _out
+)
+{
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if ( (!_tree) ||
+         (!_node) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    const struct dj_file_tree_node** stack      = NULL;
+    size_t                           stack_size = 0;
+
+    dj_container_status_t status = d_file_tree_internal_ancestors(_node,
+                                                                  &stack,
+                                                                  &stack_size);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    struct dj_string* result = d_string_new();
+
     if (!result)
     {
         free((void*)stack);
@@ -2738,8 +2536,11 @@ dj_container_status_t d_file_tree_node_path(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
+    // build path from root to node
+    const char sep[2] = { _tree->separator, '\0' };
+
     // walk stack in reverse (root first), skipping the root itself
-    for (i = stack_size; i > 0; i--)
+    for (size_t i = stack_size; i > 0; i--)
     {
         if (stack[i - 1] == _tree->root)
         {
@@ -2748,12 +2549,14 @@ dj_container_status_t d_file_tree_node_path(
 
         if (!d_string_is_empty(result))
         {
-            d_string_append_cstr(result, sep);
+            d_string_append_cstr(result,
+                                 sep);
         }
 
         if (stack[i - 1]->name)
         {
-            d_string_append(result, stack[i - 1]->name);
+            d_string_append(result,
+                            stack[i - 1]->name);
         }
     }
 
@@ -2764,19 +2567,12 @@ dj_container_status_t d_file_tree_node_path(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_node_name
   Returns the name of the given node.
-
-Parameter(s):
-  _node: the node whose name to retrieve.
-  _out:  receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the node's name string;
-  NULL_ARGUMENT if _node or _out is NULL. On a failure, *_out is NULL.
 */
-dj_container_status_t d_file_tree_node_name(
+dj_container_status_t
+d_file_tree_node_name(
     const struct dj_file_tree_node* _node,
     const struct dj_string**        _out
 )
@@ -2798,19 +2594,13 @@ dj_container_status_t d_file_tree_node_name(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
-
 /*
 d_file_tree_print
-  Prints an indented textual representation of the tree to the given
-output stream.
-
-Parameter(s):
-  _tree:   the file tree to print.
-  _stream: the output stream (e.g. stdout).
-Return:
-  none.
+  Prints an indented textual representation of the tree to the given output
+stream.
 */
-void d_file_tree_print(
+void
+d_file_tree_print(
     const struct dj_file_tree* _tree,
     FILE*                      _stream
 )

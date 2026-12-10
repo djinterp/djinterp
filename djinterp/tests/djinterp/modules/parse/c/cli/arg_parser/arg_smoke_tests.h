@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_smoke_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_SMOKE_TESTS_H
@@ -33,31 +33,65 @@
 
 
 // the command line: options, flags, positionals and subcommands
-bool d_tests_arg_smoke_mixed(void);
-bool d_tests_arg_smoke_short_clusters(void);
-bool d_tests_arg_smoke_flag_values(void);
-bool d_tests_arg_smoke_subcommands(void);
-bool d_tests_arg_smoke_bound(void);
-bool d_tests_arg_smoke_callbacks(void);
+bool
+d_tests_arg_smoke_mixed(void);
+
+bool
+d_tests_arg_smoke_short_clusters(void);
+
+bool
+d_tests_arg_smoke_flag_values(void);
+
+bool
+d_tests_arg_smoke_subcommands(void);
+
+bool
+d_tests_arg_smoke_bound(void);
+
+bool
+d_tests_arg_smoke_callbacks(void);
 
 // failures: what each error says, and the code it exits with
-bool d_tests_arg_smoke_required(void);
-bool d_tests_arg_smoke_needs(void);
-bool d_tests_arg_smoke_excludes(void);
-bool d_tests_arg_smoke_missing_value(void);
-bool d_tests_arg_smoke_conversion(void);
-bool d_tests_arg_smoke_definition_error(void);
+bool
+d_tests_arg_smoke_required(void);
+
+bool
+d_tests_arg_smoke_needs(void);
+
+bool
+d_tests_arg_smoke_excludes(void);
+
+bool
+d_tests_arg_smoke_missing_value(void);
+
+bool
+d_tests_arg_smoke_conversion(void);
+
+bool
+d_tests_arg_smoke_definition_error(void);
 
 // ending: help, versions, failure messages
-bool d_tests_arg_smoke_help(void);
-bool d_tests_arg_smoke_version(void);
-bool d_tests_arg_smoke_failure_message(void);
+bool
+d_tests_arg_smoke_help(void);
+
+bool
+d_tests_arg_smoke_version(void);
+
+bool
+d_tests_arg_smoke_failure_message(void);
 
 // entry points: main's arguments, D_ARG_PARSE, a line, a second parse
-bool d_tests_arg_smoke_main(void);
-bool d_tests_arg_smoke_parse_macro(void);
-bool d_tests_arg_smoke_line(void);
-bool d_tests_arg_smoke_reparse(void);
+bool
+d_tests_arg_smoke_main(void);
+
+bool
+d_tests_arg_smoke_parse_macro(void);
+
+bool
+d_tests_arg_smoke_line(void);
+
+bool
+d_tests_arg_smoke_reparse(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_smoke[];

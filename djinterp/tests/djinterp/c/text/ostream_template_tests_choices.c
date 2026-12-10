@@ -22,36 +22,43 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "ostream_template_tests.h"  // the suite's helpers, DTest's C face
+#include "./ostream_template_tests.h"  // the suite's helpers, DTest's C face
 // std
 #include <errno.h>   // EINVAL, ENOENT
 #include <math.h>    // HUGE_VAL
 #include <stdlib.h>  // strtod, strtoll, strtoull
 #include <string.h>  // memcmp, memset, strchr, strcmp, strlen, strncmp
 // djinterp
-#include "../../../../inc/djinterp/c/text/ostream_format.h"    // grouping
+#include "../../../../inc/djinterp/c/text/ostream_format.h"  // grouping
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
-#include "../../../../inc/djinterp/c/util/archive/archive_common.h"
-                                                         // archive's table
-#include "../../../../inc/djinterp/c/util/compress/compress_common.h"
-                                                         // compress's table
+#include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // D_ARCHIVE_LOG_CODES
+#include "../../../../inc/djinterp/c/util/compress/compress_common.h"  // D_COMPRESS_LOG_CODES
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // the stream's
-#include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"
-                                                              // the knob
+#include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // D_CFG_OSTREAM_TEMPLATE_UTF8
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
 
 // D_TESTS_TEMPLATE_BAD
-//   constant: text that is not UTF-8, and what replacing it writes.
+//   constant: text that is not UTF-8.
 #define D_TESTS_TEMPLATE_BAD       "a\xFF" "b"
+
+// D_TESTS_TEMPLATE_REPLACED
+//   constant: what replacing D_TESTS_TEMPLATE_BAD writes, as a JSON string.
 #define D_TESTS_TEMPLATE_REPLACED  "\"a\xEF\xBF\xBD" "b\""
 
-// D_TESTS_TEMPLATE_NNBSP, _ARABIC_POINT, _ARABIC_SEPARATOR
-//   constant: French's separator, U+202F, and Pashto's point and separator,
-// U+066B and U+066C, as UTF-8.
+// D_TESTS_TEMPLATE_NNBSP
+//   constant: French's separator, U+202F, as UTF-8.
 #define D_TESTS_TEMPLATE_NNBSP             "\xE2\x80\xAF"
+
+// D_TESTS_TEMPLATE_ARABIC_POINT
+//   constant: Pashto's point, U+066B, as UTF-8.
 #define D_TESTS_TEMPLATE_ARABIC_POINT      "\xD9\xAB"
+
+// D_TESTS_TEMPLATE_ARABIC_SEPARATOR
+//   constant: Pashto's separator, U+066C, as UTF-8.
 #define D_TESTS_TEMPLATE_ARABIC_SEPARATOR  "\xD9\xAC"
 
 // dj_tests_template_case
@@ -371,12 +378,14 @@ static const struct dj_tests_template_case D_TESTS_TEMPLATE_GROUPING[] =
     { 'r', "-98765.4321", ": ,.2f", "-98,765.43" },
 };
 
-
-/*
-d_tests_template_case_value
-  A case's value, from its text.
-*/
-static struct dj_ostream_value
+/**
+ * @brief Makes a case's value from its text.
+ *
+ * @param[in] _case  the case.
+ * @return the value, of the case's kind.
+ */
+static
+struct dj_ostream_value
 d_tests_template_case_value(
     const struct dj_tests_template_case* _case
 )
@@ -385,21 +394,34 @@ d_tests_template_case_value(
     {
         case 'u':
             return d_ostream_value_uint64(
-                       (uint64_t)strtoull(_case->value, NULL, 10));
+                       (uint64_t)strtoull(_case->value,
+                                          NULL,
+                                          10));
         case 'r':
-            return d_ostream_value_real(strtod(_case->value, NULL));
+            return d_ostream_value_real(strtod(_case->value,
+                                               NULL));
         default:
             return d_ostream_value_int64(
-                       (int64_t)strtoll(_case->value, NULL, 10));
+                       (int64_t)strtoll(_case->value,
+                                        NULL,
+                                        10));
     }
 }
 
-/*
-d_tests_template_written
-  Writes one value onto a fixed array, with a stream's UTF-8 choice and a
-record for 'L'; the text written and the stream's status come back.
-*/
-static int32_t
+/**
+ * @brief Writes one value onto a fixed array, under a stream's UTF-8 choice and
+ *        a record for 'L'.
+ *
+ * @param[out] _buffer    receives the text written, terminated.
+ * @param[in]  _size      how many bytes _buffer holds.
+ * @param[in]  _value     the value.
+ * @param[in]  _spec      the specification's text.
+ * @param[in]  _policy    the stream's UTF-8 choice.
+ * @param[in]  _grouping  the record for 'L'; NULL for the default.
+ * @return the stream's status; -1 when the specification does not parse.
+ */
+static
+int32_t
 d_tests_template_written(
     char*                             _buffer,
     size_t                            _size,
@@ -414,9 +436,13 @@ d_tests_template_written(
     struct dj_ostream_spec  spec;
     int32_t                 status;
 
-    memset(_buffer, 'X', _size);
+    memset(_buffer,
+           'X',
+           _size);
 
-    if (d_ostream_spec_parse(&spec, _spec, strlen(_spec)) !=
+    if (d_ostream_spec_parse(&spec,
+                             _spec,
+                             strlen(_spec)) !=
         D_OSTREAM_TEMPLATE_OK)
     {
         _buffer[0] = '\0';
@@ -424,20 +450,34 @@ d_tests_template_written(
         return -1;
     }
 
-    (void)d_ostream_init_fixed(&os, &fixed, _buffer, _size, 1);
-    (void)d_ostream_set_utf8(&os, _policy);
-    (void)d_ostream_write_value_l(&os, &_value, &spec, _grouping);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _buffer,
+                               _size,
+                               1);
+    (void)d_ostream_set_utf8(&os,
+                             _policy);
+    (void)d_ostream_write_value_l(&os,
+                                  &_value,
+                                  &spec,
+                                  _grouping);
     status = d_ostream_status(&os);
     (void)d_ostream_close(&os);
 
     return status;
 }
 
-/*
-d_tests_template_l_is
-  Whether a value writes as expected under a specification and a record.
-*/
-static int
+/**
+ * @brief Whether a value writes as expected under a specification and a record.
+ *
+ * @param[in] _value     the value.
+ * @param[in] _spec      the specification's text.
+ * @param[in] _grouping  the record; NULL for the default.
+ * @param[in] _expected  the text expected.
+ * @return 1 when it does, else 0.
+ */
+static
+int
 d_tests_template_l_is(
     struct dj_ostream_value           _value,
     const char*                       _spec,
@@ -447,14 +487,21 @@ d_tests_template_l_is(
 {
     char buffer[256];
 
-    (void)d_tests_template_written(buffer, sizeof(buffer), _value, _spec, 0,
+    (void)d_tests_template_written(buffer,
+                                   sizeof(buffer),
+                                   _value,
+                                   _spec,
+                                   0,
                                    _grouping);
 
-    if (strcmp(buffer, _expected) != 0)
+    if (strcmp(buffer,
+               _expected) != 0)
     {
         (void)d_test_suite_note(d_tests_template_suite,
                                 "\"%s\": got [%s], expected [%s]",
-                                _spec, buffer, _expected);
+                                _spec,
+                                buffer,
+                                _expected);
 
         return 0;
     }
@@ -462,11 +509,16 @@ d_tests_template_l_is(
     return 1;
 }
 
-/*
-d_tests_template_lookup_n
-  The one field the run test names: n, index 0.
-*/
-static int32_t
+/**
+ * @brief Looks up the run test's one field, n, at index 0.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _name     the field's name, not terminated.
+ * @param[in] _size     the name's length.
+ * @return 0 for n; -1 for any other name.
+ */
+static
+int32_t
 d_tests_template_lookup_n(
     void*       _context,
     const char* _name,
@@ -479,12 +531,17 @@ d_tests_template_lookup_n(
              (_name[0] == 'n') ) ? 0 : -1;
 }
 
-/*
-d_tests_template_utf8_is
-  Whether text not UTF-8 is replaced (1) or refused (0) under a stream's
-choice and a specification.
-*/
-static int
+/**
+ * @brief Whether text not UTF-8 is replaced or refused under a stream's choice
+ *        and a specification.
+ *
+ * @param[in] _policy    the stream's UTF-8 choice.
+ * @param[in] _spec      the specification's text.
+ * @param[in] _replaced  1 to expect U+FFFD, 0 to expect a refusal.
+ * @return 1 when it is as _replaced says, else 0.
+ */
+static
+int
 d_tests_template_utf8_is(
     int32_t     _policy,
     const char* _spec,
@@ -493,21 +550,28 @@ d_tests_template_utf8_is(
 {
     char          buffer[64];
     const int32_t status = d_tests_template_written(
-                               buffer, sizeof(buffer),
+                               buffer,
+                               sizeof(buffer),
                                d_ostream_value_text(D_TESTS_TEMPLATE_BAD),
-                               _spec, _policy, NULL);
-    const int     ok     = (_replaced != 0)
-                               ? ( (status == D_OSTREAM_OK) &&
-                                   (strcmp(buffer,
-                                           D_TESTS_TEMPLATE_REPLACED) == 0) )
-                               : ( (status == D_OSTREAM_INVALID) &&
-                                   (buffer[0] == '\0') );
+                               _spec,
+                               _policy,
+                               NULL);
+    const int     ok     =
+        (_replaced != 0)
+            ? ( (status == D_OSTREAM_OK) &&
+                (strcmp(buffer,
+                        D_TESTS_TEMPLATE_REPLACED) == 0) )
+            : ( (status == D_OSTREAM_INVALID) &&
+                (buffer[0] == '\0') );
 
     if (ok == 0)
     {
         (void)d_test_suite_note(d_tests_template_suite,
                                 "policy %d, \"%s\": status %d, wrote [%s]",
-                                (int)_policy, _spec, (int)status, buffer);
+                                (int)_policy,
+                                _spec,
+                                (int)status,
+                                buffer);
     }
 
     return ok;
@@ -515,6 +579,7 @@ d_tests_template_utf8_is(
 
 /*
 d_tests_template_utf8_choices
+  Tests the "!replace" and "!refuse" choices.
   Tests the following:
   - "!json!replace", "!json!refuse" and the same after xml parse, and set
     one flag each; after raw, csv or md, or a word that is neither, they are
@@ -541,74 +606,113 @@ d_tests_template_utf8_choices(void)
                           "the value's choice, then the stream's, then the "
                           "build's");
 
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, "!json!refuse", 12u)
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
+                                                  "!json!refuse",
+                                                  12u)
                              == D_OSTREAM_TEMPLATE_OK) &&
                             (spec.convert == D_OSTREAM_CONVERT_JSON) &&
                             (spec.flags == D_OSTREAM_SPEC_UTF8_REFUSE) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, "!xml!replace:>4",
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
+                                                  "!xml!replace:>4",
                                                   15u)
                              == D_OSTREAM_TEMPLATE_OK) &&
                             (spec.convert == D_OSTREAM_CONVERT_XML) &&
                             (spec.flags == D_OSTREAM_SPEC_UTF8_REPLACE) &&
                             (spec.width == 4u) );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!csv!refuse", 11u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!csv!refuse",
+                                                11u)
                            == D_OSTREAM_TEMPLATE_BAD_CONVERSION);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!json!strict", 12u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!json!strict",
+                                                12u)
                            == D_OSTREAM_TEMPLATE_BAD_CONVERSION);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!json!", 6u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!json!",
+                                                6u)
                            == D_OSTREAM_TEMPLATE_BAD_CONVERSION);
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, "!raw!replace", 12u)
-                             == D_OSTREAM_TEMPLATE_BAD_CONVERSION) &&
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(
+                                 &spec,
+                                 "!raw!replace",
+                                 12u) == D_OSTREAM_TEMPLATE_BAD_CONVERSION) &&
                             (spec.flags == 0u) );
     D_TESTS_TEMPLATE_CHECK( (d_ostream_template_compile(
-                                 &compiled, ops, 4u, "ab{n!md!refuse}",
-                                 d_tests_template_lookup_n, NULL, &error)
+                                 &compiled,
+                                 ops,
+                                 4u,
+                                 "ab{n!md!refuse}",
+                                 d_tests_template_lookup_n,
+                                 NULL,
+                                 &error)
                              == D_OSTREAM_TEMPLATE_BAD_CONVERSION) &&
                             (error.offset == 7u) );
     D_TESTS_TEMPLATE_CHECK( (d_ostream_template_compile(
-                                 &compiled, ops, 4u, "ab{n!xml!refuse:>3}",
-                                 d_tests_template_lookup_n, NULL, &error)
-                             == D_OSTREAM_TEMPLATE_OK) &&
-                            (compiled.count == 2u) &&
-                            (ops[1].spec.flags ==
-                             D_OSTREAM_SPEC_UTF8_REFUSE) );
+                                 &compiled,
+                                 ops,
+                                 4u,
+                                 "ab{n!xml!refuse:>3}",
+                                 d_tests_template_lookup_n,
+                                 NULL,
+                                 &error) == D_OSTREAM_TEMPLATE_OK) &&
+                            (compiled.count == 2u)                 &&
+                            (ops[1].spec.flags == D_OSTREAM_SPEC_UTF8_REFUSE) );
 
     // the stream's choice, kept; refused when bad, or both at once
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
     D_TESTS_TEMPLATE_CHECK(d_ostream_utf8(&os) == 0);
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os, D_OSTREAM_UTF8_REFUSE)
-                             == 1) &&
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os,
+                                                D_OSTREAM_UTF8_REFUSE) == 1) &&
                             (d_ostream_utf8(&os) == D_OSTREAM_UTF8_REFUSE) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os, 0x7) == 0) &&
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os,
+                                                0x7) == 0) &&
                             (d_ostream_utf8(&os) == D_OSTREAM_UTF8_REFUSE) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os, 0) == 1) &&
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(&os,
+                                                0) == 1) &&
                             (d_ostream_utf8(&os) == 0) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(NULL, 0) == 0) &&
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_set_utf8(NULL,
+                                                0) == 0) &&
                             (d_ostream_utf8(NULL) == 0) );
     (void)d_ostream_close(&os);
 
     // every combination: the value's, else the stream's, else the build's
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0, "!json", knob));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0,
+                                                    "!json",
+                                                    knob));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REPLACE,
-                                                    "!json", 1));
+                                                    "!json",
+                                                    1));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REFUSE,
-                                                    "!json", 0));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0, "!json!refuse", 0));
+                                                    "!json",
+                                                    0));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0,
+                                                    "!json!refuse",
+                                                    0));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REPLACE,
-                                                    "!json!refuse", 0));
+                                                    "!json!refuse",
+                                                    0));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REFUSE,
-                                                    "!json!refuse", 0));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0, "!json!replace", 1));
+                                                    "!json!refuse",
+                                                    0));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(0,
+                                                    "!json!replace",
+                                                    1));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REPLACE,
-                                                    "!json!replace", 1));
+                                                    "!json!replace",
+                                                    1));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_utf8_is(D_OSTREAM_UTF8_REFUSE,
-                                                    "!json!replace", 1));
+                                                    "!json!replace",
+                                                    1));
 
     return;
 }
 
 /*
 d_tests_template_grouping
+  Tests digit grouping against Python's format().
   Tests the following:
   - every row of D_TESTS_TEMPLATE_GROUPING writes what Python's format()
     writes: ',' and '_' by threes, '_' by fours in binary, octal and
@@ -647,6 +751,7 @@ d_tests_template_grouping(void)
 
 /*
 d_tests_template_grouping_rules
+  Tests which specifications group, and which refuse to.
   Tests the following:
   - grouping under !json, ',' or 'L' on b, o, x or X, and 'L' with ',' or
     '_' are refused; '_' with x is not
@@ -666,33 +771,56 @@ d_tests_template_grouping_rules(void)
     struct dj_ostream_fixed    fixed;
     char                       buffer[64];
 
-    (void)d_ostream_grouping_set(&german, ",", ".", "\3");
+    (void)d_ostream_grouping_set(&german,
+                                 ",",
+                                 ".",
+                                 "\3");
 
     d_tests_template_open("digit grouping's rules",
                           "refusals, JSON and CSV, and the kinds that take "
                           "no grouping");
 
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!json:,", 7u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!json:,",
+                                                7u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!json:L", 7u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!json:L",
+                                                7u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":,x", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":,x",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":Lb", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":Lb",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":,L", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":,L",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":_.2L", 5u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":_.2L",
+                                                5u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":,,", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":,,",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, ":#_x", 4u)
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
+                                                  ":#_x",
+                                                  4u)
                              == D_OSTREAM_TEMPLATE_OK) &&
                             (spec.flags == (D_OSTREAM_SPEC_ALTERNATE |
                                             D_OSTREAM_SPEC_GROUP_UNDERSCORE)) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, "!csv:>9,.1Lf", 12u)
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
+                                                  "!csv:>9,.1Lf",
+                                                  12u)
                              == D_OSTREAM_TEMPLATE_BAD_SPEC) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec, "!csv:>9.1Lf", 11u)
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
+                                                  "!csv:>9.1Lf",
+                                                  11u)
                              == D_OSTREAM_TEMPLATE_OK) &&
                             (spec.flags == D_OSTREAM_SPEC_LOCALE) &&
                             (spec.type == 'f') );
@@ -703,43 +831,67 @@ d_tests_template_grouping_rules(void)
     spec.flags   = (uint8_t)(D_OSTREAM_SPEC_GROUP_COMMA |
                              D_OSTREAM_SPEC_LOCALE);
     value        = d_ostream_value_real(1234567.5);
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    (void)d_ostream_write_value_l(&os, &value, &spec, &german);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    (void)d_ostream_write_value_l(&os,
+                                  &value,
+                                  &spec,
+                                  &german);
     value        = d_ostream_value_long(-1234567L);
-    (void)d_ostream_write_value(&os, &value, &spec);
+    (void)d_ostream_write_value(&os,
+                                &value,
+                                &spec);
     (void)d_ostream_close(&os);
-    D_TESTS_TEMPLATE_CHECK(strcmp(buffer, "1234567.5-1234567") == 0);
+    D_TESTS_TEMPLATE_CHECK(strcmp(buffer,
+                                  "1234567.5-1234567") == 0);
 
     // CSV: quoted when a comma is written, and only then
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_long(1234567L), "!csv:,", "\"1,234,567\""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_long(123L), "!csv:,", "123"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_long(1234567L), "!csv:_", "1_234_567"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_long(5L), "!csv:08,", "\"00,005\""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_long(-1234L), "!csv:>10,", "  \"-1,234\""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234.5), "!csv:.1Lf", &german, "\"1.234,5\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(1234567L),
+                                               "!csv:,",
+                                               "\"1,234,567\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(123L),
+                                               "!csv:,",
+                                               "123"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(1234567L),
+                                               "!csv:_",
+                                               "1_234_567"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(5L),
+                                               "!csv:08,",
+                                               "\"00,005\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(-1234L),
+                                               "!csv:>10,",
+                                               "  \"-1,234\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(d_ostream_value_real(1234.5),
+                                                 "!csv:.1Lf",
+                                                 &german,
+                                                 "\"1.234,5\""));
 
     // the kinds that take no grouping, and the boolean that does
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("12345"), ":,", "12345"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_bool(1), ":6,", "true  "));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_bool(1), ":05,d", "0,001"));
-    (void)d_tests_template_format(buffer, sizeof(buffer),
-                                  d_ostream_value_real(HUGE_VAL), ":09,f");
-    D_TESTS_TEMPLATE_CHECK(strcmp(buffer, "      inf") == 0);
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("12345"),
+                                               ":,",
+                                               "12345"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(1),
+                                               ":6,",
+                                               "true  "));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(1),
+                                               ":05,d",
+                                               "0,001"));
+    (void)d_tests_template_format(buffer,
+                                  sizeof(buffer),
+                                  d_ostream_value_real(HUGE_VAL),
+                                  ":09,f");
+    D_TESTS_TEMPLATE_CHECK(strcmp(buffer,
+                                  "      inf") == 0);
 
     return;
 }
 
 /*
 d_tests_template_locale_form
+  Tests the 'L' form with and without a grouping record.
   Tests the following:
   - 'L' with no record is the build's default; with a record, its point,
     separator and groups, as the C library's grouping writes them for
@@ -763,71 +915,117 @@ d_tests_template_locale_form(void)
                           "a reader's convention, from a record the caller "
                           "hands to the run");
 
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&german, ",", ".", "\3")
-                             == 0) &&
-                            (d_ostream_grouping_set(&india, ".", ",",
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&german,
+                                                    ",",
+                                                    ".",
+                                                    "\3") == 0)   &&
+                            (d_ostream_grouping_set(&india,
+                                                    ".",
+                                                    ",",
                                                     "\3\2") == 0) &&
-                            (d_ostream_grouping_set(&french, ",",
+                            (d_ostream_grouping_set(&french,
+                                                    ",",
                                                     D_TESTS_TEMPLATE_NNBSP,
-                                                    "\3") == 0) &&
+                                                    "\3") == 0)   &&
                             (d_ostream_grouping_set(
                                  &pashto,
                                  D_TESTS_TEMPLATE_ARABIC_POINT,
                                  D_TESTS_TEMPLATE_ARABIC_SEPARATOR,
-                                 "\3") == 0) &&
-                            (d_ostream_grouping_set(&plain, ",", "", "")
-                             == 0) );
+                                 "\3") == 0)                      &&
+                            (d_ostream_grouping_set(&plain,
+                                                    ",",
+                                                    "",
+                                                    "") == 0) );
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(-1234567L), ":L", NULL, "-1,234,567"));
+                               d_ostream_value_long(-1234567L),
+                               ":L",
+                               NULL,
+                               "-1,234,567"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(-1234567L), ":L", &german, "-1.234.567"));
+                               d_ostream_value_long(-1234567L),
+                               ":L",
+                               &german,
+                               "-1.234.567"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234567.891), ":.2Lf", &german, "1.234.567,89"));
+                               d_ostream_value_real(1234567.891),
+                               ":.2Lf",
+                               &german,
+                               "1.234.567,89"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_int64(INT64_C(123456789012)), ":L", &india,
-        "1,23,45,67,89,012"));
+                               d_ostream_value_int64(INT64_C(123456789012)),
+                               ":L",
+                               &india,
+                               "1,23,45,67,89,012"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(-1234567L), ":Ld", &india, "-12,34,567"));
+                               d_ostream_value_long(-1234567L),
+                               ":Ld",
+                               &india,
+                               "-12,34,567"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234567.891), ":.2Lf", &french,
-        "1" D_TESTS_TEMPLATE_NNBSP "234" D_TESTS_TEMPLATE_NNBSP "567,89"));
+                               d_ostream_value_real(1234567.891),
+                               ":.2Lf",
+                               &french,
+                               "1" D_TESTS_TEMPLATE_NNBSP "234"
+                               D_TESTS_TEMPLATE_NNBSP "567,89"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(-0.25), ":.2Lf", &pashto,
-        "-0" D_TESTS_TEMPLATE_ARABIC_POINT "25"));
+                               d_ostream_value_real(-0.25),
+                               ":.2Lf",
+                               &pashto,
+                               "-0" D_TESTS_TEMPLATE_ARABIC_POINT "25"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234567.891), ":.2Lf", &pashto,
-        "1" D_TESTS_TEMPLATE_ARABIC_SEPARATOR "234"
-        D_TESTS_TEMPLATE_ARABIC_SEPARATOR "567"
-        D_TESTS_TEMPLATE_ARABIC_POINT "89"));
+                               d_ostream_value_real(1234567.891),
+                               ":.2Lf",
+                               &pashto,
+                               "1" D_TESTS_TEMPLATE_ARABIC_SEPARATOR "234"
+                               D_TESTS_TEMPLATE_ARABIC_SEPARATOR "567"
+                               D_TESTS_TEMPLATE_ARABIC_POINT "89"));
 
     // widths count characters; zeros group with the record's separator
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(1234L), ":>7L", &french,
-        "  1" D_TESTS_TEMPLATE_NNBSP "234"));
+                               d_ostream_value_long(1234L),
+                               ":>7L",
+                               &french,
+                               "  1" D_TESTS_TEMPLATE_NNBSP "234"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(1234L), ":08L", &french,
-        "0" D_TESTS_TEMPLATE_NNBSP "001" D_TESTS_TEMPLATE_NNBSP "234"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(1234567L), ":012L", &india,
-        "00,12,34,567"));
+                               d_ostream_value_long(1234L),
+                               ":08L",
+                               &french,
+                               "0" D_TESTS_TEMPLATE_NNBSP "001"
+                               D_TESTS_TEMPLATE_NNBSP "234"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(d_ostream_value_long(1234567L),
+                                                 ":012L",
+                                                 &india,
+                                                 "00,12,34,567"));
 
     // no separator: the point alone; and e
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234567.5), ":.1Lf", &plain, "1234567,5"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_real(1234.5), ":.2Le", &german, "1,23e+03"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_ulong(0ul), ":L", &german, "0"));
+                               d_ostream_value_real(1234567.5),
+                               ":.1Lf",
+                               &plain,
+                               "1234567,5"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(d_ostream_value_real(1234.5),
+                                                 ":.2Le",
+                                                 &german,
+                                                 "1,23e+03"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(d_ostream_value_ulong(0ul),
+                                                 ":L",
+                                                 &german,
+                                                 "0"));
 
     return;
 }
 
-/*
-d_tests_template_resolve_n
-  n is the double the context points at.
-*/
-static int32_t
+/**
+ * @brief Gives n, the double the context points at.
+ *
+ * @param[in]  _context  the double.
+ * @param[in]  _field    the field's index; only n is asked for.
+ * @param[out] _value    receives the value.
+ * @return 1.
+ */
+static
+int32_t
 d_tests_template_resolve_n(
     void*                    _context,
     uint32_t                 _field,
@@ -842,6 +1040,7 @@ d_tests_template_resolve_n(
 
 /*
 d_tests_template_grouping_run
+  Tests the grouping record a compiled template is rendered with.
   Tests the following:
   - a compiled template's 'L' field is written in the record handed to
     d_ostream_template_render_l, and in the default with render
@@ -862,35 +1061,62 @@ d_tests_template_grouping_run(void)
     d_tests_template_open("a template run with a record",
                           "render_l hands its record to every 'L' field");
 
-    (void)d_ostream_grouping_set(&german, ",", ".", "\3");
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(
-                               &compiled, ops, 8u,
-                               "[{n:.2Lf}|{n:,.1f}]",
-                               d_tests_template_lookup_n, NULL, &error)
+    (void)d_ostream_grouping_set(&german,
+                                 ",",
+                                 ".",
+                                 "\3");
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
+                                                      ops,
+                                                      8u,
+                                                      "[{n:.2Lf}|{n:,.1f}]",
+                                                      d_tests_template_lookup_n,
+                                                      NULL,
+                                                      &error)
                            == D_OSTREAM_TEMPLATE_OK);
 
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
     D_TESTS_TEMPLATE_CHECK(d_ostream_template_render_l(
-                               &os, &compiled, d_tests_template_resolve_n, &n,
+                               &os,
+                               &compiled,
+                               d_tests_template_resolve_n,
+                               &n,
                                &german) == 1);
     (void)d_ostream_close(&os);
-    D_TESTS_TEMPLATE_CHECK(strcmp(buffer, "[1.234.567,25|1,234,567.2]") == 0);
+    D_TESTS_TEMPLATE_CHECK(strcmp(buffer,
+                                  "[1.234.567,25|1,234,567.2]") == 0);
 
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(
-                               &os, &compiled, d_tests_template_resolve_n, &n)
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os,
+                                                     &compiled,
+                                                     d_tests_template_resolve_n,
+                                                     &n)
                            == 1);
     (void)d_ostream_close(&os);
-    D_TESTS_TEMPLATE_CHECK(strcmp(buffer, "[1,234,567.25|1,234,567.2]") == 0);
+    D_TESTS_TEMPLATE_CHECK(strcmp(buffer,
+                                  "[1,234,567.25|1,234,567.2]") == 0);
 
     return;
 }
 
-/*
-d_tests_template_record_is
-  Whether a record holds three texts.
-*/
-static int
+/**
+ * @brief Whether a record holds three texts.
+ *
+ * @param[in] _grouping   the record.
+ * @param[in] _point      the decimal point expected.
+ * @param[in] _separator  the separator expected.
+ * @param[in] _sizes      the group sizes expected.
+ * @return 1 when it holds all three, else 0.
+ */
+static
+int
 d_tests_template_record_is(
     const struct dj_ostream_grouping* _grouping,
     const char*                       _point,
@@ -898,13 +1124,17 @@ d_tests_template_record_is(
     const char*                       _sizes
 )
 {
-    return ( (strcmp(_grouping->decimal_point, _point) == 0) &&
-             (strcmp(_grouping->separator, _separator) == 0) &&
-             (strcmp(_grouping->sizes, _sizes) == 0) ) ? 1 : 0;
+    return ( (strcmp(_grouping->decimal_point,
+                     _point) == 0)     &&
+             (strcmp(_grouping->separator,
+                     _separator) == 0) &&
+             (strcmp(_grouping->sizes,
+                     _sizes) == 0) ) ? 1 : 0;
 }
 
 /*
 d_tests_template_grouping_record
+  Tests d_ostream_grouping_init and d_ostream_grouping_set.
   Tests the following:
   - init gives the knobs, which d_ostream_grouping_set accepts as they are
   - set refuses a null, an empty point, a text of eight bytes, malformed
@@ -932,52 +1162,103 @@ d_tests_template_grouping_record(void)
                                                   record.decimal_point,
                                                   record.separator,
                                                   record.sizes) == 0);
-    D_TESTS_TEMPLATE_CHECK(memcmp(&record, &copy, sizeof(record)) == 0);
+    D_TESTS_TEMPLATE_CHECK(memcmp(&record,
+                                  &copy,
+                                  sizeof(record)) == 0);
 
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(NULL, ".", ",", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(NULL,
+                                                  ".",
+                                                  ",",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, "", ",", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  "",
+                                                  ",",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "12345678",
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "12345678",
                                                   "") == EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "abcdefgh",
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "abcdefgh",
                                                   "") == EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "\xC3", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "\xC3",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "1", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "1",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "-", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "-",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, "\"", ",", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  "\"",
+                                                  ",",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "{", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "{",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", "\t", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  "\t",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ".", ",", "\x80")
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ".",
+                                                  ",",
+                                                  "\x80")
                            == EINVAL);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy, ",", ",", "") ==
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
+                                                  ",",
+                                                  ",",
+                                                  "") ==
                            EINVAL);
-    D_TESTS_TEMPLATE_CHECK(memcmp(&record, &copy, sizeof(record)) == 0);
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&copy, ".", "'",
+    D_TESTS_TEMPLATE_CHECK(memcmp(&record,
+                                  &copy,
+                                  sizeof(record)) == 0);
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&copy,
+                                                    ".",
+                                                    "'",
                                                     "\3\x7F") == 0) &&
-                            (d_tests_template_record_is(&copy, ".", "'",
+                            (d_tests_template_record_is(&copy,
+                                                        ".",
+                                                        "'",
                                                         "\3\x7F") != 0) );
     D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-        d_ostream_value_long(123456789L), ":L", &copy, "123456'789"));
+                               d_ostream_value_long(123456789L),
+                               ":L",
+                               &copy,
+                               "123456'789"));
 
     // the C form, the program's locale, and a locale nobody has
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&record, "C")
-                             == 0) &&
-                            (d_tests_template_record_is(&record, ".", "", "")
-                             != 0) );
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&copy, NULL)
-                             == 0) &&
-                            (d_tests_template_record_is(&copy, ".", "", "")
-                             != 0) );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_from_locale(NULL, "C") ==
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&record,
+                                                            "C") == 0) &&
+                            (d_tests_template_record_is(&record,
+                                                        ".",
+                                                        "",
+                                                        "") != 0) );
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&copy,
+                                                            NULL) == 0) &&
+                            (d_tests_template_record_is(&copy,
+                                                        ".",
+                                                        "",
+                                                        "") != 0) );
+    D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_from_locale(NULL,
+                                                          "C") ==
                            EINVAL);
-    status = d_ostream_grouping_from_locale(&copy, "xx_NOWHERE.UTF-8");
+    status = d_ostream_grouping_from_locale(&copy,
+                                            "xx_NOWHERE.UTF-8");
     D_TESTS_TEMPLATE_CHECK( (status == ENOENT) ||
                             ( (d_ostream_locale_named() == 0) &&
                               (status != 0) ) );
@@ -990,9 +1271,12 @@ d_tests_template_grouping_record(void)
         return;
     }
 
-    if (d_ostream_grouping_from_locale(&copy, "de_DE.UTF-8") == 0)
+    if (d_ostream_grouping_from_locale(&copy,
+                                       "de_DE.UTF-8") == 0)
     {
-        D_TESTS_TEMPLATE_CHECK(d_tests_template_record_is(&copy, ",", ".",
+        D_TESTS_TEMPLATE_CHECK(d_tests_template_record_is(&copy,
+                                                          ",",
+                                                          ".",
                                                           "\3") != 0);
     }
     else
@@ -1001,35 +1285,53 @@ d_tests_template_grouping_record(void)
                                 "de_DE.UTF-8: not installed");
     }
 
-    if (d_ostream_grouping_from_locale(&copy, "en_IN.UTF-8") == 0)
+    if (d_ostream_grouping_from_locale(&copy,
+                                       "en_IN.UTF-8") == 0)
     {
         D_TESTS_TEMPLATE_CHECK(d_tests_template_l_is(
-            d_ostream_value_int64(INT64_C(-123456789012)), ":L", &copy,
-            "-1,23,45,67,89,012"));
+                                   d_ostream_value_int64(
+                                       INT64_C(-123456789012)),
+                                   ":L",
+                                   &copy,
+                                   "-1,23,45,67,89,012"));
     }
 
-    if (d_ostream_grouping_from_locale(&copy, "fr_FR.UTF-8") == 0)
+    if (d_ostream_grouping_from_locale(&copy,
+                                       "fr_FR.UTF-8") == 0)
     {
         D_TESTS_TEMPLATE_CHECK(d_tests_template_record_is(
-                                   &copy, ",", D_TESTS_TEMPLATE_NNBSP, "\3")
+                                   &copy,
+                                   ",",
+                                   D_TESTS_TEMPLATE_NNBSP,
+                                   "\3")
                                != 0);
     }
 
     // none of it touched the program's locale
-    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&copy, NULL)
-                             == 0) &&
-                            (d_tests_template_record_is(&copy, ".", "", "")
-                             != 0) );
+    D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_from_locale(&copy,
+                                                            NULL) == 0) &&
+                            (d_tests_template_record_is(&copy,
+                                                        ".",
+                                                        "",
+                                                        "") != 0) );
 
     return;
 }
 
-/*
-d_tests_template_table_lookup
-  A fact's index when its name is one of the row's facts, which the context
-holds as the facts' text, "(operation, errnum)": the name's offset there.
-*/
-static int32_t
+/**
+ * @brief Looks up one of a row's facts by name.
+ *
+ * @param[in] _context  the row's facts' text.
+ * @param[in] _name     the name, not terminated.
+ * @param[in] _size     the name's length.
+ * @return the name's offset in that text, as its index; -1 when it is none of
+ *         them.
+ *
+ * The context holds the facts' text, "(operation, errnum)"; each name follows
+ * '(' or a space and ends at ',' or ')'.
+ */
+static
+int32_t
 d_tests_template_table_lookup(
     void*       _context,
     const char* _name,
@@ -1042,8 +1344,10 @@ d_tests_template_table_lookup(
     for (const char* at = facts; *at != '\0'; ++at)
     {
         if ( ( (at[0] == '(') ||
-               (at[0] == ' ') ) &&
-             (strncmp(at + 1, _name, _size) == 0) &&
+               (at[0] == ' ') )    &&
+             (strncmp(at + 1,
+                      _name,
+                      _size) == 0) &&
              ( (at[1 + _size] == ',') ||
                (at[1 + _size] == ')') ) )
         {
@@ -1071,26 +1375,37 @@ struct dj_tests_template_row
 
 static const struct dj_tests_template_row D_TESTS_TEMPLATE_OSTREAM_ROWS[] =
 {
-    D_OSTREAM_LOG_CODES(D_TESTS_TEMPLATE_ROW, ostream)
+    D_OSTREAM_LOG_CODES(D_TESTS_TEMPLATE_ROW,
+                        ostream)
 };
 
 static const struct dj_tests_template_row D_TESTS_TEMPLATE_COMPRESS_ROWS[] =
 {
-    D_COMPRESS_LOG_CODES(D_TESTS_TEMPLATE_ROW, compress)
+    D_COMPRESS_LOG_CODES(D_TESTS_TEMPLATE_ROW,
+                         compress)
 };
 
 static const struct dj_tests_template_row D_TESTS_TEMPLATE_ARCHIVE_ROWS[] =
 {
-    D_ARCHIVE_LOG_CODES(D_TESTS_TEMPLATE_ROW, archive)
+    D_ARCHIVE_LOG_CODES(D_TESTS_TEMPLATE_ROW,
+                        archive)
 };
 
-/*
-d_tests_template_table_ok
-  Whether a table's rows are its enum's statuses but OK, each once, in
-order, with distinct names, and each template compiles naming only its row's
-facts, as d_log_module_check will.
-*/
-static int
+/**
+ * @brief Whether a log code table is complete and its templates compile.
+ *
+ * @param[in] _rows      the table's rows.
+ * @param[in] _count     how many rows.
+ * @param[in] _numbers   the enum's statuses but OK, in order.
+ * @param[in] _expected  how many statuses there are but OK.
+ * @return 1 when it is, else 0.
+ *
+ * Its rows must be its enum's statuses but OK, each once and in order, with
+ * distinct names; each row's template must compile naming only that row's
+ * facts, as d_log_module_check will.
+ */
+static
+int
 d_tests_template_table_ok(
     const struct dj_tests_template_row* _rows,
     size_t                              _count,
@@ -1103,23 +1418,34 @@ d_tests_template_table_ok(
     struct dj_ostream_template_error error;
     int                              ok = (_count == _expected) ? 1 : 0;
 
-    for (size_t i = 0u; ( (ok != 0) && (i < _count) ); ++i)
+    for (size_t i = 0u;
+         ( (ok != 0) &&
+           (i < _count) );
+         ++i)
     {
         ok = (_rows[i].number == _numbers[i]) ? 1 : 0;
 
-        for (size_t j = 0u; ( (ok != 0) && (j < i) ); ++j)
+        for (size_t j = 0u;
+             ( (ok != 0) &&
+               (j < i) );
+             ++j)
         {
-            ok = (strcmp(_rows[i].name, _rows[j].name) != 0) ? 1 : 0;
+            ok = (strcmp(_rows[i].name,
+                         _rows[j].name) != 0) ? 1 : 0;
         }
 
         if ( (ok != 0) &&
-             (d_ostream_template_compile(&compiled, ops, 32u, _rows[i].text,
+             (d_ostream_template_compile(&compiled,
+                                         ops,
+                                         32u,
+                                         _rows[i].text,
                                          d_tests_template_table_lookup,
-                                         (void*)_rows[i].facts, &error)
-              != D_OSTREAM_TEMPLATE_OK) )
+                                         (void*)_rows[i].facts,
+                                         &error) != D_OSTREAM_TEMPLATE_OK) )
         {
             (void)d_test_suite_note(d_tests_template_suite,
-                                    "%s: status %d at %u", _rows[i].name,
+                                    "%s: status %d at %u",
+                                    _rows[i].name,
                                     (int)error.status,
                                     (unsigned)error.offset);
             ok = 0;
@@ -1131,6 +1457,7 @@ d_tests_template_table_ok(
 
 /*
 d_tests_template_code_tables
+  Tests the log code tables of the stream and pack modules.
   Tests the following:
   - D_OSTREAM_LOG_CODES numbers each dj_ostream_status but OK once, in
     order; D_COMPRESS_LOG_CODES and D_ARCHIVE_LOG_CODES each dj_pack_status
@@ -1159,20 +1486,23 @@ d_tests_template_code_tables(void)
                           "the log reads them");
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_table_ok(
-        D_TESTS_TEMPLATE_OSTREAM_ROWS,
-        sizeof(D_TESTS_TEMPLATE_OSTREAM_ROWS) /
-            sizeof(D_TESTS_TEMPLATE_OSTREAM_ROWS[0]),
-        OSTREAM, (size_t)(D_OSTREAM_STATUS_COUNT - 1)));
+                               D_TESTS_TEMPLATE_OSTREAM_ROWS,
+                               sizeof(D_TESTS_TEMPLATE_OSTREAM_ROWS) /
+                                   sizeof(D_TESTS_TEMPLATE_OSTREAM_ROWS[0]),
+                               OSTREAM,
+                               (size_t)(D_OSTREAM_STATUS_COUNT - 1)));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_table_ok(
-        D_TESTS_TEMPLATE_COMPRESS_ROWS,
-        sizeof(D_TESTS_TEMPLATE_COMPRESS_ROWS) /
-            sizeof(D_TESTS_TEMPLATE_COMPRESS_ROWS[0]),
-        PACK, sizeof(PACK) / sizeof(PACK[0])));
+                               D_TESTS_TEMPLATE_COMPRESS_ROWS,
+                               sizeof(D_TESTS_TEMPLATE_COMPRESS_ROWS) /
+                                   sizeof(D_TESTS_TEMPLATE_COMPRESS_ROWS[0]),
+                               PACK,
+                               sizeof(PACK) / sizeof(PACK[0])));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_table_ok(
-        D_TESTS_TEMPLATE_ARCHIVE_ROWS,
-        sizeof(D_TESTS_TEMPLATE_ARCHIVE_ROWS) /
-            sizeof(D_TESTS_TEMPLATE_ARCHIVE_ROWS[0]),
-        PACK, sizeof(PACK) / sizeof(PACK[0])));
+                               D_TESTS_TEMPLATE_ARCHIVE_ROWS,
+                               sizeof(D_TESTS_TEMPLATE_ARCHIVE_ROWS) /
+                                   sizeof(D_TESTS_TEMPLATE_ARCHIVE_ROWS[0]),
+                               PACK,
+                               sizeof(PACK) / sizeof(PACK[0])));
 
     return;
 }

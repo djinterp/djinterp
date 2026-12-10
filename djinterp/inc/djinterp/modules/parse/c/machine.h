@@ -26,11 +26,29 @@
 *   Requires: c/djinterp.h (qualifier kit), config/parse/cfg_parse.h, and
 *             parse/c/diagnostic.h (the channel a halted run reports through).
 *
+* HOW TO USE
+* ----------
+*   Define a family's operators in an op_set (d_parse_op_set_init, then
+* d_parse_op_set_def for each opcode), initialize a machine with
+* d_parse_machine_init, and drive it: fetch an instruction, then
+* d_parse_op_set_dispatch, until d_parse_machine_step says the run is over.
+*
+* OPTIONS
+* -------
+*   A run's step budget, the machine's step_limit, which a driver may assign
+* after d_parse_machine_init; 0 lifts it.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSE_OP_SET_HEAP compiles d_parse_op_set_init_heap;
+* D_CFG_PARSE_MACHINE_TRACE compiles the trace; D_PARSE_MACHINE_STEP_LIMIT is
+* the budget a machine starts with (cfg_parse.h).
+*
 *
 * path:      /inc/djinterp/modules/parse/c/machine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -55,7 +73,7 @@ TABLE OF CONTENTS
     2.  The registry
          1.  dj_parse_op_set
          2.  Registry flags
-              a. D_PARSE_OP_SET_OWNS_OPS
+              1.  D_PARSE_OP_SET_OWNS_OPS
     3.  Registry lifetime
     4.  Registration and dispatch
     5.  Coverage
@@ -65,12 +83,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_MACHINE_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"         // framework root
-#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_* knobs
-#include "./diagnostic.h"                  // the channel a halted run reports
-                                           // through, and dj_parse_span
+#include "../../../c/djinterp.h"    // framework root
+#include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_* knobs
+#include "./diagnostic.h"           // the channel a halted run reports
+                                    // through, and dj_parse_span
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t, uint8_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
+                                                   // uint8_t
 
 
 //==============================================================================
@@ -80,12 +99,12 @@ TABLE OF CONTENTS
 
 // 1.1    Tracing
 //------------------------------------------------------------------------------
-// 1.1.1
 // dj_parse_machine (forward)
 //   struct: declared ahead of the hook so the tag the hook names is the file's
 // tag and not one scoped to that prototype.
 struct dj_parse_machine;
 
+// 1.1.1
 // dj_parse_trace_hook
 //   type: called once per dispatched operator when tracing is compiled in,
 // with the opcode about to run and the name the registry holds for it. Present
@@ -110,15 +129,15 @@ typedef void (*dj_parse_trace_hook)(void*                         _ctx,
 // the same value in every translation unit that touches a machine.
 struct dj_parse_machine
 {
-    long                      steps;
-    long                      step_limit;
-    int                       halted;
-    int                       ok;
-    void*                     ext;
+    long                       steps;
+    long                       step_limit;
+    int                        halted;
+    int                        ok;
+    void*                      ext;
     struct dj_parse_diag_sink* diag;
 #if (D_INTERNAL_PARSE_MACHINE_TRACE == 1)
-    dj_parse_trace_hook        trace;
-    void*                     trace_ctx;
+    dj_parse_trace_hook trace;
+    void*               trace_ctx;
 #endif  // D_INTERNAL_PARSE_MACHINE_TRACE
 };
 
@@ -127,21 +146,20 @@ struct dj_parse_machine
 //------------------------------------------------------------------------------
 D_EXTERN_C_BEGIN
 
-/*
-d_parse_machine_init
-  Initialises a machine to a fresh, un-halted run against a diagnostic sink.
-NOTE:
-  The step budget starts at D_PARSE_MACHINE_STEP_LIMIT; a driver that wants a
-different guard assigns step_limit after this call.
-
-Parameter(s):
-  _machine: the machine to initialise; ignored if NULL.
-  _diag:    the sink a halted run reports through; may be NULL.
-Return:
-  none.
-*/
+// 1.3.1
+/**
+ * @brief Initialises a machine to a fresh, un-halted run against a diagnostic
+ *        sink.
+ *
+ * @note The step budget starts at D_PARSE_MACHINE_STEP_LIMIT; a driver that
+ *       wants a different guard assigns step_limit after this call.
+ *
+ * @param[in,out] _machine  the machine to initialise; ignored if NULL.
+ * @param[in,out] _diag     the sink a halted run reports through; may be NULL.
+ */
 D_INLINE
-void d_parse_machine_init(
+void
+d_parse_machine_init(
     struct dj_parse_machine*   _machine,
     struct dj_parse_diag_sink* _diag
 )
@@ -165,18 +183,16 @@ void d_parse_machine_init(
     return;
 }
 
-/*
-d_parse_machine_halt
-  Stops the run and records its outcome.
-
-Parameter(s):
-  _machine: the machine to halt; ignored if NULL.
-  _ok:      non-zero if the run succeeded.
-Return:
-  none.
-*/
+// 1.3.2
+/**
+ * @brief Stops the run and records its outcome.
+ *
+ * @param[in,out] _machine  the machine to halt; ignored if NULL.
+ * @param[in]     _ok       non-zero if the run succeeded.
+ */
 D_INLINE
-void d_parse_machine_halt(
+void
+d_parse_machine_halt(
     struct dj_parse_machine* _machine,
     int                      _ok
 )
@@ -192,7 +208,18 @@ void d_parse_machine_halt(
     return;
 }
 
-void d_parse_machine_fail(
+// 1.3.4
+/**
+ * @brief Halts a run as failed and reports why.
+ *
+ * @param[in,out] _machine  the machine to halt; ignored if NULL.
+ * @param[in]     _domain   the emitting family's diagnostic domain.
+ * @param[in]     _code     the condition, in that domain's private code space.
+ * @param[in]     _span     where in the subject the failure occurred.
+ * @param[in]     _message  human-readable text; may be NULL.
+ */
+void
+d_parse_machine_fail(
     struct dj_parse_machine* _machine,
     uint16_t                 _domain,
     uint16_t                 _code,
@@ -200,23 +227,23 @@ void d_parse_machine_fail(
     const char*              _message
 );
 
-/*
-d_parse_machine_step
-  Charges one dispatch against the step budget.
-NOTE:
-  A driver calls this once per operator, before dispatching. Exceeding the
-budget halts the run and reports D_PARSE_DIAG_STEP_LIMIT, so a family whose
-program loops forever fails as a diagnosed error rather than as a hang.
-
-Parameter(s):
-  _machine: the machine being run; a NULL machine cannot continue.
-Return:
-  A boolean value corresponding to either:
-  - 1, if the run may continue, or
-  - 0, if it is halted or has just exhausted its budget.
-*/
+// 1.3.3
+/**
+ * @brief Charges one dispatch against the step budget.
+ *
+ * @note A driver calls this once per operator, before dispatching. Exceeding
+ *       the budget halts the run and reports D_PARSE_DIAG_STEP_LIMIT, so a
+ *       family whose program loops forever fails as a diagnosed error rather
+ *       than as a hang.
+ *
+ * @param[in,out] _machine  the machine being run; a NULL machine cannot
+ *                          continue.
+ * @retval 1  when the run may continue.
+ * @retval 0  when it is halted or has just exhausted its budget.
+ */
 D_INLINE
-int d_parse_machine_step(
+int
+d_parse_machine_step(
     struct dj_parse_machine* _machine
 )
 {
@@ -271,8 +298,8 @@ typedef void (*dj_parse_voperator)(struct dj_parse_machine* _machine,
 struct dj_parse_op
 {
     dj_parse_voperator fn;
-    void*             ctx;
-    const char*       name;
+    void*              ctx;
+    const char*        name;
 };
 
 
@@ -293,14 +320,17 @@ struct dj_parse_op
 struct dj_parse_op_set
 {
     struct dj_parse_op* ops;
-    uint32_t           count;
-    uint32_t           capacity;
-    uint16_t           family;
-    uint8_t            flags;
-    uint8_t            reserved;
+    uint32_t            count;
+    uint32_t            capacity;
+    uint16_t            family;
+    uint8_t             flags;
+    uint8_t             reserved;
 };
 
 // 2.2.2
+// Registry flags
+
+// 2.2.2.1
 // D_PARSE_OP_SET_OWNS_OPS
 //   constant: the table was allocated by the registry and is freed by
 // d_parse_op_set_release.
@@ -309,29 +339,71 @@ struct dj_parse_op_set
 
 // 2.3    Registry lifetime
 //------------------------------------------------------------------------------
+/**
+ * @brief Initialises a registry over a caller-supplied table.
+ *
+ * @param[out]    _set       the registry to initialise; ignored if NULL.
+ * @param[in]     _family    which private opcode space this registry reads.
+ * @param[in,out] _ops       storage for the opcode table; may be NULL for an
+ *                           empty registry.
+ * @param[in]     _capacity  how many opcodes _ops holds, which caps the opcode
+ *                           space.
+ */
 D_EXTERN_C_BEGIN
-
-void d_parse_op_set_init(
+void
+d_parse_op_set_init(
     struct dj_parse_op_set* _set,
     uint16_t                _family,
     struct dj_parse_op*     _ops,
     uint32_t                _capacity
 );
+
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
-D_NODISCARD int d_parse_op_set_init_heap(
+/**
+ * @brief Initialises a registry over a table it allocates and owns.
+ *
+ * @param[out] _set       the registry to initialise; ignored if NULL.
+ * @param[in]  _family    which private opcode space this registry reads.
+ * @param[in]  _capacity  opcodes to reserve room for; 0 reserves nothing and
+ *                        defers the first allocation to the first definition.
+ * @return 0 on success; -1 if _set is NULL or the allocation was refused.
+ */
+D_NODISCARD
+int
+d_parse_op_set_init_heap(
     struct dj_parse_op_set* _set,
     uint16_t                _family,
     uint32_t                _capacity
 );
 #endif  // D_INTERNAL_PARSE_OP_SET_HEAP
-void d_parse_op_set_release(
+
+/**
+ * @brief Releases any table the registry owns and leaves it empty.
+ *
+ * @param[in,out] _set  the registry to release; ignored if NULL.
+ */
+void
+d_parse_op_set_release(
     struct dj_parse_op_set* _set
 );
 
-
 // 2.4    Registration and dispatch
 //------------------------------------------------------------------------------
-D_NODISCARD int d_parse_op_set_def(
+/**
+ * @brief Registers an operator under an opcode.
+ *
+ * @param[in,out] _set   the registry to define into; may be NULL.
+ * @param[in]     _code  the opcode, in this family's private space; must not be
+ *                       negative.
+ * @param[in]     _name  display name for traces and disassembly; may be NULL.
+ * @param[in]     _fn    the operator to call; must not be NULL.
+ * @param[in,out] _ctx   passed to the operator unchanged; may be NULL.
+ * @return 0 on success; -1 on an invalid argument, or when the opcode lies
+ *         beyond a fixed table that cannot grow.
+ */
+D_NODISCARD
+int
+d_parse_op_set_def(
     struct dj_parse_op_set* _set,
     int                     _code,
     const char*             _name,
@@ -339,19 +411,17 @@ D_NODISCARD int d_parse_op_set_def(
     void*                   _ctx
 );
 
-/*
-d_parse_op_set_find
-  The operator registered for an opcode.
-
-Parameter(s):
-  _set:  the registry to search; may be NULL.
-  _code: the opcode, in this family's private space.
-Return:
-  A pointer to the registered operator, or NULL when the opcode is out of
-range or is a hole in the table.
-*/
+/**
+ * @brief The operator registered for an opcode.
+ *
+ * @param[in] _set   the registry to search; may be NULL.
+ * @param[in] _code  the opcode, in this family's private space.
+ * @return a pointer to the registered operator, or NULL when the opcode is out
+ *         of range or is a hole in the table.
+ */
 D_INLINE
-const struct dj_parse_op* d_parse_op_set_find(
+const struct dj_parse_op*
+d_parse_op_set_find(
     const struct dj_parse_op_set* _set,
     int                           _code
 )
@@ -369,23 +439,22 @@ const struct dj_parse_op* d_parse_op_set_find(
     return &_set->ops[_code];
 }
 
-/*
-d_parse_op_set_name
-  The display name registered for an opcode.
-
-Parameter(s):
-  _set:  the registry to search; may be NULL.
-  _code: the opcode, in this family's private space.
-Return:
-  The name, or "?" when the opcode is not registered. Never NULL.
-*/
+/**
+ * @brief The display name registered for an opcode.
+ *
+ * @param[in] _set   the registry to search; may be NULL.
+ * @param[in] _code  the opcode, in this family's private space.
+ * @return the name, or "?" when the opcode is not registered. Never NULL.
+ */
 D_INLINE
-const char* d_parse_op_set_name(
+const char*
+d_parse_op_set_name(
     const struct dj_parse_op_set* _set,
     int                           _code
 )
 {
-    const struct dj_parse_op* op = d_parse_op_set_find(_set, _code);
+    const struct dj_parse_op* op = d_parse_op_set_find(_set,
+                                                       _code);
 
     if ( (!op) ||
          (!op->name) )
@@ -396,26 +465,26 @@ const char* d_parse_op_set_name(
     return op->name;
 }
 
-/*
-d_parse_op_set_dispatch
-  Charges a step, then runs the operator registered for an opcode.
-NOTE:
-  This is the whole of a driver's inner loop besides the fetch. An unregistered
-opcode halts the run and reports D_PARSE_DIAG_UNKNOWN_OP rather than being
-ignored, because a program holding an opcode its family does not implement is
-a generator bug and silence would bury it.
-
-Parameter(s):
-  _machine: the machine to run the operator against; ignored if NULL.
-  _set:     the family's registry.
-  _code:    the opcode to dispatch.
-Return:
-  A boolean value corresponding to either:
-  - 1, if an operator ran and the machine may continue, or
-  - 0, if the run is halted, out of budget, or the opcode is unregistered.
-*/
+/**
+ * @brief Charges a step, then runs the operator registered for an opcode.
+ *
+ * @note This is the whole of a driver's inner loop besides the fetch. An
+ *       unregistered opcode halts the run and reports D_PARSE_DIAG_UNKNOWN_OP
+ *       rather than being ignored, because a program holding an opcode its
+ *       family does not implement is a generator bug and silence would bury
+ *       it.
+ *
+ * @param[in,out] _machine  the machine to run the operator against; ignored if
+ *                          NULL.
+ * @param[in]     _set      the family's registry.
+ * @param[in]     _code     the opcode to dispatch.
+ * @retval 1  when an operator ran and the machine may continue.
+ * @retval 0  when the run is halted, out of budget, or the opcode is
+ *            unregistered.
+ */
 D_INLINE
-int d_parse_op_set_dispatch(
+int
+d_parse_op_set_dispatch(
     struct dj_parse_machine*      _machine,
     const struct dj_parse_op_set* _set,
     int                           _code
@@ -426,7 +495,8 @@ int d_parse_op_set_dispatch(
         return 0;
     }
 
-    const struct dj_parse_op* op = d_parse_op_set_find(_set, _code);
+    const struct dj_parse_op* op = d_parse_op_set_find(_set,
+                                                       _code);
 
     // an opcode with no handler is a hard error, not a no-op
     if (!op)
@@ -445,11 +515,15 @@ int d_parse_op_set_dispatch(
     // faulted rather than stopping one short of it
     if (_machine->trace)
     {
-        _machine->trace(_machine->trace_ctx, _machine, _code, op->name);
+        _machine->trace(_machine->trace_ctx,
+                        _machine,
+                        _code,
+                        op->name);
     }
 #endif  // D_INTERNAL_PARSE_MACHINE_TRACE
 
-    op->fn(_machine, op->ctx);
+    op->fn(_machine,
+           op->ctx);
 
     return (_machine->halted) ? 0 : 1;
 }
@@ -457,7 +531,20 @@ int d_parse_op_set_dispatch(
 
 // 2.5    Coverage
 //------------------------------------------------------------------------------
-D_NODISCARD int d_parse_op_set_covers(
+/**
+ * @brief Whether a registry implements every opcode another one defines.
+ *
+ * @param[in]  _set        the registry under test; may be NULL.
+ * @param[in]  _reference  the registry whose opcodes must all be present; may
+ *                         be NULL.
+ * @param[out] _missing    receives the lowest uncovered opcode, or -1 when
+ *                         none; optional.
+ * @retval 1  when every opcode defined in _reference is defined in _set.
+ * @retval 0  otherwise.
+ */
+D_NODISCARD
+int
+d_parse_op_set_covers(
     const struct dj_parse_op_set* _set,
     const struct dj_parse_op_set* _reference,
     int*                          _missing

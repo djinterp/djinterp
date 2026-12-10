@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_scanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -14,22 +14,23 @@
 #include "./interpolate_tests_helpers.h"  // bindings, scan, render
 
 
-/*
-d_internal_tests_interp_keys
-  Helper: how many of the first `_count` pieces are keys.
-*/
-static size_t
+/**
+ * @brief How many of the first `_count` pieces are keys.
+ *
+ * @param[in] _pieces  the pieces.
+ * @param[in] _count   how many of them to look at.
+ * @return the number of keys among them.
+ */
+static
+size_t
 d_internal_tests_interp_keys(
     const struct dj_interp_piece* _pieces,
     size_t                        _count
 )
 {
-    size_t index;
-    size_t keys;
+    size_t keys = 0;
 
-    keys = 0;
-
-    for (index = 0; index < _count; index = index + 1)
+    for (size_t index = 0; index < _count; index = index + 1)
     {
         if (_pieces[index].kind == D_INTERP_KEY)
         {
@@ -40,34 +41,41 @@ d_internal_tests_interp_keys(
     return keys;
 }
 
-/*
-d_internal_tests_interp_brace_scanner_part1
-  Part 1 of d_tests_interp_brace_scanner: a placeholder between two literal
-runs, the empty text, and the unusable requests.
-*/
-static bool
+/**
+ * @brief Part 1 of d_tests_interp_brace_scanner: a placeholder between two
+ *        literal runs, the empty text, and the unusable requests.
+ *
+ * @param[in,out] _suite  the test suite the results go to.
+ * @return `true` if every check passed.
+ */
+static
+bool
 d_internal_tests_interp_brace_scanner_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_scanner state;
-    struct dj_interp_piece   pieces[8];
-    size_t                   n;
-    const char*              text;
+    struct dj_interp_piece pieces[8] = {0};
 
-    result = true;
-    text   = "x{ name }y";
+    bool        result = true;
+    const char* text   = "x{ name }y";
 
-    n = interp_scan(d_interp_brace_scanner(&state, text, 10), pieces, 8);
-    ok      = n == 3;
+    struct dj_interp_scanner state = {0};
+
+    size_t n = interp_scan(d_interp_brace_scanner(&state,
+                                                  text,
+                                                  10),
+                           pieces,
+                           8);
+    bool ok = n == 3;
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_count",
                                ok,
                                "a literal, a key and a literal");
     ok      = (n == 3) &&
-              interp_piece_is(&pieces[1], D_INTERP_KEY, "name", "{ name }");
+              interp_piece_is(&pieces[1],
+                              D_INTERP_KEY,
+                              "name",
+                              "{ name }");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_key_trimmed",
                                ok,
@@ -81,29 +89,47 @@ d_internal_tests_interp_brace_scanner_part1(
                                ok,
                                "nothing is copied at scan time");
     ok      = (n == 3) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "x", "x") &&
-              interp_piece_is(&pieces[2], D_INTERP_LITERAL, "y", "y");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "x",
+                              "x") &&
+              interp_piece_is(&pieces[2],
+                              D_INTERP_LITERAL,
+                              "y",
+                              "y");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_literals",
                                ok,
                                "a literal's placeholder text is the run "
                                "itself");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "", 0), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "",
+                                           0),
+                    pieces,
+                    8);
     ok      = n == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_empty_text",
                                ok,
                                "the empty text yields no piece");
 
-    n = interp_scan(d_interp_brace_scanner(NULL, text, 10), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(NULL,
+                                           text,
+                                           10),
+                    pieces,
+                    8);
     ok      = n == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_null_state",
                                ok,
                                "a NULL state yields the empty producer");
 
-    n = interp_scan(d_interp_brace_scanner(&state, NULL, 10), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           NULL,
+                                           10),
+                    pieces,
+                    8);
     ok      = n == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_null_text",
@@ -113,71 +139,116 @@ d_internal_tests_interp_brace_scanner_part1(
     return result;
 }
 
-/*
-d_internal_tests_interp_brace_scanner_part2
-  Part 2 of d_tests_interp_brace_scanner: empty and blank keys, an opener
-never closed, a lone closer, a key holding an opener, and adjacent keys.
-*/
-static bool
+/**
+ * @brief Part 2 of d_tests_interp_brace_scanner: empty and blank keys, an
+ *        opener never closed, a lone closer, a key holding an opener, and
+ *        adjacent keys.
+ *
+ * @param[in,out] _suite  the test suite the results go to.
+ * @return `true` if every check passed.
+ */
+static
+bool
 d_internal_tests_interp_brace_scanner_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_scanner state;
-    struct dj_interp_piece   pieces[8];
-    size_t                   n;
+    struct dj_interp_piece pieces[8] = {0};
 
-    result = true;
+    bool result = true;
 
-    n = interp_scan(d_interp_brace_scanner(&state, "{}", 2), pieces, 8);
-    ok      = (n == 1) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "", "{}");
+    struct dj_interp_scanner state = {0};
+
+    size_t n = interp_scan(d_interp_brace_scanner(&state,
+                                                  "{}",
+                                                  2),
+                           pieces,
+                           8);
+    bool ok = (n == 1) &&
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "",
+                              "{}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_empty_key",
                                ok,
                                "an empty placeholder is a key with an empty "
                                "name");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "{ \t\r\n}", 6), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "{ \t\r\n}",
+                                           6),
+                    pieces,
+                    8);
     ok      = (n == 1) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "", "{ \t\r\n}");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "",
+                              "{ \t\r\n}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_blank_key",
                                ok,
                                "spaces, tabs and line ends trim to an empty "
                                "name");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "ab {c {d", 8), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "ab {c {d",
+                                           8),
+                    pieces,
+                    8);
     ok      = (n == 3) &&
-              (d_internal_tests_interp_keys(pieces, n) == 0);
+              (d_internal_tests_interp_keys(pieces,
+                                            n) == 0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_unclosed_opener",
                                ok,
                                "an opener never closed is literal text");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "a } b", 5), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "a } b",
+                                           5),
+                    pieces,
+                    8);
     ok      = (n == 1) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "a } b", "a } b");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "a } b",
+                              "a } b");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_lone_closer",
                                ok,
                                "a lone closer stays in its literal run");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "{a {b}", 6), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "{a {b}",
+                                           6),
+                    pieces,
+                    8);
     ok      = (n == 1) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "a {b", "{a {b}");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "a {b",
+                              "{a {b}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_first_closer",
                                ok,
                                "the first closer ends the key; there is no "
                                "nesting");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "{a}{b}", 6), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "{a}{b}",
+                                           6),
+                    pieces,
+                    8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "a", "{a}") &&
-              interp_piece_is(&pieces[1], D_INTERP_KEY, "b", "{b}");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "a",
+                              "{a}") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_KEY,
+                              "b",
+                              "{b}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_adjacent_keys",
                                ok,
@@ -196,15 +267,16 @@ d_tests_interp_brace_scanner
   - empty and blank keys, an opener never closed, a lone closer, a key holding
     an opener, adjacent keys
 */
-bool d_tests_interp_brace_scanner(
+bool
+d_tests_interp_brace_scanner(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "brace_scanner");
+    d_test_suite_test(_suite,
+                      "brace_scanner");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_interp_brace_scanner_part1(_suite);
     result &= d_internal_tests_interp_brace_scanner_part2(_suite);
 
@@ -221,28 +293,39 @@ d_tests_interp_brace_escapes
   - three closers in a row
   - other delimiters escape the same way
 */
-bool d_tests_interp_brace_escapes(
+bool
+d_tests_interp_brace_escapes(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_scanner state;
-    struct dj_interp_piece   pieces[8];
-    struct dj_producer       scanner;
-    size_t                   n;
-    const char*              text;
+    struct dj_interp_piece pieces[8] = {0};
 
-    d_test_suite_test(_suite, "brace_escapes");
+    d_test_suite_test(_suite,
+                      "brace_escapes");
 
-    result = true;
-    text   = "{{a}}";
+    bool        result = true;
+    const char* text   = "{{a}}";
 
-    n = interp_scan(d_interp_brace_scanner(&state, text, 5), pieces, 8);
-    ok      = (n == 3) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "{", "{") &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "a", "a") &&
-              interp_piece_is(&pieces[2], D_INTERP_LITERAL, "}", "}") &&
+    struct dj_interp_scanner state = {0};
+
+    size_t n = interp_scan(d_interp_brace_scanner(&state,
+                                                  text,
+                                                  5),
+                           pieces,
+                           8);
+    bool ok = (n == 3) &&
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "{",
+                              "{") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "a",
+                              "a") &&
+              interp_piece_is(&pieces[2],
+                              D_INTERP_LITERAL,
+                              "}",
+                              "}") &&
               (pieces[0].begin == text) &&
               (pieces[2].begin == text + 3);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -251,42 +334,83 @@ bool d_tests_interp_brace_escapes(
                                "doubled delimiters are literal, and make no "
                                "key");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "{{{a}", 5), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "{{{a}",
+                                           5),
+                    pieces,
+                    8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "{", "{") &&
-              interp_piece_is(&pieces[1], D_INTERP_KEY, "a", "{a}");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "{",
+                              "{") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_KEY,
+                              "a",
+                              "{a}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_then_key",
                                ok,
                                "an escape, then a placeholder");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "}}}", 3), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "}}}",
+                                           3),
+                    pieces,
+                    8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "}", "}") &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "}", "}");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "}",
+                              "}") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "}",
+                              "}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_three_closers",
                                ok,
                                "a pair, then a lone closer");
 
-    n = interp_scan(d_interp_brace_scanner(&state, "a}}b", 4), pieces, 8);
+    n = interp_scan(d_interp_brace_scanner(&state,
+                                           "a}}b",
+                                           4),
+                    pieces,
+                    8);
     ok      = (n == 3) &&
-              (d_internal_tests_interp_keys(pieces, n) == 0) &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "}", "}");
+              (d_internal_tests_interp_keys(pieces,
+                                            n) == 0) &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "}",
+                              "}");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_mid_run",
                                ok,
                                "a literal run stops at a doubled closer");
 
     // other delimiters, set on the state once the scanner is made
-    scanner     = d_interp_brace_scanner(&state, "<<x>> <y>", 9);
+    struct dj_producer scanner = d_interp_brace_scanner(&state,
+                                                        "<<x>> <y>",
+                                                        9);
     state.open  = '<';
     state.close = '>';
-    n = interp_scan(scanner, pieces, 8);
+    n = interp_scan(scanner,
+                    pieces,
+                    8);
     ok      = (n == 5) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "<", "<") &&
-              interp_piece_is(&pieces[2], D_INTERP_LITERAL, ">", ">") &&
-              interp_piece_is(&pieces[4], D_INTERP_KEY, "y", "<y>");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "<",
+                              "<") &&
+              interp_piece_is(&pieces[2],
+                              D_INTERP_LITERAL,
+                              ">",
+                              ">") &&
+              interp_piece_is(&pieces[4],
+                              D_INTERP_KEY,
+                              "y",
+                              "<y>");
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_other_delimiters",
                                ok,
@@ -306,71 +430,120 @@ d_tests_interp_sigil_scanner
   - a bare sigil, mid-text or last, is literal text
   - another sigil byte; a zero sigil is refused
 */
-bool d_tests_interp_sigil_scanner(
+bool
+d_tests_interp_sigil_scanner(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_scanner state;
-    struct dj_interp_piece   pieces[8];
-    size_t                   n;
+    struct dj_interp_piece pieces[8] = {0};
 
-    d_test_suite_test(_suite, "sigil_scanner");
+    d_test_suite_test(_suite,
+                      "sigil_scanner");
 
-    result = true;
+    bool result = true;
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "$a_1-b", 6, '$'),
-                    pieces,
-                    8);
-    ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "a_1", "$a_1") &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "-b", "-b");
+    struct dj_interp_scanner state = {0};
+
+    size_t n = interp_scan(d_interp_sigil_scanner(&state,
+                                                  "$a_1-b",
+                                                  6,
+                                                  '$'),
+                           pieces,
+                           8);
+    bool ok = (n == 2) &&
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "a_1",
+                              "$a_1") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "-b",
+                              "-b");
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_key",
                                ok,
                                "a key ends at a byte that is not a name byte");
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "$$x", 3, '$'), pieces, 8);
+    n = interp_scan(d_interp_sigil_scanner(&state,
+                                           "$$x",
+                                           3,
+                                           '$'),
+                    pieces,
+                    8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "$", "$") &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "x", "x");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "$",
+                              "$") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "x",
+                              "x");
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_escape",
                                ok,
                                "a doubled sigil is one literal sigil");
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "$$$x", 4, '$'), pieces, 8);
+    n = interp_scan(d_interp_sigil_scanner(&state,
+                                           "$$$x",
+                                           4,
+                                           '$'),
+                    pieces,
+                    8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_LITERAL, "$", "$") &&
-              interp_piece_is(&pieces[1], D_INTERP_KEY, "x", "$x");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_LITERAL,
+                              "$",
+                              "$") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_KEY,
+                              "x",
+                              "$x");
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_escape_then_key",
                                ok,
                                "an escape, then a key");
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "a $ b $", 7, '$'),
+    n = interp_scan(d_interp_sigil_scanner(&state,
+                                           "a $ b $",
+                                           7,
+                                           '$'),
                     pieces,
                     8);
     ok      = (n == 3) &&
-              (d_internal_tests_interp_keys(pieces, n) == 0);
+              (d_internal_tests_interp_keys(pieces,
+                                            n) == 0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_bare",
                                ok,
                                "a bare sigil, mid-text or last, is literal");
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "%name%", 6, '%'),
+    n = interp_scan(d_interp_sigil_scanner(&state,
+                                           "%name%",
+                                           6,
+                                           '%'),
                     pieces,
                     8);
     ok      = (n == 2) &&
-              interp_piece_is(&pieces[0], D_INTERP_KEY, "name", "%name") &&
-              interp_piece_is(&pieces[1], D_INTERP_LITERAL, "%", "%");
+              interp_piece_is(&pieces[0],
+                              D_INTERP_KEY,
+                              "name",
+                              "%name") &&
+              interp_piece_is(&pieces[1],
+                              D_INTERP_LITERAL,
+                              "%",
+                              "%");
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_other_sigil",
                                ok,
                                "any byte may be the sigil");
 
-    n = interp_scan(d_interp_sigil_scanner(&state, "$x", 2, 0), pieces, 8);
+    n = interp_scan(d_interp_sigil_scanner(&state,
+                                           "$x",
+                                           2,
+                                           0),
+                    pieces,
+                    8);
     ok      = n == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_zero_sigil",
@@ -384,19 +557,20 @@ bool d_tests_interp_sigil_scanner(
 d_tests_interp_scanner_all
   Section I: the scanners.
 */
-bool d_tests_interp_scanner_all(
+bool
+d_tests_interp_scanner_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "scanners");
+    d_test_suite_block(_suite,
+                       "scanners");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_interp_brace_scanner(_suite) && result;
-    result = d_tests_interp_brace_escapes(_suite) && result;
-    result = d_tests_interp_sigil_scanner(_suite) && result;
+    result &= d_tests_interp_brace_scanner(_suite);
+    result &= d_tests_interp_brace_escapes(_suite);
+    result &= d_tests_interp_sigil_scanner(_suite);
 
     return result;
 }

@@ -11,18 +11,18 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memchr, memcpy, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/env/pop/env_pop.h" // D_ENV_POP_CAN_PLAIN
+#include "../../../../../../inc/djinterp/modules/net/env/pop/env_pop.h"  // D_ENV_POP_CAN_PLAIN
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"    // d_net_line_*
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, PRIu32, PRIu64
 
@@ -37,7 +37,8 @@ d_internal_pop_text
 zero-length span never carries arithmetic on a NULL base.
 */
 static
-struct dj_pack_text d_internal_pop_text(
+struct dj_pack_text
+d_internal_pop_text(
     const char* _data,
     size_t      _length
 )
@@ -54,7 +55,8 @@ length is a caller bug, and every public entry point rejects it here rather
 than dereferencing it later.
 */
 static
-bool d_internal_pop_text_ok(
+bool
+d_internal_pop_text_ok(
     struct dj_pack_text _text
 )
 {
@@ -68,7 +70,8 @@ d_internal_pop_text_after
 length at any call site; the guard keeps a zero-length result off a NULL base.
 */
 static
-struct dj_pack_text d_internal_pop_text_after(
+struct dj_pack_text
+d_internal_pop_text_after(
     struct dj_pack_text _text,
     size_t              _count
 )
@@ -91,7 +94,8 @@ single SP, and PASS's argument may itself begin with a space, so this never
 drops more than one.
 */
 static
-struct dj_pack_text d_internal_pop_skip_space(
+struct dj_pack_text
+d_internal_pop_skip_space(
     struct dj_pack_text _text
 )
 {
@@ -112,7 +116,8 @@ d_internal_pop_next_token
 one separator: RFC 1939 forbids them, but refusing them buys nothing.
 */
 static
-struct dj_pack_text d_internal_pop_next_token(
+struct dj_pack_text
+d_internal_pop_next_token(
     struct dj_pack_text* _rest
 )
 {
@@ -142,7 +147,7 @@ struct dj_pack_text d_internal_pop_next_token(
     }
 
     const struct dj_pack_text token = d_internal_pop_text(_rest->data + begin,
-                                                         end - begin);
+                                                          end - begin);
 
     *_rest = d_internal_pop_text_after(*_rest,
                                        end);
@@ -156,7 +161,8 @@ d_internal_pop_text_has
 NULL and so may not reach memchr.
 */
 static
-bool d_internal_pop_text_has(
+bool
+d_internal_pop_text_has(
     struct dj_pack_text _text,
     char                _c
 )
@@ -174,7 +180,8 @@ or truncate a line - and, unless `_allow_space`, no SP, which would split an
 argument in two.
 */
 static
-bool d_internal_pop_text_is_clean(
+bool
+d_internal_pop_text_is_clean(
     struct dj_pack_text _text,
     bool                _allow_space
 )
@@ -185,16 +192,25 @@ bool d_internal_pop_text_is_clean(
                                          ' ')) ) );
 }
 
-/*
-d_internal_pop_copy_text
-  Copies a span into a fixed array as a C string. On overflow it stores the
-empty string rather than a truncated one, because a truncated mechanism list
-reads as a valid, shorter list.
-*/
-static enum dj_pop_error
+/**
+ * @brief Copies a span into a fixed array as a C string, or the empty string
+ *        when it does not fit.
+ *
+ * @param[out] _dest      the array.
+ * @param[in]  _capacity  the array's size.
+ * @param[in]  _text      the span.
+ * @return D_POP_OK, or D_POP_ERROR_BUFFER_TOO_SMALL with the empty string
+ *         stored.
+ *
+ * Copies a span into a fixed array as a C string. On overflow it stores the
+ * empty string rather than a truncated one, because a truncated mechanism list
+ * reads as a valid, shorter list.
+ */
+static
+enum dj_pop_error
 d_internal_pop_copy_text(
-    char*              _dest,
-    size_t             _capacity,
+    char*               _dest,
+    size_t              _capacity,
     struct dj_pack_text _text
 )
 {
@@ -229,7 +245,8 @@ d_internal_pop_out_args_ok
 pointer is mandatory, and a NULL buffer is only legal with zero capacity.
 */
 static
-bool d_internal_pop_out_args_ok(
+bool
+d_internal_pop_out_args_ok(
     const char*   _out,
     size_t        _capacity,
     const size_t* _out_size
@@ -240,14 +257,23 @@ bool d_internal_pop_out_args_ok(
                (_capacity == 0) ) );
 }
 
-/*
-d_internal_pop_out_check
-  Applies the tail of the two-call protocol once the exact size is known:
-record it, then decide between measure, too-small, and produce. Every
-formatter reaches the byte-writing step only through here, so none of them can
-write past a buffer.
-*/
-static enum dj_pop_error
+/**
+ * @brief Applies the tail of the two-call protocol once the exact size is
+ *        known.
+ *
+ * @param[in]  _out       the caller's buffer, NULL to measure.
+ * @param[in]  _capacity  its room.
+ * @param[in]  _size      the exact size.
+ * @param[out] _out_size  takes the size.
+ * @return D_POP_OK to measure or to produce, or D_POP_ERROR_BUFFER_TOO_SMALL.
+ *
+ * Applies the tail of the two-call protocol once the exact size is known:
+ * record it, then decide between measure, too-small, and produce. Every
+ * formatter reaches the byte-writing step only through here, so none of them
+ * can write past a buffer.
+ */
+static
+enum dj_pop_error
 d_internal_pop_out_check(
     char*   _out,
     size_t  _capacity,
@@ -279,7 +305,8 @@ d_internal_pop_put
 proven the whole line fits.
 */
 static
-void d_internal_pop_put(
+void
+d_internal_pop_put(
     char*       _out,
     size_t*     _pos,
     const char* _data,
@@ -298,14 +325,25 @@ void d_internal_pop_put(
     return;
 }
 
-/*
-d_internal_pop_emit_scratch
-  Hands a line formatted into a scratch buffer to the caller under the two-call
-protocol. The listing formatters go through snprintf, which insists on a NUL
-the wire does not want; formatting to scratch keeps that NUL out of the
-caller's buffer and out of the reported size.
-*/
-static enum dj_pop_error
+/**
+ * @brief Hands a line formatted into scratch to the caller under the two-call
+ *        protocol, without snprintf's NUL.
+ *
+ * @param[in]  _scratch   the line.
+ * @param[in]  _written   snprintf's result.
+ * @param[out] _out       the caller's buffer, NULL to measure.
+ * @param[in]  _capacity  its room.
+ * @param[out] _out_size  the exact size.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED when snprintf failed or overran the
+ *         scratch; or D_POP_ERROR_BUFFER_TOO_SMALL.
+ *
+ * Hands a line formatted into a scratch buffer to the caller under the two-call
+ * protocol. The listing formatters go through snprintf, which insists on a NUL
+ * the wire does not want; formatting to scratch keeps that NUL out of the
+ * caller's buffer and out of the reported size.
+ */
+static
+enum dj_pop_error
 d_internal_pop_emit_scratch(
     const char* _scratch,
     int         _written,
@@ -320,11 +358,11 @@ d_internal_pop_emit_scratch(
         return D_POP_ERROR_MALFORMED;
     }
 
-    const size_t     size   = (size_t)_written;
-    enum dj_pop_error status = d_internal_pop_out_check(_out,
-                                                       _capacity,
-                                                       size,
-                                                       _out_size);
+    const size_t            size   = (size_t)_written;
+    const enum dj_pop_error status = d_internal_pop_out_check(_out,
+                                                              _capacity,
+                                                              size,
+                                                              _out_size);
 
     // nothing to write on a measure pass or a failure
     if ( (status != D_POP_OK) ||
@@ -340,17 +378,24 @@ d_internal_pop_emit_scratch(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_emit
-  Pushes bytes to a sink, treating a NULL `write` as discard. Deliberately not
-d_sink_emit, which reports a NULL sink as a failure: here, discarding is how a
-caller skips a body it does not want.
-*/
-static enum dj_pop_error
+/**
+ * @brief Pushes bytes to a sink, a NULL write discarding them.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return D_POP_OK, or D_POP_ERROR_SINK when the sink refuses them.
+ *
+ * Pushes bytes to a sink, treating a NULL `write` as discard. Deliberately not
+ * d_sink_emit, which reports a NULL sink as a failure: here, discarding is how
+ * a caller skips a body it does not want.
+ */
+static
+enum dj_pop_error
 d_internal_pop_emit(
     struct dj_pack_sink _sink,
-    const void*        _data,
-    size_t             _size
+    const void*         _data,
+    size_t              _size
 )
 {
     // nothing to push, or a discarding sink
@@ -534,7 +579,7 @@ d_pop_error_from_net(
 //==============================================================================
 
 // D_INTERNAL_POP_IN_AUTH / D_INTERNAL_POP_IN_TRANS
-//   the state masks the command table is written in.
+//   constant: the state masks the command table is written in.
 #define D_INTERNAL_POP_IN_AUTH  D_POP_STATE_BIT(D_POP_STATE_AUTHORIZATION)
 #define D_INTERNAL_POP_IN_TRANS D_POP_STATE_BIT(D_POP_STATE_TRANSACTION)
 
@@ -679,7 +724,7 @@ d_pop_command_expects_body
 bool
 d_pop_command_expects_body(
     enum dj_pop_command _command,
-    size_t             _arg_count
+    size_t              _arg_count
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(_command);
@@ -854,7 +899,7 @@ static const struct
 };
 
 // D_INTERNAL_POP_CAPABILITY_COUNT
-//   the number of rows in d_internal_pop_capability_names.
+//   constant: the number of rows in d_internal_pop_capability_names.
 #define D_INTERNAL_POP_CAPABILITY_COUNT                                        \
     (sizeof(d_internal_pop_capability_names) /                                 \
      sizeof(d_internal_pop_capability_names[0]))
@@ -864,7 +909,8 @@ d_pop_capabilities_init
   Absent is not zero: a LOGIN-DELAY of 0 is a real advertisement, so absence
 has its own sentinel.
 */
-void d_pop_capabilities_init(
+void
+d_pop_capabilities_init(
     struct dj_pop_capabilities* _caps
 )
 {
@@ -925,7 +971,8 @@ d_internal_pop_capability_lookup
   Keyword to bit, or 0 for a keyword this module does not know.
 */
 static
-uint32_t d_internal_pop_capability_lookup(
+uint32_t
+d_internal_pop_capability_lookup(
     struct dj_pack_text _keyword
 )
 {
@@ -942,19 +989,28 @@ uint32_t d_internal_pop_capability_lookup(
     return 0;
 }
 
-/*
-d_internal_pop_parse_period
-  The shared parameter grammar of LOGIN-DELAY and EXPIRE: a number, or NEVER
-where `_allow_never`, optionally followed by USER. RFC 2449 lets the
-AUTHORIZATION state advertise USER ("varies by user") and TRANSACTION the
-actual value; both parse the same way.
-*/
-static enum dj_pop_error
+/**
+ * @brief Parses LOGIN-DELAY's and EXPIRE's parameter: a number, or NEVER,
+ *        optionally followed by USER.
+ *
+ * @param[in]  _params        the parameter text.
+ * @param[in]  _allow_never   whether NEVER may stand for the number.
+ * @param[out] _out_value     the number, or the NEVER sentinel.
+ * @param[out] _out_per_user  whether USER followed.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * The shared parameter grammar of LOGIN-DELAY and EXPIRE: a number, or NEVER
+ * where `_allow_never`, optionally followed by USER. RFC 2449 lets the
+ * AUTHORIZATION state advertise USER ("varies by user") and TRANSACTION the
+ * actual value; both parse the same way.
+ */
+static
+enum dj_pop_error
 d_internal_pop_parse_period(
     struct dj_pack_text _params,
-    bool               _allow_never,
-    int32_t*           _out_value,
-    int32_t*           _out_per_user
+    bool                _allow_never,
+    int32_t*            _out_value,
+    int32_t*            _out_per_user
 )
 {
     struct dj_pack_text       rest  = _params;
@@ -1058,7 +1114,8 @@ d_pop_build_features
 is a function so a C++ face or a derived module can query the build without
 re-running detection in its own translation unit.
 */
-uint32_t d_pop_build_features(void)
+uint32_t
+d_pop_build_features(void)
 {
     const uint32_t features =
         ( (D_ENV_POP_CAN_PLAIN ? (uint32_t)D_POP_FEATURE_TCP  : 0u) |
@@ -1080,7 +1137,8 @@ d_internal_pop_keyword_is_valid
 accepted, since UTF8 is a keyword.
 */
 static
-bool d_internal_pop_keyword_is_valid(
+bool
+d_internal_pop_keyword_is_valid(
     struct dj_pack_text _keyword
 )
 {
@@ -1110,7 +1168,8 @@ takes everything after the single separating SP, spaces and all. Returns true
 when more tokens remain than `_max` allows.
 */
 static
-bool d_internal_pop_split_args(
+bool
+d_internal_pop_split_args(
     struct dj_pack_text         _rest,
     size_t                      _max,
     bool                        _rest_of_line,
@@ -1216,16 +1275,23 @@ d_pop_command_parse(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_command_measure
-  Validates a command for sending and computes its wire length. Separated from
-formatting so the two-call protocol measures exactly what it later writes.
-*/
-static enum dj_pop_error
+/**
+ * @brief Validates a command for sending, and computes its wire length.
+ *
+ * @param[in]  _command      the command.
+ * @param[out] _out_keyword  its keyword.
+ * @param[out] _out_size     its wire length, CRLF included.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * Validates a command for sending and computes its wire length. Separated from
+ * formatting so the two-call protocol measures exactly what it later writes.
+ */
+static
+enum dj_pop_error
 d_internal_pop_command_measure(
     const struct dj_pop_command_line* _command,
     struct dj_pack_text*              _out_keyword,
-    size_t*                          _out_size
+    size_t*                           _out_size
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(
@@ -1278,7 +1344,8 @@ d_internal_pop_command_write
 the keyword, each argument after its single separator, and CRLF.
 */
 static
-void d_internal_pop_command_write(
+void
+d_internal_pop_command_write(
     const struct dj_pop_command_line* _command,
     struct dj_pack_text               _keyword,
     char*                             _out
@@ -1321,9 +1388,9 @@ for.
 enum dj_pop_error
 d_pop_command_format(
     const struct dj_pop_command_line* _command,
-    char*                            _out,
-    size_t                           _capacity,
-    size_t*                          _out_size
+    char*                             _out,
+    size_t                            _capacity,
+    size_t*                           _out_size
 )
 {
     // parameter validation
@@ -1336,10 +1403,10 @@ d_pop_command_format(
     }
 
     struct dj_pack_text keyword = { NULL, 0 };
-    size_t             size    = 0;
+    size_t             size     = 0;
     enum dj_pop_error   status  = d_internal_pop_command_measure(_command,
-                                                                &keyword,
-                                                                &size);
+                                                                 &keyword,
+                                                                 &size);
 
     // an invalid command reports nothing further
     if (status != D_POP_OK)
@@ -1381,7 +1448,8 @@ text: the code grammar did not match, and guessing where it ends would
 misreport the server's words.
 */
 static
-void d_internal_pop_parse_resp_code(
+void
+d_internal_pop_parse_resp_code(
     struct dj_pop_response* _out
 )
 {
@@ -1481,15 +1549,22 @@ d_pop_response_parse(
                                                      : D_POP_OK;
 }
 
-/*
-d_internal_pop_response_parts
-  Resolves what a response will write: its indicator token and its code text.
-Kept apart from the length arithmetic so the validation reads as one list.
-*/
-static enum dj_pop_error
+/**
+ * @brief Resolves what a response will write: its indicator and its code text.
+ *
+ * @param[in]  _response   the response.
+ * @param[out] _out_token  the indicator: "+OK", "-ERR" or "+".
+ * @param[out] _out_code   the code text, empty without one.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * Resolves what a response will write: its indicator token and its code text.
+ * Kept apart from the length arithmetic so the validation reads as one list.
+ */
+static
+enum dj_pop_error
 d_internal_pop_response_parts(
     const struct dj_pop_response* _response,
-    const char**                 _out_token,
+    const char**                  _out_token,
     struct dj_pack_text*          _out_code
 )
 {
@@ -1539,7 +1614,8 @@ always does (RFC 5034 section 4 spells an empty challenge "+ "), other
 indicators only when text follows.
 */
 static
-bool d_internal_pop_response_spaced(
+bool
+d_internal_pop_response_spaced(
     const struct dj_pop_response* _response
 )
 {
@@ -1554,7 +1630,8 @@ the indicator, the bracketed code when there is one, the separator and the
 text when either is due, and CRLF.
 */
 static
-void d_internal_pop_response_write(
+void
+d_internal_pop_response_write(
     const struct dj_pop_response* _response,
     const char*                   _token,
     struct dj_pack_text           _code,
@@ -1614,9 +1691,9 @@ challenge "+ "); other indicators carry one only when text or a code follows.
 enum dj_pop_error
 d_pop_response_format(
     const struct dj_pop_response* _response,
-    char*                        _out,
-    size_t                       _capacity,
-    size_t*                      _out_size
+    char*                         _out,
+    size_t                        _capacity,
+    size_t*                       _out_size
 )
 {
     // parameter validation
@@ -1628,11 +1705,11 @@ d_pop_response_format(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*        token  = NULL;
+    const char*        token   = NULL;
     struct dj_pack_text code   = { NULL, 0 };
     enum dj_pop_error   status = d_internal_pop_response_parts(_response,
-                                                              &token,
-                                                              &code);
+                                                               &token,
+                                                               &code);
 
     // an invalid response reports nothing further
     if (status != D_POP_OK)
@@ -1687,8 +1764,8 @@ them and some servers pad.
 enum dj_pop_error
 d_pop_parse_decimal(
     struct dj_pack_text _text,
-    uint64_t           _maximum,
-    uint64_t*          _out
+    uint64_t            _maximum,
+    uint64_t*           _out
 )
 {
     // parameter validation
@@ -1733,17 +1810,25 @@ d_pop_parse_decimal(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_parse_pair
-  The first two fields of a listing line as numbers, with the first bounded by
-`_first_min`. Trailing text is ignored, as the header documents.
-*/
-static enum dj_pop_error
+/**
+ * @brief Reads the first two fields of a listing line as numbers.
+ *
+ * @param[in]  _text        the line.
+ * @param[in]  _first_min   the first's least value.
+ * @param[out] _out_first   the first.
+ * @param[out] _out_second  the second.
+ * @return D_POP_OK, trailing text ignored; or D_POP_ERROR_MALFORMED.
+ *
+ * The first two fields of a listing line as numbers, with the first bounded by
+ * `_first_min`. Trailing text is ignored, as the header documents.
+ */
+static
+enum dj_pop_error
 d_internal_pop_parse_pair(
     struct dj_pack_text _text,
-    uint64_t           _first_min,
-    uint32_t*          _out_first,
-    uint64_t*          _out_second
+    uint64_t            _first_min,
+    uint32_t*           _out_first,
+    uint64_t*           _out_second
 )
 {
     struct dj_pack_text       rest   = _text;
@@ -1820,7 +1905,8 @@ d_pop_scan_listing_parse(
 d_pop_uid_is_valid
   RFC 1939 section 7: 1 to 70 characters in the range 0x21 to 0x7E.
 */
-bool d_pop_uid_is_valid(
+bool
+d_pop_uid_is_valid(
     struct dj_pack_text _uid
 )
 {
@@ -1894,9 +1980,9 @@ d_pop_maildrop_format
 enum dj_pop_error
 d_pop_maildrop_format(
     const struct dj_pop_maildrop* _maildrop,
-    char*                        _out,
-    size_t                       _capacity,
-    size_t*                      _out_size
+    char*                         _out,
+    size_t                        _capacity,
+    size_t*                       _out_size
 )
 {
     // parameter validation
@@ -1929,9 +2015,9 @@ d_pop_scan_listing_format
 enum dj_pop_error
 d_pop_scan_listing_format(
     const struct dj_pop_scan_listing* _listing,
-    char*                            _out,
-    size_t                           _capacity,
-    size_t*                          _out_size
+    char*                             _out,
+    size_t                            _capacity,
+    size_t*                           _out_size
 )
 {
     // parameter validation
@@ -1971,9 +2057,9 @@ hand gets the same checks as one produced by the parser.
 enum dj_pop_error
 d_pop_uid_listing_format(
     const struct dj_pop_uid_listing* _listing,
-    char*                           _out,
-    size_t                          _capacity,
-    size_t*                         _out_size
+    char*                            _out,
+    size_t                           _capacity,
+    size_t*                          _out_size
 )
 {
     // parameter validation
@@ -2085,8 +2171,8 @@ d_pop_send_response(
 //==============================================================================
 
 // dj_internal_pop_decode_state
-//   decoder states. LINE_START follows a line end; DOT and DOT_CR have seen a
-// leading "." and ".\r" that may yet turn out to be the terminator.
+//   enum: decoder states. LINE_START follows a line end; DOT and DOT_CR have
+// seen a leading "." and ".\r" that may yet turn out to be the terminator.
 enum dj_internal_pop_decode_state
 {
     D_INTERNAL_POP_DECODE_LINE_START = 0,
@@ -2098,9 +2184,9 @@ enum dj_internal_pop_decode_state
 };
 
 // dj_internal_pop_decode_action
-//   what the decode loop does with the current byte. KEEP extends the current
-// run of content; DROP ends the run and discards the byte; REPLAY re-examines
-// the byte in the new state; REPLAY_CR first emits a withheld CR.
+//   enum: what the decode loop does with the current byte. KEEP extends the
+// current run of content; DROP ends the run and discards the byte; REPLAY
+// re-examines the byte in the new state; REPLAY_CR first emits a withheld CR.
 enum dj_internal_pop_decode_action
 {
     D_INTERNAL_POP_DECODE_KEEP      = 0,
@@ -2116,10 +2202,11 @@ on its own. A bare LF ends a line only when not strict. A "." at line start is
 always dropped: RFC 1939 strips the termination octet whenever anything other
 than CRLF follows, stuffed or not.
 */
-static enum dj_internal_pop_decode_action
+static
+enum dj_internal_pop_decode_action
 d_internal_pop_decode_step(
     struct dj_pop_body_decoder* _decoder,
-    char                       _c
+    char                        _c
 )
 {
     const bool lf_ends = ( (_c == '\n') &&
@@ -2177,7 +2264,8 @@ d_internal_pop_decode_step(
 d_pop_body_decoder_init
   Bodies begin at a line start: the status line's CRLF has just been read.
 */
-void d_pop_body_decoder_init(
+void
+d_pop_body_decoder_init(
     struct dj_pop_body_decoder* _decoder
 )
 {
@@ -2198,7 +2286,8 @@ void d_pop_body_decoder_init(
 d_pop_body_decoder_is_done
   True once the terminator has been consumed.
 */
-bool d_pop_body_decoder_is_done(
+bool
+d_pop_body_decoder_is_done(
     const struct dj_pop_body_decoder* _decoder
 )
 {
@@ -2206,21 +2295,29 @@ bool d_pop_body_decoder_is_done(
              (_decoder->state == D_INTERNAL_POP_DECODE_DONE) );
 }
 
-/*
-d_internal_pop_decode_flush
-  Emits the pending run of content and counts it.
-*/
-static enum dj_pop_error
+/**
+ * @brief Emits the pending run of content, and counts it.
+ *
+ * @param[in,out] _decoder  the decoder; counts the run.
+ * @param[in]     _sink     the sink.
+ * @param[in]     _run      the run.
+ * @param[in]     _length   its length.
+ * @return D_POP_OK, or D_POP_ERROR_SINK.
+ *
+ * Emits the pending run of content and counts it.
+ */
+static
+enum dj_pop_error
 d_internal_pop_decode_flush(
     struct dj_pop_body_decoder* _decoder,
     struct dj_pack_sink         _sink,
-    const char*                _run,
-    size_t                     _length
+    const char*                 _run,
+    size_t                      _length
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
-                                                        _run,
-                                                        _length);
+                                                         _run,
+                                                         _length);
 
     // only accepted bytes count
     if (status == D_POP_OK)
@@ -2240,10 +2337,10 @@ writes as its line structure allows.
 enum dj_pop_error
 d_pop_body_decode(
     struct dj_pop_body_decoder* _decoder,
-    const void*                _data,
-    size_t                     _size,
+    const void*                 _data,
+    size_t                      _size,
     struct dj_pack_sink         _sink,
-    size_t*                    _consumed
+    size_t*                     _consumed
 )
 {
     // parameter validation
@@ -2308,7 +2405,8 @@ d_pop_body_decode(
 d_pop_body_encoder_init
   An empty body is a line start, so finishing at once writes only ".CRLF".
 */
-void d_pop_body_encoder_init(
+void
+d_pop_body_encoder_init(
     struct dj_pop_body_encoder* _encoder
 )
 {
@@ -2327,21 +2425,29 @@ void d_pop_body_encoder_init(
     return;
 }
 
-/*
-d_internal_pop_encode_emit
-  Emits and counts, as the decoder's flush does.
-*/
-static enum dj_pop_error
+/**
+ * @brief Emits bytes, and counts them.
+ *
+ * @param[in,out] _encoder  the encoder; counts them.
+ * @param[in]     _sink     the sink.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _length   how many.
+ * @return D_POP_OK, or D_POP_ERROR_SINK.
+ *
+ * Emits and counts, as the decoder's flush does.
+ */
+static
+enum dj_pop_error
 d_internal_pop_encode_emit(
     struct dj_pop_body_encoder* _encoder,
     struct dj_pack_sink         _sink,
-    const char*                _data,
-    size_t                     _length
+    const char*                 _data,
+    size_t                      _length
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
-                                                        _data,
-                                                        _length);
+                                                         _data,
+                                                         _length);
 
     // only accepted bytes count
     if (status == D_POP_OK)
@@ -2363,8 +2469,8 @@ CRLF text.
 enum dj_pop_error
 d_pop_body_encode(
     struct dj_pop_body_encoder* _encoder,
-    const void*                _data,
-    size_t                     _size,
+    const void*                 _data,
+    size_t                      _size,
     struct dj_pack_sink         _sink
 )
 {
@@ -2382,7 +2488,8 @@ d_pop_body_encode(
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk, ending the run wherever an edit is due
-    for (size_t i = 0; (i < _size) && (status == D_POP_OK); ++i)
+    for (size_t i = 0; ( (i < _size)          &&
+                         (status == D_POP_OK) ); ++i)
     {
         const char c        = bytes[i];
         const bool stuff    = ( (_encoder->at_line_start != 0) &&
@@ -2480,7 +2587,8 @@ d_pop_body_encode_finish(
 d_pop_reader_init
   An empty buffer at the configured default strictness.
 */
-void d_pop_reader_init(
+void
+d_pop_reader_init(
     struct dj_pop_reader* _reader
 )
 {
@@ -2505,7 +2613,8 @@ d_pop_reader_buffered
 means the peer pipelined; a derived module about to hand the stream to TLS
 after STLS must see zero here, or plaintext would be misread as a handshake.
 */
-size_t d_pop_reader_buffered(
+size_t
+d_pop_reader_buffered(
     const struct dj_pop_reader* _reader
 )
 {
@@ -2513,15 +2622,23 @@ size_t d_pop_reader_buffered(
                              : 0;
 }
 
-/*
-d_internal_pop_reader_fill
-  Pulls once from the connection into the buffer's room, keeping what the
-read reported. Bytes that arrive are kept whatever came with them, and the
-read succeeds on them; a lasting failure is the next read's to report. With
-nothing read, the end of the stream is CLOSED, a line being due, and a
-failure is the connection's error in this module's terms.
-*/
-static enum dj_pop_error
+/**
+ * @brief Pulls once from the connection into the buffer's room.
+ *
+ * @param[in,out] _reader      the reader; keeps what the read reported.
+ * @param[in,out] _connection  the connection.
+ * @return D_POP_OK when bytes arrived, whatever came with them;
+ *         D_POP_ERROR_CLOSED at the stream's end; or the connection's error, as
+ *         POP's.
+ *
+ * Pulls once from the connection into the buffer's room, keeping what the read
+ * reported. Bytes that arrive are kept whatever came with them, and the read
+ * succeeds on them; a lasting failure is the next read's to report. With
+ * nothing read, the end of the stream is CLOSED, a line being due, and a
+ * failure is the connection's error in this module's terms.
+ */
+static
+enum dj_pop_error
 d_internal_pop_reader_fill(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _connection
@@ -2558,7 +2675,8 @@ first drop of a line reports the overflow; the rest of the line goes
 quietly, until its LF.
 */
 static
-bool d_internal_pop_reader_drop(
+bool
+d_internal_pop_reader_drop(
     struct dj_pop_reader* _reader
 )
 {
@@ -2630,8 +2748,9 @@ d_pop_reader_read_line(
             return D_POP_ERROR_LINE_TOO_LONG;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(_reader,
-                                                                   _connection);
+        const enum dj_pop_error status = d_internal_pop_reader_fill(
+            _reader,
+            _connection);
 
         if (status != D_POP_OK)
         {
@@ -2690,8 +2809,9 @@ d_pop_reader_read_body(
             continue;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(_reader,
-                                                                   _connection);
+        const enum dj_pop_error status = d_internal_pop_reader_fill(
+            _reader,
+            _connection);
 
         if (status != D_POP_OK)
         {
@@ -2782,7 +2902,8 @@ d_internal_pop_apop_args_ok
 which can, each a usable span.
 */
 static
-bool d_internal_pop_apop_args_ok(
+bool
+d_internal_pop_apop_args_ok(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret
 )
@@ -2799,7 +2920,8 @@ separator (RFC 1939 section 7). The digest refuses only missing data, which
 the callers' validation has already refused.
 */
 static
-bool d_internal_pop_apop_md5(
+bool
+d_internal_pop_apop_md5(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
     uint8_t             _md5[D_NET_DIGEST_MD5_SIZE]
@@ -2828,7 +2950,7 @@ enum dj_pop_error
 d_pop_apop_digest(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
-    char               _out[D_POP_APOP_DIGEST_LENGTH + 1]
+    char                _out[D_POP_APOP_DIGEST_LENGTH + 1]
 )
 {
     // parameter validation
@@ -2866,7 +2988,8 @@ compared with the recomputed ones in constant time, so the time taken does not
 reveal how much of a guess was right. Digits that are not hex fail to decode,
 and so fail.
 */
-bool d_pop_apop_verify(
+bool
+d_pop_apop_verify(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
     struct dj_pack_text _digest
@@ -2907,7 +3030,7 @@ enum dj_pop_error
 d_pop_apop_digest(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
-    char               _out[D_POP_APOP_DIGEST_LENGTH + 1]
+    char                _out[D_POP_APOP_DIGEST_LENGTH + 1]
 )
 {
     (void)_timestamp;
@@ -2926,7 +3049,8 @@ d_pop_apop_digest(
 d_pop_apop_verify
   APOP is compiled out: nothing verifies.
 */
-bool d_pop_apop_verify(
+bool
+d_pop_apop_verify(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
     struct dj_pack_text _digest

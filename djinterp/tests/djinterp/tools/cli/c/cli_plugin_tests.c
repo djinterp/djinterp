@@ -70,7 +70,8 @@
 #endif
 
 // D_TESTS_CLI_MODULE
-//   macro: a module's file name: `NAME` and the platform's suffix.
+//   macro: a module's file name: `_name` and the platform's suffix. `_name`
+// is a string literal the suffix's literal joins, so it is not parenthesized.
 #define D_TESTS_CLI_MODULE(_name)  _name D_ENV_CLI_MODULE_SUFFIX
 
 // d_tests_cli_modules
@@ -84,12 +85,11 @@ the one it was given from - the sections move into scratch directories,
 and under Wine a path such as /tmp/x names the working directory's drive;
 or the runner's own, its file's name cut off.
 */
-void d_tests_cli_plugin_modules(
+void
+d_tests_cli_plugin_modules(
     const char* _directory
 )
 {
-    char* executable = NULL;
-
     // the directory the runner was given
     if (_directory != NULL)
     {
@@ -106,6 +106,8 @@ void d_tests_cli_plugin_modules(
         return;
     }
 
+    char* executable = NULL;
+
     // the runner's own
     if (d_cli_executable_path(NULL,
                               &executable) == 0)
@@ -118,6 +120,7 @@ void d_tests_cli_plugin_modules(
                               ( (slash == NULL) ||
                                 (back > slash) ) ) ? back : slash;
 
+        // the runner's folder: its path up to the last separator
         if (last != NULL)
         {
             *last = '\0';
@@ -144,7 +147,8 @@ void d_tests_cli_plugin_modules(
  * @return `_path`.
  */
 static
-const char* d_tests_cli_probe_path(
+const char*
+d_tests_cli_probe_path(
     const char* _kind,
     char*       _path,
     size_t      _size
@@ -168,7 +172,8 @@ const char* d_tests_cli_probe_path(
  * @return `true` if it does.
  */
 static
-bool d_tests_cli_holds(
+bool
+d_tests_cli_holds(
     const struct dj_arg_buffer* _buffer,
     const char*                 _text
 )
@@ -182,42 +187,45 @@ bool d_tests_cli_holds(
                        length) == 0) ) );
 }
 
-
 //==============================================================================
 // 1.  THE PROGRAM'S FILE
 //==============================================================================
 
 /*
 d_tests_cli_plugin_executable
-  The runner's file: there, a regular file, named by an absolute path;
-EINVAL when there is nowhere to put it.
+  The runner's file: there, a regular file, named by an absolute path; EINVAL
+when there is nowhere to put it.
+  Tests the following:
+  - X01: the runner's own file, by an absolute path
+  - X02: nowhere to put the path
 */
-bool d_tests_cli_plugin_executable(void)
+bool
+d_tests_cli_plugin_executable(void)
 {
     char*      path   = NULL;
     const int  status = d_cli_executable_path("ignored",
                                               &path);
-    const bool whole  = ( (status == 0)    &&
-                          (path != NULL)   &&
-                          ( (path[0] == '/') ||
+    const bool whole  = ( (status == 0)  &&
+                          (path != NULL) &&
+                          ( (path[0] == '/')     ||
                             ( (path[0] != '\0') &&
                               (path[1] == ':') ) ||
                             (path[0] == '\\') ) );
-    bool       held   = D_TESTS_CLI_CHECK( (whole) &&
-                                           (d_file_is_regular(path) != 0),
-                                           "X01",
-                                           "the runner's own file, by an "
-                                           "absolute path");
+    bool       held   = D_TESTS_CLI_CHECK(( (whole) &&
+                                            (d_file_is_regular(path) != 0) ),
+                                          "X01",
+                                          "the runner's own file, by an "
+                                          "absolute path");
 
     d_cli_free(path);
-    held = D_TESTS_CLI_CHECK(d_cli_executable_path(NULL,
-                                                   NULL) != 0,
-                             "X02",
-                             "nowhere to put the path") && held;
+    held = ( (D_TESTS_CLI_CHECK(d_cli_executable_path(NULL,
+                                                      NULL) != 0,
+                                "X02",
+                                "nowhere to put the path")) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  FINDING
@@ -239,7 +247,8 @@ bool d_tests_cli_plugin_executable(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_find_case(
+bool
+d_tests_cli_find_case(
     const char* _tag,
     const char* _program,
     const char* _list,
@@ -248,9 +257,7 @@ bool d_tests_cli_find_case(
     const char* _searched
 )
 {
-    struct dj_arg_buffer found    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
-    char                variable[64];
+    char variable[64] = {0};
 
     (void)snprintf(variable,
                    sizeof(variable),
@@ -262,17 +269,19 @@ bool d_tests_cli_find_case(
     (void)d_tests_cli_setenv(variable,
                              _list);
 
-    const int  status = d_cli_plugin_find(_program,
-                                          "gui",
-                                          _executable,
-                                          &found,
-                                          &searched);
-    const bool held   = ( (_found != NULL)
-                          ? ( (status == D_ARG_OK) &&
-                              (d_tests_cli_holds(&found,
-                                                 _found)) )
-                          : ( (status == D_ARG_ERROR_FILE) &&
-                              (found.length == 0u) ) );
+    struct dj_arg_buffer found    = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
+    const int            status   = d_cli_plugin_find(_program,
+                                                      "gui",
+                                                      _executable,
+                                                      &found,
+                                                      &searched);
+    const bool           held     = ( (_found != NULL)
+                                      ? ( (status == D_ARG_OK) &&
+                                          (d_tests_cli_holds(&found,
+                                                             _found)) )
+                                      : ( (status == D_ARG_ERROR_FILE) &&
+                                          (found.length == 0u) ) );
 
     (void)d_tests_cli_setenv(variable,
                              NULL);
@@ -286,9 +295,10 @@ bool d_tests_cli_find_case(
     d_arg_buffer_release(&found);
     d_arg_buffer_release(&searched);
 
-    return D_TESTS_CLI_CHECK(held,
-                             _tag,
-                             "where the module was found") && same;
+    return ( (D_TESTS_CLI_CHECK(held,
+                                _tag,
+                                "where the module was found")) &&
+             (same) );
 }
 
 #endif  // the default's places
@@ -307,7 +317,8 @@ bool d_tests_cli_find_case(
  * @return whether it held.
  */
 static
-bool d_tests_cli_find_with_case(
+bool
+d_tests_cli_find_with_case(
     const char* _tag,
     const char* _path,
     const char* _list,
@@ -316,24 +327,23 @@ bool d_tests_cli_find_with_case(
     const char* _searched
 )
 {
-    struct dj_arg_buffer found    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
-
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              _list);
 
-    const int  status = d_cli_plugin_find_with("prog",
-                                               "gui",
-                                               _executable,
-                                               _path,
-                                               &found,
-                                               &searched);
-    const bool held   = ( (_found != NULL)
-                          ? ( (status == D_ARG_OK) &&
-                              (d_tests_cli_holds(&found,
-                                                 _found)) )
-                          : ( (status == D_ARG_ERROR_FILE) &&
-                              (found.length == 0u) ) );
+    struct dj_arg_buffer found    = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
+    const int            status   = d_cli_plugin_find_with("prog",
+                                                           "gui",
+                                                           _executable,
+                                                           _path,
+                                                           &found,
+                                                           &searched);
+    const bool           held     = ( (_found != NULL)
+                                      ? ( (status == D_ARG_OK) &&
+                                          (d_tests_cli_holds(&found,
+                                                             _found)) )
+                                      : ( (status == D_ARG_ERROR_FILE) &&
+                                          (found.length == 0u) ) );
 
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              NULL);
@@ -347,10 +357,11 @@ bool d_tests_cli_find_with_case(
     d_arg_buffer_release(&found);
     d_arg_buffer_release(&searched);
 
-    return D_TESTS_CLI_CHECK(held,
-                             _tag,
-                             "where the module was found, told where "
-                             "first") && same;
+    return ( (D_TESTS_CLI_CHECK(held,
+                                _tag,
+                                "where the module was found, told where "
+                                "first")) &&
+             (same) );
 }
 
 /**
@@ -362,7 +373,8 @@ bool d_tests_cli_find_with_case(
  * @return whether everything was made.
  */
 static
-bool d_tests_cli_find_files(
+bool
+d_tests_cli_find_files(
     struct dj_tests_arg_files* _files
 )
 {
@@ -380,23 +392,27 @@ bool d_tests_cli_find_files(
         "bin/" D_TESTS_CLI_MODULE("prog-tool"),
         "four/" D_TESTS_CLI_MODULE("my-tool-gui")
     };
-    bool made = true;
+    bool                     made      = true;
 
+    // each folder
     for (size_t index = 0u;
          index < (sizeof(folders) / sizeof(folders[0]));
          ++index)
     {
-        made = d_tests_arg_files_folder(_files,
-                                        folders[index]) && made;
+        made = ( (d_tests_arg_files_folder(_files,
+                                           folders[index])) &&
+                 (made) );
     }
 
+    // then each file that is not a module
     for (size_t index = 0u;
          index < (sizeof(modules) / sizeof(modules[0]));
          ++index)
     {
-        made = d_tests_arg_files_file(_files,
-                                      modules[index],
-                                      "not a module") && made;
+        made = ( (d_tests_arg_files_file(_files,
+                                         modules[index],
+                                         "not a module")) &&
+                 (made) );
     }
 
     return made;
@@ -410,7 +426,8 @@ bool d_tests_cli_find_files(
  * @return whether every case held.
  */
 static
-bool d_tests_cli_find_lists(void)
+bool
+d_tests_cli_find_lists(void)
 {
 #if (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT == 0)
     // the build's own places may need no program's file, and are looked in
@@ -433,34 +450,38 @@ bool d_tests_cli_find_lists(void)
                     "two" D_TESTS_CLI_SLASH D_TESTS_CLI_MODULE("prog-gui"),
                     "one\ntwo\n");
 
-    held = d_tests_cli_find_case("F02",
-                                 "prog",
-                                 D_TESTS_CLI_SEPARATOR
-                                 D_TESTS_CLI_SEPARATOR "two"
-                                 D_TESTS_CLI_SEPARATOR,
-                                 NULL,
-                                 "two" D_TESTS_CLI_SLASH
-                                 D_TESTS_CLI_MODULE("prog-gui"),
-                                 "two\n") && held;
-    held = d_tests_cli_find_case("F03",
-                                 "prog",
-                                 "two/",
-                                 NULL,
-                                 "two/" D_TESTS_CLI_MODULE("prog-gui"),
-                                 "two/\n") && held;
-    held = d_tests_cli_find_case("F04",
-                                 "prog",
-                                 "three" D_TESTS_CLI_SEPARATOR "empty",
-                                 NULL,
-                                 NULL,
-                                 "three\nempty\n") && held;
-    held = d_tests_cli_find_case("F05",
-                                 "my-tool",
-                                 "four",
-                                 NULL,
-                                 "four" D_TESTS_CLI_SLASH
-                                 D_TESTS_CLI_MODULE("my-tool-gui"),
-                                 "four\n") && held;
+    held = ( (d_tests_cli_find_case("F02",
+                                    "prog",
+                                    D_TESTS_CLI_SEPARATOR
+                                    D_TESTS_CLI_SEPARATOR "two"
+                                    D_TESTS_CLI_SEPARATOR,
+                                    NULL,
+                                    "two" D_TESTS_CLI_SLASH
+                                    D_TESTS_CLI_MODULE("prog-gui"),
+                                    "two\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F03",
+                                    "prog",
+                                    "two/",
+                                    NULL,
+                                    "two/" D_TESTS_CLI_MODULE("prog-gui"),
+                                    "two/\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F04",
+                                    "prog",
+                                    "three" D_TESTS_CLI_SEPARATOR "empty",
+                                    NULL,
+                                    NULL,
+                                    "three\nempty\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F05",
+                                    "my-tool",
+                                    "four",
+                                    NULL,
+                                    "four" D_TESTS_CLI_SLASH
+                                    D_TESTS_CLI_MODULE("my-tool-gui"),
+                                    "four\n")) &&
+             (held) );
 
     return held;
 #endif  // D_INTERNAL_CLI_PLUGIN_VARIABLE
@@ -475,67 +496,74 @@ bool d_tests_cli_find_lists(void)
  * @return whether every case held.
  */
 static
-bool d_tests_cli_find_beside(void)
+bool
+d_tests_cli_find_beside(void)
 {
 #if ( (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT == 0) ||                           \
       (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) )
+
     // the build looks elsewhere, or reads no variable: these places are the
     // default's
     return true;
 #else
-    bool held = d_tests_cli_find_case(
-                    "F06",
-                    "prog",
-                    "one" D_TESTS_CLI_SEPARATOR "two",
-                    "bin/prog-linux64",
-                    "one" D_TESTS_CLI_SLASH
-                    D_TESTS_CLI_MODULE("prog-gui-linux64"),
-                    "one\n");
+    bool held = d_tests_cli_find_case("F06",
+                                      "prog",
+                                      "one" D_TESTS_CLI_SEPARATOR "two",
+                                      "bin/prog-linux64",
+                                      "one" D_TESTS_CLI_SLASH
+                                      D_TESTS_CLI_MODULE("prog-gui-linux64"),
+                                      "one\n");
 
-    held = d_tests_cli_find_case("F07",
-                                 "prog",
-                                 NULL,
-                                 "bin/prog",
-                                 "bin" D_TESTS_CLI_SLASH ".."
-                                 D_TESTS_CLI_SLASH "lib" D_TESTS_CLI_SLASH
-                                 "prog" D_TESTS_CLI_SLASH
-                                 D_TESTS_CLI_MODULE("prog-gui"),
-                                 "bin\nbin" D_TESTS_CLI_SLASH ".."
-                                 D_TESTS_CLI_SLASH "lib" D_TESTS_CLI_SLASH
-                                 "prog\n") && held;
-    held = d_tests_cli_find_case("F08",
-                                 "prog",
-                                 NULL,
-                                 "prog",
-                                 NULL,
-                                 "") && held;
+    held = ( (d_tests_cli_find_case("F07",
+                                    "prog",
+                                    NULL,
+                                    "bin/prog",
+                                    "bin" D_TESTS_CLI_SLASH ".."
+                                    D_TESTS_CLI_SLASH "lib" D_TESTS_CLI_SLASH
+                                    "prog" D_TESTS_CLI_SLASH
+                                    D_TESTS_CLI_MODULE("prog-gui"),
+                                    "bin\nbin" D_TESTS_CLI_SLASH ".."
+                                    D_TESTS_CLI_SLASH "lib" D_TESTS_CLI_SLASH
+                                    "prog\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F08",
+                                    "prog",
+                                    NULL,
+                                    "prog",
+                                    NULL,
+                                    "")) &&
+             (held) );
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    held = d_tests_cli_find_case("F09",
-                                 "prog",
-                                 "one",
-                                 "bin\\prog-win64.EXE",
-                                 "one" D_TESTS_CLI_SLASH
-                                 D_TESTS_CLI_MODULE("prog-gui-win64"),
-                                 "one\n") && held;
-    held = d_tests_cli_find_case("F10",
-                                 "prog",
-                                 NULL,
-                                 "C:\\prog.exe",
-                                 NULL,
-                                 "C:\\\nC:\\..\\lib\\prog\n") && held;
+    held = ( (d_tests_cli_find_case("F09",
+                                    "prog",
+                                    "one",
+                                    "bin\\prog-win64.EXE",
+                                    "one" D_TESTS_CLI_SLASH
+                                    D_TESTS_CLI_MODULE("prog-gui-win64"),
+                                    "one\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F10",
+                                    "prog",
+                                    NULL,
+                                    "C:\\prog.exe",
+                                    NULL,
+                                    "C:\\\nC:\\..\\lib\\prog\n")) &&
+             (held) );
 #else
-    held = d_tests_cli_find_case("F09",
-                                 "prog",
-                                 "one",
-                                 "prog-win64.exe",
-                                 NULL,
-                                 "one\n") && held;
-    held = d_tests_cli_find_case("F10",
-                                 "prog",
-                                 NULL,
-                                 "/prog",
-                                 NULL,
-                                 "/\n/../lib/prog\n") && held;
+    held = ( (d_tests_cli_find_case("F09",
+                                    "prog",
+                                    "one",
+                                    "prog-win64.exe",
+                                    NULL,
+                                    "one\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_case("F10",
+                                    "prog",
+                                    NULL,
+                                    "/prog",
+                                    NULL,
+                                    "/\n/../lib/prog\n")) &&
+             (held) );
 #endif
 
     return held;
@@ -550,7 +578,8 @@ bool d_tests_cli_find_beside(void)
  * @return whether every case held.
  */
 static
-bool d_tests_cli_find_told(void)
+bool
+d_tests_cli_find_told(void)
 {
     bool held = d_tests_cli_find_with_case(
                     "F11",
@@ -561,42 +590,46 @@ bool d_tests_cli_find_told(void)
                     "one\ntwo\n");
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
-    held = d_tests_cli_find_with_case("F12",
-                                      "three",
-                                      "two",
-                                      NULL,
-                                      "two" D_TESTS_CLI_SLASH
-                                      D_TESTS_CLI_MODULE("prog-gui"),
-                                      "three\ntwo\n") && held;
-    held = d_tests_cli_find_with_case("F13",
-                                      "",
-                                      "two",
-                                      NULL,
-                                      "two" D_TESTS_CLI_SLASH
-                                      D_TESTS_CLI_MODULE("prog-gui"),
-                                      "two\n") && held;
+    held = ( (d_tests_cli_find_with_case("F12",
+                                         "three",
+                                         "two",
+                                         NULL,
+                                         "two" D_TESTS_CLI_SLASH
+                                         D_TESTS_CLI_MODULE("prog-gui"),
+                                         "three\ntwo\n")) &&
+             (held) );
+    held = ( (d_tests_cli_find_with_case("F13",
+                                         "",
+                                         "two",
+                                         NULL,
+                                         "two" D_TESTS_CLI_SLASH
+                                         D_TESTS_CLI_MODULE("prog-gui"),
+                                         "two\n")) &&
+             (held) );
 #else
-    held = d_tests_cli_find_with_case("F12",
-                                      "three",
-                                      "two",
-                                      NULL,
-                                      NULL,
-                                      "three\n") && held;
+    held = ( (d_tests_cli_find_with_case("F12",
+                                         "three",
+                                         "two",
+                                         NULL,
+                                         NULL,
+                                         "three\n")) &&
+             (held) );
 #endif
 
 #if (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT == 1)
-    held = d_tests_cli_find_with_case("F14",
-                                      "empty",
-                                      NULL,
-                                      "bin/prog",
-                                      "bin" D_TESTS_CLI_SLASH ".."
-                                      D_TESTS_CLI_SLASH "lib"
-                                      D_TESTS_CLI_SLASH "prog"
-                                      D_TESTS_CLI_SLASH
-                                      D_TESTS_CLI_MODULE("prog-gui"),
-                                      "empty\nbin\nbin" D_TESTS_CLI_SLASH
-                                      ".." D_TESTS_CLI_SLASH "lib"
-                                      D_TESTS_CLI_SLASH "prog\n") && held;
+    held = ( (d_tests_cli_find_with_case("F14",
+                                         "empty",
+                                         NULL,
+                                         "bin/prog",
+                                         "bin" D_TESTS_CLI_SLASH ".."
+                                         D_TESTS_CLI_SLASH "lib"
+                                         D_TESTS_CLI_SLASH "prog"
+                                         D_TESTS_CLI_SLASH
+                                         D_TESTS_CLI_MODULE("prog-gui"),
+                                         "empty\nbin\nbin" D_TESTS_CLI_SLASH
+                                         ".." D_TESTS_CLI_SLASH "lib"
+                                         D_TESTS_CLI_SLASH "prog\n")) &&
+             (held) );
 #endif
 
     return held;
@@ -604,19 +637,34 @@ bool d_tests_cli_find_told(void)
 
 /*
 d_tests_cli_plugin_finding
-  The scratch directory's modules, found by the list, then by the program's
-own file.
+  The scratch directory's modules, found by the list, then by the program's own
+file.
+  Tests the following:
+  - F01: the modules to find could not be made
+  - makes the scratch directory's modules: plain and tagged, in the list's
+    directories, beside a program and in ../lib/prog, a directory named as a
+    module, and another program's
+  - the cases of a list: its order, its empty entries, a directory ending in its
+    separator, a name that is a directory, and the variable a program named with
+    `-` reads
+  - the cases of the program's own file: its tag, its directory and
+    ../lib/PROGRAM from it, a file named without a directory, `.exe`, which only
+    Windows leaves out of the tag, and a program at the root, `/` or `C:\`,
+    whose directory keeps its separator
+  - the cases of directories a run names (d_cli_plugin_find_with): looked in
+    first, before the variable's, then the build's; an empty list is none
 */
-bool d_tests_cli_plugin_finding(void)
+bool
+d_tests_cli_plugin_finding(void)
 {
-    struct dj_tests_arg_files files;
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
     // a scratch directory of modules
-    if (!D_TESTS_CLI_CHECK( (held) &&
-                            (d_tests_cli_find_files(&files)),
-                            "F01",
-                            "the modules to find could not be made"))
+    if (!D_TESTS_CLI_CHECK(( (held) &&
+                             (d_tests_cli_find_files(&files)) ),
+                           "F01",
+                           "the modules to find could not be made"))
     {
         d_tests_arg_files_leave(&files);
 
@@ -624,13 +672,14 @@ bool d_tests_cli_plugin_finding(void)
     }
 
     held = d_tests_cli_find_lists();
-    held = d_tests_cli_find_beside() && held;
-    held = d_tests_cli_find_told() && held;
+    held = ( (d_tests_cli_find_beside()) &&
+             (held) );
+    held = ( (d_tests_cli_find_told()) &&
+             (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  LOADING
@@ -649,7 +698,8 @@ bool d_tests_cli_plugin_finding(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_load_case(
+bool
+d_tests_cli_load_case(
     const char* _tag,
     const char* _path,
     const char* _version,
@@ -659,42 +709,43 @@ bool d_tests_cli_load_case(
 {
     struct dj_cli_module module = D_CLI_MODULE_INIT;
     struct dj_arg_buffer why    = D_ARG_BUFFER_INIT;
-    const int           status = d_cli_module_load(&module,
-                                                   _path,
-                                                   "prog",
-                                                   _version,
-                                                   &why);
-    bool                held   = (status == _status);
+    const int            status = d_cli_module_load(&module,
+                                                    _path,
+                                                    "prog",
+                                                    _version,
+                                                    &why);
+    bool                 held   = (status == _status);
 
     // taken: the record, and the path kept
     if (status == D_ARG_OK)
     {
-        held = ( (held)                                 &&
-                 (module.handle != NULL)                &&
-                 (module.plugin != NULL)                &&
-                 (module.plugin->run != NULL)           &&
+        held = ( (held)                       &&
+                 (module.handle != NULL)      &&
+                 (module.plugin != NULL)      &&
+                 (module.plugin->run != NULL) &&
                  (strcmp(module.plugin->program,
-                         "prog") == 0)                  &&
+                         "prog") == 0)        &&
                  (strcmp(module.path,
-                         _path) == 0)                   &&
+                         _path) == 0)         &&
                  (why.length == 0u) );
         d_cli_module_unload(&module);
-        held = ( (held)                    &&
-                 (module.handle == NULL)   &&
-                 (module.plugin == NULL)   &&
+        held = ( (held)                  &&
+                 (module.handle == NULL) &&
+                 (module.plugin == NULL) &&
                  (module.path == NULL) );
     }
     else
     {
-        held = ( (held)                                  &&
-                 (module.handle == NULL)                 &&
-                 (module.path == NULL)                   &&
+        held = ( (held)                  &&
+                 (module.handle == NULL) &&
+                 (module.path == NULL)   &&
                  ( (_why != NULL)
                    ? d_tests_cli_holds(&why,
                                        _why)
                    : (why.length > 0u) ) );
     }
 
+    // a case that failed: said
     if (!D_TEST_EXPECT(held))
     {
         (void)D_TEST_NOTE("[%s] status %d, why: %.*s",
@@ -717,96 +768,110 @@ bool d_tests_cli_load_case(
  * @return whether every case held.
  */
 static
-bool d_tests_cli_load_refused(void)
+bool
+d_tests_cli_load_refused(void)
 {
-    char path[D_TESTS_CLI_PATH_MAX];
-    bool held = d_tests_cli_load_case(
-                    "L03",
-                    d_tests_cli_probe_path("other",
-                                           path,
-                                           sizeof(path)),
-                    "1.2",
-                    D_ARG_ERROR_INVALID,
-                    "it belongs to other, not prog");
+    char path[D_TESTS_CLI_PATH_MAX] = {0};
+    bool held = d_tests_cli_load_case("L03",
+                                      d_tests_cli_probe_path("other",
+                                                             path,
+                                                             sizeof(path)),
+                                      "1.2",
+                                      D_ARG_ERROR_INVALID,
+                                      "it belongs to other, not prog");
 
-    held = d_tests_cli_load_case("L04",
-                                 d_tests_cli_probe_path("old",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_INVALID,
-                                 "it belongs to prog 0.9, and this is prog "
-                                 "1.2") && held;
-    held = d_tests_cli_load_case("L05",
-                                 d_tests_cli_probe_path("abi",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_INVALID,
-                                 "it was built for plugin interface 99, and "
-                                 "this program takes 1") && held;
-    held = d_tests_cli_load_case("L06",
-                                 d_tests_cli_probe_path("short",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_INVALID,
-                                 "its record is too short for its "
-                                 "interface") && held;
-    held = d_tests_cli_load_case("L07",
-                                 d_tests_cli_probe_path("idle",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_INVALID,
-                                 "it has no work to run") && held;
-    held = d_tests_cli_load_case("L08",
-                                 d_tests_cli_probe_path("null",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_INVALID,
-                                 "its entry point returned no record") &&
-           held;
-    held = d_tests_cli_load_case("L09",
-                                 d_tests_cli_probe_path("none",
-                                                        path,
-                                                        sizeof(path)),
-                                 "1.2",
-                                 D_ARG_ERROR_FILE,
-                                 "it has no entry point "
-                                 D_CLI_PLUGIN_ENTRY_NAME) && held;
+    held = ( (d_tests_cli_load_case("L04",
+                                    d_tests_cli_probe_path("old",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_INVALID,
+                                    "it belongs to prog 0.9, and this is prog "
+                                    "1.2")) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L05",
+                                    d_tests_cli_probe_path("abi",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_INVALID,
+                                    "it was built for plugin interface 99, and "
+                                    "this program takes 1")) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L06",
+                                    d_tests_cli_probe_path("short",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_INVALID,
+                                    "its record is too short for its "
+                                    "interface")) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L07",
+                                    d_tests_cli_probe_path("idle",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_INVALID,
+                                    "it has no work to run")) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L08",
+                                    d_tests_cli_probe_path("null",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_INVALID,
+                                    "its entry point returned no record")) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L09",
+                                    d_tests_cli_probe_path("none",
+                                                           path,
+                                                           sizeof(path)),
+                                    "1.2",
+                                    D_ARG_ERROR_FILE,
+                                    "it has no entry point "
+                                    D_CLI_PLUGIN_ENTRY_NAME)) &&
+             (held) );
 
     return held;
 }
 
 /*
 d_tests_cli_plugin_loading
-  PROBE taken, at its version and at any; the refused probes; then a file
-that is no module and one that is not there, each with the system's words.
+  PROBE taken, at its version and at any; the refused probes; then a file that
+is no module and one that is not there, each with the system's words.
+  Tests the following:
+  - loads a probe and checks what came of it: the module and its record when it
+    was taken; why, and no module, when it was not
+  - the path of a probe module, as the kit joins it: the modules' directory, the
+    separator, `prog-KIND` and the platform's suffix
+  - the probes the host must refuse, each with its reason
+  - L10: the scratch directory could not be made
 */
-bool d_tests_cli_plugin_loading(void)
+bool
+d_tests_cli_plugin_loading(void)
 {
-    struct dj_tests_arg_files files;
-    char                     path[D_TESTS_CLI_PATH_MAX];
-    bool                     held = d_tests_cli_load_case(
-                                        "L01",
-                                        d_tests_cli_probe_path(
-                                            "probe",
-                                            path,
-                                            sizeof(path)),
-                                        "1.2",
-                                        D_ARG_OK,
-                                        NULL);
+    char path[D_TESTS_CLI_PATH_MAX] = {0};
+    bool held                       =
+        d_tests_cli_load_case("L01",
+                              d_tests_cli_probe_path("probe",
+                                                     path,
+                                                     sizeof(path)),
+                              "1.2",
+                              D_ARG_OK,
+                              NULL);
 
-    held = d_tests_cli_load_case("L02",
-                                 d_tests_cli_probe_path("old",
-                                                        path,
-                                                        sizeof(path)),
-                                 NULL,
-                                 D_ARG_OK,
-                                 NULL) && held;
-    held = d_tests_cli_load_refused() && held;
+    held = ( (d_tests_cli_load_case("L02",
+                                    d_tests_cli_probe_path("old",
+                                                           path,
+                                                           sizeof(path)),
+                                    NULL,
+                                    D_ARG_OK,
+                                    NULL)) &&
+             (held) );
+    held = ( (d_tests_cli_load_refused()) &&
+             (held) );
+    struct dj_tests_arg_files files = {0};
 
     // a scratch directory for the file that is no module
     if (!D_TESTS_CLI_CHECK(d_tests_arg_files_enter(&files),
@@ -816,24 +881,25 @@ bool d_tests_cli_plugin_loading(void)
         return false;
     }
 
-    held = ( (d_tests_arg_files_file(&files,
-                                     D_TESTS_CLI_MODULE("prog-text"),
-                                     "text, and no module")) &&
-             (d_tests_cli_load_case("L10",
-                                    D_TESTS_CLI_MODULE("./prog-text"),
+    held = ( ( (d_tests_arg_files_file(&files,
+                                       D_TESTS_CLI_MODULE("prog-text"),
+                                       "text, and no module")) &&
+               (d_tests_cli_load_case("L10",
+                                      D_TESTS_CLI_MODULE("./prog-text"),
+                                      NULL,
+                                      D_ARG_ERROR_FILE,
+                                      NULL)) ) &&
+             (held) );
+    held = ( (d_tests_cli_load_case("L11",
+                                    D_TESTS_CLI_MODULE("./prog-missing"),
                                     NULL,
                                     D_ARG_ERROR_FILE,
-                                    NULL)) ) && held;
-    held = d_tests_cli_load_case("L11",
-                                 D_TESTS_CLI_MODULE("./prog-missing"),
-                                 NULL,
-                                 D_ARG_ERROR_FILE,
-                                 NULL) && held;
+                                    NULL)) &&
+             (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  RUNNING
@@ -850,7 +916,8 @@ bool d_tests_cli_plugin_loading(void)
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_host_with(
+bool
+d_tests_cli_make_host_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -861,14 +928,16 @@ bool d_tests_cli_make_host_with(
         "probe", "other", "old", "abi", "short", "idle", "null", "none",
         "kit", "missing"
     };
-    bool made = (d_cli_program_init(_program,
-                                    _parser,
-                                    "prog",
-                                    "1.2",
-                                    _flags) == D_ARG_OK);
+    bool                     made    = (d_cli_program_init(_program,
+                                                           _parser,
+                                                           "prog",
+                                                           "1.2",
+                                                           _flags) == D_ARG_OK);
 
+    // each module, while the program holds
     for (size_t index = 0u;
-         (made) && (index < (sizeof(names) / sizeof(names[0])));
+         ( (made) &&
+           (index < (sizeof(names) / sizeof(names[0]))) );
          ++index)
     {
         made = (d_cli_program_add_plugin(_program,
@@ -889,7 +958,8 @@ bool d_tests_cli_make_host_with(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_host(
+bool
+d_tests_cli_make_host(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -910,7 +980,8 @@ bool d_tests_cli_make_host(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_styled(
+bool
+d_tests_cli_make_styled(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -934,7 +1005,8 @@ bool d_tests_cli_make_styled(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_responding(
+bool
+d_tests_cli_make_responding(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -953,7 +1025,8 @@ bool d_tests_cli_make_responding(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_styled_responding(
+bool
+d_tests_cli_make_styled_responding(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -978,7 +1051,8 @@ bool d_tests_cli_make_styled_responding(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_lenient(
+bool
+d_tests_cli_make_lenient(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1001,7 +1075,8 @@ bool d_tests_cli_make_lenient(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_strict(
+bool
+d_tests_cli_make_strict(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1023,7 +1098,8 @@ bool d_tests_cli_make_strict(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_told(
+bool
+d_tests_cli_make_told(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1044,7 +1120,8 @@ bool d_tests_cli_make_told(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_elsewhere(
+bool
+d_tests_cli_make_elsewhere(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1068,7 +1145,8 @@ bool d_tests_cli_make_elsewhere(
  * @return whether the host was made and run.
  */
 static
-bool d_tests_cli_host_run(
+bool
+d_tests_cli_host_run(
     const char*           _line,
     dj_tests_cli_make_fn  _make,
     int*                  _status,
@@ -1076,9 +1154,9 @@ bool d_tests_cli_host_run(
     struct dj_arg_buffer* _err
 )
 {
-    struct dj_tests_cli_words words;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
+    struct dj_tests_cli_words words   = {0};
+    struct dj_cli_program     program = {0};
+    struct dj_arg_parser      parser  = {0};
 
     // the words, and the host
     if ( (!d_tests_cli_split(_line,
@@ -1097,6 +1175,7 @@ bool d_tests_cli_host_run(
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              d_tests_cli_modules);
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0)
+    // the modules' folder set by the program, where no variable is read
     if (program.plugin_path == NULL)
     {
         (void)d_cli_program_set_plugin_path(&program,
@@ -1126,7 +1205,8 @@ bool d_tests_cli_host_run(
  * @return whether it held.
  */
 static
-bool d_tests_cli_probe_case(
+bool
+d_tests_cli_probe_case(
     const char*          _tag,
     dj_tests_cli_make_fn _make,
     const char*          _line,
@@ -1136,29 +1216,30 @@ bool d_tests_cli_probe_case(
 {
     struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err    = D_ARG_BUFFER_INIT;
-    int                 status = -1;
-    size_t              length = 0u;
-    const bool          ran    = d_tests_cli_host_run(_line,
-                                                      _make,
-                                                      &status,
-                                                      &out,
-                                                      &err);
-    char* const         report = d_tests_cli_file_read("report.txt",
-                                                       &length);
-    bool                held   = D_TESTS_CLI_CHECK(
-                                     (ran)                    &&
-                                     (status == _status)      &&
-                                     (out.length == 0u)       &&
-                                     (err.length == 0u),
-                                     _tag,
-                                     "the probe's status, and nothing "
-                                     "from the host");
+    int                  status = -1;
+    size_t               length = 0u;
+    const bool           ran    = d_tests_cli_host_run(_line,
+                                                       _make,
+                                                       &status,
+                                                       &out,
+                                                       &err);
+    char* const          report = d_tests_cli_file_read("report.txt",
+                                                        &length);
+    bool                 held   =
+        D_TESTS_CLI_CHECK(( (ran)               &&
+                            (status == _status) &&
+                            (out.length == 0u)  &&
+                            (err.length == 0u) ),
+                          _tag,
+                          "the probe's status, and nothing "
+                          "from the host");
 
-    held = d_tests_cli_same(_tag,
-                            "report",
-                            _report,
-                            report,
-                            length) && held;
+    held = ( (d_tests_cli_same(_tag,
+                               "report",
+                               _report,
+                               report,
+                               length)) &&
+             (held) );
 
     free(report);
     (void)remove("report.txt");
@@ -1181,7 +1262,8 @@ bool d_tests_cli_probe_case(
  * @return whether it held.
  */
 static
-bool d_tests_cli_refused_case(
+bool
+d_tests_cli_refused_case(
     const char* _tag,
     const char* _line,
     const char* _first,
@@ -1190,15 +1272,15 @@ bool d_tests_cli_refused_case(
 {
     struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err    = D_ARG_BUFFER_INIT;
-    int                 status = -1;
-    const bool          ran    = d_tests_cli_host_run(_line,
-                                                      d_tests_cli_make_host,
-                                                      &status,
-                                                      &out,
-                                                      &err);
-    const size_t        length = strlen(_first);
-    size_t              notes  = 0u;
+    int                  status = -1;
+    const bool           ran    = d_tests_cli_host_run(_line,
+                                                       d_tests_cli_make_host,
+                                                       &status,
+                                                       &out,
+                                                       &err);
+    size_t               notes  = 0u;
 
+    // each note of a folder looked in, counted
     for (const char* at = (err.data != NULL) ? err.data : "";
          (at = strstr(at,
                       "\nprog: note: looked in ")) != NULL;
@@ -1207,16 +1289,18 @@ bool d_tests_cli_refused_case(
         ++notes;
     }
 
-    const bool held = ( (ran)                                  &&
-                        (status == D_CLI_EXIT_TROUBLE)         &&
-                        (out.length == 0u)                     &&
-                        (err.length >= length)                 &&
-                        (strncmp(err.data,
-                                 _first,
-                                 length) == 0)                 &&
-                        ( (_notes == (size_t)-1) ||
-                          (notes == _notes) ) );
+    const size_t length = strlen(_first);
+    const bool   held   = ( (ran)                          &&
+                            (status == D_CLI_EXIT_TROUBLE) &&
+                            (out.length == 0u)             &&
+                            (err.length >= length)         &&
+                            (strncmp(err.data,
+                                     _first,
+                                     length) == 0)         &&
+                            ( (_notes == (size_t)-1) ||
+                              (notes == _notes) ) );
 
+    // a case that failed: said
     if (!D_TEST_EXPECT(held))
     {
         (void)D_TEST_NOTE("[%s] status %d, err: %.*s",
@@ -1275,16 +1359,23 @@ static const char PROBE_OWN[] =
 
 /*
 d_tests_cli_plugin_running
-  PROBE run three ways; each refused probe through the host; a command
-whose module was never built; and PROBE through STYLED, given the flags
-that shape what is read and written.
+  PROBE run three ways; each refused probe through the host; a command whose
+module was never built; and PROBE through STYLED, given the flags that shape
+what is read and written.
+  Tests the following:
+  - U01: the scratch directory could not be made
+  - runs PROBE through HOST and compares the status, the report the probe wrote,
+    and the host's own output
+  - the path of a probe module, as the kit joins it: the modules' directory, the
+    separator, `prog-KIND` and the platform's suffix
+  - runs a probe the host cannot run, and compares the status and the host's
+    error output's first line
 */
-bool d_tests_cli_plugin_running(void)
+bool
+d_tests_cli_plugin_running(void)
 {
-    struct dj_tests_arg_files files;
-    char                     first[D_TESTS_CLI_PATH_MAX + 128u];
-    char                     path[D_TESTS_CLI_PATH_MAX];
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
     // a scratch directory for the probe's reports
     if (!D_TESTS_CLI_CHECK(held,
@@ -1299,17 +1390,23 @@ bool d_tests_cli_plugin_running(void)
                                   "prog probe report.txt 3 a --b",
                                   3,
                                   PROBE_PLAIN);
-    held = d_tests_cli_probe_case("U02",
-                                  d_tests_cli_make_host,
-                                  "prog -vv --color=always probe "
-                                  "report.txt",
-                                  0,
-                                  PROBE_LOUD) && held;
-    held = d_tests_cli_probe_case("U03",
-                                  d_tests_cli_make_host,
-                                  "prog probe report.txt 0 --help -v -- x",
-                                  0,
-                                  PROBE_OWN) && held;
+    held = ( (d_tests_cli_probe_case("U02",
+                                     d_tests_cli_make_host,
+                                     "prog -vv --color=always probe "
+                                     "report.txt",
+                                     0,
+                                     PROBE_LOUD)) &&
+             (held) );
+    held = ( (d_tests_cli_probe_case("U03",
+                                     d_tests_cli_make_host,
+                                     "prog probe report.txt 0 --help -v -- x",
+                                     0,
+                                     PROBE_OWN)) &&
+             (held) );
+
+    char first[D_TESTS_CLI_PATH_MAX + 128u] = {0};
+    char path[D_TESTS_CLI_PATH_MAX]         = {0};
+
     (void)snprintf(first,
                    sizeof(first),
                    "prog: error: cannot load '%s': it belongs to other, "
@@ -1317,31 +1414,33 @@ bool d_tests_cli_plugin_running(void)
                    d_tests_cli_probe_path("other",
                                           path,
                                           sizeof(path)));
-    held = d_tests_cli_refused_case("U04",
-                                    "prog other",
-                                    first,
-                                    0u) && held;
-    held = d_tests_cli_refused_case("U05",
-                                    "prog missing",
-                                    "prog: error: 'missing' is not "
-                                    "installed: "
-                                    D_TESTS_CLI_MODULE("prog-missing")
-                                    " was not found\n"
-                                    "prog: note: looked in ",
-                                    (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT ==
-                                     1)
-                                    ? 3u
-                                    : (size_t)-1) && held;
-    held = d_tests_cli_probe_case("U06",
-                                  d_tests_cli_make_styled,
-                                  "prog probe report.txt",
-                                  0,
-                                  PROBE_STYLED) && held;
+    held = ( (d_tests_cli_refused_case("U04",
+                                       "prog other",
+                                       first,
+                                       0u)) &&
+             (held) );
+    held = ( (d_tests_cli_refused_case("U05",
+                                       "prog missing",
+                                       "prog: error: 'missing' is not "
+                                       "installed: "
+                                       D_TESTS_CLI_MODULE("prog-missing")
+                                       " was not found\n"
+                                       "prog: note: looked in ",
+                                       (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT ==
+                                        1)
+                                       ? 3u
+                                       : (size_t)-1)) &&
+             (held) );
+    held = ( (d_tests_cli_probe_case("U06",
+                                     d_tests_cli_make_styled,
+                                     "prog probe report.txt",
+                                     0,
+                                     PROBE_STYLED)) &&
+             (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 5.  A PROGRAM OF ITS OWN
@@ -1360,7 +1459,8 @@ bool d_tests_cli_plugin_running(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_kit_case(
+bool
+d_tests_cli_kit_case(
     const char*          _tag,
     dj_tests_cli_make_fn _make,
     const char*          _line,
@@ -1371,49 +1471,52 @@ bool d_tests_cli_kit_case(
 {
     struct dj_arg_buffer out     = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err     = D_ARG_BUFFER_INIT;
-    int                 status  = -1;
-    size_t              written = 0u;
-    size_t              said    = 0u;
-    const int           saved_1 = d_tests_cli_redirect(1,
-                                                       "kit.out");
-    const int           saved_2 = d_tests_cli_redirect(2,
-                                                       "kit.err");
-    const bool          ran     = d_tests_cli_host_run(_line,
-                                                       _make,
-                                                       &status,
-                                                       &out,
-                                                       &err);
+    int                  status  = -1;
+    const int            saved_1 = d_tests_cli_redirect(1,
+                                                        "kit.out");
+    const int            saved_2 = d_tests_cli_redirect(2,
+                                                        "kit.err");
+    const bool           ran     = d_tests_cli_host_run(_line,
+                                                        _make,
+                                                        &status,
+                                                        &out,
+                                                        &err);
 
     d_tests_cli_restore(2,
                         saved_2);
     d_tests_cli_restore(1,
                         saved_1);
 
+    size_t      written     = 0u;
     char* const stdout_text = d_tests_cli_file_read("kit.out",
                                                     &written);
+
+    size_t      said        = 0u;
     char* const stderr_text = d_tests_cli_file_read("kit.err",
                                                     &said);
-    bool        held        = D_TESTS_CLI_CHECK(
-                                  (saved_1 >= 0)          &&
-                                  (saved_2 >= 0)          &&
-                                  (ran)                   &&
-                                  (status == _status)     &&
-                                  (out.length == 0u)      &&
-                                  (err.length == 0u),
-                                  _tag,
-                                  "the module's status, and nothing from "
-                                  "the host");
+    bool        held        =
+        D_TESTS_CLI_CHECK(( (saved_1 >= 0)      &&
+                            (saved_2 >= 0)      &&
+                            (ran)               &&
+                            (status == _status) &&
+                            (out.length == 0u)  &&
+                            (err.length == 0u) ),
+                          _tag,
+                          "the module's status, and nothing from "
+                          "the host");
 
-    held = d_tests_cli_same(_tag,
-                            "out",
-                            _out,
-                            stdout_text,
-                            written) && held;
-    held = d_tests_cli_same(_tag,
-                            "err",
-                            _err,
-                            stderr_text,
-                            said) && held;
+    held = ( (d_tests_cli_same(_tag,
+                               "out",
+                               _out,
+                               stdout_text,
+                               written)) &&
+             (held) );
+    held = ( (d_tests_cli_same(_tag,
+                               "err",
+                               _err,
+                               stderr_text,
+                               said)) &&
+             (held) );
 
     free(stdout_text);
     free(stderr_text);
@@ -1451,7 +1554,7 @@ static const char KIT_HELP[] =
     "  2  if there was trouble: the command line, a file, or the "
     "program\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char KIT_HELP[] =
     "say hello from a module\n"
@@ -1549,7 +1652,7 @@ static const char KIT_HELP_RESPONDING[] =
     "  2  if there was trouble: the command line, a file, or the "
     "program\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char KIT_HELP_RESPONDING[] =
     "say hello from a module\n"
@@ -1594,20 +1697,23 @@ static const char KIT_BUILD[] =
  * @return whether it held.
  */
 static
-bool d_tests_cli_kit_version(
+bool
+d_tests_cli_kit_version(
     const char* _tag,
     const char* _line
 )
 {
-    struct dj_arg_buffer expected = D_ARG_BUFFER_INIT;
-    char                path[D_TESTS_CLI_PATH_MAX];
-    char                kit[256];
-    char*               exe      = NULL;
-    const bool          named    = (d_cli_executable_path("prog",
-                                                          &exe) == 0);
+    char       kit[256] = {0};
+    char*      exe      = NULL;
+    const bool named    = (d_cli_executable_path("prog",
+                                                 &exe) == 0);
 
     d_tests_cli_kit_line(kit,
                          sizeof(kit));
+
+    struct dj_arg_buffer expected                   = D_ARG_BUFFER_INIT;
+    char                 path[D_TESTS_CLI_PATH_MAX] = {0};
+
     (void)d_arg_buffer_printf(&expected,
                               "prog 1.2\n%s%s%smodule: %s\n%s%s",
                               (named) ? "program: " : "",
@@ -1642,44 +1748,49 @@ bool d_tests_cli_kit_version(
  * @return whether every case held.
  */
 static
-bool d_tests_cli_kit_responding(void)
+bool
+d_tests_cli_kit_responding(void)
 {
     bool held = true;
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_cli_file_write("args.txt",
-                                       "--shout world\n",
-                                       14u)) &&
-               (d_tests_cli_file_write("inner.txt",
-                                       "@args.txt\n",
-                                       10u)),
-               "K12",
-               "the response files could not be made") && held;
-    held = d_tests_cli_kit_case("K12",
-                                d_tests_cli_make_responding,
-                                "prog kit --help",
-                                0,
-                                KIT_HELP_RESPONDING,
-                                "") && held;
-    held = d_tests_cli_kit_case("K13",
-                                d_tests_cli_make_responding,
-                                "prog kit @args.txt",
-                                0,
-                                "HELLO world\n",
-                                "") && held;
-    held = d_tests_cli_kit_case("K14",
-                                d_tests_cli_make_responding,
-                                "prog kit @inner.txt",
-                                0,
-                                "HELLO world\n",
-                                "") && held;
-    held = d_tests_cli_kit_case("K15",
-                                d_tests_cli_make_styled_responding,
-                                "prog kit --help",
-                                0,
-                                KIT_HELP_PARSER_RESPONDING,
-                                "") && held;
+    held = ( (D_TESTS_CLI_CHECK(( (d_tests_cli_file_write("args.txt",
+                                                          "--shout world\n",
+                                                          14u)) &&
+                                  (d_tests_cli_file_write("inner.txt",
+                                                          "@args.txt\n",
+                                                          10u)) ),
+                                "K12",
+                                "the response files could not be made")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K12",
+                                   d_tests_cli_make_responding,
+                                   "prog kit --help",
+                                   0,
+                                   KIT_HELP_RESPONDING,
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K13",
+                                   d_tests_cli_make_responding,
+                                   "prog kit @args.txt",
+                                   0,
+                                   "HELLO world\n",
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K14",
+                                   d_tests_cli_make_responding,
+                                   "prog kit @inner.txt",
+                                   0,
+                                   "HELLO world\n",
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K15",
+                                   d_tests_cli_make_styled_responding,
+                                   "prog kit --help",
+                                   0,
+                                   KIT_HELP_PARSER_RESPONDING,
+                                   "")) &&
+             (held) );
     (void)remove("args.txt");
     (void)remove("inner.txt");
 #endif
@@ -1689,16 +1800,27 @@ bool d_tests_cli_kit_responding(void)
 
 /*
 d_tests_cli_plugin_kit
-  KIT's work, its note at the host's `-v`, its help, its failures in the
-host's colour, and its version, plain and with its build - `-v` its own,
-or the host's; through STYLED, a failure without its word, help in the
-parser's layout and a prefix taken for a long name, as the host has them;
-and through RESPONDING, `@FILE` in its help and its files read by the host.
+  KIT's work, its note at the host's `-v`, its help, its failures in the host's
+colour, and its version, plain and with its build - `-v` its own, or the host's;
+through STYLED, a failure without its word, help in the parser's layout and a
+prefix taken for a long name, as the host has them; and through RESPONDING,
+`@FILE` in its help and its files read by the host.
+  Tests the following:
+  - K01: the scratch directory could not be made
+  - runs KIT through a host, its standard streams redirected to files, and
+    compares the status and what it wrote to each
+  - runs KIT's `--version --verbose` and compares what it says: the version's
+    line; the host's file, as the system names it, and the module's, as the host
+    found it; KIT's build; and its kit's
+  - KIT through a host that reads response files: its help says `@FILE`, in the
+    kit's layout and the parser's, and a file - one naming another, too - is
+    read by the host, before KIT is run
 */
-bool d_tests_cli_plugin_kit(void)
+bool
+d_tests_cli_plugin_kit(void)
 {
-    struct dj_tests_arg_files files;
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
     // a scratch directory for the streams' files
     if (!D_TESTS_CLI_CHECK(held,
@@ -1714,74 +1836,84 @@ bool d_tests_cli_plugin_kit(void)
                                 0,
                                 "HELLO world\n",
                                 "");
-    held = d_tests_cli_kit_case("K02",
-                                d_tests_cli_make_host,
-                                "prog -v kit world",
-                                0,
-                                "hello world\n",
-                                "prog: note: said hello\n") && held;
-    held = d_tests_cli_kit_case("K03",
-                                d_tests_cli_make_host,
-                                "prog kit --help",
-                                0,
-                                KIT_HELP,
-                                "") && held;
-    held = d_tests_cli_kit_case("K04",
-                                d_tests_cli_make_host,
-                                "prog --color=always kit --frob world",
-                                2,
-                                "",
-                                "\033[1mprog:\033[0m \033[1;31merror:\033[0m "
-                                "kit: the following argument was not "
-                                "expected: --frob\n"
-                                "Try 'prog kit --help' for more "
-                                "information.\n") && held;
-    held = d_tests_cli_kit_case("K05",
-                                d_tests_cli_make_host,
-                                "prog -q kit",
-                                2,
-                                "",
-                                "prog: error: kit: NAME is required\n"
-                                "Try 'prog kit --help' for more "
-                                "information.\n") && held;
-    held = d_tests_cli_kit_case("K06",
-                                d_tests_cli_make_host,
-                                "prog kit --version",
-                                0,
-                                "prog 1.2\n",
-                                "") && held;
-    held = d_tests_cli_kit_version("K07",
-                                   "prog kit --version -v") && held;
-    held = d_tests_cli_kit_version("K08",
-                                   "prog -v kit --version") && held;
-    held = d_tests_cli_kit_case("K09",
-                                d_tests_cli_make_styled,
-                                "prog kit --frob world",
-                                2,
-                                "",
-                                "prog: kit: the following argument was not "
-                                "expected: --frob\n"
-                                "Try 'prog kit --help' for more "
-                                "information.\n") && held;
-    held = d_tests_cli_kit_case("K10",
-                                d_tests_cli_make_styled,
-                                "prog kit --help",
-                                0,
-                                KIT_HELP_PARSER,
-                                "") && held;
-    held = d_tests_cli_kit_case("K11",
-                                d_tests_cli_make_styled,
-                                "prog kit --sho world",
-                                0,
-                                "HELLO world\n",
-                                "") && held;
-    held = d_tests_cli_kit_responding() && held;
+    held = ( (d_tests_cli_kit_case("K02",
+                                   d_tests_cli_make_host,
+                                   "prog -v kit world",
+                                   0,
+                                   "hello world\n",
+                                   "prog: note: said hello\n")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K03",
+                                   d_tests_cli_make_host,
+                                   "prog kit --help",
+                                   0,
+                                   KIT_HELP,
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case(
+                  "K04",
+                  d_tests_cli_make_host,
+                  "prog --color=always kit --frob world",
+                  2,
+                  "",
+                  "\033[1mprog:\033[0m \033[1;31merror:\033[0m "
+                  "kit: the following argument was not "
+                  "expected: --frob\n"
+                  "Try 'prog kit --help' for more "
+                  "information.\n")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K05",
+                                   d_tests_cli_make_host,
+                                   "prog -q kit",
+                                   2,
+                                   "",
+                                   "prog: error: kit: NAME is required\n"
+                                   "Try 'prog kit --help' for more "
+                                   "information.\n")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K06",
+                                   d_tests_cli_make_host,
+                                   "prog kit --version",
+                                   0,
+                                   "prog 1.2\n",
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_version("K07",
+                                      "prog kit --version -v")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_version("K08",
+                                      "prog -v kit --version")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K09",
+                                   d_tests_cli_make_styled,
+                                   "prog kit --frob world",
+                                   2,
+                                   "",
+                                   "prog: kit: the following argument was not "
+                                   "expected: --frob\n"
+                                   "Try 'prog kit --help' for more "
+                                   "information.\n")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K10",
+                                   d_tests_cli_make_styled,
+                                   "prog kit --help",
+                                   0,
+                                   KIT_HELP_PARSER,
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_case("K11",
+                                   d_tests_cli_make_styled,
+                                   "prog kit --sho world",
+                                   0,
+                                   "HELLO world\n",
+                                   "")) &&
+             (held) );
+    held = ( (d_tests_cli_kit_responding()) &&
+             (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
-
 
 //==============================================================================
 // 6.  THE VERSION
@@ -1797,7 +1929,8 @@ bool d_tests_cli_plugin_kit(void)
  * @param[in,out] _expected  receives the text.
  */
 static
-void d_tests_cli_host_version(
+void
+d_tests_cli_host_version(
     struct dj_arg_buffer* _expected
 )
 {
@@ -1806,11 +1939,9 @@ void d_tests_cli_host_version(
         "probe", "other", "old", "abi", "short", "idle", "null", "none",
         "kit"
     };
-    char                     path[D_TESTS_CLI_PATH_MAX];
-    char                     kit[256];
-    char*                    exe   = NULL;
-    const bool               named = (d_cli_executable_path("prog",
-                                                            &exe) == 0);
+    char*                    exe     = NULL;
+    const bool               named   = (d_cli_executable_path("prog",
+                                                              &exe) == 0);
 
     (void)d_arg_buffer_printf(_expected,
                               "prog 1.2\n%s%s%s",
@@ -1819,6 +1950,9 @@ void d_tests_cli_host_version(
                               (named) ? "\n" : "");
     d_cli_free(exe);
 
+    char path[D_TESTS_CLI_PATH_MAX] = {0};
+
+    // each module's version line
     for (size_t index = 0u;
          index < (sizeof(names) / sizeof(names[0]));
          ++index)
@@ -1832,6 +1966,8 @@ void d_tests_cli_host_version(
                                                            sizeof(path))
                                   : "built without plugins");
     }
+
+    char kit[256] = {0};
 
     d_tests_cli_kit_line(kit,
                          sizeof(kit));
@@ -1847,53 +1983,67 @@ void d_tests_cli_host_version(
 
 /*
 d_tests_cli_plugin_version
-  HOST's `--version`, the line alone; and its `--version --verbose`, with
-the modules' directory along PROG_PLUGIN_PATH.
+  HOST's `--version`, the line alone; and its `--version --verbose`, with the
+modules' directory along PROG_PLUGIN_PATH.
+  Tests the following:
+  - runs a host on a command line, PROG_PLUGIN_PATH the modules' directory, and
+    gives back its status and what it wrote
+  - P01: the version's line alone
+  - whether a buffer holds the text given, whole
+  - what HOST's `--version --verbose` must say: the version's line; the runner's
+    file, as the system names it; where each command's module would be loaded
+    from - each probe's from the modules' directory, MISSING's not installed;
+    or, where the kit has no loader, none - and the kit's line
+  - P02: the build, and nothing on the error output
 */
-bool d_tests_cli_plugin_version(void)
+bool
+d_tests_cli_plugin_version(void)
 {
+    struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer err    = D_ARG_BUFFER_INIT;
+    int                  status = -1;
+    bool                 held   = d_tests_cli_host_run("prog --version",
+                                                       d_tests_cli_make_host,
+                                                       &status,
+                                                       &out,
+                                                       &err);
+
+    held = D_TESTS_CLI_CHECK(( (held)                            &&
+                               (status == D_CLI_EXIT_OK)         &&
+                               (d_tests_cli_holds(&out,
+                                                  "prog 1.2\n")) &&
+                               (err.length == 0u) ),
+                             "P01",
+                             "the version's line alone");
+    d_arg_buffer_release(&out);
+    d_arg_buffer_release(&err);
+
     struct dj_arg_buffer expected = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer out      = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer err      = D_ARG_BUFFER_INIT;
-    int                 status   = -1;
-    bool                held     = d_tests_cli_host_run("prog --version",
+
+    d_tests_cli_host_version(&expected);
+    held = ( (D_TESTS_CLI_CHECK(( (d_tests_cli_host_run("prog --version -v",
                                                         d_tests_cli_make_host,
                                                         &status,
                                                         &out,
-                                                        &err);
-
-    held = D_TESTS_CLI_CHECK( (held)                          &&
-                              (status == D_CLI_EXIT_OK)       &&
-                              (d_tests_cli_holds(&out,
-                                                 "prog 1.2\n")) &&
-                              (err.length == 0u),
-                              "P01",
-                              "the version's line alone");
-    d_arg_buffer_release(&out);
-    d_arg_buffer_release(&err);
-    d_tests_cli_host_version(&expected);
-    held = D_TESTS_CLI_CHECK( (d_tests_cli_host_run("prog --version -v",
-                                                    d_tests_cli_make_host,
-                                                    &status,
-                                                    &out,
-                                                    &err))    &&
-                              (status == D_CLI_EXIT_OK)       &&
-                              (err.length == 0u),
-                              "P02",
-                              "the build, and nothing on the error "
-                              "output") && held;
-    held = d_tests_cli_same("P02",
-                            "out",
-                            (expected.data != NULL) ? expected.data : "",
-                            out.data,
-                            out.length) && held;
+                                                        &err)) &&
+                                  (status == D_CLI_EXIT_OK)    &&
+                                  (err.length == 0u) ),
+                                "P02",
+                                "the build, and nothing on the error "
+                                "output")) &&
+             (held) );
+    held = ( (d_tests_cli_same("P02",
+                               "out",
+                               (expected.data != NULL) ? expected.data : "",
+                               out.data,
+                               out.length)) &&
+             (held) );
     d_arg_buffer_release(&expected);
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
     return held;
 }
-
 
 //==============================================================================
 // 7.  THE MODULE'S SIDE
@@ -1910,21 +2060,21 @@ bool d_tests_cli_plugin_version(void)
  * @return d_cli_program_init_plugin's status.
  */
 static
-int d_tests_cli_module_with(
+int
+d_tests_cli_module_with(
     const struct dj_cli_plugin_host* _host,
     const char*                      _line,
     int*                             _verbosity,
     int*                             _colour
 )
 {
-    struct dj_tests_cli_words words;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    int                      exit_status = 0;
+    struct dj_cli_program program = {0};
 
     memset(&program,
            0,
            sizeof(program));
+
+    struct dj_arg_parser parser = {0};
 
     // a parser, as the module makes one
     if (d_arg_parser_init(&parser,
@@ -1939,6 +2089,10 @@ int d_tests_cli_module_with(
                                                  _host,
                                                  0u);
 
+    struct dj_tests_cli_words words       = {0};
+    int                       exit_status = 0;
+
+    // made: parsed
     if ( (status == D_ARG_OK) &&
          (_line != NULL)      &&
          (d_tests_cli_split(_line,
@@ -1966,44 +2120,49 @@ int d_tests_cli_module_with(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_module_refused(
+bool
+d_tests_cli_module_refused(
     const struct dj_cli_plugin_host* _host
 )
 {
-    struct dj_cli_plugin_host host      = *_host;
-    int                      verbosity = 0;
-    int                      colour    = 0;
-    bool                     held      = true;
+    struct dj_cli_plugin_host host = *_host;
 
     host.abi = D_CLI_PLUGIN_ABI + 1u;
-    held     = D_TESTS_CLI_CHECK(d_tests_cli_module_with(
-                                     &host,
-                                     NULL,
-                                     &verbosity,
-                                     &colour) == D_ARG_ERROR_BAD_ARGUMENT,
-                                 "S02",
-                                 "a host of another interface") && held;
+
+    int  verbosity = 0;
+    int  colour    = 0;
+    bool held      = true;
+    held = ( (D_TESTS_CLI_CHECK(d_tests_cli_module_with(
+                                  &host,
+                                  NULL,
+                                  &verbosity,
+                                  &colour) == D_ARG_ERROR_BAD_ARGUMENT,
+                                "S02",
+                                "a host of another interface")) &&
+             (held) );
 
     host      = *_host;
     host.size = 4u;
-    held      = D_TESTS_CLI_CHECK(d_tests_cli_module_with(
-                                      &host,
-                                      NULL,
-                                      &verbosity,
-                                      &colour) == D_ARG_ERROR_BAD_ARGUMENT,
-                                  "S03",
-                                  "a host's record too short") && held;
+    held      = ( (D_TESTS_CLI_CHECK(d_tests_cli_module_with(
+                                       &host,
+                                       NULL,
+                                       &verbosity,
+                                       &colour) == D_ARG_ERROR_BAD_ARGUMENT,
+                                     "S03",
+                                     "a host's record too short")) &&
+                  (held) );
 
     host         = *_host;
     host.program = NULL;
 
-    return D_TESTS_CLI_CHECK(d_tests_cli_module_with(
-                                 &host,
-                                 NULL,
-                                 &verbosity,
-                                 &colour) == D_ARG_ERROR_BAD_ARGUMENT,
-                             "S04",
-                             "a host with no program") && held;
+    return ( (D_TESTS_CLI_CHECK(d_tests_cli_module_with(
+                                  &host,
+                                  NULL,
+                                  &verbosity,
+                                  &colour) == D_ARG_ERROR_BAD_ARGUMENT,
+                                "S04",
+                                "a host with no program")) &&
+             (held) );
 }
 
 /**
@@ -2018,19 +2177,21 @@ bool d_tests_cli_module_refused(
  * @return what d_cli_program_init_plugin returned.
  */
 static
-int d_tests_cli_module_reading(
+int
+d_tests_cli_module_reading(
     const struct dj_cli_plugin_host* _host,
     uint32_t                         _own,
     uint32_t*                        _flags,
     uint32_t*                        _reading
 )
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
+    struct dj_cli_program program = {0};
 
     memset(&program,
            0,
            sizeof(program));
+
+    struct dj_arg_parser parser = {0};
 
     // a parser, as the module makes one
     if (d_arg_parser_init(&parser,
@@ -2047,6 +2208,7 @@ int d_tests_cli_module_reading(
 
     *_flags = program.flags;
 
+    // the parser's flags, where they are asked for
     if (_reading != NULL)
     {
         *_reading = parser.flags;
@@ -2067,7 +2229,8 @@ int d_tests_cli_module_reading(
  * @return what d_cli_program_init_plugin returned.
  */
 static
-int d_tests_cli_module_flags(
+int
+d_tests_cli_module_flags(
     const struct dj_cli_plugin_host* _host,
     uint32_t                         _own,
     uint32_t*                        _flags
@@ -2091,13 +2254,12 @@ int d_tests_cli_module_flags(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_module_styles(
+bool
+d_tests_cli_module_styles(
     const struct dj_cli_plugin_host* _host
 )
 {
-    struct dj_cli_plugin_host host    = *_host;
-    uint32_t                 flags   = 0u;
-    uint32_t                 reading = 0u;
+    struct dj_cli_plugin_host host = *_host;
 
     host.flags = D_CLI_PROGRAM_COMMANDS       |
                  D_CLI_PROGRAM_RESPONSE_FILES |
@@ -2106,74 +2268,91 @@ bool d_tests_cli_module_styles(
                  D_CLI_PROGRAM_ABBREVIATIONS  |
                  D_CLI_PROGRAM_EDITS_TO_OUTPUT;
 
-    bool held = D_TESTS_CLI_CHECK(
-                    (d_tests_cli_module_flags(&host,
-                                              0u,
-                                              &flags) == D_ARG_OK) &&
-                    (flags == (D_CLI_PROGRAM_RESPONSE_FILES |
-                               D_CLI_PROGRAM_PARSER_HELP    |
-                               D_CLI_PROGRAM_PLAIN_ERRORS   |
-                               D_CLI_PROGRAM_ABBREVIATIONS  |
-                               D_CLI_PROGRAM_EDITS_TO_OUTPUT)),
-                    "S05",
-                    "a host's flags that shape what is read and written, "
-                    "and no others");
+    uint32_t flags = 0u;
+    bool     held  =
+        D_TESTS_CLI_CHECK(( (d_tests_cli_module_flags(&host,
+                                                      0u,
+                                                      &flags) == D_ARG_OK) &&
+                            (flags == (D_CLI_PROGRAM_RESPONSE_FILES |
+                                       D_CLI_PROGRAM_PARSER_HELP    |
+                                       D_CLI_PROGRAM_PLAIN_ERRORS   |
+                                       D_CLI_PROGRAM_ABBREVIATIONS  |
+                                       D_CLI_PROGRAM_EDITS_TO_OUTPUT)) ),
+                          "S05",
+                          "a host's flags that shape what is read and written, "
+                          "and no others");
 
     host.flags = D_CLI_PROGRAM_RESPONSE_FILES;
-    held       = D_TESTS_CLI_CHECK(
-                     (d_tests_cli_module_reading(&host,
-                                                 0u,
-                                                 &flags,
-                                                 &reading) == D_ARG_OK) &&
-                     (flags == D_CLI_PROGRAM_RESPONSE_FILES)            &&
-                     ((reading & D_ARG_PARSER_RESPONSE_FILES) == 0u),
-                     "S09",
-                     "the host's response files said, and not read "
-                     "again") && held;
+
+    uint32_t reading = 0u;
+    held =
+        ( (D_TESTS_CLI_CHECK(
+               ( (d_tests_cli_module_reading(&host,
+                                             0u,
+                                             &flags,
+                                             &reading) == D_ARG_OK) &&
+                 (flags == D_CLI_PROGRAM_RESPONSE_FILES)            &&
+                 ((reading & D_ARG_PARSER_RESPONSE_FILES) == 0u) ),
+               "S09",
+               "the host's response files said, and not read "
+               "again")) &&
+          (held) );
 
     host.flags = D_CLI_PROGRAM_PLAIN_ERRORS;
-    held       = D_TESTS_CLI_CHECK(
-                     (d_tests_cli_module_flags(&host,
-                                               D_CLI_PROGRAM_COMMANDS,
-                                               &flags) == D_ARG_OK) &&
-                     (flags == (D_CLI_PROGRAM_COMMANDS |
-                                D_CLI_PROGRAM_PLAIN_ERRORS)),
-                     "S06",
-                     "the host's joined to the module's own") && held;
+    held       =
+        ( (D_TESTS_CLI_CHECK(( (d_tests_cli_module_flags(&host,
+                                                         D_CLI_PROGRAM_COMMANDS,
+                                                         &flags) == D_ARG_OK) &&
+                               (flags == (D_CLI_PROGRAM_COMMANDS |
+                                          D_CLI_PROGRAM_PLAIN_ERRORS)) ),
+                             "S06",
+                             "the host's joined to the module's own")) &&
+          (held) );
 
     host.size = (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE;
-    held      = D_TESTS_CLI_CHECK(
-                    (d_tests_cli_module_flags(&host,
-                                              0u,
-                                              &flags) == D_ARG_OK) &&
-                    (flags == 0u),
-                    "S07",
-                    "a record of the first size: taken, its flags not "
-                    "read") && held;
+    held      =
+        ( (D_TESTS_CLI_CHECK(( (d_tests_cli_module_flags(&host,
+                                                         0u,
+                                                         &flags) == D_ARG_OK) &&
+                               (flags == 0u) ),
+                             "S07",
+                             "a record of the first size: taken, its flags not "
+                             "read")) &&
+          (held) );
 
     host.size = (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE - 1u;
 
-    return D_TESTS_CLI_CHECK(d_tests_cli_module_flags(
-                                 &host,
-                                 0u,
-                                 &flags) == D_ARG_ERROR_BAD_ARGUMENT,
-                             "S08",
-                             "a record shorter than the first") && held;
+    return ( (D_TESTS_CLI_CHECK(d_tests_cli_module_flags(
+                                  &host,
+                                  0u,
+                                  &flags) == D_ARG_ERROR_BAD_ARGUMENT,
+                                "S08",
+                                "a record shorter than the first")) &&
+             (held) );
 }
 
 /*
 d_tests_cli_plugin_module_side
-  The host's verbosity is where `-v` counts from, and `-q` still silences;
-its colour holds until the module's own `--color`; a host that is not one
-is refused; and the host's flags that shape what is written are the
-module's too, where its record has them.
+  The host's verbosity is where `-v` counts from, and `-q` still silences; its
+colour holds until the module's own `--color`; a host that is not one is
+refused; and the host's flags that shape what is written are the module's too,
+where its record has them.
+  Tests the following:
+  - S01: the host's verbosity and colour, and the module's own
+  - makes a module's program from a host, parses a command line with it, and
+    gives back the verbosity and colour it came to
+  - the hosts a module's program refuses: of another interface, with a record
+    too short, with no program
+  - the host's flags a module's program takes: those that shape what is read and
+    written, and whether the host read response files, joined to its own, and no
+    others; none from a record of the first size, which has none, and which is
+    still accepted; a record shorter than that refused; and the host's response
+    files said by the module, never read by it again
 */
-bool d_tests_cli_plugin_module_side(void)
+bool
+d_tests_cli_plugin_module_side(void)
 {
-    struct dj_cli_plugin_host host;
-    int                      verbosity = 0;
-    int                      colour    = 0;
-    bool                     held      = true;
+    struct dj_cli_plugin_host host = {0};
 
     memset(&host,
            0,
@@ -2186,33 +2365,37 @@ bool d_tests_cli_plugin_module_side(void)
     host.verbosity = 2;
     host.colour    = (int)D_CLI_COLOUR_ALWAYS;
 
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_cli_module_with(&host,
-                                        "prog-gui",
-                                        &verbosity,
-                                        &colour) == D_ARG_OK)    &&
-               (verbosity == 2)                                  &&
-               (colour == (int)D_CLI_COLOUR_ALWAYS)              &&
-               (d_tests_cli_module_with(&host,
-                                        "prog-gui -v",
-                                        &verbosity,
-                                        &colour) == D_ARG_OK)    &&
-               (verbosity == 3)                                  &&
-               (d_tests_cli_module_with(&host,
-                                        "prog-gui -q --color=never",
-                                        &verbosity,
-                                        &colour) == D_ARG_OK)    &&
-               (verbosity == -1)                                 &&
-               (colour == (int)D_CLI_COLOUR_NEVER),
-               "S01",
-               "the host's verbosity and colour, and the module's own") &&
-           held;
+    int  verbosity = 0;
+    int  colour    = 0;
+    bool held      = true;
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_tests_cli_module_with(&host,
+                                           "prog-gui",
+                                           &verbosity,
+                                           &colour) == D_ARG_OK) &&
+                  (verbosity == 2)                               &&
+                  (colour == (int)D_CLI_COLOUR_ALWAYS)           &&
+                  (d_tests_cli_module_with(&host,
+                                           "prog-gui -v",
+                                           &verbosity,
+                                           &colour) == D_ARG_OK) &&
+                  (verbosity == 3)                               &&
+                  (d_tests_cli_module_with(&host,
+                                           "prog-gui -q --color=never",
+                                           &verbosity,
+                                           &colour) == D_ARG_OK) &&
+                  (verbosity == -1)                              &&
+                  (colour == (int)D_CLI_COLOUR_NEVER) ),
+                "S01",
+                "the host's verbosity and colour, and the module's own")) &&
+             (held) );
 
-    held = d_tests_cli_module_refused(&host) && held;
+    held = ( (d_tests_cli_module_refused(&host)) &&
+             (held) );
 
-    return d_tests_cli_module_styles(&host) && held;
+    return ( (d_tests_cli_module_styles(&host)) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 8.  SETTINGS
@@ -2232,7 +2415,8 @@ bool d_tests_cli_plugin_module_side(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_setting_case(
+bool
+d_tests_cli_setting_case(
     const char*          _tag,
     dj_tests_cli_make_fn _make,
     const char*          _line,
@@ -2243,24 +2427,25 @@ bool d_tests_cli_setting_case(
 {
     struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err    = D_ARG_BUFFER_INIT;
-    int                 status = -1;
-    const bool          ran    = d_tests_cli_host_run(_line,
-                                                      _make,
-                                                      &status,
-                                                      &out,
-                                                      &err);
-    const size_t        length = strlen(_err);
-    const char* const   said   = (err.data != NULL) ? err.data : "";
-    const bool          held   = ( (ran)                        &&
-                                   (status == _status)          &&
-                                   (out.length == 0u)           &&
-                                   (err.length >= length)       &&
-                                   ( (!_whole) ||
-                                     (err.length == length) )   &&
-                                   (strncmp(said,
-                                            _err,
-                                            length) == 0) );
+    int                  status = -1;
+    const bool           ran    = d_tests_cli_host_run(_line,
+                                                       _make,
+                                                       &status,
+                                                       &out,
+                                                       &err);
+    const size_t         length = strlen(_err);
+    const char* const    said   = (err.data != NULL) ? err.data : "";
+    const bool           held   = ( (ran)                      &&
+                                    (status == _status)        &&
+                                    (out.length == 0u)         &&
+                                    (err.length >= length)     &&
+                                    ( (!_whole) ||
+                                      (err.length == length) ) &&
+                                    (strncmp(said,
+                                             _err,
+                                             length) == 0) );
 
+    // a case that failed: said
     if (!D_TEST_EXPECT(held))
     {
         (void)D_TEST_NOTE("[%s] status %d, err: %s",
@@ -2287,26 +2472,33 @@ bool d_tests_cli_setting_case(
  * @return whether every case held.
  */
 static
-bool d_tests_cli_setting_versions(void)
+bool
+d_tests_cli_setting_versions(void)
 {
-    char refused[D_TESTS_CLI_PATH_MAX + 128u];
-    char warned[D_TESTS_CLI_PATH_MAX + 128u];
-    char abi[D_TESTS_CLI_PATH_MAX + 128u];
-    char path[D_TESTS_CLI_PATH_MAX];
+    char path[D_TESTS_CLI_PATH_MAX] = {0};
 
     (void)d_tests_cli_probe_path("old",
                                  path,
                                  sizeof(path));
+
+    char refused[D_TESTS_CLI_PATH_MAX + 128u] = {0};
+
     (void)snprintf(refused,
                    sizeof(refused),
                    "prog: error: cannot load '%s': it belongs to prog 0.9, "
                    "and this is prog 1.2\n",
                    path);
+
+    char warned[D_TESTS_CLI_PATH_MAX + 128u] = {0};
+
     (void)snprintf(warned,
                    sizeof(warned),
                    "prog: warning: '%s' belongs to prog 0.9, and this is "
                    "prog 1.2; loading it all the same\n",
                    path);
+
+    char abi[D_TESTS_CLI_PATH_MAX + 128u] = {0};
+
     (void)snprintf(abi,
                    sizeof(abi),
                    "prog: error: cannot load '%s': it was built for plugin "
@@ -2331,37 +2523,42 @@ bool d_tests_cli_setting_versions(void)
                                          true);
 #endif
 
-    held = d_tests_cli_setting_case("Z02",
-                                    d_tests_cli_make_lenient,
-                                    "prog old report.txt 4",
-                                    4,
-                                    warned,
-                                    true) && held;
-    held = d_tests_cli_setting_case("Z03",
-                                    d_tests_cli_make_lenient,
-                                    "prog -q old report.txt 4",
-                                    4,
-                                    "",
-                                    true) && held;
-    held = d_tests_cli_setting_case("Z04",
-                                    d_tests_cli_make_lenient,
-                                    "prog probe report.txt 5",
-                                    5,
-                                    "",
-                                    true) && held;
-    held = d_tests_cli_setting_case("Z05",
-                                    d_tests_cli_make_lenient,
-                                    "prog abi",
-                                    D_CLI_EXIT_TROUBLE,
-                                    abi,
-                                    true) && held;
+    held = ( (d_tests_cli_setting_case("Z02",
+                                       d_tests_cli_make_lenient,
+                                       "prog old report.txt 4",
+                                       4,
+                                       warned,
+                                       true)) &&
+             (held) );
+    held = ( (d_tests_cli_setting_case("Z03",
+                                       d_tests_cli_make_lenient,
+                                       "prog -q old report.txt 4",
+                                       4,
+                                       "",
+                                       true)) &&
+             (held) );
+    held = ( (d_tests_cli_setting_case("Z04",
+                                       d_tests_cli_make_lenient,
+                                       "prog probe report.txt 5",
+                                       5,
+                                       "",
+                                       true)) &&
+             (held) );
+    held = ( (d_tests_cli_setting_case("Z05",
+                                       d_tests_cli_make_lenient,
+                                       "prog abi",
+                                       D_CLI_EXIT_TROUBLE,
+                                       abi,
+                                       true)) &&
+             (held) );
 
-    return d_tests_cli_setting_case("Z06",
-                                    d_tests_cli_make_strict,
-                                    "prog old report.txt 4",
-                                    D_CLI_EXIT_TROUBLE,
-                                    refused,
-                                    true) && held;
+    return ( (d_tests_cli_setting_case("Z06",
+                                       d_tests_cli_make_strict,
+                                       "prog old report.txt 4",
+                                       D_CLI_EXIT_TROUBLE,
+                                       refused,
+                                       true)) &&
+             (held) );
 }
 
 /**
@@ -2373,13 +2570,15 @@ bool d_tests_cli_setting_versions(void)
  * @return whether every case held.
  */
 static
-bool d_tests_cli_setting_path(void)
+bool
+d_tests_cli_setting_path(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    char                 missing[D_TESTS_CLI_PATH_MAX + 256u];
-    char                 version[D_TESTS_CLI_PATH_MAX + 64u];
-    char                 path[D_TESTS_CLI_PATH_MAX];
+    // the runner's modules, looked in last where the build reads the
+    // variable
+    const char* const last = (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
+                             ? d_tests_cli_modules
+                             : NULL;
+    char              missing[D_TESTS_CLI_PATH_MAX + 256u] = {0};
 
     (void)snprintf(missing,
                    sizeof(missing),
@@ -2387,13 +2586,14 @@ bool d_tests_cli_setting_path(void)
                    D_TESTS_CLI_MODULE("prog-missing") " was not found\n"
                    "prog: note: looked in a\n"
                    "prog: note: looked in b\n"
-#if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
-                   "prog: note: looked in %s\n",
-                   d_tests_cli_modules);
-#else
-                   "%s",
-                   "");
-#endif
+                   "%s%s%s",
+                   (last != NULL) ? "prog: note: looked in " : "",
+                   (last != NULL) ? last : "",
+                   (last != NULL) ? "\n" : "");
+
+    char version[D_TESTS_CLI_PATH_MAX + 64u] = {0};
+    char path[D_TESTS_CLI_PATH_MAX]          = {0};
+
     (void)snprintf(version,
                    sizeof(version),
                    "probe module: %s\n",
@@ -2408,19 +2608,23 @@ bool d_tests_cli_setting_path(void)
                                          "",
                                          true);
 
-    held = d_tests_cli_setting_case("Z08",
-                                    d_tests_cli_make_elsewhere,
-                                    "prog missing",
-                                    D_CLI_EXIT_TROUBLE,
-                                    missing,
-                                    false) && held;
+    held = ( (d_tests_cli_setting_case("Z08",
+                                       d_tests_cli_make_elsewhere,
+                                       "prog missing",
+                                       D_CLI_EXIT_TROUBLE,
+                                       missing,
+                                       false)) &&
+             (held) );
 
     // what the version says, the variable unset: found as told
-    struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer err = D_ARG_BUFFER_INIT;
-    int                 said = -1;
-    const char* const   argv[] = { "prog", "--version", "-v", NULL };
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    int                   said    = -1;
+    const char* const     argv[]  = { "prog", "--version", "-v", NULL };
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
 
+    // made: run
     if (d_tests_cli_start(&program,
                           &parser,
                           d_tests_cli_make_told,
@@ -2434,13 +2638,14 @@ bool d_tests_cli_setting_path(void)
                            &parser);
     }
 
-    held = D_TESTS_CLI_CHECK(
-               (said == D_CLI_EXIT_OK) &&
-               (out.data != NULL)      &&
-               (strstr(out.data,
-                       version) != NULL),
-               "Z09",
-               "--version -v finds a module as a run is told to") && held;
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (said == D_CLI_EXIT_OK) &&
+                  (out.data != NULL)      &&
+                  (strstr(out.data,
+                          version) != NULL) ),
+                "Z09",
+                "--version -v finds a module as a run is told to")) &&
+             (held) );
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
@@ -2455,9 +2660,10 @@ bool d_tests_cli_setting_path(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_setting_contract(void)
+bool
+d_tests_cli_setting_contract(void)
 {
-    struct dj_cli_program program;
+    struct dj_cli_program program = {0};
 
     memset(&program,
            0,
@@ -2468,29 +2674,29 @@ bool d_tests_cli_setting_contract(void)
                                                  list) == D_ARG_OK);
 
     list[0] = 'y';
-    kept    = ( (kept)                                       &&
-                (program.plugin_path != NULL)                &&
+    kept    = ( (kept)                                            &&
+                (program.plugin_path != NULL)                     &&
                 (strcmp(program.plugin_path,
-                        "x") == 0)                           &&
+                        "x") == 0)                                &&
                 (d_cli_program_set_plugin_path(&program,
-                                               "") == D_ARG_OK) &&
-                (program.plugin_path == NULL)                &&
+                                               "") == D_ARG_OK)   &&
+                (program.plugin_path == NULL)                     &&
                 (d_cli_program_set_plugin_path(&program,
-                                               "z") == D_ARG_OK) &&
+                                               "z") == D_ARG_OK)  &&
                 (d_cli_program_set_plugin_path(&program,
                                                NULL) == D_ARG_OK) &&
-                (program.plugin_path == NULL)                &&
+                (program.plugin_path == NULL)                     &&
                 (d_cli_program_set_plugin_path(NULL,
                                                "x") ==
                  D_ARG_ERROR_BAD_ARGUMENT) );
     d_cli_program_set_plugin_versions(&program,
                                       (int)D_CLI_PLUGIN_VERSIONS_WARN);
-    kept = (kept) &&
-           (program.plugin_versions == (int)D_CLI_PLUGIN_VERSIONS_WARN);
+    kept = ( (kept) &&
+             (program.plugin_versions == (int)D_CLI_PLUGIN_VERSIONS_WARN) );
     d_cli_program_set_plugin_versions(&program,
                                       99);
-    kept = (kept) &&
-           (program.plugin_versions == (int)D_CLI_PLUGIN_VERSIONS_DEFAULT);
+    kept = ( (kept) &&
+             (program.plugin_versions == (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) );
     d_cli_program_set_plugin_versions(NULL,
                                       (int)D_CLI_PLUGIN_VERSIONS_WARN);
     (void)d_cli_program_set_plugin_path(&program,
@@ -2504,13 +2710,26 @@ bool d_tests_cli_setting_contract(void)
 
 /*
 d_tests_cli_plugin_settings
-  What a program is told for its runs, over what the build says: the
-versions it takes, and where it looks first.
+  What a program is told for its runs, over what the build says: the versions it
+takes, and where it looks first.
+  Tests the following:
+  - Z01: the scratch directory could not be made
+  - A module of another version: refused as the build says, unless the program
+    is told otherwise; loaded with a warning where it is told to, silent under
+    `-q`; one of its own version without one; and one of another interface
+    refused whatever it is told
+  - directories a run names: looked in first, so that a module is found there
+    with the variable naming nowhere; said first among the places looked in;
+    what `--version -v` says, found as a run finds it; and the setting's own
+    contract
+  - the settings' own contract: the list copied, cleared by NULL or an empty
+    list, refused for no program; an unknown version rule the build's
 */
-bool d_tests_cli_plugin_settings(void)
+bool
+d_tests_cli_plugin_settings(void)
 {
-    struct dj_tests_arg_files files;
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
     // a scratch directory for the probe's reports
     if (!D_TESTS_CLI_CHECK(held,
@@ -2521,13 +2740,14 @@ bool d_tests_cli_plugin_settings(void)
     }
 
     held = d_tests_cli_setting_versions();
-    held = d_tests_cli_setting_path() && held;
-    held = d_tests_cli_setting_contract() && held;
+    held = ( (d_tests_cli_setting_path()) &&
+             (held) );
+    held = ( (d_tests_cli_setting_contract()) &&
+             (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 9.  NULLS
@@ -2535,15 +2755,14 @@ bool d_tests_cli_plugin_settings(void)
 
 /*
 d_tests_cli_plugin_nulls
-  A status, NULL or nothing for every pointer the calls need and were not
-given.
+  A status, NULL or nothing for every pointer the calls need and were not given.
+  Tests the following:
+  - N01: a status or NULL for what the calls were not given
 */
-bool d_tests_cli_plugin_nulls(void)
+bool
+d_tests_cli_plugin_nulls(void)
 {
-    struct dj_cli_module      module = D_CLI_MODULE_INIT;
-    struct dj_arg_buffer      found  = D_ARG_BUFFER_INIT;
-    struct dj_cli_plugin_host host;
-    struct dj_arg_parser      parser;
+    struct dj_cli_plugin_host host = {0};
 
     memset(&host,
            0,
@@ -2552,55 +2771,60 @@ bool d_tests_cli_plugin_nulls(void)
     host.size    = (uint32_t)sizeof(host);
     host.program = "prog";
     d_cli_module_unload(NULL);
+
+    struct dj_cli_module module = D_CLI_MODULE_INIT;
+
     d_cli_module_unload(&module);
 
+    struct dj_arg_buffer found  = D_ARG_BUFFER_INIT;
+    struct dj_arg_parser parser = {0};
+
     return D_TESTS_CLI_CHECK(
-               (d_cli_plugin_find(NULL,
-                                  "gui",
-                                  NULL,
-                                  &found,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_plugin_find("prog",
-                                  NULL,
-                                  NULL,
-                                  &found,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_plugin_find("prog",
-                                  "gui",
-                                  NULL,
-                                  NULL,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_module_load(NULL,
-                                  "x",
-                                  "prog",
-                                  NULL,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_module_load(&module,
-                                  NULL,
-                                  "prog",
-                                  NULL,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_module_load(&module,
-                                  "x",
-                                  NULL,
-                                  NULL,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_program_add_plugin(NULL,
-                                         NULL,
-                                         "gui",
-                                         "x") == NULL)                  &&
-               (d_cli_program_init_plugin(NULL,
-                                          &parser,
-                                          &host,
-                                          0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
-               (d_cli_program_init_plugin(NULL,
-                                          &parser,
-                                          NULL,
-                                          0u) == D_ARG_ERROR_BAD_ARGUMENT),
+               ( (d_cli_plugin_find(NULL,
+                                    "gui",
+                                    NULL,
+                                    &found,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_plugin_find("prog",
+                                    NULL,
+                                    NULL,
+                                    &found,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_plugin_find("prog",
+                                    "gui",
+                                    NULL,
+                                    NULL,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_module_load(NULL,
+                                    "x",
+                                    "prog",
+                                    NULL,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_module_load(&module,
+                                    NULL,
+                                    "prog",
+                                    NULL,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_module_load(&module,
+                                    "x",
+                                    NULL,
+                                    NULL,
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                 (d_cli_program_add_plugin(NULL,
+                                           NULL,
+                                           "gui",
+                                           "x") == NULL)                     &&
+                 (d_cli_program_init_plugin(NULL,
+                                            &parser,
+                                            &host,
+                                            0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                 (d_cli_program_init_plugin(NULL,
+                                            &parser,
+                                            NULL,
+                                            0u) == D_ARG_ERROR_BAD_ARGUMENT) ),
                "N01",
                "a status or NULL for what the calls were not given");
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -2655,4 +2879,3 @@ const struct dj_test_block_spec d_tests_cli_plugin_block =
     NULL,
     NULL
 };
-

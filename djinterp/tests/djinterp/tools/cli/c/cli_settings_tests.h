@@ -42,20 +42,6 @@
 *                                                            revised: 2026.11.25
 *******************************************************************************/
 
-/*
-TABLE OF CONTENTS
-=================
-1.  TAKEN
-2.  REFUSED
-3.  THE USER'S FILE
-4.  THE ENVIRONMENT
-4a. THE SHARED FILE
-4b. THE FILE'S SECTIONS
-4c. AN UNKNOWN DJIN
-5.  WHAT THE KIT READS
-5a. A PRIVILEGED RUN
-6.  THE PARSER'S HOOK
-*/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H
 #define DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H 1
@@ -67,26 +53,85 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  TAKEN
-bool d_tests_cli_settings_taken(void);
-// 2.  REFUSED
-bool d_tests_cli_settings_refused(void);
-// 3.  THE USER'S FILE
-bool d_tests_cli_settings_file(void);
-// 4.  THE ENVIRONMENT
-bool d_tests_cli_settings_environment(void);
-// 4a. THE SHARED FILE
-bool d_tests_cli_settings_shared(void);
-// 4b. THE FILE'S SECTIONS
-bool d_tests_cli_settings_sections(void);
-// 4c. AN UNKNOWN DJIN
-bool d_tests_cli_settings_unknown_djin(void);
-// 5.  WHAT THE KIT READS
-bool d_tests_cli_settings_reads(void);
-// 5a. A PRIVILEGED RUN
-bool d_tests_cli_settings_privileged(void);
-// 6.  THE PARSER'S HOOK
-bool d_tests_cli_settings_hooked(void);
+/**
+ * @brief Tests the settings taken.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_taken(void);
+
+/**
+ * @brief Tests the settings refused.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_refused(void);
+
+/**
+ * @brief Tests the user's file.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_file(void);
+
+/**
+ * @brief Tests the environment.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_environment(void);
+
+/**
+ * @brief Tests the shared file.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_shared(void);
+
+/**
+ * @brief Tests the file's sections.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_sections(void);
+
+/**
+ * @brief Tests an unknown djin.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_unknown_djin(void);
+
+/**
+ * @brief Tests what the kit reads.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_reads(void);
+
+/**
+ * @brief Tests a privileged run.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_privileged(void);
+
+/**
+ * @brief Tests the parser's hook.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_settings_hooked(void);
 
 // the suite's sections, in the order they run, and the block they make;
 // none where the option core is not built, or outside testing (D_TESTING)

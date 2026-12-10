@@ -7,10 +7,13 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_set_markers
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
 
 
 /******************************************************************************
@@ -35,7 +38,10 @@ d_tests_text_template_set_markers
   - repeated set_markers replaces old markers
   - existing bindings survive marker change
 */
-bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_set_markers(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -66,14 +72,17 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     if (tmpl)
     {
         // test 1: set markers succeeds
-        err = d_text_template_set_markers(tmpl, "[[", "]]");
+        err = d_text_template_set_markers(tmpl,
+                                          "[[",
+                                          "]]");
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: prefix updated
         pfx = d_text_template_get_prefix(tmpl);
         test_prefix = ( (pfx != NULL) &&
                         (d_strequals(pfx,
-                                     d_strnlen(pfx, 32),
+                                     d_strnlen(pfx,
+                                               32),
                                      "[[",
                                      2)) );
 
@@ -81,7 +90,8 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
         sfx = d_text_template_get_suffix(tmpl);
         test_suffix = ( (sfx != NULL) &&
                         (d_strequals(sfx,
-                                     d_strnlen(sfx, 32),
+                                     d_strnlen(sfx,
+                                               32),
                                      "]]",
                                      2)) );
 
@@ -95,7 +105,9 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     }
 
     // test 6: NULL template
-    err = d_text_template_set_markers(NULL, "a", "b");
+    err = d_text_template_set_markers(NULL,
+                                      "a",
+                                      "b");
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL prefix
@@ -103,7 +115,9 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_null_pfx = false;
     if (tmpl)
     {
-        err = d_text_template_set_markers(tmpl, NULL, "}");
+        err = d_text_template_set_markers(tmpl,
+                                          NULL,
+                                          "}");
         test_null_pfx =
             (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
@@ -114,7 +128,9 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_null_sfx = false;
     if (tmpl)
     {
-        err = d_text_template_set_markers(tmpl, "{", NULL);
+        err = d_text_template_set_markers(tmpl,
+                                          "{",
+                                          NULL);
         test_null_sfx =
             (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
@@ -125,7 +141,9 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_empty_pfx = false;
     if (tmpl)
     {
-        err = d_text_template_set_markers(tmpl, "", "}");
+        err = d_text_template_set_markers(tmpl,
+                                          "",
+                                          "}");
         test_empty_pfx =
             (err == D_TEXT_TEMPLATE_ERROR_INVALID_MARKER);
         d_text_template_free(tmpl);
@@ -136,7 +154,9 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_empty_sfx = false;
     if (tmpl)
     {
-        err = d_text_template_set_markers(tmpl, "{", "");
+        err = d_text_template_set_markers(tmpl,
+                                          "{",
+                                          "");
         test_empty_sfx =
             (err == D_TEXT_TEMPLATE_ERROR_INVALID_MARKER);
         d_text_template_free(tmpl);
@@ -147,11 +167,12 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_single_char = false;
     if (tmpl)
     {
-        err = d_text_template_set_markers(tmpl, "#", "#");
-        test_single_char =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
-              (tmpl->marker.prefix_length == 1) &&
-              (tmpl->marker.suffix_length == 1) );
+        err = d_text_template_set_markers(tmpl,
+                                          "#",
+                                          "#");
+        test_single_char = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                             (tmpl->marker.prefix_length == 1) &&
+                             (tmpl->marker.suffix_length == 1) );
         d_text_template_free(tmpl);
     }
 
@@ -160,25 +181,28 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_repeated = false;
     if (tmpl)
     {
-        d_text_template_set_markers(tmpl, "<<", ">>");
+        d_text_template_set_markers(tmpl,
+                                    "<<",
+                                    ">>");
         err = d_text_template_set_markers(tmpl,
                                           "${",
                                           "}");
 
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_repeated =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (pfx != NULL)                   &&
-              (sfx != NULL)                   &&
-              (d_strequals(pfx,
-                           d_strnlen(pfx, 32),
-                           "${",
-                           2))                &&
-              (d_strequals(sfx,
-                           d_strnlen(sfx, 32),
-                           "}",
-                           1)) );
+        test_repeated = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                          (pfx != NULL)                    &&
+                          (sfx != NULL)                    &&
+                          (d_strequals(pfx,
+                                       d_strnlen(pfx,
+                                                 32),
+                                       "${",
+                                       2))                 &&
+                          (d_strequals(sfx,
+                                       d_strnlen(sfx,
+                                                 32),
+                                       "}",
+                                       1)) );
         d_text_template_free(tmpl);
     }
 
@@ -187,26 +211,35 @@ bool d_tests_text_template_set_markers(struct dj_test_suite* _suite)
     test_bindings_kept = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "key", "val");
+        d_text_template_bind_string(tmpl,
+                                    "key",
+                                    "val");
         err = d_text_template_set_markers(tmpl,
                                           "{{",
                                           "}}");
-        test_bindings_kept =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (tmpl->binding_count == 1)       &&
-              (d_text_template_has_binding(tmpl, "key")) );
+        test_bindings_kept = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                               (tmpl->binding_count == 1)       &&
+                               (d_text_template_has_binding(tmpl,
+                                                            "key")) );
         d_text_template_free(tmpl);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_set_markers");
+    d_test_suite_test(_suite,
+                      "d_text_template_set_markers");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
                      test_success,
                      "set_markers returns SUCCESS");
-    D_TEST_CHECK_MSG(_suite, "prefix", test_prefix, "prefix updated correctly");
-    D_TEST_CHECK_MSG(_suite, "suffix", test_suffix, "suffix updated correctly");
+    D_TEST_CHECK_MSG(_suite,
+                     "prefix",
+                     test_prefix,
+                     "prefix updated correctly");
+    D_TEST_CHECK_MSG(_suite,
+                     "suffix",
+                     test_suffix,
+                     "suffix updated correctly");
     D_TEST_CHECK_MSG(_suite,
                      "pfx_len",
                      test_pfx_len,
@@ -259,7 +292,10 @@ d_tests_text_template_get_prefix
   - returns updated prefix after set_markers
   - returns NULL for NULL template
 */
-bool d_tests_text_template_get_prefix(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_get_prefix(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     const char*             pfx;
@@ -275,7 +311,8 @@ bool d_tests_text_template_get_prefix(struct dj_test_suite* _suite)
         pfx = d_text_template_get_prefix(tmpl);
         test_default = ( (pfx != NULL) &&
                          (d_strequals(pfx,
-                                      d_strnlen(pfx, 32),
+                                      d_strnlen(pfx,
+                                                32),
                                       D_TEXT_TEMPLATE_DEFAULT_PREFIX,
                                       d_strnlen(D_TEXT_TEMPLATE_DEFAULT_PREFIX,
                                                 32))) );
@@ -285,11 +322,14 @@ bool d_tests_text_template_get_prefix(struct dj_test_suite* _suite)
     test_after_set = false;
     if (tmpl)
     {
-        d_text_template_set_markers(tmpl, "@@", "@@");
+        d_text_template_set_markers(tmpl,
+                                    "@@",
+                                    "@@");
         pfx = d_text_template_get_prefix(tmpl);
         test_after_set = ( (pfx != NULL) &&
                            (d_strequals(pfx,
-                                        d_strnlen(pfx, 32),
+                                        d_strnlen(pfx,
+                                                  32),
                                         "@@",
                                         2)) );
         d_text_template_free(tmpl);
@@ -300,9 +340,13 @@ bool d_tests_text_template_get_prefix(struct dj_test_suite* _suite)
     test_null = (pfx == NULL);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_get_prefix");
+    d_test_suite_test(_suite,
+                      "d_text_template_get_prefix");
 
-    D_TEST_CHECK_MSG(_suite, "default", test_default, "returns default prefix");
+    D_TEST_CHECK_MSG(_suite,
+                     "default",
+                     test_default,
+                     "returns default prefix");
     D_TEST_CHECK_MSG(_suite,
                      "after_set",
                      test_after_set,
@@ -323,7 +367,10 @@ d_tests_text_template_get_suffix
   - returns updated suffix after set_markers
   - returns NULL for NULL template
 */
-bool d_tests_text_template_get_suffix(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_get_suffix(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     const char*             sfx;
@@ -339,7 +386,8 @@ bool d_tests_text_template_get_suffix(struct dj_test_suite* _suite)
         sfx = d_text_template_get_suffix(tmpl);
         test_default = ( (sfx != NULL) &&
                          (d_strequals(sfx,
-                                      d_strnlen(sfx, 32),
+                                      d_strnlen(sfx,
+                                                32),
                                       D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
                                       d_strnlen(D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
                                                 32))) );
@@ -349,11 +397,14 @@ bool d_tests_text_template_get_suffix(struct dj_test_suite* _suite)
     test_after_set = false;
     if (tmpl)
     {
-        d_text_template_set_markers(tmpl, "##", "##");
+        d_text_template_set_markers(tmpl,
+                                    "##",
+                                    "##");
         sfx = d_text_template_get_suffix(tmpl);
         test_after_set = ( (sfx != NULL) &&
                            (d_strequals(sfx,
-                                        d_strnlen(sfx, 32),
+                                        d_strnlen(sfx,
+                                                  32),
                                         "##",
                                         2)) );
         d_text_template_free(tmpl);
@@ -364,9 +415,13 @@ bool d_tests_text_template_get_suffix(struct dj_test_suite* _suite)
     test_null = (sfx == NULL);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_get_suffix");
+    d_test_suite_test(_suite,
+                      "d_text_template_get_suffix");
 
-    D_TEST_CHECK_MSG(_suite, "default", test_default, "returns default suffix");
+    D_TEST_CHECK_MSG(_suite,
+                     "default",
+                     test_default,
+                     "returns default suffix");
     D_TEST_CHECK_MSG(_suite,
                      "after_set",
                      test_after_set,
@@ -387,9 +442,13 @@ d_tests_text_template_marker_all
   - d_text_template_get_prefix
   - d_text_template_get_suffix
 */
-bool d_tests_text_template_marker_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_marker_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Marker Configuration");
+    d_test_suite_block(_suite,
+                       "Marker Configuration");
 
     d_tests_text_template_set_markers(_suite);
     d_tests_text_template_get_prefix(_suite);

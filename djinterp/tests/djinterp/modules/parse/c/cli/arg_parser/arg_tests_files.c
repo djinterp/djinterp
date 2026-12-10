@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_files.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_tests_files.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 #include <stdlib.h>   // malloc, free, getenv, mkdtemp
 #include <string.h>   // strlen, memcpy, memset
 // djinterp
-#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h" // D_ENV_ARG_PARSER_STAT
+#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_STAT
 // platform
 #if (D_TESTS_ARG_FILES_POSIX == 1)
     #include <sys/types.h>  // mode_t
@@ -42,12 +42,12 @@
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
     #endif  // WIN32_LEAN_AND_MEAN
-    #include <windows.h>    // GetTempPathW, GetCurrentProcessId,
-                            // MultiByteToWideChar
-    #include <direct.h>     // _wmkdir, _wrmdir, _wchdir, _wgetcwd
-    #include <io.h>         // _wchmod, _wunlink
-    #include <sys/stat.h>   // _S_IREAD, _S_IWRITE
-    #include <wchar.h>      // wchar_t, _wfopen, swprintf
+    #include <windows.h>   // GetTempPathW, GetCurrentProcessId,
+                           // MultiByteToWideChar
+    #include <direct.h>    // _wmkdir, _wrmdir, _wchdir, _wgetcwd
+    #include <io.h>        // _wchmod, _wunlink
+    #include <sys/stat.h>  // _S_IREAD, _S_IWRITE
+    #include <wchar.h>     // wchar_t, _wfopen, swprintf
 #endif
 
 
@@ -69,8 +69,8 @@ enum
  * @param[in] _text  the text.
  * @return the copy, which the caller frees; NULL when memory is refused.
  */
-static
-char* d_tests_arg_files_copy(
+static char*
+d_tests_arg_files_copy(
     const char* _text
 )
 {
@@ -98,8 +98,8 @@ char* d_tests_arg_files_copy(
  * getcwd is asked into a buffer that doubles until the path fits, since
  * POSIX does not promise it allocates one itself.
  */
-static
-void* d_tests_arg_files_os_home(void)
+static void*
+d_tests_arg_files_os_home(void)
 {
     size_t size = 256u;
 
@@ -143,8 +143,8 @@ void* d_tests_arg_files_os_home(void)
  * mkdtemp finds the unused name itself; the temporary directory is TMPDIR,
  * or /tmp without it.
  */
-static
-void* d_tests_arg_files_os_scratch(void)
+static void*
+d_tests_arg_files_os_scratch(void)
 {
     static const char NAME[] = "/djinterp-arg-XXXXXX";
 
@@ -187,8 +187,8 @@ void* d_tests_arg_files_os_scratch(void)
  *                   d_tests_arg_files_os_scratch gave it.
  * @return whether it is.
  */
-static
-bool d_tests_arg_files_os_enter(
+static bool
+d_tests_arg_files_os_enter(
     const void* _path
 )
 {
@@ -201,8 +201,8 @@ bool d_tests_arg_files_os_enter(
  * @param[in] _path  the directory, as d_tests_arg_files_os_scratch gave it.
  * @return whether it was removed.
  */
-static
-bool d_tests_arg_files_os_remove_scratch(
+static bool
+d_tests_arg_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -215,8 +215,8 @@ bool d_tests_arg_files_os_remove_scratch(
  * @param[in] _name  its name, relative.
  * @return whether it was made.
  */
-static
-bool d_tests_arg_files_os_folder(
+static bool
+d_tests_arg_files_os_folder(
     const char* _name
 )
 {
@@ -230,8 +230,8 @@ bool d_tests_arg_files_os_folder(
  * @param[in] _name  its name, relative.
  * @return the stream, or NULL.
  */
-static
-FILE* d_tests_arg_files_os_open(
+static FILE*
+d_tests_arg_files_os_open(
     const char* _name
 )
 {
@@ -246,8 +246,8 @@ FILE* d_tests_arg_files_os_open(
  * @param[in] _mode  the bits.
  * @return whether they were set.
  */
-static
-bool d_tests_arg_files_os_mode(
+static bool
+d_tests_arg_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
@@ -264,8 +264,8 @@ bool d_tests_arg_files_os_mode(
  * @param[in] _folder  whether it is a directory.
  * @return whether it was removed.
  */
-static
-bool d_tests_arg_files_os_remove(
+static bool
+d_tests_arg_files_os_remove(
     const char* _name,
     bool        _folder
 )
@@ -284,8 +284,8 @@ bool d_tests_arg_files_os_remove(
  * @return the wide name, which the caller frees; NULL when the name is not
  *         UTF-8 or memory is refused.
  */
-static
-wchar_t* d_tests_arg_files_wide(
+static wchar_t*
+d_tests_arg_files_wide(
     const char* _name
 )
 {
@@ -327,8 +327,8 @@ wchar_t* d_tests_arg_files_wide(
  * @return its path, wide, which the caller frees; NULL when it cannot be
  *         had.
  */
-static
-void* d_tests_arg_files_os_home(void)
+static void*
+d_tests_arg_files_os_home(void)
 {
     return _wgetcwd(NULL,
                     0);
@@ -343,8 +343,8 @@ void* d_tests_arg_files_os_home(void)
  * The runtime has no mkdtemp: names made of the process and a counter are
  * tried in turn, under GetTempPathW's directory, until one is new.
  */
-static
-void* d_tests_arg_files_os_scratch(void)
+static void*
+d_tests_arg_files_os_scratch(void)
 {
     static unsigned int counter = 0u;
 
@@ -364,7 +364,8 @@ void* d_tests_arg_files_os_scratch(void)
 
     // each name until one is new
     for (int attempt = 0;
-         (path != NULL) && (attempt < SCRATCH_ATTEMPTS);
+         ( (path != NULL) &&
+           (attempt < SCRATCH_ATTEMPTS) );
          ++attempt)
     {
         (void)swprintf(path,
@@ -392,8 +393,8 @@ void* d_tests_arg_files_os_scratch(void)
  * @param[in] _path  the directory, wide.
  * @return whether it is.
  */
-static
-bool d_tests_arg_files_os_enter(
+static bool
+d_tests_arg_files_os_enter(
     const void* _path
 )
 {
@@ -406,8 +407,8 @@ bool d_tests_arg_files_os_enter(
  * @param[in] _path  the directory, wide.
  * @return whether it was removed.
  */
-static
-bool d_tests_arg_files_os_remove_scratch(
+static bool
+d_tests_arg_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -420,8 +421,8 @@ bool d_tests_arg_files_os_remove_scratch(
  * @param[in] _name  its name, relative, UTF-8.
  * @return whether it was made.
  */
-static
-bool d_tests_arg_files_os_folder(
+static bool
+d_tests_arg_files_os_folder(
     const char* _name
 )
 {
@@ -440,8 +441,8 @@ bool d_tests_arg_files_os_folder(
  * @param[in] _name  its name, relative, UTF-8.
  * @return the stream, or NULL.
  */
-static
-FILE* d_tests_arg_files_os_open(
+static FILE*
+d_tests_arg_files_os_open(
     const char* _name
 )
 {
@@ -464,8 +465,8 @@ FILE* d_tests_arg_files_os_open(
  * @param[in] _mode  the bits.
  * @return whether the attribute was set.
  */
-static
-bool d_tests_arg_files_os_mode(
+static bool
+d_tests_arg_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
@@ -492,8 +493,8 @@ bool d_tests_arg_files_os_mode(
  * @param[in] _folder  whether it is a directory.
  * @return whether it was removed.
  */
-static
-bool d_tests_arg_files_os_remove(
+static bool
+d_tests_arg_files_os_remove(
     const char* _name,
     bool        _folder
 )
@@ -529,8 +530,8 @@ bool d_tests_arg_files_os_remove(
  *
  * @return NULL.
  */
-static
-void* d_tests_arg_files_os_home(void)
+static void*
+d_tests_arg_files_os_home(void)
 {
     return NULL;
 }
@@ -540,8 +541,8 @@ void* d_tests_arg_files_os_home(void)
  *
  * @return NULL.
  */
-static
-void* d_tests_arg_files_os_scratch(void)
+static void*
+d_tests_arg_files_os_scratch(void)
 {
     return NULL;
 }
@@ -552,8 +553,8 @@ void* d_tests_arg_files_os_scratch(void)
  * @param[in] _path  unused.
  * @return false.
  */
-static
-bool d_tests_arg_files_os_enter(
+static bool
+d_tests_arg_files_os_enter(
     const void* _path
 )
 {
@@ -568,8 +569,8 @@ bool d_tests_arg_files_os_enter(
  * @param[in] _path  unused.
  * @return false.
  */
-static
-bool d_tests_arg_files_os_remove_scratch(
+static bool
+d_tests_arg_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -584,8 +585,8 @@ bool d_tests_arg_files_os_remove_scratch(
  * @param[in] _name  unused.
  * @return false.
  */
-static
-bool d_tests_arg_files_os_folder(
+static bool
+d_tests_arg_files_os_folder(
     const char* _name
 )
 {
@@ -600,8 +601,8 @@ bool d_tests_arg_files_os_folder(
  * @param[in] _name  unused.
  * @return NULL.
  */
-static
-FILE* d_tests_arg_files_os_open(
+static FILE*
+d_tests_arg_files_os_open(
     const char* _name
 )
 {
@@ -617,8 +618,8 @@ FILE* d_tests_arg_files_os_open(
  * @param[in] _mode  unused.
  * @return false.
  */
-static
-bool d_tests_arg_files_os_mode(
+static bool
+d_tests_arg_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
@@ -636,8 +637,8 @@ bool d_tests_arg_files_os_mode(
  * @param[in] _folder  unused.
  * @return false.
  */
-static
-bool d_tests_arg_files_os_remove(
+static bool
+d_tests_arg_files_os_remove(
     const char* _name,
     bool        _folder
 )
@@ -661,8 +662,8 @@ bool d_tests_arg_files_os_remove(
  * Printed as the support library prints a mismatch, so that a section that
  * fails for want of its files says so.
  */
-static
-void d_tests_arg_files_failed(
+static void
+d_tests_arg_files_failed(
     struct dj_tests_arg_files* _files,
     const char*                _what,
     const char*                _name
@@ -688,8 +689,8 @@ void d_tests_arg_files_failed(
  * A thing made but not recorded - the record full, or its name not copied
  * - is removed again at once, so that nothing outlives the directory.
  */
-static
-bool d_tests_arg_files_record(
+static bool
+d_tests_arg_files_record(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     bool                       _made,
@@ -734,7 +735,8 @@ d_tests_arg_files_enter
   The working directory is kept before the scratch directory is made, so
 that a failure at any step can undo the steps before it and leave nothing.
 */
-bool d_tests_arg_files_enter(
+bool
+d_tests_arg_files_enter(
     struct dj_tests_arg_files* _files
 )
 {
@@ -782,7 +784,8 @@ that a directory is empty by the time its turn comes; then the working
 directory is restored, after which the scratch directory itself, empty,
 can go.
 */
-void d_tests_arg_files_leave(
+void
+d_tests_arg_files_leave(
     struct dj_tests_arg_files* _files
 )
 {
@@ -825,7 +828,8 @@ void d_tests_arg_files_leave(
 d_tests_arg_files_folder
   The directory, made and recorded.
 */
-bool d_tests_arg_files_folder(
+bool
+d_tests_arg_files_folder(
     struct dj_tests_arg_files* _files,
     const char*                _name
 )
@@ -850,7 +854,8 @@ record cannot hold is closed when it is removed again - which Windows
 requires - and one whose writing failed is recorded all the same, to be
 removed with the rest.
 */
-bool d_tests_arg_files_write(
+bool
+d_tests_arg_files_write(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const void*                _data,
@@ -899,7 +904,8 @@ bool d_tests_arg_files_write(
 d_tests_arg_files_file
   The text's bytes, through d_tests_arg_files_write.
 */
-bool d_tests_arg_files_file(
+bool
+d_tests_arg_files_file(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const char*                _content
@@ -921,7 +927,8 @@ bool d_tests_arg_files_file(
 d_tests_arg_files_mode
   The system's primitive, its failure recorded.
 */
-bool d_tests_arg_files_mode(
+bool
+d_tests_arg_files_mode(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     unsigned int               _mode
@@ -955,7 +962,8 @@ d_tests_arg_files_link
   symlink writes the target as given, so a relative target is read from the
 link's own directory.
 */
-bool d_tests_arg_files_link(
+bool
+d_tests_arg_files_link(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const char*                _target
@@ -980,7 +988,8 @@ bool d_tests_arg_files_link(
 d_tests_arg_files_fifo
   mkfifo, readable and writable by its owner, as a file is made.
 */
-bool d_tests_arg_files_fifo(
+bool
+d_tests_arg_files_fifo(
     struct dj_tests_arg_files* _files,
     const char*                _name
 )

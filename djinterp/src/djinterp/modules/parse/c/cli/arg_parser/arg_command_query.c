@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -19,8 +19,7 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
-                                                                // dj_pack_sink
+#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, sinks
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option
 #include "./arg_internal.h"  // lists, spans, commands
@@ -34,7 +33,8 @@
 d_arg_command_name
   The name, or "".
 */
-const char* d_arg_command_name(
+const char*
+d_arg_command_name(
     const struct dj_arg_command* _command
 )
 {
@@ -48,7 +48,8 @@ const char* d_arg_command_name(
 d_arg_command_description
   The description, or "".
 */
-const char* d_arg_command_description(
+const char*
+d_arg_command_description(
     const struct dj_arg_command* _command
 )
 {
@@ -62,7 +63,8 @@ const char* d_arg_command_description(
 d_arg_command_group
   The group, or CLI11's default, "SUBCOMMANDS".
 */
-const char* d_arg_command_group(
+const char*
+d_arg_command_group(
     const struct dj_arg_command* _command
 )
 {
@@ -80,7 +82,8 @@ const char* d_arg_command_group(
 d_arg_command_count
   CLI11's count(): the uses the last parse counted.
 */
-size_t d_arg_command_count(
+size_t
+d_arg_command_count(
     const struct dj_arg_command* _command
 )
 {
@@ -95,17 +98,18 @@ d_arg_command_count_all
 its subcommands in turn, then - for a command with a name - its own
 uses.
 */
-size_t d_arg_command_count_all(
+size_t
+d_arg_command_count_all(
     const struct dj_arg_command* _command
 )
 {
-    size_t total = 0u;
-
     // nothing counted without a command
     if (!_command)
     {
         return 0u;
     }
+
+    size_t total = 0u;
 
     // its options' values
     for (size_t index = 0u; index < _command->options.count; ++index)
@@ -128,7 +132,8 @@ size_t d_arg_command_count_all(
 d_arg_command_parsed_subcommand_count
   How many subcommands the last parse met.
 */
-size_t d_arg_command_parsed_subcommand_count(
+size_t
+d_arg_command_parsed_subcommand_count(
     const struct dj_arg_command* _command
 )
 {
@@ -141,7 +146,8 @@ size_t d_arg_command_parsed_subcommand_count(
 d_arg_command_parsed_subcommand_at
   The subcommand the last parse met at an index, NULL past the end.
 */
-struct dj_arg_command* d_arg_command_parsed_subcommand_at(
+struct dj_arg_command*
+d_arg_command_parsed_subcommand_at(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -157,7 +163,8 @@ d_arg_command_got_subcommand
   CLI11's got_subcommand(App*): only one of the command's own subcommands
 counts, and only when the last parse used it.
 */
-bool d_arg_command_got_subcommand(
+bool
+d_arg_command_got_subcommand(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _subcommand
 )
@@ -174,7 +181,8 @@ d_arg_command_got_subcommand_name
   CLI11's got_subcommand(name): the subcommand the name selects, used by
 the last parse.
 */
-bool d_arg_command_got_subcommand_name(
+bool
+d_arg_command_got_subcommand_name(
     const struct dj_arg_command* _command,
     const char*                  _name
 )
@@ -197,7 +205,8 @@ d_arg_command_display_name
 or a root still unnamed - by its group; otherwise its name, then each
 alias after a comma when asked.
 */
-int d_arg_command_display_name(
+int
+d_arg_command_display_name(
     const struct dj_arg_command* _command,
     bool                         _with_aliases,
     struct dj_arg_buffer*        _out
@@ -223,9 +232,9 @@ int d_arg_command_display_name(
 
     // the aliases, when asked for
     for (size_t index = 0u;
-         (_with_aliases)      &&
-         (status == D_ARG_OK) &&
-         (index < _command->aliases.count);
+         ( (_with_aliases)      &&
+           (status == D_ARG_OK) &&
+           (index < _command->aliases.count) );
          ++index)
     {
         status = d_arg_buffer_printf(_out,
@@ -245,7 +254,8 @@ d_arg_command_each_option
   CLI11's get_options() collected first, then visited, so that the visit
 sees the list as it stood.
 */
-int d_arg_command_each_option(
+int
+d_arg_command_each_option(
     struct dj_arg_command* _command,
     dj_arg_option_visit_fn _visit,
     void*                  _context
@@ -259,13 +269,14 @@ int d_arg_command_each_option(
     }
 
     struct dj_arg_option_list list   = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_command_options(_command,
-                                                                     false,
-                                                                     &list);
+    int                       status = d_arg_internal_command_options(_command,
+                                                                      false,
+                                                                      &list);
 
     // each option, until a visit stops
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < list.count);
+         ( (status == D_ARG_OK) &&
+           (index < list.count) );
          ++index)
     {
         status = _visit(list.items[index],
@@ -289,7 +300,8 @@ int d_arg_command_each_option(
  * group as the option at it.
  */
 D_STATIC
-bool d_arg_internal_command_group_seen(
+bool
+d_arg_internal_command_group_seen(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -312,10 +324,12 @@ bool d_arg_internal_command_group_seen(
 
 /*
 d_arg_command_each_group
-  CLI11's get_groups(): each group among the command's own options, once,
-in the order first met.
+  d_arg_internal_command_group_seen looks back over the options before each one,
+so the walk costs the square of the options but needs no storage. The first
+status that is not D_ARG_OK ends it.
 */
-int d_arg_command_each_group(
+int
+d_arg_command_each_group(
     const struct dj_arg_command* _command,
     dj_arg_group_visit_fn        _visit,
     void*                        _context
@@ -332,7 +346,8 @@ int d_arg_command_each_group(
 
     // each group the first time it is met
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         if (!d_arg_internal_command_group_seen(_command,
@@ -364,7 +379,8 @@ int d_arg_command_each_group(
  * Each argument of one list, until a visit stops.
  */
 D_STATIC
-int d_arg_internal_command_visit_extras(
+int
+d_arg_internal_command_visit_extras(
     const struct dj_arg_extra_list* _list,
     dj_arg_extra_visit_fn           _visit,
     void*                           _context
@@ -374,7 +390,8 @@ int d_arg_internal_command_visit_extras(
 
     // each argument, in order
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _list->count);
+         ( (status == D_ARG_OK) &&
+           (index < _list->count) );
          ++index)
     {
         status = _visit(&_list->items[index],
@@ -397,14 +414,13 @@ int d_arg_internal_command_visit_extras(
  * own extras are errors or ignored, those its nameless subcommands kept.
  */
 D_STATIC
-int d_arg_internal_command_visit_groups(
+int
+d_arg_internal_command_visit_groups(
     const struct dj_arg_command* _command,
     dj_arg_extra_visit_fn        _visit,
     void*                        _context
 )
 {
-    int status = D_ARG_OK;
-
     // only where the command itself keeps none
     if ( (_command->allow_extras != (int)D_ARG_EXTRAS_ERROR) &&
          (_command->allow_extras != (int)D_ARG_EXTRAS_IGNORE) )
@@ -412,9 +428,12 @@ int d_arg_internal_command_visit_groups(
         return D_ARG_OK;
     }
 
+    int status = D_ARG_OK;
+
     // each nameless subcommand's
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* const group =
@@ -436,7 +455,8 @@ d_arg_command_each_remaining
   CLI11's remaining(): the command's own extras; with `_recurse`, then its
 option groups' and, in turn, those of each subcommand the last parse met.
 */
-int d_arg_command_each_remaining(
+int
+d_arg_command_each_remaining(
     const struct dj_arg_command* _command,
     bool                         _recurse,
     dj_arg_extra_visit_fn        _visit,
@@ -464,9 +484,9 @@ int d_arg_command_each_remaining(
     }
 
     for (size_t index = 0u;
-         (_recurse)           &&
-         (status == D_ARG_OK) &&
-         (index < _command->parsed_subcommands.count);
+         ( (_recurse)           &&
+           (status == D_ARG_OK) &&
+           (index < _command->parsed_subcommands.count) );
          ++index)
     {
         status = d_arg_command_each_remaining(
@@ -484,18 +504,19 @@ d_arg_command_remaining_size
   CLI11's remaining_size(): the extras that are not the `--` ending
 options, and, with `_recurse`, those of every subcommand.
 */
-size_t d_arg_command_remaining_size(
+size_t
+d_arg_command_remaining_size(
     const struct dj_arg_command* _command,
     bool                         _recurse
 )
 {
-    size_t total = 0u;
-
     // nothing remains of no command
     if (!_command)
     {
         return 0u;
     }
+
+    size_t total = 0u;
 
     // the command's own
     for (size_t index = 0u; index < _command->missing.count; ++index)
@@ -509,7 +530,8 @@ size_t d_arg_command_remaining_size(
 
     // every subcommand's, parsed or not, as CLI11 counts them
     for (size_t index = 0u;
-         (_recurse) && (index < _command->subcommands.count);
+         ( (_recurse) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         total += d_arg_command_remaining_size(
@@ -538,7 +560,8 @@ size_t d_arg_command_remaining_size(
  * there is a function, then the fixed text.
  */
 D_STATIC
-int d_arg_internal_command_write_text(
+int
+d_arg_internal_command_write_text(
     const struct dj_arg_command* _command,
     dj_arg_command_text_fn       _write,
     void*                        _context,
@@ -569,9 +592,12 @@ int d_arg_internal_command_write_text(
 
 /*
 d_arg_command_usage
-  CLI11's get_usage().
+  Both parts go through d_arg_internal_command_write_text, which stops at the
+first status that is not D_ARG_OK, so a failing function leaves the fixed text
+unwritten.
 */
-int d_arg_command_usage(
+int
+d_arg_command_usage(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink
 )
@@ -587,9 +613,12 @@ int d_arg_command_usage(
 
 /*
 d_arg_command_footer
-  CLI11's get_footer().
+  Both parts go through d_arg_internal_command_write_text, which stops at the
+first status that is not D_ARG_OK, so a failing function leaves the fixed text
+unwritten.
 */
-int d_arg_command_footer(
+int
+d_arg_command_footer(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink
 )
@@ -608,7 +637,8 @@ d_arg_command_version
   CLI11's version(): nothing without a version flag; otherwise what the
 function writes, or the text.
 */
-int d_arg_command_version(
+int
+d_arg_command_version(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink
 )

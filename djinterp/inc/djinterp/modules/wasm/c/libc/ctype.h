@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/ctype.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_CTYPE_H
@@ -32,58 +32,158 @@
 extern "C" {
 #endif  // __cplusplus
 
+/**
+ * @brief As C's, in the C locale: whether `_c` is a decimal digit.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isdigit(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a hexadecimal digit.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isxdigit(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a letter.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isalpha(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a letter or a decimal digit.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isalnum(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is white space: ' ', '\t', '\n',
+ *        '\v', '\f' or '\r'.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isspace(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is an upper-case letter.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isupper(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a lower-case letter.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 islower(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is printing, the space among
+ *        them.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isprint(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is printing, but neither a space
+ *        nor a letter or digit.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 ispunct(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is printing and not a space.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isgraph(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a control character.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 iscntrl(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: whether `_c` is a space or a tab.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return nonzero when it is, 0 when it is not.
+ */
 int
 isblank(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: `_c` in upper case.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return the upper-case letter, or `_c` itself for anything else.
+ */
 int
 toupper(
     int _c
 );
+
+/**
+ * @brief As C's, in the C locale: `_c` in lower case.
+ *
+ * @param[in] _c  the character, as an unsigned char or EOF.
+ * @return the lower-case letter, or `_c` itself for anything else.
+ */
 int
 tolower(
     int _c

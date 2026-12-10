@@ -12,6 +12,10 @@
 *                                                            revised: 2026.11.23
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // D_NTS_FLAG_COMMAS
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 
 /*
@@ -28,18 +32,18 @@ d_tests_number_to_string_en_cardinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FLAGS_DEFAULT, "zero" },
-        { 21, NTS_FLAGS_DEFAULT, "twenty-one" },
-        { 21, NTS_FLAG_COMMAS | NTS_FLAG_AND, "twenty one" },
-        { 101, NTS_FLAGS_DEFAULT, "one hundred and one" },
-        { 1001, NTS_FLAGS_DEFAULT, "one thousand and one" },
-        { 1234, NTS_FLAGS_DEFAULT,
+        { 0, D_NTS_FLAGS_DEFAULT, "zero" },
+        { 21, D_NTS_FLAGS_DEFAULT, "twenty-one" },
+        { 21, D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND, "twenty one" },
+        { 101, D_NTS_FLAGS_DEFAULT, "one hundred and one" },
+        { 1001, D_NTS_FLAGS_DEFAULT, "one thousand and one" },
+        { 1234, D_NTS_FLAGS_DEFAULT,
           "one thousand, two hundred and thirty-four" },
-        { 1234, NTS_FLAG_NONE, "one thousand two hundred thirty four" },
-        { 1000000, NTS_FLAGS_DEFAULT, "one million" },
-        { 1000001, NTS_FLAGS_DEFAULT, "one million and one" },
-        { -1, NTS_FLAGS_DEFAULT, "negative one" },
-        { INT64_MIN, NTS_FLAGS_DEFAULT,
+        { 1234, D_NTS_FLAG_NONE, "one thousand two hundred thirty four" },
+        { 1000000, D_NTS_FLAGS_DEFAULT, "one million" },
+        { 1000001, D_NTS_FLAGS_DEFAULT, "one million and one" },
+        { -1, D_NTS_FLAGS_DEFAULT, "negative one" },
+        { INT64_MIN, D_NTS_FLAGS_DEFAULT,
           "negative nine quintillion, two hundred and twenty-three "
           "quadrillion, three hundred and seventy-two trillion, thirty-six "
           "billion, eight hundred and fifty-four million, seven hundred and "
@@ -64,18 +68,18 @@ d_tests_number_to_string_en_ordinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FLAGS_DEFAULT, "zeroth" },
-        { 21, NTS_FLAGS_DEFAULT, "twenty-first" },
-        { 21, NTS_FLAG_COMMAS | NTS_FLAG_AND, "twenty first" },
-        { 101, NTS_FLAGS_DEFAULT, "one hundred and first" },
-        { 1001, NTS_FLAGS_DEFAULT, "one thousand and first" },
-        { 1234, NTS_FLAGS_DEFAULT,
+        { 0, D_NTS_FLAGS_DEFAULT, "zeroth" },
+        { 21, D_NTS_FLAGS_DEFAULT, "twenty-first" },
+        { 21, D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND, "twenty first" },
+        { 101, D_NTS_FLAGS_DEFAULT, "one hundred and first" },
+        { 1001, D_NTS_FLAGS_DEFAULT, "one thousand and first" },
+        { 1234, D_NTS_FLAGS_DEFAULT,
           "one thousand, two hundred and thirty-fourth" },
-        { 1234, NTS_FLAG_NONE, "one thousand two hundred thirty fourth" },
-        { 1000000, NTS_FLAGS_DEFAULT, "one millionth" },
-        { 1000001, NTS_FLAGS_DEFAULT, "one million and first" },
-        { -1, NTS_FLAGS_DEFAULT, "negative first" },
-        { INT64_MIN, NTS_FLAGS_DEFAULT,
+        { 1234, D_NTS_FLAG_NONE, "one thousand two hundred thirty fourth" },
+        { 1000000, D_NTS_FLAGS_DEFAULT, "one millionth" },
+        { 1000001, D_NTS_FLAGS_DEFAULT, "one million and first" },
+        { -1, D_NTS_FLAGS_DEFAULT, "negative first" },
+        { INT64_MIN, D_NTS_FLAGS_DEFAULT,
           "negative nine quintillion, two hundred and twenty-three "
           "quadrillion, three hundred and seventy-two trillion, thirty-six "
           "billion, eight hundred and fifty-four million, seven hundred and "
@@ -100,17 +104,17 @@ d_tests_number_to_string_en_abbrev(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FLAGS_DEFAULT, "0th" },
-        { 21, NTS_FLAGS_DEFAULT, "21st" },
-        { 21, NTS_FLAG_COMMAS | NTS_FLAG_AND, "21st" },
-        { 101, NTS_FLAGS_DEFAULT, "101st" },
-        { 1001, NTS_FLAGS_DEFAULT, "1,001st" },
-        { 1234, NTS_FLAGS_DEFAULT, "1,234th" },
-        { 1234, NTS_FLAG_NONE, "1234th" },
-        { 1000000, NTS_FLAGS_DEFAULT, "1,000,000th" },
-        { 1000001, NTS_FLAGS_DEFAULT, "1,000,001st" },
-        { -1, NTS_FLAGS_DEFAULT, "-1st" },
-        { INT64_MIN, NTS_FLAGS_DEFAULT, "-9,223,372,036,854,775,808th" }
+        { 0, D_NTS_FLAGS_DEFAULT, "0th" },
+        { 21, D_NTS_FLAGS_DEFAULT, "21st" },
+        { 21, D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND, "21st" },
+        { 101, D_NTS_FLAGS_DEFAULT, "101st" },
+        { 1001, D_NTS_FLAGS_DEFAULT, "1,001st" },
+        { 1234, D_NTS_FLAGS_DEFAULT, "1,234th" },
+        { 1234, D_NTS_FLAG_NONE, "1234th" },
+        { 1000000, D_NTS_FLAGS_DEFAULT, "1,000,000th" },
+        { 1000001, D_NTS_FLAGS_DEFAULT, "1,000,001st" },
+        { -1, D_NTS_FLAGS_DEFAULT, "-1st" },
+        { INT64_MIN, D_NTS_FLAGS_DEFAULT, "-9,223,372,036,854,775,808th" }
     };
 
     return d_tests_number_to_string_rows(&nts_ordinal_abbrev_i64,

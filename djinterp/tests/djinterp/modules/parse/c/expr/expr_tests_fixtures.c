@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_fixtures.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
+
 
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-
 
 // 1.1    Checks
 //------------------------------------------------------------------------------
@@ -32,14 +32,16 @@ d_tests_expr_expect(
     int         _line
 )
 {
+    // a failed expectation says where and what
     if (!_held)
     {
-        D_TEST_NOTE("failed (line %d): %s", _line, _what);
+        D_TEST_NOTE("failed (line %d): %s",
+                    _line,
+                    _what);
     }
 
     return _held;
 }
-
 
 // OP_NAMES
 //   constant: each operator's name, as the expected terms spell it.
@@ -105,8 +107,9 @@ static const char* const ATOM_NAMES[] =
     "i", "j", "arr", "cmd", "line"
 };
 
+// ATOM_COUNT
+//   macro: how many names ATOM_NAMES holds.
 #define ATOM_COUNT  (sizeof(ATOM_NAMES) / sizeof(ATOM_NAMES[0]))
-
 
 // 1.3    The lexer
 //------------------------------------------------------------------------------
@@ -120,10 +123,14 @@ d_tests_expr_atom_value(
     size_t      _length
 )
 {
+    // each atom's name
     for (uint32_t i = 0u; i < (uint32_t)ATOM_COUNT; ++i)
     {
+        // the name of the same length and bytes
         if ( (strlen(ATOM_NAMES[i]) == _length) &&
-             (strncmp(ATOM_NAMES[i], _text, _length) == 0) )
+             (strncmp(ATOM_NAMES[i],
+                      _text,
+                      _length) == 0) )
         {
             return i;
         }
@@ -132,11 +139,17 @@ d_tests_expr_atom_value(
     return (uint32_t)ATOM_COUNT;
 }
 
-/*
-d_tests_expr_lex_symbol
-  The first spelling of a table that the text at `_i` begins with: its class
-into the token, and its length, or 0 where none.
-*/
+/**
+ * @brief The first spelling of a table that the text at `_i` begins with.
+ *
+ * @param[in]     _t      the text.
+ * @param[in]     _i      where to read.
+ * @param[in]     _n      the text's length.
+ * @param[in]     _table  the spellings, longest first.
+ * @param[in]     _count  how many.
+ * @param[in,out] _k      the token, whose class the spelling's becomes.
+ * @return the spelling's length, or 0 where none begins there.
+ */
 static size_t
 d_tests_expr_lex_symbol(
     const char*                          _t,
@@ -147,12 +160,16 @@ d_tests_expr_lex_symbol(
     struct dj_parse_expr_token*          _k
 )
 {
+    // each symbol, in the table's order
     for (size_t s = 0u; s < _count; ++s)
     {
         const size_t length = strlen(_table[s].text);
 
+        // a symbol the text has at this place
         if ( (_i + length <= _n) &&
-             (strncmp(_table[s].text, _t + _i, length) == 0) )
+             (strncmp(_table[s].text,
+                      _t + _i,
+                      length) == 0) )
         {
             _k->cls = _table[s].cls;
 
@@ -163,12 +180,19 @@ d_tests_expr_lex_symbol(
     return 0u;
 }
 
-/*
-d_tests_expr_lex_one
-  Reads one token at `_i`: a number, a name or word, an option (`-l`,
-`--all`, where options are on), or punctuation, longest first (dawk's first
-where it is read). Returns its length, 0 for a byte nothing begins with.
-*/
+/**
+ * @brief Reads one token at `_i`: a number, a name or word, an option (`-l`,
+ *        `--all`, where options are on), or punctuation, longest first (dawk's
+ *        first where it is read).
+ *
+ * @param[in]     _t      the text.
+ * @param[in]     _i      where to read.
+ * @param[in]     _n      the text's length.
+ * @param[in]     _lexer  D_TESTS_EXPR_LEX_* bits: options, and dawk's
+ *                        punctuation.
+ * @param[in,out] _k      the token, whose class is set.
+ * @return its length, 0 for a byte nothing begins with.
+ */
 static size_t
 d_tests_expr_lex_one(
     const char*                 _t,
@@ -180,42 +204,61 @@ d_tests_expr_lex_one(
 {
     size_t j = _i;
 
-    if ( (_t[_i] >= '0') && (_t[_i] <= '9') )
+    // a number
+    if ( (_t[_i] >= '0') &&
+         (_t[_i] <= '9') )
     {
-        while ( (j < _n) && ( ( (_t[j] >= '0') && (_t[j] <= '9') ) ||
-                              (_t[j] == '.') ) )
+        // its digits and points
+        while ( (j < _n) &&
+                ( ( (_t[j] >= '0') &&
+                    (_t[j] <= '9') ) ||
+                  (_t[j] == '.') ) )
         {
             ++j;
         }
 
         _k->cls = C_NUM;
     }
-    else if ( ( (_t[_i] >= 'a') && (_t[_i] <= 'z') ) ||
-              ( (_t[_i] >= 'A') && (_t[_i] <= 'Z') ) )
+    else if ( ( (_t[_i] >= 'a') &&
+                (_t[_i] <= 'z') ) ||
+              ( (_t[_i] >= 'A') &&
+                (_t[_i] <= 'Z') ) )
     {
-        while ( (j < _n) && ( ( (_t[j] >= 'a') && (_t[j] <= 'z') ) ||
-                              ( (_t[j] >= 'A') && (_t[j] <= 'Z') ) ||
-                              ( (_t[j] >= '0') && (_t[j] <= '9') ) ) )
+        // its letters and digits
+        while ( (j < _n) &&
+                ( ( (_t[j] >= 'a') &&
+                    (_t[j] <= 'z') ) ||
+                  ( (_t[j] >= 'A') &&
+                    (_t[j] <= 'Z') ) ||
+                  ( (_t[j] >= '0') &&
+                    (_t[j] <= '9') ) ) )
         {
             ++j;
         }
 
         _k->cls = C_NAME;
 
+        // a word the signature knows takes its class
         for (size_t w = 0u; w < (sizeof(WORDS) / sizeof(WORDS[0])); ++w)
         {
+            // a word of the same length and bytes
             if ( (strlen(WORDS[w].text) == j - _i) &&
-                 (strncmp(WORDS[w].text, _t + _i, j - _i) == 0) )
+                 (strncmp(WORDS[w].text,
+                          _t + _i,
+                          j - _i) == 0) )
             {
                 _k->cls = WORDS[w].cls;
             }
         }
     }
     else if ( ((_lexer & D_TESTS_EXPR_LEX_OPTIONS) != 0u) &&
-              (_t[_i] == '-') && (_i + 1u < _n) &&
+              (_t[_i] == '-')                             &&
+              (_i + 1u < _n)                              &&
               (_t[_i + 1u] != ' ') )
     {
-        while ( (j < _n) && (_t[j] != ' ') )
+        // an option runs to the next blank
+        while ( (j < _n) &&
+                (_t[j] != ' ') )
         {
             ++j;
         }
@@ -224,22 +267,33 @@ d_tests_expr_lex_one(
     }
     else
     {
+        // dawk's symbols first, where the lexer reads dawk
         if ((_lexer & D_TESTS_EXPR_LEX_DAWK) != 0u)
         {
-            j = _i + d_tests_expr_lex_symbol(_t, _i, _n, DAWK_SYMBOLS,
+            j = _i + d_tests_expr_lex_symbol(_t,
+                                             _i,
+                                             _n,
+                                             DAWK_SYMBOLS,
                                              sizeof(DAWK_SYMBOLS) /
-                                             sizeof(DAWK_SYMBOLS[0]), _k);
+                                             sizeof(DAWK_SYMBOLS[0]),
+                                             _k);
         }
 
+        // then the common ones
         if (j == _i)
         {
-            j = _i + d_tests_expr_lex_symbol(_t, _i, _n, SYMBOLS,
+            j = _i + d_tests_expr_lex_symbol(_t,
+                                             _i,
+                                             _n,
+                                             SYMBOLS,
                                              sizeof(SYMBOLS) /
-                                             sizeof(SYMBOLS[0]), _k);
+                                             sizeof(SYMBOLS[0]),
+                                             _k);
         }
     }
 
-    _k->value = d_tests_expr_atom_value(_t + _i, j - _i);
+    _k->value = d_tests_expr_atom_value(_t + _i,
+                                        j - _i);
 
     return j - _i;
 }
@@ -262,6 +316,7 @@ d_tests_expr_lex(
     int          count = 0;
     bool         space = false;
 
+    // each token of the text, blanks between
     while (i < n)
     {
         // a text longer than the room is a fault of the test, said so
@@ -270,6 +325,7 @@ d_tests_expr_lex(
             return -1;
         }
 
+        // a blank marks the next token
         if (_text[i] == ' ')
         {
             space = true;
@@ -278,20 +334,27 @@ d_tests_expr_lex(
             continue;
         }
 
-        struct dj_parse_expr_token k;
+        struct dj_parse_expr_token k = {0};
 
-        memset(&k, 0, sizeof(k));
+        memset(&k,
+               0,
+               sizeof(k));
         k.offset = (uint32_t)i;
         k.flags  = (space) ? D_PARSE_EXPR_TOKEN_SPACE_BEFORE : 0u;
 
-        const size_t length = d_tests_expr_lex_one(_text, i, n, _lexer, &k);
+        const size_t length = d_tests_expr_lex_one(_text,
+                                                   i,
+                                                   n,
+                                                   _lexer,
+                                                   &k);
 
+        // a character no table knows is a fault of the test
         if (length == 0u)
         {
             return -1;
         }
 
-        k.length     = (uint32_t)length;
+        k.length      = (uint32_t)length;
         _out[count++] = k;
         i            += length;
         space         = false;
@@ -300,11 +363,12 @@ d_tests_expr_lex(
     return count;
 }
 
-
-/*
-d_tests_expr_put
-  Appends to the buffer, cutting what does not fit.
-*/
+/**
+ * @brief Appends to the buffer, cutting what does not fit.
+ *
+ * @param[in,out] _b  the buffer.
+ * @param[in]     _s  the text, terminated.
+ */
 static void
 d_tests_expr_put(
     struct dj_tests_expr_text* _b,
@@ -313,7 +377,9 @@ d_tests_expr_put(
 {
     const size_t length = strlen(_s);
 
-    for (size_t i = 0u; ( (i < length) && (_b->length + 1u < 512u) ); ++i)
+    // copy what fits, keeping room for the terminator
+    for (size_t i = 0u; ( (i < length) &&
+                          (_b->length + 1u < 512u) ); ++i)
     {
         _b->out[_b->length++] = _s[i];
     }
@@ -323,12 +389,19 @@ d_tests_expr_put(
     return;
 }
 
-/*
-d_tests_expr_sexpr_enter
-  A walk's entry: a leaf as its atom's name, a hole as `_`, an application as
-its operator's name and an open bracket; a comma before every child but the
-first. A chain's join is marked `*`.
-*/
+/**
+ * @brief A walk's entry: a leaf as its atom's name, a hole as `_`, an
+ *        application as its operator's name and an open bracket; a comma before
+ *        every child but the first.
+ *
+ * @note A chain's join is marked `*`.
+ *
+ * @param[in,out] _ctx     the buffer, a struct dj_tests_expr_text.
+ * @param[in]     _term    the term.
+ * @param[in]     _node    the node.
+ * @param[in]     _parent  its parent.
+ * @return D_PARSE_EXPR_WALK_CONTINUE.
+ */
 static int
 d_tests_expr_sexpr_enter(
     void*                            _ctx,
@@ -344,33 +417,44 @@ d_tests_expr_sexpr_enter(
     if ( (_parent != D_PARSE_EXPR_NO_NODE) &&
          (_term->args[_term->nodes[_parent].first] != _node) )
     {
-        d_tests_expr_put(b, ", ");
+        d_tests_expr_put(b,
+                         ", ");
     }
 
+    // a leaf as its atom's name, an application as its operator's
     if (node->kind == D_PARSE_EXPR_NODE_LEAF)
     {
-        d_tests_expr_put(b, (node->first < ATOM_COUNT)
-                            ? ATOM_NAMES[node->first]
-                            : "#");
+        d_tests_expr_put(b,
+                         (node->first < ATOM_COUNT)
+                         ? ATOM_NAMES[node->first]
+                         : "#");
     }
     else if (node->kind == D_PARSE_EXPR_NODE_HOLE)
     {
-        d_tests_expr_put(b, "_");
+        d_tests_expr_put(b,
+                         "_");
     }
     else
     {
-        d_tests_expr_put(b, (node->op < O_COUNT) ? OP_NAMES[node->op] : "?");
-        d_tests_expr_put(b, ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
-                            ? "*(" : "(");
+        d_tests_expr_put(b,
+                         (node->op < O_COUNT) ? OP_NAMES[node->op] : "?");
+        d_tests_expr_put(b,
+                         ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
+                         ? "*(" : "(");
     }
 
     return D_PARSE_EXPR_WALK_CONTINUE;
 }
 
-/*
-d_tests_expr_sexpr_leave
-  A walk's exit: an application's close bracket.
-*/
+/**
+ * @brief A walk's exit: an application's close bracket.
+ *
+ * @param[in,out] _ctx     the buffer, a struct dj_tests_expr_text.
+ * @param[in]     _term    the term.
+ * @param[in]     _node    the node.
+ * @param[in]     _parent  its parent.
+ * @return D_PARSE_EXPR_WALK_CONTINUE.
+ */
 static int
 d_tests_expr_sexpr_leave(
     void*                            _ctx,
@@ -381,9 +465,11 @@ d_tests_expr_sexpr_leave(
 {
     (void)_parent;
 
+    // an application's list closes
     if (_term->nodes[_node].kind == D_PARSE_EXPR_NODE_APPLY)
     {
-        d_tests_expr_put((struct dj_tests_expr_text*)_ctx, ")");
+        d_tests_expr_put((struct dj_tests_expr_text*)_ctx,
+                         ")");
     }
 
     return D_PARSE_EXPR_WALK_CONTINUE;
@@ -391,7 +477,9 @@ d_tests_expr_sexpr_leave(
 
 /*
 d_tests_expr_sexpr
-  A subtree as an s-expression, by a walk.
+  d_parse_expr_walk drives it: d_tests_expr_sexpr_enter writes each node, with a
+comma before each sibling after the first, and d_tests_expr_sexpr_leave closes
+each application.
 */
 const char*
 d_tests_expr_sexpr(
@@ -403,17 +491,20 @@ d_tests_expr_sexpr(
     _b->length = 0u;
     _b->out[0] = '\0';
 
+    // no root, no tree
     if (_root == D_PARSE_EXPR_NO_NODE)
     {
         return "<none>";
     }
 
-    (void)d_parse_expr_walk(_term, _root, d_tests_expr_sexpr_enter,
-                            d_tests_expr_sexpr_leave, _b);
+    (void)d_parse_expr_walk(_term,
+                            _root,
+                            d_tests_expr_sexpr_enter,
+                            d_tests_expr_sexpr_leave,
+                            _b);
 
     return _b->out;
 }
-
 
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
 
@@ -431,36 +522,45 @@ d_tests_expr_parse(
     uint32_t                              _lexer
 )
 {
-    struct dj_parse_expr_source       source;
-    struct dj_parse_expr_array_source state;
+    struct dj_parse_expr_source       source = {0};
+    struct dj_parse_expr_array_source state = {0};
     const int                         count = d_tests_expr_lex(_text,
                                                                _lexer,
                                                                _run->tokens,
                                                                4096);
 
-    d_parse_diag_sink_init(&_run->sink, _run->items, 32u, _run->text,
+    d_parse_diag_sink_init(&_run->sink,
+                           _run->items,
+                           32u,
+                           _run->text,
                            (uint32_t)sizeof(_run->text));
-    d_parse_diag_sink_facts(&_run->sink, _run->facts,
+    d_parse_diag_sink_facts(&_run->sink,
+                            _run->facts,
                             (uint32_t)sizeof(_run->facts));
     d_parse_expr_term_init_heap(&_run->term);
-    d_parse_expr_source_array(&source, &state, _run->tokens,
+    d_parse_expr_source_array(&source,
+                              &state,
+                              _run->tokens,
                               (count > 0) ? (uint32_t)count : 0u,
                               (uint32_t)strlen(_text));
     _run->options.text        = _text;
     _run->options.text_length = strlen(_text);
-    _run->status = d_parse_expr_parse(_sig, &source, &_run->options,
-                                      &_run->term, &_run->sink,
+    _run->status = d_parse_expr_parse(_sig,
+                                      &source,
+                                      &_run->options,
+                                      &_run->term,
+                                      &_run->sink,
                                       &_run->result);
 
     return _run->status;
 }
 
-
 // 1.6    The languages
 //------------------------------------------------------------------------------
 /*
 d_tests_expr_mixfix_of
-  A mixfix descriptor of two parts, zeroed but for them.
+  The descriptor is zeroed whole first, so every field but the lead and the two
+parts reads as absent.
 */
 struct dj_parse_expr_mixfix
 d_tests_expr_mixfix_of(
@@ -471,9 +571,11 @@ d_tests_expr_mixfix_of(
     const char* _close_spelling
 )
 {
-    struct dj_parse_expr_mixfix m;
+    struct dj_parse_expr_mixfix m = {0};
 
-    memset(&m, 0, sizeof(m));
+    memset(&m,
+           0,
+           sizeof(m));
     m.lead             = _lead;
     m.parts            = 2u;
     m.part[0]          = _open;
@@ -504,10 +606,15 @@ d_tests_expr_list_of(
     return;
 }
 
-/*
-d_tests_expr_two_numbers
-  Math's juxtaposition rule: never between two numbers (S196).
-*/
+/**
+ * @brief Math's juxtaposition rule: never between two numbers (S196).
+ *
+ * @param[in,out] _ctx    unused.
+ * @param[in]     _term   the term.
+ * @param[in]     _left   the operand before.
+ * @param[in]     _token  the token after it.
+ * @return true where juxtaposition may join them, false otherwise.
+ */
 static bool
 d_tests_expr_two_numbers(
     void*                             _ctx,
@@ -518,16 +625,18 @@ d_tests_expr_two_numbers(
 {
     (void)_ctx;
 
-    return (!( (_term->nodes[_left].kind == D_PARSE_EXPR_NODE_LEAF) &&
-               (_term->nodes[_left].op == C_NUM)                    &&
-               (_token->cls == C_NUM) ));
+    return ( !( (_term->nodes[_left].kind == D_PARSE_EXPR_NODE_LEAF) &&
+                (_term->nodes[_left].op == C_NUM)                    &&
+                (_token->cls == C_NUM) ) );
 }
 
-/*
-d_tests_expr_math_ops
-  Math's prefix, infix and postfix operators and their tokens, as the
-design's section 17.1 has them.
-*/
+/**
+ * @brief Math's prefix, infix and postfix operators and their tokens, as the
+ *        design's section 17.1 has them.
+ *
+ * @param[in,out] _s  the signature.
+ * @return true when every definition held, false otherwise.
+ */
 static bool
 d_tests_expr_math_ops(
     struct dj_parse_expr_signature* _s
@@ -541,85 +650,193 @@ d_tests_expr_math_ops(
                                               ">=" };
     bool                     ok           = true;
 
-    ok = ( (ok) &&
-           (d_parse_expr_define_atom(_s, C_NUM, 0u)) &&
-           (d_parse_expr_define_atom(_s, C_NAME,
+    ok = ( (ok)                                                   &&
+           (d_parse_expr_define_atom(_s,
+                                     C_NUM,
+                                     0u))                         &&
+           (d_parse_expr_define_atom(_s,
+                                     C_NAME,
                                      D_PARSE_EXPR_ROLE_CALLABLE)) &&
-           (d_parse_expr_define_op(_s, O_NEG, D_PARSE_EXPR_FORM_PREFIX, 70,
-                                   D_PARSE_EXPR_ASSOC_RIGHT, 0u, "-")) &&
-           (d_parse_expr_define_op(_s, O_POS, D_PARSE_EXPR_FORM_PREFIX, 70,
-                                   D_PARSE_EXPR_ASSOC_RIGHT, 0u, "+")) &&
-           (d_parse_expr_define_op(_s, O_ADD, D_PARSE_EXPR_FORM_INFIX, 50,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "+")) &&
-           (d_parse_expr_define_op(_s, O_SUB, D_PARSE_EXPR_FORM_INFIX, 50,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "-")) &&
-           (d_parse_expr_define_op(_s, O_MUL, D_PARSE_EXPR_FORM_INFIX, 60,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "*")) &&
-           (d_parse_expr_define_op(_s, O_DIV, D_PARSE_EXPR_FORM_INFIX, 60,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "/")) &&
-           (d_parse_expr_define_op(_s, O_MOD, D_PARSE_EXPR_FORM_INFIX, 60,
-                                   D_PARSE_EXPR_ASSOC_LEFT,
-                                   D_PARSE_EXPR_OP_WORD, "mod")) &&
-           (d_parse_expr_define_op(_s, O_POW, D_PARSE_EXPR_FORM_INFIX, 80,
-                                   D_PARSE_EXPR_ASSOC_RIGHT, 0u, "^")) &&
-           (d_parse_expr_define_op(_s, O_TRANS, D_PARSE_EXPR_FORM_POSTFIX, 75,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "'")) &&
-           (d_parse_expr_define_op(_s, O_FACT, D_PARSE_EXPR_FORM_POSTFIX, 90,
-                                   D_PARSE_EXPR_ASSOC_LEFT, 0u, "!")) &&
-           (d_parse_expr_define_op(_s, O_AND, D_PARSE_EXPR_FORM_INFIX, 20,
-                                   D_PARSE_EXPR_ASSOC_LEFT,
-                                   D_PARSE_EXPR_OP_WORD, "and")) &&
-           (d_parse_expr_define_op(_s, O_OR, D_PARSE_EXPR_FORM_INFIX, 10,
-                                   D_PARSE_EXPR_ASSOC_LEFT,
-                                   D_PARSE_EXPR_OP_WORD, "or")) &&
-           (d_parse_expr_define_op(_s, O_NOT, D_PARSE_EXPR_FORM_PREFIX, 30,
+           (d_parse_expr_define_op(_s,
+                                   O_NEG,
+                                   D_PARSE_EXPR_FORM_PREFIX,
+                                   70,
                                    D_PARSE_EXPR_ASSOC_RIGHT,
-                                   D_PARSE_EXPR_OP_WORD, "not")) );
+                                   0u,
+                                   "-"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_POS,
+                                   D_PARSE_EXPR_FORM_PREFIX,
+                                   70,
+                                   D_PARSE_EXPR_ASSOC_RIGHT,
+                                   0u,
+                                   "+"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_ADD,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   50,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "+"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_SUB,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   50,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "-"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_MUL,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   60,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "*"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_DIV,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   60,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "/"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_MOD,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   60,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   D_PARSE_EXPR_OP_WORD,
+                                   "mod"))                        &&
+           (d_parse_expr_define_op(_s,
+                                   O_POW,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   80,
+                                   D_PARSE_EXPR_ASSOC_RIGHT,
+                                   0u,
+                                   "^"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_TRANS,
+                                   D_PARSE_EXPR_FORM_POSTFIX,
+                                   75,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "'"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_FACT,
+                                   D_PARSE_EXPR_FORM_POSTFIX,
+                                   90,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   0u,
+                                   "!"))                          &&
+           (d_parse_expr_define_op(_s,
+                                   O_AND,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   20,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   D_PARSE_EXPR_OP_WORD,
+                                   "and"))                        &&
+           (d_parse_expr_define_op(_s,
+                                   O_OR,
+                                   D_PARSE_EXPR_FORM_INFIX,
+                                   10,
+                                   D_PARSE_EXPR_ASSOC_LEFT,
+                                   D_PARSE_EXPR_OP_WORD,
+                                   "or"))                         &&
+           (d_parse_expr_define_op(_s,
+                                   O_NOT,
+                                   D_PARSE_EXPR_FORM_PREFIX,
+                                   30,
+                                   D_PARSE_EXPR_ASSOC_RIGHT,
+                                   D_PARSE_EXPR_OP_WORD,
+                                   "not")) );
 
     // the relations: a chain at 40, joined by `and` (S213, S214)
     for (int i = 0; i < 6; ++i)
     {
-        ok = ( (ok) &&
-               (d_parse_expr_define_chain(_s, RELATIONS[i], 40, O_AND,
+        ok = ( (ok)                                     &&
+               (d_parse_expr_define_chain(_s,
+                                          RELATIONS[i],
+                                          40,
+                                          O_AND,
                                           REL_TEXT[i])) &&
-               (d_parse_expr_define_token(_s, REL_CLASS[i],
+               (d_parse_expr_define_token(_s,
+                                          REL_CLASS[i],
                                           D_PARSE_EXPR_OPERATOR,
-                                          RELATIONS[i], 0u)) );
+                                          RELATIONS[i],
+                                          0u)) );
     }
 
-    return ( (ok) &&
-             (d_parse_expr_define_token(_s, C_MINUS, D_PARSE_EXPR_OPERAND,
-                                        O_NEG, 0u)) &&
-             (d_parse_expr_define_token(_s, C_PLUS, D_PARSE_EXPR_OPERAND,
-                                        O_POS, 0u)) &&
-             (d_parse_expr_define_token(_s, C_MINUS, D_PARSE_EXPR_OPERATOR,
-                                        O_SUB, 0u)) &&
-             (d_parse_expr_define_token(_s, C_PLUS, D_PARSE_EXPR_OPERATOR,
-                                        O_ADD, 0u)) &&
-             (d_parse_expr_define_token(_s, C_STAR, D_PARSE_EXPR_OPERATOR,
-                                        O_MUL, 0u)) &&
-             (d_parse_expr_define_token(_s, C_SLASH, D_PARSE_EXPR_OPERATOR,
-                                        O_DIV, 0u)) &&
-             (d_parse_expr_define_token(_s, C_MOD, D_PARSE_EXPR_OPERATOR,
-                                        O_MOD, 0u)) &&
-             (d_parse_expr_define_token(_s, C_CARET, D_PARSE_EXPR_OPERATOR,
-                                        O_POW, 0u)) &&
-             (d_parse_expr_define_token(_s, C_QUOTE, D_PARSE_EXPR_OPERATOR,
-                                        O_TRANS, 0u)) &&
-             (d_parse_expr_define_token(_s, C_BANG, D_PARSE_EXPR_OPERATOR,
-                                        O_FACT, 0u)) &&
-             (d_parse_expr_define_token(_s, C_AND, D_PARSE_EXPR_OPERATOR,
-                                        O_AND, 0u)) &&
-             (d_parse_expr_define_token(_s, C_OR, D_PARSE_EXPR_OPERATOR,
-                                        O_OR, 0u)) &&
-             (d_parse_expr_define_token(_s, C_NOT, D_PARSE_EXPR_OPERAND,
-                                        O_NOT, 0u)) );
+    return ( (ok)                            &&
+             (d_parse_expr_define_token(_s,
+                                        C_MINUS,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_NEG,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_PLUS,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_POS,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_MINUS,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_SUB,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_PLUS,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_ADD,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_STAR,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_MUL,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_SLASH,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_DIV,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_MOD,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_MOD,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_CARET,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_POW,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_QUOTE,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_TRANS,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_BANG,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_FACT,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_AND,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_AND,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_OR,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_OR,
+                                        0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_NOT,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_NOT,
+                                        0u)) );
 }
 
 /*
 d_tests_expr_math
   Math's whole table on the core: section 17.1's, with implied
-multiplication where asked (G5's option).
+multiplication where asked (the option of the review of 11-05).
 */
 bool
 d_tests_expr_math(
@@ -627,20 +844,41 @@ d_tests_expr_math(
     bool                            _implied
 )
 {
-    struct dj_parse_expr_mixfix group  = d_tests_expr_mixfix_of(0u, C_LP, "(",
-                                                                 C_RP, ")");
-    struct dj_parse_expr_mixfix call   = d_tests_expr_mixfix_of(1u, C_LP, "(",
-                                                                 C_RP, ")");
-    struct dj_parse_expr_mixfix index  = d_tests_expr_mixfix_of(1u, C_LB, "[",
-                                                                 C_RB, "]");
-    struct dj_parse_expr_mixfix vector = d_tests_expr_mixfix_of(0u, C_LB, "[",
-                                                                 C_RB, "]");
-    struct dj_parse_expr_mixfix bars   = d_tests_expr_mixfix_of(0u, C_BAR, "|",
-                                                                 C_BAR, "|");
+    struct dj_parse_expr_mixfix group  = d_tests_expr_mixfix_of(0u,
+                                                                C_LP,
+                                                                "(",
+                                                                C_RP,
+                                                                ")");
+    struct dj_parse_expr_mixfix call   = d_tests_expr_mixfix_of(1u,
+                                                                C_LP,
+                                                                "(",
+                                                                C_RP,
+                                                                ")");
+    struct dj_parse_expr_mixfix index  = d_tests_expr_mixfix_of(1u,
+                                                                C_LB,
+                                                                "[",
+                                                                C_RB,
+                                                                "]");
+    struct dj_parse_expr_mixfix vector = d_tests_expr_mixfix_of(0u,
+                                                                C_LB,
+                                                                "[",
+                                                                C_RB,
+                                                                "]");
+    struct dj_parse_expr_mixfix bars   = d_tests_expr_mixfix_of(0u,
+                                                                C_BAR,
+                                                                "|",
+                                                                C_BAR,
+                                                                "|");
 
-    d_tests_expr_list_of(&call, 0u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
-    d_tests_expr_list_of(&index, 1u, 2u);
-    d_tests_expr_list_of(&vector, 0u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    d_tests_expr_list_of(&call,
+                         0u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    d_tests_expr_list_of(&index,
+                         1u,
+                         2u);
+    d_tests_expr_list_of(&vector,
+                         0u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
     vector.row_separator          = C_SEMI;
     vector.row_separator_spelling = ";";
     vector.row_op                 = O_ROW;
@@ -648,44 +886,96 @@ d_tests_expr_math(
 
     d_parse_expr_signature_init_heap(_s);
 
-    return ( (d_tests_expr_math_ops(_s)) &&
-             (d_parse_expr_define_mixfix(_s, O_GROUP, 0, 0u,
+    return ( (d_tests_expr_math_ops(_s))                           &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_GROUP,
+                                         0,
+                                         0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
-             (d_parse_expr_define_mixfix(_s, O_CALL, 100,
-                                         D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &call)) &&
-             (d_parse_expr_define_mixfix(_s, O_INDEX, 100,
-                                         D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &index)) &&
-             (d_parse_expr_define_mixfix(_s, O_VECTOR, 0, 0u, 0u, &vector)) &&
-             (d_parse_expr_define_mixfix(_s, O_ABS, 0, 0u, 0u, &bars)) &&
-             (d_parse_expr_define_op(_s, O_ROW, D_PARSE_EXPR_FORM_PREFIX, 0,
-                                     0u, 0u, "row")) &&
-             (d_parse_expr_define_op(_s, O_MATRIX, D_PARSE_EXPR_FORM_PREFIX, 0,
-                                     0u, 0u, "matrix")) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERAND,
-                                        O_GROUP, 0u)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERATOR,
+                                         &group))                  &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_CALL,
+                                         100,
+                                         D_PARSE_EXPR_ASSOC_LEFT,
+                                         0u,
+                                         &call))                   &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_INDEX,
+                                         100,
+                                         D_PARSE_EXPR_ASSOC_LEFT,
+                                         0u,
+                                         &index))                  &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_VECTOR,
+                                         0,
+                                         0u,
+                                         0u,
+                                         &vector))                 &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_ABS,
+                                         0,
+                                         0u,
+                                         0u,
+                                         &bars))                   &&
+             (d_parse_expr_define_op(_s,
+                                     O_ROW,
+                                     D_PARSE_EXPR_FORM_PREFIX,
+                                     0,
+                                     0u,
+                                     0u,
+                                     "row"))                       &&
+             (d_parse_expr_define_op(_s,
+                                     O_MATRIX,
+                                     D_PARSE_EXPR_FORM_PREFIX,
+                                     0,
+                                     0u,
+                                     0u,
+                                     "matrix"))                    &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_GROUP,
+                                        0u))                       &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERATOR,
                                         O_CALL,
                                         D_PARSE_EXPR_ROLE_CALLEE)) &&
-             (d_parse_expr_define_token(_s, C_LB, D_PARSE_EXPR_OPERAND,
-                                        O_VECTOR, 0u)) &&
-             (d_parse_expr_define_token(_s, C_LB, D_PARSE_EXPR_OPERATOR,
-                                        O_INDEX, 0u)) &&
-             (d_parse_expr_define_token(_s, C_BAR, D_PARSE_EXPR_OPERAND,
-                                        O_ABS, 0u)) &&
+             (d_parse_expr_define_token(_s,
+                                        C_LB,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_VECTOR,
+                                        0u))                       &&
+             (d_parse_expr_define_token(_s,
+                                        C_LB,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_INDEX,
+                                        0u))                       &&
+             (d_parse_expr_define_token(_s,
+                                        C_BAR,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_ABS,
+                                        0u))                       &&
              ( (!_implied) ||
-               (d_parse_expr_juxtapose(_s, O_MUL, d_tests_expr_two_numbers,
-                                       NULL)) ) &&
-             (d_parse_expr_signature_seal(_s, NULL)) );
+               (d_parse_expr_juxtapose(_s,
+                                       O_MUL,
+                                       d_tests_expr_two_numbers,
+                                       NULL)) )                    &&
+             (d_parse_expr_signature_seal(_s,
+                                          NULL)) );
 }
 
-/*
-d_tests_expr_command
-  The command language's custom role: a verb takes the options and operands
-after it, each a leaf, as djinterp.peg's Command does.
-*/
+/**
+ * @brief The command language's custom role: a verb takes the options and
+ *        operands after it, each a leaf, as djinterp.peg's Command does.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[in]     _token   the verb.
+ * @param[in]     _left    unused.
+ * @param[out]    _out     receives the command's node.
+ * @return 1 with the node, or -1 on a failure it reported.
+ */
 static int
 d_tests_expr_command(
     void*                             _ctx,
@@ -695,33 +985,49 @@ d_tests_expr_command(
     uint32_t*                         _out
 )
 {
-    struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    uint32_t                   parts[16];
-    uint32_t                   count = 0u;
-    uint32_t                   end   = _token->offset + _token->length;
-    struct dj_parse_expr_token next;
+    struct dj_parse_expr_term* term      = d_parse_expr_parser_term(_parser);
+    uint32_t                   parts[16] = {0};
+    uint32_t                   count     = 0u;
+    uint32_t                   end       = _token->offset + _token->length;
+    struct dj_parse_expr_token next      = {0};
 
     (void)_ctx;
     (void)_left;
 
-    parts[count++] = d_parse_expr_term_leaf(term, _token->cls, _token->value,
-                                            _token->offset, _token->length);
+    parts[count++] = d_parse_expr_term_leaf(term,
+                                            _token->cls,
+                                            _token->value,
+                                            _token->offset,
+                                            _token->length);
 
     // arguments, while the next token is one
-    while ( (count < 16u)                                            &&
-            (d_parse_expr_peek(_parser, D_PARSE_EXPR_OPERATOR, 0u,
-                               &next) > 0)                           &&
-            ( (next.cls == C_NAME) || (next.cls == C_OPTION) ||
+    while ( (count < 16u)                  &&
+            (d_parse_expr_peek(_parser,
+                               D_PARSE_EXPR_OPERATOR,
+                               0u,
+                               &next) > 0) &&
+            ( (next.cls == C_NAME)   ||
+              (next.cls == C_OPTION) ||
               (next.cls == C_NUM) ) )
     {
-        (void)d_parse_expr_take(_parser, D_PARSE_EXPR_OPERATOR, 0u, &next);
-        parts[count++] = d_parse_expr_term_leaf(term, next.cls, next.value,
-                                                next.offset, next.length);
+        (void)d_parse_expr_take(_parser,
+                                D_PARSE_EXPR_OPERATOR,
+                                0u,
+                                &next);
+        parts[count++] = d_parse_expr_term_leaf(term,
+                                                next.cls,
+                                                next.value,
+                                                next.offset,
+                                                next.length);
         end            = next.offset + next.length;
     }
 
-    *_out = d_parse_expr_term_apply(term, O_CMD, parts, count,
-                                    _token->offset, end - _token->offset);
+    *_out = d_parse_expr_term_apply(term,
+                                    O_CMD,
+                                    parts,
+                                    count,
+                                    _token->offset,
+                                    end - _token->offset);
 
     return (*_out != D_PARSE_EXPR_NO_NODE) ? 1 : -1;
 }
@@ -735,15 +1041,20 @@ d_tests_expr_cli(
     struct dj_parse_expr_signature* _s
 )
 {
-    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u, C_LP, "(",
-                                                                C_RP, ")");
-    struct dj_parse_expr_role   cmd;
+    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u,
+                                                               C_LP,
+                                                               "(",
+                                                               C_RP,
+                                                               ")");
+    struct dj_parse_expr_role   cmd = {0};
     static const uint32_t       COMPARE[3] = { C_EQEQ, C_LT, C_TILDE };
     static const uint32_t       COMPARE_OP[3] = { O_EQEQ, O_LT, O_MATCH };
     static const char* const    COMPARE_TEXT[3] = { "==", "<", "=~" };
     bool                        ok = true;
 
-    memset(&cmd, 0, sizeof(cmd));
+    memset(&cmd,
+           0,
+           sizeof(cmd));
     cmd.cls      = C_NAME;
     cmd.position = D_PARSE_EXPR_OPERAND;
     cmd.kind     = D_PARSE_EXPR_ROLE_CUSTOM;
@@ -754,105 +1065,196 @@ d_tests_expr_cli(
     // the comparisons: 60, non-associative
     for (int i = 0; i < 3; ++i)
     {
-        ok = ( (ok) &&
-               (d_parse_expr_define_op(_s, COMPARE_OP[i],
-                                       D_PARSE_EXPR_FORM_INFIX, 60,
-                                       D_PARSE_EXPR_ASSOC_NONE, 0u,
+        ok = ( (ok)                                      &&
+               (d_parse_expr_define_op(_s,
+                                       COMPARE_OP[i],
+                                       D_PARSE_EXPR_FORM_INFIX,
+                                       60,
+                                       D_PARSE_EXPR_ASSOC_NONE,
+                                       0u,
                                        COMPARE_TEXT[i])) &&
-               (d_parse_expr_define_token(_s, COMPARE[i],
+               (d_parse_expr_define_token(_s,
+                                          COMPARE[i],
                                           D_PARSE_EXPR_OPERATOR,
-                                          COMPARE_OP[i], 0u)) );
+                                          COMPARE_OP[i],
+                                          0u)) );
     }
 
     // the command is an operator only the hook builds: no role begins it
-    return ( (ok) &&
-             (d_parse_expr_define_role(_s, &cmd)) &&
-             (d_parse_expr_define_op(_s, O_CMD, D_PARSE_EXPR_FORM_INFIX, 90,
+    return ( (ok)                                 &&
+             (d_parse_expr_define_role(_s,
+                                       &cmd))     &&
+             (d_parse_expr_define_op(_s,
+                                     O_CMD,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     90,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_FLATTEN, "")) &&
-             (d_parse_expr_define_atom(_s, C_NUM, 0u)) &&
-             (d_parse_expr_define_op(_s, O_SEQ, D_PARSE_EXPR_FORM_INFIX, 10,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     ""))         &&
+             (d_parse_expr_define_atom(_s,
+                                       C_NUM,
+                                       0u))       &&
+             (d_parse_expr_define_op(_s,
+                                     O_SEQ,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     10,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_FLATTEN, ";")) &&
-             (d_parse_expr_define_op(_s, O_PIPE, D_PARSE_EXPR_FORM_INFIX, 20,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     ";"))        &&
+             (d_parse_expr_define_op(_s,
+                                     O_PIPE,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     20,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_FLATTEN, "|")) &&
-             (d_parse_expr_define_op(_s, O_OR, D_PARSE_EXPR_FORM_INFIX, 30,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     "|"))        &&
+             (d_parse_expr_define_op(_s,
+                                     O_OR,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     30,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_WORD, "or")) &&
-             (d_parse_expr_define_op(_s, O_AND, D_PARSE_EXPR_FORM_INFIX, 40,
+                                     D_PARSE_EXPR_OP_WORD,
+                                     "or"))       &&
+             (d_parse_expr_define_op(_s,
+                                     O_AND,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     40,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_WORD, "and")) &&
-             (d_parse_expr_define_op(_s, O_NOT, D_PARSE_EXPR_FORM_PREFIX, 50,
+                                     D_PARSE_EXPR_OP_WORD,
+                                     "and"))      &&
+             (d_parse_expr_define_op(_s,
+                                     O_NOT,
+                                     D_PARSE_EXPR_FORM_PREFIX,
+                                     50,
                                      D_PARSE_EXPR_ASSOC_RIGHT,
-                                     D_PARSE_EXPR_OP_WORD, "not")) &&
-             (d_parse_expr_define_mixfix(_s, O_GROUP, 0, 0u,
+                                     D_PARSE_EXPR_OP_WORD,
+                                     "not"))      &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_GROUP,
+                                         0,
+                                         0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
                                          &group)) &&
-             (d_parse_expr_define_token(_s, C_SEMI, D_PARSE_EXPR_OPERATOR,
-                                        O_SEQ, 0u)) &&
-             (d_parse_expr_define_token(_s, C_BAR, D_PARSE_EXPR_OPERATOR,
-                                        O_PIPE, 0u)) &&
-             (d_parse_expr_define_token(_s, C_OR, D_PARSE_EXPR_OPERATOR,
-                                        O_OR, 0u)) &&
-             (d_parse_expr_define_token(_s, C_AND, D_PARSE_EXPR_OPERATOR,
-                                        O_AND, 0u)) &&
-             (d_parse_expr_define_token(_s, C_NOT, D_PARSE_EXPR_OPERAND,
-                                        O_NOT, 0u)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERAND,
-                                        O_GROUP, 0u)) &&
-             (d_parse_expr_signature_seal(_s, NULL)) );
+             (d_parse_expr_define_token(_s,
+                                        C_SEMI,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_SEQ,
+                                        0u))      &&
+             (d_parse_expr_define_token(_s,
+                                        C_BAR,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_PIPE,
+                                        0u))      &&
+             (d_parse_expr_define_token(_s,
+                                        C_OR,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_OR,
+                                        0u))      &&
+             (d_parse_expr_define_token(_s,
+                                        C_AND,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_AND,
+                                        0u))      &&
+             (d_parse_expr_define_token(_s,
+                                        C_NOT,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_NOT,
+                                        0u))      &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_GROUP,
+                                        0u))      &&
+             (d_parse_expr_signature_seal(_s,
+                                          NULL)) );
 }
 
-/*
-d_tests_expr_awk_mixfix
-  The awk-like language's mixfix operators: a group, a call with no space
-before its bracket, `?:` and `if ... then ... else`.
-*/
+/**
+ * @brief The awk-like language's mixfix operators: a group, a call with no
+ *        space before its bracket, `?:` and `if ... then ... else`.
+ *
+ * @param[in,out] _s  the signature.
+ * @return true when every definition held, false otherwise.
+ */
 static bool
 d_tests_expr_awk_mixfix(
     struct dj_parse_expr_signature* _s
 )
 {
-    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u, C_LP, "(",
-                                                                C_RP, ")");
-    struct dj_parse_expr_mixfix call  = d_tests_expr_mixfix_of(1u, C_LP, "(",
-                                                                C_RP, ")");
-    struct dj_parse_expr_mixfix cond  = d_tests_expr_mixfix_of(1u, C_QMARK,
-                                                                "?", C_COLON,
-                                                                ":");
-    struct dj_parse_expr_mixfix iff   = d_tests_expr_mixfix_of(0u, C_IF, "if",
-                                                                C_THEN,
-                                                                "then");
+    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u,
+                                                               C_LP,
+                                                               "(",
+                                                               C_RP,
+                                                               ")");
+    struct dj_parse_expr_mixfix call  = d_tests_expr_mixfix_of(1u,
+                                                               C_LP,
+                                                               "(",
+                                                               C_RP,
+                                                               ")");
+    struct dj_parse_expr_mixfix cond  = d_tests_expr_mixfix_of(1u,
+                                                               C_QMARK,
+                                                               "?",
+                                                               C_COLON,
+                                                               ":");
+    struct dj_parse_expr_mixfix iff   = d_tests_expr_mixfix_of(0u,
+                                                               C_IF,
+                                                               "if",
+                                                               C_THEN,
+                                                               "then");
 
-    d_tests_expr_list_of(&call, 0u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
-    cond.tail             = 1u;
-    iff.parts             = 3u;
-    iff.part[2]           = C_ELSE;
-    iff.part_spelling[2]  = "else";
-    iff.tail              = 1u;
+    d_tests_expr_list_of(&call,
+                         0u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    cond.tail            = 1u;
+    iff.parts            = 3u;
+    iff.part[2]          = C_ELSE;
+    iff.part_spelling[2] = "else";
+    iff.tail             = 1u;
 
-    return ( (d_parse_expr_define_mixfix(_s, O_GROUP, 0, 0u,
+    return ( (d_parse_expr_define_mixfix(_s,
+                                         O_GROUP,
+                                         0,
+                                         0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
-             (d_parse_expr_define_mixfix(_s, O_CALL, 100,
-                                         D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &call)) &&
-             (d_parse_expr_define_mixfix(_s, O_COND, 5,
-                                         D_PARSE_EXPR_ASSOC_RIGHT, 0u,
-                                         &cond)) &&
-             (d_parse_expr_define_mixfix(_s, O_IF, 1,
-                                         D_PARSE_EXPR_ASSOC_RIGHT, 0u,
-                                         &iff)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERAND,
-                                        O_GROUP, 0u)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERATOR,
+                                         &group))                        &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_CALL,
+                                         100,
+                                         D_PARSE_EXPR_ASSOC_LEFT,
+                                         0u,
+                                         &call))                         &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_COND,
+                                         5,
+                                         D_PARSE_EXPR_ASSOC_RIGHT,
+                                         0u,
+                                         &cond))                         &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_IF,
+                                         1,
+                                         D_PARSE_EXPR_ASSOC_RIGHT,
+                                         0u,
+                                         &iff))                          &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_GROUP,
+                                        0u))                             &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERATOR,
                                         O_CALL,
                                         ( D_PARSE_EXPR_ROLE_CALLEE |
                                           D_PARSE_EXPR_ROLE_ADJACENT ))) &&
-             (d_parse_expr_define_token(_s, C_QMARK, D_PARSE_EXPR_OPERATOR,
-                                        O_COND, 0u)) &&
-             (d_parse_expr_define_token(_s, C_IF, D_PARSE_EXPR_OPERAND, O_IF,
+             (d_parse_expr_define_token(_s,
+                                        C_QMARK,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_COND,
+                                        0u))                             &&
+             (d_parse_expr_define_token(_s,
+                                        C_IF,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_IF,
                                         0u)) );
 }
 
@@ -866,9 +1268,11 @@ d_tests_expr_awk(
     struct dj_parse_expr_signature* _s
 )
 {
-    struct dj_parse_expr_role gt;
+    struct dj_parse_expr_role gt = {0};
 
-    memset(&gt, 0, sizeof(gt));
+    memset(&gt,
+           0,
+           sizeof(gt));
     gt.cls      = C_GT;
     gt.position = D_PARSE_EXPR_OPERATOR;
     gt.kind     = D_PARSE_EXPR_ROLE_OP;
@@ -877,44 +1281,93 @@ d_tests_expr_awk(
 
     d_parse_expr_signature_init_heap(_s);
 
-    return ( (d_parse_expr_define_atom(_s, C_NUM, 0u)) &&
-             (d_parse_expr_define_atom(_s, C_NAME,
+    return ( (d_parse_expr_define_atom(_s,
+                                       C_NUM,
+                                       0u))                         &&
+             (d_parse_expr_define_atom(_s,
+                                       C_NAME,
                                        D_PARSE_EXPR_ROLE_CALLABLE)) &&
-             (d_parse_expr_define_op(_s, O_CONCAT, D_PARSE_EXPR_FORM_INFIX,
-                                     45, D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_FLATTEN, "")) &&
-             (d_parse_expr_define_op(_s, O_SUB, D_PARSE_EXPR_FORM_INFIX, 50,
-                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "-")) &&
-             (d_parse_expr_define_op(_s, O_NEG, D_PARSE_EXPR_FORM_PREFIX, 80,
-                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "-")) &&
-             (d_parse_expr_define_op(_s, O_GT, D_PARSE_EXPR_FORM_INFIX, 40,
-                                     D_PARSE_EXPR_ASSOC_NONE, 0u, ">")) &&
-             (d_parse_expr_define_op(_s, O_PREINC, D_PARSE_EXPR_FORM_PREFIX,
-                                     90, D_PARSE_EXPR_ASSOC_RIGHT, 0u,
-                                     "++")) &&
-             (d_parse_expr_define_op(_s, O_POSTINC, D_PARSE_EXPR_FORM_POSTFIX,
-                                     95, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                     "++")) &&
-             (d_tests_expr_awk_mixfix(_s)) &&
-             (d_parse_expr_define_role(_s, &gt)) &&
-             (d_parse_expr_define_token(_s, C_MINUS, D_PARSE_EXPR_OPERATOR,
-                                        O_SUB, 0u)) &&
-             (d_parse_expr_define_token(_s, C_MINUS, D_PARSE_EXPR_OPERAND,
-                                        O_NEG, 0u)) &&
-             (d_parse_expr_define_token(_s, C_INC, D_PARSE_EXPR_OPERAND,
-                                        O_PREINC, 0u)) &&
-             (d_parse_expr_define_token(_s, C_INC, D_PARSE_EXPR_OPERATOR,
-                                        O_POSTINC, 0u)) &&
-             (d_parse_expr_juxtapose(_s, O_CONCAT, NULL, NULL)) &&
-             (d_parse_expr_signature_seal(_s, NULL)) );
+             (d_parse_expr_define_op(_s,
+                                     O_CONCAT,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     45,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     ""))                           &&
+             (d_parse_expr_define_op(_s,
+                                     O_SUB,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     50,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     0u,
+                                     "-"))                          &&
+             (d_parse_expr_define_op(_s,
+                                     O_NEG,
+                                     D_PARSE_EXPR_FORM_PREFIX,
+                                     80,
+                                     D_PARSE_EXPR_ASSOC_RIGHT,
+                                     0u,
+                                     "-"))                          &&
+             (d_parse_expr_define_op(_s,
+                                     O_GT,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     40,
+                                     D_PARSE_EXPR_ASSOC_NONE,
+                                     0u,
+                                     ">"))                          &&
+             (d_parse_expr_define_op(_s,
+                                     O_PREINC,
+                                     D_PARSE_EXPR_FORM_PREFIX,
+                                     90,
+                                     D_PARSE_EXPR_ASSOC_RIGHT,
+                                     0u,
+                                     "++"))                         &&
+             (d_parse_expr_define_op(_s,
+                                     O_POSTINC,
+                                     D_PARSE_EXPR_FORM_POSTFIX,
+                                     95,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     0u,
+                                     "++"))                         &&
+             (d_tests_expr_awk_mixfix(_s))                          &&
+             (d_parse_expr_define_role(_s,
+                                       &gt))                        &&
+             (d_parse_expr_define_token(_s,
+                                        C_MINUS,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_SUB,
+                                        0u))                        &&
+             (d_parse_expr_define_token(_s,
+                                        C_MINUS,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_NEG,
+                                        0u))                        &&
+             (d_parse_expr_define_token(_s,
+                                        C_INC,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_PREINC,
+                                        0u))                        &&
+             (d_parse_expr_define_token(_s,
+                                        C_INC,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_POSTINC,
+                                        0u))                        &&
+             (d_parse_expr_juxtapose(_s,
+                                     O_CONCAT,
+                                     NULL,
+                                     NULL))                         &&
+             (d_parse_expr_signature_seal(_s,
+                                          NULL)) );
 }
 
-
-/*
-d_tests_expr_lvalue
-  Whether an awk operand can be assigned: an ungrouped name, a field, or an
-element.
-*/
+/**
+ * @brief Whether an awk operand can be assigned: an ungrouped name, a field, or
+ *        an element.
+ *
+ * @param[in] _term  the term.
+ * @param[in] _node  the operand.
+ * @return true when it can, false otherwise.
+ */
 static bool
 d_tests_expr_lvalue(
     const struct dj_parse_expr_term* _term,
@@ -932,15 +1385,24 @@ d_tests_expr_lvalue(
     return ( ( (node->kind == D_PARSE_EXPR_NODE_LEAF) &&
                (node->op == C_NAME) )                        ||
              ( (node->kind == D_PARSE_EXPR_NODE_APPLY) &&
-               ( (node->op == O_FIELD) || (node->op == O_INDEX) ) ) );
+               ( (node->op == O_FIELD) ||
+                 (node->op == O_INDEX) ) ) );
 }
 
-/*
-d_tests_expr_dawk_step
-  dawk's `++` and `--` after an operand: taken where the operand can be
-assigned, and declined elsewhere, so that the token begins the next operand
-and is concatenated (lane H, 11-05, point 1: `1 ++i`).
-*/
+/**
+ * @brief dawk's `++` and `--` after an operand: taken where the operand can be
+ *        assigned, and declined elsewhere.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[in]     _token   the `++` or `--`.
+ * @param[in]     _left    the operand before it.
+ * @param[out]    _out     receives the step's node.
+ * @return 1 with the node, 0 to decline, or -1 on a failure it reported.
+ *
+ * Declined, the token begins the next operand and is concatenated (the review
+ * of 11-05, point 1: `1 ++i`).
+ */
 static int
 d_tests_expr_dawk_step(
     void*                             _ctx,
@@ -954,7 +1416,9 @@ d_tests_expr_dawk_step(
 
     (void)_ctx;
 
-    if (!d_tests_expr_lvalue(term, _left))
+    // only an lvalue can be stepped
+    if (!d_tests_expr_lvalue(term,
+                             _left))
     {
         return 0;
     }
@@ -964,17 +1428,23 @@ d_tests_expr_dawk_step(
     *_out = d_parse_expr_term_apply(term,
                                     (_token->cls == C_INC) ? O_POSTINC
                                                            : O_POSTDEC,
-                                    &_left, 1u, start,
+                                    &_left,
+                                    1u,
+                                    start,
                                     _token->offset + _token->length - start);
 
     return (*_out != D_PARSE_EXPR_NO_NODE) ? 1 : -1;
 }
 
-/*
-d_tests_expr_dawk_target
-  The optional target of a `getline`: a name, taken where one follows. dawk's
-own reads any lvalue, by week 2's sub-parse.
-*/
+/**
+ * @brief The optional target of a `getline`: a name, taken where one follows.
+ *        dawk's own reads any lvalue, by week 2's sub-parse.
+ *
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[out]    _end     receives the end of what it took, where it took a
+ *                         name.
+ * @return the name's leaf, or D_PARSE_EXPR_NO_NODE where none follows.
+ */
 static uint32_t
 d_tests_expr_dawk_target(
     struct dj_parse_expr_parser* _parser,
@@ -982,28 +1452,45 @@ d_tests_expr_dawk_target(
 )
 {
     struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    struct dj_parse_expr_token next;
+    struct dj_parse_expr_token next = {0};
 
-    if ( (d_parse_expr_peek(_parser, D_PARSE_EXPR_OPERAND, 0u,
+    // only a name after the operator is its target
+    if ( (d_parse_expr_peek(_parser,
+                            D_PARSE_EXPR_OPERAND,
+                            0u,
                             &next) <= 0) ||
          (next.cls != C_NAME) )
     {
         return D_PARSE_EXPR_NO_NODE;
     }
 
-    (void)d_parse_expr_take(_parser, D_PARSE_EXPR_OPERAND, 0u, &next);
+    (void)d_parse_expr_take(_parser,
+                            D_PARSE_EXPR_OPERAND,
+                            0u,
+                            &next);
     *_end = next.offset + next.length;
 
-    return d_parse_expr_term_leaf(term, next.cls, next.value, next.offset,
+    return d_parse_expr_term_leaf(term,
+                                  next.cls,
+                                  next.value,
+                                  next.offset,
                                   next.length);
 }
 
-/*
-d_tests_expr_dawk_pipe
-  `cmd | getline [var]`: a custom role on `|` that names its operator, so it
-is given the whole concatenation before it; it declines where no `getline`
-follows (lane H's points 3 and 4).
-*/
+/**
+ * @brief `cmd | getline [var]`: a custom role on `|` that names its operator,
+ *        so it is given the whole concatenation before it.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[in]     _token   unused: the `|`.
+ * @param[in]     _left    the command, the concatenation before it.
+ * @param[out]    _out     receives the node.
+ * @return 1 with the node, 0 to decline where no `getline` follows, or -1 on a
+ *         failure it reported.
+ *
+ * As the review of 11-05 asks in its points 3 and 4.
+ */
 static int
 d_tests_expr_dawk_pipe(
     void*                             _ctx,
@@ -1014,45 +1501,65 @@ d_tests_expr_dawk_pipe(
 )
 {
     struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    struct dj_parse_expr_token next;
-    uint32_t                   kids[2];
+    struct dj_parse_expr_token next = {0};
+    uint32_t                   kids[2] = {0};
     uint32_t                   count = 0u;
 
     (void)_ctx;
     (void)_token;
 
-    if ( (d_parse_expr_peek(_parser, D_PARSE_EXPR_OPERAND, 0u,
+    // the pipe's right side must be getline
+    if ( (d_parse_expr_peek(_parser,
+                            D_PARSE_EXPR_OPERAND,
+                            0u,
                             &next) <= 0) ||
          (next.cls != C_GETLINE) )
     {
         return 0;
     }
 
-    (void)d_parse_expr_take(_parser, D_PARSE_EXPR_OPERAND, 0u, &next);
+    (void)d_parse_expr_take(_parser,
+                            D_PARSE_EXPR_OPERAND,
+                            0u,
+                            &next);
 
     uint32_t       end    = next.offset + next.length;
-    const uint32_t target = d_tests_expr_dawk_target(_parser, &end);
+    const uint32_t target = d_tests_expr_dawk_target(_parser,
+                                                     &end);
     const uint32_t start  = term->nodes[_left].offset;
 
     kids[count++] = _left;
 
+    // getline's target, where it has one
     if (target != D_PARSE_EXPR_NO_NODE)
     {
         kids[count++] = target;
     }
 
-    *_out = d_parse_expr_term_apply(term, O_PIPEGET, kids, count, start,
+    *_out = d_parse_expr_term_apply(term,
+                                    O_PIPEGET,
+                                    kids,
+                                    count,
+                                    start,
                                     end - start);
 
     return (*_out != D_PARSE_EXPR_NO_NODE) ? 1 : -1;
 }
 
-/*
-d_tests_expr_dawk_getline
-  `getline [var] [< file]` in operand position: the file is read by the
-sub-parse, its floor at concatenation (90), so `getline < f x` is
-`concat(getfile(f), x)` and `getline < f > 0` is `gt(getfile(f), 0)`.
-*/
+/**
+ * @brief `getline [var] [< file]` in operand position.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[in]     _token   the `getline`.
+ * @param[in]     _left    unused.
+ * @param[out]    _out     receives the node.
+ * @return 1 with the node, or -1 on a failure it reported.
+ *
+ * The file is read by the sub-parse, its floor at concatenation (90), so
+ * `getline < f x` is `concat(getfile(f), x)` and `getline < f > 0` is
+ * `gt(getfile(f), 0)`.
+ */
 static int
 d_tests_expr_dawk_getline(
     void*                             _ctx,
@@ -1062,28 +1569,37 @@ d_tests_expr_dawk_getline(
     uint32_t*                         _out
 )
 {
-    struct dj_parse_expr_term* term  = d_parse_expr_parser_term(_parser);
-    uint32_t                   end   = _token->offset + _token->length;
-    uint32_t                   kids[2];
-    uint32_t                   count = 0u;
-    bool                       file  = false;
-    struct dj_parse_expr_token next;
+    struct dj_parse_expr_term* term    = d_parse_expr_parser_term(_parser);
+    uint32_t                   end     = _token->offset + _token->length;
+    uint32_t                   kids[2] = {0};
+    bool                       file    = false;
+    struct dj_parse_expr_token next    = {0};
 
     (void)_ctx;
     (void)_left;
 
-    kids[0] = d_tests_expr_dawk_target(_parser, &end);
-    count   = (kids[0] != D_PARSE_EXPR_NO_NODE) ? 1u : 0u;
+    kids[0] = d_tests_expr_dawk_target(_parser,
+                                       &end);
+    uint32_t count = (kids[0] != D_PARSE_EXPR_NO_NODE) ? 1u : 0u;
 
     // `< file`: the file is one expression at concatenation's floor
-    if ( (d_parse_expr_peek(_parser, D_PARSE_EXPR_OPERATOR, 0u,
+    if ( (d_parse_expr_peek(_parser,
+                            D_PARSE_EXPR_OPERATOR,
+                            0u,
                             &next) > 0) &&
          (next.cls == C_LT) )
     {
         file = true;
-        (void)d_parse_expr_take(_parser, D_PARSE_EXPR_OPERATOR, 0u, &next);
+        (void)d_parse_expr_take(_parser,
+                                D_PARSE_EXPR_OPERATOR,
+                                0u,
+                                &next);
 
-        if (d_parse_expr_sub(_parser, 90, 0u, &kids[count]) < 0)
+        // the file's expression, read tighter than concatenation
+        if (d_parse_expr_sub(_parser,
+                             90,
+                             0u,
+                             &kids[count]) < 0)
         {
             return -1;
         }
@@ -1093,8 +1609,11 @@ d_tests_expr_dawk_getline(
         ++count;
     }
 
-    *_out = d_parse_expr_term_apply(term, (file) ? O_GETFILE : O_GETLINE,
-                                    kids, count, _token->offset,
+    *_out = d_parse_expr_term_apply(term,
+                                    (file) ? O_GETFILE : O_GETLINE,
+                                    kids,
+                                    count,
+                                    _token->offset,
                                     end - _token->offset);
 
     return (*_out != D_PARSE_EXPR_NO_NODE) ? 1 : -1;
@@ -1102,8 +1621,8 @@ d_tests_expr_dawk_getline(
 
 /*
 d_tests_expr_dawk_list
-  dawk's check: a bracketed list, `(i, j)`, stands only on `in`'s left (lane
-H, point 2; `print`'s argument list is the statement parser's).
+  dawk's check: a bracketed list, `(i, j)`, stands only on `in`'s left (the
+review of 11-05, point 2; `print`'s argument list is the statement parser's).
 */
 bool
 d_tests_expr_dawk_list(
@@ -1117,17 +1636,22 @@ d_tests_expr_dawk_list(
 
     (void)_ctx;
 
+    // each child of the list
     for (uint32_t i = 0u; i < node->count; ++i)
     {
         const struct dj_parse_expr_node* child =
             &_term->nodes[_term->args[node->first + i]];
 
+        // a group's parentheses are dropped, but for the left of `in`
         if ( (child->kind == D_PARSE_EXPR_NODE_APPLY) &&
              (child->op == O_GROUP)                   &&
-             ( (node->op != O_IN) || (i != 0u) ) )
+             ( (node->op != O_IN) ||
+               (i != 0u) ) )
         {
-            (void)d_parse_diag_emit(_sink, D_PARSE_SEVERITY_ERROR,
-                                    (uint16_t)D_PARSE_DIAG_DOMAIN_USER, 8u,
+            (void)d_parse_diag_emit(_sink,
+                                    D_PARSE_SEVERITY_ERROR,
+                                    (uint16_t)D_PARSE_DIAG_DOMAIN_USER,
+                                    8u,
                                     d_parse_span_make(child->offset,
                                                       child->length),
                                     "a bracketed list stands only before "
@@ -1155,7 +1679,7 @@ struct dj_tests_expr_dawk_op
 };
 
 // DAWK_OPS
-//   constant: the ladder of lane H's point 3, lowest first, as dawk's
+//   constant: the ladder of the review's point 3, lowest first, as dawk's
 // dparse.c has it.
 static const struct dj_tests_expr_dawk_op DAWK_OPS[] =
 {
@@ -1223,9 +1747,11 @@ d_tests_expr_dawk_custom(
     dj_parse_expr_custom_fn         _hook
 )
 {
-    struct dj_parse_expr_role role;
+    struct dj_parse_expr_role role = {0};
 
-    memset(&role, 0, sizeof(role));
+    memset(&role,
+           0,
+           sizeof(role));
     role.cls      = _class;
     role.position = _position;
     role.kind     = D_PARSE_EXPR_ROLE_CUSTOM;
@@ -1233,78 +1759,128 @@ d_tests_expr_dawk_custom(
     role.op       = _op;
     role.custom   = _hook;
 
-    return d_parse_expr_define_role(_s, &role);
+    return d_parse_expr_define_role(_s,
+                                    &role);
 }
 
-/*
-d_tests_expr_dawk_brackets
-  dawk's brackets: a group that is a list for more than one item, a call with
-no space before its bracket, an index after a name, and `?:`.
-*/
+/**
+ * @brief dawk's brackets: a group that is a list for more than one item, a call
+ *        with no space before its bracket, an index after a name, and `?:`.
+ *
+ * @param[in,out] _s  the signature.
+ * @return true when every definition held, false otherwise.
+ */
 static bool
 d_tests_expr_dawk_brackets(
     struct dj_parse_expr_signature* _s
 )
 {
-    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u, C_LP, "(",
-                                                                C_RP, ")");
-    struct dj_parse_expr_mixfix call  = d_tests_expr_mixfix_of(1u, C_LP, "(",
-                                                                C_RP, ")");
-    struct dj_parse_expr_mixfix index = d_tests_expr_mixfix_of(1u, C_LB, "[",
-                                                                C_RB, "]");
-    struct dj_parse_expr_mixfix cond  = d_tests_expr_mixfix_of(1u, C_QMARK,
-                                                                "?", C_COLON,
-                                                                ":");
+    struct dj_parse_expr_mixfix group = d_tests_expr_mixfix_of(0u,
+                                                               C_LP,
+                                                               "(",
+                                                               C_RP,
+                                                               ")");
+    struct dj_parse_expr_mixfix call  = d_tests_expr_mixfix_of(1u,
+                                                               C_LP,
+                                                               "(",
+                                                               C_RP,
+                                                               ")");
+    struct dj_parse_expr_mixfix index = d_tests_expr_mixfix_of(1u,
+                                                               C_LB,
+                                                               "[",
+                                                               C_RB,
+                                                               "]");
+    struct dj_parse_expr_mixfix cond  = d_tests_expr_mixfix_of(1u,
+                                                               C_QMARK,
+                                                               "?",
+                                                               C_COLON,
+                                                               ":");
 
-    d_tests_expr_list_of(&group, 1u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
-    d_tests_expr_list_of(&call, 0u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
-    d_tests_expr_list_of(&index, 1u, D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    d_tests_expr_list_of(&group,
+                         1u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    d_tests_expr_list_of(&call,
+                         0u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    d_tests_expr_list_of(&index,
+                         1u,
+                         D_PARSE_EXPR_ITEMS_UNBOUNDED);
     cond.tail = 1u;
 
-    // inside brackets `>` compares again, whatever the mode outside (F18)
+    // inside brackets `>` compares again, whatever the mode outside (the design
+    // of 11-06)
     group.hole_mode = 1u;
     call.hole_mode  = 1u;
     index.hole_mode = 1u;
 
-    return ( (d_parse_expr_define_mixfix(_s, O_GROUP, 0, 0u,
+    return ( (d_parse_expr_define_mixfix(_s,
+                                         O_GROUP,
+                                         0,
+                                         0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
-             (d_parse_expr_define_mixfix(_s, O_CALL, 160,
-                                         D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &call)) &&
-             (d_parse_expr_define_mixfix(_s, O_INDEX, 160,
-                                         D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &index)) &&
-             (d_parse_expr_define_mixfix(_s, O_COND, 20,
-                                         D_PARSE_EXPR_ASSOC_RIGHT, 0u,
-                                         &cond)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERAND,
-                                        O_GROUP, 0u)) &&
-             (d_parse_expr_define_token(_s, C_LP, D_PARSE_EXPR_OPERATOR,
+                                         &group))                        &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_CALL,
+                                         160,
+                                         D_PARSE_EXPR_ASSOC_LEFT,
+                                         0u,
+                                         &call))                         &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_INDEX,
+                                         160,
+                                         D_PARSE_EXPR_ASSOC_LEFT,
+                                         0u,
+                                         &index))                        &&
+             (d_parse_expr_define_mixfix(_s,
+                                         O_COND,
+                                         20,
+                                         D_PARSE_EXPR_ASSOC_RIGHT,
+                                         0u,
+                                         &cond))                         &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERAND,
+                                        O_GROUP,
+                                        0u))                             &&
+             (d_parse_expr_define_token(_s,
+                                        C_LP,
+                                        D_PARSE_EXPR_OPERATOR,
                                         O_CALL,
                                         ( D_PARSE_EXPR_ROLE_CALLEE |
                                           D_PARSE_EXPR_ROLE_ADJACENT ))) &&
-             (d_parse_expr_define_token(_s, C_LB, D_PARSE_EXPR_OPERATOR,
-                                        O_INDEX, D_PARSE_EXPR_ROLE_CALLEE)) &&
-             (d_parse_expr_define_token(_s, C_QMARK, D_PARSE_EXPR_OPERATOR,
-                                        O_COND, 0u)) );
+             (d_parse_expr_define_token(_s,
+                                        C_LB,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_INDEX,
+                                        D_PARSE_EXPR_ROLE_CALLEE))       &&
+             (d_parse_expr_define_token(_s,
+                                        C_QMARK,
+                                        D_PARSE_EXPR_OPERATOR,
+                                        O_COND,
+                                        0u)) );
 }
 
-/*
-d_tests_expr_dawk_ladder
-  One rung of DAWK_OPS: its operator and its token's role. `>` is there in
-mode 1 alone, so `print`'s mode, 2, reads it as the end of its list (lane
-H's point 5).
-*/
+/**
+ * @brief One rung of DAWK_OPS: its operator and its token's role.
+ *
+ * @param[in,out] _s  the signature.
+ * @param[in]     _r  the rung.
+ * @return true when both definitions held, false otherwise.
+ *
+ * `>` is there in mode 1 alone, so `print`'s mode, 2, reads it as the end of
+ * its list (the review of 11-05, point 5).
+ */
 static bool
 d_tests_expr_dawk_ladder(
     struct dj_parse_expr_signature*     _s,
     const struct dj_tests_expr_dawk_op* _r
 )
 {
-    struct dj_parse_expr_role role;
+    struct dj_parse_expr_role role = {0};
 
-    memset(&role, 0, sizeof(role));
+    memset(&role,
+           0,
+           sizeof(role));
     role.cls      = _r->cls;
     role.position = (_r->form == D_PARSE_EXPR_FORM_PREFIX)
                     ? D_PARSE_EXPR_OPERAND
@@ -1313,14 +1889,20 @@ d_tests_expr_dawk_ladder(
     role.op       = _r->op;
     role.modes    = (_r->op == O_GT) ? 1u : 0u;
 
-    return ( (d_parse_expr_define_op(_s, _r->op, _r->form, _r->precedence,
-                                     _r->assoc, _r->flags, _r->spelling)) &&
-             (d_parse_expr_define_role(_s, &role)) );
+    return ( (d_parse_expr_define_op(_s,
+                                     _r->op,
+                                     _r->form,
+                                     _r->precedence,
+                                     _r->assoc,
+                                     _r->flags,
+                                     _r->spelling)) &&
+             (d_parse_expr_define_role(_s,
+                                       &role)) );
 }
 
 /*
 d_tests_expr_dawk
-  dawk's expressions, from lane H's review of 11-05: the ladder of DAWK_OPS,
+  dawk's expressions, from the review of 11-05: the ladder of DAWK_OPS,
 concatenation by juxtaposition at 90, `| getline` at 80, the postfix steps
 at 140 taken only after an lvalue, `getline` beginning no concatenated
 operand, and the check that keeps a bracketed list before `in`.
@@ -1334,42 +1916,81 @@ d_tests_expr_dawk(
 
     d_parse_expr_signature_init_heap(_s);
 
+    // each of dawk's operators, by its ladder
     for (size_t i = 0u; i < sizeof(DAWK_OPS) / sizeof(DAWK_OPS[0]); ++i)
     {
         ok = ( (ok) &&
-               (d_tests_expr_dawk_ladder(_s, &DAWK_OPS[i])) );
+               (d_tests_expr_dawk_ladder(_s,
+                                         &DAWK_OPS[i])) );
     }
 
-    return ( (ok) &&
-             (d_parse_expr_define_atom(_s, C_NUM, 0u)) &&
-             (d_parse_expr_define_atom(_s, C_NAME,
+    return ( (ok)                                                   &&
+             (d_parse_expr_define_atom(_s,
+                                       C_NUM,
+                                       0u))                         &&
+             (d_parse_expr_define_atom(_s,
+                                       C_NAME,
                                        D_PARSE_EXPR_ROLE_CALLABLE)) &&
-             (d_parse_expr_define_op(_s, O_PIPEGET, D_PARSE_EXPR_FORM_INFIX,
-                                     80, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                     "| getline")) &&
-             (d_parse_expr_define_op(_s, O_CONCAT, D_PARSE_EXPR_FORM_INFIX,
-                                     90, D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_FLATTEN, "")) &&
-             (d_parse_expr_define_op(_s, O_POSTINC, D_PARSE_EXPR_FORM_POSTFIX,
-                                     140, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                     "++")) &&
-             (d_parse_expr_define_op(_s, O_POSTDEC, D_PARSE_EXPR_FORM_POSTFIX,
-                                     140, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                     "--")) &&
-             (d_tests_expr_dawk_brackets(_s)) &&
-             (d_tests_expr_dawk_custom(_s, C_INC, D_PARSE_EXPR_OPERATOR, 0u,
-                                       O_POSTINC, d_tests_expr_dawk_step)) &&
-             (d_tests_expr_dawk_custom(_s, C_DEC, D_PARSE_EXPR_OPERATOR, 0u,
-                                       O_POSTDEC, d_tests_expr_dawk_step)) &&
-             (d_tests_expr_dawk_custom(_s, C_BAR, D_PARSE_EXPR_OPERATOR, 0u,
-                                       O_PIPEGET, d_tests_expr_dawk_pipe)) &&
-             (d_tests_expr_dawk_custom(_s, C_GETLINE, D_PARSE_EXPR_OPERAND,
-                                       D_PARSE_EXPR_ROLE_NO_JUXTAPOSE, 0u,
-                                       d_tests_expr_dawk_getline)) &&
-             (d_parse_expr_juxtapose(_s, O_CONCAT, NULL, NULL)) &&
-             (d_parse_expr_signature_seal(_s, NULL)) );
+             (d_parse_expr_define_op(_s,
+                                     O_PIPEGET,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     80,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     0u,
+                                     "| getline"))                  &&
+             (d_parse_expr_define_op(_s,
+                                     O_CONCAT,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     90,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     ""))                           &&
+             (d_parse_expr_define_op(_s,
+                                     O_POSTINC,
+                                     D_PARSE_EXPR_FORM_POSTFIX,
+                                     140,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     0u,
+                                     "++"))                         &&
+             (d_parse_expr_define_op(_s,
+                                     O_POSTDEC,
+                                     D_PARSE_EXPR_FORM_POSTFIX,
+                                     140,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     0u,
+                                     "--"))                         &&
+             (d_tests_expr_dawk_brackets(_s))                       &&
+             (d_tests_expr_dawk_custom(_s,
+                                       C_INC,
+                                       D_PARSE_EXPR_OPERATOR,
+                                       0u,
+                                       O_POSTINC,
+                                       d_tests_expr_dawk_step))     &&
+             (d_tests_expr_dawk_custom(_s,
+                                       C_DEC,
+                                       D_PARSE_EXPR_OPERATOR,
+                                       0u,
+                                       O_POSTDEC,
+                                       d_tests_expr_dawk_step))     &&
+             (d_tests_expr_dawk_custom(_s,
+                                       C_BAR,
+                                       D_PARSE_EXPR_OPERATOR,
+                                       0u,
+                                       O_PIPEGET,
+                                       d_tests_expr_dawk_pipe))     &&
+             (d_tests_expr_dawk_custom(_s,
+                                       C_GETLINE,
+                                       D_PARSE_EXPR_OPERAND,
+                                       D_PARSE_EXPR_ROLE_NO_JUXTAPOSE,
+                                       0u,
+                                       d_tests_expr_dawk_getline))  &&
+             (d_parse_expr_juxtapose(_s,
+                                     O_CONCAT,
+                                     NULL,
+                                     NULL))                         &&
+             (d_parse_expr_signature_seal(_s,
+                                          NULL)) );
 }
-
 
 /*
 d_tests_expr_cases
@@ -1387,33 +2008,46 @@ d_tests_expr_cases(
 {
     bool ok = true;
 
+    // each case, parsed and printed
     for (size_t i = 0u; i < _count; ++i)
     {
-        static struct dj_tests_expr_run run;
-        struct dj_tests_expr_text       b;
+        static struct dj_tests_expr_run run = {0};
+        struct dj_tests_expr_text       b = {0};
 
-        memset(&run, 0, sizeof(run));
+        memset(&run,
+               0,
+               sizeof(run));
         run.options.mode = _mode;
-        (void)d_tests_expr_parse(&run, _sig, _cases[i].text, _lexer);
+        (void)d_tests_expr_parse(&run,
+                                 _sig,
+                                 _cases[i].text,
+                                 _lexer);
 
-        const char* got  = d_tests_expr_sexpr(&run.term, run.result.root, &b);
-        const bool  held = ( (run.status == D_PARSE_EXPR_OK)        &&
-                             (strcmp(got, _cases[i].term) == 0)     &&
+        const char* got  = d_tests_expr_sexpr(&run.term,
+                                              run.result.root,
+                                              &b);
+        const bool  held = ( (run.status == D_PARSE_EXPR_OK) &&
+                             (strcmp(got,
+                                     _cases[i].term) == 0)   &&
                              (d_parse_expr_term_verify(&run.term)) );
 
+        // a case that did not read as expected says how it read
         if (!held)
         {
             D_TEST_NOTE("'%s' read as %s (status %d), not %s",
-                        _cases[i].text, got, run.status, _cases[i].term);
+                        _cases[i].text,
+                        got,
+                        run.status,
+                        _cases[i].term);
         }
 
-        ok = (ok) && (held);
+        ok = ( (ok) &&
+               (held) );
         d_parse_expr_term_release(&run.term);
     }
 
     return ok;
 }
-
 
 /*
 d_tests_expr_errors
@@ -1430,16 +2064,23 @@ d_tests_expr_errors(
 {
     bool ok = true;
 
+    // each case, parsed for its error
     for (size_t i = 0u; i < _count; ++i)
     {
-        static struct dj_tests_expr_run run;
+        static struct dj_tests_expr_run run = {0};
 
-        memset(&run, 0, sizeof(run));
+        memset(&run,
+               0,
+               sizeof(run));
         run.options.error_order = _order;
-        (void)d_tests_expr_parse(&run, _sig, _cases[i].text, 0u);
+        (void)d_tests_expr_parse(&run,
+                                 _sig,
+                                 _cases[i].text,
+                                 0u);
 
         const struct dj_parse_diagnostic* told =
-            d_parse_diag_at(&run.sink, run.result.diag_index);
+            d_parse_diag_at(&run.sink,
+                            run.result.diag_index);
         const bool held =
             ( (run.status == D_PARSE_EXPR_ERROR)                    &&
               (run.result.domain == D_PARSE_DIAG_DOMAIN_EXPR)       &&
@@ -1451,16 +2092,20 @@ d_tests_expr_errors(
               (told->code == _cases[i].code)                        &&
               (d_parse_expr_term_verify(&run.term)) );
 
+        // a case that did not fail as expected says how it failed
         if (!held)
         {
             D_TEST_NOTE("'%s': status %d, code %u at %u+%u, %u errors",
-                        _cases[i].text, run.status, (unsigned)run.result.code,
+                        _cases[i].text,
+                        run.status,
+                        (unsigned)run.result.code,
                         (unsigned)run.result.span.offset,
                         (unsigned)run.result.span.length,
                         (unsigned)run.result.errors);
         }
 
-        ok = (ok) && (held);
+        ok = ( (ok) &&
+               (held) );
         d_parse_expr_term_release(&run.term);
     }
 
@@ -1489,11 +2134,12 @@ d_tests_expr_atom_name(
 
     (void)_ctx;
 
-    return (_write(_write_ctx, name, length) == length);
+    return (_write(_write_ctx,
+                   name,
+                   length) == length);
 }
 
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER
-
 
 // 1.7    Random terms
 //------------------------------------------------------------------------------
@@ -1513,10 +2159,14 @@ d_tests_expr_random(
     return (*_state >> 8) % _below;
 }
 
-/*
-d_tests_expr_gen_leaf
-  A random leaf: one of the names a to sin, or a number 0 to 4.
-*/
+/**
+ * @brief A random leaf: one of the names a to sin, or a number 0 to 4.
+ *
+ * @param[in,out] _t     the term, which gains the leaf.
+ * @param[in,out] _rng   the generator's state, advanced.
+ * @param[in]     _name  true for a name only; false for a name or a number.
+ * @return the leaf's index.
+ */
 static uint32_t
 d_tests_expr_gen_leaf(
     struct dj_parse_expr_term* _t,
@@ -1524,18 +2174,29 @@ d_tests_expr_gen_leaf(
     bool                       _name
 )
 {
-    const uint32_t pick = (_name) ? d_tests_expr_random(_rng, 14u)
-                                  : d_tests_expr_random(_rng, 19u);
+    const uint32_t pick = (_name) ? d_tests_expr_random(_rng,
+                                                        14u)
+                                  : d_tests_expr_random(_rng,
+                                                        19u);
 
-    return d_parse_expr_term_leaf(_t, (pick >= 14u) ? C_NUM : C_NAME, pick,
-                                  0u, 0u);
+    return d_parse_expr_term_leaf(_t,
+                                  (pick >= 14u) ? C_NUM : C_NAME,
+                                  pick,
+                                  0u,
+                                  0u);
 }
 
-/*
-d_tests_expr_gen_list
-  A random list: a call's arguments, an index's, a vector's items, or a
-matrix of two or three rows, as their node.
-*/
+/**
+ * @brief A random list: a call's arguments, an index's, a vector's items, or a
+ *        matrix of two or three rows, as their node.
+ *
+ * @param[in,out] _t      the term, which gains the nodes.
+ * @param[in,out] _rng    the generator's state, advanced.
+ * @param[in]     _depth  how deep its items may go.
+ * @param[in]     _kind   0 for a call, 1 for an index, 2 for a vector, 3 for a
+ *                        matrix.
+ * @return the list's node.
+ */
 static uint32_t
 d_tests_expr_gen_list(
     struct dj_parse_expr_term* _t,
@@ -1544,36 +2205,58 @@ d_tests_expr_gen_list(
     uint32_t                   _kind
 )
 {
-    uint32_t       c[4];
+    uint32_t       c[4] = {0};
     const uint32_t lead  = (_kind <= 1u) ? 1u : 0u;
-    const uint32_t items = (_kind == 1u) ? 1u + d_tests_expr_random(_rng, 2u)
-                                         : d_tests_expr_random(_rng, 4u);
+    const uint32_t items = (_kind == 1u) ? 1u + d_tests_expr_random(_rng,
+                                                                    2u)
+                                         : d_tests_expr_random(_rng,
+                                                               4u);
 
     // a call's callee is a name; an index's operand anything
     if (lead)
     {
-        c[0] = (_kind == 0u) ? d_tests_expr_gen_leaf(_t, _rng, true)
-                             : d_tests_expr_gen(_t, _rng, _depth);
+        c[0] = (_kind == 0u) ? d_tests_expr_gen_leaf(_t,
+                                                     _rng,
+                                                     true)
+                             : d_tests_expr_gen(_t,
+                                                _rng,
+                                                _depth);
     }
 
+    // a table of rows
     if (_kind == 3u)
     {
-        const uint32_t rows = 2u + d_tests_expr_random(_rng, 2u);
+        const uint32_t rows = 2u + d_tests_expr_random(_rng,
+                                                       2u);
 
+        // each row, of one to three items
         for (uint32_t r = 0u; r < rows; ++r)
         {
-            uint32_t       e[3];
-            const uint32_t n = 1u + d_tests_expr_random(_rng, 3u);
+            uint32_t       e[3] = {0};
+            const uint32_t n = 1u + d_tests_expr_random(_rng,
+                                                        3u);
 
+            // each item of the row
             for (uint32_t i = 0u; i < n; ++i)
             {
-                e[i] = d_tests_expr_gen(_t, _rng, _depth);
+                e[i] = d_tests_expr_gen(_t,
+                                        _rng,
+                                        _depth);
             }
 
-            c[r] = d_parse_expr_term_apply(_t, O_ROW, e, n, 0u, 0u);
+            c[r] = d_parse_expr_term_apply(_t,
+                                           O_ROW,
+                                           e,
+                                           n,
+                                           0u,
+                                           0u);
         }
 
-        const uint32_t m = d_parse_expr_term_apply(_t, O_MATRIX, c, rows, 0u,
+        const uint32_t m = d_parse_expr_term_apply(_t,
+                                                   O_MATRIX,
+                                                   c,
+                                                   rows,
+                                                   0u,
                                                    0u);
 
         _t->nodes[m].flags |= D_PARSE_EXPR_NODE_ROWS;
@@ -1581,23 +2264,33 @@ d_tests_expr_gen_list(
         return m;
     }
 
+    // each item of the list
     for (uint32_t i = 0u; i < items; ++i)
     {
-        c[lead + i] = d_tests_expr_gen(_t, _rng, _depth);
+        c[lead + i] = d_tests_expr_gen(_t,
+                                       _rng,
+                                       _depth);
     }
 
     return d_parse_expr_term_apply(_t,
                                    (_kind == 0u) ? O_CALL
                                  : (_kind == 1u) ? O_INDEX
                                                  : O_VECTOR,
-                                   c, lead + items, 0u, 0u);
+                                   c,
+                                   lead + items,
+                                   0u,
+                                   0u);
 }
 
-/*
-d_tests_expr_gen_chain
-  A random chain of one to three links, joined by `and` and flagged CHAIN,
-each operand between two links one node.
-*/
+/**
+ * @brief A random chain of one to three links, joined by `and` and flagged
+ *        CHAIN, each operand between two links one node.
+ *
+ * @param[in,out] _t      the term, which gains the nodes.
+ * @param[in,out] _rng    the generator's state, advanced.
+ * @param[in]     _depth  how deep its operands may go.
+ * @return the chain's node.
+ */
 static uint32_t
 d_tests_expr_gen_chain(
     struct dj_parse_expr_term* _t,
@@ -1607,21 +2300,33 @@ d_tests_expr_gen_chain(
 {
     static const uint32_t RELATIONS[6] = { O_EQ, O_NE, O_LT, O_LE, O_GT,
                                            O_GE };
-    const uint32_t        links        = 1u + d_tests_expr_random(_rng, 3u);
-    uint32_t              x[4];
+    const uint32_t        links        = 1u + d_tests_expr_random(_rng,
+                                                                  3u);
+    uint32_t              x[4] = {0};
     uint32_t              joined       = D_PARSE_EXPR_NO_NODE;
 
+    // each operand of the chain
     for (uint32_t i = 0u; i <= links; ++i)
     {
-        x[i] = d_tests_expr_gen(_t, _rng, _depth);
+        x[i] = d_tests_expr_gen(_t,
+                                _rng,
+                                _depth);
     }
 
+    // each link, joining two operands
     for (uint32_t i = 0u; i < links; ++i)
     {
         const uint32_t pair[2] = { x[i], x[i + 1u] };
-        const uint32_t link    = d_parse_expr_term_apply(
-            _t, RELATIONS[d_tests_expr_random(_rng, 6u)], pair, 2u, 0u, 0u);
+        const uint32_t link    =
+            d_parse_expr_term_apply(_t,
+                                    RELATIONS[d_tests_expr_random(_rng,
+                                                                  6u)],
+                                    pair,
+                                    2u,
+                                    0u,
+                                    0u);
 
+        // the first link starts the chain
         if (i == 0u)
         {
             joined = link;
@@ -1631,7 +2336,12 @@ d_tests_expr_gen_chain(
 
         const uint32_t both[2] = { joined, link };
 
-        joined = d_parse_expr_term_apply(_t, O_AND, both, 2u, 0u, 0u);
+        joined = d_parse_expr_term_apply(_t,
+                                         O_AND,
+                                         both,
+                                         2u,
+                                         0u,
+                                         0u);
         _t->nodes[joined].flags |= D_PARSE_EXPR_NODE_CHAIN;
     }
 
@@ -1649,44 +2359,72 @@ d_tests_expr_gen(
     uint32_t                   _depth
 )
 {
+    // leaves where the depth is spent, and now and then before
+    if ( (_depth == 0u) ||
+         (d_tests_expr_random(_rng,
+                              4u) == 0u) )
+    {
+        return d_tests_expr_gen_leaf(_t,
+                                     _rng,
+                                     false);
+    }
+
     static const uint32_t BINARY[8] = { O_ADD, O_SUB, O_MUL, O_DIV, O_POW,
                                         O_MOD, O_AND, O_OR };
     static const uint32_t UNARY[5]  = { O_NEG, O_POS, O_FACT, O_TRANS,
                                         O_NOT };
 
-    // leaves where the depth is spent, and now and then before
-    if ( (_depth == 0u) ||
-         (d_tests_expr_random(_rng, 4u) == 0u) )
-    {
-        return d_tests_expr_gen_leaf(_t, _rng, false);
-    }
+    const uint32_t form = d_tests_expr_random(_rng,
+                                              9u);
 
-    const uint32_t form = d_tests_expr_random(_rng, 9u);
-
+    // a binary operation
     if (form <= 1u)
     {
-        const uint32_t pair[2] = { d_tests_expr_gen(_t, _rng, _depth - 1u),
-                                   d_tests_expr_gen(_t, _rng, _depth - 1u) };
+        const uint32_t pair[2] = { d_tests_expr_gen(_t,
+                                                    _rng,
+                                                    _depth - 1u),
+                                   d_tests_expr_gen(_t,
+                                                    _rng,
+                                                    _depth - 1u) };
 
         return d_parse_expr_term_apply(_t,
-                                       BINARY[d_tests_expr_random(_rng, 8u)],
-                                       pair, 2u, 0u, 0u);
+                                       BINARY[d_tests_expr_random(_rng,
+                                                                  8u)],
+                                       pair,
+                                       2u,
+                                       0u,
+                                       0u);
     }
 
+    // a unary one
     if (form <= 3u)
     {
-        const uint32_t one = d_tests_expr_gen(_t, _rng, _depth - 1u);
+        const uint32_t one = d_tests_expr_gen(_t,
+                                              _rng,
+                                              _depth - 1u);
         const uint32_t op  = (form == 2u)
-                             ? UNARY[d_tests_expr_random(_rng, 5u)]
+                             ? UNARY[d_tests_expr_random(_rng,
+                                                         5u)]
                              : O_ABS;
 
-        return d_parse_expr_term_apply(_t, op, &one, 1u, 0u, 0u);
+        return d_parse_expr_term_apply(_t,
+                                       op,
+                                       &one,
+                                       1u,
+                                       0u,
+                                       0u);
     }
 
+    // a list
     if (form <= 7u)
     {
-        return d_tests_expr_gen_list(_t, _rng, _depth - 1u, form - 4u);
+        return d_tests_expr_gen_list(_t,
+                                     _rng,
+                                     _depth - 1u,
+                                     form - 4u);
     }
 
-    return d_tests_expr_gen_chain(_t, _rng, _depth - 1u);
+    return d_tests_expr_gen_chain(_t,
+                                  _rng,
+                                  _depth - 1u);
 }

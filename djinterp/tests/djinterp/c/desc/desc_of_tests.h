@@ -12,8 +12,19 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  EXPECTATIONS
+    ------------
+2.  THE KEEPER
+    ----------
+3.  THE LAYOUT
+    ----------
+*/
 
 #ifndef DJINTERP_TESTS_C_DESC_OF_TESTS_H
 #define DJINTERP_TESTS_C_DESC_OF_TESTS_H 1
@@ -27,50 +38,82 @@
 
 
 //==============================================================================
-// EXPECTATIONS
+// 1.  EXPECTATIONS
 //==============================================================================
 
-// what the suite expects of a build's prose: the default build's, with or
-// without articles
+
+// D_TESTS_OF_FULL_BUILD
+//   constant: 1 when the build's prose is the default build's, whose texts
+// the suite expects, with or without articles.
 #define D_TESTS_OF_FULL_BUILD                                                  \
-    ( D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS && (D_CFG_DESC_RING_MAX == 3) && \
+    ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) &&                                                    \
+      (D_CFG_DESC_RING_MAX == 3) &&                                            \
       (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
 
+// D_TESTS_OF_A
+//   constant: the article "a " where articles are on; else nothing.
 #if D_CFG_DESC_ARTICLES
-    #define D_TESTS_OF_A   "a "
+    #define D_TESTS_OF_A  "a "
+#else
+    #define D_TESTS_OF_A  ""
+#endif
+
+// D_TESTS_OF_AN
+//   constant: the article "an " where articles are on; else nothing.
+#if D_CFG_DESC_ARTICLES
     #define D_TESTS_OF_AN  "an "
 #else
-    #define D_TESTS_OF_A   ""
     #define D_TESTS_OF_AN  ""
 #endif
 
-// whether facts are built: where they are not, d_desc_facts says -1, and a
-// check of a fact holds for want of one
-#define D_TESTS_OF_FACTS  ( D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS )
-#define D_TESTS_OF_FACT(expr_)  ( (!D_TESTS_OF_FACTS) || (expr_) )
+// D_TESTS_OF_FACTS
+//   constant: 1 when facts are built; where they are not, d_desc_facts says
+// -1.
+#define D_TESTS_OF_FACTS                                                       \
+    ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
+
+// D_TESTS_OF_FACT
+//   macro: a fact's check, which holds for want of a fact where facts are not
+// built.
+#define D_TESTS_OF_FACT(expr_)                                                 \
+    ( (!D_TESTS_OF_FACTS) ||                                                   \
+      (expr_) )
 
 // D_TESTS_FACT
 //   macro: D_TEST_CHECK of a fact, which holds where facts are not built.
 #define D_TESTS_FACT(_suite, _expr)                                            \
-    D_TEST_CHECK((_suite), D_TESTS_OF_FACT(_expr))
+    D_TEST_CHECK((_suite),                                                     \
+                 D_TESTS_OF_FACT(_expr))
 
-// a size as the suite prints it
+// D_TESTS_OF_N
+//   macro: a size as the suite prints it.
 #define D_TESTS_OF_N(value_)  ((unsigned long long)(value_))
 
 // D_TESTS_OF_SAYS
 //   macro: a check that _text is _expected, which prints the text it got.
 #define D_TESTS_OF_SAYS(_suite, _name, _text, _expected)                       \
-    D_TEST_CHECK_MSG((_suite), (_name), strcmp((_text), (_expected)) == 0,     \
+    D_TEST_CHECK_MSG((_suite),                                                 \
+                     (_name),                                                  \
+                     strcmp((_text),                                           \
+                            (_expected)) == 0,                                 \
                      (_text))
 
 
 //==============================================================================
-// THE KEEPER
+// 2.  THE KEEPER
 //==============================================================================
-//   A machine that keeps each fact the sink wanted.
+// A machine that keeps each fact the sink wanted.
 
+
+// D_TESTS_OF_KEEP_MAX
+//   constant: the facts a keeper keeps, at most.
 #define D_TESTS_OF_KEEP_MAX  64u
 
+// dj_tests_of_keep
+//   struct: a keeper: the facts the sink wanted, as many as it holds, and
+// the levels entered.
 struct dj_tests_of_keep
 {
     struct dj_desc_fact facts[D_TESTS_OF_KEEP_MAX];
@@ -78,67 +121,129 @@ struct dj_tests_of_keep
     size_t              enters;
 };
 
-/*
-d_tests_of_facts
-  An object's facts, every layer and level, into a fresh keeper.
-*/
-int d_tests_of_facts(const struct dj_desc_type* _type,
-                     const void*                _object,
-                     struct dj_tests_of_keep*   _keep);
+/**
+ * @brief An object's facts, every layer and level, into a fresh keeper.
+ *
+ * @param[in]  _type    the type's description.
+ * @param[in]  _object  the object.
+ * @param[out] _keep    the keeper, emptied first.
+ * @return what d_desc_run_facts says.
+ */
+int
+d_tests_of_facts(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    struct dj_tests_of_keep*   _keep
+);
 
-/*
-d_tests_of_find
-  The first kept fact of a key at a depth, or null.
-*/
-const struct dj_desc_fact* d_tests_of_find(
+/**
+ * @brief The first kept fact of a key at a depth.
+ *
+ * @param[in] _keep   the keeper.
+ * @param[in] _key    the key.
+ * @param[in] _depth  the depth.
+ * @return the fact; null when none was kept.
+ */
+const struct dj_desc_fact*
+d_tests_of_find(
     const struct dj_tests_of_keep* _keep,
     const char*                    _key,
-    uint32_t                       _depth);
+    uint32_t                       _depth
+);
 
-/*
-d_tests_of_is, d_tests_of_flag, d_tests_of_text
-  1 when the kept fact of a key is the whole number (at a depth), the truth
-or the text (at depth 0) given; a null text asks for none.
-*/
-int d_tests_of_is(const struct dj_tests_of_keep* _keep,
-                  const char*                    _key,
-                  uint32_t                       _depth,
-                  unsigned long long             _value);
-int d_tests_of_flag(const struct dj_tests_of_keep* _keep,
-                    const char*                    _key,
-                    uint32_t                       _value);
-int d_tests_of_text(const struct dj_tests_of_keep* _keep,
-                    const char*                    _key,
-                    const char*                    _value);
+/**
+ * @brief Whether the kept fact of a key at a depth is the whole number given.
+ *
+ * @param[in] _keep   the keeper.
+ * @param[in] _key    the key.
+ * @param[in] _depth  the depth.
+ * @param[in] _value  the number.
+ * @return 1 when it is; else 0.
+ */
+int
+d_tests_of_is(
+    const struct dj_tests_of_keep* _keep,
+    const char*                    _key,
+    uint32_t                       _depth,
+    unsigned long long             _value
+);
 
-/*
-d_tests_of_say
-  An object's prose at a ring, every layer, into _text.
-*/
-int d_tests_of_say(const struct dj_desc_type* _type,
-                   const void*                _object,
-                   uint32_t                   _ring,
-                   char*                      _text,
-                   size_t                     _capacity);
+/**
+ * @brief Whether the kept fact of a key, at depth 0, is the truth given.
+ *
+ * @param[in] _keep   the keeper.
+ * @param[in] _key    the key.
+ * @param[in] _value  the truth, 0 or 1.
+ * @return 1 when it is; else 0.
+ */
+int
+d_tests_of_flag(
+    const struct dj_tests_of_keep* _keep,
+    const char*                    _key,
+    uint32_t                       _value
+);
+
+/**
+ * @brief Whether the kept fact of a key, at depth 0, is the text given.
+ *
+ * @param[in] _keep   the keeper.
+ * @param[in] _key    the key.
+ * @param[in] _value  the text; null asks for none.
+ * @return 1 when it is; else 0.
+ */
+int
+d_tests_of_text(
+    const struct dj_tests_of_keep* _keep,
+    const char*                    _key,
+    const char*                    _value
+);
+
+/**
+ * @brief An object's prose at a ring, every layer, into a buffer.
+ *
+ * @param[in]  _type      the type's description.
+ * @param[in]  _object    the object.
+ * @param[in]  _ring      the ring.
+ * @param[out] _text      the buffer.
+ * @param[in]  _capacity  the buffer's size.
+ * @return what d_desc_say says.
+ */
+int
+d_tests_of_say(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    uint32_t                   _ring,
+    char*                      _text,
+    size_t                     _capacity
+);
 
 
 //==============================================================================
-// THE LAYOUT
+// 3.  THE LAYOUT
 //==============================================================================
 
-/*
-d_tests_of_layout
-  A module's layout check, as a test of its own: _built says whether its
-describers are; _rows and _count are its rows as this program is built;
-_agree and _index are its d_desc_of_<module>_agrees's answer.
-*/
-void d_tests_of_layout(struct dj_test_suite*           _suite,
-                       const char*                     _module,
-                       int                             _built,
-                       const struct dj_desc_of_layout* _rows,
-                       size_t                          _count,
-                       int                             _agree,
-                       size_t                          _index);
+
+/**
+ * @brief A module's layout check, as a test of its own.
+ *
+ * @param[in,out] _suite   the suite.
+ * @param[in]     _module  the module's name.
+ * @param[in]     _built   nonzero when the module's describers are built.
+ * @param[in]     _rows    the module's rows, as this program is built.
+ * @param[in]     _count   the rows.
+ * @param[in]     _agree   what d_desc_of_<module>_agrees says.
+ * @param[in]     _index   the row it names when it disagrees.
+ */
+void
+d_tests_of_layout(
+    struct dj_test_suite*           _suite,
+    const char*                     _module,
+    int                             _built,
+    const struct dj_desc_of_layout* _rows,
+    size_t                          _count,
+    int                             _agree,
+    size_t                          _index
+);
 
 
 #endif  // DJINTERP_TESTS_C_DESC_OF_TESTS_H

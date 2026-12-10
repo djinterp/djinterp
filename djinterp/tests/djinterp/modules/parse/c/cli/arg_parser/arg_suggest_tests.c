@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_suggest_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_suggest_tests.h"  // corresponding header
 // std
@@ -621,8 +621,8 @@ static const char REACH_PLAIN[] =
  * @param[in,out] _parser  the parser.
  * @param[in]     _on      whether it is to make them.
  */
-static
-void d_tests_arg_suggest_switch(
+static void
+d_tests_arg_suggest_switch(
     struct dj_arg_parser* _parser,
     bool                  _on
 )
@@ -641,8 +641,8 @@ void d_tests_arg_suggest_switch(
  * @param[in,out] _parser  the parser.
  * @param[in]     _on      whether it would be to make them.
  */
-static
-void d_tests_arg_suggest_switch(
+static void
+d_tests_arg_suggest_switch(
     struct dj_arg_parser* _parser,
     bool                  _on
 )
@@ -663,8 +663,8 @@ void d_tests_arg_suggest_switch(
  * @param[in]     _case   the case.
  * @param[in]     _count  how many arguments it has.
  */
-static
-void d_tests_arg_suggest_line(
+static void
+d_tests_arg_suggest_line(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case,
     size_t                          _count
@@ -699,8 +699,8 @@ void d_tests_arg_suggest_line(
  * @param[in]     _on    whether the parser makes suggestions.
  * @return whether the run was made, its definitions and watches kept.
  */
-static
-bool d_tests_arg_suggest_case(
+static bool
+d_tests_arg_suggest_case(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case,
     bool                            _on
@@ -708,7 +708,7 @@ bool d_tests_arg_suggest_case(
 {
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
-    size_t                      count = 0u;
+    size_t                       count = 0u;
 
     // the arguments, up to the first that is not there
     while ( (count < (size_t)D_TESTS_ARG_CASE_ARGS) &&
@@ -757,8 +757,8 @@ bool d_tests_arg_suggest_case(
  * @param[in] _expected  the two passes' transcripts, in their order.
  * @return whether every case ran and both passes wrote what was expected.
  */
-static
-bool d_tests_arg_suggest_cases(
+static bool
+d_tests_arg_suggest_cases(
     const char*                     _name,
     const struct dj_tests_arg_case* _cases,
     size_t                          _count,
@@ -771,14 +771,15 @@ bool d_tests_arg_suggest_cases(
     for (size_t pass = 0u; pass < 2u; ++pass)
     {
         struct dj_arg_buffer written  = D_ARG_BUFFER_INIT;
-        char                what[64] = { 0 };
+        char                 what[64] = { 0 };
 
         // each case, on a run of its own
         for (size_t index = 0u; index < _count; ++index)
         {
-            held = d_tests_arg_suggest_case(&written,
-                                            &_cases[index],
-                                            (pass == 0u)) && held;
+            held = ( (d_tests_arg_suggest_case(&written,
+                                               &_cases[index],
+                                               (pass == 0u))) &&
+                     (held) );
         }
 
         (void)snprintf(what,
@@ -786,10 +787,11 @@ bool d_tests_arg_suggest_cases(
                        "%s%s",
                        _name,
                        (pass == 0u) ? "" : "_PLAIN");
-        held = ( (d_tests_arg_same(what,
-                                   d_arg_buffer_text(&written),
-                                   _expected[pass])) &&
-                 (written.failed == 0) ) && held;
+        held = ( ( (d_tests_arg_same(what,
+                                     d_arg_buffer_text(&written),
+                                     _expected[pass])) &&
+                   (written.failed == 0) ) &&
+                 (held) );
         d_arg_buffer_release(&written);
     }
 
@@ -806,8 +808,8 @@ bool d_tests_arg_suggest_cases(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s01(
+static void
+d_tests_arg_suggest_s01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -828,22 +830,22 @@ void d_tests_arg_suggest_s01(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -858,8 +860,8 @@ void d_tests_arg_suggest_s01(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -887,8 +889,8 @@ void d_tests_arg_suggest_s01(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -905,8 +907,8 @@ void d_tests_arg_suggest_s01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s02(
+static void
+d_tests_arg_suggest_s02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -927,22 +929,22 @@ void d_tests_arg_suggest_s02(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -957,8 +959,8 @@ void d_tests_arg_suggest_s02(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -986,8 +988,8 @@ void d_tests_arg_suggest_s02(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1004,8 +1006,8 @@ void d_tests_arg_suggest_s02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s04(
+static void
+d_tests_arg_suggest_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1026,22 +1028,22 @@ void d_tests_arg_suggest_s04(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1056,8 +1058,8 @@ void d_tests_arg_suggest_s04(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1085,8 +1087,8 @@ void d_tests_arg_suggest_s04(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1103,8 +1105,8 @@ void d_tests_arg_suggest_s04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s05(
+static void
+d_tests_arg_suggest_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1125,22 +1127,22 @@ void d_tests_arg_suggest_s05(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1155,8 +1157,8 @@ void d_tests_arg_suggest_s05(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1184,8 +1186,8 @@ void d_tests_arg_suggest_s05(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1202,8 +1204,8 @@ void d_tests_arg_suggest_s05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s06(
+static void
+d_tests_arg_suggest_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1224,22 +1226,22 @@ void d_tests_arg_suggest_s06(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1254,8 +1256,8 @@ void d_tests_arg_suggest_s06(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1283,8 +1285,8 @@ void d_tests_arg_suggest_s06(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1301,8 +1303,8 @@ void d_tests_arg_suggest_s06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s07(
+static void
+d_tests_arg_suggest_s07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1323,22 +1325,22 @@ void d_tests_arg_suggest_s07(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1353,8 +1355,8 @@ void d_tests_arg_suggest_s07(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1382,8 +1384,8 @@ void d_tests_arg_suggest_s07(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1400,8 +1402,8 @@ void d_tests_arg_suggest_s07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s08(
+static void
+d_tests_arg_suggest_s08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1422,22 +1424,22 @@ void d_tests_arg_suggest_s08(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1452,8 +1454,8 @@ void d_tests_arg_suggest_s08(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1481,8 +1483,8 @@ void d_tests_arg_suggest_s08(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1499,8 +1501,8 @@ void d_tests_arg_suggest_s08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s09(
+static void
+d_tests_arg_suggest_s09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1521,22 +1523,22 @@ void d_tests_arg_suggest_s09(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1551,8 +1553,8 @@ void d_tests_arg_suggest_s09(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1580,8 +1582,8 @@ void d_tests_arg_suggest_s09(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1598,8 +1600,8 @@ void d_tests_arg_suggest_s09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s10(
+static void
+d_tests_arg_suggest_s10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1620,22 +1622,22 @@ void d_tests_arg_suggest_s10(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1650,8 +1652,8 @@ void d_tests_arg_suggest_s10(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1679,8 +1681,8 @@ void d_tests_arg_suggest_s10(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1697,8 +1699,8 @@ void d_tests_arg_suggest_s10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s19(
+static void
+d_tests_arg_suggest_s19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1719,22 +1721,22 @@ void d_tests_arg_suggest_s19(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1749,8 +1751,8 @@ void d_tests_arg_suggest_s19(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1778,8 +1780,8 @@ void d_tests_arg_suggest_s19(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1796,8 +1798,8 @@ void d_tests_arg_suggest_s19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s20(
+static void
+d_tests_arg_suggest_s20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1818,22 +1820,22 @@ void d_tests_arg_suggest_s20(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1848,8 +1850,8 @@ void d_tests_arg_suggest_s20(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1877,8 +1879,8 @@ void d_tests_arg_suggest_s20(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1895,8 +1897,8 @@ void d_tests_arg_suggest_s20(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s30(
+static void
+d_tests_arg_suggest_s30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1917,22 +1919,22 @@ void d_tests_arg_suggest_s30(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -1947,8 +1949,8 @@ void d_tests_arg_suggest_s30(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -1976,8 +1978,8 @@ void d_tests_arg_suggest_s30(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -1994,8 +1996,8 @@ void d_tests_arg_suggest_s30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s31(
+static void
+d_tests_arg_suggest_s31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2016,22 +2018,22 @@ void d_tests_arg_suggest_s31(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2046,8 +2048,8 @@ void d_tests_arg_suggest_s31(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2075,8 +2077,8 @@ void d_tests_arg_suggest_s31(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2093,8 +2095,8 @@ void d_tests_arg_suggest_s31(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s32(
+static void
+d_tests_arg_suggest_s32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2115,22 +2117,22 @@ void d_tests_arg_suggest_s32(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2145,8 +2147,8 @@ void d_tests_arg_suggest_s32(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2174,8 +2176,8 @@ void d_tests_arg_suggest_s32(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2192,8 +2194,8 @@ void d_tests_arg_suggest_s32(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s33(
+static void
+d_tests_arg_suggest_s33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2214,22 +2216,22 @@ void d_tests_arg_suggest_s33(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2244,8 +2246,8 @@ void d_tests_arg_suggest_s33(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2273,8 +2275,8 @@ void d_tests_arg_suggest_s33(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2294,8 +2296,8 @@ void d_tests_arg_suggest_s33(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s34(
+static void
+d_tests_arg_suggest_s34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2316,22 +2318,22 @@ void d_tests_arg_suggest_s34(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2346,8 +2348,8 @@ void d_tests_arg_suggest_s34(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2375,8 +2377,8 @@ void d_tests_arg_suggest_s34(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2395,8 +2397,8 @@ void d_tests_arg_suggest_s34(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s35(
+static void
+d_tests_arg_suggest_s35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2417,22 +2419,22 @@ void d_tests_arg_suggest_s35(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2447,8 +2449,8 @@ void d_tests_arg_suggest_s35(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2476,8 +2478,8 @@ void d_tests_arg_suggest_s35(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2486,8 +2488,8 @@ void d_tests_arg_suggest_s35(
                                  NULL);
 
     struct dj_arg_command* const inner = d_arg_command_add_option_group(extras,
-                                                                       "Inner",
-                                                                       NULL);
+                                                                        "Inner",
+                                                                        NULL);
 
     (void)d_arg_command_add_flag(inner,
                                  "--deeper",
@@ -2502,8 +2504,8 @@ void d_tests_arg_suggest_s35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s25(
+static void
+d_tests_arg_suggest_s25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2524,22 +2526,22 @@ void d_tests_arg_suggest_s25(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2554,8 +2556,8 @@ void d_tests_arg_suggest_s25(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2583,8 +2585,8 @@ void d_tests_arg_suggest_s25(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2603,8 +2605,8 @@ void d_tests_arg_suggest_s25(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s26(
+static void
+d_tests_arg_suggest_s26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2625,22 +2627,22 @@ void d_tests_arg_suggest_s26(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2655,8 +2657,8 @@ void d_tests_arg_suggest_s26(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2684,8 +2686,8 @@ void d_tests_arg_suggest_s26(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2705,8 +2707,8 @@ void d_tests_arg_suggest_s26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s78(
+static void
+d_tests_arg_suggest_s78(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2727,22 +2729,22 @@ void d_tests_arg_suggest_s78(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -2757,8 +2759,8 @@ void d_tests_arg_suggest_s78(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -2786,8 +2788,8 @@ void d_tests_arg_suggest_s78(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -2805,8 +2807,8 @@ void d_tests_arg_suggest_s78(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s62(
+static void
+d_tests_arg_suggest_s62(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2826,8 +2828,8 @@ void d_tests_arg_suggest_s62(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s63(
+static void
+d_tests_arg_suggest_s63(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2835,8 +2837,8 @@ void d_tests_arg_suggest_s63(
     (void)_run;
 
     struct dj_arg_option* const u = d_arg_command_add_flag(_app,
-                                                          "--a_b_c_d",
-                                                          NULL);
+                                                           "--a_b_c_d",
+                                                           NULL);
 
     (void)d_arg_option_set_ignore_underscore(u,
                                              true);
@@ -2850,8 +2852,8 @@ void d_tests_arg_suggest_s63(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s64(
+static void
+d_tests_arg_suggest_s64(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2859,8 +2861,8 @@ void d_tests_arg_suggest_s64(
     (void)_run;
 
     struct dj_arg_option* const u = d_arg_command_add_flag(_app,
-                                                          "--a_b_c_d",
-                                                          NULL);
+                                                           "--a_b_c_d",
+                                                           NULL);
 
     (void)d_arg_option_set_ignore_case(u,
                                        true);
@@ -2874,8 +2876,8 @@ void d_tests_arg_suggest_s64(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s65(
+static void
+d_tests_arg_suggest_s65(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2883,8 +2885,8 @@ void d_tests_arg_suggest_s65(
     (void)_run;
 
     struct dj_arg_option* const u = d_arg_command_add_flag(_app,
-                                                          "--a_b_c_d",
-                                                          NULL);
+                                                           "--a_b_c_d",
+                                                           NULL);
 
     (void)d_arg_option_set_ignore_underscore(u,
                                              true);
@@ -3041,7 +3043,8 @@ the option compares names.
   - underscores compared as any character, unless the option ignores them, and
     case unless it ignores case, whichever it ignores
 */
-bool d_tests_arg_suggest_options(void)
+bool
+d_tests_arg_suggest_options(void)
 {
     // expected
     //   the transcripts of the two passes: with the parser's suggestions -
@@ -3068,8 +3071,8 @@ bool d_tests_arg_suggest_options(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s03(
+static void
+d_tests_arg_suggest_s03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3090,22 +3093,22 @@ void d_tests_arg_suggest_s03(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3120,8 +3123,8 @@ void d_tests_arg_suggest_s03(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3149,8 +3152,8 @@ void d_tests_arg_suggest_s03(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3167,8 +3170,8 @@ void d_tests_arg_suggest_s03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s13(
+static void
+d_tests_arg_suggest_s13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3189,22 +3192,22 @@ void d_tests_arg_suggest_s13(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3219,8 +3222,8 @@ void d_tests_arg_suggest_s13(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3248,8 +3251,8 @@ void d_tests_arg_suggest_s13(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3266,8 +3269,8 @@ void d_tests_arg_suggest_s13(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s23(
+static void
+d_tests_arg_suggest_s23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3288,22 +3291,22 @@ void d_tests_arg_suggest_s23(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3318,8 +3321,8 @@ void d_tests_arg_suggest_s23(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3347,8 +3350,8 @@ void d_tests_arg_suggest_s23(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3365,8 +3368,8 @@ void d_tests_arg_suggest_s23(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s36(
+static void
+d_tests_arg_suggest_s36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3387,22 +3390,22 @@ void d_tests_arg_suggest_s36(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3417,8 +3420,8 @@ void d_tests_arg_suggest_s36(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3446,8 +3449,8 @@ void d_tests_arg_suggest_s36(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3466,8 +3469,8 @@ void d_tests_arg_suggest_s36(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s37(
+static void
+d_tests_arg_suggest_s37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3488,22 +3491,22 @@ void d_tests_arg_suggest_s37(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3518,8 +3521,8 @@ void d_tests_arg_suggest_s37(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3547,8 +3550,8 @@ void d_tests_arg_suggest_s37(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3568,8 +3571,8 @@ void d_tests_arg_suggest_s37(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s11(
+static void
+d_tests_arg_suggest_s11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3590,22 +3593,22 @@ void d_tests_arg_suggest_s11(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3620,8 +3623,8 @@ void d_tests_arg_suggest_s11(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3649,8 +3652,8 @@ void d_tests_arg_suggest_s11(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3667,8 +3670,8 @@ void d_tests_arg_suggest_s11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s12(
+static void
+d_tests_arg_suggest_s12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3689,22 +3692,22 @@ void d_tests_arg_suggest_s12(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3719,8 +3722,8 @@ void d_tests_arg_suggest_s12(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3748,8 +3751,8 @@ void d_tests_arg_suggest_s12(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3766,8 +3769,8 @@ void d_tests_arg_suggest_s12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s22(
+static void
+d_tests_arg_suggest_s22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3788,22 +3791,22 @@ void d_tests_arg_suggest_s22(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3818,8 +3821,8 @@ void d_tests_arg_suggest_s22(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3847,8 +3850,8 @@ void d_tests_arg_suggest_s22(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3865,8 +3868,8 @@ void d_tests_arg_suggest_s22(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s18(
+static void
+d_tests_arg_suggest_s18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3887,22 +3890,22 @@ void d_tests_arg_suggest_s18(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -3917,8 +3920,8 @@ void d_tests_arg_suggest_s18(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -3946,8 +3949,8 @@ void d_tests_arg_suggest_s18(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -3964,8 +3967,8 @@ void d_tests_arg_suggest_s18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s38(
+static void
+d_tests_arg_suggest_s38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3986,22 +3989,22 @@ void d_tests_arg_suggest_s38(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -4016,8 +4019,8 @@ void d_tests_arg_suggest_s38(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -4045,8 +4048,8 @@ void d_tests_arg_suggest_s38(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -4063,8 +4066,8 @@ void d_tests_arg_suggest_s38(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s29(
+static void
+d_tests_arg_suggest_s29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4085,22 +4088,22 @@ void d_tests_arg_suggest_s29(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -4115,8 +4118,8 @@ void d_tests_arg_suggest_s29(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -4144,8 +4147,8 @@ void d_tests_arg_suggest_s29(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -4154,8 +4157,8 @@ void d_tests_arg_suggest_s29(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -4173,8 +4176,8 @@ void d_tests_arg_suggest_s29(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s39(
+static void
+d_tests_arg_suggest_s39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4195,22 +4198,22 @@ void d_tests_arg_suggest_s39(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -4225,8 +4228,8 @@ void d_tests_arg_suggest_s39(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -4254,8 +4257,8 @@ void d_tests_arg_suggest_s39(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -4264,8 +4267,8 @@ void d_tests_arg_suggest_s39(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -4283,8 +4286,8 @@ void d_tests_arg_suggest_s39(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s40(
+static void
+d_tests_arg_suggest_s40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4305,22 +4308,22 @@ void d_tests_arg_suggest_s40(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -4335,8 +4338,8 @@ void d_tests_arg_suggest_s40(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -4364,8 +4367,8 @@ void d_tests_arg_suggest_s40(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -4374,8 +4377,8 @@ void d_tests_arg_suggest_s40(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -4396,8 +4399,8 @@ void d_tests_arg_suggest_s40(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s70(
+static void
+d_tests_arg_suggest_s70(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4405,8 +4408,8 @@ void d_tests_arg_suggest_s70(
     (void)_run;
 
     struct dj_arg_command* const a = d_arg_command_add_subcommand(_app,
-                                                                 "a",
-                                                                 NULL);
+                                                                  "a",
+                                                                  NULL);
 
     (void)d_arg_command_add_subcommand(a,
                                        "b",
@@ -4424,8 +4427,8 @@ void d_tests_arg_suggest_s70(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s75(
+static void
+d_tests_arg_suggest_s75(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4445,8 +4448,8 @@ void d_tests_arg_suggest_s75(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s77(
+static void
+d_tests_arg_suggest_s77(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4466,8 +4469,8 @@ void d_tests_arg_suggest_s77(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s76(
+static void
+d_tests_arg_suggest_s76(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4593,7 +4596,8 @@ subcommand compares names, and those never offered.
   - a nested subcommand's name after its parent, and, from a subcommand, its
     parent's subcommands unless it keeps its own, and theirs in turn
 */
-bool d_tests_arg_suggest_commands(void)
+bool
+d_tests_arg_suggest_commands(void)
 {
     // expected
     //   the transcripts of the two passes: with the parser's suggestions -
@@ -4620,8 +4624,8 @@ bool d_tests_arg_suggest_commands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s50(
+static void
+d_tests_arg_suggest_s50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4641,8 +4645,8 @@ void d_tests_arg_suggest_s50(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s51(
+static void
+d_tests_arg_suggest_s51(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4662,8 +4666,8 @@ void d_tests_arg_suggest_s51(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s52(
+static void
+d_tests_arg_suggest_s52(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4683,8 +4687,8 @@ void d_tests_arg_suggest_s52(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s53(
+static void
+d_tests_arg_suggest_s53(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4704,8 +4708,8 @@ void d_tests_arg_suggest_s53(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s54(
+static void
+d_tests_arg_suggest_s54(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4728,8 +4732,8 @@ void d_tests_arg_suggest_s54(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s55(
+static void
+d_tests_arg_suggest_s55(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4749,8 +4753,8 @@ void d_tests_arg_suggest_s55(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s56(
+static void
+d_tests_arg_suggest_s56(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4770,8 +4774,8 @@ void d_tests_arg_suggest_s56(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s61(
+static void
+d_tests_arg_suggest_s61(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4791,8 +4795,8 @@ void d_tests_arg_suggest_s61(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s57(
+static void
+d_tests_arg_suggest_s57(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4815,8 +4819,8 @@ void d_tests_arg_suggest_s57(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s58(
+static void
+d_tests_arg_suggest_s58(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4828,8 +4832,8 @@ void d_tests_arg_suggest_s58(
                                  NULL);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -4911,7 +4915,8 @@ half the longer name, nearer than any other.
   - one edit in two letters, two in two, two in three, two in four
   - two names as near, neither named; one name as near by two ways, named
 */
-bool d_tests_arg_suggest_distances(void)
+bool
+d_tests_arg_suggest_distances(void)
 {
     // expected
     //   the transcripts of the two passes: with the parser's suggestions -
@@ -4938,8 +4943,8 @@ bool d_tests_arg_suggest_distances(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s14(
+static void
+d_tests_arg_suggest_s14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4960,22 +4965,22 @@ void d_tests_arg_suggest_s14(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -4990,8 +4995,8 @@ void d_tests_arg_suggest_s14(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5019,8 +5024,8 @@ void d_tests_arg_suggest_s14(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5037,8 +5042,8 @@ void d_tests_arg_suggest_s14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s15(
+static void
+d_tests_arg_suggest_s15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5059,22 +5064,22 @@ void d_tests_arg_suggest_s15(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5089,8 +5094,8 @@ void d_tests_arg_suggest_s15(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5118,8 +5123,8 @@ void d_tests_arg_suggest_s15(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5136,8 +5141,8 @@ void d_tests_arg_suggest_s15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s59(
+static void
+d_tests_arg_suggest_s59(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5145,15 +5150,15 @@ void d_tests_arg_suggest_s59(
     (void)_run;
 
     struct dj_arg_command* const a = d_arg_command_add_subcommand(_app,
-                                                                 "a",
-                                                                 NULL);
+                                                                  "a",
+                                                                  NULL);
 
     d_arg_command_set_fallthrough(a,
                                   true);
 
     struct dj_arg_command* const b = d_arg_command_add_subcommand(a,
-                                                                 "b",
-                                                                 NULL);
+                                                                  "b",
+                                                                  NULL);
 
     d_arg_command_set_fallthrough(b,
                                   true);
@@ -5170,8 +5175,8 @@ void d_tests_arg_suggest_s59(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s28(
+static void
+d_tests_arg_suggest_s28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5192,22 +5197,22 @@ void d_tests_arg_suggest_s28(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5222,8 +5227,8 @@ void d_tests_arg_suggest_s28(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5251,8 +5256,8 @@ void d_tests_arg_suggest_s28(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5261,8 +5266,8 @@ void d_tests_arg_suggest_s28(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -5281,8 +5286,8 @@ void d_tests_arg_suggest_s28(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s68(
+static void
+d_tests_arg_suggest_s68(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5303,22 +5308,22 @@ void d_tests_arg_suggest_s68(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5333,8 +5338,8 @@ void d_tests_arg_suggest_s68(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5362,8 +5367,8 @@ void d_tests_arg_suggest_s68(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5372,8 +5377,8 @@ void d_tests_arg_suggest_s68(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -5392,8 +5397,8 @@ void d_tests_arg_suggest_s68(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s71(
+static void
+d_tests_arg_suggest_s71(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5414,22 +5419,22 @@ void d_tests_arg_suggest_s71(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5444,8 +5449,8 @@ void d_tests_arg_suggest_s71(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5473,8 +5478,8 @@ void d_tests_arg_suggest_s71(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5491,8 +5496,8 @@ void d_tests_arg_suggest_s71(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s72(
+static void
+d_tests_arg_suggest_s72(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5513,22 +5518,22 @@ void d_tests_arg_suggest_s72(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5543,8 +5548,8 @@ void d_tests_arg_suggest_s72(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5572,8 +5577,8 @@ void d_tests_arg_suggest_s72(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5594,8 +5599,8 @@ void d_tests_arg_suggest_s72(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s74(
+static void
+d_tests_arg_suggest_s74(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5616,22 +5621,22 @@ void d_tests_arg_suggest_s74(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5646,8 +5651,8 @@ void d_tests_arg_suggest_s74(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5675,8 +5680,8 @@ void d_tests_arg_suggest_s74(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5696,8 +5701,8 @@ void d_tests_arg_suggest_s74(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s73(
+static void
+d_tests_arg_suggest_s73(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5720,8 +5725,8 @@ void d_tests_arg_suggest_s73(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s60(
+static void
+d_tests_arg_suggest_s60(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5729,8 +5734,8 @@ void d_tests_arg_suggest_s60(
     (void)_run;
 
     struct dj_arg_command* const s = d_arg_command_add_subcommand(_app,
-                                                                 "s",
-                                                                 NULL);
+                                                                  "s",
+                                                                  NULL);
 
     (void)d_arg_command_add_flag(s,
                                  "--in",
@@ -5745,8 +5750,8 @@ void d_tests_arg_suggest_s60(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s16(
+static void
+d_tests_arg_suggest_s16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5767,22 +5772,22 @@ void d_tests_arg_suggest_s16(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5797,8 +5802,8 @@ void d_tests_arg_suggest_s16(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5826,8 +5831,8 @@ void d_tests_arg_suggest_s16(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5844,8 +5849,8 @@ void d_tests_arg_suggest_s16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s41(
+static void
+d_tests_arg_suggest_s41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5866,22 +5871,22 @@ void d_tests_arg_suggest_s41(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5896,8 +5901,8 @@ void d_tests_arg_suggest_s41(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -5925,8 +5930,8 @@ void d_tests_arg_suggest_s41(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -5943,8 +5948,8 @@ void d_tests_arg_suggest_s41(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s24(
+static void
+d_tests_arg_suggest_s24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5965,22 +5970,22 @@ void d_tests_arg_suggest_s24(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -5995,8 +6000,8 @@ void d_tests_arg_suggest_s24(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -6024,8 +6029,8 @@ void d_tests_arg_suggest_s24(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -6042,8 +6047,8 @@ void d_tests_arg_suggest_s24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s21(
+static void
+d_tests_arg_suggest_s21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6064,22 +6069,22 @@ void d_tests_arg_suggest_s21(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -6094,8 +6099,8 @@ void d_tests_arg_suggest_s21(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -6123,8 +6128,8 @@ void d_tests_arg_suggest_s21(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -6143,8 +6148,8 @@ void d_tests_arg_suggest_s21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s42(
+static void
+d_tests_arg_suggest_s42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6165,22 +6170,22 @@ void d_tests_arg_suggest_s42(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -6195,8 +6200,8 @@ void d_tests_arg_suggest_s42(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -6224,8 +6229,8 @@ void d_tests_arg_suggest_s42(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -6234,8 +6239,8 @@ void d_tests_arg_suggest_s42(
                                  NULL);
 
     struct dj_arg_command* const lone = d_arg_command_add_subcommand(_app,
-                                                                    "lone",
-                                                                    NULL);
+                                                                     "lone",
+                                                                     NULL);
 
     (void)d_arg_command_add_flag(lone,
                                  "--quiet",
@@ -6255,8 +6260,8 @@ void d_tests_arg_suggest_s42(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s27(
+static void
+d_tests_arg_suggest_s27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6277,22 +6282,22 @@ void d_tests_arg_suggest_s27(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -6307,8 +6312,8 @@ void d_tests_arg_suggest_s27(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -6336,8 +6341,8 @@ void d_tests_arg_suggest_s27(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -6359,8 +6364,8 @@ void d_tests_arg_suggest_s27(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_suggest_s43(
+static void
+d_tests_arg_suggest_s43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6381,22 +6386,22 @@ void d_tests_arg_suggest_s43(
                                  NULL);
 
     struct dj_arg_option* const secret = d_arg_command_add_flag(_app,
-                                                               "--secret",
-                                                               NULL);
+                                                                "--secret",
+                                                                NULL);
 
     (void)d_arg_option_set_group(secret,
                                  "");
 
     struct dj_arg_option* const name = d_arg_command_add_flag(_app,
-                                                             "--Name",
-                                                             NULL);
+                                                              "--Name",
+                                                              NULL);
 
     (void)d_arg_option_set_ignore_case(name,
                                        true);
 
     struct dj_arg_option* const lname = d_arg_command_add_flag(_app,
-                                                              "--long_name",
-                                                              NULL);
+                                                               "--long_name",
+                                                               NULL);
 
     (void)d_arg_option_set_ignore_underscore(lname,
                                              true);
@@ -6411,8 +6416,8 @@ void d_tests_arg_suggest_s43(
                                  NULL);
 
     struct dj_arg_command* const start = d_arg_command_add_subcommand(_app,
-                                                                     "start",
-                                                                     NULL);
+                                                                      "start",
+                                                                      NULL);
 
     (void)d_arg_command_add_alias(start,
                                   "begin");
@@ -6440,8 +6445,8 @@ void d_tests_arg_suggest_s43(
                                true);
 
     struct dj_arg_command* const remote = d_arg_command_add_subcommand(_app,
-                                                                      "remote",
-                                                                      NULL);
+                                                                       "remote",
+                                                                       NULL);
 
     d_arg_command_set_fallthrough(remote,
                                   true);
@@ -6567,7 +6572,8 @@ arguments; the ends of a parse other than its last.
     positional, with positionals at the end; and nothing where extras are
     captured
 */
-bool d_tests_arg_suggest_reach(void)
+bool
+d_tests_arg_suggest_reach(void)
 {
     // expected
     //   the transcripts of the two passes: with the parser's suggestions -
@@ -6628,8 +6634,8 @@ static const size_t DISTANCE_LIMIT_COUNT =
  * @param[in] _b  the other.
  * @return the smaller.
  */
-static
-size_t d_tests_arg_suggest_smaller(
+static size_t
+d_tests_arg_suggest_smaller(
     size_t _a,
     size_t _b
 )
@@ -6646,8 +6652,8 @@ size_t d_tests_arg_suggest_smaller(
  * @param[in] _b  the second, at most as long.
  * @return the distance.
  */
-static
-size_t d_tests_arg_suggest_osa(
+static size_t
+d_tests_arg_suggest_osa(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 )
@@ -6674,11 +6680,11 @@ size_t d_tests_arg_suggest_osa(
                                    ((_a.data[i - 1u] != _b.data[j - 1u])
                                     ? 1u
                                     : 0u);
-            size_t       best    = d_tests_arg_suggest_smaller(
-                                       replace,
-                                       d_tests_arg_suggest_smaller(
-                                           table[i - 1u][j] + 1u,
-                                           table[i][j - 1u] + 1u));
+            size_t       best    =
+                d_tests_arg_suggest_smaller(replace,
+                                            d_tests_arg_suggest_smaller(
+                                                table[i - 1u][j] + 1u,
+                                                table[i][j - 1u] + 1u));
 
             // two neighbours swapped
             if ( (i > 1u)                             &&
@@ -6706,8 +6712,8 @@ size_t d_tests_arg_suggest_osa(
  * @param[in]     _b       the second.
  * @param[in,out] _misses  the mismatches so far; the first few printed.
  */
-static
-void d_tests_arg_suggest_pair(
+static void
+d_tests_arg_suggest_pair(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     size_t*             _misses
@@ -6720,10 +6726,10 @@ void d_tests_arg_suggest_pair(
     for (size_t at = 0u; at < DISTANCE_LIMIT_COUNT; ++at)
     {
         const size_t limit = DISTANCE_LIMITS[at];
-        const size_t want  = d_tests_arg_suggest_smaller(
-                                 whole,
-                                 d_tests_arg_suggest_smaller(limit,
-                                                             8u) + 1u);
+        const size_t want  =
+            d_tests_arg_suggest_smaller(whole,
+                                        d_tests_arg_suggest_smaller(limit,
+                                                                    8u) + 1u);
         const size_t got   = d_arg_internal_edit_distance(_a,
                                                           _b,
                                                           limit);
@@ -6760,8 +6766,8 @@ void d_tests_arg_suggest_pair(
  * @param[out] _out    receives its letters.
  * @return its length.
  */
-static
-size_t d_tests_arg_suggest_word(
+static size_t
+d_tests_arg_suggest_word(
     size_t _index,
     char*  _out
 )
@@ -6796,8 +6802,8 @@ size_t d_tests_arg_suggest_word(
  *
  * @param[in,out] _misses  the mismatches so far.
  */
-static
-void d_tests_arg_suggest_words(
+static void
+d_tests_arg_suggest_words(
     size_t* _misses
 )
 {
@@ -6832,8 +6838,8 @@ void d_tests_arg_suggest_words(
  * @param[in,out] _state  the sequence's state.
  * @return the number.
  */
-static
-size_t d_tests_arg_suggest_next(
+static size_t
+d_tests_arg_suggest_next(
     unsigned long* _state
 )
 {
@@ -6852,8 +6858,8 @@ size_t d_tests_arg_suggest_next(
  * @param[in,out] _length  its length.
  * @param[in,out] _state   the sequence's state.
  */
-static
-void d_tests_arg_suggest_edit(
+static void
+d_tests_arg_suggest_edit(
     char*          _word,
     size_t*        _length,
     unsigned long* _state
@@ -6919,8 +6925,8 @@ void d_tests_arg_suggest_edit(
  *
  * @param[in,out] _misses  the mismatches so far.
  */
-static
-void d_tests_arg_suggest_long(
+static void
+d_tests_arg_suggest_long(
     size_t* _misses
 )
 {
@@ -6978,7 +6984,8 @@ to past the reach of 8.
     apart than the limit among them
   - a limit past 8 taken as 8
 */
-bool d_tests_arg_suggest_edit_distance(void)
+bool
+d_tests_arg_suggest_edit_distance(void)
 {
     size_t misses = 0u;
 

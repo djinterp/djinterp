@@ -78,7 +78,7 @@ struct DRecordingSink
     DByteString data;
 
     void push_back(
-        byte _b
+        DByte _b
     )
     {
         data.push_back(_b);
@@ -107,9 +107,9 @@ struct DEncCustomLeaf
         _Sink& _sink
     ) const
     {
-        _sink.push_back(static_cast<byte>(0xAB));
-        _sink.push_back(static_cast<byte>(0xCD));
-        _sink.push_back(static_cast<byte>(0xEF));
+        _sink.push_back(static_cast<DByte>(0xAB));
+        _sink.push_back(static_cast<DByte>(0xCD));
+        _sink.push_back(static_cast<DByte>(0xEF));
 
         return;
     }

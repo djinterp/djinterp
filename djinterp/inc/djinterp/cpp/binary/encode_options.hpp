@@ -204,7 +204,8 @@ NS_INTERNAL
                     : ( i * 8 );
 
             _sink.push_back(
-                static_cast<byte>((_value >> shift) & static_cast<byte>(0xFF)));
+                static_cast<DByte>(
+                    (_value >> shift) & static_cast<DByte>(0xFF)));
         }
 
         return;
@@ -234,11 +235,11 @@ NS_INTERNAL
         while (_value >= 0x80u)
         {
             _sink.push_back(
-                static_cast<byte>((_value & 0x7Fu) | 0x80u));
+                static_cast<DByte>((_value & 0x7Fu) | 0x80u));
             _value >>= 7;
         }
 
-        _sink.push_back(static_cast<byte>(_value & 0x7Fu));
+        _sink.push_back(static_cast<DByte>(_value & 0x7Fu));
 
         return;
     }
@@ -358,7 +359,7 @@ encode_leaf_into(
     const Type& _value
 )
 {
-    _sink.push_back(_value ? static_cast<byte>(1) : static_cast<byte>(0));
+    _sink.push_back(_value ? static_cast<DByte>(1) : static_cast<DByte>(0));
 
     return;
 }

@@ -2952,8 +2952,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_DECOMP_H
-#define DJINTERP_C_MATH_DECOMP_H 1
+#ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_H
+#define DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_H 1
 
 // std
 #include <float.h>           // FLT_EPSILON ... LDBL_MAX: the families'
@@ -2971,7 +2971,7 @@ TABLE OF CONTENTS
 
 DECOMP_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_DECOMP_H
+#endif  // DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_H
 """
 
 DECOMP_OVERLOADS = [

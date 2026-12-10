@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_JSON_TESTS_H
@@ -56,16 +56,20 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-// The fixtures are the section units' alone: the runner sees only the tests
+// the fixtures are the section units' alone: the runner sees only the tests
 // and the spec.
 #ifndef DTEST_SPEC_MODE
 
 // 1.1    Constants
 //------------------------------------------------------------------------------
-// D_TESTS_JSON_EVENTS, D_TESTS_JSON_DIAGS
+// sizes
 //   constant: the most events a text here is read as, and the most
 // diagnostics a run's sink keeps.
+// D_TESTS_JSON_EVENTS
+//   constant: the most events a test records.
 #define D_TESTS_JSON_EVENTS  160u
+// D_TESTS_JSON_DIAGS
+//   constant: the most diagnostics a test's sink stores.
 #define D_TESTS_JSON_DIAGS   16u
 
 // D_TESTS_JSON_SCRATCH
@@ -92,35 +96,72 @@ struct dj_tests_json_run
 
 // 1.3    The fixtures' functions
 //------------------------------------------------------------------------------
-void d_tests_json_open(struct dj_tests_json_run* _run,
-                       const char*               _text,
-                       size_t                    _size,
-                       unsigned                  _options,
-                       bool                      _scratch);
-size_t d_tests_json_read_all(struct dj_tests_json_run* _run);
-bool d_tests_json_read(struct dj_tests_json_run* _run,
-                       const char*               _text,
-                       unsigned                  _options);
-int d_tests_json_last(const struct dj_tests_json_run* _run);
-bool d_tests_json_diag_is(const struct dj_tests_json_run* _run,
-                          uint32_t                        _index,
-                          uint16_t                        _code,
-                          int                             _severity,
-                          uint32_t                        _line,
-                          uint32_t                        _column);
-bool d_tests_json_message_is(const struct dj_tests_json_run* _run,
-                             uint32_t                        _index,
-                             const char*                     _message);
-bool d_tests_json_event_is(const struct dj_tests_json_run* _run,
-                           size_t                          _index,
-                           int                             _kind,
-                           uint32_t                        _depth,
-                           const char*                     _text);
-bool d_tests_json_span_is(const struct dj_parse_span* _span,
-                          uint32_t                    _offset,
-                          uint32_t                    _length,
-                          uint32_t                    _line,
-                          uint32_t                    _column);
+void
+d_tests_json_open(
+    struct dj_tests_json_run* _run,
+    const char*               _text,
+    size_t                    _size,
+    unsigned                  _options,
+    bool                      _scratch
+);
+
+size_t
+d_tests_json_read_all(
+    struct dj_tests_json_run* _run
+);
+
+bool
+d_tests_json_read(
+    struct dj_tests_json_run* _run,
+    const char*               _text,
+    unsigned                  _options
+);
+
+/**
+ * @brief The kind of the last event a run read.
+ *
+ * @param[in] _run  the run.
+ * @return the kind, or D_PARSE_JSON_EVENT_NONE where none was read.
+ */
+int
+d_tests_json_last(
+    const struct dj_tests_json_run* _run
+);
+
+bool
+d_tests_json_diag_is(
+    const struct dj_tests_json_run* _run,
+    uint32_t                        _index,
+    uint16_t                        _code,
+    int                             _severity,
+    uint32_t                        _line,
+    uint32_t                        _column
+);
+
+bool
+d_tests_json_message_is(
+    const struct dj_tests_json_run* _run,
+    uint32_t                        _index,
+    const char*                     _message
+);
+
+bool
+d_tests_json_event_is(
+    const struct dj_tests_json_run* _run,
+    size_t                          _index,
+    int                             _kind,
+    uint32_t                        _depth,
+    const char*                     _text
+);
+
+bool
+d_tests_json_span_is(
+    const struct dj_parse_span* _span,
+    uint32_t                    _offset,
+    uint32_t                    _length,
+    uint32_t                    _line,
+    uint32_t                    _column
+);
 
 #endif  // DTEST_SPEC_MODE
 
@@ -128,33 +169,84 @@ bool d_tests_json_span_is(const struct dj_parse_span* _span,
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-// One test per concern, each in its block's unit.
-bool d_tests_json_events_scalars(void);
-bool d_tests_json_events_containers(void);
-bool d_tests_json_events_spans(void);
-bool d_tests_json_events_after_end(void);
-bool d_tests_json_strings_escapes(void);
-bool d_tests_json_strings_scratch(void);
-bool d_tests_json_strings_utf8(void);
-bool d_tests_json_strings_surrogates(void);
-bool d_tests_json_numbers_grammar(void);
-bool d_tests_json_numbers_refused(void);
-bool d_tests_json_numbers_integers(void);
-bool d_tests_json_numbers_limits(void);
-bool d_tests_json_errors_structure(void);
-bool d_tests_json_errors_slips(void);
-bool d_tests_json_errors_strings(void);
-bool d_tests_json_errors_depth(void);
-bool d_tests_json_errors_incomplete(void);
-bool d_tests_json_tree_shape(void);
-bool d_tests_json_tree_lookup(void);
-bool d_tests_json_tree_spans(void);
-bool d_tests_json_tree_duplicates(void);
-bool d_tests_json_tree_storage(void);
-bool d_tests_json_rfc_accepted(void);
-bool d_tests_json_rfc_refused(void);
-bool d_tests_json_samples_help(void);
-bool d_tests_json_samples_set(void);
+// one test per concern, each in its block's unit.
+bool
+d_tests_json_events_scalars(void);
+
+bool
+d_tests_json_events_containers(void);
+
+bool
+d_tests_json_events_spans(void);
+
+bool
+d_tests_json_events_after_end(void);
+
+bool
+d_tests_json_strings_escapes(void);
+
+bool
+d_tests_json_strings_scratch(void);
+
+bool
+d_tests_json_strings_utf8(void);
+
+bool
+d_tests_json_strings_surrogates(void);
+
+bool
+d_tests_json_numbers_grammar(void);
+
+bool
+d_tests_json_numbers_refused(void);
+
+bool
+d_tests_json_numbers_integers(void);
+
+bool
+d_tests_json_numbers_limits(void);
+
+bool
+d_tests_json_errors_structure(void);
+
+bool
+d_tests_json_errors_slips(void);
+
+bool
+d_tests_json_errors_strings(void);
+
+bool
+d_tests_json_errors_depth(void);
+
+bool
+d_tests_json_errors_incomplete(void);
+
+bool
+d_tests_json_tree_shape(void);
+
+bool
+d_tests_json_tree_lookup(void);
+
+bool
+d_tests_json_tree_spans(void);
+
+bool
+d_tests_json_tree_duplicates(void);
+
+bool
+d_tests_json_tree_storage(void);
+
+bool
+d_tests_json_rfc_accepted(void);
+
+bool
+d_tests_json_rfc_refused(void);
+
+bool
+d_tests_json_samples_help(void);
+
+bool
+d_tests_json_samples_set(void);
 
 
 //==============================================================================
@@ -367,8 +459,11 @@ static const struct dj_test_module_spec d_tests_parse_json_module =
     NULL
 };
 
-// d_tests_parse_json_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_json_spec(void)

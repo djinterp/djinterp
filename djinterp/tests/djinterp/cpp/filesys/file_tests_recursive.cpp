@@ -58,41 +58,41 @@ namespace
 //           c.txt
 //
 // returns the root, or an invalid path on failure.
-path make_tree(
+DPath make_tree(
     const char* _name
 )
 {
-    error ec;
-    path  root = fs_test_path(_name);
-    path  sub;
-    path  deeper;
+    DError ec;
+    DPath  root = fs_test_path(_name);
+    DPath  sub;
+    DPath  deeper;
 
     remove_all(root, ec);
 
     if (!create_directory(root, ec))
     {
-        return path();
+        return DPath();
     }
 
-    sub = root / path("sub");
+    sub = root / DPath("sub");
 
     if (!create_directory(sub, ec))
     {
-        return path();
+        return DPath();
     }
 
-    deeper = sub / path("deeper");
+    deeper = sub / DPath("deeper");
 
     if (!create_directory(deeper, ec))
     {
-        return path();
+        return DPath();
     }
 
-    if ( (!fs_test_write(root / path("a.txt"), "a", 1))   ||
-         (!fs_test_write(sub / path("b.txt"), "b", 1))    ||
-         (!fs_test_write(deeper / path("c.txt"), "c", 1)) )
+    if ( (!fs_test_write(root / DPath("a.txt"), "a", 1))   ||
+         (!fs_test_write(sub / DPath("b.txt"), "b", 1))    ||
+         (!fs_test_write(deeper / DPath("c.txt"), "c", 1)) )
     {
-        return path();
+        return DPath();
     }
 
     return root;
@@ -116,11 +116,11 @@ void tests_fs_recursive(
     _suite.test("every entry in the tree is visited exactly once")
           .assert_([]() -> bool
           {
-              error ec(EIO);
-              path  root = make_tree("rec_walk_all");
-              int   files = 0;
-              int   dirs  = 0;
-              bool  ok;
+              DError ec(EIO);
+              DPath  root = make_tree("rec_walk_all");
+              int    files = 0;
+              int    dirs  = 0;
+              bool   ok;
 
               if (!root.valid())
               {
@@ -128,7 +128,7 @@ void tests_fs_recursive(
               }
 
               ok = walk(root,
-                        [&files, &dirs](const path&, unsigned, bool _is_dir)
+                        [&files, &dirs](const DPath&, unsigned, bool _is_dir)
                         {
                             if (_is_dir) { ++dirs; } else { ++files; }
                         },
@@ -146,8 +146,8 @@ void tests_fs_recursive(
     _suite.test("depth increases with nesting")
           .assert_([]() -> bool
           {
-              error    ec;
-              path     root = make_tree("rec_walk_depth");
+              DError   ec;
+              DPath    root = make_tree("rec_walk_depth");
               unsigned depth_a = 99;
               unsigned depth_b = 99;
               unsigned depth_c = 99;
@@ -159,11 +159,11 @@ void tests_fs_recursive(
               }
 
               walk(root,
-                   [&](const path& _p, unsigned _depth, bool)
+                   [&](const DPath& _p, unsigned _depth, bool)
                    {
-                       if (_p.filename() == path("a.txt")) { depth_a = _depth; }
-                       if (_p.filename() == path("b.txt")) { depth_b = _depth; }
-                       if (_p.filename() == path("c.txt")) { depth_c = _depth; }
+                       if (_p.filename() == DPath("a.txt")) { depth_a = _depth; }
+                       if (_p.filename() == DPath("b.txt")) { depth_b = _depth; }
+                       if (_p.filename() == DPath("c.txt")) { depth_c = _depth; }
                    },
                    ec);
 
@@ -177,8 +177,8 @@ void tests_fs_recursive(
     _suite.test("a directory is visited BEFORE its contents (pre-order)")
           .assert_([]() -> bool
           {
-              error                     ec;
-              path                      root = make_tree("rec_walk_order");
+              DError                     ec;
+              DPath                      root = make_tree("rec_walk_order");
               ::std::vector<::std::string> order;
               int                       index_sub = -1;
               int                       index_b   = -1;
@@ -191,7 +191,7 @@ void tests_fs_recursive(
               }
 
               walk(root,
-                   [&order](const path& _p, unsigned, bool)
+                   [&order](const DPath& _p, unsigned, bool)
                    {
                        order.push_back(::std::string(_p.filename().c_str()));
                    },
@@ -215,10 +215,10 @@ void tests_fs_recursive(
     _suite.test("the visitor receives full paths, not bare names")
           .assert_([]() -> bool
           {
-              error ec;
-              path  root = make_tree("rec_walk_paths");
-              bool  all_absolute = true;
-              bool  ok;
+              DError ec;
+              DPath  root = make_tree("rec_walk_paths");
+              bool   all_absolute = true;
+              bool   ok;
 
               if (!root.valid())
               {
@@ -226,7 +226,7 @@ void tests_fs_recursive(
               }
 
               walk(root,
-                   [&all_absolute](const path& _p, unsigned, bool)
+                   [&all_absolute](const DPath& _p, unsigned, bool)
                    {
                        if (!_p.is_absolute())
                        {
@@ -247,11 +247,11 @@ void tests_fs_recursive(
     _suite.test("is_directory is reported correctly per entry")
           .assert_([]() -> bool
           {
-              error ec;
-              path  root = make_tree("rec_walk_flags");
-              bool  sub_is_dir  = false;
-              bool  a_is_file   = false;
-              bool  ok;
+              DError ec;
+              DPath  root = make_tree("rec_walk_flags");
+              bool   sub_is_dir  = false;
+              bool   a_is_file   = false;
+              bool   ok;
 
               if (!root.valid())
               {
@@ -259,10 +259,10 @@ void tests_fs_recursive(
               }
 
               walk(root,
-                   [&](const path& _p, unsigned, bool _is_dir)
+                   [&](const DPath& _p, unsigned, bool _is_dir)
                    {
-                       if (_p.filename() == path("sub"))   { sub_is_dir = _is_dir; }
-                       if (_p.filename() == path("a.txt")) { a_is_file  = !_is_dir; }
+                       if (_p.filename() == DPath("sub"))   { sub_is_dir = _is_dir; }
+                       if (_p.filename() == DPath("a.txt")) { a_is_file  = !_is_dir; }
                    },
                    ec);
 
@@ -276,10 +276,10 @@ void tests_fs_recursive(
     _suite.test("an empty directory walks cleanly, visiting nothing")
           .assert_([]() -> bool
           {
-              error ec(EIO);
-              path  root = fs_test_path("rec_walk_empty");
-              int   count = 0;
-              bool  ok;
+              DError ec(EIO);
+              DPath  root = fs_test_path("rec_walk_empty");
+              int    count = 0;
+              bool   ok;
 
               remove_all(root, ec);
 
@@ -289,7 +289,7 @@ void tests_fs_recursive(
               }
 
               ok = walk(root,
-                        [&count](const path&, unsigned, bool) { ++count; },
+                        [&count](const DPath&, unsigned, bool) { ++count; },
                         ec);
 
               ok = ok && (!ec.failed()) && (count == 0);
@@ -302,11 +302,11 @@ void tests_fs_recursive(
     _suite.test("an unreadable root fails fast, with a reason")
           .assert_([]() -> bool
           {
-              error ec;
-              int   count = 0;
+              DError ec;
+              int    count = 0;
 
               return ( (!walk(fs_test_path("no_such_walk_root"),
-                              [&count](const path&, unsigned, bool) { ++count; },
+                              [&count](const DPath&, unsigned, bool) { ++count; },
                               ec)) &&
                        (ec.failed()) &&
                        (count == 0) );
@@ -315,10 +315,10 @@ void tests_fs_recursive(
     _suite.test("an invalid root is EINVAL")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               return ( (!walk(fs_test_invalid_path(),
-                              [](const path&, unsigned, bool) {},
+                              [](const DPath&, unsigned, bool) {},
                               ec)) &&
                        (ec.value() == EINVAL) );
           });
@@ -331,12 +331,12 @@ void tests_fs_recursive(
                       _b.test("a symlink CYCLE terminates and is not descended")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  root = make_tree("rec_walk_cycle");
-                            path  loop;
-                            int   visits = 0;
-                            bool  link_is_dir = true;
-                            bool  ok;
+                            DError ec;
+                            DPath  root = make_tree("rec_walk_cycle");
+                            DPath  loop;
+                            int    visits = 0;
+                            bool   link_is_dir = true;
+                            bool   ok;
 
                             if (!root.valid())
                             {
@@ -345,7 +345,7 @@ void tests_fs_recursive(
 
                             // point a link back at the tree root: following
                             // it would recurse without end
-                            loop = root / path("sub") / path("loop.symlink");
+                            loop = root / DPath("sub") / DPath("loop.symlink");
 
                             if (!create_symlink(root, loop, ec))
                             {
@@ -355,11 +355,11 @@ void tests_fs_recursive(
                             }
 
                             ok = walk(root,
-                                      [&](const path& _p, unsigned, bool _is_dir)
+                                      [&](const DPath& _p, unsigned, bool _is_dir)
                                       {
                                           ++visits;
 
-                                          if (_p.filename() == path("loop.symlink"))
+                                          if (_p.filename() == DPath("loop.symlink"))
                                           {
                                               link_is_dir = _is_dir;
                                           }
@@ -386,8 +386,8 @@ void tests_fs_recursive(
     _suite.test("a whole tree is removed, children and all")
           .assert_([]() -> bool
           {
-              error ec(EIO);
-              path  root = make_tree("rec_remove_tree");
+              DError ec(EIO);
+              DPath  root = make_tree("rec_remove_tree");
 
               if (!root.valid())
               {
@@ -402,8 +402,8 @@ void tests_fs_recursive(
     _suite.test("a single file is removed")
           .assert_([]() -> bool
           {
-              error ec;
-              path  p = fs_test_path("rec_remove_file.txt");
+              DError ec;
+              DPath  p = fs_test_path("rec_remove_file.txt");
 
               if (!fs_test_write(p, "x", 1))
               {
@@ -417,8 +417,8 @@ void tests_fs_recursive(
     _suite.test("an empty directory is removed")
           .assert_([]() -> bool
           {
-              error ec;
-              path  p = fs_test_path("rec_remove_empty");
+              DError ec;
+              DPath  p = fs_test_path("rec_remove_empty");
 
               remove_all(p, ec);
 
@@ -434,8 +434,8 @@ void tests_fs_recursive(
     _suite.test("removing something ALREADY GONE is SUCCESS, not ENOENT")
           .assert_([]() -> bool
           {
-              error ec(EIO);
-              path  p = fs_test_path("rec_remove_absent");
+              DError ec(EIO);
+              DPath  p = fs_test_path("rec_remove_absent");
 
               // idempotent by design, so cleanup can run twice
               return ( (remove_all(p, ec)) &&
@@ -445,8 +445,8 @@ void tests_fs_recursive(
     _suite.test("running it twice on a real tree also succeeds twice")
           .assert_([]() -> bool
           {
-              error ec;
-              path  root = make_tree("rec_remove_twice");
+              DError ec;
+              DPath  root = make_tree("rec_remove_twice");
 
               if (!root.valid())
               {
@@ -461,7 +461,7 @@ void tests_fs_recursive(
     _suite.test("plain remove() on an absent path DOES fail -- the contrast")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               // the same input, the opposite verdict: remove() reports the
               // absence, remove_all() forgives it
@@ -472,7 +472,7 @@ void tests_fs_recursive(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              error ec;
+              DError ec;
 
               return ( (!remove_all(fs_test_invalid_path(), ec)) &&
                        (ec.value() == EINVAL) );
@@ -484,18 +484,18 @@ void tests_fs_recursive(
                       _b.test("a symlink inside a tree is removed, its target is not")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  root   = make_tree("rec_remove_link");
-                            path  target = fs_test_path(D_CF_TEST_FILE);
-                            path  link;
-                            bool  ok;
+                            DError ec;
+                            DPath  root   = make_tree("rec_remove_link");
+                            DPath  target = fs_test_path(D_CF_TEST_FILE);
+                            DPath  link;
+                            bool   ok;
 
                             if (!root.valid())
                             {
                                 return false;
                             }
 
-                            link = root / path("outward.symlink");
+                            link = root / DPath("outward.symlink");
 
                             if (!create_symlink(target, link, ec))
                             {

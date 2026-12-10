@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
@@ -35,7 +35,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -48,10 +47,13 @@ NS_INTERNAL
     //   constant: the size of /big's body.
     static const std::size_t BIG = 100000u;
 
-    // answer
-    //   function: the response for a request's first line.
+    /*
+    answer
+      The response for a request's first line.
+    */
     static
-    std::string answer(
+    std::string
+    answer(
         const std::string& _request
     )
     {
@@ -77,11 +79,11 @@ NS_INTERNAL
                         'b');
         }
 
-        char      length[32];
-        const int digits = std::sprintf(length,
-                                        "%lu",
-                                        static_cast<unsigned long>(
-                                            body.size()));
+        char      length[32] = {};
+        const int digits     = std::sprintf(length,
+                                            "%lu",
+                                            static_cast<unsigned long>(
+                                                body.size()));
 
         return "HTTP/1.1 " + status + "\r\n"                          +
                "Content-Type: text/plain\r\n" + extra                 +
@@ -109,11 +111,14 @@ NS_INTERNAL
         bool              started;
     };
 
-    // serve_main
-    //   function: the server thread: per connection, reads the request's
-    // head and writes the answer.
+    /*
+    serve_main
+      The server thread: per connection, reads the request's head and writes the
+    answer.
+    */
     static
-    dj_thread_result_t serve_main(
+    dj_thread_result_t
+    serve_main(
         void* _server
     )
     {
@@ -131,7 +136,7 @@ NS_INTERNAL
             }
 
             std::string head;
-            char        chunk[512];
+            char        chunk[512] = {};
 
             // the request's head, up to its blank line
             while (head.find("\r\n\r\n") == std::string::npos)
@@ -158,11 +163,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: binds loopback and serves `_count` connections; then
-    // closes the acceptor and joins the thread.
+    /*
+    start
+      Binds the server to loopback and serves `_count` connections on a thread
+    of its own; says whether it started.
+    */
     static
-    bool start(
+    bool
+    start(
         http_server& _server,
         std::size_t  _count
     )
@@ -179,8 +187,14 @@ NS_INTERNAL
         return _server.started;
     }
 
+    /*
+    finish
+      Closes the acceptor, which ends a loop still waiting, and joins the thread
+    when start ran one.
+    */
     static
-    void finish(
+    void
+    finish(
         http_server& _server
     )
     {
@@ -196,31 +210,37 @@ NS_INTERNAL
         return;
     }
 
-    // url
-    //   function: a path on the server.
+    /*
+    url
+      A path on the server.
+    */
     static
-    std::string url(
+    std::string
+    url(
         const http_server& _server,
         const char*        _path
     )
     {
-        char      port[16];
-        const int digits = std::sprintf(port,
-                                        "%u",
-                                        static_cast<unsigned int>(
-                                            _server.acceptor
-                                                .local_endpoint().port));
+        char      port[16] = {};
+        const int digits   = std::sprintf(port,
+                                          "%u",
+                                          static_cast<unsigned int>(
+                                              _server.acceptor
+                                                  .local_endpoint().port));
 
         return "http://127.0.0.1:" +
                std::string(port,
                            static_cast<std::size_t>(digits)) + _path;
     }
 
-    // quiet
-    //   function: options that take no proxy, so the loopback is reached
-    // directly whatever the environment says.
+    /*
+    quiet
+      Options that take no proxy, so the loopback is reached directly whatever
+    the environment says.
+    */
     static
-    curl::options quiet()
+    curl::options
+    quiet()
     {
         curl::options options;
 
@@ -230,12 +250,12 @@ NS_INTERNAL
         return options;
     }
 
-    // counter, refuser, thrower, odd_thrower
-    //   struct: sinks: one that counts, one that ends the transfer, one
-    // that throws a std::runtime_error, one that throws an int.
+    // counter
+    //   struct: a sink that counts the bytes into a total of the caller's.
     struct counter
     {
-        explicit counter(
+        explicit
+        counter(
             std::size_t* _total
         )
             : total(_total)
@@ -255,6 +275,8 @@ NS_INTERNAL
         std::size_t* total;
     };
 
+    // refuser
+    //   struct: a sink that ends the transfer.
     struct refuser
     {
         bool operator()(
@@ -269,6 +291,8 @@ NS_INTERNAL
         }
     };
 
+    // thrower
+    //   struct: a sink that throws a std::runtime_error.
     struct thrower
     {
         bool operator()(
@@ -283,6 +307,8 @@ NS_INTERNAL
         }
     };
 
+    // odd_thrower
+    //   struct: a sink that throws an int.
     struct odd_thrower
     {
         bool operator()(
@@ -299,14 +325,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_curl_library
   Tests the following:
   - libcurl is available, reports a version, and speaks HTTP
   - the global state initializes, through ensure_global and scoped_global
 */
-bool tests_curl_library()
+bool
+tests_curl_library()
 {
     const curl::scoped_global global;
     bool                      result = true;
@@ -314,11 +340,11 @@ bool tests_curl_library()
     result = D_TESTS_NET_CHECK( (curl::available())            &&
                                 (curl::version_number() != 0u) &&
                                 (curl::version_string()[0] != '\0'),
-                               "libcurl is there, with a version") && result;
+                                "libcurl is there, with a version") && result;
     result = D_TESTS_NET_CHECK( (curl::ensure_global()) &&
                                 (global.ok())           &&
                                 (global.error() == net::transport_error::none),
-                               "the global state initializes") && result;
+                                "the global state initializes") && result;
 
     return result;
 }
@@ -329,7 +355,8 @@ tests_curl_perform
   - perform returns a 200, its fields, and the whole body
   - a missing path is a 404, still with no transport error
 */
-bool tests_curl_perform()
+bool
+tests_curl_perform()
 {
     internal::http_server server;
     net::request          hello;
@@ -355,10 +382,10 @@ bool tests_curl_perform()
                                 (got.status == 200)                       &&
                                 (got.body == "hello world")               &&
                                 (got.header("x-test") == "yes"),
-                               "a 200 with its field and body") && result;
+                                "a 200 with its field and body") && result;
     result = D_TESTS_NET_CHECK( (lost.error == net::transport_error::none) &&
                                 (lost.status == 404),
-                               "a 404 is not a transport error") && result;
+                                "a 404 is not a transport error") && result;
 
     return result;
 }
@@ -369,7 +396,8 @@ tests_curl_stream
   - perform_stream hands every byte of a 100000-byte body to the sink
   - a sink that returns false ends the transfer as a write error
 */
-bool tests_curl_stream()
+bool
+tests_curl_stream()
 {
     internal::http_server server;
     net::request          big;
@@ -402,7 +430,7 @@ bool tests_curl_stream()
                                 (whole == net::transport_error::none) &&
                                 (meta.status == 200)                  &&
                                 (total == internal::BIG),
-                               "every byte reaches the sink") && result;
+                                "every byte reaches the sink") && result;
     result = D_TESTS_NET_CHECK(ended == net::transport_error::write_error,
                                "a refusing sink is a write error") && result;
 
@@ -418,7 +446,8 @@ tests_curl_throwing_sink
   - one that is no std::exception arrives as itself from C++11, and below
     as a std::runtime_error saying so
 */
-bool tests_curl_throwing_sink()
+bool
+tests_curl_throwing_sink()
 {
     internal::http_server server;
     net::request          hello;
@@ -469,8 +498,8 @@ bool tests_curl_throwing_sink()
     internal::finish(server);
     result = D_TESTS_NET_CHECK( (started) &&
                                 (what == "boom"),
-                               "a sink's exception arrives with its "
-                               "message") && result;
+                                "a sink's exception arrives with its "
+                                "message") && result;
     result = D_TESTS_NET_CHECK(odd,
                                "an exception of no standard kind arrives as "
                                "the level allows") && result;
@@ -486,7 +515,8 @@ tests_curl_errors
     doesn't parse is malformed_url; neither has a status
   - transport errors have names
 */
-bool tests_curl_errors()
+bool
+tests_curl_errors()
 {
     internal::http_server closed;
     net::request          nowhere;
@@ -508,7 +538,7 @@ bool tests_curl_errors()
                                 (refused.error ==
                                  net::transport_error::could_not_connect) &&
                                 (refused.status == 0),
-                               "nothing listening is could_not_connect") &&
+                                "nothing listening is could_not_connect") &&
              result;
 
     // two URLs wrong in two ways: a scheme no one speaks, an unclosed [
@@ -526,12 +556,12 @@ bool tests_curl_errors()
     result = D_TESTS_NET_CHECK( (unspoken.error ==
                                  net::transport_error::unsupported_protocol) &&
                                 (unspoken.status == 0),
-                               "an unknown scheme is unsupported_protocol") &&
+                                "an unknown scheme is unsupported_protocol") &&
              result;
     result = D_TESTS_NET_CHECK( (malformed.error ==
                                  net::transport_error::malformed_url) &&
                                 (malformed.status == 0),
-                               "a URL that doesn't parse is malformed_url") &&
+                                "a URL that doesn't parse is malformed_url") &&
              result;
     result = D_TESTS_NET_CHECK( (net::to_string(
                                      net::transport_error::could_not_connect)
@@ -539,7 +569,7 @@ bool tests_curl_errors()
                                 (net::to_string(
                                      net::transport_error::malformed_url)
                                      [0] != '\0'),
-                               "transport errors have names") && result;
+                                "transport errors have names") && result;
 
     return result;
 }
@@ -550,7 +580,8 @@ tests_curl_errors_to_net
   - each of curl.h's errors maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool tests_curl_errors_to_net()
+bool
+tests_curl_errors_to_net()
 {
     struct mapping
     {
@@ -611,7 +642,8 @@ tests_curl_versions
   - where libcurl has HTTP/3, http_3 in the clear is HTTP/1.1; where it
     hasn't, http_3_only is an unsupported protocol
 */
-bool tests_curl_versions()
+bool
+tests_curl_versions()
 {
     internal::http_server server;
     net::request          hello;
@@ -661,18 +693,18 @@ bool tests_curl_versions()
                                 (old_one.status == 200)                      &&
                                 (old_one.version ==
                                  net::http_version::http_1_1),
-                               "HTTP/1.1 asked for, and said") && result;
+                                "HTTP/1.1 asked for, and said") && result;
     result = D_TESTS_NET_CHECK( (chosen.error == net::transport_error::none) &&
                                 (chosen.version ==
                                  net::http_version::http_1_1),
-                               "libcurl's choice in the clear is HTTP/1.1") &&
+                                "libcurl's choice in the clear is HTTP/1.1") &&
              result;
     result = D_TESTS_NET_CHECK( (!has_h2) ||
                                 ( (framed.error !=
                                    net::transport_error::none) &&
                                   (framed.version ==
                                    net::http_version::unknown) ),
-                               "HTTP/2's preface to HTTP/1.1 fails") &&
+                                "HTTP/2's preface to HTTP/1.1 fails") &&
              result;
     result = D_TESTS_NET_CHECK( (has_h3)
                                     ? ( (quick.error ==
@@ -682,9 +714,9 @@ bool tests_curl_versions()
                                     : (quick.error ==
                                        net::transport_error::
                                            unsupported_protocol),
-                               (has_h3)
-                                   ? "http_3 in the clear is HTTP/1.1"
-                                   : "http_3_only needs a libcurl with it") &&
+                                (has_h3)
+                                    ? "http_3 in the clear is HTTP/1.1"
+                                    : "http_3_only needs a libcurl with it") &&
              result;
 
     return result;
@@ -695,17 +727,25 @@ tests_curl_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_curl_spec()
+const struct dj_test_module_spec*
+tests_curl_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_curl_library, "library"),
-        D_TEST_CASE(tests_curl_perform, "perform"),
-        D_TEST_CASE(tests_curl_stream, "stream"),
-        D_TEST_CASE(tests_curl_throwing_sink, "throwing sinks"),
-        D_TEST_CASE(tests_curl_errors, "errors"),
-        D_TEST_CASE(tests_curl_errors_to_net, "errors to net"),
-        D_TEST_CASE(tests_curl_versions, "versions")
+        D_TEST_CASE(tests_curl_library,
+                    "library"),
+        D_TEST_CASE(tests_curl_perform,
+                    "perform"),
+        D_TEST_CASE(tests_curl_stream,
+                    "stream"),
+        D_TEST_CASE(tests_curl_throwing_sink,
+                    "throwing sinks"),
+        D_TEST_CASE(tests_curl_errors,
+                    "errors"),
+        D_TEST_CASE(tests_curl_errors_to_net,
+                    "errors to net"),
+        D_TEST_CASE(tests_curl_versions,
+                    "versions")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

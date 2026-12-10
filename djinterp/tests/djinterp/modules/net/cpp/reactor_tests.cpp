@@ -12,10 +12,9 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
-
 
 #if D_ENV_NET_HAS_EPOLL
 
@@ -38,7 +37,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -52,8 +50,8 @@ NS_INTERNAL
     struct remover
     {
         remover(
-            net::reactor*      _reactor,
-            int*               _calls,
+            net::reactor*           _reactor,
+            int*                    _calls,
             net::event_mask::value* _seen
         )
             : owner(_reactor),
@@ -78,9 +76,9 @@ NS_INTERNAL
         net::event_mask::value* seen;
     };
 
-    // echo
-    //   struct: the server's three callbacks: connections and closes are
-    // counted, data is sent straight back, and "bye" is answered and closes.
+    // echo_counts
+    //   struct: what the echo server's callbacks counted: connections, closes,
+    // and the bytes received.
     struct echo_counts
     {
         echo_counts()
@@ -94,6 +92,8 @@ NS_INTERNAL
         std::size_t received;
     };
 
+    // on_connect
+    //   struct: the echo server's on_connect: counts the connection.
     struct on_connect
     {
         void operator()(
@@ -109,6 +109,10 @@ NS_INTERNAL
         echo_counts* tallied;
     };
 
+    // on_data
+    //   struct: the echo server's on_data: counts the bytes and sends them
+    // straight back; "bye" is answered with "farewell", and the connection
+    // closes.
     struct on_data
     {
         void operator()(
@@ -140,6 +144,8 @@ NS_INTERNAL
         echo_counts* tallied;
     };
 
+    // on_close
+    //   struct: the echo server's on_close: counts the close.
     struct on_close
     {
         void operator()(
@@ -174,10 +180,13 @@ NS_INTERNAL
         bool                 started;
     };
 
-    // run_main
-    //   function: the server loop's thread.
+    /*
+    run_main
+      The server loop's thread.
+    */
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -195,14 +204,17 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // pause_ms
-    //   function: sleeps the calling thread.
+    /*
+    pause_ms
+      Sleeps the calling thread.
+    */
     static
-    void pause_ms(
+    void
+    pause_ms(
         long _milliseconds
     )
     {
-        struct timespec span;
+        struct timespec span = {};
 
         span.tv_sec  = static_cast<time_t>(_milliseconds / 1000L);
         span.tv_nsec = (_milliseconds % 1000L) * 1000000L;
@@ -214,13 +226,13 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_reactor_mask
   Tests the following:
   - event masks combine, intersect, and are tested by flag
 */
-bool tests_reactor_mask()
+bool
+tests_reactor_mask()
 {
     net::event_mask::value mask   = net::event_mask::readable;
     bool                   result = true;
@@ -249,7 +261,8 @@ tests_reactor_dispatch
   - with nothing ready, run_once returns at its timeout
   - a descriptor that is not registered cannot be modified or removed
 */
-bool tests_reactor_dispatch()
+bool
+tests_reactor_dispatch()
 {
     net::reactor           loop;
     int                    ends[2] = { -1, -1 };
@@ -311,10 +324,9 @@ tests_reactor_echo
   - "bye" is answered with "farewell" before the server closes; the
     client then sees the end of the stream
   - connects and closes are counted, and stop() ends run() cleanly
-  It runs past 75 lines because one running reactor and its connections
-serve every check.
 */
-bool tests_reactor_echo()
+bool
+tests_reactor_echo()
 {
     internal::running  live;
     net::tcp_connector connector;
@@ -440,13 +452,17 @@ tests_reactor_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_reactor_spec()
+const struct dj_test_module_spec*
+tests_reactor_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_reactor_mask, "event masks"),
-        D_TEST_CASE(tests_reactor_dispatch, "dispatch"),
-        D_TEST_CASE(tests_reactor_echo, "echo server")
+        D_TEST_CASE(tests_reactor_mask,
+                    "event masks"),
+        D_TEST_CASE(tests_reactor_dispatch,
+                    "dispatch"),
+        D_TEST_CASE(tests_reactor_echo,
+                    "echo server")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

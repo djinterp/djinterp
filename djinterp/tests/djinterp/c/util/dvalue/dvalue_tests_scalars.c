@@ -14,13 +14,25 @@
 
 // std
 #include <string.h>  // memcmp, strlen
+// djinterp
+#include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
 
 
-/*
-d_tests_dvalue_host_text
-  A host's hook: the object is a C string, and a NULL object has no text.
-*/
-static const char*
+/**
+ * @brief A host's hook, giving an object's text.
+ *
+ * @param[in]  _object      the object, a C string.
+ * @param[in]  _user        unused.
+ * @param[out] _out_length  receives the text's length.
+ * @return the text; NULL for a NULL object.
+ *
+ * The object is a C string; a NULL object has no text.
+ */
+static
+const char*
 d_tests_dvalue_host_text(
     void*   _object,
     void*   _user,
@@ -39,12 +51,16 @@ d_tests_dvalue_host_text(
     return (const char*)_object;
 }
 
-/*
-d_tests_dvalue_refuses
-  Whether `_length` bytes of `_text` are refused, a value holding "kept"
-left as it was.
-*/
-static bool
+/**
+ * @brief Whether `_length` bytes of `_text` are refused, a value holding "kept"
+ *        left as it was.
+ *
+ * @param[in] _text    the bytes.
+ * @param[in] _length  how many.
+ * @return true when they are.
+ */
+static
+bool
 d_tests_dvalue_refuses(
     const char* _text,
     size_t      _length
@@ -56,16 +72,23 @@ d_tests_dvalue_refuses(
     bool            ok     = false;
 
     d_value_init(&value);
-    ok = d_value_set_text(&value, "kept", 4u);
+    ok = d_value_set_text(&value,
+                          "kept",
+                          4u);
 
     if (ok)
     {
-        ok   = !d_value_set_text(&value, _text, _length);
-        kept = d_value_text(&value, &length);
-        ok   = ( (ok) &&
+        ok   = !d_value_set_text(&value,
+                                 _text,
+                                 _length);
+        kept = d_value_text(&value,
+                            &length);
+        ok   = ( (ok)           &&
                  (kept != NULL) &&
                  (length == 4u) &&
-                 (memcmp(kept, "kept", 4u) == 0) );
+                 (memcmp(kept,
+                         "kept",
+                         4u) == 0) );
     }
 
     d_value_clear(&value);
@@ -91,11 +114,14 @@ d_tests_dvalue_nothing(void)
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
     D_TEST_EXPECT(d_value_tag(NULL) == D_VALUE_NONE);
 
-    d_value_set_boolean(&value, true);
+    d_value_set_boolean(&value,
+                        true);
     d_value_clear(&value);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
-    D_TEST_REQUIRE(d_value_set_text(&value, "a", 1u));
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    "a",
+                                    1u));
     d_value_clear(&value);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
@@ -105,19 +131,25 @@ d_tests_dvalue_nothing(void)
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
     D_TEST_REQUIRE(d_value_set_table(&value));
-    D_TEST_REQUIRE(d_value_table_insert(&value, "k", 1u) != NULL);
+    D_TEST_REQUIRE(d_value_table_insert(&value,
+                                        "k",
+                                        1u) != NULL);
     d_value_clear(&value);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
-    d_value_set_extern(&value, &host);
+    d_value_set_extern(&value,
+                       &host);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_EXTERN);
     d_value_clear(&value);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
     d_value_init(NULL);
     d_value_clear(NULL);
-    d_value_set_integer(NULL, 1);
-    D_TEST_EXPECT(!d_value_set_text(NULL, "a", 1u));
+    d_value_set_integer(NULL,
+                        1);
+    D_TEST_EXPECT(!d_value_set_text(NULL,
+                                    "a",
+                                    1u));
     D_TEST_EXPECT(!d_value_set_list(NULL));
 
     return true;
@@ -142,32 +174,46 @@ d_tests_dvalue_numbers(void)
 
     d_value_init(&value);
 
-    d_value_set_boolean(&value, true);
+    d_value_set_boolean(&value,
+                        true);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_BOOLEAN);
-    D_TEST_EXPECT( (d_value_get_boolean(&value, &truth)) &&
+    D_TEST_EXPECT( (d_value_get_boolean(&value,
+                                        &truth)) &&
                    (truth) );
-    D_TEST_EXPECT(!d_value_get_integer(&value, &whole));
+    D_TEST_EXPECT(!d_value_get_integer(&value,
+                                       &whole));
 
-    d_value_set_integer(&value, INT64_MIN);
-    D_TEST_EXPECT( (d_value_get_integer(&value, &whole)) &&
+    d_value_set_integer(&value,
+                        INT64_MIN);
+    D_TEST_EXPECT( (d_value_get_integer(&value,
+                                        &whole)) &&
                    (whole == INT64_MIN) );
-    d_value_set_integer(&value, INT64_MAX);
-    D_TEST_EXPECT( (d_value_get_integer(&value, &whole)) &&
+    d_value_set_integer(&value,
+                        INT64_MAX);
+    D_TEST_EXPECT( (d_value_get_integer(&value,
+                                        &whole)) &&
                    (whole == INT64_MAX) );
 
     real = 9.5;
-    D_TEST_EXPECT(!d_value_get_real(&value, &real));
+    D_TEST_EXPECT(!d_value_get_real(&value,
+                                    &real));
     D_TEST_EXPECT(real == 9.5);
-    D_TEST_EXPECT(d_value_get_integer(&value, NULL));
+    D_TEST_EXPECT(d_value_get_integer(&value,
+                                      NULL));
 
-    d_value_set_real(&value, 2.5);
-    D_TEST_EXPECT( (d_value_get_real(&value, &real)) &&
+    d_value_set_real(&value,
+                     2.5);
+    D_TEST_EXPECT( (d_value_get_real(&value,
+                                     &real)) &&
                    (real == 2.5) );
     whole = 7;
-    D_TEST_EXPECT(!d_value_get_integer(&value, &whole));
+    D_TEST_EXPECT(!d_value_get_integer(&value,
+                                       &whole));
     D_TEST_EXPECT(whole == 7);
-    D_TEST_EXPECT(!d_value_get_boolean(&value, &truth));
-    D_TEST_EXPECT(d_value_text(&value, NULL) == NULL);
+    D_TEST_EXPECT(!d_value_get_boolean(&value,
+                                       &truth));
+    D_TEST_EXPECT(d_value_text(&value,
+                               NULL) == NULL);
 
     d_value_clear(&value);
 
@@ -194,33 +240,53 @@ d_tests_dvalue_text(void)
 
     d_value_init(&value);
 
-    D_TEST_REQUIRE(d_value_set_text(&value, mixed, sizeof(mixed) - 1u));
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    mixed,
+                                    sizeof(mixed) - 1u));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_TEXT);
-    text = d_value_text(&value, &length);
-    D_TEST_EXPECT( (text != NULL) &&
+    text = d_value_text(&value,
+                        &length);
+    D_TEST_EXPECT( (text != NULL)                 &&
                    (length == sizeof(mixed) - 1u) &&
-                   (memcmp(text, mixed, length) == 0) &&
+                   (memcmp(text,
+                           mixed,
+                           length) == 0)          &&
                    (text[length] == '\0') );
 
-    D_TEST_REQUIRE(d_value_set_text(&value, "", 0u));
-    text = d_value_text(&value, &length);
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    "",
+                                    0u));
+    text = d_value_text(&value,
+                        &length);
     D_TEST_EXPECT( (text != NULL) &&
                    (length == 0u) &&
                    (text[0] == '\0') );
-    D_TEST_REQUIRE(d_value_set_text(&value, NULL, 0u));
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    NULL,
+                                    0u));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_TEXT);
 
     // its own text, the middle of it
-    D_TEST_REQUIRE(d_value_set_text(&value, "abcdef", 6u));
-    text = d_value_text(&value, NULL);
-    D_TEST_REQUIRE(d_value_set_text(&value, text + 2, 3u));
-    text = d_value_text(&value, &length);
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    "abcdef",
+                                    6u));
+    text = d_value_text(&value,
+                        NULL);
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    text + 2,
+                                    3u));
+    text = d_value_text(&value,
+                        &length);
     D_TEST_EXPECT( (length == 3u) &&
-                   (memcmp(text, "cde", 4u) == 0) );
+                   (memcmp(text,
+                           "cde",
+                           4u) == 0) );
 
-    d_value_set_integer(&value, 1);
+    d_value_set_integer(&value,
+                        1);
     length = 99u;
-    D_TEST_EXPECT(d_value_text(&value, &length) == NULL);
+    D_TEST_EXPECT(d_value_text(&value,
+                               &length) == NULL);
     D_TEST_EXPECT(length == 0u);
 
     d_value_clear(&value);
@@ -242,26 +308,44 @@ d_tests_dvalue_text_refused
 bool
 d_tests_dvalue_text_refused(void)
 {
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\x80", 1u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("a\xbf" "b", 3u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xff", 1u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf5\x80\x80\x80", 4u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xc0\x80", 2u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xc1\xbf", 2u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe0\x80\x80", 3u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf0\x80\x80\x80", 4u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xed\xa0\x80", 3u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf4\x90\x80\x80", 4u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe2\x82", 2u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe2\x28\xa1", 3u));
-    D_TEST_EXPECT(d_tests_dvalue_refuses(NULL, 1u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\x80",
+                                         1u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("a\xbf" "b",
+                                         3u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xff",
+                                         1u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf5\x80\x80\x80",
+                                         4u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xc0\x80",
+                                         2u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xc1\xbf",
+                                         2u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe0\x80\x80",
+                                         3u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf0\x80\x80\x80",
+                                         4u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xed\xa0\x80",
+                                         3u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xf4\x90\x80\x80",
+                                         4u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe2\x82",
+                                         2u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses("\xe2\x28\xa1",
+                                         3u));
+    D_TEST_EXPECT(d_tests_dvalue_refuses(NULL,
+                                         1u));
 
     // the edges taken: U+007F, U+0080, U+D7FF, U+E000, U+10FFFF
-    D_TEST_EXPECT(!d_tests_dvalue_refuses("\x7f", 1u));
-    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xc2\x80", 2u));
-    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xed\x9f\xbf", 3u));
-    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xee\x80\x80", 3u));
-    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xf4\x8f\xbf\xbf", 4u));
+    D_TEST_EXPECT(!d_tests_dvalue_refuses("\x7f",
+                                          1u));
+    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xc2\x80",
+                                          2u));
+    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xed\x9f\xbf",
+                                          3u));
+    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xee\x80\x80",
+                                          3u));
+    D_TEST_EXPECT(!d_tests_dvalue_refuses("\xf4\x8f\xbf\xbf",
+                                          4u));
 
     return true;
 }
@@ -284,23 +368,37 @@ d_tests_dvalue_bytes(void)
 
     d_value_init(&value);
 
-    D_TEST_REQUIRE(d_value_set_bytes(&value, raw, sizeof(raw)));
+    D_TEST_REQUIRE(d_value_set_bytes(&value,
+                                     raw,
+                                     sizeof(raw)));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_BYTES);
-    bytes = d_value_bytes(&value, &length);
-    D_TEST_EXPECT( (bytes != NULL) &&
+    bytes = d_value_bytes(&value,
+                          &length);
+    D_TEST_EXPECT( (bytes != NULL)         &&
                    (length == sizeof(raw)) &&
-                   (memcmp(bytes, raw, length) == 0) );
-    D_TEST_EXPECT(d_value_text(&value, NULL) == NULL);
+                   (memcmp(bytes,
+                           raw,
+                           length) == 0) );
+    D_TEST_EXPECT(d_value_text(&value,
+                               NULL) == NULL);
 
-    D_TEST_REQUIRE(d_value_set_bytes(&value, NULL, 0u));
-    bytes = d_value_bytes(&value, &length);
+    D_TEST_REQUIRE(d_value_set_bytes(&value,
+                                     NULL,
+                                     0u));
+    bytes = d_value_bytes(&value,
+                          &length);
     D_TEST_EXPECT( (bytes != NULL) &&
                    (length == 0u) );
-    D_TEST_EXPECT(!d_value_set_bytes(&value, NULL, 2u));
+    D_TEST_EXPECT(!d_value_set_bytes(&value,
+                                     NULL,
+                                     2u));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_BYTES);
 
-    D_TEST_REQUIRE(d_value_set_text(&value, "t", 1u));
-    D_TEST_EXPECT(d_value_bytes(&value, &length) == NULL);
+    D_TEST_REQUIRE(d_value_set_text(&value,
+                                    "t",
+                                    1u));
+    D_TEST_EXPECT(d_value_bytes(&value,
+                                &length) == NULL);
     D_TEST_EXPECT(length == 0u);
 
     d_value_clear(&value);
@@ -329,26 +427,34 @@ d_tests_dvalue_extern(void)
 
     d_value_init(&value);
 
-    d_value_set_extern(&value, &host);
-    text = d_value_text(&value, &length);
+    d_value_set_extern(&value,
+                       &host);
+    text = d_value_text(&value,
+                        &length);
     D_TEST_EXPECT( (text == name) &&
                    (length == 4u) );
 
-    d_value_set_extern(&value, &bare);
+    d_value_set_extern(&value,
+                       &bare);
     length = 99u;
-    D_TEST_EXPECT(d_value_text(&value, &length) == NULL);
+    D_TEST_EXPECT(d_value_text(&value,
+                               &length) == NULL);
     D_TEST_EXPECT(length == 0u);
 
-    d_value_set_extern(&value, &empty);
+    d_value_set_extern(&value,
+                       &empty);
     length = 99u;
-    D_TEST_EXPECT(d_value_text(&value, &length) == NULL);
+    D_TEST_EXPECT(d_value_text(&value,
+                               &length) == NULL);
     D_TEST_EXPECT(length == 0u);
 
-    d_value_set_extern(&value, NULL);
+    d_value_set_extern(&value,
+                       NULL);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
 
     // the object is the host's: clearing leaves it
-    d_value_set_extern(&value, &host);
+    d_value_set_extern(&value,
+                       &host);
     d_value_clear(&value);
     D_TEST_EXPECT(strlen(name) == 4u);
 

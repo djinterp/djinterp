@@ -10,30 +10,33 @@
 * path:      /tests/djinterp/c/functional/compose_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_COMPOSE_HELPERS_
 #define DJINTERP_TESTS_COMPOSE_HELPERS_ 1
 
+//==============================================================================
+// 1.  TRANSFORMER HELPERS
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             TRANSFORMER HELPERS                                         ///
-///////////////////////////////////////////////////////////////////////////////
-
-// transform_double
-//   helper: doubles an integer value.
-// Returns false if _input or _output is NULL.
-static inline
-bool transform_double(
+/**
+ * @brief A transformer that doubles an int.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  unused.
+ * @return true, or false if _input or _output is NULL.
+ */
+static
+inline
+bool
+transform_double(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-
     (void)_context;
 
     if ( (!_input) ||
@@ -42,27 +45,31 @@ bool transform_double(
         return false;
     }
 
-    in  = (const int*)_input;
-    out = (int*)_output;
+    const int* in  = (const int*)_input;
+    int*       out = (int*)_output;
 
     *out = (*in) * 2;
 
     return true;
 }
 
-// transform_add_10
-//   helper: adds 10 to an integer value.
-// Returns false if _input or _output is NULL.
-static inline
-bool transform_add_10(
+/**
+ * @brief A transformer that adds 10 to an int.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  unused.
+ * @return true, or false if _input or _output is NULL.
+ */
+static
+inline
+bool
+transform_add_10(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-
     (void)_context;
 
     if ( (!_input) ||
@@ -71,27 +78,31 @@ bool transform_add_10(
         return false;
     }
 
-    in  = (const int*)_input;
-    out = (int*)_output;
+    const int* in  = (const int*)_input;
+    int*       out = (int*)_output;
 
     *out = (*in) + 10;
 
     return true;
 }
 
-// transform_negate
-//   helper: negates an integer value.
-// Returns false if _input or _output is NULL.
-static inline
-bool transform_negate(
+/**
+ * @brief A transformer that negates an int.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  unused.
+ * @return true, or false if _input or _output is NULL.
+ */
+static
+inline
+bool
+transform_negate(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-
     (void)_context;
 
     if ( (!_input) ||
@@ -100,28 +111,31 @@ bool transform_negate(
         return false;
     }
 
-    in  = (const int*)_input;
-    out = (int*)_output;
+    const int* in  = (const int*)_input;
+    int*       out = (int*)_output;
 
     *out = -(*in);
 
     return true;
 }
 
-// transform_multiply_by_context
-//   helper: multiplies an integer by the int value provided through
-// _context. Returns false if any pointer is NULL.
-static inline
-bool transform_multiply_by_context(
+/**
+ * @brief A transformer that multiplies an int by the int _context points to.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  the factor, an int.
+ * @return true, or false if any pointer is NULL.
+ */
+static
+inline
+bool
+transform_multiply_by_context(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-    const int* multiplier;
-
     if ( (!_input)  ||
          (!_output) ||
          (!_context) )
@@ -129,29 +143,32 @@ bool transform_multiply_by_context(
         return false;
     }
 
-    in         = (const int*)_input;
-    out        = (int*)_output;
-    multiplier = (const int*)_context;
+    const int* in         = (const int*)_input;
+    int*       out        = (int*)_output;
+    const int* multiplier = (const int*)_context;
 
     *out = (*in) * (*multiplier);
 
     return true;
 }
 
-// transform_add_context
-//   helper: adds the int value provided through _context to an integer.
-// Returns false if any pointer is NULL.
-static inline
-bool transform_add_context(
+/**
+ * @brief A transformer that adds the int _context points to to an int.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  the addend, an int.
+ * @return true, or false if any pointer is NULL.
+ */
+static
+inline
+bool
+transform_add_context(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-    const int* addend;
-
     if ( (!_input)  ||
          (!_output) ||
          (!_context) )
@@ -159,19 +176,27 @@ bool transform_add_context(
         return false;
     }
 
-    in     = (const int*)_input;
-    out    = (int*)_output;
-    addend = (const int*)_context;
+    const int* in     = (const int*)_input;
+    int*       out    = (int*)_output;
+    const int* addend = (const int*)_context;
 
     *out = (*in) + (*addend);
 
     return true;
 }
 
-// transform_always_fails
-//   helper: transformer that always returns false regardless of input.
-static inline
-bool transform_always_fails(
+/**
+ * @brief A transformer that always fails.
+ *
+ * @param[in]  _input    unused.
+ * @param[out] _output   unused.
+ * @param[in]  _context  unused.
+ * @return false.
+ */
+static
+inline
+bool
+transform_always_fails(
     const void* _input,
     void*       _output,
     void*       _context
@@ -184,19 +209,23 @@ bool transform_always_fails(
     return false;
 }
 
-// transform_identity
-//   helper: copies the input int directly to output (identity transform).
-// Returns false if _input or _output is NULL.
-static inline
-bool transform_identity(
+/**
+ * @brief A transformer that copies an int unchanged.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the int.
+ * @param[in]  _context  unused.
+ * @return true, or false if _input or _output is NULL.
+ */
+static
+inline
+bool
+transform_identity(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-
     (void)_context;
 
     if ( (!_input) ||
@@ -205,27 +234,31 @@ bool transform_identity(
         return false;
     }
 
-    in  = (const int*)_input;
-    out = (int*)_output;
+    const int* in  = (const int*)_input;
+    int*       out = (int*)_output;
 
     *out = *in;
 
     return true;
 }
 
-// transform_square
-//   helper: squares an integer value.
-// Returns false if _input or _output is NULL.
-static inline
-bool transform_square(
+/**
+ * @brief A transformer that squares an int.
+ *
+ * @param[in]  _input    the int.
+ * @param[out] _output   receives the result, an int.
+ * @param[in]  _context  unused.
+ * @return true, or false if _input or _output is NULL.
+ */
+static
+inline
+bool
+transform_square(
     const void* _input,
     void*       _output,
     void*       _context
 )
 {
-    const int* in;
-    int*       out;
-
     (void)_context;
 
     if ( (!_input) ||
@@ -234,47 +267,51 @@ bool transform_square(
         return false;
     }
 
-    in  = (const int*)_input;
-    out = (int*)_output;
+    const int* in  = (const int*)_input;
+    int*       out = (int*)_output;
 
     *out = (*in) * (*in);
 
     return true;
 }
 
+//==============================================================================
+// 2.  CONSUMER HELPERS
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONSUMER HELPERS                                             ///
-///////////////////////////////////////////////////////////////////////////////
-
-// consumer_context
+// dj_test_consumer_context
 //   struct: accumulator context for consumer testing.
-struct consumer_context
+struct dj_test_consumer_context
 {
     int sum;
     int count;
 };
 
-// consumer_accumulate
-//   helper: adds integer element value to the context's running sum and
-// increments the context's count. Does nothing if either pointer is NULL.
-static inline
-void consumer_accumulate(
+/**
+ * @brief A consumer that adds an int to the context's sum and counts it; it
+ *        does nothing if either pointer is NULL.
+ *
+ * @param[in]     _element  the int.
+ * @param[in,out] _context  the running sum and count, a
+ *                          dj_test_consumer_context.
+ */
+static
+inline
+void
+consumer_accumulate(
     void* _element,
     void* _context
 )
 {
-    int*                     value;
-    struct consumer_context* ctx;
-
     if ( (!_element) ||
          (!_context) )
     {
         return;
     }
 
-    value = (int*)_element;
-    ctx   = (struct consumer_context*)_context;
+    int*                             value = (int*)_element;
+    struct dj_test_consumer_context* ctx   =
+        (struct dj_test_consumer_context*)_context;
 
     ctx->sum += *value;
     ctx->count++;
@@ -282,17 +319,21 @@ void consumer_accumulate(
     return;
 }
 
-// consumer_double_in_place
-//   helper: doubles the integer element value in place. Does nothing if
-// _element is NULL.
-static inline
-void consumer_double_in_place(
+/**
+ * @brief A consumer that doubles an int in place; it does nothing if _element
+ *        is NULL.
+ *
+ * @param[in,out] _element  the int.
+ * @param[in]     _context  unused.
+ */
+static
+inline
+void
+consumer_double_in_place(
     void* _element,
     void* _context
 )
 {
-    int* value;
-
     (void)_context;
 
     if (!_element)
@@ -300,42 +341,51 @@ void consumer_double_in_place(
         return;
     }
 
-    value  = (int*)_element;
+    int* value = (int*)_element;
     *value = (*value) * 2;
 
     return;
 }
 
-// consumer_add_context
-//   helper: adds the int value from _context to the element in place.
-// Does nothing if either pointer is NULL.
-static inline
-void consumer_add_context(
+/**
+ * @brief A consumer that adds the int _context points to to an int in place; it
+ *        does nothing if either pointer is NULL.
+ *
+ * @param[in,out] _element  the int.
+ * @param[in]     _context  the addend, an int.
+ */
+static
+inline
+void
+consumer_add_context(
     void* _element,
     void* _context
 )
 {
-    int* value;
-    int* addend;
-
     if ( (!_element) ||
          (!_context) )
     {
         return;
     }
 
-    value  = (int*)_element;
-    addend = (int*)_context;
+    int* value  = (int*)_element;
+    int* addend = (int*)_context;
 
     *value += *addend;
 
     return;
 }
 
-// consumer_noop
-//   helper: no-op consumer that does nothing.
-static inline
-void consumer_noop(
+/**
+ * @brief A consumer that does nothing.
+ *
+ * @param[in] _element  unused.
+ * @param[in] _context  unused.
+ */
+static
+inline
+void
+consumer_noop(
     void* _element,
     void* _context
 )
@@ -345,6 +395,5 @@ void consumer_noop(
 
     return;
 }
-
 
 #endif  // DJINTERP_TESTS_COMPOSE_HELPERS_

@@ -35,7 +35,7 @@
                      // nextafterl, ldexpl, floorl
 // djinterp
 // dj_rational, words
-#include "../../../../../inc/djinterp/modules/math/c/rational.h"
+#include "../../../../../inc/djinterp/modules/math/c/number/rational.h"
 
 
 //==============================================================================

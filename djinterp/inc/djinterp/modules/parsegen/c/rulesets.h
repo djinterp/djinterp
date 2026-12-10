@@ -28,11 +28,28 @@
 *
 *   Requires: parsegen/c/grammar.h, parsegen/c/termset.h, memory/arena.h.
 *
+* HOW TO USE
+* ----------
+*   Compute a grammar's sets into an arena with d_parsegen_rule_sets_compute,
+* giving the start rules whose FOLLOW sets end the input. Then ask by rule
+* (d_parsegen_rule_nullable, d_parsegen_rule_first, d_parsegen_rule_follow) or
+* by node (d_parsegen_node_set_nullable, d_parsegen_node_set_first,
+* d_parsegen_node_set_follow).
+*
+* OPTIONS
+* -------
+*   None: every set is computed, over the domain the grammar's terminals make.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the sets live in the arena given. The header declares only
+* where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/rulesets.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -53,12 +70,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_RULESETS_H 1
 
 // djinterp
-#include "../../parse/c/diagnostic.h" // the channel computation reports through
+#include "../../parse/c/diagnostic.h"  // the channel computation reports through
 #include "./grammar.h"            // the grammar the sets describe
 #include "./termset.h"            // dj_parsegen_termset, the sets themselves
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                  // uint8_t, uint32_t, int32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, int32_t
 
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
@@ -81,7 +97,7 @@ struct dj_arena;
 //   struct: the sets of one grammar, indexed as the grammar is. `width` is the
 // domain's size and `end` its last member, the end of the input; `tokens` is
 // 1 when the domain is the grammar's terminal ids and 0 when it is bytes.
-// Every array is drawn from the arena d_parsegen_rule_sets_compute was given,
+// every array is drawn from the arena d_parsegen_rule_sets_compute was given,
 // and lives as long as that arena does.
 struct dj_parsegen_rule_sets
 {
@@ -110,7 +126,7 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Computation
 //------------------------------------------------------------------------------
-//   The grammar must be resolved, or a reference contributes nothing. The
+//   the grammar must be resolved, or a reference contributes nothing. The
 // start rules are those whose FOLLOW sets hold `end`: the grammar's own start
 // when none are given, or each of several.
 /**
@@ -128,7 +144,9 @@ D_EXTERN_C_BEGIN
  * @return 0 on success; -1 on an invalid argument, a refused allocation, or a
  *         fixed point that did not settle.
  */
-D_NODISCARD int d_parsegen_rule_sets_compute(
+D_NODISCARD
+int
+d_parsegen_rule_sets_compute(
     const struct dj_parsegen_grammar* _grammar,
     const uint32_t*                   _starts,
     uint32_t                          _start_count,
@@ -147,11 +165,13 @@ D_NODISCARD int d_parsegen_rule_sets_compute(
  * @return 1 if it can; 0 if it cannot, or the index names no rule.
  */
 D_INLINE
-int d_parsegen_rule_nullable(
+int
+d_parsegen_rule_nullable(
     const struct dj_parsegen_rule_sets* _sets,
     uint32_t                            _rule
 )
 {
+    // a rule outside the sets has none
     if ( (!_sets)                       ||
          (!_sets->rule_nullable)        ||
          (_rule >= _sets->rule_count)   )
@@ -170,11 +190,13 @@ int d_parsegen_rule_nullable(
  * @return The set, or NULL when the index names no rule.
  */
 D_INLINE
-const struct dj_parsegen_termset* d_parsegen_rule_first(
+const struct dj_parsegen_termset*
+d_parsegen_rule_first(
     const struct dj_parsegen_rule_sets* _sets,
     uint32_t                            _rule
 )
 {
+    // a rule outside the sets has none
     if ( (!_sets)                       ||
          (!_sets->rule_first)           ||
          (_rule >= _sets->rule_count)   )
@@ -194,11 +216,13 @@ const struct dj_parsegen_termset* d_parsegen_rule_first(
  * @return The set, or NULL when the index names no rule.
  */
 D_INLINE
-const struct dj_parsegen_termset* d_parsegen_rule_follow(
+const struct dj_parsegen_termset*
+d_parsegen_rule_follow(
     const struct dj_parsegen_rule_sets* _sets,
     uint32_t                            _rule
 )
 {
+    // a rule outside the sets has none
     if ( (!_sets)                       ||
          (!_sets->rule_follow)          ||
          (_rule >= _sets->rule_count)   )
@@ -219,11 +243,13 @@ const struct dj_parsegen_termset* d_parsegen_rule_follow(
  * @return 1 if it can; 0 if it cannot, or the index names no node.
  */
 D_INLINE
-int d_parsegen_node_set_nullable(
+int
+d_parsegen_node_set_nullable(
     const struct dj_parsegen_rule_sets* _sets,
     int32_t                             _node
 )
 {
+    // a node outside the sets has none
     if ( (!_sets)                                   ||
          (!_sets->node_nullable)                    ||
          (_node < 0)                                ||
@@ -243,7 +269,8 @@ int d_parsegen_node_set_nullable(
  * @return The set, or NULL when the index names no node.
  */
 D_INLINE
-const struct dj_parsegen_termset* d_parsegen_node_set_first(
+const struct dj_parsegen_termset*
+d_parsegen_node_set_first(
     const struct dj_parsegen_rule_sets* _sets,
     int32_t                             _node
 )
@@ -267,7 +294,8 @@ const struct dj_parsegen_termset* d_parsegen_node_set_first(
  * @return The set, or NULL when the index names no node.
  */
 D_INLINE
-const struct dj_parsegen_termset* d_parsegen_node_set_follow(
+const struct dj_parsegen_termset*
+d_parsegen_node_set_follow(
     const struct dj_parsegen_rule_sets* _sets,
     int32_t                             _node
 )

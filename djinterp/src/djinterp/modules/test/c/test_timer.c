@@ -8,11 +8,14 @@
 * path:      /src/djinterp/modules/test/c/test_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_timer.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                           // INT64_MAX

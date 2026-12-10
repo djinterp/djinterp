@@ -14,15 +14,15 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset, strchr
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_is_digit
-#include "./net_url_internal.h"                           // shared helpers
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_is_digit
+#include "./net_url_internal.h"  // shared helpers
 
 
 /*
@@ -31,7 +31,8 @@ d_net_url_find
 text's length. A NUL in the text is never taken for the set's terminator.
 */
 static
-size_t d_net_url_find(
+size_t
+d_net_url_find(
     struct dj_pack_text _text,
     size_t              _start,
     const char*         _set
@@ -52,20 +53,29 @@ size_t d_net_url_find(
     return _text.length;
 }
 
-/*
-d_net_url_scan
-  Checks a component against its character class, escapes as units. On
-failure the offending offset, counted from the whole text, goes to
-_error_at, and the result is _refusal, or D_NET_URL_ERROR_PERCENT for a
-malformed escape.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Checks one component of a URL against the characters it allows.
+ *
+ * @param[in]  _part      the component.
+ * @param[in]  _offset    the component's offset in the whole text.
+ * @param[in]  _allows    the characters it may hold unescaped.
+ * @param[in]  _refusal   the error for a character it may not hold.
+ * @param[out] _error_at  on failure, the offending offset in the whole text.
+ * @return D_NET_URL_OK; `_refusal` for a character the component may not hold,
+ *         or D_NET_URL_ERROR_PERCENT for a malformed escape.
+ *
+ * Checks a component against its character class, escapes as units. On failure
+ * the offending offset, counted from the whole text, goes to _error_at, and the
+ * result is _refusal, or D_NET_URL_ERROR_PERCENT for a malformed escape.
+ */
+static
+enum dj_net_url_error
 d_net_url_scan(
     struct dj_pack_text   _part,
-    size_t               _offset,
+    size_t                _offset,
     dj_net_url_allows     _allows,
     enum dj_net_url_error _refusal,
-    size_t*              _error_at
+    size_t*               _error_at
 )
 {
     // each character, an escape taken whole
@@ -106,7 +116,8 @@ d_net_url_take_octet
   One dec-octet of an IPv4 address: 0 to 255, without a leading zero.
 */
 static
-bool d_net_url_take_octet(
+bool
+d_net_url_take_octet(
     struct dj_pack_text _text,
     size_t*             _pos
 )
@@ -137,7 +148,8 @@ d_net_url_is_ipv4
 is a registered name, which digits and dots can also form.
 */
 static
-bool d_net_url_is_ipv4(
+bool
+d_net_url_is_ipv4(
     struct dj_pack_text _text
 )
 {
@@ -176,7 +188,8 @@ d_net_url_ipv6_step
 false for a malformed separator, sets *_done at the end of the text.
 */
 static
-bool d_net_url_ipv6_step(
+bool
+d_net_url_ipv6_step(
     struct dj_pack_text _text,
     size_t*             _pos,
     bool*               _compressed,
@@ -229,7 +242,8 @@ digits, one "::" standing for one or more zero groups, and an IPv4 address
 allowed in place of the last two groups.
 */
 static
-bool d_net_url_is_ipv6(
+bool
+d_net_url_is_ipv6(
     struct dj_pack_text _text
 )
 {
@@ -295,7 +309,8 @@ d_net_url_is_future
   IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
 */
 static
-bool d_net_url_is_future(
+bool
+d_net_url_is_future(
     struct dj_pack_text _inner
 )
 {
@@ -331,7 +346,8 @@ d_net_url_literal_kind
   What a bracketed host holds: IPvFuture, IPv6 with an optional RFC 6874
 zone ("%25" and one or more characters), or nothing valid.
 */
-static enum dj_net_url_host
+static
+enum dj_net_url_host
 d_net_url_literal_kind(
     struct dj_pack_text _inner
 )
@@ -376,19 +392,29 @@ d_net_url_literal_kind(
                    : D_NET_URL_HOST_NONE;
 }
 
-/*
-d_net_url_take_scheme
-  A scheme is everything before the first ':' that comes before any '/',
-'?', or '#', when that is a letter followed by letters, digits, '+', '-',
-and '.'. A colon there ending no valid scheme is an error: a relative
-reference's first segment may not hold one (RFC 3986, 4.2).
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes a URL's scheme, if it has one.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the scheme.
+ * @param[in,out] _pos       where parsing stands; moved past the scheme and its
+ *                           colon.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, with or without a scheme, or D_NET_URL_ERROR_SCHEME for
+ *         a colon there that ends no valid scheme.
+ *
+ * A scheme is everything before the first ':' that comes before any '/', '?',
+ * or '#', when that is a letter followed by letters, digits, '+', '-', and '.'.
+ * A colon there ending no valid scheme is an error: a relative reference's
+ * first segment may not hold one (RFC 3986, 4.2).
+ */
+static
+enum dj_net_url_error
 d_net_url_take_scheme(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _pos,
-    size_t*            _error_at
+    size_t*             _pos,
+    size_t*             _error_at
 )
 {
     const size_t colon = d_net_url_find(_text,
@@ -431,17 +457,27 @@ d_net_url_take_scheme(
                          : D_NET_URL_OK;
 }
 
-/*
-d_net_url_take_port
-  port = *DIGIT, here also bounded by 65535. Leading zeros are allowed.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes the port after a host's colon.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the port.
+ * @param[in]     _colon     the colon's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or D_NET_URL_ERROR_PORT for a character that is not a
+ *         digit or a value past 65535.
+ *
+ * port = *DIGIT, here also bounded by 65535. Leading zeros are allowed.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_port(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _colon,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _colon,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     unsigned long value = 0u;
@@ -483,18 +519,28 @@ d_net_url_take_port(
     return D_NET_URL_OK;
 }
 
-/*
-d_net_url_take_literal
-  An IP literal: a bracketed IPv6 or IPvFuture address, which only a port
-may follow.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes a bracketed IP literal, and the port after it.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the host and any port.
+ * @param[in]     _start     the opening bracket's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK; D_NET_URL_ERROR_IP_LITERAL for a literal that is not
+ *         one, or what is not a port after it; or the port's error.
+ *
+ * An IP literal: a bracketed IPv6 or IPvFuture address, which only a port may
+ * follow.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_literal(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _start,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _start,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     const size_t close = d_net_url_find_char(_text,
@@ -511,8 +557,8 @@ d_net_url_take_literal(
     }
 
     const struct dj_pack_text  inner = d_net_url_view(_text,
-                                                     _start + 1u,
-                                                     close);
+                                                      _start + 1u,
+                                                      close);
     const enum dj_net_url_host kind  = d_net_url_literal_kind(inner);
 
     // not an address, or something other than a port after the bracket
@@ -536,18 +582,28 @@ d_net_url_take_literal(
                                _error_at);
 }
 
-/*
-d_net_url_take_host
-  host = IP-literal / IPv4address / reg-name, and then the port. A name
-ends at the first ':', which no name may hold.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes a host, and the port after it.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the host and any port.
+ * @param[in]     _start     the host's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the literal, the name or the port that
+ *         was refused.
+ *
+ * host = IP-literal / IPv4address / reg-name, and then the port. A name ends at
+ * the first ':', which no name may hold.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_host(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _start,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _start,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     // a bracketed literal
@@ -566,13 +622,13 @@ d_net_url_take_host(
                                                            _end,
                                                            ':');
     const struct dj_pack_text   name  = d_net_url_view(_text,
-                                                      _start,
-                                                      colon);
+                                                       _start,
+                                                       colon);
     const enum dj_net_url_error found = d_net_url_scan(name,
-                                                      _start,
-                                                      d_net_url_allows_name,
-                                                      D_NET_URL_ERROR_HOST,
-                                                      _error_at);
+                                                       _start,
+                                                       d_net_url_allows_name,
+                                                       D_NET_URL_ERROR_HOST,
+                                                       _error_at);
 
     // a character no name may hold
     if (found != D_NET_URL_OK)
@@ -591,19 +647,29 @@ d_net_url_take_host(
                                _error_at);
 }
 
-/*
-d_net_url_take_authority_body
-  authority = [ userinfo "@" ] host [ ":" port ], over [_first, _end): the
-part of a URL after "//", or an authority standing alone. No part of it
-may hold a second '@'.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes an authority: userinfo, host and port.
+ *
+ * @param[in]     _text      the whole URL, or an authority alone.
+ * @param[in,out] _out       the parts so far; takes the authority's.
+ * @param[in]     _first     the authority's first offset.
+ * @param[in]     _end       the offset past it.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the userinfo, the host or the port that
+ *         was refused.
+ *
+ * authority = [ userinfo "@" ] host [ ":" port ], over [_first, _end): the part
+ * of a URL after "//", or an authority standing alone. No part of it may hold a
+ * second '@'.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_authority_body(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _first,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _first,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     const size_t first = _first;
@@ -648,16 +714,25 @@ d_net_url_take_authority_body(
                                _error_at);
 }
 
-/*
-d_net_url_take_authority
-  An authority follows "//", up to the next '/', '?', or '#'.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes the authority after "//", if there is one.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the authority's.
+ * @param[in,out] _pos       where parsing stands; moved past the authority.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, with or without an authority, or the error of the part
+ *         of it that was refused.
+ *
+ * An authority follows "//", up to the next '/', '?', or '#'.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _pos,
-    size_t*            _error_at
+    size_t*             _pos,
+    size_t*             _error_at
 )
 {
     const size_t start = *_pos;
@@ -683,18 +758,27 @@ d_net_url_take_authority(
                                          _error_at);
 }
 
-/*
-d_net_url_take_rest
-  The path, up to a '?' or '#'; the query, up to a '#'; the fragment, to
-the end. With an authority the path is empty or begins with '/', which the
-authority's own end guarantees.
-*/
-static enum dj_net_url_error
+/**
+ * @brief Takes the path, the query and the fragment.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the rest.
+ * @param[in]     _pos       where the path starts.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the part holding a character it may
+ *         not.
+ *
+ * The path, up to a '?' or '#'; the query, up to a '#'; the fragment, to the
+ * end. With an authority the path is empty or begins with '/', which the
+ * authority's own end guarantees.
+ */
+static
+enum dj_net_url_error
 d_net_url_take_rest(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _pos,
-    size_t*            _error_at
+    size_t              _pos,
+    size_t*             _error_at
 )
 {
     const size_t         path_end = d_net_url_find(_text,
@@ -760,7 +844,7 @@ enum dj_net_url_error
 d_net_url_parse(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _error_at
+    size_t*             _error_at
 )
 {
     // parameter validation
@@ -786,9 +870,9 @@ d_net_url_parse(
     *at        = 0u;
 
     enum dj_net_url_error result = d_net_url_take_scheme(text,
-                                                        _out,
-                                                        &pos,
-                                                        at);
+                                                         _out,
+                                                         &pos,
+                                                         at);
 
     // the authority, then everything after it
     if (result == D_NET_URL_OK)
@@ -828,7 +912,7 @@ enum dj_net_url_error
 d_net_url_parse_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _error_at
+    size_t*             _error_at
 )
 {
     // parameter validation
@@ -874,7 +958,8 @@ d_net_url_parse_authority(
 d_net_url_is_absolute
   A scheme is what makes a reference absolute.
 */
-bool d_net_url_is_absolute(
+bool
+d_net_url_is_absolute(
     const struct dj_net_url* _url
 )
 {
@@ -890,9 +975,9 @@ empty one.
 enum dj_net_url_error
 d_net_url_format(
     const struct dj_net_url* _url,
-    char*                   _buffer,
-    size_t                  _capacity,
-    size_t*                 _length
+    char*                    _buffer,
+    size_t                   _capacity,
+    size_t*                  _length
 )
 {
     // parameter validation

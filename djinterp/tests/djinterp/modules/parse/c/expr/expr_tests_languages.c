@@ -8,9 +8,10 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_languages.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
+
 
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
 
@@ -65,13 +66,20 @@ d_tests_expr_math_cases(void)
         { "a ^ b ^ c",        "pow(a, pow(b, c))" },
         { "a mod b * c",      "mul(mod(a, b), c)" }
     };
-    struct dj_parse_expr_signature s;
-    bool                           ok = d_tests_expr_math(&s, true);
+    struct dj_parse_expr_signature s = {0};
+    bool                           ok = d_tests_expr_math(&s,
+                                                          true);
 
-    ok = d_tests_expr_expect(ok && (d_tests_expr_cases(
-                                 &s, CASES, sizeof(CASES) / sizeof(CASES[0]),
-                                 0u, 0u)),
-                             "every case reads as its term", __LINE__);
+    const size_t case_count = sizeof(CASES) / sizeof(CASES[0]);
+
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_cases(&s,
+                                                   CASES,
+                                                   case_count,
+                                                   0u,
+                                                   0u)) ),
+                             "every case reads as its term",
+                             __LINE__);
     d_parse_expr_signature_release(&s);
 
     return ok;
@@ -85,7 +93,7 @@ d_tests_expr_cli_cases
   - `|` and `;` flatten into one node each, `;` the looser
   - `not` binds above `and`; groups
   - an operator only a hook builds (the command) seals, and renders by its
-    form: each case is written back as it was read (lane G, 11-05)
+    form: each case is written back as it was read (the review of 11-05)
 */
 bool
 d_tests_expr_cli_cases(void)
@@ -99,33 +107,53 @@ d_tests_expr_cli_cases(void)
         { "(a ; b) | c",        "pipe(seq(cmd(a), cmd(b)), cmd(c))" },
         { "a == 1 or b =~ c",   "or(eqeq(cmd(a), 1), match(cmd(b), cmd(c)))" }
     };
-    struct dj_parse_expr_signature s;
+    struct dj_parse_expr_signature s = {0};
     bool                           ok = d_tests_expr_cli(&s);
 
-    ok = d_tests_expr_expect(ok && (d_tests_expr_cases(
-                                 &s, CASES, sizeof(CASES) / sizeof(CASES[0]),
-                                 D_TESTS_EXPR_LEX_OPTIONS, 0u)),
-                             "every case reads as its term", __LINE__);
+    const size_t case_count = sizeof(CASES) / sizeof(CASES[0]);
+
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_cases(&s,
+                                                   CASES,
+                                                   case_count,
+                                                   D_TESTS_EXPR_LEX_OPTIONS,
+                                                   0u)) ),
+                             "every case reads as its term",
+                             __LINE__);
 
     // each reads back as it was written, where the renderer is built
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
-    for (size_t i = 0u; ( (ok) && (i < sizeof(CASES) / sizeof(CASES[0])) );
+    // each language's case, while all hold
+    for (size_t i = 0u; ( (ok) &&
+                          (i < sizeof(CASES) / sizeof(CASES[0])) );
          ++i)
     {
         static struct dj_tests_expr_run     run;
-        struct dj_parse_expr_render_options plain;
-        char                                text[128];
+        struct dj_parse_expr_render_options plain = {0};
+        char                                text[128] = {0};
 
-        memset(&run, 0, sizeof(run));
-        memset(&plain, 0, sizeof(plain));
-        (void)d_tests_expr_parse(&run, &s, CASES[i].text,
+        memset(&run,
+               0,
+               sizeof(run));
+        memset(&plain,
+               0,
+               sizeof(plain));
+        (void)d_tests_expr_parse(&run,
+                                 &s,
+                                 CASES[i].text,
                                  D_TESTS_EXPR_LEX_OPTIONS);
         plain.text        = CASES[i].text;
         plain.text_length = strlen(CASES[i].text);
-        (void)d_parse_expr_render_buffer(&s, &run.term, run.result.root,
-                                         &plain, text, sizeof(text));
-        ok = d_tests_expr_expect(strcmp(text, CASES[i].text) == 0,
-                                 CASES[i].text, __LINE__);
+        (void)d_parse_expr_render_buffer(&s,
+                                         &run.term,
+                                         run.result.root,
+                                         &plain,
+                                         text,
+                                         sizeof(text));
+        ok = d_tests_expr_expect(strcmp(text,
+                                        CASES[i].text) == 0,
+                                 CASES[i].text,
+                                 __LINE__);
         d_parse_expr_term_release(&run.term);
     }
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER
@@ -165,36 +193,54 @@ d_tests_expr_awk_cases(void)
     {
         { "a b",                   "concat(a, b)" }
     };
-    struct dj_parse_expr_signature s;
+    struct dj_parse_expr_signature  s  = {0};
     static struct dj_tests_expr_run run;
-    bool                           ok = d_tests_expr_awk(&s);
+    bool                            ok = d_tests_expr_awk(&s);
 
-    ok = d_tests_expr_expect(ok && (d_tests_expr_cases(
-                                 &s, CASES, sizeof(CASES) / sizeof(CASES[0]),
-                                 0u, 0u)),
-                             "every case reads as its term", __LINE__);
-    ok = d_tests_expr_expect(ok && (d_tests_expr_cases(&s, MODE2, 1u, 0u,
-                                                       2u)),
-                             "mode 2 reads what it has", __LINE__);
+    const size_t case_count = sizeof(CASES) / sizeof(CASES[0]);
 
-    memset(&run, 0, sizeof(run));
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_cases(&s,
+                                                   CASES,
+                                                   case_count,
+                                                   0u,
+                                                   0u)) ),
+                             "every case reads as its term",
+                             __LINE__);
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_cases(&s,
+                                                   MODE2,
+                                                   1u,
+                                                   0u,
+                                                   2u)) ),
+                             "mode 2 reads what it has",
+                             __LINE__);
+
+    memset(&run,
+           0,
+           sizeof(run));
     run.options.mode = 2u;
-    (void)d_tests_expr_parse(&run, &s, "a > b", 0u);
-    ok = d_tests_expr_expect(
-             (ok) && (run.status == D_PARSE_EXPR_ERROR) &&
-             (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED) &&
-             (run.result.span.offset == 2u),
-             "mode 2 has no `>`", __LINE__);
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "a > b",
+                             0u);
+    const bool refused = ( (run.status == D_PARSE_EXPR_ERROR)                &&
+                           (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED) &&
+                           (run.result.span.offset == 2u) );
+
+    ok = d_tests_expr_expect(( (ok) &&
+                               (refused) ),
+                             "mode 2 has no `>`",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
     d_parse_expr_signature_release(&s);
 
     return ok;
 }
 
-
 /*
 d_tests_expr_dawk_cases
-  dawk's expressions, the cases of lane H's review of 11-05.
+  dawk's expressions, the cases of the review of 11-05.
   Tests the following:
   - a postfix step after something that cannot be assigned begins the next
     operand instead (point 1), and `$` is above it (`$i++`, `$++i`)
@@ -253,38 +299,63 @@ d_tests_expr_dawk_cases(void)
         { "a getline", D_PARSE_EXPR_DIAG_UNEXPECTED,      2u, 7u, 1u },
         { "a | b",     D_PARSE_EXPR_DIAG_UNEXPECTED,      2u, 1u, 1u }
     };
-    struct dj_parse_expr_signature  s;
+    struct dj_parse_expr_signature  s = {0};
     static struct dj_tests_expr_run run;
     bool                            ok = d_tests_expr_dawk(&s);
 
-    ok = d_tests_expr_expect(ok && (d_tests_expr_cases(
-                                 &s, CASES, sizeof(CASES) / sizeof(CASES[0]),
-                                 D_TESTS_EXPR_LEX_DAWK, 0u)),
-                             "every case reads as its term", __LINE__);
-    ok = d_tests_expr_expect(ok && (d_tests_expr_errors(
-                                 &s, ERRORS,
-                                 sizeof(ERRORS) / sizeof(ERRORS[0]), 0u)),
-                             "each error is the one expected", __LINE__);
+    const size_t case_count = sizeof(CASES) / sizeof(CASES[0]);
+
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_cases(&s,
+                                                   CASES,
+                                                   case_count,
+                                                   D_TESTS_EXPR_LEX_DAWK,
+                                                   0u)) ),
+                             "every case reads as its term",
+                             __LINE__);
+
+    const size_t error_count = sizeof(ERRORS) / sizeof(ERRORS[0]);
+
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_tests_expr_errors(&s,
+                                                    ERRORS,
+                                                    error_count,
+                                                    0u)) ),
+                             "each error is the one expected",
+                             __LINE__);
 
     // the check keeps a bracketed list before `in`, and refuses it elsewhere
-    memset(&run, 0, sizeof(run));
+    memset(&run,
+           0,
+           sizeof(run));
     run.options.check = d_tests_expr_dawk_list;
-    (void)d_tests_expr_parse(&run, &s, "(i, j) in arr",
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "(i, j) in arr",
                              D_TESTS_EXPR_LEX_DAWK);
-    ok = d_tests_expr_expect(ok && (run.status == D_PARSE_EXPR_OK),
-                             "a list before `in` is kept", __LINE__);
+    ok = d_tests_expr_expect(( (ok) &&
+                               (run.status == D_PARSE_EXPR_OK) ),
+                             "a list before `in` is kept",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
 
-    memset(&run, 0, sizeof(run));
+    memset(&run,
+           0,
+           sizeof(run));
     run.options.check = d_tests_expr_dawk_list;
-    (void)d_tests_expr_parse(&run, &s, "x + (i, j)",
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "x + (i, j)",
                              D_TESTS_EXPR_LEX_DAWK);
-    ok = d_tests_expr_expect(
-             (ok) && (run.status == D_PARSE_EXPR_ERROR) &&
-             (run.result.domain == D_PARSE_DIAG_DOMAIN_USER) &&
-             (run.result.code == 8u) && (run.result.span.offset == 4u) &&
-             (run.result.span.length == 6u),
-             "a list anywhere else is refused, at the list", __LINE__);
+    ok =
+        d_tests_expr_expect(( (ok)                                            &&
+                              (run.status == D_PARSE_EXPR_ERROR)              &&
+                              (run.result.domain == D_PARSE_DIAG_DOMAIN_USER) &&
+                              (run.result.code == 8u)                         &&
+                              (run.result.span.offset == 4u)                  &&
+                              (run.result.span.length == 6u) ),
+                            "a list anywhere else is refused, at the list",
+                            __LINE__);
     d_parse_expr_term_release(&run.term);
     d_parse_expr_signature_release(&s);
 

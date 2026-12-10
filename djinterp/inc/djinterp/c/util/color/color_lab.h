@@ -1,20 +1,38 @@
 /*******************************************************************************
 * djinterp [c][utility]                                              color_lab.h
 *
-*   CIE XYZ and CIE L*a*b* shared kernel for the djinterp color module. XYZ
-* is the device-independent hub through which L*a*b* conversions route, so
-* both PODs and the shared lab transfer helpers live together here. Cross-
-* model conversions live in color_convert.h.
+* CIE XYZ and CIE L*a*b* shared kernel for the djinterp color module.
+*   XYZ is the device-independent hub through which L*a*b* conversions route, so
+* both PODs and the shared lab transfer helpers live together here. Cross-model
+* conversions live in color_convert.h.
 *
 *   The D65 white point and the lab_f / lab_f_inv helpers are defined here
-* because they are intrinsic to the XYZ<->LAB relationship and are shared by
-* the conversion kernels.
+* because they are intrinsic to the xyz<->lab relationship and are shared by the
+* conversion kernels.
+*
+* HOW TO USE
+* ----------
+*   Make an XYZ or L*a*b* color with d_color_xyz_make or d_color_lab_make, check
+* and clamp it as the other models do, and convert through color_convert.h; the
+* D65 white point and the lab transfer helpers are the conversions' own.
+*
+* OPTIONS
+* -------
+*   None at run time: every function takes its color and its operands by value
+* and returns the result.
+*
+* CONFIGURATION
+* -------------
+*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
+* that includes the module and the color_*.c files are not needed; undefined
+* (the default), the functions are inline and each .c emits the one external
+* definition C linking needs.
 *
 *
 * path:      /inc/djinterp/c/util/color/color_lab.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -22,28 +40,20 @@ TABLE OF CONTENTS
 =================
 1.  POD TYPES
     ---------
-    a. dj_color_xyz
-    b. dj_color_lab
 2.  CONSTRUCTION
     ------------
-    a. d_color_xyz_make
-    b. d_color_lab_make
 3.  D65 WHITE POINT
     ---------------
 4.  LAB TRANSFER HELPERS
     --------------------
-    a. d_color_lab_f
-    b. d_color_lab_f_inv
 5.  VALIDATION & CLAMPING
     ---------------------
-    a. d_color_xyz_is_valid / d_color_lab_is_valid
-    b. d_color_xyz_clamp / d_color_lab_clamp
 */
 
-#ifndef DJINTERP_C_UTIL_COLOR_COLOR_LAB_H
-#define DJINTERP_C_UTIL_COLOR_COLOR_LAB_H 1
+#ifndef DJINTERP_C_UTIL_COLOR_LAB_H
+#define DJINTERP_C_UTIL_COLOR_LAB_H 1
 
-// FLOOR, FOR NOW: its C++ face is empty below C++11, rather than an
+// the floor, for now: its C++ face is empty below C++11, rather than an
 // error (README rule 5). The owner's ruling: compile at every level first;
 // port to C++98 only where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
@@ -51,10 +61,10 @@ TABLE OF CONTENTS
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
 
 // std
-#include <math.h>
+#include <math.h>  // fabs
 // djinterp
-#include "../../djinterp.h"
-#include "./color_common.h"
+#include "../../djinterp.h"  // framework root
+#include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
 
 D_COLOR_NS_OPEN
@@ -87,46 +97,48 @@ struct dj_color_lab
 // 2.  CONSTRUCTION
 //==============================================================================
 
-/*
-d_color_xyz_make
-  Constructs an XYZ color from raw tristimulus values.
-
-Parameter(s):
-  _x: X tristimulus value.
-  _y: Y tristimulus value.
-  _z: Z tristimulus value.
-Return:
-  A dj_color_xyz with the given values.
-*/
+/**
+ * @brief Constructs an XYZ color from raw tristimulus values.
+ *
+ * @param[in] _x  X tristimulus value.
+ * @param[in] _y  Y tristimulus value.
+ * @param[in] _z  Z tristimulus value.
+ * @return a dj_color_xyz with the given values.
+ */
 D_COLOR_FN
-struct dj_color_xyz d_color_xyz_make(
+struct dj_color_xyz
+d_color_xyz_make(
     float _x,
     float _y,
     float _z
 )
 {
-    return D_COLOR_LITERAL(dj_color_xyz, _x, _y, _z);
+    return D_COLOR_LITERAL(dj_color_xyz,
+                           _x,
+                           _y,
+                           _z);
 }
 
-/*
-d_color_lab_make
-  Constructs a L*a*b* color from raw channel values.
-
-Parameter(s):
-  _l: lightness L*.
-  _a: green-red a*.
-  _b: blue-yellow b*.
-Return:
-  A dj_color_lab with the given channels.
-*/
+/**
+ * @brief Constructs a L*a*b* color from raw channel values.
+ *
+ * @param[in] _l  lightness L*.
+ * @param[in] _a  green-red a*.
+ * @param[in] _b  blue-yellow b*.
+ * @return a dj_color_lab with the given channels.
+ */
 D_COLOR_FN
-struct dj_color_lab d_color_lab_make(
+struct dj_color_lab
+d_color_lab_make(
     float _l,
     float _a,
     float _b
 )
 {
-    return D_COLOR_LITERAL(dj_color_lab, _l, _a, _b);
+    return D_COLOR_LITERAL(dj_color_lab,
+                           _l,
+                           _a,
+                           _b);
 }
 
 
@@ -134,9 +146,16 @@ struct dj_color_lab d_color_lab_make(
 // 3.  D65 WHITE POINT
 //==============================================================================
 
-// D65 illuminant white point (sRGB reference white).
+// D_COLOR_XYZ_WHITE_X
+//   constant: X of the D65 illuminant's white point, sRGB's reference white.
 #define D_COLOR_XYZ_WHITE_X 0.95047f
+
+// D_COLOR_XYZ_WHITE_Y
+//   constant: Y of the D65 white point.
 #define D_COLOR_XYZ_WHITE_Y 1.00000f
+
+// D_COLOR_XYZ_WHITE_Z
+//   constant: Z of the D65 white point.
 #define D_COLOR_XYZ_WHITE_Z 1.08883f
 
 
@@ -144,17 +163,16 @@ struct dj_color_lab d_color_lab_make(
 // 4.  LAB TRANSFER HELPERS
 //==============================================================================
 
-/*
-d_color_lab_f
-  Forward L*a*b* nonlinearity f(t). Runtime-only (uses cube root via powf).
-
-Parameter(s):
-  _t: normalized tristimulus ratio.
-Return:
-  f(_t) per the CIE L*a*b* definition.
-*/
+/**
+ * @brief Forward L*a*b* nonlinearity f(t). Runtime-only (uses cube root via
+ *        powf).
+ *
+ * @param[in] _t  normalized tristimulus ratio.
+ * @return f(_t) per the CIE L*a*b* definition.
+ */
 D_COLOR_FN_RT
-float d_color_lab_f(
+float
+d_color_lab_f(
     float _t
 )
 {
@@ -163,23 +181,22 @@ float d_color_lab_f(
 
     if (_t > delta_cubed)
     {
-        return powf(_t, 1.0f / 3.0f);
+        return powf(_t,
+                    1.0f / 3.0f);
     }
 
     return _t / (3.0f * delta * delta) + 4.0f / 29.0f;
 }
 
-/*
-d_color_lab_f_inv
-  Inverse L*a*b* nonlinearity f^-1(t).
-
-Parameter(s):
-  _t: value in f-space.
-Return:
-  f^-1(_t) per the CIE L*a*b* definition.
-*/
+/**
+ * @brief Inverse L*a*b* nonlinearity f^-1(t).
+ *
+ * @param[in] _t  value in f-space.
+ * @return f^-1(_t) per the CIE L*a*b* definition.
+ */
 D_COLOR_FN_RT
-float d_color_lab_f_inv(
+float
+d_color_lab_f_inv(
     float _t
 )
 {
@@ -198,17 +215,15 @@ float d_color_lab_f_inv(
 // 5.  VALIDATION & CLAMPING
 //==============================================================================
 
-/*
-d_color_xyz_is_valid
-  Tests whether all tristimulus values are non-negative.
-
-Parameter(s):
-  _xyz: color to test.
-Return:
-  true if x, y, z are all >= 0, false otherwise.
-*/
+/**
+ * @brief Tests whether all tristimulus values are non-negative.
+ *
+ * @param[in] _xyz  color to test.
+ * @return true if x, y, z are all >= 0, false otherwise.
+ */
 D_COLOR_FN
-bool d_color_xyz_is_valid(
+bool
+d_color_xyz_is_valid(
     struct dj_color_xyz _xyz
 )
 {
@@ -217,63 +232,60 @@ bool d_color_xyz_is_valid(
              (_xyz.z >= 0.0f) );
 }
 
-/*
-d_color_lab_is_valid
-  Tests whether L* lies within [0, 100].
-
-Parameter(s):
-  _lab: color to test.
-Return:
-  true if L* is in range, false otherwise.
-*/
+/**
+ * @brief Tests whether L* lies within [0, 100].
+ *
+ * @param[in] _lab  color to test.
+ * @return true if L* is in range, false otherwise.
+ */
 D_COLOR_FN
-bool d_color_lab_is_valid(
+bool
+d_color_lab_is_valid(
     struct dj_color_lab _lab
 )
 {
-    return ( (_lab.l >= 0.0f) && (_lab.l <= 100.0f) );
+    return ( (_lab.l >= 0.0f) &&
+             (_lab.l <= 100.0f) );
 }
 
-/*
-d_color_xyz_clamp
-  Clamps each tristimulus value to be non-negative.
-
-Parameter(s):
-  _xyz: color to clamp.
-Return:
-  A dj_color_xyz with non-negative values.
-*/
+/**
+ * @brief Clamps each tristimulus value to be non-negative.
+ *
+ * @param[in] _xyz  color to clamp.
+ * @return a dj_color_xyz with non-negative values.
+ */
 D_COLOR_FN
-struct dj_color_xyz d_color_xyz_clamp(
+struct dj_color_xyz
+d_color_xyz_clamp(
     struct dj_color_xyz _xyz
 )
 {
-    return d_color_xyz_make(
-        (_xyz.x < 0.0f) ? 0.0f : _xyz.x,
-        (_xyz.y < 0.0f) ? 0.0f : _xyz.y,
-        (_xyz.z < 0.0f) ? 0.0f : _xyz.z
-    );
+    return d_color_xyz_make((_xyz.x < 0.0f) ? 0.0f : _xyz.x,
+                            (_xyz.y < 0.0f) ? 0.0f : _xyz.y,
+                            (_xyz.z < 0.0f) ? 0.0f : _xyz.z);
 }
 
-/*
-d_color_lab_clamp
-  Clamps L* to [0, 100] and a*, b* to [-128, 127].
-
-Parameter(s):
-  _lab: color to clamp.
-Return:
-  A dj_color_lab with channels constrained to canonical ranges.
-*/
+/**
+ * @brief Clamps L* to [0, 100] and a*, b* to [-128, 127].
+ *
+ * @param[in] _lab  color to clamp.
+ * @return a dj_color_lab with channels constrained to canonical ranges.
+ */
 D_COLOR_FN
-struct dj_color_lab d_color_lab_clamp(
+struct dj_color_lab
+d_color_lab_clamp(
     struct dj_color_lab _lab
 )
 {
-    return d_color_lab_make(
-        d_color_clamp_range(_lab.l, 0.0f, 100.0f),
-        d_color_clamp_range(_lab.a, -128.0f, 127.0f),
-        d_color_clamp_range(_lab.b, -128.0f, 127.0f)
-    );
+    return d_color_lab_make(d_color_clamp_range(_lab.l,
+                                                0.0f,
+                                                100.0f),
+                            d_color_clamp_range(_lab.a,
+                                                -128.0f,
+                                                127.0f),
+                            d_color_clamp_range(_lab.b,
+                                                -128.0f,
+                                                127.0f));
 }
 
 
@@ -282,4 +294,4 @@ D_COLOR_NS_CLOSE
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_C_UTIL_COLOR_COLOR_LAB_H
+#endif  // DJINTERP_C_UTIL_COLOR_LAB_H

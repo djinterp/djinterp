@@ -90,12 +90,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
-#include <memory>   // std::allocator
-#include <utility>  // std::pair, std::swap
-#include <vector>   // std::vector
+#include <cassert>      // assert
+#include <cstddef>      // std::size_t
+#include <memory>       // std::allocator, std::addressof
+#include <new>          // placement new
+#include <type_traits>  // std::is_nothrow_move_constructible
+#include <utility>      // std::pair, std::swap, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"            // framework root
+#include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                        // re_std::uint64_t
@@ -379,7 +383,11 @@ using parented_binary_link_policy = DParentedBinaryLinkPolicy;
 // identity, its place on the free list while dead, and its payload. The
 // fields are the arena node protocol, by these names, which the traits
 // (arena_traits.hpp) detect, so they keep them, as std::pair keeps first and
-// second.
+// second. The payload is reached through data(): it lives exactly as long as
+// the node holds it, constructed by the arena's allocate and destroyed by
+// deallocate, so a freed node releases what its payload owns at once, as a
+// standard container's erase does. A dead slot holds none, and a payload type
+// needs no default constructor.
 template<typename Payload,
          typename LinkPolicy = DFullNaryLinkPolicy>
 struct DArenaNode
@@ -395,17 +403,18 @@ struct DArenaNode
     re_std::uint32_t version;                       // bumped on each change
     DNodeId          free_next;                     // the free list, dead
     bool             alive;                         // allocated, or free
-    Payload          data;                          // the payload
 
     /**
-     * @brief Makes an empty node: unlinked, without identity, and dead.
+     * @brief Makes an empty node: unlinked, without identity, dead, and
+     *        holding no payload.
      */
-    DArenaNode()
+    DArenaNode() D_NOEXCEPT
         : stable_id(0),
           version(0),
           free_next(null_node),
           alive(false),
-          data()
+          m_empty(0),
+          m_has_payload(false)
     {
         reset_links();
     }
@@ -425,9 +434,11 @@ struct DArenaNode
           version(1),
           free_next(null_node),
           alive(true),
-          data(_data)
+          m_empty(0),
+          m_has_payload(false)
     {
         reset_links();
+        emplace_payload(_data);
     }
 
     /**
@@ -445,9 +456,207 @@ struct DArenaNode
           version(1),
           free_next(null_node),
           alive(true),
-          data(static_cast<Payload&&>(_data))
+          m_empty(0),
+          m_has_payload(false)
     {
         reset_links();
+        emplace_payload(static_cast<Payload&&>(_data));
+    }
+
+    /**
+     * @brief Copies a node: its links, identity and lifecycle, and its
+     *        payload where it holds one.
+     *
+     * @param[in] _other  the node.
+     */
+    DArenaNode(
+        const DArenaNode& _other
+    )
+        : stable_id(_other.stable_id),
+          version(_other.version),
+          free_next(_other.free_next),
+          alive(_other.alive),
+          m_empty(0),
+          m_has_payload(false)
+    {
+        m_copy_links(_other);
+
+        // a payload only where the source holds one
+        if (_other.m_has_payload)
+        {
+            emplace_payload(_other.m_payload);
+        }
+    }
+
+    /**
+     * @brief As the copy, moving the payload; the source keeps a moved-from
+     *        payload.
+     *
+     * @param[in,out] _other  the node.
+     */
+    DArenaNode(
+        DArenaNode&& _other
+    ) D_NOEXCEPT_IF(std::is_nothrow_move_constructible<Payload>::value)
+        : stable_id(_other.stable_id),
+          version(_other.version),
+          free_next(_other.free_next),
+          alive(_other.alive),
+          m_empty(0),
+          m_has_payload(false)
+    {
+        m_copy_links(_other);
+
+        // a payload only where the source holds one
+        if (_other.m_has_payload)
+        {
+            emplace_payload(static_cast<Payload&&>(_other.m_payload));
+        }
+    }
+
+    /**
+     * @brief Makes the node a copy of another: a payload held on both sides
+     *        is assigned, one held on one side only made or destroyed.
+     *
+     * @param[in] _other  the node.
+     * @return this node.
+     */
+    DArenaNode& operator=(
+        const DArenaNode& _other
+    )
+    {
+        // not onto itself
+        if (this != &_other)
+        {
+            // the source's payload, or none
+            if (_other.m_has_payload)
+            {
+                m_assign_payload(_other.m_payload);
+            }
+            else
+            {
+                release_payload();
+            }
+
+            m_copy_state(_other);
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief As the copy assignment, moving the payload.
+     *
+     * @param[in,out] _other  the node.
+     * @return this node.
+     */
+    DArenaNode& operator=(
+        DArenaNode&& _other
+    ) D_NOEXCEPT_IF( (std::is_nothrow_move_constructible<Payload>::value) &&
+                     (std::is_nothrow_move_assignable<Payload>::value) )
+    {
+        // not onto itself
+        if (this != &_other)
+        {
+            // the source's payload, or none
+            if (_other.m_has_payload)
+            {
+                m_assign_payload(static_cast<Payload&&>(_other.m_payload));
+            }
+            else
+            {
+                release_payload();
+            }
+
+            m_copy_state(_other);
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Destroys the payload, if the node holds one.
+     */
+    ~DArenaNode()
+    {
+        release_payload();
+    }
+
+    /**
+     * @brief The payload.
+     *
+     * @pre has_payload(): every live node of an arena holds one, and no
+     *      freed one does.
+     * @return the payload.
+     */
+    Payload& data() D_NOEXCEPT
+    {
+        assert(m_has_payload);
+
+        return m_payload;
+    }
+
+    /**
+     * @brief The payload.
+     *
+     * @pre has_payload().
+     * @return the payload.
+     */
+    const Payload& data() const D_NOEXCEPT
+    {
+        assert(m_has_payload);
+
+        return m_payload;
+    }
+
+    /**
+     * @brief Whether the node holds a payload.
+     *
+     * @return `true` when it does.
+     */
+    bool has_payload() const D_NOEXCEPT
+    {
+        return m_has_payload;
+    }
+
+    /**
+     * @brief Makes the node's payload from arguments, in place.
+     *
+     * @param[in] _args  the payload constructor's arguments, forwarded.
+     * @post the node holds the new payload; the one it held before, if any,
+     *       is destroyed first, and references to it are invalid. If the
+     *       construction throws, the node holds none.
+     * @return the new payload.
+     */
+    template<typename... Args>
+    Payload& emplace_payload(
+        Args&&... _args
+    )
+    {
+        release_payload();
+
+        ::new (static_cast<void*>(std::addressof(m_payload)))
+            Payload(std::forward<Args>(_args)...);
+        m_has_payload = true;
+
+        return m_payload;
+    }
+
+    /**
+     * @brief Destroys the payload the node holds, if any.
+     *
+     * @post the node holds no payload; references to the old one are
+     *       invalid.
+     */
+    void release_payload() D_NOEXCEPT
+    {
+        // a payload, if the node holds one
+        if (m_has_payload)
+        {
+            m_payload.~Payload();
+            m_has_payload = false;
+        }
+
+        return;
     }
 
     /**
@@ -603,10 +812,9 @@ struct DArenaNode
     /**
      * @brief Whether two nodes are equal in what can be observed of them.
      *
-     * @note Two live nodes compare their links, identity and payload; two
+     * @note Two live nodes compare their links, identity and payloads; two
      *       dead ones compare their free-list link alone, since a dead
-     *       node's payload cannot be observed; a live node never equals a
-     *       dead one.
+     *       node holds no payload; a live node never equals a dead one.
      *
      * @param[in] _a  a node.
      * @param[in] _b  another.
@@ -640,9 +848,16 @@ struct DArenaNode
             }
         }
 
-        return ( (_a.stable_id == _b.stable_id) &&
-                 (_a.version == _b.version)     &&
-                 (_a.data == _b.data) );
+        // identity, then the payloads where both hold one
+        if ( (_a.stable_id != _b.stable_id) ||
+             (_a.version != _b.version)     ||
+             (_a.m_has_payload != _b.m_has_payload) )
+        {
+            return false;
+        }
+
+        return ( (!_a.m_has_payload) ||
+                 (_a.m_payload == _b.m_payload) );
     }
 
     /**
@@ -660,6 +875,77 @@ struct DArenaNode
     {
         return !(_a == _b);
     }
+
+private:
+    /**
+     * @brief Copies another node's links.
+     *
+     * @param[in] _other  the node.
+     */
+    void m_copy_links(
+        const DArenaNode& _other
+    ) D_NOEXCEPT
+    {
+        // every link of the policy
+        for (std::size_t index = 0; index < num_links; ++index)
+        {
+            links[index] = _other.links[index];
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Copies another node's links, identity and lifecycle.
+     *
+     * @param[in] _other  the node.
+     */
+    void m_copy_state(
+        const DArenaNode& _other
+    ) D_NOEXCEPT
+    {
+        m_copy_links(_other);
+
+        stable_id = _other.stable_id;
+        version   = _other.version;
+        free_next = _other.free_next;
+        alive     = _other.alive;
+
+        return;
+    }
+
+    /**
+     * @brief Assigns a value to the payload the node holds, or makes one
+     *        from it where the node holds none.
+     *
+     * @param[in] _value  the value, forwarded.
+     */
+    template<typename Value>
+    void m_assign_payload(
+        Value&& _value
+    )
+    {
+        // the payload, if the node holds one
+        if (m_has_payload)
+        {
+            m_payload = std::forward<Value>(_value);
+        }
+        else
+        {
+            emplace_payload(std::forward<Value>(_value));
+        }
+
+        return;
+    }
+
+    // the payload's storage: constructed only while m_has_payload is true
+    union
+    {
+        unsigned char m_empty;
+        Payload       m_payload;
+    };
+
+    bool m_has_payload;  // whether m_payload is constructed
 };
 
 // arena_node
@@ -849,14 +1135,14 @@ public:
         DNodeId _id
     )
     {
-        return m_nodes[_id].data;
+        return m_nodes[_id].data();
     }
 
     const Payload& data(
         DNodeId _id
     ) const
     {
-        return m_nodes[_id].data;
+        return m_nodes[_id].data();
     }
 
     /**
@@ -879,19 +1165,23 @@ public:
      *
      * @param[in] _data  the payload, copied.
      * @post a reallocation of the storage invalidates every reference to a
-     *       node, never a DNodeId.
+     *       node, never a DNodeId. If the payload's construction throws, the
+     *       slot goes back on the free list and the arena is as it was.
      * @return the new node's id.
      */
     DNodeId allocate(
         const Payload& _data
     )
     {
-        const DNodeId id   = m_acquire_slot();
-        node_type&    node = m_nodes[id];
+        const DNodeId id = m_acquire_slot();
+
+        m_fill_slot(id,
+                    _data);
+
+        node_type& node = m_nodes[id];
 
         node.stable_id = m_next_stable_id++;
         node.version   = 1;
-        node.data      = _data;
 
         return id;
     }
@@ -907,12 +1197,15 @@ public:
         Payload&& _data
     )
     {
-        const DNodeId id   = m_acquire_slot();
-        node_type&    node = m_nodes[id];
+        const DNodeId id = m_acquire_slot();
+
+        m_fill_slot(id,
+                    static_cast<Payload&&>(_data));
+
+        node_type& node = m_nodes[id];
 
         node.stable_id = m_next_stable_id++;
         node.version   = 1;
-        node.data      = static_cast<Payload&&>(_data);
 
         return id;
     }
@@ -933,12 +1226,15 @@ public:
         const Payload&   _data
     )
     {
-        const DNodeId id   = m_acquire_slot();
-        node_type&    node = m_nodes[id];
+        const DNodeId id = m_acquire_slot();
+
+        m_fill_slot(id,
+                    _data);
+
+        node_type& node = m_nodes[id];
 
         node.stable_id = _stable_id;
         node.version   = 1;
-        node.data      = _data;
 
         // the counter stays ahead of every id given from outside
         if (_stable_id >= m_next_stable_id)
@@ -962,12 +1258,15 @@ public:
         Payload&&        _data
     )
     {
-        const DNodeId id   = m_acquire_slot();
-        node_type&    node = m_nodes[id];
+        const DNodeId id = m_acquire_slot();
+
+        m_fill_slot(id,
+                    static_cast<Payload&&>(_data));
+
+        node_type& node = m_nodes[id];
 
         node.stable_id = _stable_id;
         node.version   = 1;
-        node.data      = static_cast<Payload&&>(_data);
 
         // the counter stays ahead of every id given from outside
         if (_stable_id >= m_next_stable_id)
@@ -979,24 +1278,21 @@ public:
     }
 
     /**
-     * @brief Frees a node: marks it dead and pushes it on the free list.
+     * @brief Frees a node: destroys its payload, marks it dead and pushes it
+     *        on the free list.
      *
      * @param[in] _id  a live node.
      * @pre the node is detached: this unlinks nothing that links to it.
-     * @post `_id` names a dead slot until an allocation reuses it.
+     * @post `_id` names a dead slot until an allocation reuses it; the
+     *       payload is destroyed now, releasing what it owns, and references
+     *       to it are invalid.
      */
     void deallocate(
         DNodeId _id
     )
     {
-        node_type& node = m_nodes[_id];
-
-        node.alive     = false;
-        node.free_next = m_free_head;
-        node.reset_links();
-
-        m_free_head = _id;
-        --m_live_count;
+        m_nodes[_id].release_payload();
+        m_release_slot(_id);
 
         return;
     }
@@ -1235,7 +1531,9 @@ public:
      * @note O(1) with parent and previous-sibling links; O(siblings) with a
      *       parent link alone; O(nodes) without one, since nothing on the
      *       node says who links to it. Needs the first-child and
-     *       next-sibling links.
+     *       next-sibling links, or, for a binary policy, the left and right
+     *       ones: then the parent's left or right, whichever holds the node,
+     *       is cleared, in O(1) with a parent link and O(nodes) without.
      *
      * @param[in] _id  the node.
      */
@@ -1243,40 +1541,71 @@ public:
         DNodeId _id
     )
     {
-        D_STATIC_ASSERT(( link_policy::has_first_child &&
-                          link_policy::has_next_sibling ),
+        D_STATIC_ASSERT(( ( link_policy::has_first_child &&
+                            link_policy::has_next_sibling ) ||
+                          ( link_policy::has_left &&
+                            link_policy::has_right ) ),
                         "detach: needs the first_child and next_sibling "
-                        "links");
+                        "links, or the left and right ones");
 
-        // whoever links to the node lets go of it, as fast as the policy lets
-        if constexpr (!link_policy::has_parent)
+        // a binary policy: no child list, a side to clear
+        if constexpr (!( link_policy::has_first_child &&
+                         link_policy::has_next_sibling ))
         {
-            m_detach_unparented(_id);
-        }
-        else if constexpr (link_policy::has_prev_sibling)
-        {
-            m_detach_linked(_id);
+            m_detach_binary(_id);
         }
         else
         {
-            const DNodeId parent = m_nodes[_id].parent();
-
-            // a node with a parent is found among its siblings
-            if (parent != null_node)
-            {
-                m_detach_child_linear(parent,
-                                      _id);
-            }
+            m_detach_listed(_id);
         }
 
-        node_type& node = m_nodes[_id];
+        return;
+    }
 
-        m_set_next_sibling(node,
-                           null_node);
-        m_set_prev_sibling_if(node,
-                              null_node);
-        m_set_parent_if(node,
-                        null_node);
+    /**
+     * @brief Links a node as another's left child (binary policies).
+     *
+     * @param[in] _parent  the node to link under.
+     * @param[in] _child   the node to link, unlinked (a root, or just
+     *                     allocated), or null_node to clear the side.
+     * @post a node that was on the left is detached and becomes a root of
+     *       its own.
+     */
+    void set_left(
+        DNodeId _parent,
+        DNodeId _child
+    )
+    {
+        D_STATIC_ASSERT(link_policy::has_left,
+                        "set_left: needs the left link");
+
+        m_set_side(_parent,
+                   _child,
+                   link_policy::left_idx);
+
+        return;
+    }
+
+    /**
+     * @brief Links a node as another's right child (binary policies).
+     *
+     * @param[in] _parent  the node to link under.
+     * @param[in] _child   the node to link, unlinked, or null_node to clear
+     *                     the side.
+     * @post a node that was on the right is detached and becomes a root of
+     *       its own.
+     */
+    void set_right(
+        DNodeId _parent,
+        DNodeId _child
+    )
+    {
+        D_STATIC_ASSERT(link_policy::has_right,
+                        "set_right: needs the right link");
+
+        m_set_side(_parent,
+                   _child,
+                   link_policy::right_idx);
 
         return;
     }
@@ -1814,6 +2143,51 @@ protected:
     }
 
     /**
+     * @brief Appends a node and every node below it through the left and
+     *        right links, breadth first: collect_subtree's walk for a binary
+     *        policy.
+     *
+     * @param[in]  _root  the node.
+     * @param[out] _out   the ids, appended.
+     */
+    void m_collect_binary_subtree(
+        DNodeId               _root,
+        std::vector<DNodeId>& _out
+    ) const
+    {
+        D_STATIC_ASSERT(( link_policy::has_left &&
+                          link_policy::has_right ),
+                        "m_collect_binary_subtree: needs the left and right "
+                        "links");
+
+        std::size_t scan = _out.size();
+
+        _out.push_back(_root);
+
+        // breadth first: each node collected, then its two children
+        while (scan < _out.size())
+        {
+            const node_type& node = m_nodes[_out[scan]];
+
+            // the left child
+            if (node.left() != null_node)
+            {
+                _out.push_back(node.left());
+            }
+
+            // the right child
+            if (node.right() != null_node)
+            {
+                _out.push_back(node.right());
+            }
+
+            ++scan;
+        }
+
+        return;
+    }
+
+    /**
      * @brief Whether the tree at `_x` in `_a` and the tree at `_y` in `_b`
      *        have equal payloads node for node, with every forward link
      *        present in both or absent in both.
@@ -1850,7 +2224,7 @@ protected:
             const node_type& node_b = _b.m_nodes[pair.second];
 
             // the payloads, then every forward link of the pair
-            if ( (!(node_a.data == node_b.data)) ||
+            if ( (!(node_a.data() == node_b.data())) ||
                  (!m_follow_forward_links(node_a,
                                           node_b,
                                           work)) )
@@ -1895,6 +2269,203 @@ private:
         ++m_live_count;
 
         return id;
+    }
+
+    /**
+     * @brief Gives a slot back: marks it dead, unlinks it and pushes it on
+     *        the free list; m_acquire_slot's inverse.
+     *
+     * @param[in] _id  a slot whose payload is already gone.
+     */
+    void m_release_slot(
+        DNodeId _id
+    ) D_NOEXCEPT
+    {
+        node_type& node = m_nodes[_id];
+
+        node.alive     = false;
+        node.free_next = m_free_head;
+        node.reset_links();
+
+        m_free_head = _id;
+        --m_live_count;
+
+        return;
+    }
+
+    /**
+     * @brief Makes the payload of the slot m_acquire_slot just gave.
+     *
+     * @param[in] _id     the slot.
+     * @param[in] _value  the payload's source, forwarded.
+     * @post if the construction throws, the slot is given back before the
+     *       exception goes on, so a failed allocate leaves no live node.
+     */
+    template<typename Value>
+    void m_fill_slot(
+        DNodeId _id,
+        Value&& _value
+    )
+    {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+        try
+        {
+            m_nodes[_id].emplace_payload(std::forward<Value>(_value));
+        }
+        catch (...)
+        {
+            m_release_slot(_id);
+
+            throw;
+        }
+#else
+        m_nodes[_id].emplace_payload(std::forward<Value>(_value));
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+        return;
+    }
+
+    /**
+     * @brief set_left's and set_right's work, the side given by its link
+     *        index: the node on that side, if any, is unlinked from the
+     *        parent, and the child, unless null_node, takes its place.
+     *
+     * @param[in] _parent  the parent.
+     * @param[in] _child   the child, or null_node.
+     * @param[in] _side    the side's link index.
+     */
+    void m_set_side(
+        DNodeId     _parent,
+        DNodeId     _child,
+        std::size_t _side
+    ) D_NOEXCEPT
+    {
+        node_type&    parent = m_nodes[_parent];
+        const DNodeId old    = parent.links[_side];
+
+        assert(_parent != _child);
+
+        // the side's old child becomes a root
+        if (old != null_node)
+        {
+            parent.links[_side] = null_node;
+            m_set_parent_if(m_nodes[old],
+                            null_node);
+        }
+
+        // the new child, linked to its parent
+        if (_child != null_node)
+        {
+            parent.links[_side] = _child;
+            m_set_parent_if(m_nodes[_child],
+                            _parent);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief detach's work under a binary policy: the parent's left or
+     *        right, whichever holds the node, is cleared.
+     *
+     * @note Without a parent link, one pass over the live nodes finds the
+     *       parent.
+     *
+     * @param[in] _id  the node.
+     */
+    void m_detach_binary(
+        DNodeId _id
+    ) D_NOEXCEPT
+    {
+        DNodeId parent_id = null_node;
+
+        // the parent from the node's own link, or by a scan
+        if constexpr (link_policy::has_parent)
+        {
+            parent_id = m_nodes[_id].parent();
+        }
+        else
+        {
+            // the live node whose left or right names the node
+            for (std::size_t index = 0; index < m_nodes.size(); ++index)
+            {
+                const node_type& candidate = m_nodes[index];
+
+                // a live node holding the node on a side
+                if ( (candidate.alive) &&
+                     ( (candidate.left() == _id) ||
+                       (candidate.right() == _id) ) )
+                {
+                    parent_id = static_cast<DNodeId>(index);
+
+                    break;
+                }
+            }
+        }
+
+        // the parent's side that held the node, cleared
+        if (parent_id != null_node)
+        {
+            node_type& parent = m_nodes[parent_id];
+
+            // left or right
+            if (parent.left() == _id)
+            {
+                parent.links[link_policy::left_idx] = null_node;
+            }
+            else if (parent.right() == _id)
+            {
+                parent.links[link_policy::right_idx] = null_node;
+            }
+        }
+
+        m_set_parent_if(m_nodes[_id],
+                        null_node);
+
+        return;
+    }
+
+    /**
+     * @brief detach's work under a list policy: the node's parent and
+     *        siblings let go of it, as fast as the policy lets them.
+     *
+     * @param[in] _id  the node.
+     */
+    void m_detach_listed(
+        DNodeId _id
+    )
+    {
+        // whoever links to the node lets go of it, as fast as the policy lets
+        if constexpr (!link_policy::has_parent)
+        {
+            m_detach_unparented(_id);
+        }
+        else if constexpr (link_policy::has_prev_sibling)
+        {
+            m_detach_linked(_id);
+        }
+        else
+        {
+            const DNodeId parent = m_nodes[_id].parent();
+
+            // a node with a parent is found among its siblings
+            if (parent != null_node)
+            {
+                m_detach_child_linear(parent,
+                                      _id);
+            }
+        }
+
+        node_type& node = m_nodes[_id];
+
+        m_set_next_sibling(node,
+                           null_node);
+        m_set_prev_sibling_if(node,
+                              null_node);
+        m_set_parent_if(node,
+                        null_node);
+
+        return;
     }
 
     // the link setters: each writes a link at its policy index; an _if

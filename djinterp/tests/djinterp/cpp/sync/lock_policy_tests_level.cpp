@@ -17,7 +17,7 @@
 // it is a scoped enum over int (no accidental integer conversions), and the one
 // wart worth remembering - the enum's name is MISSPELLED
 // (DThreadSafetyLeavel),
-// with a correctly spelled alias (thread_safety_level) naming the same type.
+// with a correctly spelled alias (DThreadSafetyLevel) naming the same type.
 //
 //   All of this exists from C++11 (the enum is `enum class`); below that the
 // header uses a struct-with-nested-enum instead, which is out of the suite's
@@ -83,40 +83,49 @@ bool tests_level_ordering_is_a_strict_hierarchy()
 }
 
 /*
-tests_level_is_a_scoped_enum_over_int
-  the level is an `enum class`, underlain by int.
+tests_level_is_scoped_by_a_struct
+  the level is an unscoped enum, `value`, scoped by the struct
+  DThreadSafetyLevel (decision 3.4), so it is usable in C++98.
   Tests the following:
-  - it is an enumeration type
-  - it does NOT implicitly convert to int (a scoped enum requires a cast) - so a
-    level cannot be silently mixed into arithmetic or passed where an int is
-    expected
-  - its underlying type is int (the default for an unfixed scoped enum)
-  The scoping is a safety property: it keeps the six level constants from
-  colliding with anything and from decaying to integers by accident.
+  - DThreadSafetyLevel is a class, the scope, and its `value` an enumeration
+  - the levels are reached only as DThreadSafetyLevel::x, so the six constants
+    collide with nothing in namespace djinterp
+  - `value` converts to int, as an unscoped enum does: the price of C++98
+    use, which a scoped enum would not pay
+  - its underlying type is integral, and every level fits in an int
 */
-bool tests_level_is_a_scoped_enum_over_int()
+bool tests_level_is_scoped_by_a_struct()
 {
-    D_CONSTEXPR bool is_enum =
-        std::is_enum<DThreadSafetyLeavel>::value;
+    typedef DThreadSafetyLeavel::value level_type;
 
-    D_CONSTEXPR bool not_implicitly_int =
-        !std::is_convertible<DThreadSafetyLeavel, int>::value;
+    D_CONSTEXPR bool scope_is_a_struct =
+        ( std::is_class<DThreadSafetyLeavel>::value &&
+          std::is_enum<level_type>::value );
 
-    D_CONSTEXPR bool underlying_is_int =
-        std::is_same<
-            std::underlying_type<DThreadSafetyLeavel>::type, int>::value;
+    D_CONSTEXPR bool converts_to_int =
+        std::is_convertible<level_type, int>::value;
 
-    static_assert(is_enum && not_implicitly_int,
-                  "thread_safety_leavel must be a scoped enum");
+    D_CONSTEXPR bool underlying_is_integral =
+        std::is_integral<std::underlying_type<level_type>::type>::value;
 
-    return (is_enum && not_implicitly_int && underlying_is_int);
+    D_CONSTEXPR bool fits_in_int =
+        ( (static_cast<int>(DThreadSafetyLeavel::none) == 0) &&
+          (static_cast<int>(DThreadSafetyLeavel::shared_timed) == 5) );
+
+    static_assert(scope_is_a_struct,
+                  "DThreadSafetyLevel must scope an enum named value");
+
+    return ( scope_is_a_struct      &&
+             converts_to_int        &&
+             underlying_is_integral &&
+             fits_in_int );
 }
 
 /*
 tests_the_correctly_spelled_alias_names_the_same_enum
   the wart: the enum is misspelled, and an alias rescues the spelling.
   Tests the following:
-  - thread_safety_level (spelled correctly) and DThreadSafetyLeavel (the
+  - DThreadSafetyLevel (spelled correctly) and DThreadSafetyLeavel (the
     actual,
     misspelled enum name) are the SAME type
   - so code may use either spelling interchangeably
@@ -128,10 +137,10 @@ tests_the_correctly_spelled_alias_names_the_same_enum
 bool tests_the_correctly_spelled_alias_names_the_same_enum()
 {
     D_CONSTEXPR bool same =
-        std::is_same<thread_safety_level, DThreadSafetyLeavel>::value;
+        std::is_same<DThreadSafetyLevel, DThreadSafetyLeavel>::value;
 
     static_assert(same,
-                  "thread_safety_level must alias thread_safety_leavel");
+                  "DThreadSafetyLevel must alias thread_safety_leavel");
 
     return same;
 }
@@ -148,7 +157,7 @@ tests_level_is_usable_in_a_constant_expression
 */
 bool tests_level_is_usable_in_a_constant_expression()
 {
-    D_CONSTEXPR DThreadSafetyLeavel picked = DThreadSafetyLeavel::timed;
+    D_CONSTEXPR DThreadSafetyLeavel::value picked = DThreadSafetyLeavel::timed;
 
     D_CONSTEXPR bool is_timed_slot =
         (static_cast<int>(picked) == 3);

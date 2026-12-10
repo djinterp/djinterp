@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -30,11 +30,14 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/dckdint.h"   // d_ckd_mul
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h" // D_ENV_ARG_PARSER_LONG_DOUBLE
+#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_LONG_DOUBLE
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, flags
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t, uintN_t, intmax_t, uintmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t,
+                                                                // uintN_t,
+                                                                // intmax_t,
+                                                                // uintmax_t
 
 
 //==============================================================================
@@ -65,7 +68,8 @@
  * a sign, inside a prefix - reads exactly what it reads.
  */
 D_STATIC
-bool d_arg_internal_next_significant(
+bool
+d_arg_internal_next_significant(
     struct dj_pack_text _text,
     size_t*             _index,
     char*               _out
@@ -109,7 +113,8 @@ bool d_arg_internal_next_significant(
  * number octal and stays, being a valid octal digit itself.
  */
 D_STATIC
-int d_arg_internal_integer_base(
+int
+d_arg_internal_integer_base(
     struct dj_pack_text _text,
     int                 _rule,
     size_t*             _index,
@@ -174,7 +179,8 @@ int d_arg_internal_integer_base(
  * reports nothing usable.
  */
 D_STATIC
-const char* d_arg_internal_decimal_point(void)
+const char*
+d_arg_internal_decimal_point(void)
 {
     const struct lconv* const conventions = localeconv();
 
@@ -205,7 +211,8 @@ const char* d_arg_internal_decimal_point(void)
  * point, which this module refuses so that one spelling means one number.
  */
 D_STATIC
-size_t d_arg_internal_real_input(
+size_t
+d_arg_internal_real_input(
     struct dj_pack_text _text,
     const char*         _point,
     char*               _out
@@ -271,7 +278,8 @@ size_t d_arg_internal_real_input(
  * directly to the type, and reports whether it read the whole input.
  */
 D_STATIC
-bool d_arg_internal_real_parse(
+bool
+d_arg_internal_real_parse(
     const char* _input,
     size_t      _length,
     int         _real,
@@ -326,7 +334,8 @@ bool d_arg_internal_real_parse(
  * logarithm is taken as 30103/100000, exact to the digits that matter here.
  */
 D_STATIC
-int d_arg_internal_decimal_digits(
+int
+d_arg_internal_decimal_digits(
     int _mantissa
 )
 {
@@ -344,7 +353,8 @@ int d_arg_internal_decimal_digits(
  * type: past them every value round-trips.
  */
 D_STATIC
-int d_arg_internal_real_digits(
+int
+d_arg_internal_real_digits(
     int _real
 )
 {
@@ -373,7 +383,8 @@ int d_arg_internal_real_digits(
  * A float or a double read as a double; a float widens exactly.
  */
 D_STATIC
-double d_arg_internal_real_as_double(
+double
+d_arg_internal_real_as_double(
     int         _real,
     const void* _value
 )
@@ -414,7 +425,8 @@ double d_arg_internal_real_as_double(
  * text does not fit, which no `%g` of these precisions can do.
  */
 D_STATIC
-bool d_arg_internal_real_print(
+bool
+d_arg_internal_real_print(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -474,7 +486,8 @@ bool d_arg_internal_real_print(
  * read back with the same locale - names exactly the value printed.
  */
 D_STATIC
-bool d_arg_internal_real_round_trips(
+bool
+d_arg_internal_real_round_trips(
     const struct dj_arg_internal_number_text* _text,
     int                                       _real,
     const void*                               _value
@@ -543,7 +556,8 @@ bool d_arg_internal_real_round_trips(
  * C99's two.
  */
 D_STATIC
-void d_arg_internal_real_normalize(
+void
+d_arg_internal_real_normalize(
     struct dj_arg_internal_number_text* _text
 )
 {
@@ -600,19 +614,21 @@ void d_arg_internal_real_normalize(
  * number being in fixed notation already.
  */
 D_STATIC
-int d_arg_internal_real_exponent(
+int
+d_arg_internal_real_exponent(
     const struct dj_arg_internal_number_text* _text
 )
 {
-    const char* const mark     = strchr(_text->data,
-                                        'e');
-    int               exponent = 0;
+    const char* const mark = strchr(_text->data,
+                                    'e');
 
     // fixed notation has no exponent
     if (!mark)
     {
         return 0;
     }
+
+    int exponent = 0;
 
     const bool  negative = (mark[1] == '-');
     const char* digit    = mark + (( (mark[1] == '-') ||
@@ -637,7 +653,8 @@ int d_arg_internal_real_exponent(
  * Writes a short constant word, such as "nan", as a number's text.
  */
 D_STATIC
-void d_arg_internal_text_word(
+void
+d_arg_internal_text_word(
     struct dj_arg_internal_number_text* _out,
     const char*                         _word
 )
@@ -663,7 +680,8 @@ void d_arg_internal_text_word(
  * that apply to every type alike.
  */
 D_STATIC
-long double d_arg_internal_real_widen(
+long double
+d_arg_internal_real_widen(
     int         _real,
     const void* _value
 )
@@ -712,7 +730,8 @@ long double d_arg_internal_real_widen(
  * any other size is intmax_t's own.
  */
 D_STATIC
-void d_arg_internal_write_signed(
+void
+d_arg_internal_write_signed(
     intmax_t _value,
     size_t   _size,
     void*    _object
@@ -774,7 +793,8 @@ void d_arg_internal_write_signed(
  * the exact-width limits.
  */
 D_STATIC
-bool d_arg_internal_store_signed(
+bool
+d_arg_internal_store_signed(
     intmax_t _value,
     size_t   _size,
     void*    _object
@@ -815,7 +835,8 @@ bool d_arg_internal_store_signed(
  * As d_arg_internal_write_signed, for an unsigned value.
  */
 D_STATIC
-void d_arg_internal_write_unsigned(
+void
+d_arg_internal_write_unsigned(
     uintmax_t _value,
     size_t    _size,
     void*     _object
@@ -876,7 +897,8 @@ void d_arg_internal_write_unsigned(
  * value the object cannot hold.
  */
 D_STATIC
-bool d_arg_internal_store_unsigned(
+bool
+d_arg_internal_store_unsigned(
     uintmax_t _value,
     size_t    _size,
     void*     _object
@@ -917,7 +939,8 @@ bool d_arg_internal_store_unsigned(
  * representable in every format.
  */
 D_STATIC
-bool d_arg_internal_store_real(
+bool
+d_arg_internal_store_real(
     long double _value,
     size_t      _size,
     void*       _object
@@ -976,7 +999,8 @@ bool d_arg_internal_store_real(
  * copying it into one, which reads it without aliasing it.
  */
 D_STATIC
-intmax_t d_arg_internal_load_signed(
+intmax_t
+d_arg_internal_load_signed(
     const void* _object,
     size_t      _size
 )
@@ -1045,7 +1069,8 @@ intmax_t d_arg_internal_load_signed(
  * As d_arg_internal_load_signed, for an unsigned object.
  */
 D_STATIC
-uintmax_t d_arg_internal_load_unsigned(
+uintmax_t
+d_arg_internal_load_unsigned(
     const void* _object,
     size_t      _size
 )
@@ -1112,7 +1137,8 @@ uintmax_t d_arg_internal_load_unsigned(
 d_arg_internal_trim
   Narrows the span from both ends; a NULL span is returned as it is.
 */
-struct dj_pack_text d_arg_internal_trim(
+struct dj_pack_text
+d_arg_internal_trim(
     struct dj_pack_text _text
 )
 {
@@ -1146,7 +1172,8 @@ struct dj_pack_text d_arg_internal_trim(
 d_arg_internal_equal_cstr
   Length first, then the bytes, so a span holding a NUL never matches early.
 */
-bool d_arg_internal_equal_cstr(
+bool
+d_arg_internal_equal_cstr(
     struct dj_pack_text _text,
     const char*         _word
 )
@@ -1175,7 +1202,8 @@ bool d_arg_internal_equal_cstr(
 d_arg_internal_equal_nocase_cstr
   As d_arg_internal_equal_cstr, folding ASCII case in both.
 */
-bool d_arg_internal_equal_nocase_cstr(
+bool
+d_arg_internal_equal_nocase_cstr(
     struct dj_pack_text _text,
     const char*         _word
 )
@@ -1205,7 +1233,8 @@ d_arg_internal_is_separator
   CLI11's is_separator: the values that part a container's items, the empty
 one and `%%`.
 */
-bool d_arg_internal_is_separator(
+bool
+d_arg_internal_is_separator(
     struct dj_pack_text _text
 )
 {
@@ -1219,7 +1248,8 @@ d_arg_internal_equal
   Lengths first, then the bytes; two empty spans are equal whatever their
 pointers.
 */
-bool d_arg_internal_equal(
+bool
+d_arg_internal_equal(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 )
@@ -1241,7 +1271,8 @@ d_arg_internal_names_match
   Walks both names at once, stepping over underscores on either side when
 they are ignored, so neither name is copied; both must run out together.
 */
-bool d_arg_internal_names_match(
+bool
+d_arg_internal_names_match(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     bool                _case,
@@ -1299,7 +1330,8 @@ bool d_arg_internal_names_match(
 d_arg_internal_valid_name
   The first character by one rule and the rest by the other.
 */
-bool d_arg_internal_valid_name(
+bool
+d_arg_internal_valid_name(
     struct dj_pack_text _name
 )
 {
@@ -1326,7 +1358,8 @@ bool d_arg_internal_valid_name(
 d_arg_internal_print_length
   A size_t narrowed for printf's precision, saturating rather than wrapping.
 */
-int d_arg_internal_print_length(
+int
+d_arg_internal_print_length(
     struct dj_pack_text _text
 )
 {
@@ -1341,7 +1374,8 @@ d_arg_internal_checked_multiply
 trivial factors first, INT_MIN refused, then the quotient test in the
 product's sign.
 */
-bool d_arg_internal_checked_multiply(
+bool
+d_arg_internal_checked_multiply(
     int* _a,
     int  _b
 )
@@ -1391,7 +1425,8 @@ bool d_arg_internal_checked_multiply(
 d_arg_internal_copy_text
   memcpy rather than a string copy, so NUL bytes inside the span survive.
 */
-char* d_arg_internal_copy_text(
+char*
+d_arg_internal_copy_text(
     struct dj_pack_text _text
 )
 {
@@ -1429,7 +1464,8 @@ d_arg_internal_copy_cstr
   d_arg_internal_text_of and d_arg_internal_copy_text; NULL is the empty
 string.
 */
-char* d_arg_internal_copy_cstr(
+char*
+d_arg_internal_copy_cstr(
     const char* _text
 )
 {
@@ -1447,24 +1483,25 @@ each multiply-add, so the magnitude never wraps: once it would, `overflow`
 is set and the remaining digits are only validated. At least one digit must
 follow the prefix.
 */
-int d_arg_internal_read_integer(
+int
+d_arg_internal_read_integer(
     struct dj_pack_text             _text,
     int                             _rule,
     struct dj_arg_internal_integer* _out
 )
 {
     const struct dj_pack_text text     = d_arg_internal_trim(_text);
-    size_t                   index    = 0u;
-    bool                     negative = false;
-    const int                base     = d_arg_internal_integer_base(text,
-                                                                    _rule,
-                                                                    &index,
-                                                                    &negative);
-    const uintmax_t          ubase    = (uintmax_t)base;
-    uintmax_t                value    = 0u;
-    bool                     overflow = false;
-    size_t                   digits   = 0u;
-    char                     c        = '\0';
+    size_t                    index    = 0u;
+    bool                      negative = false;
+    const int                 base     = d_arg_internal_integer_base(text,
+                                                                     _rule,
+                                                                     &index,
+                                                                     &negative);
+    const uintmax_t           ubase    = (uintmax_t)base;
+    uintmax_t                 value    = 0u;
+    bool                      overflow = false;
+    size_t                    digits   = 0u;
+    char                      c        = '\0';
 
     // every significant byte left must be a digit of the base
     while (d_arg_internal_next_significant(text,
@@ -1519,7 +1556,8 @@ int d_arg_internal_read_integer(
  * and has strto* read all of it into `_value`.
  */
 D_STATIC
-bool d_arg_internal_real_read_into(
+bool
+d_arg_internal_real_read_into(
     struct dj_pack_text            _text,
     const char*                    _point,
     char*                          _input,
@@ -1545,15 +1583,16 @@ the only allocation, for a number written with hundreds of digits - and
 requires strto* to read all of it. The number lands in scratch storage
 first, so a failed conversion leaves `_out` untouched.
 */
-int d_arg_internal_read_real(
+int
+d_arg_internal_read_real(
     struct dj_pack_text _text,
     int                 _real,
     void*               _out
 )
 {
     const struct dj_pack_text text   = d_arg_internal_trim(_text);
-    const char* const        point  = d_arg_internal_decimal_point();
-    const size_t             widest = strlen(point);
+    const char* const         point  = d_arg_internal_decimal_point();
+    const size_t              widest = strlen(point);
 
     // nothing to read, or too much to measure
     if ( (text.length == 0u) ||
@@ -1575,11 +1614,11 @@ int d_arg_internal_read_real(
     }
 
     union dj_arg_internal_scratch value = { 0.0L };
-    const bool                   read  = d_arg_internal_real_read_into(text,
-                                                                       point,
-                                                                       input,
-                                                                       _real,
-                                                                       &value);
+    const bool                    read  = d_arg_internal_real_read_into(text,
+                                                                        point,
+                                                                        input,
+                                                                        _real,
+                                                                        &value);
 
     // a heap copy is freed whatever the outcome
     if (input != local)
@@ -1612,7 +1651,8 @@ GCC does, but clang for the x87 unit keeps an arithmetic result in its
 finite and 30 * 0.7f as 20.9999996 rather than 21. A volatile object is one
 every compiler must write and read again, and what it reads is a float.
 */
-float d_arg_internal_float_stored(
+float
+d_arg_internal_float_stored(
     float _value
 )
 {
@@ -1625,7 +1665,8 @@ float d_arg_internal_float_stored(
 d_arg_internal_double_stored
   As d_arg_internal_float_stored, through a volatile double.
 */
-double d_arg_internal_double_stored(
+double
+d_arg_internal_double_stored(
     double _value
 )
 {
@@ -1638,7 +1679,8 @@ double d_arg_internal_double_stored(
 d_arg_internal_text_unsigned
   Digits from the right into a local array, then copied to the front.
 */
-void d_arg_internal_text_unsigned(
+void
+d_arg_internal_text_unsigned(
     struct dj_arg_internal_number_text* _out,
     uintmax_t                           _value
 )
@@ -1668,7 +1710,8 @@ d_arg_internal_text_signed
   The magnitude is taken in uintmax_t arithmetic, where negating INTMAX_MIN
 is defined, and written after the sign.
 */
-void d_arg_internal_text_signed(
+void
+d_arg_internal_text_signed(
     struct dj_arg_internal_number_text* _out,
     intmax_t                            _value
 )
@@ -1705,7 +1748,8 @@ void d_arg_internal_text_signed(
  * ("-nan(ind)" on Microsoft's); false for a finite value, left to the caller.
  */
 D_STATIC
-bool d_arg_internal_text_special(
+bool
+d_arg_internal_text_special(
     struct dj_arg_internal_number_text* _out,
     long double                         _wide
 )
@@ -1748,7 +1792,8 @@ bool d_arg_internal_text_special(
  * search stopped at, or 0 when printing failed.
  */
 D_STATIC
-int d_arg_internal_real_shortest(
+int
+d_arg_internal_real_shortest(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -1791,7 +1836,8 @@ because the digits were few is written again with as many digits as its
 integer part has, which `%g` writes in fixed notation and which still reads
 back.
 */
-bool d_arg_internal_text_real(
+bool
+d_arg_internal_text_real(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -1847,7 +1893,8 @@ d_arg_internal_number_of
 and characters, by the SIGNED flag. A size no C type of the kind has makes
 the type unusable as a number rather than misread.
 */
-int d_arg_internal_number_of(
+int
+d_arg_internal_number_of(
     const struct dj_arg_type* _type
 )
 {
@@ -1897,7 +1944,8 @@ int d_arg_internal_number_of(
  * sizes may coincide.
  */
 D_STATIC
-int d_arg_internal_real_kind(
+int
+d_arg_internal_real_kind(
     size_t _size
 )
 {
@@ -1913,7 +1961,8 @@ d_arg_internal_number_load
   Reads the object through the exact-width type of its size, so that the
 widening is a C conversion rather than a reinterpretation.
 */
-bool d_arg_internal_number_load(
+bool
+d_arg_internal_number_load(
     const struct dj_arg_type*      _type,
     const void*                    _object,
     struct dj_arg_internal_number* _out
@@ -1929,9 +1978,9 @@ bool d_arg_internal_number_load(
     // floating point through the shared widening
     if (kind == D_ARG_INTERNAL_NUMBER_REAL)
     {
-        _out->r = d_arg_internal_real_widen(
-                      d_arg_internal_real_kind(_type->size),
-                      _object);
+        _out->r =
+            d_arg_internal_real_widen(d_arg_internal_real_kind(_type->size),
+                                      _object);
 
         return true;
     }
@@ -1960,7 +2009,8 @@ bool d_arg_internal_number_load(
 d_arg_internal_number_store
   Dispatches by kind to the narrowing that checks the type's range.
 */
-bool d_arg_internal_number_store(
+bool
+d_arg_internal_number_store(
     const struct dj_arg_type*            _type,
     const struct dj_arg_internal_number* _number,
     void*                                _object
@@ -2000,7 +2050,8 @@ d_arg_internal_number_compare
   Compares the member of the kind; NaN is tested first, since every ordered
 comparison with it is false.
 */
-int d_arg_internal_number_compare(
+int
+d_arg_internal_number_compare(
     const struct dj_arg_internal_number* _a,
     const struct dj_arg_internal_number* _b
 )
@@ -2032,7 +2083,8 @@ d_arg_internal_number_stream
 floating point as `%g`. A float or double is printed as double, which is
 what the stream does with either.
 */
-void d_arg_internal_number_stream(
+void
+d_arg_internal_number_stream(
     struct dj_arg_internal_number_text*  _out,
     const struct dj_arg_type*            _type,
     const struct dj_arg_internal_number* _number
@@ -2097,7 +2149,8 @@ d_arg_internal_lexical_cast
 CLI11's lexical_cast refuses it, where its lexical_assign - what an option
 converts with - value-initializes the variable.
 */
-int d_arg_internal_lexical_cast(
+int
+d_arg_internal_lexical_cast(
     const struct dj_arg_type*            _type,
     struct dj_pack_text                  _text,
     const struct dj_arg_convert_context* _context,
@@ -2134,14 +2187,14 @@ int d_arg_internal_lexical_cast(
  * else as it streams. Only an arithmetic type has such a form.
  */
 D_STATIC
-int d_arg_internal_number_write_plain(
+int
+d_arg_internal_number_write_plain(
     const struct dj_arg_type* _type,
     const void*               _object,
     struct dj_arg_buffer*     _out
 )
 {
-    struct dj_arg_internal_number      number = D_INTERNAL_ARG_NUMBER_INIT;
-    struct dj_arg_internal_number_text text   = D_INTERNAL_ARG_NUMBER_TEXT_INIT;
+    struct dj_arg_internal_number number = D_INTERNAL_ARG_NUMBER_INIT;
 
     // only an arithmetic type has a number to write
     if (!d_arg_internal_number_load(_type,
@@ -2150,6 +2203,8 @@ int d_arg_internal_number_write_plain(
     {
         return D_ARG_ERROR_UNSUPPORTED;
     }
+
+    struct dj_arg_internal_number_text text = D_INTERNAL_ARG_NUMBER_TEXT_INIT;
 
     // floating point to the digits that read back; the rest as streamed
     if (number.kind == (int)D_ARG_INTERNAL_NUMBER_REAL)
@@ -2180,7 +2235,8 @@ d_arg_internal_number_write
   The type's own format, through the buffer's sink, whose refusal is the
 buffer's failure; without one, the form the built-in formats write.
 */
-int d_arg_internal_number_write(
+int
+d_arg_internal_number_write(
     const struct dj_arg_type* _type,
     const void*               _object,
     struct dj_arg_buffer*     _out
@@ -2220,7 +2276,8 @@ d_arg_internal_scratch_acquire
   The union is zeroed whole, so a conversion that writes fewer bytes than the
 type's size still leaves the rest defined.
 */
-void* d_arg_internal_scratch_acquire(
+void*
+d_arg_internal_scratch_acquire(
     union dj_arg_internal_scratch* _scratch,
     size_t                         _size
 )
@@ -2241,9 +2298,11 @@ void* d_arg_internal_scratch_acquire(
 
 /*
 d_arg_internal_scratch_release
-  Frees only what acquire took from the heap.
+  Compares the storage with the scratch buffer's address, so after an acquire
+the buffer met, nothing is freed.
 */
-void d_arg_internal_scratch_release(
+void
+d_arg_internal_scratch_release(
     union dj_arg_internal_scratch* _scratch,
     void*                          _storage
 )
@@ -2263,7 +2322,8 @@ d_arg_internal_grow
 exact request where doubling would overflow; the byte count is checked
 before realloc sees it.
 */
-void* d_arg_internal_grow(
+void*
+d_arg_internal_grow(
     void*   _items,
     size_t  _capacity,
     size_t  _needed,
@@ -2290,7 +2350,9 @@ void* d_arg_internal_grow(
 
     // the byte count must fit a size_t
     if ( (_size == 0u) ||
-         (d_ckd_mul(&bytes, capacity, _size)) )
+         (d_ckd_mul(&bytes,
+                    capacity,
+                    _size)) )
     {
         return NULL;
     }

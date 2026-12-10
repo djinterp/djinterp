@@ -20,9 +20,17 @@ namespace testing
 namespace
 {
 
-// occurrences
-//   how many times _needle appears in _text.
-std::size_t occurrences(
+/**
+ * @brief Counts a needle's occurrences in a text, none overlapping.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _needle  the needle.
+ * @return how many.
+ *
+ * Each find starts past the last match, so matches do not overlap.
+ */
+std::size_t
+occurrences(
     const std::string& _text,
     const std::string& _needle
 )
@@ -30,10 +38,12 @@ std::size_t occurrences(
     std::size_t n  = 0;
     std::size_t at = _text.find(_needle);
 
+    // each match
     while (at != std::string::npos)
     {
         ++n;
-        at = _text.find(_needle, at + _needle.size());
+        at = _text.find(_needle,
+                        at + _needle.size());
     }
 
     return n;
@@ -51,67 +61,102 @@ tests_svg_export
   - the background is a rect, or absent when transparent
   - field_svg writes the grid's cells and its labels
 */
-bool tests_svg_export()
+bool
+tests_svg_export()
 {
-    ui::draw_list list;
+    ui::DDrawList list;
 
-    ui::draw_rect r;
-    r.min   = ui::vec<2, double>(0.0, 0.0);
-    r.max   = ui::vec<2, double>(12.5, 10.0);
-    r.color = ui::rgba(1.0f, 0.0f, 0.0f, 1.0f);
+    ui::DDrawRect r;
+    r.min   = ui::DVec<2, double>(0.0,
+                                  0.0);
+    r.max   = ui::DVec<2, double>(12.5,
+                                  10.0);
+    r.color = ui::DRgba(1.0f,
+                        0.0f,
+                        0.0f,
+                        1.0f);
     list.rects.push_back(r);
 
-    ui::draw_quad q;
-    q.a     = ui::vec<2, double>(1.0, 1.0);
-    q.b     = ui::vec<2, double>(5.0, 1.0);
-    q.c     = ui::vec<2, double>(5.0, 5.0);
-    q.d     = ui::vec<2, double>(1.0, 5.0);
-    q.color = ui::rgba(0.0f, 0.0f, 1.0f, 0.5f);
+    ui::DDrawQuad q;
+    q.a     = ui::DVec<2, double>(1.0,
+                                  1.0);
+    q.b     = ui::DVec<2, double>(5.0,
+                                  1.0);
+    q.c     = ui::DVec<2, double>(5.0,
+                                  5.0);
+    q.d     = ui::DVec<2, double>(1.0,
+                                  5.0);
+    q.color = ui::DRgba(0.0f,
+                        0.0f,
+                        1.0f,
+                        0.5f);
     list.quads.push_back(q);
 
-    ui::draw_segment seg;
-    seg.a         = ui::vec<2, double>(0.0, 0.0);
-    seg.b         = ui::vec<2, double>(30.0, 20.0);
-    seg.color     = ui::rgba(0.0f, 1.0f, 0.0f, 1.0f);
+    ui::DDrawSegment seg;
+    seg.a         = ui::DVec<2, double>(0.0,
+                                        0.0);
+    seg.b         = ui::DVec<2, double>(30.0,
+                                        20.0);
+    seg.color     = ui::DRgba(0.0f,
+                              1.0f,
+                              0.0f,
+                              1.0f);
     seg.thickness = 0.0;
     list.segments.push_back(seg);
 
-    ui::draw_label label;
-    label.position = ui::vec<2, double>(2.0, 3.0);
+    ui::DDrawLabel label;
+    label.position = ui::DVec<2, double>(2.0,
+                                         3.0);
     label.text     = "<a & b>";
-    label.color    = ui::rgba(0.0f, 0.0f, 0.0f, 1.0f);
+    label.color    = ui::DRgba(0.0f,
+                               0.0f,
+                               0.0f,
+                               1.0f);
     list.labels.push_back(label);
 
-    const std::string svg = ui::to_svg(list, ui::vec<2, double>(100.0, 50.0));
+    const std::string svg = ui::to_svg(list,
+                                       ui::DVec<2, double>(100.0,
+                                                           50.0));
 
+    // the document's frame, and each primitive as SVG writes it, a label's text
+    // escaped
     if ( (svg.rfind("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\"",
-                    0) != 0) ||
+                    0) != 0)                                       ||
          (svg.find("width=\"12.5\" height=\"10\" fill=\"#ff0000\"/>") ==
-          std::string::npos) ||
+          std::string::npos)                                       ||
          (svg.find("fill=\"#0000ff\" fill-opacity=\"0.5\"") ==
-          std::string::npos) ||
-         (svg.find("stroke-width=\"1\"") == std::string::npos) ||
-         (svg.find("&lt;a &amp; b&gt;") == std::string::npos) ||
+          std::string::npos)                                       ||
+         (svg.find("stroke-width=\"1\"") == std::string::npos)     ||
+         (svg.find("&lt;a &amp; b&gt;") == std::string::npos)      ||
          (svg.find("#ff0000\" fill-opacity") != std::string::npos) ||
-         (svg.compare(svg.size() - 7, 7, "</svg>\n") != 0) )
+         (svg.compare(svg.size() - 7,
+                      7,
+                      "</svg>\n") != 0) )
     {
         return false;
     }
 
     // paint order: the rect before the polygon before the line before text
     if ( (svg.find("<rect x=\"0\" y=\"0\" width=\"12.5\"") >
-          svg.find("<polygon")) ||
+          svg.find("<polygon"))                     ||
          (svg.find("<polygon") > svg.find("<line")) ||
          (svg.find("<line") > svg.find("<text")) )
     {
         return false;
     }
 
-    ui::svg_options clear;
-    clear.background = ui::rgba(0.0f, 0.0f, 0.0f, 0.0f);
+    ui::DSvgOptions clear;
+    clear.background = ui::DRgba(0.0f,
+                                 0.0f,
+                                 0.0f,
+                                 0.0f);
 
-    if ( (occurrences(svg, "<rect") != 2) ||
-         (occurrences(ui::to_svg(list, ui::vec<2, double>(100.0, 50.0),
+    // a transparent background writes no rectangle of its own
+    if ( (occurrences(svg,
+                      "<rect") != 2) ||
+         (occurrences(ui::to_svg(list,
+                                 ui::DVec<2, double>(100.0,
+                                                     50.0),
                                  clear),
                       "<rect") != 1) )
     {
@@ -119,20 +164,30 @@ bool tests_svg_export()
     }
 
     // a field panel: background, backdrop, and one rect per visited cell
-    ui::visit_source src({ discrete_axis("x", numbered(3)),
-                           discrete_axis("y", numbered(2)) },
+    ui::DVisitSource src({ discrete_axis("x",
+                                         numbered(3)),
+                           discrete_axis("y",
+                                         numbered(2)) },
                          1);
-    src.visit({ 0, 0 }, 0);
-    src.visit({ 2, 1 }, 0);
+    src.visit({ 0, 0 },
+              0);
+    src.visit({ 2, 1 },
+              0);
 
-    const ui::scene s =
-        ui::heatmap_lens().build(src, heatmap_config(), 0).value();
+    const ui::DScene  s     =
+        ui::DHeatmapLens().build(src,
+                                 heatmap_config(),
+                                 0).value();
     const std::string panel =
-        ui::field_svg(s, ui::vec<2, double>(300.0, 200.0),
+        ui::field_svg(s,
+                      ui::DVec<2, double>(300.0,
+                                          200.0),
                       ui::scale_of(s.field.value()));
 
-    return ( (occurrences(panel, "<rect") == 4) &&
-             (occurrences(panel, "<text") >= 5) );
+    return ( (occurrences(panel,
+                          "<rect") == 4) &&
+             (occurrences(panel,
+                          "<text") >= 5) );
 }
 
 }  // namespace testing

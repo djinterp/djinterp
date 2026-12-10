@@ -9,13 +9,13 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset, strcmp, strlen
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"            // SIZE_MAX
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
@@ -24,7 +24,8 @@ d_tests_net_text
   Spans a NUL-terminated literal.
 */
 static
-struct dj_pack_text d_tests_net_text(
+struct dj_pack_text
+d_tests_net_text(
     const char* _text
 )
 {
@@ -38,7 +39,8 @@ d_tests_net_text_is
   Tells whether a span holds exactly the given literal.
 */
 static
-bool d_tests_net_text_is(
+bool
+d_tests_net_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 )
@@ -55,10 +57,11 @@ bool d_tests_net_text_is(
 d_tests_net_phrase_is
   Tells whether an error's phrase is the given one.
 */
-static bool
+static
+bool
 d_tests_net_phrase_is(
     enum dj_net_error _error,
-    const char*      _expected
+    const char*       _expected
 )
 {
     return (strcmp(d_net_error_string(_error),
@@ -70,7 +73,8 @@ d_tests_net_fill_host
   Fills a buffer with `_length` copies of 'a' and a terminator.
 */
 static
-void d_tests_net_fill_host(
+void
+d_tests_net_fill_host(
     char*  _buffer,
     size_t _length
 )
@@ -85,13 +89,15 @@ void d_tests_net_fill_host(
 
 /*
 d_tests_net_errors
+  Errors.
   Tests the following:
   - every error has a phrase, and no two share one
   - the phrases are the ones the C++ layer has always returned
   - PROTOCOL, the newest, reads "protocol violation"
   - a value outside the enum reads as "unknown error"
 */
-bool d_tests_net_errors(
+bool
+d_tests_net_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -156,12 +162,14 @@ bool d_tests_net_errors(
 
 /*
 d_tests_net_results
+  Results.
   Tests the following:
   - bytes without an error are ok, and not the end of the stream
   - nothing moved without an error is the end of the stream
   - bytes that came with an error keep their count, and are not ok
 */
-bool d_tests_net_results(
+bool
+d_tests_net_results(
     struct dj_test_suite* _suite
 )
 {
@@ -205,11 +213,14 @@ bool d_tests_net_results(
 
 /*
 d_tests_net_port_format
-  The formatting half of d_tests_net_ports: ports measure without a
-buffer, and format all or nothing.
+  The formatting half of d_tests_net_ports.
+  Tests the following:
+  - ports measure without a buffer
+  - they format all or nothing
 */
 static
-bool d_tests_net_port_format(
+bool
+d_tests_net_port_format(
     struct dj_test_suite* _suite
 )
 {
@@ -237,13 +248,15 @@ bool d_tests_net_port_format(
 
 /*
 d_tests_net_ports
+  Ports.
   Tests the following:
   - decimal ports parse across the whole range, with leading zeros
   - malformed or oversized text is refused, leaving the output alone
   - NULL arguments are refused
   - ports format all or nothing (d_tests_net_port_format)
 */
-bool d_tests_net_ports(
+bool
+d_tests_net_ports(
     struct dj_test_suite* _suite
 )
 {
@@ -298,7 +311,8 @@ bool d_tests_net_ports(
                                 "NULL arguments are refused",
                                 _suite) && result;
 
-    return d_tests_net_port_format(_suite) && result;
+    return ( (d_tests_net_port_format(_suite)) &&
+             (result) );
 }
 
 /*
@@ -308,7 +322,8 @@ original, NULL equals only NULL, and set_local refuses an empty path, then
 makes the copy a different endpoint.
 */
 static
-bool d_tests_net_endpoint_equality(
+bool
+d_tests_net_endpoint_equality(
     struct dj_test_suite*         _suite,
     const struct dj_net_endpoint* _endpoint
 )
@@ -341,6 +356,7 @@ bool d_tests_net_endpoint_equality(
 
 /*
 d_tests_net_endpoint_records
+  Endpoint records.
   Tests the following:
   - a fresh endpoint is empty, on port 0, over TCP
   - set stores its fields, and accepts an empty host
@@ -349,7 +365,8 @@ d_tests_net_endpoint_records
   - set_local stores a path, and refuses an empty one
   - equal compares all three fields (d_tests_net_endpoint_equality)
 */
-bool d_tests_net_endpoint_records(
+bool
+d_tests_net_endpoint_records(
     struct dj_test_suite* _suite
 )
 {
@@ -409,18 +426,22 @@ bool d_tests_net_endpoint_records(
                                 "a refused set leaves the record alone",
                                 _suite) && result;
 
-    return d_tests_net_endpoint_equality(_suite,
-                                         &endpoint) && result;
+    return ( (d_tests_net_endpoint_equality(_suite,
+                                            &endpoint)) &&
+             (result) );
 }
 
 /*
 d_tests_net_parse_records
-  The record half of d_tests_net_endpoint_parse: parse fills a record,
-refuses a unix-domain protocol, and refuses a host the record cannot hold,
-leaving the record as it was.
+  The record half of d_tests_net_endpoint_parse.
+  Tests the following:
+  - parse fills a record
+  - it refuses a unix-domain protocol
+  - it refuses a host the record cannot hold, leaving the record as it was
 */
 static
-bool d_tests_net_parse_records(
+bool
+d_tests_net_parse_records(
     struct dj_test_suite* _suite
 )
 {
@@ -471,13 +492,15 @@ bool d_tests_net_parse_records(
 
 /*
 d_tests_net_endpoint_parse
+  Endpoint parsing.
   Tests the following:
   - names, bracketed IPv6 literals, and zones split into borrowed parts
   - every malformed form is refused, leaving the outputs alone
   - NULL outputs are refused
   - parse fills records, within their limits (d_tests_net_parse_records)
 */
-bool d_tests_net_endpoint_parse(
+bool
+d_tests_net_endpoint_parse(
     struct dj_test_suite* _suite
 )
 {
@@ -540,17 +563,21 @@ bool d_tests_net_endpoint_parse(
                                  "malformed text is refused untouched",
                                  _suite) && result;
 
-    return d_tests_net_parse_records(_suite) && result;
+    return ( (d_tests_net_parse_records(_suite)) &&
+             (result) );
 }
 
 /*
 d_tests_net_format_edges
-  The edge half of d_tests_net_endpoint_format: paths format bare, NULL
-formats as nothing, and the longest endpoint's text is exactly
-D_NET_ENDPOINT_TEXT_MAX long.
+  The edge half of d_tests_net_endpoint_format.
+  Tests the following:
+  - paths format bare
+  - NULL formats as nothing
+  - the longest endpoint's text is exactly D_NET_ENDPOINT_TEXT_MAX long
 */
 static
-bool d_tests_net_format_edges(
+bool
+d_tests_net_format_edges(
     struct dj_test_suite* _suite
 )
 {
@@ -600,13 +627,15 @@ bool d_tests_net_format_edges(
 
 /*
 d_tests_net_endpoint_format
+  Endpoint text.
   Tests the following:
   - names format as host:port, colon hosts in brackets, paths bare
   - formatting measures without a buffer, and is all or nothing
   - paths, NULL, and the longest endpoint (d_tests_net_format_edges)
   - what is formatted parses back to the same parts
 */
-bool d_tests_net_endpoint_format(
+bool
+d_tests_net_endpoint_format(
     struct dj_test_suite* _suite
 )
 {
@@ -648,11 +677,13 @@ bool d_tests_net_endpoint_format(
                                 "brackets, measures, and parses back",
                                 _suite) && result;
 
-    return d_tests_net_format_edges(_suite) && result;
+    return ( (d_tests_net_format_edges(_suite)) &&
+             (result) );
 }
 
 /*
 d_tests_net_frame_codec
+  Frame codec.
   Tests the following:
   - headers encode big-endian, and decode to what was encoded
   - the check allows a payload up to its ceiling and no further
@@ -660,7 +691,8 @@ d_tests_net_frame_codec
     ceiling, where size_t can hold such a size
   - NULL headers are ignored, and decode as 0
 */
-bool d_tests_net_frame_codec(
+bool
+d_tests_net_frame_codec(
     struct dj_test_suite* _suite
 )
 {

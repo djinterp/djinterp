@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -325,7 +325,8 @@ d_option_env_registry_target(
  * @param[in] _size      its length.
  * @return the frame.
  */
-static struct dj_option_env*
+static
+struct dj_option_env*
 d_internal_option_env_registry_route(
     struct dj_option_env_registry* _registry,
     const char*                    _text,
@@ -403,7 +404,8 @@ d_option_env_registry_assign(
  * @param[in] _size      its length.
  * @return true when no frame the registry has is the one it names.
  */
-static bool
+static
+bool
 d_internal_option_env_registry_no_djin(
     struct dj_option_env_registry* _registry,
     const char*                    _name,
@@ -765,7 +767,8 @@ d_option_env_registry_import(
  * @return 1 for a bool; 0 for a setting of another kind; -1 for a name
  *         that names nothing, which binding then reports.
  */
-static int
+static
+int
 d_internal_option_env_registry_is_bool(
     struct dj_option_env_registry* _registry,
     const char*                    _name,
@@ -911,7 +914,8 @@ d_option_env_registry_take_option(
  * @param[in]     _text      what to append.
  * @param[in]     _size      its length.
  */
-static void
+static
+void
 d_internal_option_env_registry_append(
     char*       _buffer,
     size_t      _capacity,
@@ -942,7 +946,8 @@ d_internal_option_env_registry_append(
  * @param[in] _size      its length.
  * @return the djin, or null.
  */
-static struct dj_option_env*
+static
+struct dj_option_env*
 d_internal_option_env_registry_nearest(
     const struct dj_option_env_registry* _registry,
     const char*                          _text,
@@ -982,7 +987,8 @@ d_internal_option_env_registry_nearest(
  * @param[in,out] _length    the suggestion's length so far.
  * @return 1, or 0 when the frame has nothing near.
  */
-static int
+static
+int
 d_internal_option_env_registry_within(
     const struct dj_option_env* _frame,
     const char*                 _name,

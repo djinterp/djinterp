@@ -28,10 +28,10 @@
 #include "../../../../../inc/djinterp/modules/math/cpp/expression.hpp"  // the
                                                           // tested header
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/elementary.h"   // sqrt_c,
-                                                       // sin_c, cos_c
-#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // exp_c
-#include "../../../../../inc/djinterp/modules/math/c/tangent.h"      // tan_c
+#include "../../../../../inc/djinterp/modules/math/c/real/elementary.h"               // sqrt_c,
+                                                                                      // sin_c, cos_c
+#include "../../../../../inc/djinterp/modules/math/c/real/exponential/exponential.h"  // exp_c
+#include "../../../../../inc/djinterp/modules/math/c/real/trigonometric/tangent.h"    // tan_c
 // std
 #include <cfloat>   // DBL_EPSILON
 #include <cmath>    // std::ldexp

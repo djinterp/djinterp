@@ -98,6 +98,15 @@ public:
     using typename base_type::allocator_type;
     using typename base_type::size_type;
 
+    // is_binary
+    //   value: whether the policy links children left and right, with no
+    // list of children: such a tree links them with set_left and set_right.
+    static D_CONSTEXPR_VAR bool is_binary =
+        ( link_policy::has_left  &&
+          link_policy::has_right &&
+          (!( link_policy::has_first_child &&
+              link_policy::has_next_sibling )) );
+
     /**
      * @brief Makes an empty tree, with no root.
      */
@@ -284,6 +293,8 @@ public:
     /**
      * @brief Allocates a node and links it as the last child of another.
      *
+     * @note Not for a binary tree: a compile-time error.
+     *
      * @param[in] _parent  the parent.
      * @param[in] _data    the payload, copied.
      * @return the new node's id.
@@ -293,6 +304,10 @@ public:
         const Payload& _data
     )
     {
+        D_STATIC_ASSERT(!is_binary,
+                        "add_child: a binary tree has no list of children; "
+                        "link them with set_left or set_right");
+
         const DNodeId child = base_type::allocate(_data);
 
         base_type::append_child(_parent,
@@ -304,6 +319,8 @@ public:
     /**
      * @brief Allocates a node and links it as the last child of another.
      *
+     * @note Not for a binary tree: a compile-time error.
+     *
      * @param[in] _parent  the parent.
      * @param[in] _data    the payload, moved.
      * @return the new node's id.
@@ -313,6 +330,10 @@ public:
         Payload&& _data
     )
     {
+        D_STATIC_ASSERT(!is_binary,
+                        "add_child: a binary tree has no list of children; "
+                        "link them with set_left or set_right");
+
         const DNodeId child =
             base_type::allocate(static_cast<Payload&&>(_data));
 
@@ -326,6 +347,8 @@ public:
      * @brief Allocates a node with a stable id the caller gives, and links
      *        it as the last child of another.
      *
+     * @note Not for a binary tree: a compile-time error.
+     *
      * @param[in] _parent     the parent.
      * @param[in] _stable_id  the identity.
      * @param[in] _data       the payload, copied.
@@ -337,6 +360,10 @@ public:
         const Payload&   _data
     )
     {
+        D_STATIC_ASSERT(!is_binary,
+                        "add_child: a binary tree has no list of children; "
+                        "link them with set_left or set_right");
+
         const DNodeId child = base_type::allocate(_stable_id,
                                                   _data);
 
@@ -349,6 +376,8 @@ public:
     /**
      * @brief Allocates a node and links it as the first child of another.
      *
+     * @note Not for a binary tree: a compile-time error.
+     *
      * @param[in] _parent  the parent.
      * @param[in] _data    the payload, copied.
      * @return the new node's id.
@@ -358,6 +387,10 @@ public:
         const Payload& _data
     )
     {
+        D_STATIC_ASSERT(!is_binary,
+                        "add_child_first: a binary tree has no list of "
+                        "children; link them with set_left or set_right");
+
         const DNodeId child = base_type::allocate(_data);
 
         base_type::prepend_child(_parent,
@@ -369,6 +402,8 @@ public:
     /**
      * @brief Allocates a node and links it as the next sibling of another.
      *
+     * @note Not for a binary tree: a compile-time error.
+     *
      * @param[in] _sibling  the node it follows.
      * @param[in] _data     the payload, copied.
      * @return the new node's id.
@@ -378,6 +413,10 @@ public:
         const Payload& _data
     )
     {
+        D_STATIC_ASSERT(!is_binary,
+                        "add_sibling_after: a binary tree has no list of "
+                        "children; link them with set_left or set_right");
+
         const DNodeId child = base_type::allocate(_data);
 
         base_type::insert_after(_sibling,
@@ -389,8 +428,9 @@ public:
     /**
      * @brief Detaches and frees one node; its children are not removed.
      *
-     * @note Each child is detached first, and becomes a root of its own, so
-     *       no live node keeps a link to the freed slot.
+     * @note Each child (in a binary tree, the left and the right) is
+     *       detached first, and becomes a root of its own, so no live node
+     *       keeps a link to the freed slot.
      *
      * @param[in] _id  the node.
      * @post `_id` is invalid; the tree has no root when it was the root.
@@ -399,10 +439,21 @@ public:
         DNodeId _id
     )
     {
-        // every child lets go of the node before it is freed
-        while (base_type::node_at(_id).first_child() != null_node)
+        // binary: the left and the right become roots
+        if constexpr (is_binary)
         {
-            base_type::detach(base_type::node_at(_id).first_child());
+            base_type::set_left(_id,
+                                null_node);
+            base_type::set_right(_id,
+                                 null_node);
+        }
+        else
+        {
+            // every child lets go of the node before it is freed
+            while (base_type::node_at(_id).first_child() != null_node)
+            {
+                base_type::detach(base_type::node_at(_id).first_child());
+            }
         }
 
         base_type::detach(_id);
@@ -418,7 +469,8 @@ public:
     }
 
     /**
-     * @brief Detaches a node and frees it and every node below it.
+     * @brief Detaches a node and frees it and every node below it (through
+     *        left and right in a binary tree).
      *
      * @param[in] _id  the node; null_node removes nothing.
      * @post every id in the subtree is invalid; the tree has no root when
@@ -428,10 +480,11 @@ public:
         DNodeId _id
     )
     {
-        D_STATIC_ASSERT(( link_policy::has_first_child &&
-                          link_policy::has_next_sibling ),
+        D_STATIC_ASSERT(( ( link_policy::has_first_child &&
+                            link_policy::has_next_sibling ) ||
+                          is_binary ),
                         "remove_subtree: needs the first_child and "
-                        "next_sibling links");
+                        "next_sibling links, or the left and right ones");
 
         // nothing to remove
         if (_id == null_node)
@@ -443,8 +496,17 @@ public:
 
         std::vector<DNodeId> doomed;
 
-        base_type::collect_subtree(_id,
-                                   doomed);
+        // the subtree, through left and right in a binary tree
+        if constexpr (is_binary)
+        {
+            base_type::m_collect_binary_subtree(_id,
+                                                doomed);
+        }
+        else
+        {
+            base_type::collect_subtree(_id,
+                                       doomed);
+        }
 
         // every node of the subtree, the node first
         for (std::size_t at = 0; at < doomed.size(); ++at)

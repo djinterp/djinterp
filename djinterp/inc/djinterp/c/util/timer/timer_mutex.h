@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -51,9 +51,9 @@ TABLE OF CONTENTS
     -----
     1.  The guarded timers
     2.  The limited guarded timers
-    3.  The kind's table
-2.  THE TYPED FUNCTIONS
-    -------------------
+    3.  The kind's table (timer_mutex.c)
+2.  THE TYPED FUNCTIONS (timer_mutex.c)
+    -----------------------------------
     1.  Plain
     2.  Limited
 */

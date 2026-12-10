@@ -15,289 +15,384 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BUFFER_COMMON_
 #define DJINTERP_TESTS_BUFFER_COMMON_ 1
 
 // std
-#include <stddef.h>
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
+#include <stddef.h>  // size_t, NULL (the suite's)
+#include <stdlib.h>  // size_t, NULL, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"
-#include "../../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_get_element (the suite's)
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"         // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
-/******************************************************************************
- * I. INITIALIZATION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_init_sized(
+//==============================================================================
+// 1.  INITIALIZATION FUNCTION TESTS
+//==============================================================================
+
+bool
+d_tests_buffer_common_init_sized(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_init_from_data(
+
+bool
+d_tests_buffer_common_init_from_data(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_init_copy(
+
+bool
+d_tests_buffer_common_init_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_init_fill(
+
+bool
+d_tests_buffer_common_init_fill(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_buffer_common_init_all(
+bool
+d_tests_buffer_common_init_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  CAPACITY MANAGEMENT FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. CAPACITY MANAGEMENT FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_alloc(
+bool
+d_tests_buffer_common_alloc(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_calc_growth(
+
+bool
+d_tests_buffer_common_calc_growth(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_ensure_capacity(
+
+bool
+d_tests_buffer_common_ensure_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_resize_to_fit(
+
+bool
+d_tests_buffer_common_resize_to_fit(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_buffer_common_capacity_all(
+bool
+d_tests_buffer_common_capacity_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  ELEMENT ACCESS FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * III. ELEMENT ACCESS FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_get_element(
+bool
+d_tests_buffer_common_get_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_set_element(
+
+bool
+d_tests_buffer_common_set_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_peek_front(
+
+bool
+d_tests_buffer_common_peek_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_peek_back(
+
+bool
+d_tests_buffer_common_peek_back(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_buffer_common_access_all(
+bool
+d_tests_buffer_common_access_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 4.  INSERTION (RESIZE MODE) FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * IV. INSERTION (RESIZE MODE) FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_append_element(
+bool
+d_tests_buffer_common_append_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_append_data(
+
+bool
+d_tests_buffer_common_append_data(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_prepend_element(
+
+bool
+d_tests_buffer_common_prepend_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_prepend_data(
+
+bool
+d_tests_buffer_common_prepend_data(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_insert_element(
+
+bool
+d_tests_buffer_common_insert_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_insert_data(
+
+bool
+d_tests_buffer_common_insert_data(
     struct dj_test_suite* _suite
 );
 
 // IV.  aggregation function
-bool d_tests_buffer_common_insert_all(
+bool
+d_tests_buffer_common_insert_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 5.  INSERTION (APPEND MODE / CHUNKED) FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * V. INSERTION (APPEND MODE / CHUNKED) FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_chunk_new(
+bool
+d_tests_buffer_common_chunk_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_chunk_free(
+
+bool
+d_tests_buffer_common_chunk_free(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_chunk_list_init(
+
+bool
+d_tests_buffer_common_chunk_list_init(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_chunk_list_free(
+
+bool
+d_tests_buffer_common_chunk_list_free(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_append_element_chunked(
+
+bool
+d_tests_buffer_common_append_element_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_append_data_chunked(
+
+bool
+d_tests_buffer_common_append_data_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_consolidate(
+
+bool
+d_tests_buffer_common_consolidate(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_total_count(
+
+bool
+d_tests_buffer_common_total_count(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_get_element_chunked(
+
+bool
+d_tests_buffer_common_get_element_chunked(
     struct dj_test_suite* _suite
 );
 
 // V.   aggregation function
-bool d_tests_buffer_common_chunked_all(
+bool
+d_tests_buffer_common_chunked_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 6.  REMOVAL FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VI. REMOVAL FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_remove_element(
+bool
+d_tests_buffer_common_remove_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_remove_range(
+
+bool
+d_tests_buffer_common_remove_range(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_consume_front(
+
+bool
+d_tests_buffer_common_consume_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_consume_back(
+
+bool
+d_tests_buffer_common_consume_back(
     struct dj_test_suite* _suite
 );
 
 // VI.  aggregation function
-bool d_tests_buffer_common_removal_all(
+bool
+d_tests_buffer_common_removal_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 7.  STATE QUERY FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VII. STATE QUERY FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_clear(
+bool
+d_tests_buffer_common_clear(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_is_empty(
+
+bool
+d_tests_buffer_common_is_empty(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_is_full(
+
+bool
+d_tests_buffer_common_is_full(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_utilization(
+
+bool
+d_tests_buffer_common_utilization(
     struct dj_test_suite* _suite
 );
 
 // VII. aggregation function
-bool d_tests_buffer_common_state_all(
+bool
+d_tests_buffer_common_state_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 8.  SEARCH FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VIII. SEARCH FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_contains(
+bool
+d_tests_buffer_common_contains(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_find(
+
+bool
+d_tests_buffer_common_find(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_find_last(
+
+bool
+d_tests_buffer_common_find_last(
     struct dj_test_suite* _suite
 );
 
 // VIII. aggregation function
-bool d_tests_buffer_common_search_all(
+bool
+d_tests_buffer_common_search_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 9.  COPY FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * X. COPY FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_copy_to(
+bool
+d_tests_buffer_common_copy_to(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_copy_range_to(
+
+bool
+d_tests_buffer_common_copy_range_to(
     struct dj_test_suite* _suite
 );
 
 // X.   aggregation function
-bool d_tests_buffer_common_copy_all(
+bool
+d_tests_buffer_common_copy_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 10.  ORDERING FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * XI. ORDERING FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_reverse(
+bool
+d_tests_buffer_common_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_sort(
+
+bool
+d_tests_buffer_common_sort(
     struct dj_test_suite* _suite
 );
 
 // XI.  aggregation function
-bool d_tests_buffer_common_ordering_all(
+bool
+d_tests_buffer_common_ordering_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 11.  VALIDATION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * XII. VALIDATION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_validate_params(
+bool
+d_tests_buffer_common_validate_params(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_validate_capacity(
+
+bool
+d_tests_buffer_common_validate_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_validate_index(
+
+bool
+d_tests_buffer_common_validate_index(
     struct dj_test_suite* _suite
 );
 
 // XII. aggregation function
-bool d_tests_buffer_common_validation_all(
+bool
+d_tests_buffer_common_validation_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 12.  DESTRUCTION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * XIII. DESTRUCTION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_buffer_common_free_data(
+bool
+d_tests_buffer_common_free_data(
     struct dj_test_suite* _suite
 );
-bool d_tests_buffer_common_free_data_deep(
+
+bool
+d_tests_buffer_common_free_data_deep(
     struct dj_test_suite* _suite
 );
 
 // XIII. aggregation function
-bool d_tests_buffer_common_destruction_all(
+bool
+d_tests_buffer_common_destruction_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 13.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_buffer_common_run_all(
+bool
+d_tests_buffer_common_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_BUFFER_COMMON_

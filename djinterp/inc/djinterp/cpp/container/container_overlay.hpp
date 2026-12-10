@@ -157,8 +157,6 @@ template<typename Container>
 using probe_multiplicity_interval =
     typename Container::multiplicity_interval;
 
-NS_END  // internal
-
 // D_INTERNAL_OVERLAY_FORWARD_ALIAS
 //   macro: emits a bool-specialized mixin `MIXIN_NAME<Container>` that
 // re-exposes `Container::ALIAS_NAME` when the probe `PROBE_NAME` detects it,
@@ -302,6 +300,8 @@ struct forward_bounds_aliases
       forward_multiplicity_interval<Container>
 {};
 
+NS_END  // internal
+
 
 //==============================================================================
 // 4.  OVERLAY BASE
@@ -315,7 +315,7 @@ struct forward_bounds_aliases
 // so the trait system classifies the overlay on axis 9 as backed.
 template<typename Container>
 class DOverlayBase : public overlay_tag,
-                     public forward_common_aliases<clean_t<Container>>
+                     public internal::forward_common_aliases<clean_t<Container>>
 {
 public:
     // underlying_container_type
@@ -476,63 +476,76 @@ using overlay_base = DOverlayBase<Container>;
 // Each overlay preserves every axis but one. The flipped axis is the alias
 // group it does not inherit; everything else is forwarded transparently.
 
-// immutable_overlay
+// DImmutableOverlay
 //   class: presents a container as immutable (mutable -> immutable view).
 // Every readable axis is preserved; mutators are simply never forwarded, so
 // the trait system classifies the overlay as immutable.
 template<typename Container>
-class immutable_overlay
+class DImmutableOverlay
     : public DOverlayBase<Container>,
-      public forward_ordering_aliases<clean_t<Container>>,
-      public forward_uniqueness_aliases<clean_t<Container>>,
-      public forward_associative_aliases<clean_t<Container>>,
-      public forward_bounds_aliases<clean_t<Container>>
+      public internal::forward_ordering_aliases<clean_t<Container>>,
+      public internal::forward_uniqueness_aliases<clean_t<Container>>,
+      public internal::forward_associative_aliases<clean_t<Container>>,
+      public internal::forward_bounds_aliases<clean_t<Container>>
 {
 public:
     using DOverlayBase<Container>::DOverlayBase;
 };
 
-// unsorted_overlay
+// DUnsortedOverlay
 //   class: drops the sorted invariant (sorted -> unsorted view). Omits the
 // ordering alias group; uniqueness, associativity, and bounds are preserved.
 template<typename Container>
-class unsorted_overlay
+class DUnsortedOverlay
     : public DOverlayBase<Container>,
-      public forward_uniqueness_aliases<clean_t<Container>>,
-      public forward_associative_aliases<clean_t<Container>>,
-      public forward_bounds_aliases<clean_t<Container>>
+      public internal::forward_uniqueness_aliases<clean_t<Container>>,
+      public internal::forward_associative_aliases<clean_t<Container>>,
+      public internal::forward_bounds_aliases<clean_t<Container>>
 {
 public:
     using DOverlayBase<Container>::DOverlayBase;
 };
 
-// multi_overlay
+// DMultiOverlay
 //   class: drops the uniqueness invariant (unique -> multi view). Omits the
 // uniqueness alias group; ordering, associativity, and bounds are preserved.
 template<typename Container>
-class multi_overlay
+class DMultiOverlay
     : public DOverlayBase<Container>,
-      public forward_ordering_aliases<clean_t<Container>>,
-      public forward_associative_aliases<clean_t<Container>>,
-      public forward_bounds_aliases<clean_t<Container>>
+      public internal::forward_ordering_aliases<clean_t<Container>>,
+      public internal::forward_associative_aliases<clean_t<Container>>,
+      public internal::forward_bounds_aliases<clean_t<Container>>
 {
 public:
     using DOverlayBase<Container>::DOverlayBase;
 };
 
-// unbounded_overlay
+// DUnboundedOverlay
 //   class: drops size constraints (bounded -> unbounded view). Omits the
 // bounds alias group; ordering, uniqueness, and associativity are preserved.
 template<typename Container>
-class unbounded_overlay
+class DUnboundedOverlay
     : public DOverlayBase<Container>,
-      public forward_ordering_aliases<clean_t<Container>>,
-      public forward_uniqueness_aliases<clean_t<Container>>,
-      public forward_associative_aliases<clean_t<Container>>
+      public internal::forward_ordering_aliases<clean_t<Container>>,
+      public internal::forward_uniqueness_aliases<clean_t<Container>>,
+      public internal::forward_associative_aliases<clean_t<Container>>
 {
 public:
     using DOverlayBase<Container>::DOverlayBase;
 };
+
+// old names, until 0.9.0-rc.1
+template<typename Container>
+using immutable_overlay = DImmutableOverlay<Container>;
+
+template<typename Container>
+using unsorted_overlay = DUnsortedOverlay<Container>;
+
+template<typename Container>
+using multi_overlay = DMultiOverlay<Container>;
+
+template<typename Container>
+using unbounded_overlay = DUnboundedOverlay<Container>;
 
 
 //==============================================================================
@@ -546,44 +559,44 @@ public:
 //   function: view `_container` as immutable.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-immutable_overlay<Container> as_immutable(
+DImmutableOverlay<Container> as_immutable(
     const Container& _container
 ) noexcept
 {
-    return immutable_overlay<Container>(_container);
+    return DImmutableOverlay<Container>(_container);
 }
 
 // as_unsorted
 //   function: view `_container` with its sorted invariant ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-unsorted_overlay<Container> as_unsorted(
+DUnsortedOverlay<Container> as_unsorted(
     const Container& _container
 ) noexcept
 {
-    return unsorted_overlay<Container>(_container);
+    return DUnsortedOverlay<Container>(_container);
 }
 
 // as_multi
 //   function: view `_container` with its uniqueness invariant ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-multi_overlay<Container> as_multi(
+DMultiOverlay<Container> as_multi(
     const Container& _container
 ) noexcept
 {
-    return multi_overlay<Container>(_container);
+    return DMultiOverlay<Container>(_container);
 }
 
 // as_unbounded
 //   function: view `_container` with its size bounds ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-unbounded_overlay<Container> as_unbounded(
+DUnboundedOverlay<Container> as_unbounded(
     const Container& _container
 ) noexcept
 {
-    return unbounded_overlay<Container>(_container);
+    return DUnboundedOverlay<Container>(_container);
 }
 
 

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -56,7 +56,8 @@ static const size_t LONG_VALUE = 100u;
  * the tilde.
  */
 D_STATIC
-bool d_arg_internal_ini_printable(
+bool
+d_arg_internal_ini_printable(
     char _c
 )
 {
@@ -74,7 +75,8 @@ bool d_arg_internal_ini_printable(
  * `nan` and `inf`.
  */
 D_STATIC
-bool d_arg_internal_ini_word(
+bool
+d_arg_internal_ini_word(
     struct dj_pack_text _value
 )
 {
@@ -98,7 +100,8 @@ bool d_arg_internal_ini_word(
  * How many decimal digits run from `_at`.
  */
 D_STATIC
-size_t d_arg_internal_ini_digits(
+size_t
+d_arg_internal_ini_digits(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -125,7 +128,8 @@ size_t d_arg_internal_ini_digits(
  * Whether a byte of a number is its sign.
  */
 D_STATIC
-bool d_arg_internal_ini_signed(
+bool
+d_arg_internal_ini_signed(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -148,7 +152,8 @@ bool d_arg_internal_ini_signed(
  * then stops before the `e`.
  */
 D_STATIC
-size_t d_arg_internal_ini_exponent(
+size_t
+d_arg_internal_ini_exponent(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -185,7 +190,8 @@ size_t d_arg_internal_ini_exponent(
  * CLI11 checks first.
  */
 D_STATIC
-bool d_arg_internal_ini_number(
+bool
+d_arg_internal_ini_number(
     struct dj_pack_text _value
 )
 {
@@ -223,7 +229,8 @@ bool d_arg_internal_ini_number(
  * hexadecimal, `o` octal, `b` binary.
  */
 D_STATIC
-bool d_arg_internal_ini_radix_digit(
+bool
+d_arg_internal_ini_radix_digit(
     char _base,
     char _c
 )
@@ -255,7 +262,8 @@ bool d_arg_internal_ini_radix_digit(
  * anything.
  */
 D_STATIC
-bool d_arg_internal_ini_radix(
+bool
+d_arg_internal_ini_radix(
     struct dj_pack_text _value
 )
 {
@@ -292,7 +300,8 @@ bool d_arg_internal_ini_radix(
  * CLI11's is_printable: every byte prints, or is a line feed or a tab.
  */
 D_STATIC
-bool d_arg_internal_ini_prints(
+bool
+d_arg_internal_ini_prints(
     struct dj_pack_text _value
 )
 {
@@ -321,7 +330,8 @@ bool d_arg_internal_ini_prints(
  * Whether a value holds `'''`, which a multiline literal could not hold.
  */
 D_STATIC
-bool d_arg_internal_ini_triple(
+bool
+d_arg_internal_ini_triple(
     struct dj_pack_text _value
 )
 {
@@ -351,7 +361,8 @@ bool d_arg_internal_ini_triple(
  * A value between two of a quote character, with its escapes added or not.
  */
 D_STATIC
-int d_arg_internal_ini_quoted(
+int
+d_arg_internal_ini_quoted(
     struct dj_pack_text   _value,
     char                  _quote,
     bool                  _escaped,
@@ -390,7 +401,8 @@ int d_arg_internal_ini_quoted(
  * literal quotes.
  */
 D_STATIC
-int d_arg_internal_ini_character(
+int
+d_arg_internal_ini_character(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     struct dj_arg_buffer*              _out
@@ -428,7 +440,8 @@ int d_arg_internal_ini_character(
  * string; any other between string quotes with its escapes.
  */
 D_STATIC
-int d_arg_internal_ini_escaped(
+int
+d_arg_internal_ini_escaped(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     bool                               _single_line,
@@ -482,7 +495,8 @@ int d_arg_internal_ini_escaped(
  * between string quotes.
  */
 D_STATIC
-int d_arg_internal_ini_value(
+int
+d_arg_internal_ini_value(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     bool                               _single_line,
@@ -554,7 +568,8 @@ int d_arg_internal_ini_value(
  * whitespace, a space.
  */
 D_STATIC
-int d_arg_internal_ini_join(
+int
+d_arg_internal_ini_join(
     const struct dj_arg_text_list*     _values,
     const struct dj_arg_config_format* _format,
     struct dj_arg_buffer*              _out
@@ -574,7 +589,8 @@ int d_arg_internal_ini_join(
 
     // each value, after a separator
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _values->count);
+         ( (status == D_ARG_OK) &&
+           (index < _values->count) );
          ++index)
     {
         if (index > 0u)
@@ -582,10 +598,10 @@ int d_arg_internal_ini_join(
             (void)d_arg_buffer_append_char(_out,
                                            _format->array_separator);
             (void)d_arg_buffer_append_cstr(
-                      _out,
-                      (d_arg_internal_is_space(_format->array_separator))
-                      ? ""
-                      : " ");
+                _out,
+                (d_arg_internal_is_space(_format->array_separator))
+                ? ""
+                : " ");
         }
 
         status = d_arg_internal_ini_value(_values->items[index],
@@ -620,10 +636,10 @@ struct dj_arg_internal_ini_writer
 {
     const struct dj_arg_config_format* format;
     const struct dj_arg_command*       command;
-    int                               mode;
-    bool                              describe;
+    int                                mode;
+    bool                               describe;
     struct dj_pack_text                prefix;
-    char                              keys[10];
+    char                               keys[10];
     struct dj_arg_buffer*              out;
 };
 
@@ -639,7 +655,8 @@ struct dj_arg_internal_ini_writer
  * text holds any of them.
  */
 D_STATIC
-bool d_arg_internal_ini_has_any(
+bool
+d_arg_internal_ini_has_any(
     struct dj_pack_text _text,
     const char*         _set,
     size_t              _count
@@ -673,7 +690,8 @@ bool d_arg_internal_ini_has_any(
  * it; any other as it is.
  */
 D_STATIC
-int d_arg_internal_ini_clean(
+int
+d_arg_internal_ini_clean(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_pack_text                      _name,
     struct dj_arg_buffer*                    _out
@@ -722,7 +740,8 @@ int d_arg_internal_ini_clean(
  * return and each line feed in it.
  */
 D_STATIC
-int d_arg_internal_ini_newlines(
+int
+d_arg_internal_ini_newlines(
     struct dj_pack_text   _leader,
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
@@ -762,7 +781,8 @@ int d_arg_internal_ini_newlines(
  * text, its lines each led the same way, and a line feed.
  */
 D_STATIC
-int d_arg_internal_ini_comment(
+int
+d_arg_internal_ini_comment(
     struct dj_pack_text   _lead,
     const char*           _description,
     struct dj_arg_buffer* _out
@@ -789,7 +809,8 @@ int d_arg_internal_ini_comment(
  * " Options".
  */
 D_STATIC
-int d_arg_internal_ini_header(
+int
+d_arg_internal_ini_header(
     const struct dj_arg_internal_ini_writer* _writer,
     const char*                              _group
 )
@@ -832,7 +853,8 @@ int d_arg_internal_ini_header(
  * and a separator is `{}` alone; any others are themselves, viewed.
  */
 D_STATIC
-int d_arg_internal_ini_results_convert(
+int
+d_arg_internal_ini_results_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -841,12 +863,12 @@ int d_arg_internal_ini_results_convert(
 )
 {
     struct dj_arg_text_list* const list   = (struct dj_arg_text_list*)_target;
-    const bool                    braces = ( (_count > 0u) &&
-                                             (d_arg_internal_equal_cstr(
-                                                  _values[0],
-                                                  "{}")) );
-    size_t                        keep   = _count;
-    int                           status = D_ARG_OK;
+    const bool                     braces = ( (_count > 0u) &&
+                                              (d_arg_internal_equal_cstr(
+                                                   _values[0],
+                                                   "{}")) );
+    size_t                         keep   = _count;
+    int                            status = D_ARG_OK;
 
     (void)_type;
     (void)_context;
@@ -864,7 +886,8 @@ int d_arg_internal_ini_results_convert(
 
     // the values kept
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < keep);
+         ( (status == D_ARG_OK) &&
+           (index < keep) );
          ++index)
     {
         status = d_arg_internal_text_push(list,
@@ -902,7 +925,8 @@ static const struct dj_arg_type RESULTS_TYPE =
  * list.
  */
 D_STATIC
-int d_arg_internal_ini_given(
+int
+d_arg_internal_ini_given(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values
 )
@@ -931,19 +955,20 @@ int d_arg_internal_ini_given(
  * made of it.
  */
 D_STATIC
-int d_arg_internal_ini_sum(
+int
+d_arg_internal_ini_sum(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values,
     struct dj_arg_buffer*       _scratch
 )
 {
     struct dj_arg_buffer message = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_internal_option_judge(
-                                      _option,
-                                      _values->items[0],
-                                      0,
-                                      &message,
-                                      _scratch);
+    int                  status  =
+        d_arg_internal_option_judge(_option,
+                                    _values->items[0],
+                                    0,
+                                    &message,
+                                    _scratch);
 
     // refused: the values as given
     if ( (status == D_ARG_OK) &&
@@ -975,14 +1000,14 @@ int d_arg_internal_ini_sum(
  * no rarer than the values given - the values as given are written instead.
  */
 D_STATIC
-int d_arg_internal_ini_joined(
+int
+d_arg_internal_ini_joined(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values
 )
 {
     const char delimiter = _option->delimiter;
     size_t     count     = 0u;
-    bool       doubled   = false;
 
     // no delimiter, or no value to check
     if ( (delimiter == '\0') ||
@@ -993,6 +1018,8 @@ int d_arg_internal_ini_joined(
                                           _values)
                : D_ARG_OK;
     }
+
+    bool doubled = false;
 
     const struct dj_pack_text joined = _values->items[0];
 
@@ -1030,7 +1057,8 @@ int d_arg_internal_ini_joined(
  * back.
  */
 D_STATIC
-int d_arg_internal_ini_results(
+int
+d_arg_internal_ini_results(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _values,
     struct dj_arg_buffer*    _scratch
@@ -1049,7 +1077,7 @@ int d_arg_internal_ini_results(
         // reversed in place
         for (size_t low = 0u; low < (_values->count / 2u); ++low)
         {
-            const size_t             high = _values->count - 1u - low;
+            const size_t              high = _values->count - 1u - low;
             const struct dj_pack_text kept = _values->items[low];
 
             _values->items[low]  = _values->items[high];
@@ -1089,7 +1117,8 @@ int d_arg_internal_ini_results(
  * values joined.
  */
 D_STATIC
-int d_arg_internal_ini_given_value(
+int
+d_arg_internal_ini_given_value(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value
@@ -1097,9 +1126,9 @@ int d_arg_internal_ini_given_value(
 {
     struct dj_arg_text_list values  = D_ARG_LIST_INIT;
     struct dj_arg_buffer    scratch = D_ARG_BUFFER_INIT;
-    int                    status  = d_arg_internal_ini_results(_option,
-                                                                &values,
-                                                                &scratch);
+    int                     status  = d_arg_internal_ini_results(_option,
+                                                                 &values,
+                                                                 &scratch);
 
     // `{}` with its separator, or the values joined
     if ( (status == D_ARG_OK)                                &&
@@ -1141,7 +1170,8 @@ int d_arg_internal_ini_given_value(
  * its default, `""`; else `"<REQUIRED>"`.
  */
 D_STATIC
-int d_arg_internal_ini_default(
+int
+d_arg_internal_ini_default(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value
@@ -1151,9 +1181,9 @@ int d_arg_internal_ini_default(
     if (d_arg_option_default_text(_option)[0] != '\0')
     {
         struct dj_arg_text_list values = D_ARG_LIST_INIT;
-        int                    status = d_arg_option_as(_option,
-                                                        &RESULTS_TYPE,
-                                                        &values);
+        int                     status = d_arg_option_as(_option,
+                                                         &RESULTS_TYPE,
+                                                         &values);
 
         status = (status == D_ARG_OK)
                  ? d_arg_internal_ini_join(&values,
@@ -1203,7 +1233,8 @@ int d_arg_internal_ini_default(
  * catches - leaves the value and the parser's report as they were.
  */
 D_STATIC
-int d_arg_internal_ini_flag_as(
+int
+d_arg_internal_ini_flag_as(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     struct dj_arg_buffer* _value,
@@ -1211,7 +1242,7 @@ int d_arg_internal_ini_flag_as(
 )
 {
     struct dj_arg_internal_watch watch = { NULL,
-                                          D_ARG_ERROR_INIT };
+                                           D_ARG_ERROR_INIT };
     struct dj_arg_buffer         read  = D_ARG_BUFFER_INIT;
 
     d_arg_internal_watch_begin(&watch,
@@ -1261,7 +1292,8 @@ int d_arg_internal_ini_flag_as(
  * value as the one before left it, the last that accepted it naming the line.
  */
 D_STATIC
-int d_arg_internal_ini_flag_names(
+int
+d_arg_internal_ini_flag_names(
     struct dj_arg_option* _option,
     struct dj_pack_text*  _name,
     struct dj_arg_buffer* _value,
@@ -1272,12 +1304,13 @@ int d_arg_internal_ini_flag_names(
 
     // every flag name in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->flag_names.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->flag_names.count) );
          ++index)
     {
         const struct dj_pack_text name = d_arg_internal_text_of(
-                                            _option->flag_names.items[index]);
-        bool                     took = false;
+                                             _option->flag_names.items[index]);
+        bool                      took = false;
 
         status = d_arg_internal_ini_flag_as(_option,
                                             name,
@@ -1311,7 +1344,8 @@ int d_arg_internal_ini_flag_names(
  * refused by all, the values as given.
  */
 D_STATIC
-int d_arg_internal_ini_flag(
+int
+d_arg_internal_ini_flag(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_pack_text*                     _name,
@@ -1365,23 +1399,24 @@ int d_arg_internal_ini_flag(
  * value and a line feed.
  */
 D_STATIC
-int d_arg_internal_ini_line(
+int
+d_arg_internal_ini_line(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value,
     bool                                     _default
 )
 {
-    const char               lead[2] = { _writer->format->comment, ' ' };
-    struct dj_arg_buffer*     out     = _writer->out;
-    struct dj_pack_text       name    = d_arg_internal_text_of(
-                                           d_arg_option_single_name(_option));
-    int                      status  = (_option->flag_names.count > 0u)
-                                       ? d_arg_internal_ini_flag(_writer,
-                                                                 _option,
-                                                                 &name,
-                                                                 _value)
-                                       : D_ARG_OK;
+    const char            lead[2] = { _writer->format->comment, ' ' };
+    struct dj_arg_buffer* out     = _writer->out;
+    struct dj_pack_text   name    = d_arg_internal_text_of(
+                                        d_arg_option_single_name(_option));
+    int                   status  = (_option->flag_names.count > 0u)
+                                    ? d_arg_internal_ini_flag(_writer,
+                                                              _option,
+                                                              &name,
+                                                              _value)
+                                    : D_ARG_OK;
 
     // the description, as a comment
     if ( (status == D_ARG_OK)                                &&
@@ -1434,16 +1469,17 @@ int d_arg_internal_ini_line(
  * value is still empty, its line.
  */
 D_STATIC
-int d_arg_internal_ini_option(
+int
+d_arg_internal_ini_option(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option
 )
 {
     struct dj_arg_buffer value      = D_ARG_BUFFER_INIT;
-    bool                is_default = false;
-    int                 status     = d_arg_internal_ini_given_value(_writer,
-                                                                    _option,
-                                                                    &value);
+    bool                 is_default = false;
+    int                  status     = d_arg_internal_ini_given_value(_writer,
+                                                                     _option,
+                                                                     &value);
 
     // nothing given: the default, when asked for
     if ( (status == D_ARG_OK)                                &&
@@ -1484,13 +1520,12 @@ int d_arg_internal_ini_option(
  * group - the OPTIONS pass taking the empty group's too.
  */
 D_STATIC
-bool d_arg_internal_ini_matches(
+bool
+d_arg_internal_ini_matches(
     const struct dj_arg_option* _option,
     const char*                 _group
 )
 {
-    const char* const group = d_arg_option_group(_option);
-
     // not configurable, or with no name to write
     if ( (!d_arg_option_has_flag(_option,
                                  D_ARG_OPTION_CONFIGURABLE))    ||
@@ -1498,6 +1533,8 @@ bool d_arg_internal_ini_matches(
     {
         return false;
     }
+
+    const char* const group = d_arg_option_group(_option);
 
     return ( (strcmp(group,
                      _group) == 0)        ||
@@ -1518,13 +1555,14 @@ bool d_arg_internal_ini_matches(
  * writes.
  */
 D_STATIC
-int d_arg_internal_ini_group(
+int
+d_arg_internal_ini_group(
     const struct dj_arg_internal_ini_writer* _writer,
     const char*                              _group
 )
 {
     const struct dj_arg_command* const command = _writer->command;
-    int                               status  = D_ARG_OK;
+    int                                status  = D_ARG_OK;
 
     // the group's header
     if ( (_writer->describe)                &&
@@ -1538,7 +1576,8 @@ int d_arg_internal_ini_group(
 
     // each option of the group
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < command->options.count) );
          ++index)
     {
         struct dj_arg_option* const option = command->options.items[index];
@@ -1565,7 +1604,8 @@ int d_arg_internal_ini_group(
  * order CLI11's get_groups lists the groups in.
  */
 D_STATIC
-bool d_arg_internal_ini_first_seen(
+bool
+d_arg_internal_ini_first_seen(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -1596,18 +1636,20 @@ bool d_arg_internal_ini_first_seen(
  * group once, in the order the command's options first name them.
  */
 D_STATIC
-int d_arg_internal_ini_options(
+int
+d_arg_internal_ini_options(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
     const struct dj_arg_command* const command = _writer->command;
-    int                               status  = d_arg_internal_ini_group(
-                                                    _writer,
-                                                    "OPTIONS");
+    int                                status  =
+        d_arg_internal_ini_group(_writer,
+                                 "OPTIONS");
 
     // each other group, once
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < command->options.count) );
          ++index)
     {
         const char* const group = d_arg_option_group(
@@ -1643,21 +1685,23 @@ int d_arg_internal_ini_options(
  * are written and the group is named, not with `+`.
  */
 D_STATIC
-int d_arg_internal_ini_nameless(
+int
+d_arg_internal_ini_nameless(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
     const struct dj_arg_command* const command = _writer->command;
-    int                               status  = D_ARG_OK;
+    int                                status  = D_ARG_OK;
 
     // each nameless subcommand in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* const sub   =
             command->subcommands.items[index];
-        const char* const                 group = d_arg_command_group(sub);
+        const char* const                  group = d_arg_command_group(sub);
 
         // named, or unused while only values are written
         if ( (d_arg_command_name(sub)[0] != '\0')                       ||
@@ -1700,7 +1744,8 @@ int d_arg_internal_ini_nameless(
  * each cleaned and followed by the section separator.
  */
 D_STATIC
-void d_arg_internal_ini_ancestors(
+void
+d_arg_internal_ini_ancestors(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _command
 )
@@ -1735,7 +1780,8 @@ void d_arg_internal_ini_ancestors(
  * name, cleaned, in brackets.
  */
 D_STATIC
-int d_arg_internal_ini_section(
+int
+d_arg_internal_ini_section(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _sub
 )
@@ -1781,19 +1827,20 @@ int d_arg_internal_ini_section(
  * names.
  */
 D_STATIC
-int d_arg_internal_ini_subcommand(
+int
+d_arg_internal_ini_subcommand(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _sub
 )
 {
     struct dj_arg_buffer prefix  = D_ARG_BUFFER_INIT;
-    const bool          section =
+    const bool           section =
         ( (d_arg_command_has_flag(_sub,
                                   D_ARG_COMMAND_CONFIGURABLE))          &&
           ( (d_arg_command_got_subcommand(_writer->command,
                                           _sub))                   ||
             (_writer->mode == (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS) ) );
-    int                 status  = D_ARG_OK;
+    int                  status  = D_ARG_OK;
 
     // a section of its own, or a longer prefix
     if (section)
@@ -1837,16 +1884,18 @@ int d_arg_internal_ini_subcommand(
  * alone, each used - written as d_arg_internal_ini_subcommand writes it.
  */
 D_STATIC
-int d_arg_internal_ini_named(
+int
+d_arg_internal_ini_named(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
     const struct dj_arg_command* const command = _writer->command;
-    int                               status  = D_ARG_OK;
+    int                                status  = D_ARG_OK;
 
     // each named subcommand in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* const sub =
@@ -1884,7 +1933,8 @@ int d_arg_internal_ini_named(
  * Whether a value is one of dj_arg_config_output_mode's.
  */
 D_STATIC
-bool d_arg_internal_ini_mode(
+bool
+d_arg_internal_ini_mode(
     int _mode
 )
 {
@@ -1903,7 +1953,8 @@ bool d_arg_internal_ini_mode(
  * nameless subcommands, its named ones.
  */
 D_STATIC
-int d_arg_internal_ini_write(
+int
+d_arg_internal_ini_write(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
@@ -1931,7 +1982,8 @@ int d_arg_internal_ini_write(
  * there is any text.
  */
 D_STATIC
-int d_arg_internal_ini_emit(
+int
+d_arg_internal_ini_emit(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_buffer*                    _out
 )
@@ -1965,7 +2017,8 @@ d_arg_config_to_text_default
 format it is a member of and the text it returns: the command's part
 written and emitted.
 */
-int d_arg_config_to_text_default(
+int
+d_arg_config_to_text_default(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -2002,9 +2055,9 @@ int d_arg_config_to_text_default(
           _format->value_delimiter, _format->array_separator }, // keys
         &text                                             // out
     };
-    const int                              status = d_arg_internal_ini_emit(
-                                                        &writer,
-                                                        _out);
+    const int                               status =
+        d_arg_internal_ini_emit(&writer,
+                                _out);
 
     d_arg_buffer_release(&text);
 

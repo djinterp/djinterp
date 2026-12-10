@@ -30,17 +30,17 @@ int main()
         "exactly why it needs testing: nearly every guarantee it offers is an "
         "INHERITED one, and an inherited guarantee is the kind people assume "
         "rather than read. The suite is therefore built around the things the "
-        "header does not say. portable_once forwards to std::call_once, so it "
+        "header does not say. DPortableOnce forwards to std::call_once, so it "
         "inherits three behaviours that surprise people and are pinned here as "
         "tests: the flag guards the FLAG and not the callable (a later call with "
         "a different callable does nothing at all); an exception does NOT consume "
         "the flag, so 'exactly once' means exactly one SUCCESSFUL completion and "
         "the next caller retries; and the arguments are FORWARDED, not "
         "decay-copied as std::thread's are, so a reference arrives as a reference. "
-        "portable_condvar picks its condition variable from the policy's mutex "
+        "DPortableCondvar picks its condition variable from the policy's mutex "
         "type, and the three it can pick do NOT have the same surface -- so two "
         "of the wrapper's own methods are latent compile errors that depend on "
-        "the policy you chose: wait_until under the null policy (no_op_condvar "
+        "the policy you chose: wait_until under the null policy (DNoOpCondvar "
         "has none) and the C++20 stop_token wait under any std::mutex policy "
         "(std::condition_variable has none). A capability matrix pins both, and "
         "a third gap besides: the wrapper never forwards the standard's "
@@ -56,7 +56,7 @@ int main()
         "predicate carrying an abort arm, and every test ends in a rescue, so a "
         "broken wait is a reported FAILURE and never a hung runner. The harness "
         "is std::atomic and std::thread only: the framework's own latches and "
-        "barriers are built ON portable_condvar, and a harness made from the "
+        "barriers are built ON DPortableCondvar, and a harness made from the "
         "thing under test could not have exposed it. Verified under C++11, C++14, "
         "C++17 and C++20.");
 
@@ -97,8 +97,8 @@ int main()
     rb.run("four threads, one answer",                 &tests_hardware_is_callable_from_many_threads);
     rb.run("one definition, one address, all TUs",     &tests_hardware_has_one_definition_across_tus);
 
-    // - III. portable_once ------------------------------------------------
-    rb.module("III. portable_once",
+    // - III. DPortableOnce ------------------------------------------------
+    rb.module("III. DPortableOnce",
               "run this exactly once -- and what 'exactly once' turns out to mean");
     rb.run("default-constructible, and unfired",       &tests_once_is_default_constructible);
     rb.run("not copyable (the flag is the identity)",  &tests_once_is_not_copyable);
@@ -120,7 +120,7 @@ int main()
     rb.module("IV. the condvar selector",
               "which condition variable a policy's mutex gets -- and what it can then do");
     rb.run("std::mutex -> condition_variable",         &tests_selector_maps_std_mutex_to_condition_variable);
-    rb.run("no_op_mutex -> the no-op condvar",         &tests_selector_maps_no_op_mutex_to_the_no_op_condvar);
+    rb.run("DNoOpMutex -> the no-op condvar",          &tests_selector_maps_no_op_mutex_to_the_no_op_condvar);
     rb.run("everything else -> condition_variable_any", &tests_selector_falls_back_to_condition_variable_any);
     rb.run("the shared mutexes take the any",          &tests_selector_maps_the_shared_mutexes);
     rb.run("the primary accepts ANY type (unchecked)", &tests_selector_primary_accepts_any_type);
@@ -145,8 +145,8 @@ int main()
     rb.run("it is an internal detail",                 &tests_no_op_condvar_lives_in_internal);
     rb.run("the null policy's condvar is FREE",        &tests_the_null_policy_condvar_is_free);
 
-    // - IV. portable_condvar's surface ------------------------------------
-    rb.module("IV. portable_condvar's surface",
+    // - IV. DPortableCondvar's surface ------------------------------------
+    rb.module("IV. DPortableCondvar's surface",
               "what the wrapper IS, before anything blocks on it");
     rb.run("default-constructible under every policy", &tests_condvar_is_default_constructible);
     rb.run("not copyable",                             &tests_condvar_is_not_copyable);

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -45,7 +45,8 @@
  * root, which is not checked.
  */
 D_STATIC
-const char* d_arg_internal_command_clash(
+const char*
+d_arg_internal_command_clash(
     const struct dj_arg_command* _command
 )
 {
@@ -61,7 +62,8 @@ d_arg_command_set_name
   CLI11's name(): the new name put in place and checked, the old one put
 back when it clashes; the name is then no longer automatic.
 */
-int d_arg_command_set_name(
+int
+d_arg_command_set_name(
     struct dj_arg_command* _command,
     const char*            _name
 )
@@ -117,7 +119,8 @@ d_arg_command_add_alias
   CLI11's alias(): an empty alias or one with a newline refused; otherwise
 the alias added and checked, and taken off again when it clashes.
 */
-int d_arg_command_add_alias(
+int
+d_arg_command_add_alias(
     struct dj_arg_command* _command,
     const char*            _alias
 )
@@ -142,10 +145,10 @@ int d_arg_command_add_alias(
                    "characters");
     }
 
-    const int status = d_arg_internal_string_copy(
-                           &_command->aliases,
-                           d_arg_internal_text_of(_alias),
-                           NULL);
+    const int status =
+        d_arg_internal_string_copy(&_command->aliases,
+                                   d_arg_internal_text_of(_alias),
+                                   NULL);
 
     // check if memory allocation was successful
     if (status != D_ARG_OK)
@@ -176,9 +179,10 @@ int d_arg_command_add_alias(
 
 /*
 d_arg_command_clear_aliases
-  CLI11's clear_aliases().
+  Truncates the alias list to nothing, which frees each stored copy.
 */
-void d_arg_command_clear_aliases(
+void
+d_arg_command_clear_aliases(
     struct dj_arg_command* _command
 )
 {
@@ -205,7 +209,8 @@ void d_arg_command_clear_aliases(
  * text freed only once the copy exists.
  */
 D_STATIC
-int d_arg_internal_command_replace_text(
+int
+d_arg_internal_command_replace_text(
     struct dj_arg_command* _command,
     char**                 _field,
     const char*            _text
@@ -233,9 +238,11 @@ int d_arg_internal_command_replace_text(
 
 /*
 d_arg_command_set_description
-  CLI11's description().
+  The new text is copied before the old is freed, so a failed copy keeps the old
+text and records an out-of-memory definition error. NULL clears it.
 */
-int d_arg_command_set_description(
+int
+d_arg_command_set_description(
     struct dj_arg_command* _command,
     const char*            _description
 )
@@ -249,9 +256,11 @@ int d_arg_command_set_description(
 
 /*
 d_arg_command_set_usage
-  CLI11's usage(string).
+  The new text is copied before the old is freed, so a failed copy keeps the old
+text and records an out-of-memory definition error. NULL clears it.
 */
-int d_arg_command_set_usage(
+int
+d_arg_command_set_usage(
     struct dj_arg_command* _command,
     const char*            _usage
 )
@@ -265,9 +274,11 @@ int d_arg_command_set_usage(
 
 /*
 d_arg_command_set_footer
-  CLI11's footer(string).
+  The new text is copied before the old is freed, so a failed copy keeps the old
+text and records an out-of-memory definition error. NULL clears it.
 */
-int d_arg_command_set_footer(
+int
+d_arg_command_set_footer(
     struct dj_arg_command* _command,
     const char*            _footer
 )
@@ -283,7 +294,8 @@ int d_arg_command_set_footer(
 d_arg_command_set_group
   CLI11's group(); NULL reads as "SUBCOMMANDS" again.
 */
-int d_arg_command_set_group(
+int
+d_arg_command_set_group(
     struct dj_arg_command* _command,
     const char*            _group
 )
@@ -309,7 +321,8 @@ int d_arg_command_set_group(
  * callback keeps nothing.
  */
 D_STATIC
-void d_arg_internal_command_keep_callback(
+void
+d_arg_internal_command_keep_callback(
     bool               _given,
     void**             _context,
     dj_arg_release_fn* _release,
@@ -336,19 +349,20 @@ void d_arg_internal_command_keep_callback(
 d_arg_command_set_usage_fn
   CLI11's usage(function).
 */
-void d_arg_command_set_usage_fn(
+void
+d_arg_command_set_usage_fn(
     struct dj_arg_command* _command,
     dj_arg_command_text_fn _write,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -369,19 +383,20 @@ void d_arg_command_set_usage_fn(
 d_arg_command_set_footer_fn
   CLI11's footer(function).
 */
-void d_arg_command_set_footer_fn(
+void
+d_arg_command_set_footer_fn(
     struct dj_arg_command* _command,
     dj_arg_command_text_fn _write,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -406,7 +421,8 @@ void d_arg_command_set_footer_fn(
 d_arg_command_set_allow_extras
   CLI11's allow_extras(ExtrasMode).
 */
-void d_arg_command_set_allow_extras(
+void
+d_arg_command_set_allow_extras(
     struct dj_arg_command* _command,
     int                    _mode
 )
@@ -427,7 +443,8 @@ void d_arg_command_set_allow_extras(
 d_arg_command_set_allow_config_extras
   CLI11's allow_config_extras(ConfigExtrasMode).
 */
-void d_arg_command_set_allow_config_extras(
+void
+d_arg_command_set_allow_config_extras(
     struct dj_arg_command* _command,
     int                    _mode
 )
@@ -448,7 +465,8 @@ void d_arg_command_set_allow_config_extras(
 d_arg_command_set_prefix_command
   CLI11's prefix_command(PrefixCommandMode).
 */
-void d_arg_command_set_prefix_command(
+void
+d_arg_command_set_prefix_command(
     struct dj_arg_command* _command,
     int                    _mode
 )
@@ -471,7 +489,8 @@ d_arg_command_set_allow_config_extras_bool
 command-line extras alike; false makes configuration extras errors and
 leaves the other mode alone.
 */
-void d_arg_command_set_allow_config_extras_bool(
+void
+d_arg_command_set_allow_config_extras_bool(
     struct dj_arg_command* _command,
     bool                   _allow
 )
@@ -502,7 +521,8 @@ void d_arg_command_set_allow_config_extras_bool(
  * Sets or clears one D_ARG_COMMAND_* flag of a command, if there is one.
  */
 D_STATIC
-void d_arg_internal_command_switch(
+void
+d_arg_internal_command_switch(
     struct dj_arg_command* _command,
     uint32_t               _flag,
     bool                   _value
@@ -525,7 +545,8 @@ void d_arg_internal_command_switch(
 d_arg_command_set_required
   CLI11's required().
 */
-void d_arg_command_set_required(
+void
+d_arg_command_set_required(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -541,7 +562,8 @@ void d_arg_command_set_required(
 d_arg_command_set_disabled
   CLI11's disabled().
 */
-void d_arg_command_set_disabled(
+void
+d_arg_command_set_disabled(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -557,7 +579,8 @@ void d_arg_command_set_disabled(
 d_arg_command_set_silent
   CLI11's silent().
 */
-void d_arg_command_set_silent(
+void
+d_arg_command_set_silent(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -573,7 +596,8 @@ void d_arg_command_set_silent(
 d_arg_command_set_windows_style
   CLI11's allow_windows_style_options().
 */
-void d_arg_command_set_windows_style(
+void
+d_arg_command_set_windows_style(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -589,7 +613,8 @@ void d_arg_command_set_windows_style(
 d_arg_command_set_positionals_at_end
   CLI11's positionals_at_end().
 */
-void d_arg_command_set_positionals_at_end(
+void
+d_arg_command_set_positionals_at_end(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -605,7 +630,8 @@ void d_arg_command_set_positionals_at_end(
 d_arg_command_set_configurable
   CLI11's configurable().
 */
-void d_arg_command_set_configurable(
+void
+d_arg_command_set_configurable(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -621,7 +647,8 @@ void d_arg_command_set_configurable(
 d_arg_command_set_validate_positionals
   CLI11's validate_positionals().
 */
-void d_arg_command_set_validate_positionals(
+void
+d_arg_command_set_validate_positionals(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -637,7 +664,8 @@ void d_arg_command_set_validate_positionals(
 d_arg_command_set_validate_optional_arguments
   CLI11's validate_optional_arguments().
 */
-void d_arg_command_set_validate_optional_arguments(
+void
+d_arg_command_set_validate_optional_arguments(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -653,7 +681,8 @@ void d_arg_command_set_validate_optional_arguments(
 d_arg_command_set_non_standard_names
   CLI11's allow_non_standard_option_names().
 */
-void d_arg_command_set_non_standard_names(
+void
+d_arg_command_set_non_standard_names(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -669,7 +698,8 @@ void d_arg_command_set_non_standard_names(
 d_arg_command_set_prefix_matching
   CLI11's allow_subcommand_prefix_matching().
 */
-void d_arg_command_set_prefix_matching(
+void
+d_arg_command_set_prefix_matching(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -685,7 +715,8 @@ void d_arg_command_set_prefix_matching(
 d_arg_command_set_fallthrough
   CLI11's fallthrough().
 */
-void d_arg_command_set_fallthrough(
+void
+d_arg_command_set_fallthrough(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -701,7 +732,8 @@ void d_arg_command_set_fallthrough(
 d_arg_command_set_subcommand_fallthrough
   CLI11's subcommand_fallthrough().
 */
-void d_arg_command_set_subcommand_fallthrough(
+void
+d_arg_command_set_subcommand_fallthrough(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -732,7 +764,8 @@ void d_arg_command_set_subcommand_fallthrough(
  * left off; anything else is simply set.
  */
 D_STATIC
-int d_arg_internal_command_set_matching(
+int
+d_arg_internal_command_set_matching(
     struct dj_arg_command* _command,
     uint32_t               _flag,
     bool                   _value,
@@ -752,12 +785,12 @@ int d_arg_internal_command_set_matching(
     {
         _command->flags |= _flag;
 
-        const char* const clash = d_arg_internal_subcommand_clash(
-                                      _command,
-                                      (_command->parent != NULL)
-                                      ? d_arg_internal_fallthrough_parent(
-                                            _command)
-                                      : _command);
+        const char* const clash =
+            d_arg_internal_subcommand_clash(_command,
+                                            (_command->parent != NULL)
+                                            ? d_arg_internal_fallthrough_parent(
+                                                  _command)
+                                            : _command);
 
         if (clash != NULL)
         {
@@ -783,9 +816,13 @@ int d_arg_internal_command_set_matching(
 
 /*
 d_arg_command_set_ignore_case
-  CLI11's ignore_case().
+  Through d_arg_internal_command_set_matching: the flag is set first and the
+siblings checked with it in force, and a clash takes it off again and records
+the definition error, so the command is never left matching ambiguously. Turning
+it off needs no check.
 */
-int d_arg_command_set_ignore_case(
+int
+d_arg_command_set_ignore_case(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -798,18 +835,21 @@ int d_arg_command_set_ignore_case(
 
 /*
 d_arg_command_set_ignore_underscore
-  CLI11's ignore_underscore().
+  Through d_arg_internal_command_set_matching: the flag is set first and the
+siblings checked with it in force, and a clash takes it off again and records
+the definition error, so the command is never left matching ambiguously. Turning
+it off needs no check.
 */
-int d_arg_command_set_ignore_underscore(
+int
+d_arg_command_set_ignore_underscore(
     struct dj_arg_command* _command,
     bool                   _value
 )
 {
-    return d_arg_internal_command_set_matching(
-               _command,
-               D_ARG_COMMAND_IGNORE_UNDERSCORE,
-               _value,
-               "underscore");
+    return d_arg_internal_command_set_matching(_command,
+                                               D_ARG_COMMAND_IGNORE_UNDERSCORE,
+                                               _value,
+                                               "underscore");
 }
 
 /**
@@ -821,12 +861,13 @@ int d_arg_command_set_ignore_underscore(
  * context and the function that frees it.
  */
 D_STATIC
-void d_arg_internal_command_swap_callbacks(
+void
+d_arg_internal_command_swap_callbacks(
     struct dj_arg_command* _command
 )
 {
     const dj_arg_command_fn function = _command->final_fn;
-    void* const            context  = _command->final_context;
+    void* const             context  = _command->final_context;
     const dj_arg_release_fn release  = _command->final_release;
 
     _command->final_fn               = _command->parse_complete_fn;
@@ -845,7 +886,8 @@ d_arg_command_set_immediate_callback
 the parse-complete one; turned off, a parse-complete callback alone
 becomes the final one.
 */
-void d_arg_command_set_immediate_callback(
+void
+d_arg_command_set_immediate_callback(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -879,7 +921,8 @@ d_arg_command_set_disabled_by_default
   CLI11's disabled_by_default(): on, every parse starts the command
 disabled; off, it starts as it is, unless it starts enabled.
 */
-void d_arg_command_set_disabled_by_default(
+void
+d_arg_command_set_disabled_by_default(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -903,7 +946,8 @@ void d_arg_command_set_disabled_by_default(
 d_arg_command_set_enabled_by_default
   CLI11's enabled_by_default(), the mirror of disabled_by_default.
 */
-void d_arg_command_set_enabled_by_default(
+void
+d_arg_command_set_enabled_by_default(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -940,7 +984,8 @@ void d_arg_command_set_enabled_by_default(
  * overflowing at INT_MIN, where CLI11's negation overflows.
  */
 D_STATIC
-void d_arg_internal_command_count_limits(
+void
+d_arg_internal_command_count_limits(
     int     _value,
     size_t* _minimum,
     size_t* _maximum
@@ -965,7 +1010,8 @@ void d_arg_internal_command_count_limits(
 d_arg_command_require_subcommand
   CLI11's require_subcommand(min, max).
 */
-void d_arg_command_require_subcommand(
+void
+d_arg_command_require_subcommand(
     struct dj_arg_command* _command,
     size_t                 _minimum,
     size_t                 _maximum
@@ -985,7 +1031,8 @@ void d_arg_command_require_subcommand(
 d_arg_command_require_subcommand_count
   CLI11's require_subcommand(int).
 */
-void d_arg_command_require_subcommand_count(
+void
+d_arg_command_require_subcommand_count(
     struct dj_arg_command* _command,
     int                    _value
 )
@@ -1005,7 +1052,8 @@ void d_arg_command_require_subcommand_count(
 d_arg_command_require_option
   CLI11's require_option(min, max).
 */
-void d_arg_command_require_option(
+void
+d_arg_command_require_option(
     struct dj_arg_command* _command,
     size_t                 _minimum,
     size_t                 _maximum
@@ -1025,7 +1073,8 @@ void d_arg_command_require_option(
 d_arg_command_require_option_count
   CLI11's require_option(int).
 */
-void d_arg_command_require_option_count(
+void
+d_arg_command_require_option_count(
     struct dj_arg_command* _command,
     int                    _value
 )
@@ -1049,19 +1098,20 @@ void d_arg_command_require_option_count(
 d_arg_command_set_final_callback
   CLI11's final_callback().
 */
-void d_arg_command_set_final_callback(
+void
+d_arg_command_set_final_callback(
     struct dj_arg_command* _command,
     dj_arg_command_fn      _callback,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1082,19 +1132,20 @@ void d_arg_command_set_final_callback(
 d_arg_command_set_parse_complete_callback
   CLI11's parse_complete_callback().
 */
-void d_arg_command_set_parse_complete_callback(
+void
+d_arg_command_set_parse_complete_callback(
     struct dj_arg_command* _command,
     dj_arg_command_fn      _callback,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1116,7 +1167,8 @@ d_arg_command_set_callback
   CLI11's callback(): the parse-complete callback for a command whose
 callback runs at once, the final callback otherwise.
 */
-void d_arg_command_set_callback(
+void
+d_arg_command_set_callback(
     struct dj_arg_command* _command,
     dj_arg_command_fn      _callback,
     void*                  _context,
@@ -1147,19 +1199,20 @@ void d_arg_command_set_callback(
 d_arg_command_set_preparse_callback
   CLI11's preparse_callback().
 */
-void d_arg_command_set_preparse_callback(
+void
+d_arg_command_set_preparse_callback(
     struct dj_arg_command* _command,
     dj_arg_preparse_fn     _callback,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1180,19 +1233,20 @@ void d_arg_command_set_preparse_callback(
 d_arg_command_set_pre_callback
   What CLI11's virtual pre_callback() gives a subclass, as a callback.
 */
-void d_arg_command_set_pre_callback(
+void
+d_arg_command_set_pre_callback(
     struct dj_arg_command* _command,
     dj_arg_command_fn      _callback,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1213,19 +1267,20 @@ void d_arg_command_set_pre_callback(
 d_arg_command_set_failure_message
   CLI11's failure_message(); NULL follows the parent's.
 */
-void d_arg_command_set_failure_message(
+void
+d_arg_command_set_failure_message(
     struct dj_arg_command* _command,
     dj_arg_failure_fn      _write,
     void*                  _context,
     dj_arg_release_fn      _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -1259,7 +1314,8 @@ void d_arg_command_set_failure_message(
  * the refusal of another parser's option, either recorded.
  */
 D_STATIC
-int d_arg_internal_command_check_option(
+int
+d_arg_internal_command_check_option(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
 )
@@ -1298,7 +1354,8 @@ int d_arg_internal_command_check_option(
  * parser's command, each recorded.
  */
 D_STATIC
-int d_arg_internal_command_check_command(
+int
+d_arg_internal_command_check_command(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _other,
     const char*                  _relation
@@ -1346,7 +1403,8 @@ int d_arg_internal_command_check_command(
  * list that could not grow is recorded.
  */
 D_STATIC
-int d_arg_internal_command_keep_option(
+int
+d_arg_internal_command_keep_option(
     struct dj_arg_command*     _command,
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
@@ -1365,9 +1423,11 @@ int d_arg_internal_command_keep_option(
 
 /*
 d_arg_command_excludes_option
-  CLI11's excludes(Option*).
+  d_arg_internal_command_check_option refuses NULL and an option of another
+parser; an option already in the list is not added twice.
 */
-int d_arg_command_excludes_option(
+int
+d_arg_command_excludes_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -1390,9 +1450,11 @@ int d_arg_command_excludes_option(
 
 /*
 d_arg_command_needs_option
-  CLI11's needs(Option*).
+  d_arg_internal_command_check_option refuses NULL and an option of another
+parser; an option already in the list is not added twice.
 */
-int d_arg_command_needs_option(
+int
+d_arg_command_needs_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -1419,7 +1481,8 @@ d_arg_command_excludes_command
 the first is new, as CLI11's set insert reports; a second half that could
 not be kept takes the first back.
 */
-int d_arg_command_excludes_command(
+int
+d_arg_command_excludes_command(
     struct dj_arg_command* _command,
     struct dj_arg_command* _other
 )
@@ -1468,9 +1531,11 @@ int d_arg_command_excludes_command(
 
 /*
 d_arg_command_needs_command
-  CLI11's needs(App*).
+  d_arg_internal_command_check_command refuses NULL, the command itself and a
+command of another parser; one already needed is not added twice.
 */
-int d_arg_command_needs_command(
+int
+d_arg_command_needs_command(
     struct dj_arg_command* _command,
     struct dj_arg_command* _other
 )
@@ -1503,9 +1568,11 @@ int d_arg_command_needs_command(
 
 /*
 d_arg_command_remove_excludes_option
-  CLI11's remove_excludes(Option*).
+  Removes the match with memmove, keeping the order of the rest; the return says
+whether there was one.
 */
-bool d_arg_command_remove_excludes_option(
+bool
+d_arg_command_remove_excludes_option(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -1517,9 +1584,11 @@ bool d_arg_command_remove_excludes_option(
 
 /*
 d_arg_command_remove_excludes_command
-  CLI11's remove_excludes(App*): both halves.
+  The other half is removed only when this one was found; its own result does
+not matter, since d_arg_command_excludes_command adds both halves or neither.
 */
-bool d_arg_command_remove_excludes_command(
+bool
+d_arg_command_remove_excludes_command(
     struct dj_arg_command* _command,
     struct dj_arg_command* _other
 )
@@ -1540,9 +1609,11 @@ bool d_arg_command_remove_excludes_command(
 
 /*
 d_arg_command_remove_needs_option
-  CLI11's remove_needs(Option*).
+  Removes the match with memmove, keeping the order of the rest; the return says
+whether there was one.
 */
-bool d_arg_command_remove_needs_option(
+bool
+d_arg_command_remove_needs_option(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 )
@@ -1554,9 +1625,11 @@ bool d_arg_command_remove_needs_option(
 
 /*
 d_arg_command_remove_needs_command
-  CLI11's remove_needs(App*).
+  Removes the match with memmove, keeping the order of the rest; the return says
+whether there was one.
 */
-bool d_arg_command_remove_needs_command(
+bool
+d_arg_command_remove_needs_command(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _other
 )
@@ -1574,7 +1647,8 @@ bool d_arg_command_remove_needs_command(
 d_arg_command_set_formatter
   CLI11's formatter(), borrowed.
 */
-void d_arg_command_set_formatter(
+void
+d_arg_command_set_formatter(
     struct dj_arg_command*   _command,
     struct dj_arg_formatter* _formatter
 )
@@ -1592,7 +1666,8 @@ void d_arg_command_set_formatter(
 d_arg_command_set_config_format
   CLI11's config_formatter(), borrowed.
 */
-void d_arg_command_set_config_format(
+void
+d_arg_command_set_config_format(
     struct dj_arg_command*       _command,
     struct dj_arg_config_format* _format
 )
@@ -1608,9 +1683,11 @@ void d_arg_command_set_config_format(
 
 /*
 d_arg_command_option_defaults
-  CLI11's option_defaults().
+  The address of the struct inside the command, so writes through it take effect
+with no setter; it lives as long as the command.
 */
-struct dj_arg_option_defaults* d_arg_command_option_defaults(
+struct dj_arg_option_defaults*
+d_arg_command_option_defaults(
     struct dj_arg_command* _command
 )
 {
@@ -1624,7 +1701,8 @@ d_arg_option_defaults_set_group
   CLI11's OptionDefaults::group(): a copy, NULL reading as "OPTIONS"; the
 old group freed only once the copy exists.
 */
-int d_arg_option_defaults_set_group(
+int
+d_arg_option_defaults_set_group(
     struct dj_arg_option_defaults* _defaults,
     const char*                    _group
 )
@@ -1657,7 +1735,8 @@ d_arg_option_defaults_set_flag
   One of the six switches OptionDefaults carries; any other flag is
 ignored.
 */
-void d_arg_option_defaults_set_flag(
+void
+d_arg_option_defaults_set_flag(
     struct dj_arg_option_defaults* _defaults,
     uint32_t                       _flag,
     bool                           _value
@@ -1689,7 +1768,8 @@ d_arg_option_defaults_set_multi_option_policy
   OptionDefaults::multi_option_policy(); a value outside the enum is
 ignored.
 */
-void d_arg_option_defaults_set_multi_option_policy(
+void
+d_arg_option_defaults_set_multi_option_policy(
     struct dj_arg_option_defaults* _defaults,
     int                            _policy
 )
@@ -1710,7 +1790,8 @@ void d_arg_option_defaults_set_multi_option_policy(
 d_arg_option_defaults_set_callback_priority
   OptionDefaults::callback_priority(); a value outside the enum is ignored.
 */
-void d_arg_option_defaults_set_callback_priority(
+void
+d_arg_option_defaults_set_callback_priority(
     struct dj_arg_option_defaults* _defaults,
     int                            _priority
 )
@@ -1732,7 +1813,8 @@ d_arg_option_defaults_set_integer_rule
   The integer rule new options convert by; a value outside the enum is
 ignored.
 */
-void d_arg_option_defaults_set_integer_rule(
+void
+d_arg_option_defaults_set_integer_rule(
     struct dj_arg_option_defaults* _defaults,
     int                            _rule
 )
@@ -1753,7 +1835,8 @@ void d_arg_option_defaults_set_integer_rule(
 d_arg_option_defaults_set_delimiter
   OptionDefaults::delimiter(); NUL for none.
 */
-void d_arg_option_defaults_set_delimiter(
+void
+d_arg_option_defaults_set_delimiter(
     struct dj_arg_option_defaults* _defaults,
     char                           _delimiter
 )

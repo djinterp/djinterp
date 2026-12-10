@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // corresponding header
 // std
@@ -181,7 +181,8 @@ static char d_arg_internal_empty[1] = { '\0' };
  * lookup goes through it, so no table is read out of range.
  */
 D_STATIC
-int d_arg_internal_status_index(
+int
+d_arg_internal_status_index(
     int _status
 )
 {
@@ -209,7 +210,8 @@ int d_arg_internal_status_index(
  * allocates afresh; `realloc(NULL, ...)` covers both.
  */
 D_STATIC
-int d_arg_internal_buffer_grow(
+int
+d_arg_internal_buffer_grow(
     struct dj_arg_buffer* _buffer,
     size_t                _needed
 )
@@ -277,7 +279,8 @@ int d_arg_internal_buffer_grow(
  * caller turn into a refused write.
  */
 D_STATIC
-size_t d_arg_internal_buffer_write(
+size_t
+d_arg_internal_buffer_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -302,7 +305,8 @@ size_t d_arg_internal_buffer_write(
  * of size 1 is the count of bytes taken. A NULL stream takes nothing.
  */
 D_STATIC
-size_t d_arg_internal_file_write(
+size_t
+d_arg_internal_file_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -327,7 +331,8 @@ copy of the argument list, grows once, and formats in place, so the text is
 formatted exactly twice whatever its length. A buffer that has failed
 reports its failure again.
 */
-int d_arg_internal_vformat(
+int
+d_arg_internal_vformat(
     struct dj_arg_buffer* _buffer,
     const char*           _format,
     va_list               _arguments
@@ -387,7 +392,8 @@ int d_arg_internal_vformat(
 d_arg_status_name
   A table lookup; see STATUS_NAMES.
 */
-const char* d_arg_status_name(
+const char*
+d_arg_status_name(
     int _status
 )
 {
@@ -400,7 +406,8 @@ const char* d_arg_status_name(
 d_arg_status_message
   A table lookup; see STATUS_MESSAGES.
 */
-const char* d_arg_status_message(
+const char*
+d_arg_status_message(
     int _status
 )
 {
@@ -413,7 +420,8 @@ const char* d_arg_status_message(
 d_arg_status_exit_code
   A table lookup; see STATUS_EXIT_CODES.
 */
-int d_arg_status_exit_code(
+int
+d_arg_status_exit_code(
     int _status
 )
 {
@@ -433,7 +441,8 @@ d_arg_buffer_init
   Points `data` at d_arg_internal_empty rather than NULL, so the buffer reads
 as an empty string before anything is stored.
 */
-void d_arg_buffer_init(
+void
+d_arg_buffer_init(
     struct dj_arg_buffer* _buffer
 )
 {
@@ -455,7 +464,8 @@ void d_arg_buffer_init(
 d_arg_buffer_release
   Only storage the buffer allocated - capacity above 0 - is freed.
 */
-void d_arg_buffer_release(
+void
+d_arg_buffer_release(
     struct dj_arg_buffer* _buffer
 )
 {
@@ -481,7 +491,8 @@ d_arg_buffer_clear
   Keeps the storage, and the failure: a buffer that has lost text stays
 failed until it is released.
 */
-void d_arg_buffer_clear(
+void
+d_arg_buffer_clear(
     struct dj_arg_buffer* _buffer
 )
 {
@@ -507,7 +518,8 @@ d_arg_buffer_truncate
   Only the buffer's own storage is written; a buffer without storage holds
 nothing to cut.
 */
-void d_arg_buffer_truncate(
+void
+d_arg_buffer_truncate(
     struct dj_arg_buffer* _buffer,
     size_t                _length
 )
@@ -541,7 +553,8 @@ void d_arg_buffer_truncate(
  * failure marks the buffer failed.
  */
 D_STATIC
-int d_arg_internal_buffer_admit(
+int
+d_arg_internal_buffer_admit(
     struct dj_arg_buffer* _buffer,
     const char*           _data,
     size_t                _length
@@ -580,7 +593,8 @@ the bytes are copied from the moved storage afterward. The test compares
 addresses as integers, since ordering pointers into different objects is
 undefined.
 */
-int d_arg_buffer_append(
+int
+d_arg_buffer_append(
     struct dj_arg_buffer* _buffer,
     const char*           _data,
     size_t                _length
@@ -618,7 +632,7 @@ int d_arg_buffer_append(
             aliased ? (_buffer->data + offset) : _data,
             _length);
 
-    _buffer->length               += _length;
+    _buffer->length                += _length;
     _buffer->data[_buffer->length]  = '\0';
 
     return D_ARG_OK;
@@ -628,7 +642,8 @@ int d_arg_buffer_append(
 d_arg_buffer_append_cstr
   strlen and append; NULL is the empty string.
 */
-int d_arg_buffer_append_cstr(
+int
+d_arg_buffer_append_cstr(
     struct dj_arg_buffer* _buffer,
     const char*           _text
 )
@@ -642,7 +657,8 @@ int d_arg_buffer_append_cstr(
 d_arg_buffer_append_text
   The span's own pointer and length; a NULL span is empty.
 */
-int d_arg_buffer_append_text(
+int
+d_arg_buffer_append_text(
     struct dj_arg_buffer* _buffer,
     struct dj_pack_text   _text
 )
@@ -656,7 +672,8 @@ int d_arg_buffer_append_text(
 d_arg_buffer_append_char
   One byte through the general append.
 */
-int d_arg_buffer_append_char(
+int
+d_arg_buffer_append_char(
     struct dj_arg_buffer* _buffer,
     char                  _character
 )
@@ -671,7 +688,8 @@ d_arg_buffer_printf
   The variadic shell of d_arg_internal_vformat, with the same checks as the
 other appends.
 */
-int d_arg_buffer_printf(
+int
+d_arg_buffer_printf(
     struct dj_arg_buffer* _buffer,
     const char*           _format,
     ...
@@ -709,7 +727,8 @@ d_arg_buffer_detach
   Hands over the storage only when the buffer owns some; d_arg_internal_empty
 is never handed out, since the caller would free it.
 */
-char* d_arg_buffer_detach(
+char*
+d_arg_buffer_detach(
     struct dj_arg_buffer* _buffer
 )
 {
@@ -734,7 +753,8 @@ d_arg_buffer_text
   A view of the content, d_arg_internal_empty included; a NULL or zeroed
 buffer views the empty string.
 */
-struct dj_pack_text d_arg_buffer_text(
+struct dj_pack_text
+d_arg_buffer_text(
     const struct dj_arg_buffer* _buffer
 )
 {
@@ -754,12 +774,13 @@ struct dj_pack_text d_arg_buffer_text(
 d_arg_buffer_sink
   A sink whose context is the buffer itself.
 */
-struct dj_pack_sink d_arg_buffer_sink(
+struct dj_pack_sink
+d_arg_buffer_sink(
     struct dj_arg_buffer* _buffer
 )
 {
     const struct dj_pack_sink sink = { d_arg_internal_buffer_write,
-                                      _buffer };
+                                       _buffer };
 
     return sink;
 }
@@ -769,30 +790,33 @@ d_arg_sink_file
   A sink whose context is the stream; the write function refuses when the
 stream is NULL, so the sink is always callable.
 */
-struct dj_pack_sink d_arg_sink_file(
+struct dj_pack_sink
+d_arg_sink_file(
     FILE* _stream
 )
 {
     const struct dj_pack_sink sink = { d_arg_internal_file_write,
-                                      _stream };
+                                       _stream };
 
     return sink;
 }
 
 /*
 d_arg_sink_stdout
-  d_arg_sink_file over stdout.
+  d_arg_sink_file over the stream as it stands at the call.
 */
-struct dj_pack_sink d_arg_sink_stdout(void)
+struct dj_pack_sink
+d_arg_sink_stdout(void)
 {
     return d_arg_sink_file(stdout);
 }
 
 /*
 d_arg_sink_stderr
-  d_arg_sink_file over stderr.
+  d_arg_sink_file over the stream as it stands at the call.
 */
-struct dj_pack_sink d_arg_sink_stderr(void)
+struct dj_pack_sink
+d_arg_sink_stderr(void)
 {
     return d_arg_sink_file(stderr);
 }
@@ -801,7 +825,8 @@ struct dj_pack_sink d_arg_sink_stderr(void)
 d_arg_sink_write
   d_sink_emit, with its yes-or-no answer mapped onto the parser's statuses.
 */
-int d_arg_sink_write(
+int
+d_arg_sink_write(
     struct dj_pack_sink _sink,
     const char*         _data,
     size_t              _length
@@ -831,7 +856,8 @@ int d_arg_sink_write(
 d_arg_sink_cstr
   strlen and write; NULL writes nothing.
 */
-int d_arg_sink_cstr(
+int
+d_arg_sink_cstr(
     struct dj_pack_sink _sink,
     const char*         _text
 )
@@ -846,7 +872,8 @@ d_arg_sink_printf
   Formats into a buffer on the heap and writes it whole, so a sink sees one
 write per call, as it would from d_arg_sink_write.
 */
-int d_arg_sink_printf(
+int
+d_arg_sink_printf(
     struct dj_pack_sink _sink,
     const char*         _format,
     ...
@@ -859,7 +886,7 @@ int d_arg_sink_printf(
     }
 
     struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-    va_list             arguments;
+    va_list              arguments;
 
     va_start(arguments,
              _format);
@@ -887,7 +914,8 @@ int d_arg_sink_printf(
 d_arg_error_init
   An error that reports nothing.
 */
-void d_arg_error_init(
+void
+d_arg_error_init(
     struct dj_arg_error* _error
 )
 {
@@ -910,7 +938,8 @@ void d_arg_error_init(
 d_arg_error_release
   Frees the message and reports nothing again.
 */
-void d_arg_error_release(
+void
+d_arg_error_release(
     struct dj_arg_error* _error
 )
 {
@@ -932,7 +961,8 @@ d_arg_error_set
 from the error itself - d_arg_error_message's - survives being recorded
 again.
 */
-int d_arg_error_set(
+int
+d_arg_error_set(
     struct dj_arg_error*         _error,
     int                          _status,
     const struct dj_arg_command* _command,
@@ -967,7 +997,8 @@ d_arg_error_setf
 fails records the status without a message, as a refused copy does in
 d_arg_error_set.
 */
-int d_arg_error_setf(
+int
+d_arg_error_setf(
     struct dj_arg_error* _error,
     int                  _status,
     const char*          _format,
@@ -981,7 +1012,7 @@ int d_arg_error_setf(
     }
 
     struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-    va_list             arguments;
+    va_list              arguments;
 
     // only a format can be expanded
     if (_format != NULL)
@@ -1008,7 +1039,8 @@ int d_arg_error_setf(
 d_arg_error_message
   The recorded message, or the status's own: d_arg_status_message's.
 */
-const char* d_arg_error_message(
+const char*
+d_arg_error_message(
     const struct dj_arg_error* _error
 )
 {
@@ -1032,7 +1064,8 @@ d_arg_error_exit_code
   The recorded code, which is the status's unless a runtime error chose its
 own.
 */
-int d_arg_error_exit_code(
+int
+d_arg_error_exit_code(
     const struct dj_arg_error* _error
 )
 {
@@ -1043,7 +1076,8 @@ int d_arg_error_exit_code(
 d_arg_string_list_release
   Every string, then the array; a zeroed list frees nothing.
 */
-void d_arg_string_list_release(
+void
+d_arg_string_list_release(
     struct dj_arg_string_list* _list
 )
 {
@@ -1066,7 +1100,8 @@ void d_arg_string_list_release(
 d_arg_text_list_release
   The array alone: a text list borrows its bytes.
 */
-void d_arg_text_list_release(
+void
+d_arg_text_list_release(
     struct dj_arg_text_list* _list
 )
 {
@@ -1086,7 +1121,8 @@ void d_arg_text_list_release(
 d_arg_string_list_append
   d_arg_internal_string_copy without the copy's address.
 */
-int d_arg_string_list_append(
+int
+d_arg_string_list_append(
     struct dj_arg_string_list* _list,
     struct dj_pack_text        _text
 )

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_parse_tests.h"  // corresponding header
 // std
@@ -564,8 +564,8 @@ enum
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_parsing_first(
+static int
+d_tests_arg_parsing_first(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -573,8 +573,8 @@ int d_tests_arg_parsing_first(
 )
 {
     const struct dj_pack_text first = (_count > 0u)
-                                     ? _results[0]
-                                     : d_pack_text_from_cstr("");
+                                      ? _results[0]
+                                      : d_pack_text_from_cstr("");
 
     (void)_option;
     d_tests_arg_note(_context,
@@ -594,8 +594,8 @@ int d_tests_arg_parsing_first(
  * @param[in] _context    the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_parsing_preparse(
+static int
+d_tests_arg_parsing_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -617,8 +617,8 @@ int d_tests_arg_parsing_preparse(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_parsing_done(
+static int
+d_tests_arg_parsing_done(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -638,8 +638,8 @@ int d_tests_arg_parsing_done(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_parsing_final(
+static int
+d_tests_arg_parsing_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -660,8 +660,8 @@ int d_tests_arg_parsing_final(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_parsing_nothing(
+static int
+d_tests_arg_parsing_nothing(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -683,8 +683,8 @@ int d_tests_arg_parsing_nothing(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p01(
+static void
+d_tests_arg_parsing_p01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -699,9 +699,9 @@ void d_tests_arg_parsing_p01(
                                   "--opt,-o");
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -716,8 +716,8 @@ void d_tests_arg_parsing_p01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p02(
+static void
+d_tests_arg_parsing_p02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -744,8 +744,8 @@ void d_tests_arg_parsing_p02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p17(
+static void
+d_tests_arg_parsing_p17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -765,16 +765,16 @@ void d_tests_arg_parsing_p17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p19(
+static void
+d_tests_arg_parsing_p19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const n = d_tests_arg_make_all(_run,
-                                                        "n",
-                                                        _app,
-                                                        "n");
+                                                         "n",
+                                                         _app,
+                                                         "n");
 
     d_arg_option_set_expected(n,
                               -1);
@@ -790,8 +790,8 @@ void d_tests_arg_parsing_p19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p26(
+static void
+d_tests_arg_parsing_p26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -806,9 +806,9 @@ void d_tests_arg_parsing_p26(
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
     struct dj_arg_option* const v = d_tests_arg_make_flag(_run,
-                                                         "v",
-                                                         _app,
-                                                         "-v");
+                                                          "v",
+                                                          _app,
+                                                          "-v");
 
     d_arg_option_set_multi_option_policy(v,
                                          (int)D_ARG_MULTI_TAKE_ALL);
@@ -823,8 +823,8 @@ void d_tests_arg_parsing_p26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p36(
+static void
+d_tests_arg_parsing_p36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -850,8 +850,8 @@ void d_tests_arg_parsing_p36(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q12(
+static void
+d_tests_arg_parsing_q12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -872,16 +872,16 @@ void d_tests_arg_parsing_q12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q15(
+static void
+d_tests_arg_parsing_q15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const flag = d_tests_arg_make_flag(_run,
-                                                            "flag",
-                                                            _app,
-                                                            "--flag");
+                                                             "flag",
+                                                             _app,
+                                                             "--flag");
 
     d_arg_option_set_disable_flag_override(flag,
                                            true);
@@ -897,8 +897,8 @@ void d_tests_arg_parsing_q15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p39(
+static void
+d_tests_arg_parsing_p39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -922,8 +922,8 @@ void d_tests_arg_parsing_p39(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p40(
+static void
+d_tests_arg_parsing_p40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -946,16 +946,16 @@ void d_tests_arg_parsing_p40(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p41(
+static void
+d_tests_arg_parsing_p41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -973,8 +973,8 @@ void d_tests_arg_parsing_p41(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p42(
+static void
+d_tests_arg_parsing_p42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -985,9 +985,9 @@ void d_tests_arg_parsing_p42(
                                 "-1");
 
     struct dj_arg_option* const n = d_tests_arg_make_all(_run,
-                                                        "n",
-                                                        _app,
-                                                        "n");
+                                                         "n",
+                                                         _app,
+                                                         "n");
 
     d_arg_option_set_expected(n,
                               -1);
@@ -1077,7 +1077,8 @@ d_tests_arg_parsing_tokens
   - flag values, negated names, and a refused override
   - `=` after a short name, an empty value, and a lone `-`
 */
-bool d_tests_arg_parsing_tokens(void)
+bool
+d_tests_arg_parsing_tokens(void)
 {
     return d_tests_arg_cases("TOKENS",
                              TOKEN_CASES,
@@ -1095,8 +1096,8 @@ bool d_tests_arg_parsing_tokens(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p08(
+static void
+d_tests_arg_parsing_p08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1117,8 +1118,8 @@ void d_tests_arg_parsing_p08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p09(
+static void
+d_tests_arg_parsing_p09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1139,8 +1140,8 @@ void d_tests_arg_parsing_p09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p18(
+static void
+d_tests_arg_parsing_p18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1161,8 +1162,8 @@ void d_tests_arg_parsing_p18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q10(
+static void
+d_tests_arg_parsing_q10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1186,8 +1187,8 @@ void d_tests_arg_parsing_q10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q03(
+static void
+d_tests_arg_parsing_q03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1209,8 +1210,8 @@ void d_tests_arg_parsing_q03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p33(
+static void
+d_tests_arg_parsing_p33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1219,15 +1220,15 @@ void d_tests_arg_parsing_p33(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_allow_extras(s,
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "t");
+                                                                 _app,
+                                                                 "t");
 
     d_arg_command_set_allow_extras(t,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -1242,8 +1243,8 @@ void d_tests_arg_parsing_p33(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p43(
+static void
+d_tests_arg_parsing_p43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1254,8 +1255,8 @@ void d_tests_arg_parsing_p43(
                                 "--top");
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_tests_arg_make_flag(_run,
                                 "in",
@@ -1271,15 +1272,15 @@ void d_tests_arg_parsing_p43(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p44(
+static void
+d_tests_arg_parsing_p44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_allow_extras(s,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -1298,8 +1299,8 @@ void d_tests_arg_parsing_p44(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p45(
+static void
+d_tests_arg_parsing_p45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1308,8 +1309,8 @@ void d_tests_arg_parsing_p45(
                                    D_ARG_EXTRAS_ASSUME_MULTIPLE);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_tests_arg_make_flag(_run,
                                 "in",
@@ -1326,8 +1327,8 @@ void d_tests_arg_parsing_p45(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p68(
+static void
+d_tests_arg_parsing_p68(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1336,8 +1337,8 @@ void d_tests_arg_parsing_p68(
                                    D_ARG_EXTRAS_ASSUME_SINGLE);
 
     struct dj_arg_command* const h = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "H");
+                                                            _app,
+                                                            "H");
 
     d_arg_command_set_allow_extras(h,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -1354,8 +1355,8 @@ void d_tests_arg_parsing_p68(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p71(
+static void
+d_tests_arg_parsing_p71(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1364,9 +1365,9 @@ void d_tests_arg_parsing_p71(
                                    D_ARG_EXTRAS_ASSUME_SINGLE);
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -1452,7 +1453,8 @@ d_tests_arg_parsing_extras
   - extras a command keeps itself rather than leave to an option group that
     keeps them
 */
-bool d_tests_arg_parsing_extras(void)
+bool
+d_tests_arg_parsing_extras(void)
 {
     return d_tests_arg_cases("EXTRAS",
                              EXTRAS_CASES,
@@ -1471,8 +1473,8 @@ bool d_tests_arg_parsing_extras(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p10(
+static void
+d_tests_arg_parsing_p10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1497,8 +1499,8 @@ void d_tests_arg_parsing_p10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p11(
+static void
+d_tests_arg_parsing_p11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1523,8 +1525,8 @@ void d_tests_arg_parsing_p11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p25(
+static void
+d_tests_arg_parsing_p25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1533,8 +1535,8 @@ void d_tests_arg_parsing_p25(
                                     true);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_all(_run,
                                "x",
@@ -1555,8 +1557,8 @@ void d_tests_arg_parsing_p25(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p46(
+static void
+d_tests_arg_parsing_p46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1569,9 +1571,9 @@ void d_tests_arg_parsing_p46(
                                "--opt");
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -1586,8 +1588,8 @@ void d_tests_arg_parsing_p46(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p47(
+static void
+d_tests_arg_parsing_p47(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1657,7 +1659,8 @@ d_tests_arg_parsing_styles
   - a short name of several characters, given whole, among clusters, and with a
     value
 */
-bool d_tests_arg_parsing_styles(void)
+bool
+d_tests_arg_parsing_styles(void)
 {
     return d_tests_arg_cases("STYLES",
                              STYLE_CASES,
@@ -1675,8 +1678,8 @@ bool d_tests_arg_parsing_styles(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p03(
+static void
+d_tests_arg_parsing_p03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1687,8 +1690,8 @@ void d_tests_arg_parsing_p03(
                                 "--flag");
 
     struct dj_arg_command* const sub1 = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub1");
+                                                                    _app,
+                                                                    "sub1");
 
     (void)d_tests_arg_make_all(_run,
                                "x",
@@ -1704,8 +1707,8 @@ void d_tests_arg_parsing_p03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p06(
+static void
+d_tests_arg_parsing_p06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1716,8 +1719,8 @@ void d_tests_arg_parsing_p06(
                                 "--flag");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_fallthrough(sub,
                                   true);
@@ -1735,15 +1738,15 @@ void d_tests_arg_parsing_p06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p21(
+static void
+d_tests_arg_parsing_p21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_immediate_callback(sub,
                                          true);
@@ -1761,8 +1764,8 @@ void d_tests_arg_parsing_p21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p23(
+static void
+d_tests_arg_parsing_p23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1772,8 +1775,8 @@ void d_tests_arg_parsing_p23(
                                      1u);
 
     struct dj_arg_command* const a = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "a");
+                                                                 _app,
+                                                                 "a");
 
     (void)d_tests_arg_make_subcommand(_run,
                                       _app,
@@ -1791,15 +1794,15 @@ void d_tests_arg_parsing_p23(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q02(
+static void
+d_tests_arg_parsing_q02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_subcommand_fallthrough(sub,
                                              false);
@@ -1818,8 +1821,8 @@ void d_tests_arg_parsing_q02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q04(
+static void
+d_tests_arg_parsing_q04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1844,29 +1847,29 @@ void d_tests_arg_parsing_q04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q05(
+static void
+d_tests_arg_parsing_q05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const upper = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "Sub");
+                                                                     _app,
+                                                                     "Sub");
 
     d_arg_command_set_ignore_case(upper,
                                   true);
 
     struct dj_arg_command* const dis = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "dis");
+                                                                   _app,
+                                                                   "dis");
 
     d_arg_command_set_disabled(dis,
                                true);
 
     struct dj_arg_command* const quiet = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "quiet");
+                                                                     _app,
+                                                                     "quiet");
 
     d_arg_command_set_silent(quiet,
                              true);
@@ -1883,8 +1886,8 @@ void d_tests_arg_parsing_q05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q06(
+static void
+d_tests_arg_parsing_q06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1893,8 +1896,8 @@ void d_tests_arg_parsing_q06(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const a = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "a");
+                                                                 _app,
+                                                                 "a");
 
     d_arg_command_set_fallthrough(a,
                                   true);
@@ -1915,8 +1918,8 @@ void d_tests_arg_parsing_q06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q07(
+static void
+d_tests_arg_parsing_q07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1925,8 +1928,8 @@ void d_tests_arg_parsing_q07(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const a = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "a");
+                                                                 _app,
+                                                                 "a");
 
     d_arg_command_set_fallthrough(a,
                                   true);
@@ -1943,19 +1946,19 @@ void d_tests_arg_parsing_q07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q11(
+static void
+d_tests_arg_parsing_q11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
     struct dj_arg_option* const  p = d_tests_arg_make_option(_run,
-                                                            "p",
-                                                            s,
-                                                            "p");
+                                                             "p",
+                                                             s,
+                                                             "p");
 
     d_arg_option_set_required(p,
                               true);
@@ -1973,18 +1976,18 @@ void d_tests_arg_parsing_q11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q17(
+static void
+d_tests_arg_parsing_q17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                s,
-                                                                "t");
+                                                                 s,
+                                                                 "t");
 
     (void)d_tests_arg_make_flag(_run,
                                 "deep",
@@ -2008,15 +2011,15 @@ void d_tests_arg_parsing_q17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p48(
+static void
+d_tests_arg_parsing_p48(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_add_alias(sub,
                                   "s2");
@@ -2039,8 +2042,8 @@ void d_tests_arg_parsing_p48(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p49(
+static void
+d_tests_arg_parsing_p49(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2065,23 +2068,23 @@ void d_tests_arg_parsing_p49(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p50(
+static void
+d_tests_arg_parsing_p50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_allow_extras(sub,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -2180,7 +2183,8 @@ d_tests_arg_parsing_subcommands
   - prefixes, aliases, case, and disabled and silent subcommands
   - a subcommand's name among positionals, and after `--`
 */
-bool d_tests_arg_parsing_subcommands(void)
+bool
+d_tests_arg_parsing_subcommands(void)
 {
     return d_tests_arg_cases("SUBCOMMANDS",
                              SUBCOMMAND_CASES,
@@ -2199,15 +2203,15 @@ bool d_tests_arg_parsing_subcommands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p04(
+static void
+d_tests_arg_parsing_p04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub1 = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub1");
+                                                                    _app,
+                                                                    "sub1");
 
     (void)d_tests_arg_make_all(_run,
                                "x",
@@ -2219,8 +2223,8 @@ void d_tests_arg_parsing_p04(
                                "-v");
 
     struct dj_arg_command* const sub2 = d_tests_arg_make_subcommand(_run,
-                                                                   sub1,
-                                                                   "sub2");
+                                                                    sub1,
+                                                                    "sub2");
 
     (void)d_tests_arg_make_option(_run,
                                   "y",
@@ -2237,8 +2241,8 @@ void d_tests_arg_parsing_p04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p38(
+static void
+d_tests_arg_parsing_p38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2247,8 +2251,8 @@ void d_tests_arg_parsing_p38(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_flag(_run,
                                 "a",
@@ -2264,8 +2268,8 @@ void d_tests_arg_parsing_p38(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q18(
+static void
+d_tests_arg_parsing_q18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2275,8 +2279,8 @@ void d_tests_arg_parsing_q18(
                                      1u);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_tests_arg_make_option(_run,
                                   "v",
@@ -2298,15 +2302,15 @@ void d_tests_arg_parsing_q18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p51(
+static void
+d_tests_arg_parsing_p51(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_all(_run,
                                "y",
@@ -2328,19 +2332,19 @@ void d_tests_arg_parsing_p51(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p52(
+static void
+d_tests_arg_parsing_p52(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  xx  = d_tests_arg_make_all(_run,
-                                                           "xx",
-                                                           sub,
-                                                           "--xx");
+                                                            "xx",
+                                                            sub,
+                                                            "--xx");
 
     d_arg_option_set_expected(xx,
                               2);
@@ -2361,15 +2365,15 @@ void d_tests_arg_parsing_p52(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p53(
+static void
+d_tests_arg_parsing_p53(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const upper = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "Sub");
+                                                                     _app,
+                                                                     "Sub");
 
     d_arg_command_set_ignore_case(upper,
                                   true);
@@ -2379,8 +2383,8 @@ void d_tests_arg_parsing_p53(
                                 "--aa");
 
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "t");
+                                                                 _app,
+                                                                 "t");
 
     (void)d_tests_arg_make_flag(_run,
                                 "bb",
@@ -2399,15 +2403,15 @@ void d_tests_arg_parsing_p53(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p69(
+static void
+d_tests_arg_parsing_p69(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_all(_run,
                                "y",
@@ -2430,8 +2434,8 @@ void d_tests_arg_parsing_p69(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p70(
+static void
+d_tests_arg_parsing_p70(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2441,8 +2445,8 @@ void d_tests_arg_parsing_p70(
                                      1u);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_tests_arg_make_all(_run,
                                "vv",
@@ -2450,8 +2454,8 @@ void d_tests_arg_parsing_p70(
                                "--vv");
 
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "t");
+                                                                 _app,
+                                                                 "t");
 
     (void)d_tests_arg_make_option(_run,
                                   "ww",
@@ -2523,7 +2527,8 @@ d_tests_arg_parsing_dots
     subcommands a command takes
   - a dot with nothing after it, an empty value, and names no option form takes
 */
-bool d_tests_arg_parsing_dots(void)
+bool
+d_tests_arg_parsing_dots(void)
 {
     return d_tests_arg_cases("DOTS",
                              DOT_CASES,
@@ -2541,15 +2546,15 @@ bool d_tests_arg_parsing_dots(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p05(
+static void
+d_tests_arg_parsing_p05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_option(_run,
                                   "g",
@@ -2557,8 +2562,8 @@ void d_tests_arg_parsing_p05(
                                   "--g");
 
     struct dj_arg_command* const h = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "H");
+                                                            _app,
+                                                            "H");
 
     d_arg_command_set_allow_extras(h,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -2576,18 +2581,18 @@ void d_tests_arg_parsing_p05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p24(
+static void
+d_tests_arg_parsing_p24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_command* const gs = d_tests_arg_make_subcommand(_run,
-                                                                 g,
-                                                                 "gs");
+                                                                  g,
+                                                                  "gs");
 
     (void)d_tests_arg_make_flag(_run,
                                 "q",
@@ -2603,18 +2608,18 @@ void d_tests_arg_parsing_p24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p37(
+static void
+d_tests_arg_parsing_p37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_command* const sg  = d_tests_arg_make_group(_run,
-                                                             sub,
-                                                             "SG");
+                                                              sub,
+                                                              "SG");
 
     (void)d_tests_arg_make_option(_run,
                                   "gopt",
@@ -2634,18 +2639,18 @@ void d_tests_arg_parsing_p37(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q16(
+static void
+d_tests_arg_parsing_q16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
     struct dj_arg_command* const h = d_tests_arg_make_group(_run,
-                                                           g,
-                                                           "H");
+                                                            g,
+                                                            "H");
 
     (void)d_tests_arg_make_option(_run,
                                   "hp",
@@ -2667,8 +2672,8 @@ void d_tests_arg_parsing_q16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p54(
+static void
+d_tests_arg_parsing_p54(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2679,8 +2684,8 @@ void d_tests_arg_parsing_p54(
                                   "first");
 
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_option(_run,
                                   "gp",
@@ -2700,15 +2705,15 @@ void d_tests_arg_parsing_p54(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p55(
+static void
+d_tests_arg_parsing_p55(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "gf",
@@ -2718,8 +2723,8 @@ void d_tests_arg_parsing_p55(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_tests_arg_make_flag(_run,
                                 "sf",
@@ -2778,7 +2783,8 @@ d_tests_arg_parsing_groups
   - positionals shared between a command and its group
   - a group's flag after a subcommand
 */
-bool d_tests_arg_parsing_groups(void)
+bool
+d_tests_arg_parsing_groups(void)
 {
     return d_tests_arg_cases("GROUPS",
                              GROUP_CASES,
@@ -2796,8 +2802,8 @@ bool d_tests_arg_parsing_groups(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p07(
+static void
+d_tests_arg_parsing_p07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2818,15 +2824,15 @@ void d_tests_arg_parsing_p07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p32(
+static void
+d_tests_arg_parsing_p32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_prefix_command(s,
                                      D_ARG_PREFIX_SEPARATOR_ONLY);
@@ -2844,8 +2850,8 @@ void d_tests_arg_parsing_p32(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q01(
+static void
+d_tests_arg_parsing_q01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2867,15 +2873,15 @@ void d_tests_arg_parsing_q01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p56(
+static void
+d_tests_arg_parsing_p56(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_prefix_command(s,
                                      D_ARG_PREFIX_ON);
@@ -2898,8 +2904,8 @@ void d_tests_arg_parsing_p56(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p57(
+static void
+d_tests_arg_parsing_p57(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2924,8 +2930,8 @@ void d_tests_arg_parsing_p57(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p58(
+static void
+d_tests_arg_parsing_p58(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2949,8 +2955,8 @@ void d_tests_arg_parsing_p58(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p72(
+static void
+d_tests_arg_parsing_p72(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3021,7 +3027,8 @@ d_tests_arg_parsing_prefix_commands
   - a subcommand that is a prefix command
   - a positional before the rest is passed on, and `--` first
 */
-bool d_tests_arg_parsing_prefix_commands(void)
+bool
+d_tests_arg_parsing_prefix_commands(void)
 {
     return d_tests_arg_cases("PREFIX_COMMANDS",
                              PREFIX_CASES,
@@ -3040,16 +3047,16 @@ bool d_tests_arg_parsing_prefix_commands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p13(
+static void
+d_tests_arg_parsing_p13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_option(_run,
-                                                           "v",
-                                                           _app,
-                                                           "--v");
+                                                            "v",
+                                                            _app,
+                                                            "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -3071,16 +3078,16 @@ void d_tests_arg_parsing_p13(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p27(
+static void
+d_tests_arg_parsing_p27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const o = d_tests_arg_make_all(_run,
-                                                        "o",
-                                                        _app,
-                                                        "--o");
+                                                         "o",
+                                                         _app,
+                                                         "--o");
 
     d_arg_option_set_expected_range(o,
                                     0,
@@ -3099,16 +3106,16 @@ void d_tests_arg_parsing_p27(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p28(
+static void
+d_tests_arg_parsing_p28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pair = d_tests_arg_make_option(_run,
-                                                              "pair",
-                                                              _app,
-                                                              "--pair");
+                                                               "pair",
+                                                               _app,
+                                                               "--pair");
 
     d_arg_option_set_type_size(pair,
                                2);
@@ -3122,16 +3129,16 @@ void d_tests_arg_parsing_p28(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p29(
+static void
+d_tests_arg_parsing_p29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pair = d_tests_arg_make_option(_run,
-                                                              "pair",
-                                                              _app,
-                                                              "--pair");
+                                                               "pair",
+                                                               _app,
+                                                               "--pair");
 
     d_arg_option_set_type_size_range(pair,
                                      1,
@@ -3155,24 +3162,24 @@ void d_tests_arg_parsing_p29(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p31(
+static void
+d_tests_arg_parsing_p31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "a");
+                                                            "a",
+                                                            _app,
+                                                            "a");
 
     d_arg_option_set_required(a,
                               true);
 
     struct dj_arg_option* const o = d_tests_arg_make_all(_run,
-                                                        "o",
-                                                        _app,
-                                                        "--o");
+                                                         "o",
+                                                         _app,
+                                                         "--o");
 
     d_arg_option_set_expected(o,
                               -1);
@@ -3180,9 +3187,9 @@ void d_tests_arg_parsing_p31(
                                       true);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "b");
+                                                            "b",
+                                                            _app,
+                                                            "b");
 
     d_arg_option_set_required(b,
                               true);
@@ -3197,16 +3204,16 @@ void d_tests_arg_parsing_p31(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p34(
+static void
+d_tests_arg_parsing_p34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -3227,24 +3234,24 @@ void d_tests_arg_parsing_p34(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p35(
+static void
+d_tests_arg_parsing_p35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
 
     struct dj_arg_option* const p = d_tests_arg_make_option(_run,
-                                                           "p",
-                                                           _app,
-                                                           "p");
+                                                            "p",
+                                                            _app,
+                                                            "p");
 
     d_arg_option_set_required(p,
                               true);
@@ -3260,24 +3267,24 @@ void d_tests_arg_parsing_p35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p59(
+static void
+d_tests_arg_parsing_p59(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const two = d_tests_arg_make_all(_run,
-                                                          "two",
-                                                          _app,
-                                                          "--two");
+                                                           "two",
+                                                           _app,
+                                                           "--two");
 
     d_arg_option_set_expected(two,
                               2);
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -3292,16 +3299,16 @@ void d_tests_arg_parsing_p59(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p60(
+static void
+d_tests_arg_parsing_p60(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -3311,12 +3318,12 @@ void d_tests_arg_parsing_p60(
                                 "--f");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  p   = d_tests_arg_make_all(_run,
-                                                           "p",
-                                                           sub,
-                                                           "p");
+                                                            "p",
+                                                            sub,
+                                                            "p");
 
     d_arg_option_set_expected(p,
                               -1);
@@ -3331,16 +3338,16 @@ void d_tests_arg_parsing_p60(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p61(
+static void
+d_tests_arg_parsing_p61(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const r = d_tests_arg_make_all(_run,
-                                                        "r",
-                                                        _app,
-                                                        "--r");
+                                                         "r",
+                                                         _app,
+                                                         "--r");
 
     d_arg_option_set_expected_range(r,
                                     1,
@@ -3351,9 +3358,9 @@ void d_tests_arg_parsing_p61(
                                 "--f");
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -3368,43 +3375,43 @@ void d_tests_arg_parsing_p61(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p73(
+static void
+d_tests_arg_parsing_p73(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_all(_run,
-                                                        "a",
-                                                        _app,
-                                                        "--a");
+                                                         "a",
+                                                         _app,
+                                                         "--a");
 
     d_arg_option_set_expected_range(a,
                                     1,
                                     MANY);
 
     struct dj_arg_option* const b = d_tests_arg_make_all(_run,
-                                                        "b",
-                                                        _app,
-                                                        "--b");
+                                                         "b",
+                                                         _app,
+                                                         "--b");
 
     d_arg_option_set_expected_range(b,
                                     1,
                                     MANY - 1);
 
     struct dj_arg_option* const c = d_tests_arg_make_all(_run,
-                                                        "c",
-                                                        _app,
-                                                        "--c");
+                                                         "c",
+                                                         _app,
+                                                         "--c");
 
     d_arg_option_set_expected_range(c,
                                     2,
                                     MANY);
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -3419,16 +3426,16 @@ void d_tests_arg_parsing_p73(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p74(
+static void
+d_tests_arg_parsing_p74(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -3438,9 +3445,9 @@ void d_tests_arg_parsing_p74(
                                "--one");
 
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected(pos,
                               -1);
@@ -3531,7 +3538,8 @@ d_tests_arg_parsing_values
     use
   - `--` after an option's values, eaten where it ends them
 */
-bool d_tests_arg_parsing_values(void)
+bool
+d_tests_arg_parsing_values(void)
 {
     return d_tests_arg_cases("VALUES",
                              VALUE_CASES,
@@ -3550,8 +3558,8 @@ bool d_tests_arg_parsing_values(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p14(
+static void
+d_tests_arg_parsing_p14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3564,9 +3572,9 @@ void d_tests_arg_parsing_p14(
                                   "a");
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "b");
+                                                            "b",
+                                                            _app,
+                                                            "b");
 
     d_arg_option_set_required(b,
                               true);
@@ -3580,8 +3588,8 @@ void d_tests_arg_parsing_p14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p15(
+static void
+d_tests_arg_parsing_p15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3594,9 +3602,9 @@ void d_tests_arg_parsing_p15(
                                   "a");
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "b");
+                                                            "b",
+                                                            _app,
+                                                            "b");
 
     d_arg_option_set_required(b,
                               true);
@@ -3610,8 +3618,8 @@ void d_tests_arg_parsing_p15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p16(
+static void
+d_tests_arg_parsing_p16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3620,9 +3628,9 @@ void d_tests_arg_parsing_p16(
                                            true);
 
     struct dj_arg_option* const num = d_tests_arg_make_option(_run,
-                                                             "num",
-                                                             _app,
-                                                             "num");
+                                                              "num",
+                                                              _app,
+                                                              "num");
 
     (void)d_arg_option_check(num,
                              d_arg_validator_positive_number(),
@@ -3641,24 +3649,24 @@ void d_tests_arg_parsing_p16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p30(
+static void
+d_tests_arg_parsing_p30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "a");
+                                                            "a",
+                                                            _app,
+                                                            "a");
 
     d_arg_option_set_expected(a,
                               -1);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "b");
+                                                            "b",
+                                                            _app,
+                                                            "b");
 
     d_arg_option_set_expected(b,
                               -1);
@@ -3672,16 +3680,16 @@ void d_tests_arg_parsing_p30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q08(
+static void
+d_tests_arg_parsing_q08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pos = d_tests_arg_make_all(_run,
-                                                          "pos",
-                                                          _app,
-                                                          "pos");
+                                                           "pos",
+                                                           _app,
+                                                           "pos");
 
     d_arg_option_set_expected_range(pos,
                                     0,
@@ -3700,16 +3708,16 @@ void d_tests_arg_parsing_q08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p62(
+static void
+d_tests_arg_parsing_p62(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pair = d_tests_arg_make_all(_run,
-                                                           "pair",
-                                                           _app,
-                                                           "pair");
+                                                            "pair",
+                                                            _app,
+                                                            "pair");
 
     d_arg_option_set_expected(pair,
                               2);
@@ -3727,16 +3735,16 @@ void d_tests_arg_parsing_p62(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p63(
+static void
+d_tests_arg_parsing_p63(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pair = d_tests_arg_make_all(_run,
-                                                           "pair",
-                                                           _app,
-                                                           "pair");
+                                                            "pair",
+                                                            _app,
+                                                            "pair");
 
     d_arg_option_set_expected(pair,
                               2);
@@ -3751,8 +3759,8 @@ void d_tests_arg_parsing_p63(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p64(
+static void
+d_tests_arg_parsing_p64(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3767,9 +3775,9 @@ void d_tests_arg_parsing_p64(
                                   "a");
 
     struct dj_arg_option* const n = d_tests_arg_make_option(_run,
-                                                           "n",
-                                                           _app,
-                                                           "n");
+                                                            "n",
+                                                            _app,
+                                                            "n");
 
     d_arg_option_set_required(n,
                               true);
@@ -3788,8 +3796,8 @@ void d_tests_arg_parsing_p64(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p65(
+static void
+d_tests_arg_parsing_p65(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3802,9 +3810,9 @@ void d_tests_arg_parsing_p65(
                                   "a");
 
     struct dj_arg_option* const b = d_tests_arg_make_all(_run,
-                                                        "b",
-                                                        _app,
-                                                        "b");
+                                                         "b",
+                                                         _app,
+                                                         "b");
 
     d_arg_option_set_expected(b,
                               2);
@@ -3878,7 +3886,8 @@ d_tests_arg_parsing_positionals
   - a positional's validator passing an argument on to the next
   - two positionals taking every value, an optional one, and pairs
 */
-bool d_tests_arg_parsing_positionals(void)
+bool
+d_tests_arg_parsing_positionals(void)
 {
     return d_tests_arg_cases("POSITIONALS",
                              POSITIONAL_CASES,
@@ -3896,25 +3905,25 @@ bool d_tests_arg_parsing_positionals(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v01(
+static void
+d_tests_arg_parsing_v01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "a");
+                                                            "a",
+                                                            _app,
+                                                            "a");
 
     d_arg_option_set_expected_range(a,
                                     1,
                                     D_ARG_EXPECTED_UNLIMITED);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "b");
+                                                            "b",
+                                                            _app,
+                                                            "b");
 
     d_arg_option_set_expected_range(b,
                                     1,
@@ -3929,16 +3938,16 @@ void d_tests_arg_parsing_v01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v02(
+static void
+d_tests_arg_parsing_v02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "a");
+                                                            "a",
+                                                            _app,
+                                                            "a");
 
     d_arg_option_set_expected_range(a,
                                     1,
@@ -3947,9 +3956,9 @@ void d_tests_arg_parsing_v02(
                               true);
 
     struct dj_arg_option* const b = d_tests_arg_make_all(_run,
-                                                        "b",
-                                                        _app,
-                                                        "b");
+                                                         "b",
+                                                         _app,
+                                                         "b");
 
     d_arg_option_set_expected_range(b,
                                     1,
@@ -3964,8 +3973,8 @@ void d_tests_arg_parsing_v02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v03(
+static void
+d_tests_arg_parsing_v03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3986,8 +3995,8 @@ void d_tests_arg_parsing_v03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v04(
+static void
+d_tests_arg_parsing_v04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4014,28 +4023,28 @@ void d_tests_arg_parsing_v04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v05(
+static void
+d_tests_arg_parsing_v05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  a   = d_tests_arg_make_option(_run,
-                                                              "a",
-                                                              sub,
-                                                              "a");
+                                                               "a",
+                                                               sub,
+                                                               "a");
 
     d_arg_option_set_expected_range(a,
                                     1,
                                     D_ARG_EXPECTED_UNLIMITED);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           sub,
-                                                           "b");
+                                                            "b",
+                                                            sub,
+                                                            "b");
 
     d_arg_option_set_expected_range(b,
                                     1,
@@ -4050,15 +4059,15 @@ void d_tests_arg_parsing_v05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_v06(
+static void
+d_tests_arg_parsing_v06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "gf",
@@ -4121,7 +4130,8 @@ d_tests_arg_parsing_checks
   - positionals taking every value, as many as can share the arguments
   - the options a command requires, against those it has and its most
 */
-bool d_tests_arg_parsing_checks(void)
+bool
+d_tests_arg_parsing_checks(void)
 {
     return d_tests_arg_cases("CHECKS",
                              CHECK_CASES,
@@ -4139,8 +4149,8 @@ bool d_tests_arg_parsing_checks(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p12(
+static void
+d_tests_arg_parsing_p12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4168,8 +4178,8 @@ void d_tests_arg_parsing_p12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p20(
+static void
+d_tests_arg_parsing_p20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4180,8 +4190,8 @@ void d_tests_arg_parsing_p20(
                                         NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_preparse_callback(sub,
                                         d_tests_arg_parsing_preparse,
@@ -4189,9 +4199,9 @@ void d_tests_arg_parsing_p20(
                                         NULL);
 
     struct dj_arg_option* const p = d_tests_arg_make_all(_run,
-                                                        "p",
-                                                        sub,
-                                                        "p");
+                                                         "p",
+                                                         sub,
+                                                         "p");
 
     d_arg_option_set_expected(p,
                               -1);
@@ -4206,8 +4216,8 @@ void d_tests_arg_parsing_p20(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_q09(
+static void
+d_tests_arg_parsing_q09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4239,8 +4249,8 @@ void d_tests_arg_parsing_q09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p66(
+static void
+d_tests_arg_parsing_p66(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4251,8 +4261,8 @@ void d_tests_arg_parsing_p66(
                                         NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_preparse_callback(sub,
                                         d_tests_arg_parsing_preparse,
@@ -4275,8 +4285,8 @@ void d_tests_arg_parsing_p66(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_parsing_p67(
+static void
+d_tests_arg_parsing_p67(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4285,8 +4295,8 @@ void d_tests_arg_parsing_p67(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_parse_complete_callback(sub,
                                               d_tests_arg_parsing_done,
@@ -4306,8 +4316,8 @@ void d_tests_arg_parsing_p67(
                                      NULL);
 
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "t");
+                                                                 _app,
+                                                                 "t");
 
     d_arg_command_set_immediate_callback(t,
                                          true);
@@ -4363,7 +4373,8 @@ d_tests_arg_parsing_callbacks
   - pre-parse callbacks, given the arguments left, and through dot notation
   - parse-complete and final callbacks, and an immediate one, in their order
 */
-bool d_tests_arg_parsing_callbacks(void)
+bool
+d_tests_arg_parsing_callbacks(void)
 {
     return d_tests_arg_cases("CALLBACKS",
                              CALLBACK_CASES,

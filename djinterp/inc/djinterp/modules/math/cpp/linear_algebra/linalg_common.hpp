@@ -109,12 +109,12 @@ TABLE OF CONTENTS
 #include <cstddef>                       // std::size_t
 #include <limits>                        // std::numeric_limits
 // djinterp
-#include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../c/matrix.h"                      // the C core: d_matrix_*
+#include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../../c/linear_algebra/matrix/matrix.h"  // the C core: d_matrix_*
 // the C core: d_quaternion_*
-#include "../../c/quaternion.h"
+#include "../../c/quaternion/quaternion.h"
 // the C core: d_vector_*, d_math_*
-#include "../../c/vector.h"
+#include "../../c/linear_algebra/vector/vector.h"
 #include "../number_traits.hpp"               // number_traits
 // re_std
 #include "../../../../../re_std/cpp/type_traits/decay.hpp"              // decay

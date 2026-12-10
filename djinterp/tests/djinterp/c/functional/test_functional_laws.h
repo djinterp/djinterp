@@ -20,22 +20,22 @@
 * path:      /tests/djinterp/c/functional/test_functional_laws.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_C_TEST_FUNCTIONAL_LAWS_
 #define DJINTERP_C_TEST_FUNCTIONAL_LAWS_ 1
 
 // std
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
+#include <stdint.h>  // intmax_t
+#include <stdio.h>   // printf (the suite's)
+#include <string.h>  // memcmp (the suite's)
 // djinterp
-#include "../../../../inc/djinterp/c/functional/reducer.h"
-#include "../../../../inc/djinterp/c/functional/producer.h"
-#include "../../../../inc/djinterp/c/functional/transducer.h"
-#include "../../../../inc/djinterp/c/functional/semigroup.h"
-#include "../../../../inc/djinterp/c/functional/monoid.h"
+#include "../../../../inc/djinterp/c/functional/reducer.h"     // bool
+#include "../../../../inc/djinterp/c/functional/producer.h"    // bool
+#include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage (the suite's)
+#include "../../../../inc/djinterp/c/functional/semigroup.h"   // d_mappend (the suite's)
+#include "../../../../inc/djinterp/c/functional/monoid.h"      // d_monoid_make
 
 
 // dj_test_tally
@@ -58,21 +58,29 @@ struct dj_test_probe
 };
 
 // I.     conformance groups
-bool d_tests_semigroup_laws(
-    struct dj_test_tally* _tally
-);
-bool d_tests_fold_and_quantifiers(
-    struct dj_test_tally* _tally
-);
-bool d_tests_producer_protocol(
-    struct dj_test_tally* _tally
-);
-bool d_tests_transducer_composition(
-    struct dj_test_tally* _tally
-);
-bool d_tests_cost_and_layout(
+bool
+d_tests_semigroup_laws(
     struct dj_test_tally* _tally
 );
 
+bool
+d_tests_fold_and_quantifiers(
+    struct dj_test_tally* _tally
+);
+
+bool
+d_tests_producer_protocol(
+    struct dj_test_tally* _tally
+);
+
+bool
+d_tests_transducer_composition(
+    struct dj_test_tally* _tally
+);
+
+bool
+d_tests_cost_and_layout(
+    struct dj_test_tally* _tally
+);
 
 #endif  // DJINTERP_C_TEST_FUNCTIONAL_LAWS_

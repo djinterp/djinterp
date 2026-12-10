@@ -56,7 +56,6 @@
 
 // 1.1    The standard sinks
 //------------------------------------------------------------------------------
-
 /**
  * @brief The sinks' write function: the stream is the context's address,
  *        cast back to a dj_cli_stream value.
@@ -67,7 +66,8 @@
  * @return how many the stream took.
  */
 static
-size_t d_cli_internal_sink_write(
+size_t
+d_cli_internal_sink_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -86,9 +86,10 @@ size_t d_cli_internal_sink_write(
 d_cli_sink_output
   The context says which stream: NULL for standard output.
 */
-struct dj_pack_sink d_cli_sink_output(void)
+struct dj_pack_sink
+d_cli_sink_output(void)
 {
-    struct dj_pack_sink sink;
+    struct dj_pack_sink sink = {0};
 
     sink.write   = d_cli_internal_sink_write;
     sink.context = NULL;
@@ -100,10 +101,11 @@ struct dj_pack_sink d_cli_sink_output(void)
 d_cli_sink_error
   Any context that is not NULL is standard error: the sink's own address.
 */
-struct dj_pack_sink d_cli_sink_error(void)
+struct dj_pack_sink
+d_cli_sink_error(void)
 {
-    static const char  error_stream = 'e';
-    struct dj_pack_sink sink;
+    static const char   error_stream = 'e';
+    struct dj_pack_sink sink         = {0};
 
     sink.write   = d_cli_internal_sink_write;
     sink.context = (void*)&error_stream;
@@ -113,12 +115,12 @@ struct dj_pack_sink d_cli_sink_error(void)
 
 // 1.2    Terminals
 //------------------------------------------------------------------------------
-
 /*
 d_cli_is_terminal
   The system's answer.
 */
-bool d_cli_is_terminal(
+bool
+d_cli_is_terminal(
     int _stream
 )
 {
@@ -129,7 +131,8 @@ bool d_cli_is_terminal(
 d_cli_terminal_columns
   The terminal's own width, else COLUMNS, as the argument parser measures.
 */
-size_t d_cli_terminal_columns(void)
+size_t
+d_cli_terminal_columns(void)
 {
     const size_t columns = d_cli_internal_terminal_columns();
 
@@ -139,26 +142,26 @@ size_t d_cli_terminal_columns(void)
         return columns;
     }
 
-    char*       text  = NULL;
-    char*       end   = NULL;
+    char* text = NULL;
 
     // a width there was no room to read is no width
     (void)d_cli_internal_getenv("COLUMNS",
                                 &text);
 
-    const long  value = (text != NULL)
-                        ? strtol(text,
-                                 &end,
-                                 10)
-                        : 0L;
-    const bool  whole = ( (text != NULL)  &&
-                          (end != text)   &&
-                          (*end == '\0') );
+    char*      end   = NULL;
+    const long value = (text != NULL)
+                       ? strtol(text,
+                                &end,
+                                10)
+                       : 0L;
+    const bool whole = ( (text != NULL) &&
+                         (end != text)  &&
+                         (*end == '\0') );
 
     D_INTERNAL_CLI_FREE(text);
 
-    return ( (whole)        &&
-             (value >= 1L)  &&
+    return ( (whole)       &&
+             (value >= 1L) &&
              (value <= 10000L) )
            ? (size_t)value
            : 0u;
@@ -170,7 +173,8 @@ d_cli_colour_wanted
 set, and last the terminal itself, which is asked to take sequences only
 when everything else says yes.
 */
-bool d_cli_colour_wanted(
+bool
+d_cli_colour_wanted(
     int _stream,
     int _mode
 )
@@ -182,6 +186,7 @@ bool d_cli_colour_wanted(
         return true;
     }
 
+    // never
     if (_mode == (int)D_CLI_COLOUR_NEVER)
     {
         return false;
@@ -194,25 +199,25 @@ bool d_cli_colour_wanted(
         return false;
     }
 
-    char*       no_colour = NULL;
-    char*       terminal  = NULL;
-    const int   unread    = d_cli_internal_getenv("NO_COLOR",
-                                                  &no_colour) +
-                            d_cli_internal_getenv("TERM",
-                                                  &terminal);
+    char*     no_colour = NULL;
+    char*     terminal  = NULL;
+    const int unread    = d_cli_internal_getenv("NO_COLOR",
+                                                &no_colour) +
+                          d_cli_internal_getenv("TERM",
+                                                &terminal);
 
     // what could not be read refuses colour, as NO_COLOR might have
-    const bool  refused   = ( (unread != 0)                ||
-                              ( (no_colour != NULL) &&
-                                (no_colour[0] != '\0') )   ||
-                              ( (terminal != NULL) &&
-                                (strcmp(terminal,
-                                        "dumb") == 0) ) );
+    const bool refused = ( (unread != 0)              ||
+                           ( (no_colour != NULL) &&
+                             (no_colour[0] != '\0') ) ||
+                           ( (terminal != NULL) &&
+                             (strcmp(terminal,
+                                     "dumb") == 0) ) );
 
     D_INTERNAL_CLI_FREE(no_colour);
     D_INTERNAL_CLI_FREE(terminal);
 
-    return ( (!refused) &&
+    return ( (!refused)                            &&
              (d_cli_internal_is_terminal(_stream)) &&
              (d_cli_internal_take_sequences(_stream)) );
 #else
@@ -223,19 +228,18 @@ bool d_cli_colour_wanted(
 #endif
 }
 
-
 //==============================================================================
 // 2.  FILES
 //==============================================================================
 
 // 2.1    Names
 //------------------------------------------------------------------------------
-
 /*
 d_cli_is_standard
   Exactly "-".
 */
-bool d_cli_is_standard(
+bool
+d_cli_is_standard(
     const char* _path
 )
 {
@@ -246,7 +250,6 @@ bool d_cli_is_standard(
 
 // 2.2    Reading
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives a buffer filesys read the NUL the kit promises, where the
  *        build's filesys does not add one.
@@ -256,7 +259,8 @@ bool d_cli_is_standard(
  * @return 0, or ENOMEM, the buffer then freed.
  */
 static
-int d_cli_internal_terminate(
+int
+d_cli_internal_terminate(
     char** _data,
     size_t _length
 )
@@ -292,7 +296,8 @@ d_cli_read_file
 allocation. A directory is refused by its mode before it is opened, so the
 error is EISDIR on every system rather than whatever reading one gives.
 */
-int d_cli_read_file(
+int
+d_cli_read_file(
     const char* _path,
     char**      _data,
     size_t*     _length
@@ -348,6 +353,7 @@ int d_cli_read_file(
     const int terminated = d_cli_internal_terminate(_data,
                                                     size);
 
+    // no room for the NUL
     if (terminated != 0)
     {
         return terminated;
@@ -360,7 +366,6 @@ int d_cli_read_file(
 
 // 2.3    Writing
 //------------------------------------------------------------------------------
-
 /**
  * @brief The name a replacement is made at: the file's own, `.~`, and the
  *        six `X`s d_file_temp_create replaces.
@@ -370,13 +375,14 @@ int d_cli_read_file(
  *         there is no room.
  */
 static
-char* d_cli_internal_template(
+char*
+d_cli_internal_template(
     const char* _path
 )
 {
-    static const char suffix[] = ".~XXXXXX";
+    static const char SUFFIX[] = ".~XXXXXX";
     const size_t      length   = strlen(_path);
-    const size_t      size     = length + sizeof(suffix);
+    const size_t      size     = length + sizeof(SUFFIX);
     char* const       name     = (char*)D_INTERNAL_CLI_MALLOC(size);
 
     // no room
@@ -389,8 +395,8 @@ char* d_cli_internal_template(
            _path,
            length);
     memcpy(name + length,
-           suffix,
-           sizeof(suffix));
+           SUFFIX,
+           sizeof(SUFFIX));
 
     return name;
 }
@@ -405,7 +411,8 @@ char* d_cli_internal_template(
  * @return 0, or an errno value, the replacement then gone.
  */
 static
-int d_cli_internal_fill(
+int
+d_cli_internal_fill(
     int         _fd,
     const char* _name,
     const void* _data,
@@ -431,6 +438,7 @@ int d_cli_internal_fill(
         result = (errno != 0) ? errno : EIO;
     }
 
+    // a write that failed leaves no file behind
     if (result != 0)
     {
         (void)d_file_unlink(_name);
@@ -449,7 +457,8 @@ int d_cli_internal_fill(
  * @return 0, or an errno value.
  */
 static
-int d_cli_internal_write_through(
+int
+d_cli_internal_write_through(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -460,6 +469,7 @@ int d_cli_internal_write_through(
     const int fd = d_file_open(_path,
                                O_WRONLY);
 
+    // the file cannot be opened
     if (fd < 0)
     {
         return (errno != 0) ? errno : EIO;
@@ -494,7 +504,8 @@ int d_cli_internal_write_through(
  * @return 0, or an errno value, the file as it was.
  */
 static
-int d_cli_internal_replace(
+int
+d_cli_internal_replace(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -505,6 +516,7 @@ int d_cli_internal_replace(
                                     &mode) == 0);
     char* const name = d_cli_internal_template(_path);
 
+    // no memory
     if (!name)
     {
         return ENOMEM;
@@ -563,7 +575,8 @@ int d_cli_internal_replace(
  * @return 0, or EIO when the sink took fewer.
  */
 static
-int d_cli_internal_write_output(
+int
+d_cli_internal_write_output(
     const void* _data,
     size_t      _length
 )
@@ -594,7 +607,8 @@ int d_cli_internal_write_output(
  *         bytes.
  */
 static
-int d_cli_internal_link_target(
+int
+d_cli_internal_link_target(
     const char* _path,
     char**      _target
 )
@@ -653,7 +667,8 @@ follow for any other reason than that it leads nowhere - memory,
 permission, a loop - fails the write with that reason, so that the link is
 never replaced by a file for want of a few bytes.
 */
-int d_cli_write_file(
+int
+d_cli_write_file(
     const char* _path,
     const void* _data,
     size_t      _length
@@ -718,7 +733,6 @@ int d_cli_write_file(
 
 // 2.4    Memory
 //------------------------------------------------------------------------------
-
 /*
 d_cli_free
   Every block the kit returns was allocated through filesys's hooks
@@ -726,7 +740,8 @@ d_cli_free
 module, so a caller across a plugin's boundary need not share a runtime
 with it.
 */
-void d_cli_free(
+void
+d_cli_free(
     void* _memory
 )
 {

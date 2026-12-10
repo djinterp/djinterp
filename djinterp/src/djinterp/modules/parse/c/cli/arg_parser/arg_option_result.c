@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option_result.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -25,7 +25,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // d_arg_validator_describe
 #include "./arg_internal.h"  // spans, lists, failures, watches, numbers
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
+                                                                // uintmax_t
 
 
 //==============================================================================
@@ -36,7 +37,8 @@
 d_arg_option_description
   The owned text, or "" while it is unset.
 */
-const char* d_arg_option_description(
+const char*
+d_arg_option_description(
     const struct dj_arg_option* _option
 )
 {
@@ -50,7 +52,8 @@ const char* d_arg_option_description(
 d_arg_option_option_text
   As d_arg_option_description, for the text help shows in place of the type.
 */
-const char* d_arg_option_option_text(
+const char*
+d_arg_option_option_text(
     const struct dj_arg_option* _option
 )
 {
@@ -65,7 +68,8 @@ d_arg_option_group
   As d_arg_option_description, but "OPTIONS" while the group is unset, as
 CLI11's options start in it.
 */
-const char* d_arg_option_group(
+const char*
+d_arg_option_group(
     const struct dj_arg_option* _option
 )
 {
@@ -79,7 +83,8 @@ const char* d_arg_option_group(
 d_arg_option_default_text
   As d_arg_option_description, for the default text.
 */
-const char* d_arg_option_default_text(
+const char*
+d_arg_option_default_text(
     const struct dj_arg_option* _option
 )
 {
@@ -93,7 +98,8 @@ const char* d_arg_option_default_text(
 d_arg_option_env_name
   As d_arg_option_description, for the environment variable's name.
 */
-const char* d_arg_option_env_name(
+const char*
+d_arg_option_env_name(
     const struct dj_arg_option* _option
 )
 {
@@ -107,7 +113,8 @@ const char* d_arg_option_env_name(
 d_arg_option_positional_name
   As d_arg_option_description, for the positional name.
 */
-const char* d_arg_option_positional_name(
+const char*
+d_arg_option_positional_name(
     const struct dj_arg_option* _option
 )
 {
@@ -124,7 +131,8 @@ where the product would overflow, as the maximum is. CLI11 checks only the
 maximum's product: its minimum overflows an `int` - undefined behaviour,
 which its builds turn into 0 or a negative count - where this one holds.
 */
-int d_arg_option_items_expected_min(
+int
+d_arg_option_items_expected_min(
     const struct dj_arg_option* _option
 )
 {
@@ -147,7 +155,8 @@ d_arg_option_items_expected_max
   CLI11's get_items_expected_max: type_size_max times expected_max, through
 checked_multiply, D_ARG_EXPECTED_UNLIMITED where it would overflow.
 */
-int d_arg_option_items_expected_max(
+int
+d_arg_option_items_expected_max(
     const struct dj_arg_option* _option
 )
 {
@@ -169,7 +178,8 @@ int d_arg_option_items_expected_max(
 d_arg_option_is_positional
   CLI11's get_positional: a positional name that is not empty.
 */
-bool d_arg_option_is_positional(
+bool
+d_arg_option_is_positional(
     const struct dj_arg_option* _option
 )
 {
@@ -182,7 +192,8 @@ bool d_arg_option_is_positional(
 d_arg_option_is_nonpositional
   CLI11's nonpositional: a short name or a long name.
 */
-bool d_arg_option_is_nonpositional(
+bool
+d_arg_option_is_nonpositional(
     const struct dj_arg_option* _option
 )
 {
@@ -202,7 +213,8 @@ bool d_arg_option_is_nonpositional(
  * name, or the bound type's.
  */
 D_STATIC
-int d_arg_internal_option_base_type_name(
+int
+d_arg_internal_option_base_type_name(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -216,13 +228,12 @@ int d_arg_internal_option_base_type_name(
     }
 
     // a fixed name, else the bound type's, else none
-    return d_arg_buffer_append_cstr(
-               _out,
-               (_option->type_name != NULL)
-               ? _option->type_name
-               : ( (_option->type != NULL)
-                   ? _option->type->name
-                   : NULL ));
+    return d_arg_buffer_append_cstr(_out,
+                                    (_option->type_name != NULL)
+                                    ? _option->type_name
+                                    : ( (_option->type != NULL)
+                                        ? _option->type->name
+                                        : NULL ));
 }
 
 /**
@@ -237,7 +248,8 @@ int d_arg_internal_option_base_type_name(
  * description is empty.
  */
 D_STATIC
-int d_arg_internal_option_describe_one(
+int
+d_arg_internal_option_describe_one(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -265,7 +277,8 @@ d_arg_option_type_name
   CLI11's get_type_name: the base name, then each validator's description
 that is not empty after a colon - an inactive validator describes nothing.
 */
-int d_arg_option_type_name(
+int
+d_arg_option_type_name(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -282,7 +295,8 @@ int d_arg_option_type_name(
 
     // each validator's description
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->validators.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->validators.count) );
          ++index)
     {
         status = d_arg_internal_option_describe_one(
@@ -304,7 +318,8 @@ int d_arg_option_type_name(
 d_arg_option_count
   The number of values as given.
 */
-size_t d_arg_option_count(
+size_t
+d_arg_option_count(
     const struct dj_arg_option* _option
 )
 {
@@ -317,7 +332,8 @@ size_t d_arg_option_count(
 d_arg_option_is_given
   CLI11's operator bool: a value, or a forced callback.
 */
-bool d_arg_option_is_given(
+bool
+d_arg_option_is_given(
     const struct dj_arg_option* _option
 )
 {
@@ -337,7 +353,8 @@ bool d_arg_option_is_given(
  * A list as a view: its count written, its array returned, NULL when empty.
  */
 D_STATIC
-const struct dj_pack_text* d_arg_internal_option_view(
+const struct dj_pack_text*
+d_arg_internal_option_view(
     const struct dj_arg_text_list* _list,
     size_t*                        _count
 )
@@ -357,7 +374,8 @@ const struct dj_pack_text* d_arg_internal_option_view(
 d_arg_option_results
   The values as given, as a view.
 */
-const struct dj_pack_text* d_arg_option_results(
+const struct dj_pack_text*
+d_arg_option_results(
     const struct dj_arg_option* _option,
     size_t*                     _count
 )
@@ -375,16 +393,17 @@ d_arg_option_values
   CLI11's send_results as a view: the values the policy kept, once the
 option is reduced and the policy kept any, else those given.
 */
-const struct dj_pack_text* d_arg_option_values(
+const struct dj_pack_text*
+d_arg_option_values(
     const struct dj_arg_option* _option,
     size_t*                     _count
 )
 {
-    const struct dj_arg_text_list empty = D_ARG_LIST_INIT;
-
     // no option, no values
     if (!_option)
     {
+        const struct dj_arg_text_list empty = D_ARG_LIST_INIT;
+
         return d_arg_internal_option_view(&empty,
                                           _count);
     }
@@ -401,7 +420,8 @@ const struct dj_pack_text* d_arg_option_values(
 d_arg_option_callback_run
   CLI11's get_callback_run: the state is CALLBACK_RUN.
 */
-bool d_arg_option_callback_run(
+bool
+d_arg_option_callback_run(
     const struct dj_arg_option* _option
 )
 {
@@ -423,7 +443,8 @@ bool d_arg_option_callback_run(
  * Records a list's refused allocation, the one failure a list call reports.
  */
 D_STATIC
-int d_arg_internal_option_checked(
+int
+d_arg_internal_option_checked(
     const struct dj_arg_option* _option,
     int                         _status
 )
@@ -446,7 +467,8 @@ int d_arg_internal_option_checked(
  * <values>", the values as given, joined by commas.
  */
 D_STATIC
-int d_arg_internal_option_convert_failed(
+int
+d_arg_internal_option_convert_failed(
     const struct dj_arg_option* _option
 )
 {
@@ -459,13 +481,13 @@ int d_arg_internal_option_convert_failed(
     (void)d_arg_internal_option_results_text(_option,
                                              &results);
 
-    const int status = d_arg_internal_fail(
-                           NULL,
-                           _option,
-                           D_ARG_ERROR_CONVERSION,
-                           "Could not convert: %s = %s",
-                           (name.data != NULL) ? name.data : "",
-                           (results.data != NULL) ? results.data : "");
+    const int status =
+        d_arg_internal_fail(NULL,
+                            _option,
+                            D_ARG_ERROR_CONVERSION,
+                            "Could not convert: %s = %s",
+                            (name.data != NULL) ? name.data : "",
+                            (results.data != NULL) ? results.data : "");
 
     d_arg_buffer_release(&results);
     d_arg_buffer_release(&name);
@@ -485,7 +507,8 @@ int d_arg_internal_option_convert_failed(
  * conversion with none, CLI11's ConversionError; any other status as it is.
  */
 D_STATIC
-int d_arg_internal_option_refused(
+int
+d_arg_internal_option_refused(
     const struct dj_arg_option* _option,
     int                         _status,
     const struct dj_arg_buffer* _reason
@@ -522,7 +545,8 @@ int d_arg_internal_option_refused(
  * Whether values have anywhere to go: a bound variable, or a callback.
  */
 D_STATIC
-bool d_arg_internal_option_has_callback(
+bool
+d_arg_internal_option_has_callback(
     const struct dj_arg_option* _option
 )
 {
@@ -544,16 +568,17 @@ bool d_arg_internal_option_has_callback(
  * written into `_reason`.
  */
 D_STATIC
-int d_arg_internal_option_invoke(
+int
+d_arg_internal_option_invoke(
     struct dj_arg_option*          _option,
     const struct dj_arg_text_list* _values,
     struct dj_arg_buffer*          _reason
 )
 {
     const struct dj_arg_convert_context context = { _option->integer_rule,
-                                                   _option,
-                                                   _reason };
-    int                                status  = D_ARG_OK;
+                                                    _option,
+                                                    _reason };
+    int                                 status  = D_ARG_OK;
 
     // the bound variable first
     if ( (_option->type != NULL) &&
@@ -595,7 +620,8 @@ int d_arg_internal_option_invoke(
  * values that are left, as CLI11 reports it.
  */
 D_STATIC
-int d_arg_internal_option_call_back(
+int
+d_arg_internal_option_call_back(
     struct dj_arg_option* _option,
     bool                  _forced
 )
@@ -614,7 +640,7 @@ int d_arg_internal_option_call_back(
 
     struct dj_arg_buffer         reason = D_ARG_BUFFER_INIT;
     struct dj_arg_internal_watch watch  = { NULL,
-                                           D_ARG_ERROR_INIT };
+                                            D_ARG_ERROR_INIT };
 
     d_arg_internal_watch_begin(&watch,
                                d_arg_internal_parser_of(_option));
@@ -652,7 +678,8 @@ d_arg_option_run_callback
 text, as a new value; the values are validated and reduced as far as they
 are not yet, the option is CALLBACK_RUN, and the values are handed on.
 */
-int d_arg_option_run_callback(
+int
+d_arg_option_run_callback(
     struct dj_arg_option* _option
 )
 {
@@ -710,15 +737,16 @@ int d_arg_option_run_callback(
  * policy kept anything.
  */
 D_STATIC
-int d_arg_internal_option_reduce_over(
+int
+d_arg_internal_option_reduce_over(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list
 )
 {
     struct dj_arg_text_list extra  = D_ARG_LIST_INIT;
-    const int              status = d_arg_internal_option_reduce(_option,
-                                                                 &extra,
-                                                                 _list);
+    const int               status = d_arg_internal_option_reduce(_option,
+                                                                  &extra,
+                                                                  _list);
 
     // the reduction stands for the values when it kept any
     if ( (status == D_ARG_OK) &&
@@ -741,7 +769,8 @@ d_arg_internal_option_reduced
 new or none were kept by a reduction, else those kept; new ones validated
 on the copy, and those not yet reduced reduced over, when there are any.
 */
-int d_arg_internal_option_reduced(
+int
+d_arg_internal_option_reduced(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _out
 )
@@ -795,17 +824,18 @@ int d_arg_internal_option_reduced(
  * values: added to the list, validated, and reduced over.
  */
 D_STATIC
-int d_arg_internal_option_as_default(
+int
+d_arg_internal_option_as_default(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _values
 )
 {
-    int status = d_arg_internal_option_add(
-                     _option,
-                     _values,
-                     d_arg_internal_text_of(_option->default_text),
-                     false,
-                     NULL);
+    int status =
+        d_arg_internal_option_add(_option,
+                                  _values,
+                                  d_arg_internal_text_of(_option->default_text),
+                                  false,
+                                  NULL);
 
     // the default is judged as a value is
     if (status == D_ARG_OK)
@@ -831,12 +861,13 @@ int d_arg_internal_option_as_default(
  * are become `processed`.
  */
 D_STATIC
-int d_arg_internal_option_as_fresh(
+int
+d_arg_internal_option_as_fresh(
     struct dj_arg_option* _option
 )
 {
     struct dj_arg_text_list values = D_ARG_LIST_INIT;
-    int                    status = D_ARG_OK;
+    int                     status = D_ARG_OK;
 
     // the values, the default's, or one empty value
     if (_option->results.count > 0u)
@@ -885,7 +916,8 @@ int d_arg_internal_option_as_fresh(
  * value in `processed`.
  */
 D_STATIC
-int d_arg_internal_option_as_settled(
+int
+d_arg_internal_option_as_settled(
     struct dj_arg_option* _option
 )
 {
@@ -915,26 +947,26 @@ int d_arg_internal_option_as_settled(
  * the type, a refusal reported as d_arg_internal_option_refused reports it.
  */
 D_STATIC
-int d_arg_internal_option_convert_into(
+int
+d_arg_internal_option_convert_into(
     const struct dj_arg_option* _option,
     const struct dj_arg_type*   _type,
     void*                       _target
 )
 {
-    const struct dj_arg_text_list* const values =
+    const struct dj_arg_text_list* const values  =
         (_option->processed.count > 0u)
         ? &_option->processed
         : &_option->results;
     struct dj_arg_buffer                 reason  = D_ARG_BUFFER_INIT;
     const struct dj_arg_convert_context  context = { _option->integer_rule,
-                                                    _option,
-                                                    &reason };
-    int                                 status  = d_arg_convert(
-                                                      _type,
-                                                      values->items,
-                                                      values->count,
-                                                      _target,
-                                                      &context);
+                                                     _option,
+                                                     &reason };
+    int                                  status  = d_arg_convert(_type,
+                                                                 values->items,
+                                                                 values->count,
+                                                                 _target,
+                                                                 &context);
 
     // a refusal, reported
     if (status != D_ARG_OK)
@@ -955,7 +987,8 @@ d_arg_option_as
 validator, are converted as they stand; others are reduced first, into
 `processed`, without changing the option's state.
 */
-int d_arg_option_as(
+int
+d_arg_option_as(
     struct dj_arg_option*     _option,
     const struct dj_arg_type* _type,
     void*                     _target
@@ -1006,7 +1039,8 @@ int d_arg_option_as(
  * only "true". A refusal is CLI11's ArgumentMismatch::FlagOverride.
  */
 D_STATIC
-int d_arg_internal_option_override(
+int
+d_arg_internal_option_override(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name,
     struct dj_pack_text         _input,
@@ -1063,7 +1097,8 @@ int d_arg_internal_option_override(
  * its magnitude, where CLI11's std::to_string(-val) overflows.
  */
 D_STATIC
-int d_arg_internal_option_negated(
+int
+d_arg_internal_option_negated(
     intmax_t              _value,
     struct dj_arg_buffer* _out
 )
@@ -1102,7 +1137,8 @@ int d_arg_internal_option_negated(
  * range, which a `long` may not hold.
  */
 D_STATIC
-int d_arg_internal_option_invert(
+int
+d_arg_internal_option_invert(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _input,
     struct dj_arg_buffer*       _out
@@ -1143,7 +1179,8 @@ int d_arg_internal_option_invert(
  * for a name without one, "true" for a flag, the default text otherwise.
  */
 D_STATIC
-int d_arg_internal_option_flag_default(
+int
+d_arg_internal_option_flag_default(
     const struct dj_arg_option* _option,
     long                        _index,
     struct dj_arg_buffer*       _out
@@ -1175,7 +1212,8 @@ int d_arg_internal_option_flag_default(
  * ignore-case and ignore-underscore switches: its index, or -1.
  */
 D_STATIC
-long d_arg_internal_option_flag_index(
+long
+d_arg_internal_option_flag_index(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -1202,7 +1240,8 @@ long d_arg_internal_option_flag_index(
  * standing for "false", the input itself otherwise.
  */
 D_STATIC
-int d_arg_internal_option_flag_input(
+int
+d_arg_internal_option_flag_input(
     const struct dj_arg_option* _option,
     long                        _index,
     struct dj_pack_text         _input,
@@ -1230,7 +1269,8 @@ d_arg_option_flag_value
 first when the option disables overrides; then a name without an input
 gives its default, and one with an input gives the input, inverted or not.
 */
-int d_arg_option_flag_value(
+int
+d_arg_option_flag_value(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name,
     struct dj_pack_text         _input,

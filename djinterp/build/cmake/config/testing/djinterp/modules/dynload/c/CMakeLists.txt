@@ -4,7 +4,7 @@
 #
 #   Test leaf for dynload (modules/dynload/c), in DTest's C face, two CTest
 # tests with one runner in this directory:
-#     - c_dynload_tests: the suite against djinterp_dynload as configured
+#     - c_dynload_tests: the suite against djinterp_c_dynload as configured
 #       (on Linux, modules staged through a sealed memory file).
 #     - c_dynload_path_tests: the same suite with dynload's sources built in
 #       under D_CFG_DYNLOAD_STAGE_PATH, so that the path method, and its
@@ -93,7 +93,7 @@ djinterp_add_test_executable(c_dynload_tests
         ${_tests} "${_dtest}"
     DEFINES   ${_defines}
     INCLUDES  "${_tests_dir}"
-    LIBRARIES djinterp_dynload djinterp_crypto djinterp_c_sync
+    LIBRARIES djinterp_c_dynload djinterp_c_crypto djinterp_c_sync
               Threads::Threads)
 add_dependencies(c_dynload_tests ${_fixtures})
 
@@ -108,6 +108,6 @@ djinterp_add_test_executable(c_dynload_path_tests
     DEFINES   ${_defines}
               D_CFG_DYNLOAD_STAGE=D_CFG_DYNLOAD_STAGE_PATH
     INCLUDES  "${_tests_dir}"
-    LIBRARIES djinterp_crypto djinterp_c_sync Threads::Threads
+    LIBRARIES djinterp_c_crypto djinterp_c_sync Threads::Threads
               ${CMAKE_DL_LIBS})
 add_dependencies(c_dynload_path_tests ${_fixtures})

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.hpp"  // corresponding header
 // std
@@ -28,7 +28,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -36,10 +35,13 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // same
-    //   function: whether a C string, possibly null, holds a text.
+    /*
+    same
+      Whether a C string, possibly null, holds a text.
+    */
     static
-    bool same(
+    bool
+    same(
         const char* _text,
         const char* _expected
     )
@@ -51,14 +53,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_http_vocabulary
   Tests the following:
   - each enumeration's enumerators equal their C counterparts, both ways
   - http_error_to_net is d_http_error_to_net, error for error
 */
-bool tests_http_vocabulary()
+bool
+tests_http_vocabulary()
 {
     bool mapped = true;
     bool result = true;
@@ -104,7 +106,8 @@ tests_http_methods
     the output as it was
   - safety and idempotence
 */
-bool tests_http_methods()
+bool
+tests_http_methods()
 {
     net::http_method::value patch     = net::http_method::get;
     net::http_method::value extension = net::http_method::get;
@@ -121,7 +124,7 @@ bool tests_http_methods()
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_method_name(
                                          net::http_method::delete_),
-                                     "DELETE")) &&
+                                   "DELETE")) &&
                    (net::http_method_name(net::http_method::other) ==
                     D_NULLPTR) ),
                  "method names, and none for an extension") && result;
@@ -150,7 +153,8 @@ tests_http_versions
   - names, and none for unknown
   - parsing, the higher-minor rule, and a refusal that leaves the output
 */
-bool tests_http_versions()
+bool
+tests_http_versions()
 {
     net::http_version::value minor     = net::http_version::unknown;
     net::http_version::value untouched = net::http_version::http_2;
@@ -164,7 +168,7 @@ bool tests_http_versions()
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_version_name(
                                          net::http_version::http_1_0),
-                                     "HTTP/1.0")) &&
+                                   "HTTP/1.0")) &&
                    (net::http_version_name(net::http_version::unknown) ==
                     D_NULLPTR) ),
                  "version names, and none for unknown") && result;
@@ -185,7 +189,8 @@ tests_http_status
   - reasons, classes, content, and redirects, by int and by name
   - a negative int is no status code
 */
-bool tests_http_status()
+bool
+tests_http_status()
 {
     int  found     = 0;
     int  untouched = 7;
@@ -204,10 +209,10 @@ bool tests_http_status()
                  "parsing; a refusal leaves the output alone") && result;
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_status_reason(413),
-                                     "Content Too Large")) &&
+                                   "Content Too Large")) &&
                    (internal::same(net::http_status_reason(
                                          net::http_status::ok),
-                                     "OK"))                &&
+                                   "OK"))                &&
                    (net::http_status_class_of(net::http_status::found) ==
                     net::http_status_class::redirection) &&
                    (!net::http_status_allows_content(
@@ -220,7 +225,7 @@ bool tests_http_status()
                    (net::http_status_class_of(-404) ==
                     net::http_status_class::none)     &&
                    (internal::same(net::http_status_reason(-1),
-                                     "")) ),
+                                   "")) ),
                  "a negative int is no status code") && result;
 
     return result;
@@ -233,7 +238,8 @@ tests_http_syntax
   - trimming, and field names compared without case
   - error names
 */
-bool tests_http_syntax()
+bool
+tests_http_syntax()
 {
     const std::string with_nul("a\0b",
                                3u);
@@ -249,13 +255,13 @@ bool tests_http_syntax()
                  ( (net::http_trim_whitespace(" \tx y\t ") == "x y") &&
                    (net::http_trim_whitespace(" \t").empty())        &&
                    (net::http_field_name_equal("ETag",
-                                                 "etag"))              &&
+                                               "etag"))              &&
                    (!net::http_field_name_equal("ETag",
-                                                  "Tag")) ),
+                                                "Tag")) ),
                  "trimming, and names without case") && result;
     result = D_TESTS_NET_CHECK(
                  internal::same(net::http_error_name(net::http_error::status),
-                                  ::d_http_error_name(D_HTTP_ERROR_STATUS)),
+                                ::d_http_error_name(D_HTTP_ERROR_STATUS)),
                  "error names are the C foundation's") && result;
 
     return result;
@@ -266,17 +272,18 @@ tests_http_names
   Tests the following:
   - the field and media constants are http.h's literals
 */
-bool tests_http_names()
+bool
+tests_http_names()
 {
     return D_TESTS_NET_CHECK(
                ( (internal::same(net::http_field::content_length,
-                                   D_HTTP_FIELD_CONTENT_LENGTH)) &&
+                                 D_HTTP_FIELD_CONTENT_LENGTH)) &&
                  (internal::same(net::http_field::www_authenticate,
-                                   "WWW-Authenticate"))          &&
+                                 "WWW-Authenticate"))          &&
                  (internal::same(net::http_field::te,
-                                   "TE"))                        &&
+                                 "TE"))                        &&
                  (internal::same(net::http_media::event_stream,
-                                   D_HTTP_MEDIA_EVENT_STREAM)) ),
+                                 D_HTTP_MEDIA_EVENT_STREAM)) ),
                "the constants are http.h's literals");
 }
 
@@ -285,16 +292,23 @@ tests_http_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_http_spec()
+const struct dj_test_module_spec*
+tests_http_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_http_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_http_methods, "methods"),
-        D_TEST_CASE(tests_http_versions, "versions"),
-        D_TEST_CASE(tests_http_status, "status"),
-        D_TEST_CASE(tests_http_syntax, "syntax"),
-        D_TEST_CASE(tests_http_names, "names")
+        D_TEST_CASE(tests_http_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_http_methods,
+                    "methods"),
+        D_TEST_CASE(tests_http_versions,
+                    "versions"),
+        D_TEST_CASE(tests_http_status,
+                    "status"),
+        D_TEST_CASE(tests_http_syntax,
+                    "syntax"),
+        D_TEST_CASE(tests_http_names,
+                    "names")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

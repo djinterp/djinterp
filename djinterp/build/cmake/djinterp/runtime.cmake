@@ -44,9 +44,16 @@ add_library(djinterp_c_runtime STATIC
     # runner on DTest's report path needs them at link time
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/ostream/ostream.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/text/ostream_format.c"
+    # the stream's string destination and the string it grows: the growing
+    # sink of DTest's C helpers, and of any C that keeps what a producer
+    # writes (ruled 2026.12.09)
+    "${DJINTERP_SRC_ROOT}/djinterp/c/util/ostream/ostream_string.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/dstring.c"
     # the archive kernel the report runner packs through (d_archive_create_to_sink,
     # d_archive_extract and their kin), which three runners failed to link without
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/archive/archive_common.c"
+    # and its structure probes, which archive_detect.hpp forwards to
+    "${DJINTERP_SRC_ROOT}/djinterp/c/util/archive/archive_detect.c"
     # the default memory source printf's heap fallback in ostream_format.c
     # draws from (d_mem_source_default), and the common layer it calls into;
     # both need only libc

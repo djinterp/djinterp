@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][tools]                                                slice.hpp
 *
-*   The slice lens (lens_mode::slice): the structural mapping from the state
+*   The slice lens (DLensMode::slice): the structural mapping from the state
 * space onto a scene.  It lays up to three axes out spatially, holds the rest
 * fixed (the "slice"), and draws the frame's optimum path heat-coloured by each
 * node's metric.  When the configuration asks for more than one visible level
@@ -11,14 +11,14 @@
 * lens's role.
 *
 *   Grid cells, LOD cells, and path vertices all pass through the one placement
-* rule and the same coordinate_mapper, so they share a render space.
+* rule and the same DCoordinateMapper, so they share a render space.
 *
 *   Fixed (non-displayed) axes are held at index 0 until the configuration grows
 * a per-axis slice selection.
 *
 * HOW TO USE
 * ----------
-*   slice_lens().build(state, config, frame) lays up to three display axes out
+*   DSliceLens().build(state, config, frame) lays up to three display axes out
 * as a grid of structural cells, the other axes held at index 0, and draws the
 * frame's path through it, coloured by each node's metric. It keeps no state, so
 * one instance serves any number of builds. Draw it with project_scene.
@@ -55,13 +55,13 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <memory>   // std::unique_ptr
+#include <vector>   // std::vector
 // djinterp [ui]
-#include "../lens.hpp"               // lens, lens_error, result, ok, err
-#include "../coordinate_mapper.hpp"  // coordinate_mapper and its factory
-#include "../lod.hpp"                // lod_scheme, generate_lod_cells
+#include "../lens.hpp"               // DLens, DLensError, result, ok, err
+#include "../coordinate_mapper.hpp"  // DCoordinateMapper and its factory
+#include "../lod.hpp"                // DLodScheme, generate_lod_cells
 #include "./common.hpp"              // shared lens helpers (internal::)
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -70,264 +70,326 @@
 NS_DJINTERP
 NS_UI
 
-// slice_lens
+// DSliceLens
 //   class: maps the state space onto a scene as a (optionally nested) grid of
 // structural cells with the optimum path drawn through it.  Stateless; one
 // instance may serve any number of build() calls.
-class slice_lens final : public lens
+class DSliceLens final : public DLens
 {
-    public:
+public:
+    /**
+     * @brief Says the lens's mode: a slice (DLens).
+     *
+     * @return the mode.
+     */
+    D_NODISCARD
+    DLensMode mode() const override
+    {
+        return DLensMode::slice;
+    }
 
-        D_NODISCARD lens_mode mode() const override
+    /**
+     * @brief Builds a grid of structural cells over up to three displayed axes,
+     *        nested around the focus where more than one level is visible, with
+     *        the path drawn through it (DLens).
+     *
+     * @param[in] _state   the state space.
+     * @param[in] _config  the visualization's settings.
+     * @param[in] _frame   the frame, from 0.
+     * @return the scene, or the reason it could not be built.
+     */
+    D_NODISCARD
+    result<DScene, DLensError> build(
+        const DStateSource& _state,
+        const DConfig&      _config,
+        std::size_t         _frame
+    ) const override
+    {
+        result<std::vector<std::size_t>, DLensError> checked =
+            internal::checked_display_axes(_state,
+                                           _config,
+                                           _frame,
+                                           m_max_display_axes);
+
+        // nothing to lay out, or no such frame
+        if (checked.is_err())
         {
-            return lens_mode::slice;
+            return err<DScene, DLensError>(checked.error());
         }
 
-        D_NODISCARD result<scene, lens_error> build(
-            const state_source& _state,
-            const config&       _config,
-            std::size_t         _frame
-        ) const override
+        std::size_t                     axis_n  = _state.axis_count();
+        const std::vector<std::size_t>& display = checked.value();
+
+        // set up
+        std::unique_ptr<DCoordinateMapper> mapper =
+            make_coordinate_mapper(_config.layout.coords);
+
+        DScalar spacing = _config.layout.spacing;
+
+        // data-resolution divisions per display axis
+        // (decorations, flat grid)
+        std::vector<std::size_t> divs;
+        divs.reserve(display.size());
+
+        // each displayed axis's divisions
+        for (std::size_t d = 0; d < display.size(); ++d)
         {
-            std::size_t axis_n = _state.axis_count();
+            divs.push_back(
+                internal::axis_divisions(_state.axis_at(display[d]),
+                                         m_default_divisions));
+        }
 
-            // ---- validate ---------------------------------------------------
+        DScene out;
+        out.dimensions = static_cast<re_std::uint32_t>(display.size());
 
-            if (axis_n == 0)
-            {
-                return err<scene, lens_error>(lens_error::no_axes);
-            }
+        // cells
+        if (_config.layout.visible_levels > 1)
+        {
+            m_build_nested_cells(out,
+                                 _state,
+                                 _config,
+                                 _frame,
+                                 *mapper,
+                                 display,
+                                 axis_n);
+        }
+        else
+        {
+            m_build_flat_cells(out,
+                               _state,
+                               _config,
+                               _frame,
+                               *mapper,
+                               display,
+                               divs,
+                               spacing,
+                               axis_n);
+        }
 
-            if (_frame >= _state.frame_count())
-            {
-                return err<scene, lens_error>(lens_error::frame_out_of_range);
-            }
+        // path
+        internal::build_path(out,
+                             _state.current_path(_frame),
+                             display,
+                             *mapper,
+                             _config,
+                             spacing,
+                             _state);
 
-            if (_config.lens.axes.size() > max_display_axes)
-            {
-                return err<scene, lens_error>(lens_error::too_many_axes);
-            }
-
-            std::vector<std::size_t> display =
-                internal::resolve_display_axes(_config.lens.axes,
-                                               axis_n,
-                                               max_display_axes);
-
-            if (display.empty())
-            {
-                return err<scene, lens_error>(lens_error::too_few_axes);
-            }
-
-            // ---- set up -----------------------------------------------------
-
-            std::unique_ptr<coordinate_mapper> mapper =
-                make_coordinate_mapper(_config.layout.coords);
-
-            scalar spacing = _config.layout.spacing;
-
-            // data-resolution divisions per display axis
-            // (decorations, flat grid)
-            std::vector<std::size_t> divs;
-            divs.reserve(display.size());
-
+        // axis decorations
+        if ( (_config.axes.show_labels) ||
+             (_config.axes.show_scales) )
+        {
+            // each displayed axis's decoration
             for (std::size_t d = 0; d < display.size(); ++d)
             {
-                divs.push_back(
-                    internal::axis_divisions(_state.axis_at(display[d]),
-                                             default_divisions));
+                out.axes.push_back(
+                    internal::make_decoration(_state.axis_at(display[d]),
+                                              display[d],
+                                              divs[d],
+                                              spacing,
+                                              _config));
             }
-
-            scene out;
-            out.dimensions = static_cast<re_std::uint32_t>(display.size());
-
-            // ---- cells ------------------------------------------------------
-
-            if (_config.layout.visible_levels > 1)
-            {
-                build_nested_cells(out, _state, _config, _frame,
-                                   *mapper, display, axis_n);
-            }
-            else
-            {
-                build_flat_cells(out, _state, _config, _frame, *mapper,
-                                 display, divs, spacing, axis_n);
-            }
-
-            // ---- path -------------------------------------------------------
-
-            internal::build_path(out,
-                                 _state.current_path(_frame),
-                                 display,
-                                 *mapper,
-                                 _config,
-                                 spacing,
-                                 _state);
-
-            // ---- axis decorations -------------------------------------------
-
-            if (_config.axes.show_labels || _config.axes.show_scales)
-            {
-                for (std::size_t d = 0; d < display.size(); ++d)
-                {
-                    out.axes.push_back(
-                        internal::make_decoration(_state.axis_at(display[d]),
-                                                  display[d],
-                                                  divs[d],
-                                                  spacing,
-                                                  _config));
-                }
-            }
-
-            return ok<scene, lens_error>(static_cast<scene&&>(out));
         }
 
-    private:
+        return ok<DScene, DLensError>(static_cast<DScene&&>(out));
+    }
 
-        static constexpr std::size_t max_display_axes  = 3;
-        static constexpr std::size_t default_divisions = 8;
-        static constexpr std::size_t focus_window      = 1;
+private:
+    /**
+     * @brief Builds a single-level grid: one cell for each combination of the
+     *        displayed axes' indices, the rest of the space held at index 0.
+     *
+     * @param[in,out] _out         the scene.
+     * @param[in]     _state       the state space.
+     * @param[in]     _config      the visualization's settings.
+     * @param[in]     _frame       the frame.
+     * @param[in]     _mapper      the coordinate mapper.
+     * @param[in]     _display     the displayed axes.
+     * @param[in]     _divs        how many cells lie along each.
+     * @param[in]     _spacing     the spacing between a discrete axis's cells.
+     * @param[in]     _axis_count  how many axes the space has.
+     */
+    static
+    void m_build_flat_cells(
+        DScene&                         _out,
+        const DStateSource&             _state,
+        const DConfig&                  _config,
+        std::size_t                     _frame,
+        const DCoordinateMapper&        _mapper,
+        const std::vector<std::size_t>& _display,
+        const std::vector<std::size_t>& _divs,
+        DScalar                         _spacing,
+        std::size_t                     _axis_count
+    )
+    {
+        std::size_t total = 1;
 
-        // build_flat_cells
-        //   emits a single-level grid: one cell per combination of the display
-        // axes' indices, with the rest of the space held at index 0.
-        static
-        void build_flat_cells(
-            scene&                          _out,
-            const state_source&             _state,
-            const config&                   _config,
-            std::size_t                     _frame,
-            const coordinate_mapper&        _mapper,
-            const std::vector<std::size_t>& _display,
-            const std::vector<std::size_t>& _divs,
-            scalar                          _spacing,
-            std::size_t                     _axis_count
-        )
+        // how many cells the grid has
+        for (std::size_t d = 0; d < _divs.size(); ++d)
         {
-            std::size_t total = 1;
-
-            for (std::size_t d = 0; d < _divs.size(); ++d)
-            {
-                total *= _divs[d];
-            }
-
-            for (std::size_t n = 0; n < total; ++n)
-            {
-                std::vector<std::size_t> grid_index(_display.size());
-                std::size_t              rem = n;
-
-                for (std::size_t d = 0; d < _display.size(); ++d)
-                {
-                    grid_index[d] = rem % _divs[d];
-                    rem          /= _divs[d];
-                }
-
-                vec<3, scalar> coords;
-
-                for (std::size_t d = 0; (d < _display.size()) && (d < 3); ++d)
-                {
-                    const axis& ax = _state.axis_at(_display[d]);
-
-                    coords[d] = internal::place(
-                        ax,
-                        internal::grid_value(ax, grid_index[d], _divs[d]),
-                        _spacing);
-                }
-
-                vec<3, scalar> pos = _mapper.to_cartesian(coords);
-
-                render_cell cell;
-
-                cell.level        = 0;
-                cell.position     = pos;
-                cell.size         = static_cast<scalar>(1);
-                cell.color        = _config.shape.color;
-                cell.highlighted  = false;
-                cell.source.level = 0;
-                cell.source.indices.assign(_axis_count, 0);
-
-                for (std::size_t d = 0; d < _display.size(); ++d)
-                {
-                    cell.source.indices[_display[d]] = grid_index[d];
-                }
-
-                cell.value = _state.value_at(cell.source, _frame);
-
-                _out.bounds.include(to_point(pos));
-                _out.cells.push_back(static_cast<render_cell&&>(cell));
-            }
-
-            return;
+            total *= _divs[d];
         }
 
-        // build_nested_cells
-        //   emits the focus-plus-context LOD layout, focused on the optimum
-        // path's current endpoint.
-        static
-        void build_nested_cells(
-            scene&                          _out,
-            const state_source&             _state,
-            const config&                   _config,
-            std::size_t                     _frame,
-            const coordinate_mapper&        _mapper,
-            const std::vector<std::size_t>& _display,
-            std::size_t                     _axis_count
-        )
+        // each cell of the grid
+        for (std::size_t n = 0; n < total; ++n)
         {
-            std::vector<scalar> focus =
-                compute_focus(_state.current_path(_frame), _display, _state);
+            std::vector<std::size_t> grid_index(_display.size());
+            std::size_t              rem = n;
 
-            lod_scheme scheme;
-
-            scheme.base_resolution   = 1;
-            scheme.default_branching = 2;
-            scheme.branching         = _config.layout.shapes_per_level;
-
-            std::vector<lod_cell> cells =
-                generate_lod_cells(_display.size(),
-                                   focus,
-                                   scheme,
-                                   _config.layout.visible_levels,
-                                   focus_window);
-
-            internal::build_lod_render_cells(_out, cells, _display, _state,
-                                             _mapper, _config, _frame,
-                                             _axis_count);
-
-            return;
-        }
-
-        // compute_focus
-        //   the focus position in normalised [0, 1] per display axis, taken
-        // from the optimum path's last vertex (the centre when there is none).
-        D_NODISCARD static std::vector<scalar> compute_focus(
-            const path&                     _path,
-            const std::vector<std::size_t>& _display,
-            const state_source&             _state
-        )
-        {
-            std::vector<scalar> focus(_display.size(),
-                                      static_cast<scalar>(0.5));
-
-            if (_path.nodes.empty())
-            {
-                return focus;
-            }
-
-            const path_node& node = _path.nodes.back();
-
+            // the cell's index on each displayed axis
             for (std::size_t d = 0; d < _display.size(); ++d)
             {
-                std::size_t ax = _display[d];
-
-                if (ax < node.coords.size())
-                {
-                    focus[d] = internal::normalize_coord(_state.axis_at(ax),
-                                                         node.coords[ax]);
-                }
+                grid_index[d] = rem % _divs[d];
+                rem           /= _divs[d];
             }
 
+            DVec<3, DScalar> coords;
+
+            // its place on each displayed axis, three at most
+            for (std::size_t d = 0;
+                 ( (d < _display.size()) &&
+                   (d < 3) );
+                 ++d)
+            {
+                const DAxis& ax = _state.axis_at(_display[d]);
+
+                coords[d] = internal::place(
+                    ax,
+                    internal::grid_value(ax,
+                                         grid_index[d],
+                                         _divs[d]),
+                    _spacing);
+            }
+
+            DVec<3, DScalar> pos = _mapper.to_cartesian(coords);
+
+            DRenderCell cell;
+
+            cell.level        = 0;
+            cell.position     = pos;
+            cell.size         = static_cast<DScalar>(1);
+            cell.color        = _config.shape.color;
+            cell.highlighted  = false;
+            cell.source.level = 0;
+            cell.source.indices.assign(_axis_count,
+                                       0);
+
+            // where the cell is in the space
+            for (std::size_t d = 0; d < _display.size(); ++d)
+            {
+                cell.source.indices[_display[d]] = grid_index[d];
+            }
+
+            cell.value = _state.value_at(cell.source,
+                                         _frame);
+
+            _out.bounds.include(to_point(pos));
+            _out.cells.push_back(static_cast<DRenderCell&&>(cell));
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Builds the focus-plus-context levels, focused on the optimum
+     *        path's current end.
+     *
+     * @param[in,out] _out         the scene.
+     * @param[in]     _state       the state space.
+     * @param[in]     _config      the visualization's settings.
+     * @param[in]     _frame       the frame.
+     * @param[in]     _mapper      the coordinate mapper.
+     * @param[in]     _display     the displayed axes.
+     * @param[in]     _axis_count  how many axes the space has.
+     */
+    static
+    void m_build_nested_cells(
+        DScene&                         _out,
+        const DStateSource&             _state,
+        const DConfig&                  _config,
+        std::size_t                     _frame,
+        const DCoordinateMapper&        _mapper,
+        const std::vector<std::size_t>& _display,
+        std::size_t                     _axis_count
+    )
+    {
+        std::vector<DScalar> focus =
+            m_compute_focus(_state.current_path(_frame),
+                            _display,
+                            _state);
+
+        DLodScheme scheme;
+
+        scheme.base_resolution   = 1;
+        scheme.default_branching = 2;
+        scheme.branching         = _config.layout.shapes_per_level;
+
+        std::vector<DLodCell> cells =
+            generate_lod_cells(_display.size(),
+                               focus,
+                               scheme,
+                               _config.layout.visible_levels,
+                               m_focus_window);
+
+        internal::build_lod_render_cells(_out,
+                                         cells,
+                                         _display,
+                                         _state,
+                                         _mapper,
+                                         _config,
+                                         _frame,
+                                         _axis_count);
+
+        return;
+    }
+
+    /**
+     * @brief Finds the focus from the optimum path's last vertex.
+     *
+     * @param[in] _path     the path.
+     * @param[in] _display  the displayed axes.
+     * @param[in] _state    the state space.
+     * @return the focus, normalised to [0, 1] on each displayed axis; the
+     *         centre when there is no vertex.
+     */
+    D_NODISCARD
+    static
+    std::vector<DScalar> m_compute_focus(
+        const DPath&                    _path,
+        const std::vector<std::size_t>& _display,
+        const DStateSource&             _state
+    )
+    {
+        std::vector<DScalar> focus(_display.size(),
+                                   static_cast<DScalar>(0.5));
+
+        // no path: the centre
+        if (_path.nodes.empty())
+        {
             return focus;
         }
+
+        const DPathNode& node = _path.nodes.back();
+
+        // each displayed axis, from the path's last vertex
+        for (std::size_t d = 0; d < _display.size(); ++d)
+        {
+            std::size_t ax = _display[d];
+
+            // the vertex reaches the axis
+            if (ax < node.coords.size())
+            {
+                focus[d] = internal::normalize_coord(_state.axis_at(ax),
+                                                     node.coords[ax]);
+            }
+        }
+
+        return focus;
+    }
+
+    static constexpr std::size_t m_max_display_axes  = 3;
+    static constexpr std::size_t m_default_divisions = 8;
+    static constexpr std::size_t m_focus_window      = 1;
 };
 
 NS_END  // ui

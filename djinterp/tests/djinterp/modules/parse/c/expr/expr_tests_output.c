@@ -8,46 +8,71 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_output.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
+
 
 #if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1) && \
       (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
 
-/*
-d_tests_expr_spans
-  A leaf is its span's text, an empty span nothing, and a span the text does
-not hold its value (lane G, 11-06: awk's empty block read raw).
-*/
+/**
+ * @brief A leaf is its span's text, an empty span nothing, and a span the text
+ *        does not hold its value (the review of 11-06: awk's empty block read
+ *        raw).
+ *
+ * @param[in] _s  the signature its terms are parsed under.
+ * @return true when every case held, false otherwise.
+ */
 static bool
 d_tests_expr_spans(
     const struct dj_parse_expr_signature* _s
 )
 {
     static const char* const            TEXT = "ab cd";
-    struct dj_parse_expr_term           t;
-    struct dj_parse_expr_render_options plain;
-    char                                empty[8];
-    char                                outside[8];
+    struct dj_parse_expr_term           t = {0};
+    struct dj_parse_expr_render_options plain = {0};
+    char                                empty[8] = {0};
+    char                                outside[8] = {0};
 
-    memset(&plain, 0, sizeof(plain));
+    memset(&plain,
+           0,
+           sizeof(plain));
     plain.text        = TEXT;
     plain.text_length = strlen(TEXT);
     d_parse_expr_term_init_heap(&t);
 
-    const uint32_t none = d_parse_expr_term_leaf(&t, C_NAME, 7u, 2u, 0u);
-    const uint32_t far  = d_parse_expr_term_leaf(&t, C_NAME, 7u, 9u, 1u);
-    const size_t   n    = d_parse_expr_render_buffer(_s, &t, none, &plain,
-                                                     empty, sizeof(empty));
-    const size_t   m    = d_parse_expr_render_buffer(_s, &t, far, &plain,
+    const uint32_t none = d_parse_expr_term_leaf(&t,
+                                                 C_NAME,
+                                                 7u,
+                                                 2u,
+                                                 0u);
+    const uint32_t far  = d_parse_expr_term_leaf(&t,
+                                                 C_NAME,
+                                                 7u,
+                                                 9u,
+                                                 1u);
+    const size_t   n    = d_parse_expr_render_buffer(_s,
+                                                     &t,
+                                                     none,
+                                                     &plain,
+                                                     empty,
+                                                     sizeof(empty));
+    const size_t   m    = d_parse_expr_render_buffer(_s,
+                                                     &t,
+                                                     far,
+                                                     &plain,
                                                      outside,
                                                      sizeof(outside));
-    const bool     ok   = d_tests_expr_expect(
-                              (n == 0u) && (empty[0] == '\0') && (m == 1u) &&
-                              (strcmp(outside, "7") == 0),
-                              "an empty span renders as nothing, a span "
-                              "outside the text as its value", __LINE__);
+    const bool     ok   =
+        d_tests_expr_expect(( (n == 0u)          &&
+                              (empty[0] == '\0') &&
+                              (m == 1u)          &&
+                              (strcmp(outside,
+                                      "7") == 0) ),
+                            "an empty span renders as nothing, a span "
+                            "outside the text as its value",
+                            __LINE__);
 
     d_parse_expr_term_release(&t);
 
@@ -68,36 +93,56 @@ d_tests_expr_roundtrip
 bool
 d_tests_expr_roundtrip(void)
 {
-    struct dj_parse_expr_signature      s;
-    struct dj_parse_expr_render_options o;
+    struct dj_parse_expr_signature      s          = {0};
+    struct dj_parse_expr_render_options o          = {0};
     static struct dj_tests_expr_run     run;
-    char                                text[2048];
-    uint32_t                            rng  = 2026u;
-    uint32_t                            lost = 0u;
-    bool                                ok   = d_tests_expr_math(&s, true);
+    char                                text[2048] = {0};
+    uint32_t                            rng        = 2026u;
+    uint32_t                            lost       = 0u;
+    bool                                ok         = d_tests_expr_math(&s,
+                                                                       true);
 
-    memset(&o, 0, sizeof(o));
+    memset(&o,
+           0,
+           sizeof(o));
     o.atom = d_tests_expr_atom_name;
 
-    for (uint32_t i = 0u; ( (ok) && (i < 3000u) ); ++i)
+    // each random term, rendered and read back
+    for (uint32_t i = 0u; ( (ok) &&
+                            (i < 3000u) ); ++i)
     {
-        struct dj_parse_expr_term t;
+        struct dj_parse_expr_term t = {0};
 
         d_parse_expr_term_init_heap(&t);
 
-        const uint32_t root = d_tests_expr_gen(&t, &rng, 5u);
-        const size_t   n    = d_parse_expr_render_buffer(&s, &t, root, &o,
-                                                          text, sizeof(text));
+        const uint32_t root = d_tests_expr_gen(&t,
+                                               &rng,
+                                               5u);
+        const size_t   n    = d_parse_expr_render_buffer(&s,
+                                                         &t,
+                                                         root,
+                                                         &o,
+                                                         text,
+                                                         sizeof(text));
 
-        memset(&run, 0, sizeof(run));
+        memset(&run,
+               0,
+               sizeof(run));
 
         const bool same =
             ( (n < sizeof(text))                                       &&
-              (d_tests_expr_parse(&run, &s, text, 0u) ==
+              (d_tests_expr_parse(&run,
+                                  &s,
+                                  text,
+                                  0u) ==
                D_PARSE_EXPR_OK)                                        &&
-              (d_parse_expr_term_equal(&t, root, &run.term,
-                                       run.result.root, false)) );
+              (d_parse_expr_term_equal(&t,
+                                       root,
+                                       &run.term,
+                                       run.result.root,
+                                       false)) );
 
+        // a term that read back otherwise
         if (!same)
         {
             D_TEST_NOTE("a random term rendered as '%s' read back otherwise",
@@ -110,7 +155,8 @@ d_tests_expr_roundtrip(void)
         d_parse_expr_term_release(&t);
     }
 
-    ok = d_tests_expr_expect(ok && (lost == 0u),
+    ok = d_tests_expr_expect(( (ok) &&
+                               (lost == 0u) ),
                              "every random term reads back as itself",
                              __LINE__);
 
@@ -122,40 +168,63 @@ d_tests_expr_roundtrip(void)
         { "(a + not b) <= n", "(a + not b) <= n" }
     };
 
+    // each text, rendered as written; the fourth also into a short buffer
     for (int i = 0; i < 5; ++i)
     {
-        struct dj_parse_expr_render_options plain;
+        struct dj_parse_expr_render_options plain = {0};
 
-        memset(&run, 0, sizeof(run));
-        memset(&plain, 0, sizeof(plain));
-        (void)d_tests_expr_parse(&run, &s, SHOWN[i][0], 0u);
+        memset(&run,
+               0,
+               sizeof(run));
+        memset(&plain,
+               0,
+               sizeof(plain));
+        (void)d_tests_expr_parse(&run,
+                                 &s,
+                                 SHOWN[i][0],
+                                 0u);
         plain.text        = SHOWN[i][0];
         plain.text_length = strlen(SHOWN[i][0]);
-        (void)d_parse_expr_render_buffer(&s, &run.term, run.result.root,
-                                         &plain, text, sizeof(text));
-        ok = d_tests_expr_expect(ok && (strcmp(text, SHOWN[i][1]) == 0),
-                                 SHOWN[i][1], __LINE__);
+        (void)d_parse_expr_render_buffer(&s,
+                                         &run.term,
+                                         run.result.root,
+                                         &plain,
+                                         text,
+                                         sizeof(text));
+        ok = d_tests_expr_expect(( (ok) &&
+                                   (strcmp(text,
+                                           SHOWN[i][1]) == 0) ),
+                                 SHOWN[i][1],
+                                 __LINE__);
 
-        if ( (ok) && (i == 3) )
+        // a short buffer is cut, and the size needed still reported
+        if ( (ok) &&
+             (i == 3) )
         {
-            const size_t whole = d_parse_expr_render_buffer(
-                &s, &run.term, run.result.root, &plain, text, 4u);
+            const size_t whole = d_parse_expr_render_buffer(&s,
+                                                            &run.term,
+                                                            run.result.root,
+                                                            &plain,
+                                                            text,
+                                                            4u);
 
-            ok = d_tests_expr_expect((whole == 7u) &&
-                                     (strcmp(text, "(-x") == 0),
-                                     "a short buffer is cut", __LINE__);
+            ok = d_tests_expr_expect(( (whole == 7u) &&
+                                       (strcmp(text,
+                                               "(-x") == 0) ),
+                                     "a short buffer is cut",
+                                     __LINE__);
         }
 
         d_parse_expr_term_release(&run.term);
     }
 
-    ok = (ok) && (d_tests_expr_spans(&s));
+    ok = ( (ok) &&
+           (d_tests_expr_spans(&s)) );
 
     d_parse_expr_signature_release(&s);
 
     return ok;
 }
-
 
 #else
 
@@ -180,20 +249,26 @@ struct dj_tests_expr_eval
     uint32_t leaves;
 };
 
-/*
-d_tests_expr_eval
-  An algebra: integer arithmetic over numbers 0 to 4, relations as 0 or 1,
-`and` as both; anything else fails the fold.
-*/
+/**
+ * @brief An algebra: integer arithmetic over numbers 0 to 4, relations as 0 or
+ *        1, `and` as both; anything else fails the fold.
+ *
+ * @param[in,out] _ctx   the counts, a struct dj_tests_expr_eval, whose leaves
+ * @param[in]     _view  the node and its children's values.
+ * @param[out]    _out   receives the node's value, a long.
+ * @return 0, or nonzero to fail the fold.
+ */
 static int
 d_tests_expr_eval(
     void*                                 _ctx,
     const struct dj_parse_expr_fold_view* _view,
-    void*                                 _out)
+    void*                                 _out
+)
 {
     const struct dj_parse_expr_node* node = &_view->term->nodes[_view->node];
     long*                            out  = (long*)_out;
 
+    // a leaf's value
     if (node->kind == D_PARSE_EXPR_NODE_LEAF)
     {
         ++((struct dj_tests_expr_eval*)_ctx)->leaves;
@@ -202,6 +277,7 @@ d_tests_expr_eval(
         return (node->op == C_NUM) ? 0 : 1;
     }
 
+    // a hole's value is nothing
     if (node->kind == D_PARSE_EXPR_NODE_HOLE)
     {
         *out = 0L;
@@ -209,9 +285,11 @@ d_tests_expr_eval(
         return 0;
     }
 
-    const long a = *(const long*)d_parse_expr_fold_child(_view, 0u);
+    const long a = *(const long*)d_parse_expr_fold_child(_view,
+                                                         0u);
     const long b = (node->count > 1u)
-                   ? *(const long*)d_parse_expr_fold_child(_view, 1u)
+                   ? *(const long*)d_parse_expr_fold_child(_view,
+                                                           1u)
                    : 0L;
 
     *out = (node->op == O_ADD) ? (a + b)
@@ -219,18 +297,27 @@ d_tests_expr_eval(
          : (node->op == O_MUL) ? (a * b)
          : (node->op == O_NEG) ? (-a)
          : (node->op == O_LT)  ? (long)(a < b)
-         : (node->op == O_AND) ? (long)( (a != 0L) && (b != 0L) )
+         : (node->op == O_AND) ? (long)( (a != 0L) &&
+                                         (b != 0L) )
                                : 0L;
 
-    return ( (node->op == O_ADD) || (node->op == O_SUB) ||
-             (node->op == O_MUL) || (node->op == O_NEG) ||
-             (node->op == O_LT)  || (node->op == O_AND) ) ? 0 : 2;
+    return ( (node->op == O_ADD) ||
+             (node->op == O_SUB) ||
+             (node->op == O_MUL) ||
+             (node->op == O_NEG) ||
+             (node->op == O_LT)  ||
+             (node->op == O_AND) ) ? 0 : 2;
 }
 
-/*
-d_tests_expr_skip_all
-  A walk's entry that skips every node's children.
-*/
+/**
+ * @brief A walk's entry that skips every node's children.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in]     _term    the term.
+ * @param[in]     _node    the node.
+ * @param[in]     _parent  its parent.
+ * @return D_PARSE_EXPR_WALK_SKIP.
+ */
 static int
 d_tests_expr_skip_all(
     void*                            _ctx,
@@ -260,59 +347,123 @@ d_tests_expr_fold_walk
 bool
 d_tests_expr_fold_walk(void)
 {
-    struct dj_parse_expr_signature  s;
+    struct dj_parse_expr_signature  s       = {0};
     static struct dj_tests_expr_run run;
-    struct dj_tests_expr_eval       eval;
+    struct dj_tests_expr_eval       eval    = {0};
     long                            value   = 0L;
     int                             entered = 0;
-    bool                            ok      = d_tests_expr_math(&s, true);
+    bool                            ok      = d_tests_expr_math(&s,
+                                                                true);
 
-    memset(&run, 0, sizeof(run));
-    memset(&eval, 0, sizeof(eval));
-    (void)d_tests_expr_parse(&run, &s, "-(1 + 2) * 3 + 4", 0u);
-    ok = d_tests_expr_expect(ok && (d_parse_expr_fold(
-                                 &run.term, run.result.root, sizeof(long),
-                                 NULL, NULL, d_tests_expr_eval, &eval, 0u,
-                                 &value) == 0) && (value == -5L),
-                             "a fold computes", __LINE__);
+    memset(&run,
+           0,
+           sizeof(run));
+    memset(&eval,
+           0,
+           sizeof(eval));
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "-(1 + 2) * 3 + 4",
+                             0u);
+    ok = d_tests_expr_expect(( (ok)                             &&
+                               (d_parse_expr_fold(&run.term,
+                                                  run.result.root,
+                                                  sizeof(long),
+                                                  NULL,
+                                                  NULL,
+                                                  d_tests_expr_eval,
+                                                  &eval,
+                                                  0u,
+                                                  &value) == 0) &&
+                               (value == -5L) ),
+                             "a fold computes",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
 
-    memset(&run, 0, sizeof(run));
-    memset(&eval, 0, sizeof(eval));
-    (void)d_tests_expr_parse(&run, &s, "1 < 2 < 3", 0u);
-    ok = d_tests_expr_expect(ok && (d_parse_expr_fold(
-                                 &run.term, run.result.root, sizeof(long),
-                                 NULL, NULL, d_tests_expr_eval, &eval, 0u,
-                                 &value) == 0) && (value == 1L) &&
-                             (eval.leaves == 3u),
-                             "a shared operand is folded once", __LINE__);
+    memset(&run,
+           0,
+           sizeof(run));
+    memset(&eval,
+           0,
+           sizeof(eval));
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "1 < 2 < 3",
+                             0u);
+    ok = d_tests_expr_expect(( (ok)                             &&
+                               (d_parse_expr_fold(&run.term,
+                                                  run.result.root,
+                                                  sizeof(long),
+                                                  NULL,
+                                                  NULL,
+                                                  d_tests_expr_eval,
+                                                  &eval,
+                                                  0u,
+                                                  &value) == 0) &&
+                               (value == 1L)                    &&
+                               (eval.leaves == 3u) ),
+                             "a shared operand is folded once",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
 
-    memset(&run, 0, sizeof(run));
-    (void)d_tests_expr_parse(&run, &s, "1 + x", 0u);
-    ok = d_tests_expr_expect(ok && (d_parse_expr_fold(
-                                 &run.term, run.result.root, sizeof(long),
-                                 NULL, NULL, d_tests_expr_eval, &eval, 0u,
-                                 &value) == 1),
-                             "an algebra's failure is the answer", __LINE__);
+    memset(&run,
+           0,
+           sizeof(run));
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "1 + x",
+                             0u);
+    ok = d_tests_expr_expect(( (ok) &&
+                               (d_parse_expr_fold(&run.term,
+                                                  run.result.root,
+                                                  sizeof(long),
+                                                  NULL,
+                                                  NULL,
+                                                  d_tests_expr_eval,
+                                                  &eval,
+                                                  0u,
+                                                  &value) == 1) ),
+                             "an algebra's failure is the answer",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
 
-    memset(&run, 0, sizeof(run));
-    (void)d_tests_expr_parse(&run, &s, "1 +", 0u);
-    ok = d_tests_expr_expect(ok && (d_parse_expr_fold(
-                                 &run.term, run.result.root, sizeof(long),
-                                 NULL, NULL, d_tests_expr_eval, &eval, 0u,
-                                 &value) == D_PARSE_EXPR_FOLD_HAS_HOLES) &&
-                             (d_parse_expr_fold(
-                                 &run.term, run.result.root, sizeof(long),
-                                 NULL, NULL, d_tests_expr_eval, &eval,
-                                 D_PARSE_EXPR_FOLD_HOLES, &value) == 0) &&
-                             (value == 1L),
-                             "holes are folded only when asked", __LINE__);
-    ok = d_tests_expr_expect(ok && (d_parse_expr_walk(
-                                 &run.term, run.result.root,
-                                 d_tests_expr_skip_all, NULL, &entered)) &&
-                             (entered == 1),
+    memset(&run,
+           0,
+           sizeof(run));
+    (void)d_tests_expr_parse(&run,
+                             &s,
+                             "1 +",
+                             0u);
+    ok = d_tests_expr_expect(( (ok)                                         &&
+                               (d_parse_expr_fold(
+                                    &run.term,
+                                    run.result.root,
+                                    sizeof(long),
+                                    NULL,
+                                    NULL,
+                                    d_tests_expr_eval,
+                                    &eval,
+                                    0u,
+                                    &value) == D_PARSE_EXPR_FOLD_HAS_HOLES) &&
+                               (d_parse_expr_fold(&run.term,
+                                                  run.result.root,
+                                                  sizeof(long),
+                                                  NULL,
+                                                  NULL,
+                                                  d_tests_expr_eval,
+                                                  &eval,
+                                                  D_PARSE_EXPR_FOLD_HOLES,
+                                                  &value) == 0)             &&
+                               (value == 1L) ),
+                             "holes are folded only when asked",
+                             __LINE__);
+    ok = d_tests_expr_expect(( (ok)                          &&
+                               (d_parse_expr_walk(&run.term,
+                                                  run.result.root,
+                                                  d_tests_expr_skip_all,
+                                                  NULL,
+                                                  &entered)) &&
+                               (entered == 1) ),
                              "a skip leaves the children unvisited",
                              __LINE__);
     d_parse_expr_term_release(&run.term);
@@ -354,16 +505,22 @@ d_tests_expr_locate(void)
     };
     bool ok = true;
 
+    // each token, its position checked
     for (int i = 0; i < 7; ++i)
     {
         uint32_t line   = 0u;
         uint32_t column = 0u;
 
-        d_parse_expr_locate(TEXT, sizeof(TEXT) - 1u, WHERE[i][0], &line,
+        d_parse_expr_locate(TEXT,
+                            sizeof(TEXT) - 1u,
+                            WHERE[i][0],
+                            &line,
                             &column);
-        ok = d_tests_expr_expect(ok && (line == WHERE[i][1]) &&
-                                 (column == WHERE[i][2]),
-                                 "a line and a column", __LINE__);
+        ok = d_tests_expr_expect(( (ok)                  &&
+                                   (line == WHERE[i][1]) &&
+                                   (column == WHERE[i][2]) ),
+                                 "a line and a column",
+                                 __LINE__);
     }
 
     return ok;

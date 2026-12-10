@@ -24,11 +24,34 @@
 * message size and recipient count are bounded; and a client that keeps
 * erring is dropped.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_server.h"
+*     struct dj_smtp_server_config  cfg;
+*     struct dj_smtp_server_handler h;
+*     d_smtp_server_config_init(&cfg);
+*     d_smtp_server_handler_init(&h);
+*     h.message = on_message;  h.context = state;
+*     d_smtp_server_session(connection, &cfg, &h);
+*   once per accepted connection, from greeting to QUIT. The engine owns no
+* sockets or threads; the caller accepts and decides how sessions run.
+*
+* OPTIONS
+* -------
+*   Each session's dj_smtp_server_config: domain, max_message_size and
+* max_recipients, tls, auth_mechanisms, require_tls and require_auth,
+* allow_insecure_auth, secure, and dialect (D_SMTP_DIALECT_LMTP serves LMTP);
+* and the handler's mail, rcpt, message, auth and deliver callbacks.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -52,17 +75,17 @@ TABLE OF CONTENTS
     2.  Running a session
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_SERVER_H
-#define DJINTERP_C_NET_SMTP_SMTP_SERVER_H 1
+#ifndef DJINTERP_C_NET_SMTP_SERVER_H
+#define DJINTERP_C_NET_SMTP_SERVER_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_connection
-#include "../tls/tls.h"        // dj_tls_context
-#include "./smtp_common.h"     // dj_smtp_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "../tls/tls.h"              // dj_tls_context
+#include "./smtp_common.h"           // dj_smtp_error
 
 
 D_EXTERN_C_BEGIN
@@ -211,10 +234,13 @@ struct dj_smtp_server_handler
 // defaults - neither fails, NULL is ignored. A configuration starts as
 // "localhost" with the D_SMTP_SERVER_* limits, PLAIN and LOGIN, no context,
 // no requirements, and SMTP; a handler starts with every callback NULL.
-void d_smtp_server_config_init(
+void
+d_smtp_server_config_init(
     struct dj_smtp_server_config* _config
 );
-void d_smtp_server_handler_init(
+
+void
+d_smtp_server_handler_init(
     struct dj_smtp_server_handler* _handler
 );
 
@@ -243,7 +269,8 @@ void d_smtp_server_handler_init(
  *         what the connection reported - D_SMTP_ERROR_CLOSED,
  *         D_SMTP_ERROR_TIMED_OUT, D_SMTP_ERROR_TRANSPORT.
  */
-enum dj_smtp_error d_smtp_server_session(
+enum dj_smtp_error
+d_smtp_server_session(
     struct dj_net_connection*            _connection,
     const struct dj_smtp_server_config*  _config,
     const struct dj_smtp_server_handler* _handler
@@ -253,4 +280,4 @@ enum dj_smtp_error d_smtp_server_session(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_SERVER_H
+#endif  // DJINTERP_C_NET_SMTP_SERVER_H

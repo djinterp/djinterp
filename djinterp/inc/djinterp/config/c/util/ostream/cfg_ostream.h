@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            cfg_ostream.h
 *
-*   Configuration for the output stream: which backend writes to the console,
-* and the size of the buffers djinterp provides itself. The kernel is
-* otherwise configuration-free.
+* Configuration for the output stream: which backend writes to the console, and
+* the size of the buffers djinterp provides itself.
+*   The kernel is otherwise configuration-free.
 *
 *   targets:  c/util/ostream/ostream_console.h -> D_INTERNAL_OSTREAM_CONSOLE
 *             cpp/util/output/output_stream.hpp -> D_CFG_OSTREAM_BUFFER_SIZE
@@ -12,23 +12,41 @@
 *   The template engine's knob, D_CFG_OSTREAM_TEMPLATE_DEPTH, is text's:
 * config/c/text/cfg_ostream_template.h.
 *
-*   THE CONSOLE FOLLOWS c/filesys UNLESS TOLD OTHERWISE. AUTO takes the backend
+*   The console follows c/filesys unless told otherwise. AUTO takes the backend
 * c/filesys resolved - NATIVE on Windows, POSIX on a POSIX system, STDC on
-* anything else - so a build that pins D_CFG_FILE_BACKEND pins the console
-* with it, and the two cannot disagree by accident. A freestanding
-* implementation (__STDC_HOSTED__ == 0) has no stdout to follow and resolves to
-* NONE: no default console, and d_ostream_init_console reports
-* D_OSTREAM_UNSUPPORTED.
+* anything else - so a build that pins D_CFG_FILE_BACKEND pins the console with
+* it, and the two cannot disagree by accident. A freestanding implementation
+* (__STDC_HOSTED__ == 0) has no stdout to follow and resolves to NONE: no
+* default console, and d_ostream_init_console reports D_OSTREAM_UNSUPPORTED.
 *
-*   A PINNED BACKEND THE TARGET CANNOT SUPPLY IS A BUILD ERROR, as in
-* c/filesys: a silent downgrade ships a binary without the behaviour it was
-* pinned for.
+*   A pinned backend the target cannot supply is a build error, as in c/filesys:
+* a silent downgrade ships a binary without the behaviour it was pinned for.
+*
+* HOW TO USE
+* ----------
+*   Define a knob before the first header that reads it is included, or on the
+* compiler's command line:
+* -DD_CFG_OSTREAM_CONSOLE_BACKEND=D_CFG_OSTREAM_CONSOLE_STDC, say. Each is
+* checked here, and a value out of range stops the build with its #error.
+*
+* OPTIONS
+* -------
+*   None here: a stream's buffer is the caller's wherever the caller gives one
+* (d_ostream_set_buffer).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_CONSOLE_BACKEND, the console's backend:
+* D_CFG_OSTREAM_CONSOLE_AUTO, the default, or one of D_CFG_OSTREAM_CONSOLE_NONE,
+* D_CFG_OSTREAM_CONSOLE_STDC, D_CFG_OSTREAM_CONSOLE_POSIX and
+* D_CFG_OSTREAM_CONSOLE_NATIVE. D_CFG_OSTREAM_BUFFER_SIZE, the bytes of a buffer
+* djinterp provides itself, at least 64 (4096).
 *
 *
 * path:      /inc/djinterp/config/c/util/ostream/cfg_ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

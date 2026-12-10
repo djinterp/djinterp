@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                  test_sync_tests_gate.cpp
+* djinterp [cpp][test.sync]                             test_sync_tests_gate.cpp
 *
 *   Section TU: DTestGate - manual reset gate.  State and pass accounting are
 * asserted single-threaded; the blocking release is asserted with a real

@@ -6,11 +6,25 @@
 * session; the platform's socket type, which the caller connects and a
 * session runs over; and the port SSH is served on by default.
 *
+* HOW TO USE
+* ----------
+*   Included by every SSH header, for dj_ssh_error, dj_ssh_socket and
+* D_SSH_PORT; d_ssh_error_string names an error and d_ssh_error_to_net maps it
+* onto net.h's.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -31,13 +45,13 @@ TABLE OF CONTENTS
     2.  Mapping
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_COMMON_H
-#define DJINTERP_C_NET_SSH_SSH_COMMON_H 1
+#ifndef DJINTERP_C_NET_SSH_COMMON_H
+#define DJINTERP_C_NET_SSH_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"         // framework root
-#include "../../config/c/ssh/cfg_ssh.h"                    // D_INTERNAL_SSH_*
-#include "../net_common.h"                 // dj_net_error
+#include "../../../../c/djinterp.h"      // framework root
+#include "../../config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
+#include "../net_common.h"               // dj_net_error
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uintptr_t
 
@@ -127,7 +141,9 @@ enum dj_ssh_error
  * @return a static, human-readable name, or "unknown" for a value outside
  *         the enum.
  */
-D_NODISCARD const char* d_ssh_error_string(
+D_NODISCARD
+const char*
+d_ssh_error_string(
     enum dj_ssh_error _error
 );
 
@@ -140,7 +156,9 @@ D_NODISCARD const char* d_ssh_error_string(
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-D_NODISCARD enum dj_net_error d_ssh_error_to_net(
+D_NODISCARD
+enum dj_net_error
+d_ssh_error_to_net(
     enum dj_ssh_error _error
 );
 
@@ -148,4 +166,4 @@ D_NODISCARD enum dj_net_error d_ssh_error_to_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_COMMON_H
+#endif  // DJINTERP_C_NET_SSH_COMMON_H

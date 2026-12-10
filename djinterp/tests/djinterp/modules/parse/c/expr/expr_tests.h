@@ -11,8 +11,8 @@
 * d_tests_parse_expr_spec().
 *   Four languages are built on the core in the fixtures, each a table and
 * nothing more: math's, the command language's, an awk-like one's and
-* dawk's (lane H, 11-05). Every case of the design's tables is a case here,
-* with the term it must give.
+* dawk's (the review of 11-05). Every case of the design's tables is a case
+* here, with the term it must give.
 *
 *
 * TABLE OF CONTENTS
@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -61,12 +61,14 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-// The fixtures are the section units' alone: the runner sees only the
+// the fixtures are the section units' alone: the runner sees only the
 // tests and the spec.
 #ifndef DTEST_SPEC_MODE
 
 // 1.1    Token classes and operators
 //------------------------------------------------------------------------------
+// dj_tests_expr_class
+//   enum: the classes the fixtures' languages give their tokens.
 enum dj_tests_expr_class
 {
     C_NUM = 1, C_NAME, C_PLUS, C_MINUS, C_STAR, C_SLASH, C_CARET, C_BANG,
@@ -77,6 +79,9 @@ enum dj_tests_expr_class
     C_GETLINE, C_APPEND, C_DIVEQ
 };
 
+// dj_tests_expr_op
+//   enum: the operators the fixtures' signatures define, named as the cases'
+// terms write them.
 enum dj_tests_expr_op
 {
     O_ADD = 1, O_SUB, O_MUL, O_DIV, O_MOD, O_POW, O_NEG, O_POS, O_FACT,
@@ -89,10 +94,14 @@ enum dj_tests_expr_op
 
 // 1.2    Lexer flags
 //------------------------------------------------------------------------------
-// Lexer flags
+// lexer flags
 //   constant: OPTIONS: `-l` and `--all` are options, the command language's;
 // DAWK: dawk's punctuation is read too.
+// D_TESTS_EXPR_LEX_OPTIONS
+//   constant: `-l` and `--all` are read as options, the command language's.
 #define D_TESTS_EXPR_LEX_OPTIONS    0x01u
+// D_TESTS_EXPR_LEX_DAWK
+//   constant: dawk's punctuation is read too.
 #define D_TESTS_EXPR_LEX_DAWK       0x02u
 
 // 1.3    Records
@@ -141,29 +150,43 @@ struct dj_tests_expr_error
 
 // 1.4    The fixtures' functions
 //------------------------------------------------------------------------------
-// Defined in expr_tests_fixtures.c; each is described there.
+// defined in expr_tests_fixtures.c; each is described there.
 bool
 d_tests_expr_expect(
     bool        _held,
     const char* _what,
     int         _line
 );
+
 uint32_t
 d_tests_expr_atom_value(
     const char* _text,
     size_t      _length
 );
+
 uint32_t
 d_tests_expr_random(
     uint32_t* _state,
     uint32_t  _below
 );
+
 uint32_t
 d_tests_expr_gen(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth
 );
+
+/**
+ * @brief The whole text into tokens, each marked where a space came before it.
+ *
+ * @param[in]  _text   the text, terminated.
+ * @param[in]  _lexer  D_TESTS_EXPR_LEX_* bits.
+ * @param[out] _out    receives the tokens.
+ * @param[in]  _max    the room in `_out`.
+ * @return how many tokens, or -1 at a byte nothing begins with or past the
+ *         room.
+ */
 int
 d_tests_expr_lex(
     const char*                 _text,
@@ -171,12 +194,34 @@ d_tests_expr_lex(
     struct dj_parse_expr_token* _out,
     int                         _max
 );
+
+/**
+ * @brief A subtree as an s-expression, by a walk.
+ *
+ * @param[in]     _term  the term.
+ * @param[in]     _root  the subtree's root.
+ * @param[in,out] _b     the buffer the text is written into, emptied first.
+ * @return the text, in `_b`, or "<none>" for a root that names no node.
+ */
 const char*
 d_tests_expr_sexpr(
     const struct dj_parse_expr_term* _term,
     uint32_t                         _root,
     struct dj_tests_expr_text*       _b
 );
+
+/**
+ * @brief Lexes and parses a text by a signature into a run's sink.
+ *
+ * @param[in,out] _run    the run, whose options are used, or the defaults, and
+ *                        whose sink has room for records, their text and their
+ *                        facts.
+ * @param[in]     _sig    the signature.
+ * @param[in]     _text   the text, terminated, given to the options for
+ *                        messages.
+ * @param[in]     _lexer  D_TESTS_EXPR_LEX_* bits.
+ * @return the parse's status, also left in the run.
+ */
 int
 d_tests_expr_parse(
     struct dj_tests_expr_run*             _run,
@@ -184,6 +229,17 @@ d_tests_expr_parse(
     const char*                           _text,
     uint32_t                              _lexer
 );
+
+/**
+ * @brief A mixfix descriptor of two parts, zeroed but for them.
+ *
+ * @param[in] _lead            the descriptor's lead.
+ * @param[in] _open            the first part's token class.
+ * @param[in] _open_spelling   its spelling.
+ * @param[in] _close           the second part's token class.
+ * @param[in] _close_spelling  its spelling.
+ * @return the descriptor.
+ */
 struct dj_parse_expr_mixfix
 d_tests_expr_mixfix_of(
     uint8_t     _lead,
@@ -192,25 +248,30 @@ d_tests_expr_mixfix_of(
     uint32_t    _close,
     const char* _close_spelling
 );
+
 void
 d_tests_expr_list_of(
     struct dj_parse_expr_mixfix* _m,
     uint16_t                     _min,
     uint16_t                     _max
 );
+
 bool
 d_tests_expr_math(
     struct dj_parse_expr_signature* _s,
     bool                            _implied
 );
+
 bool
 d_tests_expr_cli(
     struct dj_parse_expr_signature* _s
 );
+
 bool
 d_tests_expr_awk(
     struct dj_parse_expr_signature* _s
 );
+
 bool
 d_tests_expr_dawk_list(
     void*                            _ctx,
@@ -218,6 +279,7 @@ d_tests_expr_dawk_list(
     uint32_t                         _node,
     struct dj_parse_diag_sink*       _sink
 );
+
 bool
 d_tests_expr_dawk_custom(
     struct dj_parse_expr_signature* _s,
@@ -227,10 +289,12 @@ d_tests_expr_dawk_custom(
     uint32_t                        _op,
     dj_parse_expr_custom_fn         _hook
 );
+
 bool
 d_tests_expr_dawk(
     struct dj_parse_expr_signature* _s
 );
+
 bool
 d_tests_expr_cases(
     const struct dj_parse_expr_signature* _sig,
@@ -239,6 +303,7 @@ d_tests_expr_cases(
     uint32_t                              _lexer,
     uint32_t                              _mode
 );
+
 bool
 d_tests_expr_errors(
     const struct dj_parse_expr_signature* _sig,
@@ -246,6 +311,7 @@ d_tests_expr_errors(
     size_t                                _count,
     uint8_t                               _order
 );
+
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
 bool
 d_tests_expr_atom_name(
@@ -260,18 +326,30 @@ d_tests_expr_atom_name(
 
 // 1.5    Reasons to skip
 //------------------------------------------------------------------------------
-// D_TESTS_EXPR_NO_HEAP, D_TESTS_EXPR_NO_RENDER
+// skip reasons
 //   constant: what a test that needs a part compiled out says it skipped for.
+// D_TESTS_EXPR_NO_HEAP
+//   constant: the skip reason when the term's and the signature's heap is
+// compiled out.
 #define D_TESTS_EXPR_NO_HEAP                                                  \
     "the term's and the signature's heap is compiled out "                    \
     "(D_CFG_PARSE_EXPR_HEAP is 0)"
+// D_TESTS_EXPR_NO_RENDER
+//   constant: the skip reason when the heap or the renderer is compiled out.
 #define D_TESTS_EXPR_NO_RENDER                                                \
     "the heap or the renderer is compiled out "                               \
     "(D_CFG_PARSE_EXPR_HEAP or D_CFG_PARSE_EXPR_RENDER is 0)"
+// D_TESTS_EXPR_NO_TEXT
+//   constant: the skip reason when a diagnostic's text is compiled out.
 #define D_TESTS_EXPR_NO_TEXT                                                  \
     "diagnostics carry no text in this build (D_CFG_PARSE_DIAG_TEXT is 0)"
+// D_TESTS_EXPR_NO_FACTS
+//   constant: the skip reason when a diagnostic's facts are compiled out.
 #define D_TESTS_EXPR_NO_FACTS                                                 \
     "diagnostics carry no facts in this build (D_CFG_PARSE_DIAG_FACTS is 0)"
+// D_TESTS_EXPR_NO_SOURCE
+//   constant: the skip reason when the heap, the text or the facts are compiled
+// out.
 #define D_TESTS_EXPR_NO_SOURCE                                                \
     "the heap, the text or the facts are compiled out "                       \
     "(D_CFG_PARSE_EXPR_HEAP, D_CFG_PARSE_DIAG_TEXT or _FACTS is 0)"
@@ -282,32 +360,81 @@ d_tests_expr_atom_name(
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-// One test per section of the old suite, each in its block's unit.
-bool d_tests_expr_term(void);
-bool d_tests_expr_signature(void);
-bool d_tests_expr_math_cases(void);
-bool d_tests_expr_cli_cases(void);
-bool d_tests_expr_awk_cases(void);
-bool d_tests_expr_dawk_cases(void);
-bool d_tests_expr_stop(void);
-bool d_tests_expr_subparse(void);
-bool d_tests_expr_hooks(void);
-bool d_tests_expr_diagnostics(void);
-bool d_tests_expr_code_table(void);
-bool d_tests_expr_limits(void);
-bool d_tests_expr_roundtrip(void);
-bool d_tests_expr_fold_walk(void);
-bool d_tests_expr_locate(void);
-bool d_tests_expr_scan(void);
-bool d_tests_expr_incomplete(void);
-bool d_tests_expr_scratch(void);
-bool d_tests_expr_core_table(void);
-bool d_tests_expr_diag_write(void);
-bool d_tests_expr_diag_check(void);
-bool d_tests_expr_diag_facts(void);
-bool d_tests_expr_diag_stream(void);
-bool d_tests_expr_diag_carry(void);
-bool d_tests_expr_one_source(void);
+// one test per section of the old suite, each in its block's unit.
+bool
+d_tests_expr_term(void);
+
+bool
+d_tests_expr_signature(void);
+
+bool
+d_tests_expr_math_cases(void);
+
+bool
+d_tests_expr_cli_cases(void);
+
+bool
+d_tests_expr_awk_cases(void);
+
+bool
+d_tests_expr_dawk_cases(void);
+
+bool
+d_tests_expr_stop(void);
+
+bool
+d_tests_expr_subparse(void);
+
+bool
+d_tests_expr_hooks(void);
+
+bool
+d_tests_expr_diagnostics(void);
+
+bool
+d_tests_expr_code_table(void);
+
+bool
+d_tests_expr_limits(void);
+
+bool
+d_tests_expr_roundtrip(void);
+
+bool
+d_tests_expr_fold_walk(void);
+
+bool
+d_tests_expr_locate(void);
+
+bool
+d_tests_expr_scan(void);
+
+bool
+d_tests_expr_incomplete(void);
+
+bool
+d_tests_expr_scratch(void);
+
+bool
+d_tests_expr_core_table(void);
+
+bool
+d_tests_expr_diag_write(void);
+
+bool
+d_tests_expr_diag_check(void);
+
+bool
+d_tests_expr_diag_facts(void);
+
+bool
+d_tests_expr_diag_stream(void);
+
+bool
+d_tests_expr_diag_carry(void);
+
+bool
+d_tests_expr_one_source(void);
 
 
 //==============================================================================
@@ -501,8 +628,11 @@ static const struct dj_test_module_spec d_tests_parse_expr_module =
     NULL
 };
 
-// d_tests_parse_expr_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_expr_spec(void)

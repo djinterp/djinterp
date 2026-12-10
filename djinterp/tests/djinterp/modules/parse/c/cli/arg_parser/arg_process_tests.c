@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_process_tests.h"  // corresponding header
 // std
@@ -590,8 +590,8 @@ static const char CONFIGURATION_ENVIRONMENT[] =
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_process_final(
+static int
+d_tests_arg_process_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -611,8 +611,8 @@ int d_tests_arg_process_final(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_process_complete(
+static int
+d_tests_arg_process_complete(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -633,8 +633,8 @@ int d_tests_arg_process_complete(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_process_pre(
+static int
+d_tests_arg_process_pre(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -655,8 +655,8 @@ int d_tests_arg_process_pre(
  * @param[in] _context    the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_process_preparse(
+static int
+d_tests_arg_process_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -682,8 +682,8 @@ int d_tests_arg_process_preparse(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_process_value(
+static int
+d_tests_arg_process_value(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -691,8 +691,8 @@ int d_tests_arg_process_value(
 )
 {
     const struct dj_pack_text first = (_count > 0u)
-                                     ? _results[0]
-                                     : d_pack_text_from_cstr("");
+                                      ? _results[0]
+                                      : d_pack_text_from_cstr("");
 
     d_tests_arg_note(_context,
                      "%s %.*s",
@@ -712,8 +712,8 @@ int d_tests_arg_process_value(
  * @param[in] _context  unused.
  * @return D_ARG_ERROR_VALIDATION.
  */
-static
-int d_tests_arg_process_bad(
+static int
+d_tests_arg_process_bad(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -733,8 +733,8 @@ int d_tests_arg_process_bad(
  * @param[in] _context  unused.
  * @return D_ARG_SUCCESS.
  */
-static
-int d_tests_arg_process_success(
+static int
+d_tests_arg_process_success(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -753,8 +753,8 @@ int d_tests_arg_process_success(
  * @param[in] _context  unused.
  * @return D_ARG_RUNTIME_ERROR.
  */
-static
-int d_tests_arg_process_runtime(
+static int
+d_tests_arg_process_runtime(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -773,8 +773,8 @@ int d_tests_arg_process_runtime(
  * @param[in] _context  unused.
  * @return D_ARG_CALL_FOR_HELP.
  */
-static
-int d_tests_arg_process_ask_help(
+static int
+d_tests_arg_process_ask_help(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -795,8 +795,8 @@ int d_tests_arg_process_ask_help(
  * @param[in] _context  unused.
  * @return D_ARG_ERROR_CONVERSION.
  */
-static
-int d_tests_arg_process_refuse(
+static int
+d_tests_arg_process_refuse(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -821,8 +821,8 @@ int d_tests_arg_process_refuse(
  * @param[in] _context  unused.
  * @return D_ARG_ERROR_VALIDATION.
  */
-static
-int d_tests_arg_process_nope(
+static int
+d_tests_arg_process_nope(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -847,8 +847,8 @@ int d_tests_arg_process_nope(
  * @param[in] _context  unused.
  * @return D_ARG_ERROR_VALIDATION.
  */
-static
-int d_tests_arg_process_each_nope(
+static int
+d_tests_arg_process_each_nope(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -870,8 +870,8 @@ int d_tests_arg_process_each_nope(
  * @param[in] _context  unused.
  * @return the sink's status.
  */
-static
-int d_tests_arg_process_version(
+static int
+d_tests_arg_process_version(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -894,16 +894,16 @@ int d_tests_arg_process_version(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r01(
+static void
+d_tests_arg_process_r01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -917,15 +917,15 @@ void d_tests_arg_process_r01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r13(
+static void
+d_tests_arg_process_r13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_required(sub,
                                true);
@@ -939,15 +939,15 @@ void d_tests_arg_process_r13(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r14(
+static void
+d_tests_arg_process_r14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -965,16 +965,16 @@ void d_tests_arg_process_r14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s06(
+static void
+d_tests_arg_process_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -990,16 +990,16 @@ void d_tests_arg_process_s06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s14(
+static void
+d_tests_arg_process_s14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pos = d_tests_arg_make_option(_run,
-                                                             "pos",
-                                                             _app,
-                                                             "pos");
+                                                              "pos",
+                                                              _app,
+                                                              "pos");
 
     d_arg_option_set_expected(pos,
                               2);
@@ -1015,16 +1015,16 @@ void d_tests_arg_process_s14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s15(
+static void
+d_tests_arg_process_s15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const pos = d_tests_arg_make_option(_run,
-                                                             "pos",
-                                                             _app,
-                                                             "pos");
+                                                              "pos",
+                                                              _app,
+                                                              "pos");
 
     d_arg_option_set_required(pos,
                               true);
@@ -1038,19 +1038,19 @@ void d_tests_arg_process_s15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s30(
+static void
+d_tests_arg_process_s30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  o   = d_tests_arg_make_option(_run,
-                                                              "o",
-                                                              sub,
-                                                              "--o");
+                                                               "o",
+                                                               sub,
+                                                               "--o");
 
     d_arg_option_set_required(o,
                               true);
@@ -1067,16 +1067,16 @@ void d_tests_arg_process_s30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s34(
+static void
+d_tests_arg_process_s34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_expected_range(x,
                                     2,
@@ -1148,7 +1148,8 @@ d_tests_arg_process_required
   - a subcommand's required option when a deeper subcommand is used
   - a required option given fewer values than it takes
 */
-bool d_tests_arg_process_required(void)
+bool
+d_tests_arg_process_required(void)
 {
     return d_tests_arg_cases("REQUIRED",
                              REQUIRED_CASES,
@@ -1166,20 +1167,20 @@ bool d_tests_arg_process_required(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r02(
+static void
+d_tests_arg_process_r02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_flag(_run,
-                                                         "a",
-                                                         _app,
-                                                         "--a");
+                                                          "a",
+                                                          _app,
+                                                          "--a");
     struct dj_arg_option* const b = d_tests_arg_make_flag(_run,
-                                                         "b",
-                                                         _app,
-                                                         "--b");
+                                                          "b",
+                                                          _app,
+                                                          "--b");
 
     (void)d_arg_option_needs(a,
                              b);
@@ -1193,20 +1194,20 @@ void d_tests_arg_process_r02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r03(
+static void
+d_tests_arg_process_r03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const c = d_tests_arg_make_flag(_run,
-                                                         "c",
-                                                         _app,
-                                                         "--c");
+                                                          "c",
+                                                          _app,
+                                                          "--c");
     struct dj_arg_option* const d = d_tests_arg_make_flag(_run,
-                                                         "d",
-                                                         _app,
-                                                         "--d");
+                                                          "d",
+                                                          _app,
+                                                          "--d");
 
     (void)d_arg_option_excludes(c,
                                 d);
@@ -1220,19 +1221,19 @@ void d_tests_arg_process_r03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r04(
+static void
+d_tests_arg_process_r04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  top = d_tests_arg_make_flag(_run,
-                                                            "top",
-                                                            _app,
-                                                            "--top");
+                                                             "top",
+                                                             _app,
+                                                             "--top");
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_excludes_option(sub,
                                         top);
@@ -1246,19 +1247,19 @@ void d_tests_arg_process_r04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r05(
+static void
+d_tests_arg_process_r05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  top = d_tests_arg_make_flag(_run,
-                                                            "top",
-                                                            _app,
-                                                            "--top");
+                                                             "top",
+                                                             _app,
+                                                             "--top");
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_excludes_option(sub,
                                         top);
@@ -1272,18 +1273,18 @@ void d_tests_arg_process_r05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r06(
+static void
+d_tests_arg_process_r06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub1 = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub1");
+                                                                    _app,
+                                                                    "sub1");
     struct dj_arg_command* const sub2 = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub2");
+                                                                    _app,
+                                                                    "sub2");
 
     (void)d_arg_command_needs_command(sub1,
                                       sub2);
@@ -1297,18 +1298,18 @@ void d_tests_arg_process_r06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r36(
+static void
+d_tests_arg_process_r36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s1 = d_tests_arg_make_subcommand(_run,
-                                                                 _app,
-                                                                 "s1");
+                                                                  _app,
+                                                                  "s1");
     struct dj_arg_command* const s2 = d_tests_arg_make_subcommand(_run,
-                                                                 _app,
-                                                                 "s2");
+                                                                  _app,
+                                                                  "s2");
 
     (void)d_arg_command_excludes_command(s1,
                                          s2);
@@ -1322,19 +1323,19 @@ void d_tests_arg_process_r36(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s07(
+static void
+d_tests_arg_process_s07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  o   = d_tests_arg_make_option(_run,
-                                                              "o",
-                                                              _app,
-                                                              "--o");
+                                                               "o",
+                                                               _app,
+                                                               "--o");
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_needs_option(sub,
                                      o);
@@ -1348,15 +1349,15 @@ void d_tests_arg_process_s07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s09(
+static void
+d_tests_arg_process_s09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -1364,9 +1365,9 @@ void d_tests_arg_process_s09(
                                 "--g");
 
     struct dj_arg_option* const o = d_tests_arg_make_flag(_run,
-                                                         "o",
-                                                         _app,
-                                                         "--o");
+                                                          "o",
+                                                          _app,
+                                                          "--o");
 
     (void)d_arg_command_excludes_option(g,
                                         o);
@@ -1380,16 +1381,16 @@ void d_tests_arg_process_s09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s29(
+static void
+d_tests_arg_process_s29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_flag(_run,
-                                                         "a",
-                                                         _app,
-                                                         "--a");
+                                                          "a",
+                                                          _app,
+                                                          "--a");
 
     (void)d_tests_arg_make_flag(_run,
                                 "b",
@@ -1407,15 +1408,15 @@ void d_tests_arg_process_s29(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s33(
+static void
+d_tests_arg_process_s33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -1423,8 +1424,8 @@ void d_tests_arg_process_s33(
                                 "--g");
 
     struct dj_arg_command* const h = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "H");
+                                                            _app,
+                                                            "H");
 
     (void)d_tests_arg_make_flag(_run,
                                 "h1",
@@ -1442,19 +1443,19 @@ void d_tests_arg_process_s33(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r42(
+static void
+d_tests_arg_process_r42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  o   = d_tests_arg_make_option(_run,
-                                                              "o",
-                                                              _app,
-                                                              "--o");
+                                                               "o",
+                                                               _app,
+                                                               "--o");
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_needs_option(sub,
                                      o);
@@ -1469,22 +1470,22 @@ void d_tests_arg_process_r42(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r46(
+static void
+d_tests_arg_process_r46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  top = d_tests_arg_make_flag(_run,
-                                                            "top",
-                                                            _app,
-                                                            "--top");
+                                                             "top",
+                                                             _app,
+                                                             "--top");
     struct dj_arg_command* const s   = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "s");
+                                                                   _app,
+                                                                   "s");
     struct dj_arg_command* const t   = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "t");
+                                                                   _app,
+                                                                   "t");
 
     (void)d_arg_command_excludes_option(s,
                                         top);
@@ -1500,15 +1501,15 @@ void d_tests_arg_process_r46(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r47(
+static void
+d_tests_arg_process_r47(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -1516,9 +1517,9 @@ void d_tests_arg_process_r47(
                                 "--g");
 
     struct dj_arg_option* const o = d_tests_arg_make_flag(_run,
-                                                         "o",
-                                                         _app,
-                                                         "--o");
+                                                          "o",
+                                                          _app,
+                                                          "--o");
 
     (void)d_arg_command_excludes_option(g,
                                         o);
@@ -1532,15 +1533,15 @@ void d_tests_arg_process_r47(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r48(
+static void
+d_tests_arg_process_r48(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -1548,9 +1549,9 @@ void d_tests_arg_process_r48(
                                 "--g");
 
     struct dj_arg_option* const o = d_tests_arg_make_flag(_run,
-                                                         "o",
-                                                         _app,
-                                                         "--o");
+                                                          "o",
+                                                          _app,
+                                                          "--o");
 
     (void)d_arg_command_needs_option(g,
                                      o);
@@ -1652,7 +1653,8 @@ d_tests_arg_process_relations
     used, needing or excluding an option
   - a subcommand excluded by an option and a subcommand, named by the subcommand
 */
-bool d_tests_arg_process_relations(void)
+bool
+d_tests_arg_process_relations(void)
 {
     return d_tests_arg_cases("RELATIONS",
                              RELATION_CASES,
@@ -1670,8 +1672,8 @@ bool d_tests_arg_process_relations(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r07(
+static void
+d_tests_arg_process_r07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1691,8 +1693,8 @@ void d_tests_arg_process_r07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r08(
+static void
+d_tests_arg_process_r08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1715,15 +1717,15 @@ void d_tests_arg_process_r08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s21(
+static void
+d_tests_arg_process_s21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_disabled(sub,
                                true);
@@ -1737,15 +1739,15 @@ void d_tests_arg_process_s21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s22(
+static void
+d_tests_arg_process_s22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_silent(sub,
                              true);
@@ -1759,15 +1761,15 @@ void d_tests_arg_process_s22(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s31(
+static void
+d_tests_arg_process_s31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_require_subcommand_count(sub,
                                            1);
@@ -1784,8 +1786,8 @@ void d_tests_arg_process_s31(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r43(
+static void
+d_tests_arg_process_r43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1848,7 +1850,8 @@ d_tests_arg_process_subcommand_counts
   - a disabled subcommand, and a silent one
   - a subcommand requiring a subcommand of its own
 */
-bool d_tests_arg_process_subcommand_counts(void)
+bool
+d_tests_arg_process_subcommand_counts(void)
 {
     return d_tests_arg_cases("SUBCOMMAND_COUNTS",
                              SUBCOMMAND_COUNT_CASES,
@@ -1866,8 +1869,8 @@ bool d_tests_arg_process_subcommand_counts(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09a(
+static void
+d_tests_arg_process_r09a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1896,8 +1899,8 @@ void d_tests_arg_process_r09a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09b(
+static void
+d_tests_arg_process_r09b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1926,8 +1929,8 @@ void d_tests_arg_process_r09b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09c(
+static void
+d_tests_arg_process_r09c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1957,8 +1960,8 @@ void d_tests_arg_process_r09c(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09d(
+static void
+d_tests_arg_process_r09d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1988,8 +1991,8 @@ void d_tests_arg_process_r09d(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09e(
+static void
+d_tests_arg_process_r09e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2019,8 +2022,8 @@ void d_tests_arg_process_r09e(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r09f(
+static void
+d_tests_arg_process_r09f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2051,8 +2054,8 @@ void d_tests_arg_process_r09f(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r10(
+static void
+d_tests_arg_process_r10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2070,8 +2073,8 @@ void d_tests_arg_process_r10(
                                       NULL);
 
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -2090,8 +2093,8 @@ void d_tests_arg_process_r10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r11(
+static void
+d_tests_arg_process_r11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2102,8 +2105,8 @@ void d_tests_arg_process_r11(
                                 "--a");
 
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -2122,8 +2125,8 @@ void d_tests_arg_process_r11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r12(
+static void
+d_tests_arg_process_r12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2134,12 +2137,12 @@ void d_tests_arg_process_r12(
                                 "--a");
 
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_option* const  gg = d_tests_arg_make_flag(_run,
-                                                           "g",
-                                                           g,
-                                                           "--g");
+                                                            "g",
+                                                            g,
+                                                            "--g");
 
     d_arg_option_set_required(gg,
                               true);
@@ -2155,8 +2158,8 @@ void d_tests_arg_process_r12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s32(
+static void
+d_tests_arg_process_s32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2182,8 +2185,8 @@ void d_tests_arg_process_s32(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r44(
+static void
+d_tests_arg_process_r44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2214,8 +2217,8 @@ void d_tests_arg_process_r44(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r49(
+static void
+d_tests_arg_process_r49(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2226,12 +2229,12 @@ void d_tests_arg_process_r49(
                                 "--a");
 
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_option* const  gg = d_tests_arg_make_flag(_run,
-                                                           "g",
-                                                           g,
-                                                           "--g");
+                                                            "g",
+                                                            g,
+                                                            "--g");
 
     d_arg_option_set_required(gg,
                               true);
@@ -2325,7 +2328,8 @@ d_tests_arg_process_option_counts
   - a maximum of none, which is no maximum, and a maximum met
   - an unused option group passed over once the requirement is met
 */
-bool d_tests_arg_process_option_counts(void)
+bool
+d_tests_arg_process_option_counts(void)
 {
     return d_tests_arg_cases("OPTION_COUNTS",
                              OPTION_COUNT_CASES,
@@ -2343,15 +2347,15 @@ bool d_tests_arg_process_option_counts(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s08a(
+static void
+d_tests_arg_process_s08a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g1",
@@ -2373,15 +2377,15 @@ void d_tests_arg_process_s08a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s08b(
+static void
+d_tests_arg_process_s08b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g1",
@@ -2403,15 +2407,15 @@ void d_tests_arg_process_s08b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s08c(
+static void
+d_tests_arg_process_s08c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g1",
@@ -2459,7 +2463,8 @@ d_tests_arg_process_group_counts
   Tests the following:
   - the group given none, both, and one
 */
-bool d_tests_arg_process_group_counts(void)
+bool
+d_tests_arg_process_group_counts(void)
 {
     return d_tests_arg_cases("GROUP_COUNTS",
                              GROUP_COUNT_CASES,
@@ -2478,16 +2483,16 @@ bool d_tests_arg_process_group_counts(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r16(
+static void
+d_tests_arg_process_r16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -2501,8 +2506,8 @@ void d_tests_arg_process_r16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r17(
+static void
+d_tests_arg_process_r17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2522,8 +2527,8 @@ void d_tests_arg_process_r17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r18(
+static void
+d_tests_arg_process_r18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2541,8 +2546,8 @@ void d_tests_arg_process_r18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r19(
+static void
+d_tests_arg_process_r19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2563,16 +2568,16 @@ void d_tests_arg_process_r19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s01(
+static void
+d_tests_arg_process_s01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -2589,8 +2594,8 @@ void d_tests_arg_process_s01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s02(
+static void
+d_tests_arg_process_s02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2611,8 +2616,8 @@ void d_tests_arg_process_s02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s03(
+static void
+d_tests_arg_process_s03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2633,15 +2638,15 @@ void d_tests_arg_process_s03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s04(
+static void
+d_tests_arg_process_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_set_version_flag(sub,
                                          "--version",
@@ -2657,8 +2662,8 @@ void d_tests_arg_process_s04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s05(
+static void
+d_tests_arg_process_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2681,8 +2686,8 @@ void d_tests_arg_process_s05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s27(
+static void
+d_tests_arg_process_s27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2703,8 +2708,8 @@ void d_tests_arg_process_s27(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s28(
+static void
+d_tests_arg_process_s28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2794,7 +2799,8 @@ d_tests_arg_process_help
     other
   - a final callback asking for help
 */
-bool d_tests_arg_process_help(void)
+bool
+d_tests_arg_process_help(void)
 {
     return d_tests_arg_cases("HELP",
                              HELP_CASES,
@@ -2813,8 +2819,8 @@ bool d_tests_arg_process_help(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r20(
+static void
+d_tests_arg_process_r20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2825,8 +2831,8 @@ void d_tests_arg_process_r20(
                                      NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_final_callback(sub,
                                      d_tests_arg_process_final,
@@ -2871,15 +2877,15 @@ void d_tests_arg_process_r20(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r37(
+static void
+d_tests_arg_process_r37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_option* const  go =
         d_arg_command_add_option_callback(g,
                                           "--g",
@@ -2909,8 +2915,8 @@ void d_tests_arg_process_r37(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r38(
+static void
+d_tests_arg_process_r38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2941,8 +2947,8 @@ void d_tests_arg_process_r38(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r39(
+static void
+d_tests_arg_process_r39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2953,8 +2959,8 @@ void d_tests_arg_process_r39(
                                      NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_final_callback(sub,
                                      d_tests_arg_process_final,
@@ -2997,19 +3003,19 @@ void d_tests_arg_process_r39(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r40(
+static void
+d_tests_arg_process_r40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  y   = d_tests_arg_make_option(_run,
-                                                              "y",
-                                                              sub,
-                                                              "--y");
+                                                               "y",
+                                                               sub,
+                                                               "--y");
 
     d_arg_option_set_required(y,
                               true);
@@ -3032,8 +3038,8 @@ void d_tests_arg_process_r40(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s17(
+static void
+d_tests_arg_process_s17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3063,8 +3069,8 @@ void d_tests_arg_process_s17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s18(
+static void
+d_tests_arg_process_s18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3077,8 +3083,8 @@ void d_tests_arg_process_s18(
                                      NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_final_callback(sub,
                                      d_tests_arg_process_final,
@@ -3094,8 +3100,8 @@ void d_tests_arg_process_s18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s19(
+static void
+d_tests_arg_process_s19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3110,8 +3116,8 @@ void d_tests_arg_process_s19(
                                      NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_final_callback(sub,
                                      d_tests_arg_process_final,
@@ -3127,8 +3133,8 @@ void d_tests_arg_process_s19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s20(
+static void
+d_tests_arg_process_s20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3141,8 +3147,8 @@ void d_tests_arg_process_s20(
                                    D_ARG_EXTRAS_CAPTURE);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_preparse_callback(sub,
                                         d_tests_arg_process_preparse,
@@ -3159,8 +3165,8 @@ void d_tests_arg_process_s20(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s35(
+static void
+d_tests_arg_process_s35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3171,8 +3177,8 @@ void d_tests_arg_process_s35(
                                      NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_final_callback(sub,
                                      d_tests_arg_process_final,
@@ -3180,8 +3186,8 @@ void d_tests_arg_process_s35(
                                      NULL);
 
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     d_arg_command_set_final_callback(deep,
                                      d_tests_arg_process_final,
@@ -3202,8 +3208,8 @@ void d_tests_arg_process_s35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s36(
+static void
+d_tests_arg_process_s36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3214,8 +3220,8 @@ void d_tests_arg_process_s36(
                                    NULL);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_pre_callback(sub,
                                    d_tests_arg_process_pre,
@@ -3240,15 +3246,15 @@ void d_tests_arg_process_s36(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r45(
+static void
+d_tests_arg_process_r45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_option* const  go =
         d_arg_command_add_option_callback(g,
                                           "--g",
@@ -3360,7 +3366,8 @@ d_tests_arg_process_callbacks
     callbacks, and pre-callbacks
   - an option group's callbacks, the group not used
 */
-bool d_tests_arg_process_callbacks(void)
+bool
+d_tests_arg_process_callbacks(void)
 {
     return d_tests_arg_cases("CALLBACKS",
                              CALLBACK_CASES,
@@ -3378,8 +3385,8 @@ bool d_tests_arg_process_callbacks(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r21(
+static void
+d_tests_arg_process_r21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3400,8 +3407,8 @@ void d_tests_arg_process_r21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r22(
+static void
+d_tests_arg_process_r22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3422,8 +3429,8 @@ void d_tests_arg_process_r22(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r23(
+static void
+d_tests_arg_process_r23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3444,8 +3451,8 @@ void d_tests_arg_process_r23(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r24(
+static void
+d_tests_arg_process_r24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3471,8 +3478,8 @@ void d_tests_arg_process_r24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s16(
+static void
+d_tests_arg_process_s16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3498,16 +3505,16 @@ void d_tests_arg_process_s16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s37(
+static void
+d_tests_arg_process_s37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     (void)d_arg_option_each(x,
                             d_tests_arg_process_each_nope,
@@ -3567,7 +3574,8 @@ d_tests_arg_process_failures
   - an option's callback refusing its values, and failing with a message
   - a function run on each value failing
 */
-bool d_tests_arg_process_failures(void)
+bool
+d_tests_arg_process_failures(void)
 {
     return d_tests_arg_cases("FAILURES",
                              FAILURE_CASES,
@@ -3585,8 +3593,8 @@ bool d_tests_arg_process_failures(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r25(
+static void
+d_tests_arg_process_r25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3656,7 +3664,8 @@ d_tests_arg_process_priorities
   Tests the following:
   - an option asking to run last, one first, and one in between
 */
-bool d_tests_arg_process_priorities(void)
+bool
+d_tests_arg_process_priorities(void)
 {
     return d_tests_arg_cases("PRIORITIES",
                              PRIORITY_CASES,
@@ -3674,8 +3683,8 @@ bool d_tests_arg_process_priorities(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r15(
+static void
+d_tests_arg_process_r15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3694,8 +3703,8 @@ void d_tests_arg_process_r15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r33(
+static void
+d_tests_arg_process_r33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3714,8 +3723,8 @@ void d_tests_arg_process_r33(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r34(
+static void
+d_tests_arg_process_r34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3734,8 +3743,8 @@ void d_tests_arg_process_r34(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r35(
+static void
+d_tests_arg_process_r35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3754,8 +3763,8 @@ void d_tests_arg_process_r35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s10(
+static void
+d_tests_arg_process_s10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3775,15 +3784,15 @@ void d_tests_arg_process_s10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s11(
+static void
+d_tests_arg_process_s11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_allow_extras(sub,
                                    D_ARG_EXTRAS_CAPTURE);
@@ -3797,15 +3806,15 @@ void d_tests_arg_process_s11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s12(
+static void
+d_tests_arg_process_s12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -3826,15 +3835,15 @@ void d_tests_arg_process_s12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s13(
+static void
+d_tests_arg_process_s13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "G");
+                                                            _app,
+                                                            "G");
 
     (void)d_tests_arg_make_flag(_run,
                                 "g",
@@ -3908,7 +3917,8 @@ d_tests_arg_process_extras
   - a prefix command passing on the rest at `--` alone
   - extras kept by the command, a subcommand, and an option group
 */
-bool d_tests_arg_process_extras(void)
+bool
+d_tests_arg_process_extras(void)
 {
     return d_tests_arg_cases("EXTRAS",
                              EXTRAS_CASES,
@@ -3929,24 +3939,24 @@ bool d_tests_arg_process_extras(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r26(
+static void
+d_tests_arg_process_r26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const e = d_tests_arg_make_option(_run,
-                                                           "e",
-                                                           _app,
-                                                           "--e");
+                                                            "e",
+                                                            _app,
+                                                            "--e");
 
     (void)d_arg_option_set_env_name(e,
                                     "DJ_ARG_E");
 
     struct dj_arg_option* const f = d_tests_arg_make_option(_run,
-                                                           "f",
-                                                           _app,
-                                                           "--f");
+                                                            "f",
+                                                            _app,
+                                                            "--f");
 
     (void)d_arg_option_set_env_name(f,
                                     "DJ_ARG_F");
@@ -3964,19 +3974,19 @@ void d_tests_arg_process_r26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s23a(
+static void
+d_tests_arg_process_s23a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  y   = d_tests_arg_make_option(_run,
-                                                              "y",
-                                                              sub,
-                                                              "--y");
+                                                               "y",
+                                                               sub,
+                                                               "--y");
 
     (void)d_arg_option_set_env_name(y,
                                     "DJ_ARG_Y");
@@ -3990,19 +4000,19 @@ void d_tests_arg_process_s23a(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s23b(
+static void
+d_tests_arg_process_s23b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_option* const  y   = d_tests_arg_make_option(_run,
-                                                              "y",
-                                                              sub,
-                                                              "--y");
+                                                               "y",
+                                                               sub,
+                                                               "--y");
 
     (void)d_arg_option_set_env_name(y,
                                     "DJ_ARG_Y");
@@ -4016,19 +4026,19 @@ void d_tests_arg_process_s23b(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s24(
+static void
+d_tests_arg_process_s24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const g  = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
+                                                             _app,
+                                                             "G");
     struct dj_arg_option* const  go = d_tests_arg_make_option(_run,
-                                                             "g",
-                                                             g,
-                                                             "--g");
+                                                              "g",
+                                                              g,
+                                                              "--g");
 
     (void)d_arg_option_set_env_name(go,
                                     "DJ_ARG_G");
@@ -4042,20 +4052,20 @@ void d_tests_arg_process_s24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s25(
+static void
+d_tests_arg_process_s25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_flag(_run,
-                                                         "a",
-                                                         _app,
-                                                         "--a");
+                                                          "a",
+                                                          _app,
+                                                          "--a");
     struct dj_arg_option* const b = d_tests_arg_make_flag(_run,
-                                                         "b",
-                                                         _app,
-                                                         "--b");
+                                                          "b",
+                                                          _app,
+                                                          "--b");
 
     (void)d_arg_option_set_env_name(b,
                                     "DJ_ARG_B");
@@ -4071,16 +4081,16 @@ void d_tests_arg_process_s25(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_s26(
+static void
+d_tests_arg_process_s26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -4096,16 +4106,16 @@ void d_tests_arg_process_s26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r41(
+static void
+d_tests_arg_process_r41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const e = d_tests_arg_make_option(_run,
-                                                           "e",
-                                                           _app,
-                                                           "--e");
+                                                            "e",
+                                                            _app,
+                                                            "--e");
 
     (void)d_arg_option_set_env_name(e,
                                     "DJ_ARG_E");
@@ -4227,7 +4237,8 @@ d_tests_arg_process_environment
   - a variable counting as the option for excludes, and for required
   - an option given, whose variable is then not read
 */
-bool d_tests_arg_process_environment(void)
+bool
+d_tests_arg_process_environment(void)
 {
     return d_tests_arg_cases("ENVIRONMENT",
                              ENVIRONMENT_CASES,
@@ -4249,17 +4260,17 @@ bool d_tests_arg_process_environment(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r27(
+static void
+d_tests_arg_process_r27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -4274,8 +4285,8 @@ void d_tests_arg_process_r27(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r28(
+static void
+d_tests_arg_process_r28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4300,8 +4311,8 @@ void d_tests_arg_process_r28(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r29(
+static void
+d_tests_arg_process_r29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4326,8 +4337,8 @@ void d_tests_arg_process_r29(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r30(
+static void
+d_tests_arg_process_r30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4353,26 +4364,26 @@ void d_tests_arg_process_r30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r31(
+static void
+d_tests_arg_process_r31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "--x");
+                                                            "x",
+                                                            _app,
+                                                            "--x");
 
     d_arg_option_set_required(x,
                               true);
@@ -4424,7 +4435,8 @@ d_tests_arg_process_configuration
   - a required default file, and a required file with no default
   - a file that cannot be read before a required option
 */
-bool d_tests_arg_process_configuration(void)
+bool
+d_tests_arg_process_configuration(void)
 {
     return d_tests_arg_cases("CONFIGURATION",
                              CONFIGURATION_CASES,
@@ -4447,17 +4459,17 @@ bool d_tests_arg_process_configuration(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r32(
+static void
+d_tests_arg_process_r32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -4475,8 +4487,8 @@ void d_tests_arg_process_r32(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_process_r50(
+static void
+d_tests_arg_process_r50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4540,7 +4552,8 @@ d_tests_arg_process_configuration_environment
   Tests the following:
   - the file a variable names, which is not there, needed or not
 */
-bool d_tests_arg_process_configuration_environment(void)
+bool
+d_tests_arg_process_configuration_environment(void)
 {
     return d_tests_arg_cases("CONFIGURATION_ENVIRONMENT",
                              CONFIG_ENV_CASES,

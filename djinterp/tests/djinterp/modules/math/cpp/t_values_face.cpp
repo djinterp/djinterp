@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/modules/math/cpp/values.hpp"  // the
                                                               // tested header
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/elementary.h"  // sin_c
+#include "../../../../../inc/djinterp/modules/math/c/real/elementary.h"  // sin_c
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

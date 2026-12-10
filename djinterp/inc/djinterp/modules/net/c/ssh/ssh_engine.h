@@ -8,11 +8,31 @@
 * same for every engine. The library-wide lifetime calls and the default
 * engine are here; each built-in engine has its own header.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_engine.h"
+*     d_ssh_library_init();     // once, before sessions on many threads
+*     ...
+*     d_ssh_library_cleanup();  // once, after the last session
+*   d_ssh_options_default names d_ssh_engine_default's engine; a program
+* supplying its own fills a dj_ssh_engine_vtable.
+*
+* OPTIONS
+* -------
+*   Each session's engine, in dj_ssh_options; d_ssh_init refuses a NULL one with
+* D_SSH_ERROR_NO_BACKEND, as where no engine is compiled.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's D_CFG_SSH_RESTRICT_ALGORITHMS, which limits the built-in engines
+* to the module's ciphers and MACs, and D_CFG_SSH_LIBSSH2, without which
+* d_ssh_engine_default returns NULL.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -38,15 +58,15 @@ TABLE OF CONTENTS
     2.  Default engine
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_ENGINE_H
-#define DJINTERP_C_NET_SSH_SSH_ENGINE_H 1
+#ifndef DJINTERP_C_NET_SSH_ENGINE_H
+#define DJINTERP_C_NET_SSH_ENGINE_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error, dj_ssh_socket
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error, dj_ssh_socket
 
 
 D_EXTERN_C_BEGIN
@@ -268,13 +288,17 @@ struct dj_ssh_engine_vtable
  *         `D_SSH_ERROR_UNSUPPORTED` if a library failed to initialize its
  *         cryptography.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_library_init(void);
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_library_init(void);
+
 /**
  * @brief Releases what d_ssh_library_init acquired.
  *
  * @pre no session is in use on any thread.
  */
-void d_ssh_library_cleanup(void);
+void
+d_ssh_library_cleanup(void);
 
 // 3.2    Default engine
 //------------------------------------------------------------------------------
@@ -283,10 +307,12 @@ void d_ssh_library_cleanup(void);
  *
  * @return the libssh2 engine where compiled; otherwise `NULL`.
  */
-D_NODISCARD const struct dj_ssh_engine_vtable* d_ssh_engine_default(void);
+D_NODISCARD
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_default(void);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_ENGINE_H
+#endif  // DJINTERP_C_NET_SSH_ENGINE_H

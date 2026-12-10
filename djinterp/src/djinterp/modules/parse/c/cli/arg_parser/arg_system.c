@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -34,8 +34,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_terminal_width
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
-                                                           // uint32_t,
-                                                           // uintmax_t
+                                                                // uint32_t,
+                                                                // uintmax_t
 // platform
 #if (D_ENV_ARG_PARSER_STAT != D_ENV_ARG_PARSER_STAT_NONE)
     #include <sys/types.h>  // the types stat reports in
@@ -89,7 +89,8 @@ static const unsigned int UTF8_LEADS[5] = { 0x00u, 0x00u, 0xC0u, 0xE0u, 0xF0u };
  * byte that cannot lead.
  */
 D_STATIC
-size_t d_arg_internal_utf8_shape(
+size_t
+d_arg_internal_utf8_shape(
     unsigned int  _lead,
     unsigned int* _low,
     unsigned int* _high
@@ -139,7 +140,8 @@ d_arg_internal_utf8_next
 code point gathered six bits at a time; `*_at` moved only once the whole
 sequence is read.
 */
-bool d_arg_internal_utf8_next(
+bool
+d_arg_internal_utf8_next(
     struct dj_pack_text _text,
     size_t*             _at,
     uint32_t*           _code_point
@@ -191,13 +193,14 @@ bool d_arg_internal_utf8_next(
  * Whether NUL-terminated text is well-formed UTF-8.
  */
 D_STATIC
-bool d_arg_internal_utf8_valid(
+bool
+d_arg_internal_utf8_valid(
     const char* _text
 )
 {
     const struct dj_pack_text text       = d_arg_internal_text_of(_text);
-    size_t                   at         = 0u;
-    uint32_t                 code_point = 0u;
+    size_t                    at         = 0u;
+    uint32_t                  code_point = 0u;
 
     // each sequence in turn
     while (at < text.length)
@@ -224,7 +227,8 @@ bool d_arg_internal_utf8_valid(
  * point, two past U+FFFF.
  */
 D_STATIC
-size_t d_arg_internal_utf16_units(
+size_t
+d_arg_internal_utf16_units(
     struct dj_pack_text _text
 )
 {
@@ -248,7 +252,8 @@ d_arg_internal_wide_from_utf8
   UTF-8 checked, measured, then written as UTF-16, a code point past U+FFFF
 as a surrogate pair, into an array that ends in a 0 unit.
 */
-uint16_t* d_arg_internal_wide_from_utf8(
+uint16_t*
+d_arg_internal_wide_from_utf8(
     const char* _text
 )
 {
@@ -260,15 +265,15 @@ uint16_t* d_arg_internal_wide_from_utf8(
     }
 
     const struct dj_pack_text text  = d_arg_internal_text_of(_text);
-    const size_t             units = d_arg_internal_utf16_units(text);
-    uint16_t* const          wide  = (units < (((size_t)-1 /
-                                                sizeof(uint16_t)) - 1u))
-                                     ? (uint16_t*)malloc((units + 1u) *
-                                                         sizeof(uint16_t))
-                                     : NULL;
-    size_t                   at    = 0u;
-    size_t                   out   = 0u;
-    uint32_t                 value = 0u;
+    const size_t              units = d_arg_internal_utf16_units(text);
+    uint16_t* const           wide  = (units < (((size_t)-1 /
+                                                 sizeof(uint16_t)) - 1u))
+                                      ? (uint16_t*)malloc((units + 1u) *
+                                                          sizeof(uint16_t))
+                                      : NULL;
+    size_t                    at    = 0u;
+    size_t                    out   = 0u;
+    uint32_t                  value = 0u;
 
     // check if memory allocation was successful
     if (!wide)
@@ -300,16 +305,17 @@ d_arg_internal_utf8_append
   A code point as one to four UTF-8 bytes; one UTF-16 cannot carry, or
 Unicode does not have, as U+FFFD.
 */
-int d_arg_internal_utf8_append(
+int
+d_arg_internal_utf8_append(
     struct dj_arg_buffer* _out,
     uint32_t              _code_point
 )
 {
-    const uint32_t value = ( ( (_code_point >= 0xD800u) &&
-                               (_code_point <= 0xDFFFu) ) ||
-                             (_code_point > 0x10FFFFu) )
-                           ? REPLACEMENT
-                           : _code_point;
+    const uint32_t value    = ( ( (_code_point >= 0xD800u) &&
+                                  (_code_point <= 0xDFFFu) ) ||
+                                (_code_point > 0x10FFFFu) )
+                              ? REPLACEMENT
+                              : _code_point;
     const size_t   count    = (value < 0x80u)
                               ? 1u
                               : (value < 0x800u)
@@ -339,16 +345,16 @@ d_arg_internal_utf16_feed
 one waits; anything else is a code point, the unpaired surrogate before it,
 if any, written U+FFFD.
 */
-int d_arg_internal_utf16_feed(
+int
+d_arg_internal_utf16_feed(
     struct dj_arg_internal_utf16* _state,
     uint32_t                      _unit,
     struct dj_arg_buffer*         _out
 )
 {
-    const uint32_t unit   = _unit & 0xFFFFu;
-    const bool     low    = ( (unit >= 0xDC00u) &&
-                              (unit <= 0xDFFFu) );
-    int            status = D_ARG_OK;
+    const uint32_t unit = _unit & 0xFFFFu;
+    const bool     low  = ( (unit >= 0xDC00u) &&
+                            (unit <= 0xDFFFu) );
 
     // a pair completed
     if ( (_state->high != 0u) &&
@@ -363,6 +369,8 @@ int d_arg_internal_utf16_feed(
                                           ((high - 0xD800u) << 10u)   +
                                           (unit - 0xDC00u));
     }
+
+    int status = D_ARG_OK;
 
     // a high surrogate left unpaired
     if (_state->high != 0u)
@@ -391,7 +399,8 @@ int d_arg_internal_utf16_feed(
 d_arg_internal_utf16_finish
   The end of the units: a high surrogate still waiting is U+FFFD.
 */
-int d_arg_internal_utf16_finish(
+int
+d_arg_internal_utf16_finish(
     struct dj_arg_internal_utf16* _state,
     struct dj_arg_buffer*         _out
 )
@@ -442,7 +451,8 @@ enum
  * such a directory itself, and never gets here for one.
  */
 D_STATIC
-int d_arg_internal_system_stat_directory(
+int
+d_arg_internal_system_stat_directory(
     uint16_t*       _wide,
     struct _stat64* _status
 )
@@ -496,7 +506,8 @@ int d_arg_internal_system_stat_directory(
  * separator's byte there can end a character of two.
  */
 D_STATIC
-int d_arg_internal_system_stat(
+int
+d_arg_internal_system_stat(
     const char*     _path,
     struct _stat64* _status
 )
@@ -535,7 +546,8 @@ read and execute always, write unless the file is read-only, which the
 runtime's write bit says - rather than the runtime's own execute bit,
 which only certain extensions get.
 */
-bool d_arg_internal_path_query(
+bool
+d_arg_internal_path_query(
     const char*                       _path,
     struct dj_arg_internal_path_info* _info
 )
@@ -577,7 +589,8 @@ or not, the size, and whether the file's bits let anyone - owner, group or
 others - read, write or execute it, as CLI11's permission checks read
 std::filesystem's.
 */
-bool d_arg_internal_path_query(
+bool
+d_arg_internal_path_query(
     const char*                       _path,
     struct dj_arg_internal_path_info* _info
 )
@@ -618,7 +631,8 @@ d_arg_internal_path_query
 file, its size what seeking to its end finds; anything else does not exist,
 and directories cannot be told apart.
 */
-bool d_arg_internal_path_query(
+bool
+d_arg_internal_path_query(
     const char*                       _path,
     struct dj_arg_internal_path_info* _info
 )
@@ -663,7 +677,8 @@ bool d_arg_internal_path_query(
 d_arg_internal_path_kind
   CLI11's check_path, from the one status query.
 */
-int d_arg_internal_path_kind(
+int
+d_arg_internal_path_kind(
     const char* _path
 )
 {
@@ -691,7 +706,8 @@ int d_arg_internal_path_kind(
  * in the ANSI code page.
  */
 D_STATIC
-FILE* d_arg_internal_system_open(
+FILE*
+d_arg_internal_system_open(
     const char* _path,
     bool        _text
 )
@@ -738,7 +754,8 @@ FILE* d_arg_internal_system_open(
  * for _wfopen, any other given to fopen in the ANSI code page.
  */
 D_STATIC
-FILE* d_arg_internal_system_open(
+FILE*
+d_arg_internal_system_open(
     const char* _path,
     bool        _text
 )
@@ -775,7 +792,8 @@ FILE* d_arg_internal_system_open(
  * mode or binary, which elsewhere read alike.
  */
 D_STATIC
-FILE* d_arg_internal_system_open(
+FILE*
+d_arg_internal_system_open(
     const char* _path,
     bool        _text
 )
@@ -798,7 +816,8 @@ FILE* d_arg_internal_system_open(
  * that fails is D_ARG_ERROR_FILE.
  */
 D_STATIC
-int d_arg_internal_read_stream(
+int
+d_arg_internal_read_stream(
     FILE*                 _stream,
     struct dj_arg_buffer* _out
 )
@@ -834,7 +853,8 @@ d_arg_internal_read_file
 text, the buffer cut back to what it held when the file cannot be read to
 its end.
 */
-int d_arg_internal_read_file(
+int
+d_arg_internal_read_file(
     const char*           _path,
     bool                  _text,
     struct dj_arg_buffer* _out
@@ -883,7 +903,8 @@ d_arg_internal_getenv
   CLI11's get_environment_value under the Microsoft runtime: _dupenv_s's
 copy of the value, appended and freed.
 */
-int d_arg_internal_getenv(
+int
+d_arg_internal_getenv(
     const char*           _name,
     struct dj_arg_buffer* _out
 )
@@ -921,7 +942,8 @@ int d_arg_internal_getenv(
 d_arg_internal_getenv
   CLI11's get_environment_value: getenv's value, appended.
 */
-int d_arg_internal_getenv(
+int
+d_arg_internal_getenv(
     const char*           _name,
     struct dj_arg_buffer* _out
 )
@@ -955,7 +977,8 @@ d_arg_internal_command_line
   GetCommandLineW's line, which Windows keeps for every process as it was
 given, converted from UTF-16.
 */
-int d_arg_internal_command_line(
+int
+d_arg_internal_command_line(
     struct dj_arg_buffer* _out
 )
 {
@@ -965,9 +988,9 @@ int d_arg_internal_command_line(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const wchar_t* const        line   = GetCommandLineW();
+    const wchar_t* const         line   = GetCommandLineW();
     struct dj_arg_internal_utf16 state  = { 0u };
-    int                         status = D_ARG_OK;
+    int                          status = D_ARG_OK;
 
     // a process without one
     if (!line)
@@ -977,7 +1000,8 @@ int d_arg_internal_command_line(
 
     // each unit in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (line[index] != L'\0');
+         ( (status == D_ARG_OK) &&
+           (line[index] != L'\0') );
          ++index)
     {
         status = d_arg_internal_utf16_feed(&state,
@@ -997,7 +1021,8 @@ int d_arg_internal_command_line(
 d_arg_internal_command_line
   Where `argv` is the user's text already, there is no other line.
 */
-int d_arg_internal_command_line(
+int
+d_arg_internal_command_line(
     struct dj_arg_buffer* _out
 )
 {
@@ -1035,7 +1060,8 @@ enum
  * standard output is not a console.
  */
 D_STATIC
-size_t d_arg_internal_terminal_measure(void)
+size_t
+d_arg_internal_terminal_measure(void)
 {
     CONSOLE_SCREEN_BUFFER_INFO info   = { 0 };
     const HANDLE               output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -1067,7 +1093,8 @@ size_t d_arg_internal_terminal_measure(void)
  * standard output is not a terminal.
  */
 D_STATIC
-size_t d_arg_internal_terminal_measure(void)
+size_t
+d_arg_internal_terminal_measure(void)
 {
     struct winsize size = { 0 };
 
@@ -1095,7 +1122,8 @@ size_t d_arg_internal_terminal_measure(void)
  * build's feature macros - nothing is measured.
  */
 D_STATIC
-size_t d_arg_internal_terminal_measure(void)
+size_t
+d_arg_internal_terminal_measure(void)
 {
     return 0u;
 }
@@ -1112,16 +1140,18 @@ size_t d_arg_internal_terminal_measure(void)
  * anything else.
  */
 D_STATIC
-size_t d_arg_internal_terminal_columns(void)
+size_t
+d_arg_internal_terminal_columns(void)
 {
     struct dj_arg_buffer value   = D_ARG_BUFFER_INIT;
-    size_t              columns = 0u;
-    const int           status  = d_arg_internal_getenv("COLUMNS",
-                                                        &value);
+    size_t               columns = 0u;
+    const int            status  = d_arg_internal_getenv("COLUMNS",
+                                                         &value);
 
     // each digit, until one is not, or the number grows too wide
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < value.length);
+         ( (status == D_ARG_OK) &&
+           (index < value.length) );
          ++index)
     {
         if ( (!d_arg_internal_is_digit(value.data[index])) ||
@@ -1144,7 +1174,8 @@ size_t d_arg_internal_terminal_columns(void)
 d_arg_terminal_width
   The terminal measured, or else the COLUMNS variable read.
 */
-size_t d_arg_terminal_width(void)
+size_t
+d_arg_terminal_width(void)
 {
     const size_t measured = d_arg_internal_terminal_measure();
 

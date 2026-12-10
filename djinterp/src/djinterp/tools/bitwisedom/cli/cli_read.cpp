@@ -38,7 +38,7 @@
 #include <djinterp/tools/bitwisedom/examples.hpp>  // example_list
 #include <djinterp/tools/bitwisedom/exchange.hpp>  // write_bitfield
 #include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression
-#include <djinterp/tools/bitwisedom/json.hpp>      // json_value, write_json
+#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue, write_json
 #include <djinterp/tools/bitwisedom/resolve.hpp>   // resolve, wide_constant
 #include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
 
@@ -65,74 +65,112 @@ const std::vector<std::string> SHAPES    = { "sheet", "bitfield", "export" };
 // line it belongs to.
 const char* const INDENT = "    ";
 
-// hex_of
-//   bits as the command line writes a value: 0x and upper-case digits, as
-// many as the sheet's width needs.
-std::string hex_of(
-    const wide& _bits,
-    int         _width
+/**
+ * @brief Writes bits as the command line writes a value: 0x and upper-case
+ *        digits, as many as the sheet's width needs.
+ *
+ * @param[in] _bits   the bits.
+ * @param[in] _width  the sheet's width.
+ * @return the text.
+ *
+ * bits as the command line writes a value: 0x and upper-case digits, as many as
+ * the sheet's width needs.
+ */
+std::string
+hex_of(
+    const DWide& _bits,
+    int          _width
 )
 {
     return "0x" + format_hex(_bits,
-                             (std::max(_width, 1) + 3) / 4,
+                             (std::max(_width,
+                                       1) + 3) / 4,
                              true);
 }
 
-// binary_of
-//   bits as 0b and binary digits, highest first, `_` every four from the
-// lowest - a form the command line reads back.
-std::string binary_of(
-    const wide& _bits
+/**
+ * @brief Writes bits as 0b and binary digits, highest first, `_` every four
+ *        from the lowest: a form the command line reads back.
+ *
+ * @param[in] _bits  the bits.
+ * @return the text.
+ *
+ * bits as 0b and binary digits, highest first, `_` every four from the lowest -
+ * a form the command line reads back.
+ */
+std::string
+binary_of(
+    const DWide& _bits
 )
 {
-    const int   highest = std::max(_bits.highest(), 0);
+    const int   highest = std::max(_bits.highest(),
+                                   0);
     std::string out     = "0b";
 
+    // each bit, from the highest, in fours
     for (int i = highest; i >= 0; --i)
     {
         out += _bits.test(i) ? '1' : '0';
-        out += ( (i > 0) && ((i % 4) == 0) ) ? "_" : "";
+        out += ( (i > 0) &&
+                 ((i % 4) == 0) ) ? "_" : "";
     }
 
     return out;
 }
 
-// kind_word
-//   a row's kind as the command line names it.
-const char* kind_word(
-    const resolved_row& _row
+/**
+ * @brief A row's kind as the command line names it.
+ *
+ * @param[in] _row  the row.
+ * @return the word: group, bit, range, value, expression, literal or macro,
+ *         and symbol for any other; a string literal, never `nullptr`.
+ */
+const char*
+kind_word(
+    const DResolvedRow& _row
 )
 {
-    if (_row.kind == row_kind::group)
+    // a group
+    if (_row.kind == DRowKind::group)
     {
         return "group";
     }
 
+    // a symbol, by its definition
     switch (_row.def)
     {
-        case def_kind::bit:         return "bit";
-        case def_kind::range:       return "range";
-        case def_kind::field_value: return "value";
-        case def_kind::literal:     return "literal";
-        case def_kind::expression:  return "expression";
-        case def_kind::macro:       return "macro";
+        case DDefKind::bit:         return "bit";
+        case DDefKind::range:       return "range";
+        case DDefKind::field_value: return "value";
+        case DDefKind::literal:     return "literal";
+        case DDefKind::expression:  return "expression";
+        case DDefKind::macro:       return "macro";
     }
 
     return "symbol";
 }
 
-// date_valid
-//   whether a date is a banner's: YYYY.MM.DD.
-bool date_valid(
+/**
+ * @brief Whether a date is a banner's.
+ *
+ * @param[in] _date  the date.
+ * @return `true` if it is YYYY.MM.DD.
+ */
+bool
+date_valid(
     const std::string& _date
 )
 {
     bool valid = (_date.size() == 10u);
 
     // four digits, a point, two, a point, two
-    for (std::size_t i = 0; ( valid && (i < _date.size()) ); ++i)
+    for (std::size_t i = 0;
+         ( (valid) &&
+           (i < _date.size()) );
+         ++i)
     {
-        const bool point = ( (i == 4u) || (i == 7u) );
+        const bool point = ( (i == 4u) ||
+                             (i == 7u) );
 
         valid = point ? (_date[i] == '.')
                       : (std::isdigit(static_cast<unsigned char>(_date[i])) !=
@@ -142,17 +180,30 @@ bool date_valid(
     return valid;
 }
 
-// date_given
-//   the banner's date: --date's, checked, or today's; a usage error, said,
-// for one that is not a date.
-int date_given(
-    kit::program&      _program,
+/**
+ * @brief Says the banner's date: --date's, checked, or today's.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _date     --date's; empty for none.
+ * @param[out]    _out      receives the date.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said. A date that is not one is
+ *         a usage error.
+ *
+ * the banner's date: --date's, checked, or today's; a usage error, said, for
+ * one that is not a date.
+ */
+int
+date_given(
+    kit::DProgram&     _program,
     kit::command       _command,
     const std::string& _date,
     std::string&       _out
 )
 {
-    if (!given(_command, "--date"))
+    // no --date: today
+    if (!given(_command,
+               "--date"))
     {
         _out = today();
 
@@ -168,9 +219,16 @@ int date_given(
                                   "written YYYY.MM.DD");
 }
 
-// file_name_of
-//   a path's last part, as a header names itself.
-std::string file_name_of(
+/**
+ * @brief Takes a path's last part, as a header names itself.
+ *
+ * @param[in] _path  the path.
+ * @return the part.
+ *
+ * a path's last part, as a header names itself.
+ */
+std::string
+file_name_of(
     const std::string& _path
 )
 {
@@ -179,10 +237,18 @@ std::string file_name_of(
     return (slash == std::string::npos) ? _path : _path.substr(slash + 1u);
 }
 
-// write_or_say
-//   a file written whole, or the error of not writing it; true when written.
-bool write_or_say(
-    kit::program&      _program,
+/**
+ * @brief Writes a file whole, or says the error of not writing it.
+ *
+ * @param[in,out] _program  the program, which says the error.
+ * @param[in]     _path     the file's path.
+ * @param[in]     _text     what is written.
+ * @param[out]    _status   trouble, when the file was not written.
+ * @return `true` if the file was written.
+ */
+bool
+write_or_say(
+    kit::DProgram&     _program,
     const std::string& _path,
     const std::string& _text,
     int&               _status
@@ -199,11 +265,19 @@ bool write_or_say(
     return (failed == 0);
 }
 
-// json_or_text
-//   whether --format asked for JSON; false, with `_status` the usage error
-// said, for a word it does not take.
-bool json_or_text(
-    kit::program&      _program,
+/**
+ * @brief Whether --format asked for JSON.
+ *
+ * @param[in,out] _program  the program, which says a usage error.
+ * @param[in]     _command  the command.
+ * @param[in]     _format   the word given.
+ * @param[out]    _json     whether it asked for JSON.
+ * @return `true` if the word is one it takes; `false`, the usage error said, if
+ *         not.
+ */
+bool
+json_or_text(
+    kit::DProgram&     _program,
     kit::command       _command,
     const std::string& _format,
     bool&              _json
@@ -211,24 +285,37 @@ bool json_or_text(
 {
     bool ok = true;
 
-    _json = json_wanted(_program, _command, _format, ok);
+    _json = json_wanted(_program,
+                        _command,
+                        _format,
+                        ok);
 
     return ok;
 }
-
 
 //------------------------------------------------------------------------------
 // gen's settings
 //------------------------------------------------------------------------------
 
-/*
-word_given
-  The place of an option's word among its words; -1 when the option was not
-given; and for a word it does not take, -1 with `_status` the usage error
-said. Nothing is looked at once `_status` says a mistake was found.
-*/
-int word_given(
-    kit::program&                   _program,
+/**
+ * @brief Finds the place of an option's word among its words.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _option   the option's name.
+ * @param[in]     _word     the word given.
+ * @param[in]     _words    the words it takes.
+ * @param[out]    _status   receives the usage error's status.
+ * @return the place; -1 when the option was not given, and for a word it does
+ *         not take, `_status` then the usage error said.
+ *
+ * The place of an option's word among its words; -1 when the option was not
+ * given; and for a word it does not take, -1 with `_status` the usage error
+ * said. Nothing is looked at once `_status` says a mistake was found.
+ */
+int
+word_given(
+    kit::DProgram&                  _program,
     kit::command                    _command,
     const char*                     _option,
     const std::string&              _word,
@@ -236,254 +323,371 @@ int word_given(
     int&                            _status
 )
 {
+    // an earlier error, or the option not given
     if ( (_status != D_CLI_EXIT_OK) ||
-         (!given(_command, _option)) )
+         (!given(_command,
+                 _option)) )
     {
         return -1;
     }
 
-    const int index = choice_of(_word, _words);
+    const int index = choice_of(_word,
+                                _words);
 
     _status = (index >= 0)
               ? _status
-              : bad_word(_program, _command, _option, _word, _words);
+              : bad_word(_program,
+                         _command,
+                         _option,
+                         _word,
+                         _words);
 
     return index;
 }
 
-/*
-apply_settings
-  The command line's generator settings over the sheet's, each word checked
-before any is applied; then a C++ level means a C++ header, as it always
-has.
-*/
-int apply_settings(
-    kit::program&      _program,
+/**
+ * @brief Applies the command line's generator settings over the sheet's, each
+ *        word checked before any is applied.
+ *
+ * @note A C++ level then means a C++ header, as it always has.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @param[in,out] _gen      the settings.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * The command line's generator settings over the sheet's, each word checked
+ * before any is applied; then a C++ level means a C++ header, as it always has.
+ */
+int
+apply_settings(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const gen_request& _request,
-    gen_settings&      _gen
+    const DGenRequest& _request,
+    DGenSettings&      _gen
 )
 {
     const std::vector<std::string> levels = level_words();
     int                            status = D_CLI_EXIT_OK;
-    const int lang  = word_given(_program, _command, "--lang", _request.lang,
-                                 LANGUAGES, status);
-    const int form  = word_given(_program, _command, "--form", _request.form,
-                                 FORMS, status);
-    const int style = word_given(_program, _command, "--style",
-                                 _request.style, STYLES, status);
-    const int level = word_given(_program, _command, "--level",
-                                 _request.level, levels, status);
-    const int word  = word_given(_program, _command, "--word", _request.word,
-                                 WORDS, status);
+    const int                      lang   = word_given(_program,
+                                                       _command,
+                                                       "--lang",
+                                                       _request.lang,
+                                                       LANGUAGES,
+                                                       status);
+    const int                      form   = word_given(_program,
+                                                       _command,
+                                                       "--form",
+                                                       _request.form,
+                                                       FORMS,
+                                                       status);
+    const int                      style  = word_given(_program,
+                                                       _command,
+                                                       "--style",
+                                                       _request.style,
+                                                       STYLES,
+                                                       status);
+    const int                      level  = word_given(_program,
+                                                       _command,
+                                                       "--level",
+                                                       _request.level,
+                                                       levels,
+                                                       status);
+    const int                      word   = word_given(_program,
+                                                       _command,
+                                                       "--word",
+                                                       _request.word,
+                                                       WORDS,
+                                                       status);
 
+    // a setting refused
     if (status != D_CLI_EXIT_OK)
     {
         return status;
     }
 
     _gen.lang  = (lang < 0)  ? _gen.lang
-               : (lang == 1) ? language::cpp
-                             : language::c;
-    _gen.form  = (form < 0) ? _gen.form : static_cast<gen_form>(form);
-    _gen.style = (style < 0) ? _gen.style : static_cast<gen_style>(style);
-    _gen.level = (level < 0) ? _gen.level : static_cast<standard>(level);
+               : (lang == 1) ? DLanguage::cpp
+                             : DLanguage::c;
+    _gen.form  = (form < 0) ? _gen.form : static_cast<DGenForm>(form);
+    _gen.style = (style < 0) ? _gen.style : static_cast<DGenStyle>(style);
+    _gen.level = (level < 0) ? _gen.level : static_cast<DStandard>(level);
     _gen.word  = (word < 0) ? _gen.word : (8 << word);
 
     // a C++ level means a C++ header
-    _gen.lang  = is_cpp(_gen.level) ? language::cpp : _gen.lang;
+    _gen.lang = is_cpp(_gen.level) ? DLanguage::cpp : _gen.lang;
 
     return D_CLI_EXIT_OK;
 }
-
 
 //------------------------------------------------------------------------------
 // check
 //------------------------------------------------------------------------------
 
-// check_request
+// DCheckRequest
 //   struct: what `check` was asked.
-struct check_request
+struct DCheckRequest
 {
     std::vector<std::string> sheets;
     std::string              format = "text";
 };
 
-// counts
+// DCounts
 //   struct: a resolution's issues, counted by severity.
-struct counts
+struct DCounts
 {
     int errors   = 0;
     int warnings = 0;
     int notes    = 0;
 };
 
-// count_issues
-//   a resolution's issues, counted.
-counts count_issues(
-    const resolution& _resolution
+/**
+ * @brief Counts a resolution's issues.
+ *
+ * @param[in] _resolution  the sheet's resolution.
+ * @return the counts.
+ *
+ * a resolution's issues, counted.
+ */
+DCounts
+count_issues(
+    const DResolution& _resolution
 )
 {
-    counts made;
+    DCounts made;
 
-    for (const issue& each : _resolution.issues)
+    // each issue, counted by its level
+    for (const DIssue& each : _resolution.issues)
     {
-        made.errors   += (each.level == severity::error) ? 1 : 0;
-        made.warnings += (each.level == severity::warning) ? 1 : 0;
-        made.notes    += (each.level == severity::note) ? 1 : 0;
+        made.errors   += (each.level == DSeverity::error) ? 1 : 0;
+        made.warnings += (each.level == DSeverity::warning) ? 1 : 0;
+        made.notes    += (each.level == DSeverity::note) ? 1 : 0;
     }
 
     return made;
 }
 
-// issue_object
-//   an issue as JSON.
-json_value issue_object(
-    const resolution& _resolution,
-    const issue&      _issue
+/**
+ * @brief Writes an issue as JSON.
+ *
+ * @param[in] _resolution  the sheet's resolution.
+ * @param[in] _issue       the issue.
+ * @return the object.
+ *
+ * an issue as JSON.
+ */
+DJsonValue
+issue_object(
+    const DResolution& _resolution,
+    const DIssue&      _issue
 )
 {
-    const resolved_row* where = _resolution.find(_issue.row);
-    json_value          made  = json_value::object();
+    const DResolvedRow* where = _resolution.find(_issue.row);
+    DJsonValue          made  = DJsonValue::object();
 
     made.set("severity",
-             json_value::string((_issue.level == severity::error)
+             DJsonValue::string((_issue.level == DSeverity::error)
                                 ? "error"
-                                : (_issue.level == severity::warning)
+                                : (_issue.level == DSeverity::warning)
                                   ? "warning"
                                   : "note"));
     made.set("row",
-             json_value::string((where != nullptr) ? shown_name(*where)
+             DJsonValue::string((where != nullptr) ? shown_name(*where)
                                                    : std::string()));
     made.set("message",
-             json_value::string(_issue.message));
+             DJsonValue::string(_issue.message));
 
     return made;
 }
 
-// sheet_object
-//   a sheet's issues as check's JSON gives them.
-json_value sheet_object(
+/**
+ * @brief Writes a sheet's issues as check's JSON gives them.
+ *
+ * @param[in] _operand     the sheet's name, as given.
+ * @param[in] _resolution  the sheet's resolution.
+ * @param[in] _found       its issues, counted.
+ * @return the object.
+ *
+ * a sheet's issues as check's JSON gives them.
+ */
+DJsonValue
+sheet_object(
     const std::string& _operand,
-    const resolution&  _resolution,
-    const counts&      _found
+    const DResolution& _resolution,
+    const DCounts&     _found
 )
 {
-    json_value made   = json_value::object();
-    json_value issues = json_value::array();
+    DJsonValue made   = DJsonValue::object();
+    DJsonValue issues = DJsonValue::array();
 
-    for (const issue& one : _resolution.issues)
+    // each issue, as JSON
+    for (const DIssue& one : _resolution.issues)
     {
-        issues.push(issue_object(_resolution, one));
+        issues.push(issue_object(_resolution,
+                                 one));
     }
 
-    made.set("sheet", json_value::string(_operand));
-    made.set("errors", json_value::number(_found.errors));
-    made.set("warnings", json_value::number(_found.warnings));
-    made.set("notes", json_value::number(_found.notes));
-    made.set("issues", std::move(issues));
+    made.set("sheet",
+             DJsonValue::string(_operand));
+    made.set("errors",
+             DJsonValue::number(_found.errors));
+    made.set("warnings",
+             DJsonValue::number(_found.warnings));
+    made.set("notes",
+             DJsonValue::number(_found.notes));
+    made.set("issues",
+             std::move(issues));
 
     return made;
 }
 
-/*
-check_one
-  One sheet: its issues as diagnostics and its line on the output, or its
-object added to the JSON; trouble for one that cannot be read, no for one
-with errors.
-*/
-int check_one(
-    kit::program&      _program,
+/**
+ * @brief Checks one sheet: its issues as diagnostics and its line on the
+ *        output, or its object added to the JSON.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _operand  the sheet's name, as given.
+ * @param[in]     _json     whether JSON is written.
+ * @param[in,out] _all      the JSON, added to.
+ * @return D_CLI_EXIT_OK; D_CLI_EXIT_NO for a sheet with errors;
+ *         D_CLI_EXIT_TROUBLE for one that cannot be read.
+ *
+ * One sheet: its issues as diagnostics and its line on the output, or its
+ * object added to the JSON; trouble for one that cannot be read, no for one
+ * with errors.
+ */
+int
+check_one(
+    kit::DProgram&     _program,
     const std::string& _operand,
     bool               _json,
-    json_value&        _all
+    DJsonValue&        _all
 )
 {
-    source read;
+    DSource read;
 
-    if (!read_source(_program, _operand, read))
+    // the sheet could not be read
+    if (!read_source(_program,
+                     _operand,
+                     read))
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const resolution resolved = resolve(read.doc);
-    const counts     found    = count_issues(resolved);
+    const DResolution resolved = resolve(read.doc);
+    const DCounts     found    = count_issues(resolved);
 
+    // JSON: the sheet's object, with the others
     if (_json)
     {
-        _all.push(sheet_object(_operand, resolved, found));
+        _all.push(sheet_object(_operand,
+                               resolved,
+                               found));
     }
     else
     {
-        (void)report_issues(_program, _operand, resolved);
+        (void)report_issues(_program,
+                            _operand,
+                            resolved);
         emit(_program,
              _operand + ": " +
              ( resolved.issues.empty()
                ? std::string("no issues")
-               : plural(found.errors, "error") + ", " +
-                 plural(found.warnings, "warning") + ", " +
-                 plural(found.notes, "note") ) + "\n");
+               : plural(found.errors,
+                        "error") + ", " +
+                 plural(found.warnings,
+                        "warning") + ", " +
+                 plural(found.notes,
+                        "note") ) + "\n");
     }
 
     return (found.errors > 0) ? D_CLI_EXIT_NO : D_CLI_EXIT_OK;
 }
 
-/*
-run_check
-  Every sheet, one that cannot be read said and passed over: trouble, the
-worst of the answers, comes first, then no.
-*/
-int run_check(
-    kit::program&        _program,
+/**
+ * @brief Runs `check`: every sheet, one that cannot be read said and passed
+ *        over.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return the worst of the answers: trouble first, then no.
+ *
+ * Every sheet, one that cannot be read said and passed over: trouble, the worst
+ * of the answers, comes first, then no.
+ */
+int
+run_check(
+    kit::DProgram&       _program,
     kit::command         _command,
-    const check_request& _request
+    const DCheckRequest& _request
 )
 {
     bool       json   = false;
     int        status = D_CLI_EXIT_OK;
-    json_value all    = json_value::array();
+    DJsonValue all    = DJsonValue::array();
 
-    if (!json_or_text(_program, _command, _request.format, json))
+    // a --format word it does not take
+    if (!json_or_text(_program,
+                      _command,
+                      _request.format,
+                      json))
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
+    // each sheet, the worst status kept
     for (const std::string& each : _request.sheets)
     {
-        status = std::max(status, check_one(_program, each, json, all));
+        status = std::max(status,
+                          check_one(_program,
+                                    each,
+                                    json,
+                                    all));
     }
 
+    // JSON: one array of every sheet
     if (json)
     {
-        emit(_program, write_json(all));
+        emit(_program,
+             write_json(all));
     }
 
     return status;
 }
 
-
 //------------------------------------------------------------------------------
 // show
 //------------------------------------------------------------------------------
 
-// show_request
+// DShowRequest
 //   struct: what `show` was asked.
-struct show_request
+struct DShowRequest
 {
     std::string sheet;
     std::string format = "text";
 };
 
-// value_text
-//   the integer C knows a row by, as the command line writes one: in hex at
-// the sheet's width; a wide sheet's as wide_constant gives it; "-" for none.
-std::string value_text(
-    const sheet&        _sheet,
-    const resolved_row& _row
+/**
+ * @brief Writes the integer C knows a row by, as the command line writes one.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _row    the resolved row.
+ * @return the text: hex at the sheet's width; a wide sheet's as wide_constant
+ *         gives it; "-" for none.
+ *
+ * the integer C knows a row by, as the command line writes one: in hex at the
+ * sheet's width; a wide sheet's as wide_constant gives it; "-" for none.
+ */
+std::string
+value_text(
+    const DSheet&       _sheet,
+    const DResolvedRow& _row
 )
 {
     // nothing to say
-    if ( (_row.kind != row_kind::symbol) ||
+    if ( (_row.kind != DRowKind::symbol) ||
          (!_row.error.empty())           ||
          (!_row.has_value) )
     {
@@ -493,25 +697,35 @@ std::string value_text(
     // a narrow sheet: the value is its bits
     if (!is_wide(_sheet.width))
     {
-        return hex_of(_row.bits, _sheet.width);
+        return hex_of(_row.bits,
+                      _sheet.width);
     }
 
-    const c_constant known = wide_constant(_row);
+    const DCConstant known = wide_constant(_row);
 
     return (!known.ok)      ? std::string("-")
-         : (known.negative) ? format_signed(static_cast<i64>(known.value))
-                            : ("0x" + format_hex(known.value, 1, true));
+         : (known.negative) ? format_signed(static_cast<DI64>(known.value))
+                            : ("0x" + format_hex(known.value,
+                                                 1,
+                                                 true));
 }
 
-// bits_text
-//   the bits a row sets or lives in, as a person reads them.
-std::string bits_text(
-    const resolved_row& _row
+/**
+ * @brief Writes the bits a row sets or lives in, as a person reads them.
+ *
+ * @param[in] _row  the resolved row.
+ * @return the text.
+ *
+ * the bits a row sets or lives in, as a person reads them.
+ */
+std::string
+bits_text(
+    const DResolvedRow& _row
 )
 {
     // a group, a macro, or a symbol in error
-    if ( (_row.kind != row_kind::symbol)  ||
-         (_row.def == def_kind::macro)    ||
+    if ( (_row.kind != DRowKind::symbol) ||
+         (_row.def == DDefKind::macro)   ||
          (!_row.error.empty()) )
     {
         return "-";
@@ -519,122 +733,174 @@ std::string bits_text(
 
     // a bit, a range, a value: where it lives
     return (_row.span_lsb >= 0)
-           ? runs_text(wide::run(_row.span_lsb, _row.span_width), 4)
-           : runs_text(_row.bits, 4);
+           ? runs_text(DWide::run(_row.span_lsb,
+                                  _row.span_width),
+                       4)
+           : runs_text(_row.bits,
+                       4);
 }
 
-// row_object
-//   a row as show's JSON gives it.
-json_value row_object(
-    const sheet&        _sheet,
-    const resolved_row& _row
+/**
+ * @brief Writes a row as show's JSON gives it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _row    the resolved row.
+ * @return the object.
+ *
+ * a row as show's JSON gives it.
+ */
+DJsonValue
+row_object(
+    const DSheet&       _sheet,
+    const DResolvedRow& _row
 )
 {
-    json_value made = json_value::object();
+    DJsonValue made = DJsonValue::object();
 
-    made.set("name", json_value::string(shown_name(_row)));
-    made.set("local", json_value::string(_row.local));
-    made.set("kind", json_value::string(kind_word(_row)));
-    made.set("depth", json_value::number(_row.depth));
-    made.set("lsb", json_value::number(_row.span_lsb));
-    made.set("width", json_value::number(_row.span_width));
+    made.set("name",
+             DJsonValue::string(shown_name(_row)));
+    made.set("local",
+             DJsonValue::string(_row.local));
+    made.set("kind",
+             DJsonValue::string(kind_word(_row)));
+    made.set("depth",
+             DJsonValue::number(_row.depth));
+    made.set("lsb",
+             DJsonValue::number(_row.span_lsb));
+    made.set("width",
+             DJsonValue::number(_row.span_width));
     made.set("bits",
-             json_value::string(_row.has_value
-                                ? hex_of(_row.bits, _sheet.width)
+             DJsonValue::string(_row.has_value
+                                ? hex_of(_row.bits,
+                                         _sheet.width)
                                 : std::string()));
-    made.set("value", json_value::string(value_text(_sheet, _row)));
-    made.set("error", json_value::string(_row.error));
+    made.set("value",
+             DJsonValue::string(value_text(_sheet,
+                                           _row)));
+    made.set("error",
+             DJsonValue::string(_row.error));
 
     return made;
 }
 
-/*
-run_show
-  The rows in the sheet's own order, each indented under its group: its
-name, kind, bits and value, and its error where it has one.
-*/
-int run_show(
-    kit::program&       _program,
+/**
+ * @brief Runs `show`: the rows in the sheet's own order, each indented under
+ *        its group.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * The rows in the sheet's own order, each indented under its group: its name,
+ * kind, bits and value, and its error where it has one.
+ */
+int
+run_show(
+    kit::DProgram&      _program,
     kit::command        _command,
-    const show_request& _request
+    const DShowRequest& _request
 )
 {
-    bool   json = false;
-    source read;
+    bool    json = false;
+    DSource read;
 
-    if ( (!json_or_text(_program, _command, _request.format, json)) ||
-         (!read_source(_program, _request.sheet, read)) )
+    // a --format word it does not take, or the sheet could not be read
+    if ( (!json_or_text(_program,
+                        _command,
+                        _request.format,
+                        json)) ||
+         (!read_source(_program,
+                       _request.sheet,
+                       read)) )
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const resolution                      resolved = resolve(read.doc);
-    json_value                            rows     = json_value::array();
+    const DResolution                     resolved = resolve(read.doc);
+    DJsonValue                            rows     = DJsonValue::array();
     std::vector<std::vector<std::string>> cells;
 
-    for (const resolved_row& each : resolved.rows)
+    // each row, as JSON
+    for (const DResolvedRow& each : resolved.rows)
     {
-        rows.push(row_object(read.doc, each));
+        rows.push(row_object(read.doc,
+                             each));
         cells.push_back({ std::string(static_cast<std::size_t>(each.depth) *
-                                      2u, ' ') + shown_name(each),
+                                      2u,
+                                      ' ') + shown_name(each),
                           kind_word(each),
                           bits_text(each),
-                          value_text(read.doc, each) +
+                          value_text(read.doc,
+                                     each) +
                           (each.error.empty() ? std::string()
                                               : "  error: " + each.error) });
     }
 
-    emit(_program, json ? write_json(rows) : table(cells));
+    emit(_program,
+         json ? write_json(rows) : table(cells));
 
     return D_CLI_EXIT_OK;
 }
-
 
 //------------------------------------------------------------------------------
 // decode
 //------------------------------------------------------------------------------
 
-// decode_request
+// DDecodeRequest
 //   struct: what `decode` was asked.
-struct decode_request
+struct DDecodeRequest
 {
     std::string              sheet;
     std::vector<std::string> values;
     std::string              format = "text";
 };
 
-// decoded
+// DDecoded
 //   struct: what a value holds, as it is found: the table's lines; the
 // JSON's bits set, fields and symbols equal to the whole; the bits a bit
 // or a range names; and what no symbol names, the answer's no.
-struct decoded
+struct DDecoded
 {
     std::vector<std::vector<std::string>> lines;
-    json_value                            bits   = json_value::array();
-    json_value                            fields = json_value::array();
-    json_value                            equals = json_value::array();
-    wide                                  named;
-    wide                                  unnamed;
+    DJsonValue                            bits = DJsonValue::array();
+
+    DJsonValue                            fields = DJsonValue::array();
+
+    DJsonValue                            equals = DJsonValue::array();
+
+    DWide named;
+    DWide unnamed;
 };
 
-/*
-values_named
-  The names a range's values have where the field holds what it holds.
-*/
-std::vector<std::string> values_named(
-    const resolution&   _resolution,
-    const resolved_row& _range,
-    const wide&         _field
+/**
+ * @brief Lists the names a range's values have where the field holds what it
+ *        holds.
+ *
+ * @param[in] _resolution  the sheet's resolution.
+ * @param[in] _range       the range.
+ * @param[in] _field       what the field holds.
+ * @return the names.
+ *
+ * The names a range's values have where the field holds what it holds.
+ */
+std::vector<std::string>
+values_named(
+    const DResolution&  _resolution,
+    const DResolvedRow& _range,
+    const DWide&        _field
 )
 {
     std::vector<std::string> names;
 
-    for (const resolved_row& value : _resolution.rows)
+    // each value placed in the range
+    for (const DResolvedRow& value : _resolution.rows)
     {
-        if ( (value.kind == row_kind::symbol)       &&
-             (value.def == def_kind::field_value)   &&
-             (value.field == _range.id)             &&
-             (value.error.empty())                  &&
+        // a value of the range, resolved, that the bits hold
+        if ( (value.kind == DRowKind::symbol)     &&
+             (value.def == DDefKind::field_value) &&
+             (value.field == _range.id)           &&
+             (value.error.empty())                &&
              (value.bits.slice(_range.span_lsb,
                                _range.span_width) == _field) )
         {
@@ -645,180 +911,256 @@ std::vector<std::string> values_named(
     return names;
 }
 
-/*
-decode_range
-  A range's field in the value - a line and an object - unless it is zero
-and zero has no name, which says nothing.
-*/
-void decode_range(
-    const resolution&   _resolution,
-    const resolved_row& _range,
-    const wide&         _value,
-    decoded&            _made
+/**
+ * @brief Decodes a range's field in a value - a line and an object - unless it
+ *        is zero and zero has no name.
+ *
+ * @param[in]     _resolution  the sheet's resolution.
+ * @param[in]     _range       the range.
+ * @param[in]     _value       the value.
+ * @param[in,out] _made        what is found, added to.
+ *
+ * A range's field in the value - a line and an object - unless it is zero and
+ * zero has no name, which says nothing.
+ */
+void
+decode_range(
+    const DResolution&  _resolution,
+    const DResolvedRow& _range,
+    const DWide&        _value,
+    DDecoded&           _made
 )
 {
-    const wide field = _value.slice(_range.span_lsb, _range.span_width);
-    const std::vector<std::string> names = values_named(_resolution, _range,
+    const DWide                    field = _value.slice(_range.span_lsb,
+                                                        _range.span_width);
+    const std::vector<std::string> names = values_named(_resolution,
+                                                        _range,
                                                         field);
 
-    _made.named |= wide::run(_range.span_lsb, _range.span_width);
+    _made.named |= DWide::run(_range.span_lsb,
+                              _range.span_width);
 
-    if ( (!field.any()) && names.empty() )
+    // nothing set, and no value named
+    if ( (!field.any()) &&
+         (names.empty()) )
     {
         return;
     }
 
-    json_value  range = json_value::object();
-    json_value  said  = json_value::array();
-    std::string text  = hex_of(field, _range.span_width);
+    DJsonValue  range = DJsonValue::object();
+    DJsonValue  said  = DJsonValue::array();
+    std::string text  = hex_of(field,
+                               _range.span_width);
 
+    // each value's name
     for (const std::string& name : names)
     {
         text += " " + name;
-        said.push(json_value::string(name));
+        said.push(DJsonValue::string(name));
     }
 
     _made.lines.push_back({ _range.full,
-                            runs_text(wide::run(_range.span_lsb,
-                                                _range.span_width), 4),
+                            runs_text(DWide::run(_range.span_lsb,
+                                                 _range.span_width),
+                                      4),
                             text });
-    range.set("name", json_value::string(_range.full));
-    range.set("value", json_value::string(hex_of(field, _range.span_width)));
-    range.set("names", std::move(said));
+    range.set("name",
+              DJsonValue::string(_range.full));
+    range.set("value",
+              DJsonValue::string(hex_of(field,
+                                        _range.span_width)));
+    range.set("names",
+              std::move(said));
     _made.fields.push(std::move(range));
 
     return;
 }
 
-/*
-decode_row
-  One symbol that resolved: a bit set, a range's field, or a literal or an
-expression the whole value is.
-*/
-void decode_row(
-    const resolution&   _resolution,
-    const resolved_row& _row,
-    const wide&         _value,
-    decoded&            _made
+/**
+ * @brief Decodes one symbol that resolved: a bit set, a range's field, or a
+ *        literal or an expression the whole value is.
+ *
+ * @param[in]     _resolution  the sheet's resolution.
+ * @param[in]     _row         the resolved row.
+ * @param[in]     _value       the value.
+ * @param[in,out] _made        what is found, added to.
+ *
+ * One symbol that resolved: a bit set, a range's field, or a literal or an
+ * expression the whole value is.
+ */
+void
+decode_row(
+    const DResolution&  _resolution,
+    const DResolvedRow& _row,
+    const DWide&        _value,
+    DDecoded&           _made
 )
 {
-    if ( (_row.def == def_kind::bit) &&
+    // a bit
+    if ( (_row.def == DDefKind::bit) &&
          (_row.span_lsb >= 0) )
     {
         _made.named.set(_row.span_lsb);
 
+        // set
         if (_value.test(_row.span_lsb))
         {
             _made.lines.push_back({ _row.full,
                                     "bit " + std::to_string(_row.span_lsb),
                                     "set" });
-            _made.bits.push(json_value::string(_row.full));
+            _made.bits.push(DJsonValue::string(_row.full));
         }
     }
-    else if ( (_row.def == def_kind::range) &&
+    else if ( (_row.def == DDefKind::range) &&
               (_row.span_lsb >= 0)          &&
               (_row.span_width > 0) )
     {
-        decode_range(_resolution, _row, _value, _made);
+        decode_range(_resolution,
+                     _row,
+                     _value,
+                     _made);
     }
-    else if ( ( (_row.def == def_kind::literal) ||
-                (_row.def == def_kind::expression) ) &&
-              (_row.has_value)                         &&
+    else if ( ( (_row.def == DDefKind::literal) ||
+                (_row.def == DDefKind::expression) ) &&
+              (_row.has_value)                       &&
               (_row.bits == _value) )
     {
-        _made.equals.push(json_value::string(_row.full));
+        _made.equals.push(DJsonValue::string(_row.full));
     }
 
     return;
 }
 
-/*
-decode_value
-  Each symbol that resolved, decoded; then the symbols equal to the whole,
-and the bits no bit or range covers.
-*/
-decoded decode_value(
-    const resolution& _resolution,
-    const wide&       _value
+/**
+ * @brief Decodes a value: each symbol that resolved, then the symbols equal to
+ *        the whole, and the bits no bit or range covers.
+ *
+ * @param[in] _resolution  the sheet's resolution.
+ * @param[in] _value       the value.
+ * @return what was found.
+ *
+ * Each symbol that resolved, decoded; then the symbols equal to the whole, and
+ * the bits no bit or range covers.
+ */
+DDecoded
+decode_value(
+    const DResolution& _resolution,
+    const DWide&       _value
 )
 {
-    decoded made;
+    DDecoded made;
 
-    for (const resolved_row& each : _resolution.rows)
+    // each symbol that resolved
+    for (const DResolvedRow& each : _resolution.rows)
     {
-        if ( (each.kind == row_kind::symbol) &&
+        // its part of the value
+        if ( (each.kind == DRowKind::symbol) &&
              (each.error.empty()) )
         {
-            decode_row(_resolution, each, _value, made);
+            decode_row(_resolution,
+                       each,
+                       _value,
+                       made);
         }
     }
 
     made.unnamed = _value;
 
+    // each set bit no symbol named
     for (int at = _value.next(0); at >= 0; at = _value.next(at + 1))
     {
-        made.unnamed.set(at, (!made.named.test(at)));
+        made.unnamed.set(at,
+                         (!made.named.test(at)));
     }
 
-    for (const json_value& each : made.equals.items)
+    // each symbol the whole value equals
+    for (const DJsonValue& each : made.equals.items)
     {
         made.lines.push_back({ "=", each.text, "" });
     }
 
+    // bits no symbol names
     if (made.unnamed.any())
     {
-        made.lines.push_back({ "(no symbol)", runs_text(made.unnamed, 8),
+        made.lines.push_back({ "(no symbol)", runs_text(made.unnamed,
+                                                        8),
                                "" });
     }
 
     return made;
 }
 
-/*
-decoded_object
-  What decode_value found, as decode's JSON gives it.
-*/
-json_value decoded_object(
-    const decoded& _found,
-    const wide&    _value,
-    int            _width
+/**
+ * @brief Writes what decode_value found, as decode's JSON gives it.
+ *
+ * @param[in] _found  what was found.
+ * @param[in] _value  the value.
+ * @param[in] _width  the sheet's width.
+ * @return the object.
+ *
+ * What decode_value found, as decode's JSON gives it.
+ */
+DJsonValue
+decoded_object(
+    const DDecoded& _found,
+    const DWide&    _value,
+    int             _width
 )
 {
-    json_value made = json_value::object();
+    DJsonValue made = DJsonValue::object();
 
-    made.set("value", json_value::string(hex_of(_value, _width)));
-    made.set("bits", _found.bits);
-    made.set("fields", _found.fields);
-    made.set("equals", _found.equals);
+    made.set("value",
+             DJsonValue::string(hex_of(_value,
+                                       _width)));
+    made.set("bits",
+             _found.bits);
+    made.set("fields",
+             _found.fields);
+    made.set("equals",
+             _found.equals);
     made.set("unnamed",
-             json_value::string(_found.unnamed.any()
-                                ? hex_of(_found.unnamed, _width)
+             DJsonValue::string(_found.unnamed.any()
+                                ? hex_of(_found.unnamed,
+                                         _width)
                                 : std::string()));
 
     return made;
 }
 
-/*
-read_values
-  Every VALUE read before anything is decoded, so a mistake in the last is
-found before any output.
-*/
-bool read_values(
-    kit::program&                   _program,
+/**
+ * @brief Reads every VALUE before anything is decoded, so a mistake in the last
+ *        is found before any output.
+ *
+ * @param[in,out] _program  the program, which says a usage error.
+ * @param[in]     _command  the command.
+ * @param[in]     _texts    the VALUE operands.
+ * @param[out]    _values   the values.
+ * @return `true` if every VALUE read; `false`, the usage error said, at the
+ *         first that does not.
+ */
+bool
+read_values(
+    kit::DProgram&                  _program,
     kit::command                    _command,
     const std::vector<std::string>& _texts,
-    std::vector<wide>&              _values
+    std::vector<DWide>&             _values
 )
 {
+    // each VALUE
     for (const std::string& each : _texts)
     {
-        wide        value;
+        DWide       value;
         bool        negative = false;
         std::string error;
 
-        if (!read_value(each, value, negative, error))
+        // not a value
+        if (!read_value(each,
+                        value,
+                        negative,
+                        error))
         {
-            (void)_program.usage_error(_command, error);
+            (void)_program.usage_error(_command,
+                                       error);
 
             return false;
         }
@@ -829,40 +1171,62 @@ bool read_values(
     return true;
 }
 
-/*
-run_decode
-  Each value decoded: its line and its table, each table row indented under
-it, or all of them as JSON; the answer is no when any sets a bit no symbol
-names.
-*/
-int run_decode(
-    kit::program&         _program,
+/**
+ * @brief Runs `decode`: each value decoded, as lines and tables or as JSON.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return D_CLI_EXIT_OK; D_CLI_EXIT_NO, when any sets a bit no symbol names; or
+ *         D_CLI_EXIT_TROUBLE, said.
+ *
+ * Each value decoded: its line and its table, each table row indented under it,
+ * or all of them as JSON; the answer is no when any sets a bit no symbol names.
+ */
+int
+run_decode(
+    kit::DProgram&        _program,
     kit::command          _command,
-    const decode_request& _request
+    const DDecodeRequest& _request
 )
 {
-    bool              json = false;
-    source            read;
-    std::vector<wide> values;
+    bool               json = false;
+    DSource            read;
+    std::vector<DWide> values;
 
-    if ( (!json_or_text(_program, _command, _request.format, json))    ||
-         (!read_source(_program, _request.sheet, read))                 ||
-         (!read_values(_program, _command, _request.values, values)) )
+    // a --format word it does not take, a VALUE that does not read, or the
+    // sheet could not be read
+    if ( (!json_or_text(_program,
+                        _command,
+                        _request.format,
+                        json)) ||
+         (!read_source(_program,
+                       _request.sheet,
+                       read))  ||
+         (!read_values(_program,
+                       _command,
+                       _request.values,
+                       values)) )
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const resolution resolved = resolve(read.doc);
-    json_value       all      = json_value::array();
-    int              status   = D_CLI_EXIT_OK;
+    const DResolution resolved = resolve(read.doc);
+    DJsonValue        all      = DJsonValue::array();
+    int               status   = D_CLI_EXIT_OK;
 
-    for (const wide& each : values)
+    // each value, decoded
+    for (const DWide& each : values)
     {
-        decoded found = decode_value(resolved, each);
+        DDecoded found = decode_value(resolved,
+                                      each);
 
         status = found.unnamed.any() ? D_CLI_EXIT_NO : status;
-        all.push(decoded_object(found, each, read.doc.width));
+        all.push(decoded_object(found,
+                                each,
+                                read.doc.width));
 
+        // each line, indented under its value
         for (std::vector<std::string>& line : found.lines)
         {
             line.front() = INDENT + line.front();
@@ -871,53 +1235,63 @@ int run_decode(
         // text as it is found, so it comes in step with any diagnostic
         if (!json)
         {
-            emit(_program, hex_of(each, read.doc.width) + "\n" +
-                           table(found.lines));
+            emit(_program,
+                 hex_of(each,
+                        read.doc.width) + "\n" +
+                 table(found.lines));
         }
     }
 
-    emit(_program, json ? write_json(all) : std::string());
+    emit(_program,
+         json ? write_json(all) : std::string());
 
     return status;
 }
-
 
 //------------------------------------------------------------------------------
 // eval
 //------------------------------------------------------------------------------
 
-// eval_request
+// DEvalRequest
 //   struct: what `eval` was asked.
-struct eval_request
+struct DEvalRequest
 {
     std::string              sheet;
     std::vector<std::string> expressions;
     std::string              format = "text";
 };
 
-/*
-symbol_bits
-  A name in an expression: a macro name, or a symbol's own name where one
-symbol has it - as row_named takes them, but quietly, the evaluator saying
-what went wrong.
-*/
-bool symbol_bits(
-    const resolution&  _resolution,
+/**
+ * @brief The bits a name in an expression stands for.
+ *
+ * @param[in]  _resolution  the sheet's resolution.
+ * @param[in]  _name        the name: a macro name, or a symbol's own name where
+ *                          one symbol has it, as row_named takes them.
+ * @param[out] _value       the symbol's bits.
+ * @param[out] _error       why the name stands for nothing.
+ * @return `true` if the name is a symbol with a value; quietly `false`
+ *         otherwise, the evaluator saying what went wrong.
+ */
+bool
+symbol_bits(
+    const DResolution& _resolution,
     const std::string& _name,
-    wide&              _value,
+    DWide&             _value,
     std::string&       _error
 )
 {
     const auto          exact = _resolution.by_full.find(_name);
-    const resolved_row* found = (exact != _resolution.by_full.end())
+    const DResolvedRow* found = (exact != _resolution.by_full.end())
                                 ? _resolution.find(exact->second)
                                 : nullptr;
     int                 count = 0;
 
-    for (const resolved_row& each : _resolution.rows)
+    // each symbol of the name
+    for (const DResolvedRow& each : _resolution.rows)
     {
-        if ( (found == nullptr)                 &&
-             (each.kind == row_kind::symbol)    &&
+        // named so: kept while it is the only one
+        if ( (found == nullptr)              &&
+             (each.kind == DRowKind::symbol) &&
              (each.local == _name) )
         {
             ++count;
@@ -930,7 +1304,8 @@ bool symbol_bits(
                " symbols; use the macro name"
            : (found == nullptr)
              ? "unknown name '" + _name + "'"
-           : ( (!found->error.empty()) || (!found->has_value) )
+           : ( (!found->error.empty()) ||
+               (!found->has_value) )
              ? found->full + " has no value"
              : std::string();
     _value = _error.empty() ? found->bits : _value;
@@ -938,37 +1313,46 @@ bool symbol_bits(
     return _error.empty();
 }
 
-/*
-eval_one
-  One expression parsed and evaluated over the sheet's symbols, within its
-width: its object for the JSON, and its text - hex, decimal while it fits
-64 bits, binary, and the bits it sets - or the error of one that does not
-evaluate, said, and false.
-*/
-bool eval_one(
-    kit::program&      _program,
+/**
+ * @brief Parses and evaluates one expression over the sheet's symbols, within
+ *        its width.
+ *
+ * @param[in,out] _program  the program, which says an error.
+ * @param[in]     _text     the expression.
+ * @param[in]     _lookup   the names' values.
+ * @param[in]     _width    the sheet's width.
+ * @param[out]    _object   the result, for the JSON.
+ * @param[out]    _shown    the result as text: hex, decimal while it fits 64
+ *                          bits, binary, and the bits it sets.
+ * @return `true` if it evaluated; `false`, the error said, if not.
+ */
+bool
+eval_one(
+    kit::DProgram&     _program,
     const std::string& _text,
-    const wide_lookup& _lookup,
+    const DWideLookup& _lookup,
     int                _width,
-    json_value&        _object,
+    DJsonValue&        _object,
     std::string&       _shown
 )
 {
-    const wide_evaluation found = evaluate_wide(parse_expression(_text),
-                                                _lookup, _width);
+    const DWideEvaluation found = evaluate_wide(parse_expression(_text),
+                                                _lookup,
+                                                _width);
 
     // not a value: the answer is no
     if (!found.ok)
     {
-        _program.report(kit::severity::error,
+        _program.report(kit::DSeverity::error,
                         "'" + _text + "': " + found.error);
 
         return false;
     }
 
+    // a shift went past the width: warned
     if (found.overshift)
     {
-        _program.report(kit::severity::warning,
+        _program.report(kit::DSeverity::warning,
                         "'" + _text + "': a shift past the sheet's width "
                         "gave zero");
     }
@@ -977,61 +1361,94 @@ bool eval_one(
     const std::string decimal = narrow ? format_dec(found.value.low())
                                        : std::string("-");
 
-    _object = json_value::object();
-    _object.set("expression", json_value::string(_text));
-    _object.set("hex", json_value::string(hex_of(found.value, _width)));
-    _object.set("decimal", json_value::string(narrow ? decimal
-                                                     : std::string()));
-    _object.set("binary", json_value::string(binary_of(found.value)));
-    _object.set("bits", json_value::string(runs_text(found.value, 8)));
+    _object = DJsonValue::object();
+    _object.set("expression",
+                DJsonValue::string(_text));
+    _object.set("hex",
+                DJsonValue::string(hex_of(found.value,
+                                          _width)));
+    _object.set("decimal",
+                DJsonValue::string(narrow ? decimal
+                                          : std::string()));
+    _object.set("binary",
+                DJsonValue::string(binary_of(found.value)));
+    _object.set("bits",
+                DJsonValue::string(runs_text(found.value,
+                                             8)));
     _shown = _text + "\n" +
              table({ { INDENT + std::string("hex"),
-                       hex_of(found.value, _width) },
+                       hex_of(found.value,
+                              _width) },
                      { INDENT + std::string("decimal"), decimal },
                      { INDENT + std::string("binary"),
                        binary_of(found.value) },
                      { INDENT + std::string("bits"),
-                       runs_text(found.value, 8) } });
+                       runs_text(found.value,
+                                 8) } });
 
     return true;
 }
 
-/*
-run_eval
-  Each expression evaluated in turn, its text written as it is found, or
-all of them as JSON; the answer is no when any does not evaluate.
-*/
-int run_eval(
-    kit::program&       _program,
+/**
+ * @brief Runs `eval`: each expression evaluated in turn, as text or as JSON.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return D_CLI_EXIT_OK; D_CLI_EXIT_NO, when any does not evaluate; or
+ *         D_CLI_EXIT_TROUBLE, said.
+ *
+ * Each expression evaluated in turn, its text written as it is found, or all of
+ * them as JSON; the answer is no when any does not evaluate.
+ */
+int
+run_eval(
+    kit::DProgram&      _program,
     kit::command        _command,
-    const eval_request& _request
+    const DEvalRequest& _request
 )
 {
-    bool   json = false;
-    source read;
+    bool    json = false;
+    DSource read;
 
-    if ( (!json_or_text(_program, _command, _request.format, json)) ||
-         (!read_source(_program, _request.sheet, read)) )
+    // a --format word it does not take, or the sheet could not be read
+    if ( (!json_or_text(_program,
+                        _command,
+                        _request.format,
+                        json)) ||
+         (!read_source(_program,
+                       _request.sheet,
+                       read)) )
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const resolution  resolved = resolve(read.doc);
-    const wide_lookup lookup   = [&resolved](const std::string& _name,
-                                             wide&              _value,
+    const DResolution resolved = resolve(read.doc);
+    const DWideLookup lookup   = [&resolved](const std::string& _name,
+                                             DWide&             _value,
                                              std::string&       _error)
     {
-        return symbol_bits(resolved, _name, _value, _error);
+        return symbol_bits(resolved,
+                           _name,
+                           _value,
+                           _error);
     };
-    json_value        all      = json_value::array();
+    DJsonValue        all      = DJsonValue::array();
     int               status   = D_CLI_EXIT_OK;
 
+    // each expression
     for (const std::string& each : _request.expressions)
     {
-        json_value  object;
+        DJsonValue  object;
         std::string shown;
 
-        if (!eval_one(_program, each, lookup, read.doc.width, object, shown))
+        // it did not evaluate
+        if (!eval_one(_program,
+                      each,
+                      lookup,
+                      read.doc.width,
+                      object,
+                      shown))
         {
             status = D_CLI_EXIT_NO;
 
@@ -1039,22 +1456,23 @@ int run_eval(
         }
 
         all.push(std::move(object));
-        emit(_program, json ? std::string() : shown);
+        emit(_program,
+             json ? std::string() : shown);
     }
 
-    emit(_program, json ? write_json(all) : std::string());
+    emit(_program,
+         json ? write_json(all) : std::string());
 
     return status;
 }
-
 
 //------------------------------------------------------------------------------
 // convert
 //------------------------------------------------------------------------------
 
-// convert_request
+// DConvertRequest
 //   struct: what `convert` was asked.
-struct convert_request
+struct DConvertRequest
 {
     std::string sheet;
     std::string to  = "sheet";
@@ -1062,29 +1480,49 @@ struct convert_request
     std::string date;
 };
 
-/*
-run_convert
-  The sheet in another shape, whole, to a file or the output.
-*/
-int run_convert(
-    kit::program&          _program,
+/**
+ * @brief Runs `convert`: the sheet in another shape, whole, to a file or the
+ *        output.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * The sheet in another shape, whole, to a file or the output.
+ */
+int
+run_convert(
+    kit::DProgram&         _program,
     kit::command           _command,
-    const convert_request& _request
+    const DConvertRequest& _request
 )
 {
-    const int   shape  = choice_of(_request.to, SHAPES);
+    const int   shape  = choice_of(_request.to,
+                                   SHAPES);
     std::string date;
-    source      read;
+    DSource     read;
     int         status = D_CLI_EXIT_OK;
 
+    // a shape it does not take
     if (shape < 0)
     {
-        return bad_word(_program, _command, "--to", _request.to, SHAPES);
+        return bad_word(_program,
+                        _command,
+                        "--to",
+                        _request.to,
+                        SHAPES);
     }
 
-    if ( (date_given(_program, _command, _request.date, date) !=
+    // a --date it does not take, or the sheet could not be read
+    if ( (date_given(_program,
+                     _command,
+                     _request.date,
+                     date) !=
           D_CLI_EXIT_OK) ||
-         (!read_source(_program, _request.sheet, read)) )
+         (!read_source(_program,
+                       _request.sheet,
+                       read)) )
     {
         return D_CLI_EXIT_TROUBLE;
     }
@@ -1092,84 +1530,105 @@ int run_convert(
     (void)write_or_say(_program,
                        _request.out,
                        sheet_text(read.doc,
-                                  static_cast<json_shape>(shape),
+                                  static_cast<DJsonShape>(shape),
                                   date),
                        status);
 
     return status;
 }
 
-
 //------------------------------------------------------------------------------
 // examples
 //------------------------------------------------------------------------------
 
-// examples_request
+// DExamplesRequest
 //   struct: what `examples` was asked.
-struct examples_request
+struct DExamplesRequest
 {
     std::string format = "text";
 };
 
-/*
-examples_object
-  Every example, as examples' JSON gives them.
-*/
-json_value examples_object(
-    const std::vector<example_info>& _all
+/**
+ * @brief Writes every example as examples' JSON gives them.
+ *
+ * @param[in] _all  the examples.
+ * @return the JSON.
+ *
+ * Every example, as examples' JSON gives them.
+ */
+DJsonValue
+examples_object(
+    const std::vector<DExampleInfo>& _all
 )
 {
-    json_value list = json_value::array();
+    DJsonValue list = DJsonValue::array();
 
-    for (const example_info& each : _all)
+    // each example, as JSON
+    for (const DExampleInfo& each : _all)
     {
-        json_value made = json_value::object();
+        DJsonValue made = DJsonValue::object();
 
-        made.set("name", json_value::string(each.name));
-        made.set("title", json_value::string(each.title));
-        made.set("shelf", json_value::string(each.shelf));
-        made.set("width", json_value::number(each.width));
+        made.set("name",
+                 DJsonValue::string(each.name));
+        made.set("title",
+                 DJsonValue::string(each.title));
+        made.set("shelf",
+                 DJsonValue::string(each.shelf));
+        made.set("width",
+                 DJsonValue::number(each.width));
         list.push(std::move(made));
     }
 
     return list;
 }
 
-/*
-examples_text
-  The examples by shelf, each shelf as the File menu lists it, in the order
-the first of each comes: a heading, then a line for each, its width
-right-aligned - one table, so every shelf's columns line up.
-*/
-std::string examples_text(
-    const std::vector<example_info>& _all
+/**
+ * @brief Writes the examples by shelf, as the File menu lists them.
+ *
+ * @param[in] _all  the examples.
+ * @return the text.
+ *
+ * The examples by shelf, each shelf as the File menu lists it, in the order the
+ * first of each comes: a heading, then a line for each, its width
+ * right-aligned - one table, so every shelf's columns line up.
+ */
+std::string
+examples_text(
+    const std::vector<DExampleInfo>& _all
 )
 {
     std::vector<std::string>              shelves;
     std::vector<std::vector<std::string>> cells;
 
-    for (const example_info& each : _all)
+    // each example's shelf, once
+    for (const DExampleInfo& each : _all)
     {
-        if (choice_of(each.shelf, shelves) < 0)
+        // a shelf not yet listed
+        if (choice_of(each.shelf,
+                      shelves) < 0)
         {
             shelves.push_back(each.shelf);
         }
     }
 
+    // each shelf, with its examples
     for (const std::string& shelf : shelves)
     {
         cells.push_back({ shelf + ":" });
 
-        for (const example_info& each : _all)
+        // each example
+        for (const DExampleInfo& each : _all)
         {
             const std::string bits = std::to_string(each.width);
 
+            // on the shelf
             if (each.shelf == shelf)
             {
                 cells.push_back({ "  " + each.name,
                                   std::string((bits.size() < 5u)
                                               ? (5u - bits.size())
-                                              : 0u, ' ') + bits + " bits",
+                                              : 0u,
+                                              ' ') + bits + " bits",
                                   each.title });
             }
         }
@@ -1178,95 +1637,147 @@ std::string examples_text(
     return table(cells);
 }
 
-/*
-run_examples
-  The built-in examples, as text or as JSON.
-*/
-int run_examples(
-    kit::program&           _program,
+/**
+ * @brief Runs `examples`: the built-in examples, as text or as JSON.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * The built-in examples, as text or as JSON.
+ */
+int
+run_examples(
+    kit::DProgram&          _program,
     kit::command            _command,
-    const examples_request& _request
+    const DExamplesRequest& _request
 )
 {
     bool json = false;
 
-    if (!json_or_text(_program, _command, _request.format, json))
+    // a --format word it does not take
+    if (!json_or_text(_program,
+                      _command,
+                      _request.format,
+                      json))
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    emit(_program, json ? write_json(examples_object(example_list()))
-                        : examples_text(example_list()));
+    emit(_program,
+         json ? write_json(examples_object(example_list()))
+              : examples_text(example_list()));
 
     return D_CLI_EXIT_OK;
 }
-
 
 //------------------------------------------------------------------------------
 // gen
 //------------------------------------------------------------------------------
 
-/*
-gen_files
-  The files beside the header - the bitfield and the export - each asked
-for; false, the error said and `_status` set, at the first not written.
-*/
-bool gen_files(
-    kit::program&      _program,
+/**
+ * @brief Writes the files beside the header that were asked for: the bitfield
+ *        and the export.
+ *
+ * @param[in,out] _program   the program, which says an error.
+ * @param[in]     _command   the command.
+ * @param[in]     _request   what gen was asked.
+ * @param[in]     _read      the sheet, as it was read.
+ * @param[in]     _resolved  the sheet's resolution.
+ * @param[in]     _header    the header written.
+ * @param[out]    _status    trouble, at the first file not written.
+ * @return `true` if every file asked for was written.
+ */
+bool
+gen_files(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const gen_request& _request,
-    const source&      _read,
-    const resolution&  _resolved,
-    const generated&   _header,
+    const DGenRequest& _request,
+    const DSource&     _read,
+    const DResolution& _resolved,
+    const DGenerated&  _header,
     int&               _status
 )
 {
-    return ( (!given(_command, "--bitfield")) ||
-             write_or_say(_program, _request.bitfield,
-                          write_bitfield(_read.doc), _status) ) &&
-           ( (!given(_command, "--export")) ||
-             write_or_say(_program, _request.everything,
-                          write_export(_read.doc, _resolved, _header),
-                          _status) );
+    return ( ( (!given(_command,
+                       "--bitfield")) ||
+               (write_or_say(_program,
+                             _request.bitfield,
+                             write_bitfield(_read.doc),
+                             _status)) ) &&
+             ( (!given(_command,
+                       "--export")) ||
+               (write_or_say(_program,
+                             _request.everything,
+                             write_export(_read.doc,
+                                          _resolved,
+                                          _header),
+                             _status)) ) );
 }
 
-/*
-gen_write
-  The header, to its file or the output - the output only when no JSON
-file was asked for alone - then the self-test, which includes the header
-by its file's name.
-*/
-int gen_write(
-    kit::program&      _program,
+/**
+ * @brief Writes the header, to its file or the output, then the self-test,
+ *        which includes the header by its file's name.
+ *
+ * @param[in,out] _program   the program, which says a failure.
+ * @param[in]     _command   the command.
+ * @param[in]     _request   the request, as parsed.
+ * @param[in]     _read      the sheet read, and where it came from.
+ * @param[in]     _resolved  its resolution.
+ * @param[in]     _header    the header made.
+ * @param[in]     _status    the status so far.
+ * @return `_status`; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * The header, to its file or the output - the output only when no JSON file was
+ * asked for alone - then the self-test, which includes the header by its file's
+ * name.
+ */
+int
+gen_write(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const gen_request& _request,
-    const source&      _read,
-    const resolution&  _resolved,
-    const generated&   _header,
+    const DGenRequest& _request,
+    const DSource&     _read,
+    const DResolution& _resolved,
+    const DGenerated&  _header,
     int                _status
 )
 {
-    const bool to_file    = given(_command, "--out");
-    const bool json_alone = ( given(_command, "--bitfield") ||
-                              given(_command, "--export") );
+    const bool to_file    = given(_command,
+                                  "--out");
+    const bool json_alone = ( (given(_command,
+                                     "--bitfield")) ||
+                              (given(_command,
+                                     "--export")) );
     int        status     = _status;
 
+    // no file and not only JSON: the header on the output
     if ( (!to_file) &&
          (!json_alone) )
     {
-        emit(_program, _header.text);
+        emit(_program,
+             _header.text);
     }
 
+    // a file asked for, and not written
     if ( (to_file) &&
-         (!write_or_say(_program, _request.out, _header.text, status)) )
+         (!write_or_say(_program,
+                        _request.out,
+                        _header.text,
+                        status)) )
     {
         return status;
     }
 
-    if (given(_command, "--self-test"))
+    // a self-test asked for: written
+    if (given(_command,
+              "--self-test"))
     {
-        (void)write_or_say(_program, _request.self_test,
-                           self_test(_read.doc, _resolved,
+        (void)write_or_say(_program,
+                           _request.self_test,
+                           self_test(_read.doc,
+                                     _resolved,
                                      _read.doc.gen.file_name),
                            status);
     }
@@ -1276,56 +1787,68 @@ int gen_write(
 
 }  // anonymous namespace
 
-
 /*
 add_gen_options
   The options bitwisedom-gen took, each bound to the request, and described
 as help and the grammar say them.
 */
-void add_gen_options(
+void
+add_gen_options(
     kit::command _command,
-    gen_request& _request
+    DGenRequest& _request
 )
 {
-    _command.add_option("-o,--out", _request.out,
+    _command.add_option("-o,--out",
+                        _request.out,
                         "write the header to FILE; standard output by "
                         "default")
             .type_name("FILE");
-    _command.add_option("--self-test", _request.self_test,
+    _command.add_option("--self-test",
+                        _request.self_test,
                         "write the header's self-test to FILE: it compiles "
                         "only if every macro has the sheet's value")
             .type_name("FILE");
-    _command.add_option("--bitfield", _request.bitfield,
+    _command.add_option("--bitfield",
+                        _request.bitfield,
                         "write the sheet as a bitfield to FILE as well")
             .type_name("FILE");
-    _command.add_option("--export", _request.everything,
+    _command.add_option("--export",
+                        _request.everything,
                         "write everything about the sheet to FILE as well")
             .type_name("FILE");
-    _command.add_option("--lang", _request.lang,
+    _command.add_option("--lang",
+                        _request.lang,
                         "the header's language: c or cpp")
             .type_name("LANG")
             .default_str("the sheet's");
-    _command.add_option("--form", _request.form, "macros, or C++ constants")
+    _command.add_option("--form",
+                        _request.form,
+                        "macros, or C++ constants")
             .type_name("FORM")
             .default_str("the sheet's");
-    _command.add_option("--style", _request.style,
+    _command.add_option("--style",
+                        _request.style,
                         "the header's style: djinterp or plain")
             .type_name("STYLE")
             .default_str("the sheet's");
-    _command.add_option("--level", _request.level,
+    _command.add_option("--level",
+                        _request.level,
                         "the language level: " + word_list(level_words()))
             .type_name("LEVEL")
             .default_str("the sheet's");
-    _command.add_option("--word", _request.word,
+    _command.add_option("--word",
+                        _request.word,
                         "a wide sheet's array words: 8, 16, 32 or 64 bits")
             .type_name("BITS")
             .default_str("the sheet's");
-    _command.add_option("--date", _request.date,
+    _command.add_option("--date",
+                        _request.date,
                         "the banner's date, so a build writes the same bytes "
                         "every day")
             .type_name("YYYY.MM.DD")
             .default_str("today's");
-    _command.add_flag("--check", _request.check,
+    _command.add_flag("--check",
+                      _request.check,
                       "report the sheet's issues; write nothing");
 
     return;
@@ -1337,32 +1860,44 @@ run_gen
 over it, its issues; then the files, the header named for the file it goes
 to.
 */
-int run_gen(
-    kit::program&      _program,
+int
+run_gen(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const gen_request& _request
+    const DGenRequest& _request
 )
 {
-    const std::string operand = given(_command, "--example")
+    const std::string operand = given(_command,
+                                      "--example")
                                 ? ("example:" + _request.example)
                                 : _request.sheet;
     std::string       date;
-    source            read;
+    DSource           read;
 
-    if ( (date_given(_program, _command, _request.date, date) !=
-          D_CLI_EXIT_OK)                                          ||
-         (!read_source(_program, operand, read))                  ||
-         (apply_settings(_program, _command, _request, read.doc.gen) !=
+    // a --date it does not take, or the sheet could not be read
+    if ( (date_given(_program,
+                     _command,
+                     _request.date,
+                     date) !=
+          D_CLI_EXIT_OK)      ||
+         (!read_source(_program,
+                       operand,
+                       read)) ||
+         (apply_settings(_program,
+                         _command,
+                         _request,
+                         read.doc.gen) !=
           D_CLI_EXIT_OK) )
     {
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const resolution resolved = resolve(read.doc);
-    int              status   = (report_issues(_program, operand,
-                                               resolved) > 0)
-                                ? D_CLI_EXIT_NO
-                                : D_CLI_EXIT_OK;
+    const DResolution resolved = resolve(read.doc);
+    int               status   = (report_issues(_program,
+                                                operand,
+                                                resolved) > 0)
+                                 ? D_CLI_EXIT_NO
+                                 : D_CLI_EXIT_OK;
 
     // the issues alone
     if (_request.check)
@@ -1371,199 +1906,266 @@ int run_gen(
     }
 
     // the header is named for the file it is written to
-    if ( given(_command, "--out") &&
+    if ( (given(_command,
+                "--out")) &&
          (!kit::is_standard(_request.out)) )
     {
         read.doc.gen.file_name = file_name_of(_request.out);
     }
 
-    const generated header = generate(read.doc, resolved, date);
+    const DGenerated header = generate(read.doc,
+                                       resolved,
+                                       date);
 
-    report_lines(_program, static_cast<int>(kit::severity::note), operand,
+    report_lines(_program,
+                 static_cast<int>(kit::DSeverity::note),
+                 operand,
                  header.notes);
 
-    return gen_files(_program, _command, _request, read, resolved, header,
+    return gen_files(_program,
+                     _command,
+                     _request,
+                     read,
+                     resolved,
+                     header,
                      status)
-           ? gen_write(_program, _command, _request, read, resolved, header,
+           ? gen_write(_program,
+                       _command,
+                       _request,
+                       read,
+                       resolved,
+                       header,
                        status)
            : status;
 }
 
-
 namespace
 {
 
-/*
-define_gen_check
-  gen and check.
-*/
-void define_gen_check(
-    kit::program& _program
+/**
+ * @brief Defines `gen` and `check`.
+ *
+ * @param[in,out] _program  the program.
+ *
+ * gen and check.
+ */
+void
+define_gen_check(
+    kit::DProgram& _program
 )
 {
-    const auto   gens = std::make_shared<gen_request>();
+    const auto   gens = std::make_shared<DGenRequest>();
     kit::command gen  = _program.add_command(
         "gen",
         "write a sheet's header, in C or C++",
-        [gens](kit::program& _p, kit::command _c)
+        [gens](kit::DProgram& _p, kit::command _c)
         {
-            return run_gen(_p, _c, *gens);
+            return run_gen(_p,
+                           _c,
+                           *gens);
         });
 
-    gen.group(READING);
-    gen.add_option("SHEET", gens->sheet,
+    gen.group(reading);
+    gen.add_option("SHEET",
+                   gens->sheet,
                    "the sheet: a sheet file, a bitfield or an export; "
                    "example:NAME for a built-in example; - for standard "
                    "input")
        .required();
-    add_gen_options(gen, *gens);
+    add_gen_options(gen,
+                    *gens);
 
-    const auto   checks = std::make_shared<check_request>();
+    const auto   checks = std::make_shared<DCheckRequest>();
     kit::command check  = _program.add_command(
         "check",
         "report every issue of every sheet; write nothing else",
-        [checks](kit::program& _p, kit::command _c)
+        [checks](kit::DProgram& _p, kit::command _c)
         {
-            return run_check(_p, _c, *checks);
+            return run_check(_p,
+                             _c,
+                             *checks);
         });
 
-    check.group(READING);
-    check.add_option("SHEET", checks->sheets, "the sheets, as gen reads one")
+    check.group(reading);
+    check.add_option("SHEET",
+                     checks->sheets,
+                     "the sheets, as gen reads one")
          .required();
-    add_format(check, checks->format);
+    add_format(check,
+               checks->format);
 
     return;
 }
 
-/*
-define_show_decode
-  show and decode.
-*/
-void define_show_decode(
-    kit::program& _program
+/**
+ * @brief Defines `show` and `decode`.
+ *
+ * @param[in,out] _program  the program.
+ *
+ * show and decode.
+ */
+void
+define_show_decode(
+    kit::DProgram& _program
 )
 {
-    const auto   shows = std::make_shared<show_request>();
+    const auto   shows = std::make_shared<DShowRequest>();
     kit::command show  = _program.add_command(
         "show",
         "list every row as it resolves: name, kind, bits and value",
-        [shows](kit::program& _p, kit::command _c)
+        [shows](kit::DProgram& _p, kit::command _c)
         {
-            return run_show(_p, _c, *shows);
+            return run_show(_p,
+                            _c,
+                            *shows);
         });
 
-    show.group(READING);
-    show.add_option("SHEET", shows->sheet, "the sheet, as gen reads one")
+    show.group(reading);
+    show.add_option("SHEET",
+                    shows->sheet,
+                    "the sheet, as gen reads one")
         .required();
-    add_format(show, shows->format);
+    add_format(show,
+               shows->format);
 
-    const auto   decodes = std::make_shared<decode_request>();
+    const auto   decodes = std::make_shared<DDecodeRequest>();
     kit::command decode  = _program.add_command(
         "decode",
         "say what values hold: each bit set, each field's value and its name",
-        [decodes](kit::program& _p, kit::command _c)
+        [decodes](kit::DProgram& _p, kit::command _c)
         {
-            return run_decode(_p, _c, *decodes);
+            return run_decode(_p,
+                              _c,
+                              *decodes);
         });
 
-    decode.group(READING);
-    decode.add_option("SHEET", decodes->sheet, "the sheet, as gen reads one")
+    decode.group(reading);
+    decode.add_option("SHEET",
+                      decodes->sheet,
+                      "the sheet, as gen reads one")
           .required();
-    decode.add_option("VALUE", decodes->values,
+    decode.add_option("VALUE",
+                      decodes->values,
                       "a value: 42, 0x2A, 0o52 or 0b101010, `_` between "
                       "digits")
           .required();
-    add_format(decode, decodes->format);
+    add_format(decode,
+               decodes->format);
 
     return;
 }
 
-/*
-define_eval_convert
-  eval and convert.
-*/
-void define_eval_convert(
-    kit::program& _program
+/**
+ * @brief Defines `eval` and `convert`.
+ *
+ * @param[in,out] _program  the program.
+ *
+ * eval and convert.
+ */
+void
+define_eval_convert(
+    kit::DProgram& _program
 )
 {
-    const auto   evals = std::make_shared<eval_request>();
+    const auto   evals = std::make_shared<DEvalRequest>();
     kit::command eval  = _program.add_command(
         "eval",
         "evaluate C expressions over a sheet's symbols, every way",
-        [evals](kit::program& _p, kit::command _c)
+        [evals](kit::DProgram& _p, kit::command _c)
         {
-            return run_eval(_p, _c, *evals);
+            return run_eval(_p,
+                            _c,
+                            *evals);
         });
 
-    eval.group(READING);
-    eval.add_option("SHEET", evals->sheet, "the sheet, as gen reads one")
+    eval.group(reading);
+    eval.add_option("SHEET",
+                    evals->sheet,
+                    "the sheet, as gen reads one")
         .required();
-    eval.add_option("EXPRESSION", evals->expressions,
+    eval.add_option("EXPRESSION",
+                    evals->expressions,
                     "an expression, quoted as the shell needs it")
         .required();
-    add_format(eval, evals->format);
+    add_format(eval,
+               evals->format);
 
-    const auto   converts = std::make_shared<convert_request>();
+    const auto   converts = std::make_shared<DConvertRequest>();
     kit::command convert  = _program.add_command(
         "convert",
         "write a sheet in another shape: a sheet file, a bitfield or an "
         "export",
-        [converts](kit::program& _p, kit::command _c)
+        [converts](kit::DProgram& _p, kit::command _c)
         {
-            return run_convert(_p, _c, *converts);
+            return run_convert(_p,
+                               _c,
+                               *converts);
         });
 
-    convert.group(READING);
-    convert.add_option("SHEET", converts->sheet,
+    convert.group(reading);
+    convert.add_option("SHEET",
+                       converts->sheet,
                        "the sheet, as gen reads one")
            .required();
-    convert.add_option("--to", converts->to,
+    convert.add_option("--to",
+                       converts->to,
                        "the shape: sheet, bitfield or export")
            .type_name("SHAPE")
            .default_str("sheet");
-    convert.add_option("-o,--out", converts->out, "write it to FILE")
+    convert.add_option("-o,--out",
+                       converts->out,
+                       "write it to FILE")
            .type_name("FILE")
            .default_str("standard output");
-    convert.add_option("--date", converts->date, "an export's header's date")
+    convert.add_option("--date",
+                       converts->date,
+                       "an export's header's date")
            .type_name("YYYY.MM.DD")
            .default_str("today's");
 
     return;
 }
 
-/*
-define_examples
-  examples.
-*/
-void define_examples(
-    kit::program& _program
+/**
+ * @brief Defines `examples`.
+ *
+ * @param[in,out] _program  the program.
+ *
+ * examples.
+ */
+void
+define_examples(
+    kit::DProgram& _program
 )
 {
-    const auto   request = std::make_shared<examples_request>();
+    const auto   request = std::make_shared<DExamplesRequest>();
     kit::command made    = _program.add_command(
         "examples",
         "list the built-in examples, by shelf",
-        [request](kit::program& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::command _c)
         {
-            return run_examples(_p, _c, *request);
+            return run_examples(_p,
+                                _c,
+                                *request);
         });
 
-    made.group(READING);
-    add_format(made, request->format);
+    made.group(reading);
+    add_format(made,
+               request->format);
 
     return;
 }
 
 }  // anonymous namespace
 
-
 /*
 add_read_commands
   Each command with its request, owned by its work, so it lives as long as
 the program and every option bound to it.
 */
-void add_read_commands(
-    kit::program& _program
+void
+add_read_commands(
+    kit::DProgram& _program
 )
 {
     define_gen_check(_program);
@@ -1576,6 +2178,5 @@ void add_read_commands(
 
 }  // namespace cmd
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

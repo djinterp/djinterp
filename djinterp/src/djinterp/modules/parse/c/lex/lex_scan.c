@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_scan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"  // corresponding header
 // std
@@ -30,14 +30,15 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // identifier sets
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
-                                                     // UINT32_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint16_t,
 
+
+                                                     // UINT32_MAX
 
 //==============================================================================
 // 1.  INTERNAL TYPES
 //==============================================================================
-
 
 // 1.1    Scanner state
 //------------------------------------------------------------------------------
@@ -80,7 +81,7 @@ struct dj_lexer
 {
     struct dj_reader             reader;
     const struct dj_lex_dialect* dialect;
-    unsigned                    options;
+    unsigned                     options;
     struct dj_parse_diag_sink*   sink;
 
     bool                        line_start;      // no token yet on this line
@@ -124,21 +125,19 @@ struct dj_internal_prefix
 //   point's quick check is not YES, so an ordinary name costs no check.
 struct dj_internal_name
 {
-    uint32_t  code_points[D_INTERNAL_NAME_MAX];
-    size_t    count;
-    bool      unusual;
-    bool      overflowed;
+    uint32_t code_points[D_INTERNAL_NAME_MAX];
+    size_t   count;
+    bool     unusual;
+    bool     overflowed;
 };
-
 
 //==============================================================================
 // 2.  CHARACTER CLASSIFICATION
 //==============================================================================
-// The tests the scanner makes on a single character.  Each takes an int so
+// the tests the scanner makes on a single character.  Each takes an int so
 // that D_SOURCE_END may be passed without a cast and answers false.  Only
 // the basic characters are classified here; an extended character is
 // decoded and looked up by d_internal_extended_width.
-
 
 /**
  * @brief Reports whether a character is a decimal digit.
@@ -146,8 +145,8 @@ struct dj_internal_name
  * @param[in] _character  the character to test.
  * @return `true` if the character is a digit, `false` otherwise.
  */
-static
-bool d_internal_is_digit(
+static bool
+d_internal_is_digit(
     int _character
 )
 {
@@ -155,23 +154,23 @@ bool d_internal_is_digit(
              (_character <= '9') );
 }
 
-
 /**
  * @brief Reports whether a character is a hexadecimal digit.
  *
  * @param[in] _character  the character to test.
  * @return `true` if the character is a hex digit, `false` otherwise.
  */
-static
-bool d_internal_is_hex(
+static bool
+d_internal_is_hex(
     int _character
 )
 {
-    return ( d_internal_is_digit(_character)                  ||
-             ( (_character >= 'a') && (_character <= 'f') ) ||
-             ( (_character >= 'A') && (_character <= 'F') ) );
+    return ( (d_internal_is_digit(_character)) ||
+             ( (_character >= 'a') &&
+               (_character <= 'f') )           ||
+             ( (_character >= 'A') &&
+               (_character <= 'F') ) );
 }
-
 
 /**
  * @brief Reports whether a basic character may begin an identifier.
@@ -180,24 +179,25 @@ bool d_internal_is_hex(
  * @param[in] _character  the character to test.
  * @return `true` for a letter, `_`, or `$` where the dialect allows it.
  */
-static
-bool d_internal_is_basic_start(
+static bool
+d_internal_is_basic_start(
     const struct dj_lex_dialect* _dialect,
     int                          _character
 )
 {
-    if ( ( (_character >= 'a') && (_character <= 'z') ) ||
-         ( (_character >= 'A') && (_character <= 'Z') ) ||
+    if ( ( (_character >= 'a') &&
+           (_character <= 'z') ) ||
+         ( (_character >= 'A') &&
+           (_character <= 'Z') ) ||
          (_character == '_') )
     {
         return true;
     }
 
     return ( (_character == '$') &&
-             d_lex_dialect_has(_dialect,
-                               D_LEX_FEATURE_DOLLAR) );
+             (d_lex_dialect_has(_dialect,
+                                D_LEX_FEATURE_DOLLAR)) );
 }
-
 
 /**
  * @brief Reports whether a basic character may continue an identifier.
@@ -206,17 +206,16 @@ bool d_internal_is_basic_start(
  * @param[in] _character  the character to test.
  * @return `true` for an identifier start or a digit, `false` otherwise.
  */
-static
-bool d_internal_is_basic_part(
+static bool
+d_internal_is_basic_part(
     const struct dj_lex_dialect* _dialect,
     int                          _character
 )
 {
-    return ( d_internal_is_basic_start(_dialect,
-                                       _character) ||
-             d_internal_is_digit(_character) );
+    return ( (d_internal_is_basic_start(_dialect,
+                                        _character)) ||
+             (d_internal_is_digit(_character)) );
 }
-
 
 /**
  * @brief Reports whether a character is whitespace that does not end a line.
@@ -224,8 +223,8 @@ bool d_internal_is_basic_part(
  * @param[in] _character  the character to test.
  * @return `true` if the character is horizontal whitespace, `false` otherwise.
  */
-static
-bool d_internal_is_horizontal_space(
+static bool
+d_internal_is_horizontal_space(
     int _character
 )
 {
@@ -234,7 +233,6 @@ bool d_internal_is_horizontal_space(
              (_character == '\v') ||
              (_character == '\f') );
 }
-
 
 /**
  * @brief Finds the physical offset of the next logical character.
@@ -246,8 +244,8 @@ bool d_internal_is_horizontal_space(
  * @param[in] _lexer  the scanner to inspect; not advanced.
  * @return the physical offset of the character d_reader_peek(0) reports.
  */
-static
-size_t d_internal_physical_here(
+static size_t
+d_internal_physical_here(
     const struct dj_lexer* _lexer
 )
 {
@@ -262,26 +260,26 @@ size_t d_internal_physical_here(
     return (probe.offset > 0u) ? (probe.offset - 1u) : 0u;
 }
 
-
 /**
  * @brief Measures an extended character standing at the position, if the
  *        dialect admits it in an identifier there.
  *
- * @param[in]  _lexer       the scanner to inspect; not advanced.
- * @param[in]  _initial     whether the character would begin the name.
- * @param[out] _out_code    receives the code point when one is admitted.
+ * @param[in]  _lexer     the scanner to inspect; not advanced.
+ * @param[in]  _initial   whether the character would begin the name.
+ * @param[out] _out_code  receives the code point when one is admitted.
  * @return the character's width in bytes, or zero if it is not well-formed
  *         UTF-8 or the dialect's identifier set excludes it.
  */
-static
-size_t d_internal_extended_width(
+static size_t
+d_internal_extended_width(
     const struct dj_lexer* _lexer,
     bool                   _initial,
     uint32_t*              _out_code
 )
 {
     // the character must be extended, and extended names allowed at all
-    if ( (d_reader_peek(&_lexer->reader, 0u) < 0x80) ||
+    if ( (d_reader_peek(&_lexer->reader,
+                        0u) < 0x80) ||
          (!d_lex_dialect_has(_lexer->dialect,
                              D_LEX_FEATURE_UTF8_IDENTIFIER)) )
     {
@@ -289,9 +287,9 @@ size_t d_internal_extended_width(
     }
 
     const struct dj_source* const source = _lexer->reader.source;
-    const size_t                 at     = d_internal_physical_here(_lexer);
-    uint32_t                     code   = 0u;
-    const size_t                 width  =
+    const size_t                  at     = d_internal_physical_here(_lexer);
+    uint32_t                      code   = 0u;
+    const size_t                  width  =
         d_source_utf8_decode(source->text + at,
                              source->length - at,
                              &code);
@@ -319,7 +317,6 @@ size_t d_internal_extended_width(
     return width;
 }
 
-
 /**
  * @brief Measures the body of `\N{NAME}` whose brace stands at a position.
  *
@@ -329,8 +326,8 @@ size_t d_internal_extended_width(
  *         when the name is empty or holds anything but letters, digits,
  *         spaces and hyphens.
  */
-static
-size_t d_internal_named_length(
+static size_t
+d_internal_named_length(
     const struct dj_reader* _reader,
     size_t                  _brace
 )
@@ -339,12 +336,14 @@ size_t d_internal_named_length(
 
     for (;;)
     {
-        const int c = d_reader_peek(_reader, at);
+        const int c = d_reader_peek(_reader,
+                                    at);
 
         // the characters a Unicode name, or a name alias, is spelled with
-        if ( ( (c >= 'A') && (c <= 'Z') ) ||
-             d_internal_is_digit(c)       ||
-             (c == ' ')                   ||
+        if ( ( (c >= 'A') &&
+               (c <= 'Z') )           ||
+             (d_internal_is_digit(c)) ||
+             (c == ' ')               ||
              (c == '-') )
         {
             ++at;
@@ -358,19 +357,18 @@ size_t d_internal_named_length(
     }
 }
 
-
 /**
  * @brief Measures the hexadecimal digits of `\u`, `\U` or `\u{}`.
  *
- * @param[in]  _reader     the reader to inspect; not advanced.
- * @param[in]  _first      where the first digit would stand.
- * @param[in]  _fixed      how many digits a fixed form needs, or zero for
- *                         the delimited form, which needs one and a brace.
- * @param[out] _out_code   receives the value, capped at 0x110000.
+ * @param[in]  _reader    the reader to inspect; not advanced.
+ * @param[in]  _first     where the first digit would stand.
+ * @param[in]  _fixed     how many digits a fixed form needs, or zero for the
+ *                        delimited form, which needs one and a brace.
+ * @param[out] _out_code  receives the value, capped at 0x110000.
  * @return the position just past the form, or zero if it is not well-formed.
  */
-static
-size_t d_internal_hex_ucn_end(
+static size_t
+d_internal_hex_ucn_end(
     const struct dj_reader* _reader,
     size_t                  _first,
     size_t                  _fixed,
@@ -381,11 +379,13 @@ size_t d_internal_hex_ucn_end(
     size_t   at    = _first;
 
     // accumulate hex digits, saturating past the Unicode range
-    while ( d_internal_is_hex(d_reader_peek(_reader, at)) &&
+    while ( (d_internal_is_hex(d_reader_peek(_reader,
+                                             at))) &&
             ( (_fixed == 0u) ||
               ((at - _first) < _fixed) ) )
     {
-        const int c     = d_reader_peek(_reader, at);
+        const int c     = d_reader_peek(_reader,
+                                        at);
         const int digit = d_internal_is_digit(c)
                         ? (c - '0')
                         : ((c | 0x20) - 'a' + 10);
@@ -406,11 +406,11 @@ size_t d_internal_hex_ucn_end(
     }
 
     return ( (at > _first) &&
-             (d_reader_peek(_reader, at) == '}') )
+             (d_reader_peek(_reader,
+                            at) == '}') )
            ? (at + 1u)
            : 0u;
 }
-
 
 /**
  * @brief Measures a well-formed universal character name at the position.
@@ -428,30 +428,34 @@ size_t d_internal_hex_ucn_end(
  * @return the length in logical characters, or zero if no well-formed UCN
  *         begins there.
  */
-static
-size_t d_internal_ucn_length(
+static size_t
+d_internal_ucn_length(
     const struct dj_lexer* _lexer,
     size_t                 _ahead,
     uint32_t*              _out_code
 )
 {
     const struct dj_reader* const reader = &_lexer->reader;
-    const int                    marker = d_reader_peek(reader,
-                                                        _ahead + 1u);
-    const bool                   braced =
-        (d_reader_peek(reader, _ahead + 2u) == '{');
+    const int                     marker = d_reader_peek(reader,
+                                                         _ahead + 1u);
+    const bool                    braced =
+        (d_reader_peek(reader,
+                       _ahead + 2u) == '{');
 
     // only a backslash, in a dialect with UCNs, can open one
-    if ( (d_reader_peek(reader, _ahead) != '\\') ||
-         (!d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_UCN)) )
+    if ( (d_reader_peek(reader,
+                        _ahead) != '\\') ||
+         (!d_lex_dialect_has(_lexer->dialect,
+                             D_LEX_FEATURE_UCN)) )
     {
         return 0u;
     }
 
     // `\N{NAME}`, whose value is not resolved
     if ( (marker == 'N') &&
-         braced &&
-         d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_NAMED_ESCAPE) )
+         (braced)        &&
+         (d_lex_dialect_has(_lexer->dialect,
+                            D_LEX_FEATURE_NAMED_ESCAPE)) )
     {
         const size_t body = d_internal_named_length(reader,
                                                     _ahead + 2u);
@@ -469,10 +473,10 @@ size_t d_internal_ucn_length(
     }
 
     const bool   delimited = ( (marker == 'u') &&
-                               braced          &&
-                               d_lex_dialect_has(
-                                   _lexer->dialect,
-                                   D_LEX_FEATURE_DELIMITED_ESCAPE) );
+                               (braced)        &&
+                               (d_lex_dialect_has(
+                                    _lexer->dialect,
+                                    D_LEX_FEATURE_DELIMITED_ESCAPE)) );
     const size_t end       =
         d_internal_hex_ucn_end(reader,
                                _ahead + (delimited ? 3u : 2u),
@@ -483,11 +487,9 @@ size_t d_internal_ucn_length(
     return (end > 0u) ? (end - _ahead) : 0u;
 }
 
-
 //==============================================================================
 // 3.  DIAGNOSTICS
 //==============================================================================
-
 
 /**
  * @brief Emits one diagnostic about a range of the source into the attached
@@ -498,8 +500,8 @@ size_t d_internal_ucn_length(
  * @param[in]     _from   where the range begins.
  * @param[in]     _end    the byte just past it.
  */
-static
-void d_internal_report(
+static void
+d_internal_report(
     struct dj_lexer*               _lexer,
     int                            _code,
     const struct dj_internal_mark* _from,
@@ -529,15 +531,14 @@ void d_internal_report(
     return;
 }
 
-
 /**
  * @brief Records the scan position, for a report made after moving past it.
  *
  * @param[in] _lexer  the scanner.
  * @return the position.
  */
-static
-struct dj_internal_mark d_internal_here(
+static struct dj_internal_mark
+d_internal_here(
     const struct dj_lexer* _lexer
 )
 {
@@ -551,7 +552,6 @@ struct dj_internal_mark d_internal_here(
     return mark;
 }
 
-
 /**
  * @brief Reports and clears an ill-formed UTF-8 byte the reader met.
  *
@@ -561,8 +561,8 @@ struct dj_internal_mark d_internal_here(
  *
  * @param[in,out] _lexer  the scanner to check.
  */
-static
-void d_internal_check_encoding(
+static void
+d_internal_check_encoding(
     struct dj_lexer* _lexer
 )
 {
@@ -589,19 +589,168 @@ void d_internal_check_encoding(
     return;
 }
 
-
 //==============================================================================
 // 4.  WHITESPACE AND COMMENTS
 //==============================================================================
-// Skipping is where the directive state is maintained, because a directive is
+// skipping is where the directive state is maintained, because a directive is
 // ended by a newline and a newline is whitespace.
 
+/**
+ * @brief Gives a comment's extent and flags to a caller that asked for
+ *        comments.
+ *
+ * @param[in]     _lexer            the scanner, just past the comment.
+ * @param[in]     _start            the offset the comment starts at.
+ * @param[out]    _out_comment      receives the comment's offset.
+ * @param[out]    _out_comment_end  receives the offset just past it.
+ * @param[in,out] _out_flags        gains D_TOKEN_FLAG_SPLICED where a splice
+ *                                  lies in the comment's byte range.
+ */
+static void
+d_internal_comment_out(
+    const struct dj_lexer* _lexer,
+    size_t                 _start,
+    size_t*                _out_comment,
+    size_t*                _out_comment_end,
+    uint32_t*              _out_flags
+)
+{
+    *_out_comment     = _start;
+    *_out_comment_end = d_reader_offset(&_lexer->reader);
+    *_out_flags      |= _lexer->reader.spliced
+                        ? D_TOKEN_FLAG_SPLICED
+                        : D_TOKEN_FLAG_NONE;
+
+    return;
+}
+
+/**
+ * @brief Moves past a block comment, reporting it where it never closes.
+ *
+ * @param[in,out] _lexer      the scanner, at the comment's `/`.
+ * @param[out]    _out_flags  receives D_TOKEN_FLAG_COMMENT_DOC for a doc
+ *                            comment, else D_TOKEN_FLAG_NONE.
+ * @return the offset the comment starts at.
+ */
+static size_t
+d_internal_skip_block_comment(
+    struct dj_lexer* _lexer,
+    uint32_t*        _out_flags
+)
+{
+    const size_t start = d_reader_offset(&_lexer->reader);
+    const int    third = d_reader_peek(&_lexer->reader,
+                                       2u);
+
+    // a splice before the comment, or in it, is in its byte range: the flag
+    // says so, as for any token, so a reader of the bytes drops it
+    _lexer->reader.spliced = false;
+
+    _lexer->comment_line   = d_reader_line(&_lexer->reader);
+    _lexer->comment_column = d_reader_column(&_lexer->reader);
+
+    const int fourth = d_reader_peek(&_lexer->reader,
+                                     3u);
+
+    // `/**` opens a doc comment unless it is `/**/` or a rule of asterisks,
+    // which is a banner and not documentation
+    *_out_flags = ( ( (third == '*')  &&
+                      (fourth != '*') &&
+                      (fourth != '/') ) ||
+                    (third == '!') )
+                ? D_TOKEN_FLAG_COMMENT_DOC
+                : D_TOKEN_FLAG_NONE;
+
+    (void)d_reader_next(&_lexer->reader);
+    (void)d_reader_next(&_lexer->reader);
+
+    bool closed = false;
+
+    // to the `*/`, or to the end
+    while (!d_reader_at_end(&_lexer->reader))
+    {
+        const int inner = d_reader_next(&_lexer->reader);
+
+        // the comment's end
+        if ( (inner == '*') &&
+             (d_reader_peek(&_lexer->reader,
+                            0u) == '/') )
+        {
+            (void)d_reader_next(&_lexer->reader);
+            closed = true;
+            break;
+        }
+    }
+
+    // an unclosed comment swallows the rest of the file
+    if (!closed)
+    {
+        const struct dj_internal_mark from =
+        {
+            start,
+            _lexer->comment_line,
+            _lexer->comment_column
+        };
+
+        d_internal_report(_lexer,
+                          D_LEX_ERR_UNTERMINATED_COMMENT,
+                          &from,
+                          d_reader_offset(&_lexer->reader));
+    }
+
+    _lexer->leading_space = true;
+
+    return start;
+}
+
+/**
+ * @brief Moves past a line comment, leaving its newline.
+ *
+ * @param[in,out] _lexer      the scanner, at the comment's first `/`.
+ * @param[out]    _out_flags  receives D_TOKEN_FLAG_COMMENT_LINE, with
+ *                            D_TOKEN_FLAG_COMMENT_DOC for a doc comment.
+ * @return the offset the comment starts at.
+ */
+static size_t
+d_internal_skip_line_comment(
+    struct dj_lexer* _lexer,
+    uint32_t*        _out_flags
+)
+{
+    const size_t start  = d_reader_offset(&_lexer->reader);
+    const int    third  = d_reader_peek(&_lexer->reader,
+                                        2u);
+    const int    fourth = d_reader_peek(&_lexer->reader,
+                                        3u);
+
+    _lexer->comment_line   = d_reader_line(&_lexer->reader);
+    _lexer->comment_column = d_reader_column(&_lexer->reader);
+    _lexer->reader.spliced = false;
+
+    // `///` is documentation and `////` is a rule; `//!` is either way
+    *_out_flags = D_TOKEN_FLAG_COMMENT_LINE |
+                  ( ( ( (third == '/') &&
+                        (fourth != '/') ) ||
+                      (third == '!') )
+                  ? D_TOKEN_FLAG_COMMENT_DOC
+                  : D_TOKEN_FLAG_NONE );
+
+    // the newline is left for the trivia loop, so a directive ends
+    while ( (!d_reader_at_end(&_lexer->reader)) &&
+            (d_reader_peek(&_lexer->reader,
+                           0u) != '\n') )
+    {
+        (void)d_reader_next(&_lexer->reader);
+    }
+
+    _lexer->leading_space = true;
+
+    return start;
+}
 
 /**
  * @brief Consumes whitespace and comments up to the next token, recording
  *        whether any was seen and whether a line was crossed.
- *
- * A comment counts as whitespace, as phase 3 requires.
  *
  * @param[in,out] _lexer            the scanner to advance.
  * @param[out]    _out_comment      receives the offset of a comment to report,
@@ -609,13 +758,15 @@ void d_internal_check_encoding(
  * @param[out]    _out_comment_end  receives the offset just past that comment.
  * @param[out]    _out_flags        receives the comment's
  *                                  D_TOKEN_FLAG_COMMENT_* bits, and
- *                                  D_TOKEN_FLAG_SPLICED where a splice lies
- *                                  in its byte range, before it or in it.
+ *                                  D_TOKEN_FLAG_SPLICED where a splice lies in
+ *                                  its byte range, before it or in it.
  * @return `true` if a comment was met and the caller asked for comments,
  *         `false` otherwise.
+ *
+ * A comment counts as whitespace, as phase 3 requires.
  */
-static
-bool d_internal_skip_trivia(
+static bool
+d_internal_skip_trivia(
     struct dj_lexer* _lexer,
     size_t*          _out_comment,
     size_t*          _out_comment_end,
@@ -626,7 +777,8 @@ bool d_internal_skip_trivia(
 
     for (;;)
     {
-        const int character = d_reader_peek(&_lexer->reader, 0u);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            0u);
 
         // horizontal whitespace separates tokens and nothing more
         if (d_internal_is_horizontal_space(character))
@@ -651,71 +803,22 @@ bool d_internal_skip_trivia(
         }
 
         // a block comment, which may span lines
-        if ((character == '/') && (d_reader_peek(&_lexer->reader, 1u) == '*'))
+        if ( (character == '/') &&
+             (d_reader_peek(&_lexer->reader,
+                            1u) == '*') )
         {
-            const size_t start = d_reader_offset(&_lexer->reader);
-            const int    third = d_reader_peek(&_lexer->reader, 2u);
+            const size_t start = d_internal_skip_block_comment(_lexer,
+                                                               _out_flags);
 
-            // a splice before the comment, or in it, is in its byte range:
-            // the flag says so, as for any token, so a reader of the bytes
-            // drops it
-            _lexer->reader.spliced = false;
-
-            _lexer->comment_line   = d_reader_line(&_lexer->reader);
-            _lexer->comment_column = d_reader_column(&_lexer->reader);
-            const int    fourth = d_reader_peek(&_lexer->reader, 3u);
-
-            // `/**` opens a doc comment unless it is `/**/` or a rule of
-            // asterisks, which is a banner and not documentation
-            *_out_flags = ( ((third == '*') &&
-                             (fourth != '*') && (fourth != '/')) ||
-                            (third == '!') )
-                        ? D_TOKEN_FLAG_COMMENT_DOC
-                        : D_TOKEN_FLAG_NONE;
-
-            (void)d_reader_next(&_lexer->reader);
-            (void)d_reader_next(&_lexer->reader);
-
-            bool closed = false;
-
-            while (!d_reader_at_end(&_lexer->reader))
-            {
-                const int inner = d_reader_next(&_lexer->reader);
-
-                if ((inner == '*') &&
-                    (d_reader_peek(&_lexer->reader, 0u) == '/'))
-                {
-                    (void)d_reader_next(&_lexer->reader);
-                    closed = true;
-                    break;
-                }
-            }
-
-            // an unclosed comment swallows the rest of the file
-            if (!closed)
-            {
-                const struct dj_internal_mark from =
-                {
-                    start,
-                    _lexer->comment_line,
-                    _lexer->comment_column
-                };
-
-                d_internal_report(_lexer,
-                                  D_LEX_ERR_UNTERMINATED_COMMENT,
-                                  &from,
-                                  d_reader_offset(&_lexer->reader));
-            }
-
-            _lexer->leading_space = true;
-
+            // the caller asked for comments: this one is its token
             if (emit)
             {
-                *_out_comment     = start;
-                *_out_comment_end = d_reader_offset(&_lexer->reader);
-                *_out_flags      |= _lexer->reader.spliced
-                                    ? D_TOKEN_FLAG_SPLICED
-                                    : D_TOKEN_FLAG_NONE;
+                d_internal_comment_out(_lexer,
+                                       start,
+                                       _out_comment,
+                                       _out_comment_end,
+                                       _out_flags);
+
                 return true;
             }
 
@@ -723,42 +826,24 @@ bool d_internal_skip_trivia(
         }
 
         // a line comment, where the dialect has them
-        if ( (character == '/') &&
-             (d_reader_peek(&_lexer->reader, 1u) == '/') &&
-             d_lex_dialect_has(_lexer->dialect,
-                               D_LEX_FEATURE_LINE_COMMENT) )
+        if ( (character == '/')         &&
+             (d_reader_peek(&_lexer->reader,
+                            1u) == '/') &&
+             (d_lex_dialect_has(_lexer->dialect,
+                                D_LEX_FEATURE_LINE_COMMENT)) )
         {
-            const size_t start = d_reader_offset(&_lexer->reader);
-            const int    third = d_reader_peek(&_lexer->reader, 2u);
-            const int    fourth = d_reader_peek(&_lexer->reader, 3u);
+            const size_t start = d_internal_skip_line_comment(_lexer,
+                                                              _out_flags);
 
-            _lexer->comment_line   = d_reader_line(&_lexer->reader);
-            _lexer->comment_column = d_reader_column(&_lexer->reader);
-            _lexer->reader.spliced = false;
-
-            // `///` is documentation and `////` is a rule; `//!` is either way
-            *_out_flags = D_TOKEN_FLAG_COMMENT_LINE |
-                          ( ( ((third == '/') && (fourth != '/')) ||
-                              (third == '!') )
-                          ? D_TOKEN_FLAG_COMMENT_DOC
-                          : D_TOKEN_FLAG_NONE );
-
-            // the newline is left for the loop above, so a directive ends
-            while ( (!d_reader_at_end(&_lexer->reader)) &&
-                    (d_reader_peek(&_lexer->reader, 0u) != '\n') )
-            {
-                (void)d_reader_next(&_lexer->reader);
-            }
-
-            _lexer->leading_space = true;
-
+            // the caller asked for comments: this one is its token
             if (emit)
             {
-                *_out_comment     = start;
-                *_out_comment_end = d_reader_offset(&_lexer->reader);
-                *_out_flags      |= _lexer->reader.spliced
-                                    ? D_TOKEN_FLAG_SPLICED
-                                    : D_TOKEN_FLAG_NONE;
+                d_internal_comment_out(_lexer,
+                                       start,
+                                       _out_comment,
+                                       _out_comment_end,
+                                       _out_flags);
+
                 return true;
             }
 
@@ -769,21 +854,19 @@ bool d_internal_skip_trivia(
     }
 }
 
-
 //==============================================================================
 // 5.  TOKEN SCANNING
 //==============================================================================
-
 
 /**
  * @brief Records one code point of the identifier being scanned.
  *
  * @param[in,out] _name  the record; may be `NULL` when no check is wanted.
- * @param[in]     _code  the code point, or 0xFFFFFFFF for an unresolved
- *                       named character, which makes the name uncheckable.
+ * @param[in]     _code  the code point, or 0xFFFFFFFF for an unresolved named
+ *                       character, which makes the name uncheckable.
  */
-static
-void d_internal_name_add(
+static void
+d_internal_name_add(
     struct dj_internal_name* _name,
     uint32_t                 _code
 )
@@ -815,7 +898,6 @@ void d_internal_name_add(
     return;
 }
 
-
 /**
  * @brief Reports whether a UCN's value may stand in an identifier there.
  *
@@ -829,8 +911,8 @@ void d_internal_name_add(
  * @param[in] _initial  whether the UCN begins the name.
  * @return `true` if the value is admissible, `false` otherwise.
  */
-static
-bool d_internal_ucn_admissible(
+static bool
+d_internal_ucn_admissible(
     const struct dj_lexer* _lexer,
     uint32_t               _code,
     bool                   _initial
@@ -846,8 +928,8 @@ bool d_internal_ucn_admissible(
     if (_code < 0xA0u)
     {
         return ( (_code == '$') &&
-                 d_lex_dialect_has(_lexer->dialect,
-                                   D_LEX_FEATURE_DOLLAR) );
+                 (d_lex_dialect_has(_lexer->dialect,
+                                    D_LEX_FEATURE_DOLLAR)) );
     }
 
     if (!d_lex_unicode_is_scalar(_code))
@@ -862,7 +944,6 @@ bool d_internal_ucn_admissible(
                                        _code);
 }
 
-
 /**
  * @brief Consumes a well-formed UCN inside an identifier, reporting it when
  *        its value may not stand there.
@@ -875,8 +956,8 @@ bool d_internal_ucn_admissible(
  * @param[in]     _code     its value.
  * @param[in]     _initial  whether it begins the name.
  */
-static
-void d_internal_take_ucn(
+static void
+d_internal_take_ucn(
     struct dj_lexer* _lexer,
     size_t           _length,
     uint32_t         _code,
@@ -905,7 +986,6 @@ void d_internal_take_ucn(
     return;
 }
 
-
 /**
  * @brief Consumes an extended character if the dialect admits it in a name.
  *
@@ -914,8 +994,8 @@ void d_internal_take_ucn(
  * @param[out]    _out_code  receives its code point.
  * @return `true` if it was consumed, `false` if it ends the name.
  */
-static
-bool d_internal_take_extended(
+static bool
+d_internal_take_extended(
     struct dj_lexer* _lexer,
     bool             _initial,
     uint32_t*        _out_code
@@ -933,7 +1013,6 @@ bool d_internal_take_extended(
     return (width > 0u);
 }
 
-
 /**
  * @brief Consumes an identifier and reports its extent.
  *
@@ -948,8 +1027,8 @@ bool d_internal_take_extended(
  *                        when met.
  * @param[in,out] _name   receives the code points; may be `NULL`.
  */
-static
-void d_internal_scan_identifier(
+static void
+d_internal_scan_identifier(
     struct dj_lexer*         _lexer,
     uint32_t*                _flags,
     struct dj_internal_name* _name
@@ -959,7 +1038,8 @@ void d_internal_scan_identifier(
 
     for (;;)
     {
-        const int character = d_reader_peek(&_lexer->reader, 0u);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            0u);
         uint32_t  code      = (uint32_t)character;
 
         // a universal character name is part of the identifier that holds it
@@ -993,7 +1073,8 @@ void d_internal_scan_identifier(
             *_flags |= D_TOKEN_FLAG_EXTENDED;
         }
         // a basic character; the dispatcher has already vetted the first
-        else if (d_internal_is_basic_part(_lexer->dialect, character))
+        else if (d_internal_is_basic_part(_lexer->dialect,
+                                          character))
         {
             (void)d_reader_next(&_lexer->reader);
         }
@@ -1006,8 +1087,9 @@ void d_internal_scan_identifier(
                             code);
         initial = false;
     }
-}
 
+    return;
+}
 
 /**
  * @brief Consumes whatever may continue a pp-number that is not a digit,
@@ -1016,13 +1098,13 @@ void d_internal_scan_identifier(
  * @param[in,out] _lexer  the scanner to advance.
  * @return `true` if something was consumed, `false` otherwise.
  */
-static
-bool d_internal_number_extended(
+static bool
+d_internal_number_extended(
     struct dj_lexer* _lexer
 )
 {
-    const int    first = d_reader_peek(&_lexer->reader, 0u);
-    uint32_t     code  = 0u;
+    const int first = d_reader_peek(&_lexer->reader,
+                                    0u);
 
     // only an extended byte or a backslash can begin either
     if ( (first < 0x80) &&
@@ -1031,9 +1113,11 @@ bool d_internal_number_extended(
         return false;
     }
 
-    size_t       width = d_internal_extended_width(_lexer,
-                                                   false,
-                                                   &code);
+    uint32_t code = 0u;
+
+    size_t width = d_internal_extended_width(_lexer,
+                                             false,
+                                             &code);
 
     // a UCN continues a pp-number exactly as it continues a name
     if (width == 0u)
@@ -1051,7 +1135,6 @@ bool d_internal_number_extended(
     return (width > 0u);
 }
 
-
 /**
  * @brief Consumes a preprocessing number.
  *
@@ -1061,27 +1144,33 @@ bool d_internal_number_extended(
  *
  * @param[in,out] _lexer  the scanner to advance.
  */
-static
-void d_internal_scan_number(
+static void
+d_internal_scan_number(
     struct dj_lexer* _lexer
 )
 {
     const bool separators =
-        d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_DIGIT_SEPARATOR);
+        d_lex_dialect_has(_lexer->dialect,
+                          D_LEX_FEATURE_DIGIT_SEPARATOR);
 
     (void)d_reader_next(&_lexer->reader);
 
     for (;;)
     {
-        const int character = d_reader_peek(&_lexer->reader, 0u);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            0u);
 
         // an exponent marker carries its sign into the same token
-        if ( (character == 'e') || (character == 'E') ||
-             (character == 'p') || (character == 'P') )
+        if ( (character == 'e') ||
+             (character == 'E') ||
+             (character == 'p') ||
+             (character == 'P') )
         {
-            const int sign = d_reader_peek(&_lexer->reader, 1u);
+            const int sign = d_reader_peek(&_lexer->reader,
+                                           1u);
 
-            if ((sign == '+') || (sign == '-'))
+            if ( (sign == '+') ||
+                 (sign == '-') )
             {
                 (void)d_reader_next(&_lexer->reader);
                 (void)d_reader_next(&_lexer->reader);
@@ -1090,11 +1179,14 @@ void d_internal_scan_number(
         }
 
         // a digit separator binds only between two number characters
-        if (separators && (character == '\''))
+        if ( (separators) &&
+             (character == '\'') )
         {
-            const int following = d_reader_peek(&_lexer->reader, 1u);
+            const int following = d_reader_peek(&_lexer->reader,
+                                                1u);
 
-            if (d_internal_is_basic_part(_lexer->dialect, following))
+            if (d_internal_is_basic_part(_lexer->dialect,
+                                         following))
             {
                 (void)d_reader_next(&_lexer->reader);
                 (void)d_reader_next(&_lexer->reader);
@@ -1104,7 +1196,8 @@ void d_internal_scan_number(
             return;
         }
 
-        if ( d_internal_is_basic_part(_lexer->dialect, character) ||
+        if ( (d_internal_is_basic_part(_lexer->dialect,
+                                       character)) ||
              (character == '.') )
         {
             (void)d_reader_next(&_lexer->reader);
@@ -1117,8 +1210,9 @@ void d_internal_scan_number(
             return;
         }
     }
-}
 
+    return;
+}
 
 /**
  * @brief Consumes a character or string literal, the opening quote included.
@@ -1130,8 +1224,8 @@ void d_internal_scan_number(
  * @param[out]    _out_empty  receives whether it closed with nothing inside.
  * @return `true` if the literal closed, `false` otherwise.
  */
-static
-bool d_internal_scan_quoted(
+static bool
+d_internal_scan_quoted(
     struct dj_lexer* _lexer,
     int              _quote,
     uint32_t*        _flags,
@@ -1144,7 +1238,8 @@ bool d_internal_scan_quoted(
 
     for (;;)
     {
-        const int character = d_reader_peek(&_lexer->reader, 0u);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            0u);
 
         // a literal may not cross a line, so the newline is left in place
         if ( (character == D_SOURCE_END) ||
@@ -1169,7 +1264,8 @@ bool d_internal_scan_quoted(
         {
             (void)d_reader_next(&_lexer->reader);
 
-            if (d_reader_peek(&_lexer->reader, 0u) != D_SOURCE_END)
+            if (d_reader_peek(&_lexer->reader,
+                              0u) != D_SOURCE_END)
             {
                 (void)d_reader_next(&_lexer->reader);
             }
@@ -1181,7 +1277,6 @@ bool d_internal_scan_quoted(
     }
 }
 
-
 /**
  * @brief Reports whether an identifier begins at the position.
  *
@@ -1190,8 +1285,8 @@ bool d_internal_scan_quoted(
  * @return `true` if a basic start character, an admitted extended character
  *         or a well-formed UCN stands there.
  */
-static
-bool d_internal_identifier_begins(
+static bool
+d_internal_identifier_begins(
     const struct dj_lexer* _lexer,
     int                    _character
 )
@@ -1199,7 +1294,8 @@ bool d_internal_identifier_begins(
     const int character = _character;
     uint32_t  code      = 0u;
 
-    if (d_internal_is_basic_start(_lexer->dialect, character))
+    if (d_internal_is_basic_start(_lexer->dialect,
+                                  character))
     {
         return true;
     }
@@ -1208,13 +1304,16 @@ bool d_internal_identifier_begins(
     // reported against the name rather than splitting it
     if (character == '\\')
     {
-        return (d_internal_ucn_length(_lexer, 0u, &code) > 0u);
+        return (d_internal_ucn_length(_lexer,
+                                      0u,
+                                      &code) > 0u);
     }
 
     return ( (character >= 0x80) &&
-             (d_internal_extended_width(_lexer, true, &code) > 0u) );
+             (d_internal_extended_width(_lexer,
+                                        true,
+                                        &code) > 0u) );
 }
-
 
 /**
  * @brief Consumes a user-defined literal suffix abutting the literal just read.
@@ -1228,21 +1327,23 @@ bool d_internal_identifier_begins(
  * @param[in,out] _flags  receives D_TOKEN_FLAG_USER_SUFFIX when a suffix was
  *                        consumed.
  */
-static
-void d_internal_scan_user_suffix(
+static void
+d_internal_scan_user_suffix(
     struct dj_lexer* _lexer,
     uint32_t*        _flags
 )
 {
     // the dialect must have the feature, and it arrived with C++11
-    if (!d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_USER_SUFFIX))
+    if (!d_lex_dialect_has(_lexer->dialect,
+                           D_LEX_FEATURE_USER_SUFFIX))
     {
         return;
     }
 
     // only an identifier abutting the closing quote is a suffix
     if (!d_internal_identifier_begins(_lexer,
-                                      d_reader_peek(&_lexer->reader, 0u)))
+                                      d_reader_peek(&_lexer->reader,
+                                                    0u)))
     {
         return;
     }
@@ -1256,7 +1357,6 @@ void d_internal_scan_user_suffix(
     return;
 }
 
-
 /**
  * @brief Consumes a header name in an inclusion directive.
  *
@@ -1266,8 +1366,8 @@ void d_internal_scan_user_suffix(
  *                        not close.
  * @return `true` if the name closed, `false` otherwise.
  */
-static
-bool d_internal_scan_header_name(
+static bool
+d_internal_scan_header_name(
     struct dj_lexer* _lexer,
     int              _close,
     uint32_t*        _flags
@@ -1277,12 +1377,15 @@ bool d_internal_scan_header_name(
 
     for (;;)
     {
-        const int character = d_reader_peek(&_lexer->reader, 0u);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            0u);
 
         // a header name may not cross the line its directive stands on
-        if ((character == D_SOURCE_END) || (character == '\n'))
+        if ( (character == D_SOURCE_END) ||
+             (character == '\n') )
         {
             *_flags |= D_TOKEN_FLAG_UNTERMINATED;
+
             return false;
         }
 
@@ -1294,7 +1397,6 @@ bool d_internal_scan_header_name(
         }
     }
 }
-
 
 /**
  * @brief Consumes a raw string literal, the opening quote included.
@@ -1310,13 +1412,13 @@ bool d_internal_scan_header_name(
  * @return zero when the literal closed, otherwise the dj_lex_error saying why
  *         it did not.
  */
-static
-int d_internal_scan_raw_string(
+static int
+d_internal_scan_raw_string(
     struct dj_lexer* _lexer,
     uint32_t*        _flags
 )
 {
-    char   delimiter[D_LEX_RAW_DELIMITER_MAX + 1];
+    char   delimiter[D_LEX_RAW_DELIMITER_MAX + 1] = {0};
     size_t length = 0u;
 
     (void)d_reader_next(&_lexer->reader);
@@ -1324,7 +1426,8 @@ int d_internal_scan_raw_string(
     // the delimiter runs from the quote to the opening parenthesis
     for (;;)
     {
-        const int character = d_reader_peek_physical(&_lexer->reader, 0u);
+        const int character = d_reader_peek_physical(&_lexer->reader,
+                                                     0u);
 
         if (character == '(')
         {
@@ -1333,12 +1436,15 @@ int d_internal_scan_raw_string(
         }
 
         // the delimiter is bounded and excludes these characters by rule
-        if ( (character == D_SOURCE_END) || (character == '\\') ||
-             (character == ')')          || (character == '\n') ||
-             d_internal_is_horizontal_space(character)          ||
+        if ( (character == D_SOURCE_END)                 ||
+             (character == '\\')                         ||
+             (character == ')')                          ||
+             (character == '\n')                         ||
+             (d_internal_is_horizontal_space(character)) ||
              (length == D_LEX_RAW_DELIMITER_MAX) )
         {
             *_flags |= D_TOKEN_FLAG_UNTERMINATED;
+
             return (int)D_LEX_ERR_RAW_DELIMITER;
         }
 
@@ -1354,11 +1460,13 @@ int d_internal_scan_raw_string(
     // quote, and at no other parenthesis
     for (;;)
     {
-        const int character = d_reader_peek_physical(&_lexer->reader, 0u);
+        const int character = d_reader_peek_physical(&_lexer->reader,
+                                                     0u);
 
         if (character == D_SOURCE_END)
         {
             *_flags |= D_TOKEN_FLAG_UNTERMINATED;
+
             return (int)D_LEX_ERR_UNTERMINATED_RAW;
         }
 
@@ -1368,7 +1476,8 @@ int d_internal_scan_raw_string(
 
             for (size_t at = 0u; at < length; ++at)
             {
-                if (d_reader_peek_physical(&_lexer->reader, at + 1u) !=
+                if (d_reader_peek_physical(&_lexer->reader,
+                                           at + 1u) !=
                     (int)(unsigned char)delimiter[at])
                 {
                     matched = false;
@@ -1376,8 +1485,9 @@ int d_internal_scan_raw_string(
                 }
             }
 
-            if ( matched &&
-                 (d_reader_peek_physical(&_lexer->reader, length + 1u) ==
+            if ( (matched) &&
+                 (d_reader_peek_physical(&_lexer->reader,
+                                         length + 1u) ==
                   '"') )
             {
                 for (size_t at = 0u; at < (length + 2u); ++at)
@@ -1392,7 +1502,6 @@ int d_internal_scan_raw_string(
         (void)d_reader_next_physical(&_lexer->reader);
     }
 }
-
 
 /**
  * @brief Consumes the longest operator spelled at the position.
@@ -1409,21 +1518,23 @@ int d_internal_scan_raw_string(
  * @return `true` if an operator was consumed, `false` with the position
  *         unchanged.
  */
-static
-bool d_internal_scan_operator(
+static bool
+d_internal_scan_operator(
     struct dj_lexer* _lexer,
     int*             _out_kind,
     uint32_t*        _flags
 )
 {
-    char   window[D_INTERNAL_OPERATOR_WINDOW];
+    char   window[D_INTERNAL_OPERATOR_WINDOW] = {0};
     size_t available = 0u;
 
     while (available < (size_t)D_INTERNAL_OPERATOR_WINDOW)
     {
-        const int character = d_reader_peek(&_lexer->reader, available);
+        const int character = d_reader_peek(&_lexer->reader,
+                                            available);
 
-        if ((character == D_SOURCE_END) || (character >= 0x80))
+        if ( (character == D_SOURCE_END) ||
+             (character >= 0x80) )
         {
             break;
         }
@@ -1439,28 +1550,35 @@ bool d_internal_scan_operator(
     }
 
     // the `<::` rule, where the dialect has it
-    if ( (available >= 3u) &&
-         (window[0] == '<') && (window[1] == ':') && (window[2] == ':') &&
-         d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_LESS_SCOPE) )
+    if ( (available >= 3u)  &&
+         (window[0] == '<') &&
+         (window[1] == ':') &&
+         (window[2] == ':') &&
+         (d_lex_dialect_has(_lexer->dialect,
+                            D_LEX_FEATURE_LESS_SCOPE)) )
     {
         const int fourth = (available >= 4u) ? (int)window[3] : D_SOURCE_END;
 
-        if ((fourth != ':') && (fourth != '>'))
+        if ( (fourth != ':') &&
+             (fourth != '>') )
         {
             (void)d_reader_next(&_lexer->reader);
             *_out_kind = D_TOKEN_LESS;
+
             return true;
         }
     }
 
     // the longest row that matches wins, so the table needs no ordering
     const struct dj_lex_operator* best   = NULL;
-    size_t                       chosen = 0u;
+    size_t                        chosen = 0u;
 
     for (size_t length = available; length > 0u; --length)
     {
         const struct dj_lex_operator* const row =
-            d_lex_dialect_operator(_lexer->dialect, window, length);
+            d_lex_dialect_operator(_lexer->dialect,
+                                   window,
+                                   length);
 
         if (row)
         {
@@ -1487,17 +1605,16 @@ bool d_internal_scan_operator(
     }
 
     *_out_kind = best->kind;
+
     return true;
 }
-
 
 //==============================================================================
 // 6.  DISPATCH
 //==============================================================================
-// The one place a token's kind is decided.  The order of the tests is the
+// the one place a token's kind is decided.  The order of the tests is the
 // grammar's order, not a convenience: a prefix is tried before the identifier
 // it resembles, and a number before the `.` that may open one.
-
 
 /**
  * @brief Measures a literal prefix standing at the position, if one does.
@@ -1510,14 +1627,14 @@ bool d_internal_scan_operator(
  * @param[out]    _out_quote  receives the quote that follows the prefix.
  * @return the prefix length in characters, or zero when none stands here.
  */
-static
-size_t d_internal_prefix_length(
+static size_t
+d_internal_prefix_length(
     struct dj_lexer* _lexer,
     bool*            _out_raw,
     int*             _out_quote
 )
 {
-    char window[D_INTERNAL_PREFIX_MAX];
+    char window[D_INTERNAL_PREFIX_MAX] = {0};
 
     *_out_raw   = false;
     *_out_quote = D_SOURCE_END;
@@ -1529,9 +1646,11 @@ size_t d_internal_prefix_length(
 
         for (size_t at = 0u; at < length; ++at)
         {
-            const int character = d_reader_peek(&_lexer->reader, at);
+            const int character = d_reader_peek(&_lexer->reader,
+                                                at);
 
-            if ((character == D_SOURCE_END) || (character >= 0x80))
+            if ( (character == D_SOURCE_END) ||
+                 (character >= 0x80) )
             {
                 usable = false;
                 break;
@@ -1545,16 +1664,20 @@ size_t d_internal_prefix_length(
             continue;
         }
 
-        const int following = d_reader_peek(&_lexer->reader, length);
+        const int following = d_reader_peek(&_lexer->reader,
+                                            length);
 
         // only a quote turns the run into a prefix
-        if ((following != '"') && (following != '\''))
+        if ( (following != '"') &&
+             (following != '\'') )
         {
             continue;
         }
 
         const struct dj_lex_prefix* const row =
-            d_lex_dialect_prefix(_lexer->dialect, window, length);
+            d_lex_dialect_prefix(_lexer->dialect,
+                                 window,
+                                 length);
 
         if (!row)
         {
@@ -1580,7 +1703,6 @@ size_t d_internal_prefix_length(
     return 0u;
 }
 
-
 /**
  * @brief Resolves an identifier's extent to a keyword kind.
  *
@@ -1596,8 +1718,8 @@ size_t d_internal_prefix_length(
  * @param[in]     _length  the extent's length in bytes.
  * @return the keyword kind, or D_TOKEN_IDENTIFIER when the spelling is not one.
  */
-static
-int d_internal_resolve_keyword(
+static int
+d_internal_resolve_keyword(
     struct dj_lexer* _lexer,
     size_t           _start,
     size_t           _length
@@ -1611,12 +1733,13 @@ int d_internal_resolve_keyword(
                                      _length);
     }
 
-    char   spelled[D_INTERNAL_SPELLING_MAX];
+    char   spelled[D_INTERNAL_SPELLING_MAX] = {0};
     size_t length = 0u;
 
     struct dj_reader reader = _lexer->reader;
 
-    d_reader_seek(&reader, _start);
+    d_reader_seek(&reader,
+                  _start);
 
     // re-read the range, which drops the splices the flag warned about
     while (d_reader_offset(&reader) < (_start + _length))
@@ -1638,9 +1761,10 @@ int d_internal_resolve_keyword(
         ++length;
     }
 
-    return d_lex_dialect_keyword(_lexer->dialect, spelled, length);
+    return d_lex_dialect_keyword(_lexer->dialect,
+                                 spelled,
+                                 length);
 }
-
 
 /**
  * @brief Reports whether an extent spells one of a list of words.
@@ -1650,8 +1774,8 @@ int d_internal_resolve_keyword(
  * @param[in] _words   the words, NULL-terminated.
  * @return `true` if the extent spells one of them, `false` otherwise.
  */
-static
-bool d_internal_is_one_of(
+static bool
+d_internal_is_one_of(
     const char*        _text,
     size_t             _length,
     const char* const* _words
@@ -1660,7 +1784,9 @@ bool d_internal_is_one_of(
     for (size_t at = 0u; _words[at]; ++at)
     {
         if ( (strlen(_words[at]) == _length) &&
-             (memcmp(_words[at], _text, _length) == 0) )
+             (memcmp(_words[at],
+                     _text,
+                     _length) == 0) )
         {
             return true;
         }
@@ -1669,6 +1795,61 @@ bool d_internal_is_one_of(
     return false;
 }
 
+/**
+ * @brief Notes a directive's name: after it, a macro's name, a header's
+ *        name, or neither.
+ *
+ * @param[in,out] _lexer      the scanner, just past the directive's hash.
+ * @param[in]     _kind       the kind of the token after the hash.
+ * @param[in]     _text       the token's text.
+ * @param[in]     _length     the token's length.
+ * @param[in]     _automatic  whether the scanner drives the header context.
+ */
+static void
+d_internal_note_directive_name(
+    struct dj_lexer* _lexer,
+    int              _kind,
+    const char*      _text,
+    size_t           _length,
+    bool             _automatic
+)
+{
+    _lexer->after_hash = false;
+
+    // `# 12` is a line marker and `#` alone the null directive
+    if (_kind != D_TOKEN_IDENTIFIER)
+    {
+        return;
+    }
+
+    static const char* const defining[] =
+    {
+        "define", "undef", "ifdef", "ifndef", "elifdef", "elifndef", NULL
+    };
+    static const char* const including[] =
+    {
+        "include", "include_next", "import", "embed", NULL
+    };
+
+    // a directive that names a macro
+    if (d_internal_is_one_of(_text,
+                             _length,
+                             defining))
+    {
+        _lexer->expect_macro = true;
+    }
+
+    // a directive that names a header
+    if ( (_automatic) &&
+         (d_internal_is_one_of(_text,
+                               _length,
+                               including)) )
+    {
+        _lexer->header_context = true;
+    }
+
+    return;
+}
 
 /**
  * @brief Maintains the directive state after a token has been classified, so
@@ -1684,22 +1865,14 @@ bool d_internal_is_one_of(
  * @param[in]     _start   the token's offset.
  * @param[in]     _length  the token's length.
  */
-static
-void d_internal_note_directive(
+static void
+d_internal_note_directive(
     struct dj_lexer* _lexer,
     int              _kind,
     size_t           _start,
     size_t           _length
 )
 {
-    static const char* const defining[] =
-    {
-        "define", "undef", "ifdef", "ifndef", "elifdef", "elifndef", NULL
-    };
-    static const char* const including[] =
-    {
-        "include", "include_next", "import", "embed", NULL
-    };
     static const char* const testing[] =
     {
         "__has_include", "__has_include_next", "__has_embed", NULL
@@ -1708,21 +1881,26 @@ void d_internal_note_directive(
     const char* const text      = _lexer->reader.source->text + _start;
     const bool        automatic =
         ( ((_lexer->options & D_LEX_OPT_MANUAL_HEADER) == 0u) &&
-          d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_HEADER_NAME) );
+          (d_lex_dialect_has(_lexer->dialect,
+                             D_LEX_FEATURE_HEADER_NAME)) );
 
     // a header name is expected by one token only, or by the one after an
     // opening parenthesis that follows it
-    if (automatic && _lexer->header_context && (_kind != D_TOKEN_PAREN_OPEN))
+    if ( (automatic)              &&
+         (_lexer->header_context) &&
+         (_kind != D_TOKEN_PAREN_OPEN) )
     {
         _lexer->header_context = false;
     }
 
     // a hash first on its line opens a directive
-    if ((_kind == D_TOKEN_HASH) && _lexer->line_start)
+    if ( (_kind == D_TOKEN_HASH) &&
+         (_lexer->line_start) )
     {
         _lexer->in_directive = true;
         _lexer->after_hash   = true;
         _lexer->expect_macro = false;
+
         return;
     }
 
@@ -1735,40 +1913,36 @@ void d_internal_note_directive(
     // the directive's name decides what follows it
     if (_lexer->after_hash)
     {
-        _lexer->after_hash = false;
-
-        // `# 12` is a line marker and `#` alone the null directive
-        if (_kind != D_TOKEN_IDENTIFIER)
-        {
-            return;
-        }
-
-        if (d_internal_is_one_of(text, _length, defining))
-        {
-            _lexer->expect_macro = true;
-        }
-
-        if (automatic && d_internal_is_one_of(text, _length, including))
-        {
-            _lexer->header_context = true;
-        }
+        d_internal_note_directive_name(_lexer,
+                                       _kind,
+                                       text,
+                                       _length,
+                                       automatic);
 
         return;
     }
 
     // `defined` tests a macro, with or without parentheses
     if ( (_kind == D_TOKEN_IDENTIFIER) &&
-         (_length == 7u) && (memcmp(text, "defined", 7u) == 0) )
+         (_length == 7u)               &&
+         (memcmp(text,
+                 "defined",
+                 7u) == 0) )
     {
         _lexer->expect_macro = true;
+
         return;
     }
 
     // `__has_include` takes a header name after its parenthesis
-    if ( automatic && (_kind == D_TOKEN_IDENTIFIER) &&
-         d_internal_is_one_of(text, _length, testing) )
+    if ( (automatic)                   &&
+         (_kind == D_TOKEN_IDENTIFIER) &&
+         (d_internal_is_one_of(text,
+                               _length,
+                               testing)) )
     {
         _lexer->header_context = true;
+
         return;
     }
 
@@ -1781,20 +1955,19 @@ void d_internal_note_directive(
     return;
 }
 
-
 /**
  * @brief Scans a character or string literal whose prefix, if any, stands at
  *        the position.
  *
  * @param[in,out] _lexer      the scanner to advance.
- * @param[in]     _prefix     the prefix: its length, possibly zero, whether
- *                            it opens a raw string, and the quote after it.
+ * @param[in]     _prefix     the prefix: its length, possibly zero, whether it
+ *                            opens a raw string, and the quote after it.
  * @param[in,out] _flags      receives the token's literal flags.
  * @param[out]    _out_error  receives a dj_lex_error, or zero.
  * @return the token's kind: a literal kind, or D_TOKEN_ERROR.
  */
-static
-int d_internal_scan_literal(
+static int
+d_internal_scan_literal(
     struct dj_lexer*                 _lexer,
     const struct dj_internal_prefix* _prefix,
     uint32_t*                        _flags,
@@ -1838,7 +2011,7 @@ int d_internal_scan_literal(
         return D_TOKEN_ERROR;
     }
 
-    if ( empty &&
+    if ( (empty) &&
          (quote == '\'') )
     {
         *_out_error = D_LEX_ERR_EMPTY_CHARACTER;
@@ -1852,7 +2025,6 @@ int d_internal_scan_literal(
     return (quote == '"') ? D_TOKEN_STRING : D_TOKEN_CHARACTER;
 }
 
-
 /**
  * @brief Scans an identifier and decides what it is: a directive name, a
  *        macro name, a keyword, an alternative token, or an identifier.
@@ -1863,8 +2035,8 @@ int d_internal_scan_literal(
  * @param[out]    _name   receives its code points, for the NFC check.
  * @return the token's kind.
  */
-static
-int d_internal_scan_word(
+static int
+d_internal_scan_word(
     struct dj_lexer*         _lexer,
     size_t                   _start,
     uint32_t*                _flags,
@@ -1877,8 +2049,8 @@ int d_internal_scan_word(
 
     // a directive line never reaches phase 7, so its name is not a keyword
     // even where it is spelled like one
-    if ( _lexer->in_directive &&
-         _lexer->after_hash )
+    if ( (_lexer->in_directive) &&
+         (_lexer->after_hash) )
     {
         *_flags |= D_TOKEN_FLAG_DIRECTIVE_NAME;
 
@@ -1886,8 +2058,8 @@ int d_internal_scan_word(
     }
 
     // the identifier a directive defines or tests is one by definition
-    if ( _lexer->in_directive &&
-         _lexer->expect_macro )
+    if ( (_lexer->in_directive) &&
+         (_lexer->expect_macro) )
     {
         *_flags              |= D_TOKEN_FLAG_MACRO_NAME;
         _lexer->expect_macro  = false;
@@ -1915,7 +2087,6 @@ int d_internal_scan_word(
     return kind;
 }
 
-
 /**
  * @brief Consumes a character that begins no token.
  *
@@ -1930,26 +2101,28 @@ int d_internal_scan_word(
  * @param[out]    _out_error  receives a dj_lex_error, or zero.
  * @return D_TOKEN_OTHER.
  */
-static
-int d_internal_scan_stray(
+static int
+d_internal_scan_stray(
     struct dj_lexer* _lexer,
     int              _character,
     int*             _out_error
 )
 {
-    const int  marker = d_reader_peek(&_lexer->reader, 1u);
-    size_t     width  = 1u;
+    const int marker = d_reader_peek(&_lexer->reader,
+                                     1u);
+    size_t    width  = 1u;
 
     *_out_error = D_LEX_ERR_STRAY_CHARACTER;
 
     // `\u12` and the like: a UCN that is not well-formed
-    if ( (_character == '\\') &&
-         d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_UCN) &&
+    if ( (_character == '\\')                   &&
+         (d_lex_dialect_has(_lexer->dialect,
+                            D_LEX_FEATURE_UCN)) &&
          ( (marker == 'u') ||
            (marker == 'U') ||
            ( (marker == 'N') &&
-             d_lex_dialect_has(_lexer->dialect,
-                               D_LEX_FEATURE_NAMED_ESCAPE) ) ) )
+             (d_lex_dialect_has(_lexer->dialect,
+                                D_LEX_FEATURE_NAMED_ESCAPE)) ) ) )
     {
         *_out_error = D_LEX_ERR_UNIVERSAL_NAME;
     }
@@ -1958,8 +2131,8 @@ int d_internal_scan_stray(
     if (_character >= 0x80)
     {
         const struct dj_source* const source = _lexer->reader.source;
-        const size_t                 at     = d_internal_physical_here(_lexer);
-        uint32_t                     code   = 0u;
+        const size_t                  at     = d_internal_physical_here(_lexer);
+        uint32_t                      code   = 0u;
 
         width = d_source_utf8_decode(source->text + at,
                                      source->length - at,
@@ -1980,7 +2153,6 @@ int d_internal_scan_stray(
     return D_TOKEN_OTHER;
 }
 
-
 /**
  * @brief Scans a header name, where the directive says one stands.
  *
@@ -1990,8 +2162,8 @@ int d_internal_scan_stray(
  * @param[out]    _out_error  receives a dj_lex_error, or zero.
  * @return D_TOKEN_HEADER_NAME, or D_TOKEN_ERROR when it did not close.
  */
-static
-int d_internal_scan_header(
+static int
+d_internal_scan_header(
     struct dj_lexer* _lexer,
     int              _character,
     uint32_t*        _flags,
@@ -2012,7 +2184,6 @@ int d_internal_scan_header(
     return D_TOKEN_HEADER_NAME;
 }
 
-
 /**
  * @brief Decides the kind of the token at the position and consumes it.
  *
@@ -2028,8 +2199,8 @@ int d_internal_scan_header(
  * @param[out]    _name       receives an identifier's code points.
  * @return the token's kind.
  */
-static
-int d_internal_classify(
+static int
+d_internal_classify(
     struct dj_lexer*         _lexer,
     size_t                   _start,
     uint32_t*                _flags,
@@ -2037,8 +2208,9 @@ int d_internal_classify(
     struct dj_internal_name* _name
 )
 {
-    const int                character = d_reader_peek(&_lexer->reader, 0u);
-    int                      kind      = D_TOKEN_END;
+    const int                 character = d_reader_peek(&_lexer->reader,
+                                                        0u);
+    int                       kind      = D_TOKEN_END;
     struct dj_internal_prefix prefix    = { 0u, false, D_SOURCE_END };
 
     prefix.length = d_internal_prefix_length(_lexer,
@@ -2046,7 +2218,7 @@ int d_internal_classify(
                                              &prefix.quote);
 
     // a header name, where the directive says one stands
-    if ( _lexer->header_context &&
+    if ( (_lexer->header_context) &&
          ( (character == '<') ||
            (character == '"') ) )
     {
@@ -2070,9 +2242,10 @@ int d_internal_classify(
     }
 
     // a pp-number, which `.` may open when a digit follows
-    if ( d_internal_is_digit(character) ||
+    if ( (d_internal_is_digit(character)) ||
          ( (character == '.') &&
-           d_internal_is_digit(d_reader_peek(&_lexer->reader, 1u)) ) )
+           (d_internal_is_digit(d_reader_peek(&_lexer->reader,
+                                              1u))) ) )
     {
         d_internal_scan_number(_lexer);
 
@@ -2100,7 +2273,6 @@ int d_internal_classify(
                                  _out_error);
 }
 
-
 /**
  * @brief Computes the flags a token carries from its position alone.
  *
@@ -2109,15 +2281,16 @@ int d_internal_classify(
  * @param[in] _had_space      whether whitespace or a comment precedes it.
  * @return the D_TOKEN_FLAG_* bits for line start, space and directive.
  */
-static
-uint32_t d_internal_position_flags(
+static uint32_t
+d_internal_position_flags(
     const struct dj_lexer* _lexer,
     bool                   _at_line_start,
     bool                   _had_space
 )
 {
-    const int first  = d_reader_peek(&_lexer->reader, 0u);
-    uint32_t  flags  = D_TOKEN_FLAG_NONE;
+    const int first = d_reader_peek(&_lexer->reader,
+                                    0u);
+    uint32_t  flags = D_TOKEN_FLAG_NONE;
 
     if (_at_line_start)
     {
@@ -2131,20 +2304,21 @@ uint32_t d_internal_position_flags(
 
     // every token on a directive line says so, the opening `#` included,
     // which is decided before the `#` itself opens the directive
-    if ( _lexer->in_directive ||
-         ( _at_line_start &&
-           (first == '#') ) ||
-         ( _at_line_start &&
-           (first == '%') &&
-           (d_reader_peek(&_lexer->reader, 1u) == ':') &&
-           d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_DIGRAPH) ) )
+    if ( (_lexer->in_directive) ||
+         ( (_at_line_start) &&
+           (first == '#') )     ||
+         ( (_at_line_start)           &&
+           (first == '%')             &&
+           (d_reader_peek(&_lexer->reader,
+                          1u) == ':') &&
+           (d_lex_dialect_has(_lexer->dialect,
+                              D_LEX_FEATURE_DIGRAPH)) ) )
     {
         flags |= D_TOKEN_FLAG_IN_DIRECTIVE;
     }
 
     return flags;
 }
-
 
 /**
  * @brief Writes a token's record.
@@ -2155,8 +2329,8 @@ uint32_t d_internal_position_flags(
  * @param[in]  _flags  its flags.
  * @param[in]  _from   where it began.
  */
-static
-void d_internal_fill(
+static void
+d_internal_fill(
     const struct dj_lexer*         _lexer,
     struct dj_token*               _token,
     int                            _kind,
@@ -2179,7 +2353,6 @@ void d_internal_fill(
     return;
 }
 
-
 /**
  * @brief Reports a token's error and, for an extended name in a dialect that
  *        requires it, a name that is not in NFC.
@@ -2189,8 +2362,8 @@ void d_internal_fill(
  * @param[in]     _error  its dj_lex_error, or zero.
  * @param[in]     _name   its code points, when it was an identifier.
  */
-static
-void d_internal_report_token(
+static void
+d_internal_report_token(
     struct dj_lexer*               _lexer,
     const struct dj_token*         _token,
     int                            _error,
@@ -2215,8 +2388,9 @@ void d_internal_report_token(
 
     // only a name holding a character whose quick check was not YES can
     // fail, which spares every ordinary name the check
-    if ( _name->unusual &&
-         d_lex_dialect_has(_lexer->dialect, D_LEX_FEATURE_IDENTIFIER_NFC) &&
+    if ( (_name->unusual)                                  &&
+         (d_lex_dialect_has(_lexer->dialect,
+                            D_LEX_FEATURE_IDENTIFIER_NFC)) &&
          (!d_lex_unicode_is_nfc(_name->code_points,
                                 _name->count,
                                 !_name->overflowed)) )
@@ -2230,7 +2404,6 @@ void d_internal_report_token(
     return;
 }
 
-
 /**
  * @brief Produces a token that is not scanned: a reported comment, which
  *        trivia has already consumed, or the end of the source.
@@ -2242,8 +2415,8 @@ void d_internal_report_token(
  * @param[in]     _from     where it began.
  * @return `true` for a comment, `false` for the end.
  */
-static
-bool d_internal_trivia_token(
+static bool
+d_internal_trivia_token(
     struct dj_lexer*               _lexer,
     struct dj_token*               _token,
     bool                           _comment,
@@ -2268,7 +2441,6 @@ bool d_internal_trivia_token(
     return _comment;
 }
 
-
 /**
  * @brief Produces the token at the scan position.
  *
@@ -2281,24 +2453,24 @@ bool d_internal_trivia_token(
  * @return `true` if a token was produced, `false` at the end of the source,
  *         with the kind set to D_TOKEN_END.
  */
-static
-bool d_internal_scan(
+static bool
+d_internal_scan(
     struct dj_lexer* _lexer,
     struct dj_token* _out_token
 )
 {
-    size_t                 comment_start = (size_t)-1;
-    size_t                 comment_end   = (size_t)-1;
-    uint32_t               comment_flags = D_TOKEN_FLAG_NONE;
-    struct dj_internal_name name;
-    int                    error         = 0;
-    const bool             comment       =
+    size_t                  comment_start = (size_t)-1;
+    size_t                  comment_end   = (size_t)-1;
+    uint32_t                comment_flags = D_TOKEN_FLAG_NONE;
+    struct dj_internal_name name          = {0};
+    int                     error         = 0;
+    const bool              comment       =
         d_internal_skip_trivia(_lexer,
                                &comment_start,
                                &comment_end,
                                &comment_flags);
     struct dj_internal_mark from          = d_internal_here(_lexer);
-    uint32_t               flags         =
+    uint32_t                flags         =
         d_internal_position_flags(_lexer,
                                   _lexer->line_start,
                                   _lexer->leading_space);
@@ -2323,8 +2495,9 @@ bool d_internal_scan(
     }
 
     // a comment was asked for and met, or nothing remains
-    if ( comment ||
-         (d_reader_peek(&_lexer->reader, 0u) == D_SOURCE_END) )
+    if ( (comment) ||
+         (d_reader_peek(&_lexer->reader,
+                        0u) == D_SOURCE_END) )
     {
         return d_internal_trivia_token(_lexer,
                                        _out_token,
@@ -2363,17 +2536,16 @@ bool d_internal_scan(
     return true;
 }
 
-
 //==============================================================================
 // 7.  PUBLIC INTERFACE
 //==============================================================================
-
 
 /*
 d_lex_create
   Builds a scanner over a source using a dialect descriptor.
 */
-struct dj_lexer* d_lex_create(
+struct dj_lexer*
+d_lex_create(
     const struct dj_source*      _source,
     const struct dj_lex_dialect* _dialect,
     unsigned                     _options
@@ -2388,7 +2560,8 @@ struct dj_lexer* d_lex_create(
         return NULL;
     }
 
-    struct dj_lexer* const lexer = calloc(1u, sizeof(*lexer));
+    struct dj_lexer* const lexer = calloc(1u,
+                                          sizeof(*lexer));
 
     // the handle could not be held
     if (!lexer)
@@ -2399,7 +2572,8 @@ struct dj_lexer* d_lex_create(
     unsigned reader_options = D_READER_OPT_NONE;
 
     // trigraphs are a property of the language, not a choice of the caller
-    if (d_lex_dialect_has(_dialect, D_LEX_FEATURE_TRIGRAPH))
+    if (d_lex_dialect_has(_dialect,
+                          D_LEX_FEATURE_TRIGRAPH))
     {
         reader_options |= D_READER_OPT_TRIGRAPH;
     }
@@ -2410,23 +2584,25 @@ struct dj_lexer* d_lex_create(
         reader_options |= D_READER_OPT_UTF8;
     }
 
-    d_reader_init(&lexer->reader, _source, reader_options);
+    d_reader_init(&lexer->reader,
+                  _source,
+                  reader_options);
 
-    lexer->dialect      = _dialect;
-    lexer->options      = _options;
-    lexer->line_start   = true;
-    lexer->sink         = NULL;
+    lexer->dialect    = _dialect;
+    lexer->options    = _options;
+    lexer->line_start = true;
+    lexer->sink       = NULL;
 
     return lexer;
 }
-
 
 /*
 d_lex_destroy
   Releases a scanner.  The source and the descriptor are borrowed and are not
 touched.
 */
-void d_lex_destroy(
+void
+d_lex_destroy(
     struct dj_lexer* _lexer
 )
 {
@@ -2435,13 +2611,13 @@ void d_lex_destroy(
     return;
 }
 
-
 /*
 d_lex_reset
   Moves the scanner to an offset and clears the directive state, since an
 arbitrary offset stands in no known directive.
 */
-void d_lex_reset(
+void
+d_lex_reset(
     struct dj_lexer* _lexer,
     size_t           _offset
 )
@@ -2452,7 +2628,8 @@ void d_lex_reset(
         return;
     }
 
-    d_reader_seek(&_lexer->reader, _offset);
+    d_reader_seek(&_lexer->reader,
+                  _offset);
 
     _lexer->line_start     = d_reader_at_line_start(&_lexer->reader);
     _lexer->leading_space  = false;
@@ -2464,12 +2641,13 @@ void d_lex_reset(
     return;
 }
 
-
 /*
 d_lex_set_diagnostics
-  Attaches the sink every later diagnostic goes to.
+  Only the pointer is kept, so the sink must stay valid while the scanner can
+report into it.
 */
-void d_lex_set_diagnostics(
+void
+d_lex_set_diagnostics(
     struct dj_lexer*           _lexer,
     struct dj_parse_diag_sink* _sink
 )
@@ -2485,25 +2663,26 @@ void d_lex_set_diagnostics(
     return;
 }
 
-
 /*
 d_lex_next
-  Reports the token at the scan position and advances past it.
+  The argument checks and nothing more; the scan itself is d_internal_scan's.
 */
-bool d_lex_next(
+bool
+d_lex_next(
     struct dj_lexer* _lexer,
     struct dj_token* _out_token
 )
 {
     // parameter validation first
-    if ((!_lexer) || (!_out_token))
+    if ( (!_lexer) ||
+         (!_out_token) )
     {
         return false;
     }
 
-    return d_internal_scan(_lexer, _out_token);
+    return d_internal_scan(_lexer,
+                           _out_token);
 }
-
 
 /*
 d_lex_peek
@@ -2511,27 +2690,30 @@ d_lex_peek
   The scanner owns nothing but itself, so a copy is a complete saved position
 and the rescan needs no undo.
 */
-bool d_lex_peek(
+bool
+d_lex_peek(
     struct dj_lexer* _lexer,
     size_t           _ahead,
     struct dj_token* _out_token
 )
 {
     // parameter validation first
-    if ((!_lexer) || (!_out_token))
+    if ( (!_lexer) ||
+         (!_out_token) )
     {
         return false;
     }
 
     struct dj_lexer scratch = *_lexer;
-    bool           found   = false;
+    bool            found   = false;
 
     // a peeked token is reported when it is consumed, not now
     scratch.sink = NULL;
 
     for (size_t at = 0u; at <= _ahead; ++at)
     {
-        found = d_internal_scan(&scratch, _out_token);
+        found = d_internal_scan(&scratch,
+                                _out_token);
 
         // the source ended before the position did
         if (!found)
@@ -2543,19 +2725,21 @@ bool d_lex_peek(
     return found;
 }
 
-
 /*
 d_lex_tokenize
   Fills a caller-supplied array with as many tokens as it holds.
 */
-size_t d_lex_tokenize(
+size_t
+d_lex_tokenize(
     struct dj_lexer* _lexer,
     struct dj_token* _out_tokens,
     size_t           _capacity
 )
 {
     // parameter validation first
-    if ((!_lexer) || (!_out_tokens) || (_capacity == 0u))
+    if ( (!_lexer)      ||
+         (!_out_tokens) ||
+         (_capacity == 0u) )
     {
         return 0u;
     }
@@ -2564,7 +2748,8 @@ size_t d_lex_tokenize(
 
     while (count < _capacity)
     {
-        if (!d_internal_scan(_lexer, &_out_tokens[count]))
+        if (!d_internal_scan(_lexer,
+                             &_out_tokens[count]))
         {
             break;
         }
@@ -2575,72 +2760,74 @@ size_t d_lex_tokenize(
     return count;
 }
 
-
 /*
 d_lex_offset
   Reports the scan position as a physical byte offset.
 */
-size_t d_lex_offset(
+size_t
+d_lex_offset(
     const struct dj_lexer* _lexer
 )
 {
     return _lexer ? d_reader_offset(&_lexer->reader) : 0u;
 }
 
-
 /*
 d_lex_dialect_of
   Reports the descriptor a scanner reads by.
 */
-const struct dj_lex_dialect* d_lex_dialect_of(
+const struct dj_lex_dialect*
+d_lex_dialect_of(
     const struct dj_lexer* _lexer
 )
 {
     return _lexer ? _lexer->dialect : NULL;
 }
 
-
 /*
 d_lex_source_of
   Reports the source a scanner reads.
 */
-const struct dj_source* d_lex_source_of(
+const struct dj_source*
+d_lex_source_of(
     const struct dj_lexer* _lexer
 )
 {
     return _lexer ? _lexer->reader.source : NULL;
 }
 
-
 /*
 d_lex_in_directive
-  Reports whether the scanner stands inside a preprocessing directive.
+  Reads the flag the scan keeps; a NULL scanner reads as outside.
 */
-bool d_lex_in_directive(
+bool
+d_lex_in_directive(
     const struct dj_lexer* _lexer
 )
 {
-    return (_lexer && _lexer->in_directive);
+    return ( (_lexer) &&
+             (_lexer->in_directive) );
 }
-
 
 /*
 d_lex_header_context
   Reports whether the next `<` would open a header name.
 */
-bool d_lex_header_context(
+bool
+d_lex_header_context(
     const struct dj_lexer* _lexer
 )
 {
-    return (_lexer && _lexer->header_context);
+    return ( (_lexer) &&
+             (_lexer->header_context) );
 }
-
 
 /*
 d_lex_set_header_context
   Declares that the next `<` does or does not open a header name.
 */
-void d_lex_set_header_context(
+void
+d_lex_set_header_context(
     struct dj_lexer* _lexer,
     bool             _enabled
 )
@@ -2656,7 +2843,6 @@ void d_lex_set_header_context(
     return;
 }
 
-
 /*
 d_token_spell
   Writes the phase-3 spelling of a token, splices and trigraphs resolved.
@@ -2666,7 +2852,8 @@ A raw string is exempt from the re-reading.  Its contents are physical text
 by rule, so resolving a splice inside one would produce a spelling the
 source does not have and that would not lex back to the same token.
 */
-size_t d_token_spell(
+size_t
+d_token_spell(
     const struct dj_lexer* _lexer,
     const struct dj_token* _token,
     char*                  _out_buffer,
@@ -2674,15 +2861,18 @@ size_t d_token_spell(
 )
 {
     // parameter validation first
-    if ((!_lexer) || (!_token) || (!_lexer->reader.source))
+    if ( (!_lexer) ||
+         (!_token) ||
+         (!_lexer->reader.source) )
     {
         return 0u;
     }
 
     struct dj_reader reader = _lexer->reader;
-    size_t          needed = 0u;
+    size_t           needed = 0u;
 
-    d_reader_seek(&reader, _token->span.offset);
+    d_reader_seek(&reader,
+                  _token->span.offset);
 
     const size_t end = (size_t)_token->span.offset + _token->span.length;
     const bool   raw = (_token->kind == D_TOKEN_RAW_STRING);
@@ -2698,7 +2888,8 @@ size_t d_token_spell(
             break;
         }
 
-        if ((_out_buffer) && ((needed + 1u) < _size))
+        if ( (_out_buffer) &&
+             ((needed + 1u) < _size) )
         {
             _out_buffer[needed] = (char)character;
         }
@@ -2706,7 +2897,8 @@ size_t d_token_spell(
         ++needed;
     }
 
-    if ((_out_buffer) && (_size > 0u))
+    if ( (_out_buffer) &&
+         (_size > 0u) )
     {
         _out_buffer[(needed < _size) ? needed : (_size - 1u)] = '\0';
     }
@@ -2714,16 +2906,23 @@ size_t d_token_spell(
     return needed;
 }
 
-
 /*
 d_lex_error_text
   One phrase per code, for the diagnostic's message.  The phrase describes the
 source, not the scanner, so it reads the same in any consumer.
 */
-const char* d_lex_error_text(
+const char*
+d_lex_error_text(
     int _code
 )
 {
+    // zero and anything past the table are not codes
+    if ( (_code <= 0) ||
+         (_code >= (int)D_LEX_ERR_COUNT_) )
+    {
+        return "unrecognized code";
+    }
+
     static const char* const texts[D_LEX_ERR_COUNT_] =
     {
         NULL,
@@ -2750,23 +2949,16 @@ const char* d_lex_error_text(
         "implementation-defined"
     };
 
-    // zero and anything past the table are not codes
-    if ( (_code <= 0) ||
-         (_code >= (int)D_LEX_ERR_COUNT_) )
-    {
-        return "unrecognized code";
-    }
-
     return texts[_code];
 }
 
-
 /*
 d_lex_error_severity
-  The three codes the standards leave implementation-defined or conditionally
+  The four codes the standards leave implementation-defined or conditionally
 supported are warnings; everything else makes the source ill-formed.
 */
-int d_lex_error_severity(
+int
+d_lex_error_severity(
     int _code
 )
 {

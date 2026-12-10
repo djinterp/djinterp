@@ -7,11 +7,30 @@
 * included; formats replies so that no text can forge a closing line; and maps
 * reply codes onto errors.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_reply.h"
+*     char                       text[1024];
+*     struct dj_ftp_reply_parser p;
+*     d_ftp_reply_parser_init(&p, text, sizeof(text));
+*     st = d_ftp_reply_parser_feed(&p, data, length, &used, &reply);
+*   D_FTP_STATUS_PENDING asks for more bytes; on D_FTP_STATUS_COMPLETE, feed
+* what follows `used` again. d_ftp_reply_format writes a reply that no text can
+* close early.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_reply.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -35,15 +54,15 @@ TABLE OF CONTENTS
     4.  Errors
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_REPLY_H
-#define DJINTERP_C_NET_FTP_FTP_REPLY_H 1
+#ifndef DJINTERP_C_NET_FTP_REPLY_H
+#define DJINTERP_C_NET_FTP_REPLY_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./ftp_common.h"              // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -209,22 +228,29 @@ struct dj_ftp_reply_parser
 // Pure functions of a reply code. A code is valid when its first digit is 1
 // through 6 and its second 0 through 5; the parser is more lenient and
 // accepts any second digit, as servers occasionally send one.
-bool d_ftp_reply_is_valid(
+bool
+d_ftp_reply_is_valid(
     unsigned _code
 );
-enum dj_ftp_reply_class d_ftp_reply_class_of(
+
+enum dj_ftp_reply_class
+d_ftp_reply_class_of(
     unsigned _code
 );
-enum dj_ftp_reply_category d_ftp_reply_category_of(
+
+enum dj_ftp_reply_category
+d_ftp_reply_category_of(
     unsigned _code
 );
+
 /**
  * @brief Returns RFC 959's standard text for a reply code.
  *
  * @param[in] _code the reply code.
  * @return a static string, or NULL for a code with no standard text.
  */
-const char* d_ftp_reply_text(
+const char*
+d_ftp_reply_text(
     unsigned _code
 );
 
@@ -241,19 +267,23 @@ const char* d_ftp_reply_text(
  * @param[in]  _storage  text storage; must outlive the parser's use.
  * @param[in]  _capacity the size of `_storage` in bytes.
  */
-void d_ftp_reply_parser_init(
+void
+d_ftp_reply_parser_init(
     struct dj_ftp_reply_parser* _parser,
     char*                       _storage,
     size_t                      _capacity
 );
+
 /**
  * @brief Discards any partial reply and clears a failure.
  *
  * @param[in,out] _parser the parser.
  */
-void d_ftp_reply_parser_reset(
+void
+d_ftp_reply_parser_reset(
     struct dj_ftp_reply_parser* _parser
 );
+
 /**
  * @brief Consumes control-connection bytes until a reply completes.
  *
@@ -277,7 +307,8 @@ void d_ftp_reply_parser_reset(
  *         D_FTP_STATUS_FAILED for a line that cannot begin a reply or for a
  *         NULL argument.
  */
-enum dj_ftp_status d_ftp_reply_parser_feed(
+enum dj_ftp_status
+d_ftp_reply_parser_feed(
     struct dj_ftp_reply_parser* _parser,
     const char*                 _data,
     size_t                      _length,
@@ -302,7 +333,8 @@ enum dj_ftp_status d_ftp_reply_parser_feed(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_reply_format(
+enum dj_ftp_error
+d_ftp_reply_format(
     unsigned              _code,
     const char*           _text,
     struct dj_ftp_buffer* _out
@@ -320,7 +352,8 @@ enum dj_ftp_error d_ftp_reply_format(
  * @param[in] _code the reply code.
  * @return the matching error; D_FTP_ERROR_MALFORMED for a non-code.
  */
-enum dj_ftp_error d_ftp_error_from_reply(
+enum dj_ftp_error
+d_ftp_error_from_reply(
     unsigned _code
 );
 
@@ -328,4 +361,4 @@ enum dj_ftp_error d_ftp_error_from_reply(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_REPLY_H
+#endif  // DJINTERP_C_NET_FTP_REPLY_H

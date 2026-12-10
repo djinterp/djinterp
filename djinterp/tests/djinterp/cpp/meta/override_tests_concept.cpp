@@ -88,7 +88,7 @@ bool tests_override_concept_negatives()
 
     // element types are not policies
     D_OV_CHECK(ok, !OverridePolicy<ov_base>);
-    D_OV_CHECK(ok, !OverridePolicy<dropped>);
+    D_OV_CHECK(ok, !OverridePolicy<DDropped>);
 
     // non-class types answer false rather than diagnosing
     D_OV_CHECK(ok, !OverridePolicy<int>);

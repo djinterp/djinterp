@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/signature.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // corresponding header
 // std
@@ -43,7 +43,9 @@ d_parse_expr_signature_init(
         return;
     }
 
-    memset(_signature, 0, sizeof(*_signature));
+    memset(_signature,
+           0,
+           sizeof(*_signature));
     _signature->ops           = _ops;
     _signature->op_capacity   = (_ops) ? _op_count : 0u;
     _signature->roles         = _roles;
@@ -63,7 +65,11 @@ d_parse_expr_signature_init_heap(
     struct dj_parse_expr_signature* _signature
 )
 {
-    d_parse_expr_signature_init(_signature, NULL, 0u, NULL, 0u);
+    d_parse_expr_signature_init(_signature,
+                                NULL,
+                                0u,
+                                NULL,
+                                0u);
 
     // the signature is ours to grow
     if (_signature)
@@ -104,7 +110,11 @@ d_parse_expr_signature_release(
     }
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
 
-    d_parse_expr_signature_init(_signature, NULL, 0u, NULL, 0u);
+    d_parse_expr_signature_init(_signature,
+                                NULL,
+                                0u,
+                                NULL,
+                                0u);
 
     return;
 }
@@ -177,9 +187,9 @@ d_parse_expr_define(
 )
 {
     // a signature still open, and an operator with an id
-    if ( (!_signature)                                                   ||
-         (!_op)                                                          ||
-         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) != 0u)    ||
+    if ( (!_signature)                                               ||
+         (!_op)                                                      ||
+         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) != 0u) ||
          (_op->id == D_PARSE_EXPR_OP_NONE) )
     {
         return false;
@@ -219,9 +229,11 @@ d_parse_expr_define_op(
     const char*                     _spelling
 )
 {
-    struct dj_parse_expr_op op;
+    struct dj_parse_expr_op op = {0};
 
-    memset(&op, 0, sizeof(op));
+    memset(&op,
+           0,
+           sizeof(op));
     op.id         = _id;
     op.form       = _form;
     op.assoc      = _assoc;
@@ -229,7 +241,8 @@ d_parse_expr_define_op(
     op.precedence = _precedence;
     op.spelling   = _spelling;
 
-    return d_parse_expr_define(_signature, &op);
+    return d_parse_expr_define(_signature,
+                               &op);
 }
 
 /*
@@ -246,9 +259,11 @@ d_parse_expr_define_chain(
     const char*                     _spelling
 )
 {
-    struct dj_parse_expr_op op;
+    struct dj_parse_expr_op op = {0};
 
-    memset(&op, 0, sizeof(op));
+    memset(&op,
+           0,
+           sizeof(op));
     op.id         = _id;
     op.form       = D_PARSE_EXPR_FORM_INFIX;
     op.assoc      = D_PARSE_EXPR_ASSOC_CHAIN;
@@ -256,7 +271,8 @@ d_parse_expr_define_chain(
     op.join       = _join;
     op.spelling   = _spelling;
 
-    return d_parse_expr_define(_signature, &op);
+    return d_parse_expr_define(_signature,
+                               &op);
 }
 
 /*
@@ -280,9 +296,11 @@ d_parse_expr_define_mixfix(
         return false;
     }
 
-    struct dj_parse_expr_op op;
+    struct dj_parse_expr_op op = {0};
 
-    memset(&op, 0, sizeof(op));
+    memset(&op,
+           0,
+           sizeof(op));
     op.id         = _id;
     op.form       = D_PARSE_EXPR_FORM_MIXFIX;
     op.assoc      = _assoc;
@@ -290,7 +308,8 @@ d_parse_expr_define_mixfix(
     op.precedence = _precedence;
     op.mixfix     = *_mixfix;
 
-    return d_parse_expr_define(_signature, &op);
+    return d_parse_expr_define(_signature,
+                               &op);
 }
 
 /*
@@ -361,7 +380,8 @@ d_parse_expr_define_role(
 
 /*
 d_parse_expr_define_atom
-  A shorthand: an atom role in operand position.
+  A zeroed dj_parse_expr_role, filled for operand position, handed to
+d_parse_expr_define_role, which does the checking.
 */
 bool
 d_parse_expr_define_atom(
@@ -370,15 +390,18 @@ d_parse_expr_define_atom(
     uint16_t                        _flags
 )
 {
-    struct dj_parse_expr_role role;
+    struct dj_parse_expr_role role = {0};
 
-    memset(&role, 0, sizeof(role));
+    memset(&role,
+           0,
+           sizeof(role));
     role.cls      = _class;
     role.position = D_PARSE_EXPR_OPERAND;
     role.kind     = D_PARSE_EXPR_ROLE_ATOM;
     role.flags    = _flags;
 
-    return d_parse_expr_define_role(_signature, &role);
+    return d_parse_expr_define_role(_signature,
+                                    &role);
 }
 
 /*
@@ -394,16 +417,19 @@ d_parse_expr_define_token(
     uint16_t                        _flags
 )
 {
-    struct dj_parse_expr_role role;
+    struct dj_parse_expr_role role = {0};
 
-    memset(&role, 0, sizeof(role));
+    memset(&role,
+           0,
+           sizeof(role));
     role.cls      = _class;
     role.position = _position;
     role.kind     = D_PARSE_EXPR_ROLE_OP;
     role.flags    = _flags;
     role.op       = _op;
 
-    return d_parse_expr_define_role(_signature, &role);
+    return d_parse_expr_define_role(_signature,
+                                    &role);
 }
 
 /**
@@ -518,6 +544,8 @@ d_internal_expr_sig_op(
 #if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
 
 // a row's template, by its code, for the one row the seal reports
+// D_INTERNAL_EXPR_SIG_PATTERN_ROW
+//   macro: a row's template, by its code, for the one row the seal reports.
 #define D_INTERNAL_EXPR_SIG_PATTERN_ROW(_module, _number, _name, _class,      \
                                         _grade, _template, _facts)            \
     case (_number): return (_template);
@@ -535,7 +563,8 @@ d_internal_expr_sig_pattern(
 {
     switch (_code)
     {
-        D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_SIG_PATTERN_ROW, parse_expr)
+        D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_SIG_PATTERN_ROW,
+                           parse_expr)
         default:
             return NULL;
     }
@@ -558,17 +587,21 @@ d_internal_expr_sig_problem(
     uint32_t                   _id
 )
 {
-    struct dj_parse_diag_fact   facts[2];
-    struct dj_parse_diag_report report;
+    struct dj_parse_diag_fact   facts[2] = {0};
+    struct dj_parse_diag_report report = {0};
     const size_t                size = strlen(_message);
 
-    facts[0] = d_parse_diag_fact_text("reason", _message,
+    facts[0] = d_parse_diag_fact_text("reason",
+                                      _message,
                                       (size > (size_t)0xFFFFu)
                                       ? 0xFFFFu
                                       : (uint32_t)size);
-    facts[1] = d_parse_diag_fact_unsigned("id", (unsigned long)_id);
+    facts[1] = d_parse_diag_fact_unsigned("id",
+                                          (unsigned long)_id);
 
-    memset(&report, 0, sizeof(report));
+    memset(&report,
+           0,
+           sizeof(report));
     report.severity   = (uint8_t)D_PARSE_SEVERITY_ERROR;
     report.domain     = (uint16_t)D_PARSE_DIAG_DOMAIN_EXPR;
     report.code       = (uint16_t)D_PARSE_EXPR_DIAG_BAD_SIGNATURE;
@@ -579,7 +612,9 @@ d_internal_expr_sig_problem(
 #endif  // D_INTERNAL_PARSE_DIAG_TEXT
     report.facts      = facts;
 
-    (void)d_parse_diag_report(_sink, &report, 1u);
+    (void)d_parse_diag_report(_sink,
+                              &report,
+                              1u);
 
     return;
 }
@@ -623,8 +658,10 @@ d_internal_expr_mixfix_problem(
 
     if ( (m->list_hole)                                        &&
          (m->row_separator != D_PARSE_EXPR_CLASS_END)          &&
-         ( (!d_internal_expr_sig_op(_signature, m->row_op)) ||
-           (!d_internal_expr_sig_op(_signature, m->rows_op)) ) )
+         ( (!d_internal_expr_sig_op(_signature,
+                                    m->row_op)) ||
+           (!d_internal_expr_sig_op(_signature,
+                                    m->rows_op)) ) )
     {
         return "a list's row operators are not defined";
     }
@@ -638,7 +675,9 @@ d_internal_expr_mixfix_problem(
     // a transparent operator is a group: one hole, no lead, no tail, no rows;
     // a list hole makes a group of one item and a node of any other count
     if ( ((_op->flags & D_PARSE_EXPR_OP_TRANSPARENT) != 0u) &&
-         ( (m->lead) || (m->tail) || (m->parts != 2u) ||
+         ( (m->lead)        ||
+           (m->tail)        ||
+           (m->parts != 2u) ||
            ( (m->list_hole) &&
              (m->row_separator != D_PARSE_EXPR_CLASS_END) ) ) )
     {
@@ -688,7 +727,8 @@ d_internal_expr_op_problem(
     if (op->assoc == D_PARSE_EXPR_ASSOC_CHAIN)
     {
         const struct dj_parse_expr_op* join =
-            d_internal_expr_sig_op(_signature, op->join);
+            d_internal_expr_sig_op(_signature,
+                                   op->join);
 
         if ( (op->form != D_PARSE_EXPR_FORM_INFIX) ||
              (!join)                               ||
@@ -699,7 +739,8 @@ d_internal_expr_op_problem(
     }
 
     return (op->form == D_PARSE_EXPR_FORM_MIXFIX)
-           ? d_internal_expr_mixfix_problem(_signature, op)
+           ? d_internal_expr_mixfix_problem(_signature,
+                                            op)
            : NULL;
 }
 
@@ -740,7 +781,8 @@ d_internal_expr_role_problem(
         return (!_role->custom)
                ? "a custom role has no hook"
                : ( (_role->op != D_PARSE_EXPR_OP_NONE) &&
-                   (!d_internal_expr_sig_op(_signature, _role->op)) )
+                   (!d_internal_expr_sig_op(_signature,
+                                            _role->op)) )
                ? "a custom role names no defined operator"
                : NULL;
     }
@@ -789,11 +831,13 @@ d_parse_expr_signature_seal(
 
     for (uint32_t i = 0u; i < _signature->op_count; ++i)
     {
-        const char* problem = d_internal_expr_op_problem(_signature, i);
+        const char* problem = d_internal_expr_op_problem(_signature,
+                                                         i);
 
         if (problem)
         {
-            d_internal_expr_sig_problem(_sink, problem,
+            d_internal_expr_sig_problem(_sink,
+                                        problem,
                                         _signature->ops[i].id);
             sound = false;
         }
@@ -802,11 +846,13 @@ d_parse_expr_signature_seal(
     for (uint32_t i = 0u; i < _signature->role_count; ++i)
     {
         const char* problem =
-            d_internal_expr_role_problem(_signature, &_signature->roles[i]);
+            d_internal_expr_role_problem(_signature,
+                                         &_signature->roles[i]);
 
         if (problem)
         {
-            d_internal_expr_sig_problem(_sink, problem,
+            d_internal_expr_sig_problem(_sink,
+                                        problem,
                                         _signature->roles[i].cls);
             sound = false;
         }
@@ -816,7 +862,8 @@ d_parse_expr_signature_seal(
     if (_signature->juxtapose != D_PARSE_EXPR_OP_NONE)
     {
         const struct dj_parse_expr_op* op =
-            d_internal_expr_sig_op(_signature, _signature->juxtapose);
+            d_internal_expr_sig_op(_signature,
+                                   _signature->juxtapose);
 
         if ( (!op) ||
              (op->form != D_PARSE_EXPR_FORM_INFIX) )
@@ -855,7 +902,8 @@ d_parse_expr_find_op(
         return NULL;
     }
 
-    return d_internal_expr_sig_op(_signature, _id);
+    return d_internal_expr_sig_op(_signature,
+                                  _id);
 }
 
 /*
@@ -894,7 +942,8 @@ d_parse_expr_find_roles(
         const struct dj_parse_expr_role* role   = &_signature->roles[middle];
 
         if ( (role->cls < _class) ||
-             ( (role->cls == _class) && (role->position < _position) ) )
+             ( (role->cls == _class) &&
+               (role->position < _position) ) )
         {
             low = middle + 1u;
         }

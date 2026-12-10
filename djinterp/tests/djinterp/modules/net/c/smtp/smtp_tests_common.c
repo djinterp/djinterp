@@ -12,9 +12,10 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
@@ -122,10 +123,11 @@ static const struct dj_tests_smtp_path_case PATH_CASES[] =
 d_tests_smtp_feed
   Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_tests_smtp_feed(
     struct dj_smtp_reply* _reply,
-    const char*          _text
+    const char*           _text
 )
 {
     const char*       cursor = _text;
@@ -154,7 +156,8 @@ d_tests_smtp_span_is
   Whether a counted span equals a C string (NULL matching NULL).
 */
 static
-bool d_tests_smtp_span_is(
+bool
+d_tests_smtp_span_is(
     const char* _span,
     size_t      _length,
     const char* _text
@@ -174,13 +177,15 @@ bool d_tests_smtp_span_is(
 
 /*
 d_tests_smtp_buffer
+  Buffers.
   Tests the following:
   - a fresh buffer is an empty C string
   - text and numbers append, keeping the NUL
   - an append that does not fit leaves the buffer unchanged
   - a NULL buffer is rejected
 */
-bool d_tests_smtp_buffer(
+bool
+d_tests_smtp_buffer(
     struct dj_test_suite* _suite
 )
 {
@@ -236,16 +241,16 @@ bool d_tests_smtp_buffer(
 
 /*
 d_tests_smtp_reply
+  Replies.
   Tests the following:
   - multiline replies: code, line count, text, completion
   - enhanced status codes, and the class check that rejects false ones
   - code mismatches and malformed lines are protocol errors
   - reply formatting with hyphens, status, and rejection of CR
   - classification by first digit
-  It runs past 75 lines because one reply and its output buffer serve every
-check.
 */
-bool d_tests_smtp_reply(
+bool
+d_tests_smtp_reply(
     struct dj_test_suite* _suite
 )
 {
@@ -260,9 +265,9 @@ bool d_tests_smtp_reply(
     bool                       result = true;
 
     const enum dj_smtp_error fed    = d_tests_smtp_feed(&reply,
-                                                       "250-first\r\n"
-                                                       "250-second\r\n"
-                                                       "250 third");
+                                                        "250-first\r\n"
+                                                        "250-second\r\n"
+                                                        "250 third");
     const char*             second = d_smtp_reply_line(&reply,
                                                        1,
                                                        &length);
@@ -360,13 +365,15 @@ bool d_tests_smtp_reply(
 
 /*
 d_tests_smtp_capabilities
+  Capabilities.
   Tests the following:
   - every recognized EHLO keyword sets its bit; unknown ones are ignored
   - SIZE's value and both AUTH syntaxes are read
   - mechanism names round-trip
   - only a complete 250 reply parses
 */
-bool d_tests_smtp_capabilities(
+bool
+d_tests_smtp_capabilities(
     struct dj_test_suite* _suite
 )
 {
@@ -439,12 +446,14 @@ bool d_tests_smtp_capabilities(
 
 /*
 d_tests_smtp_validation
+  Validation.
   Tests the following:
   - the ADDRESS_CASES table, ASCII and SMTPUTF8
   - the 64-byte local-part limit
   - address literals as EHLO domains
 */
-bool d_tests_smtp_validation(
+bool
+d_tests_smtp_validation(
     struct dj_test_suite* _suite
 )
 {
@@ -457,9 +466,10 @@ bool d_tests_smtp_validation(
     for (size_t i = 0; i < count; ++i)
     {
         const struct dj_tests_smtp_address_case* test  = &ADDRESS_CASES[i];
-        const bool                              valid = d_smtp_address_is_valid(test->address,
-                                                   strlen(test->address),
-                                                   test->utf8);
+        const bool                              valid = d_smtp_address_is_valid(
+            test->address,
+            strlen(test->address),
+            test->utf8);
 
         result = D_TESTS_NET_ASSERT( (valid == test->valid),
                                      TEST,
@@ -515,16 +525,16 @@ bool d_tests_smtp_validation(
 
 /*
 d_tests_smtp_commands
+  Commands.
   Tests the following:
   - verbs are matched without regard to case; unknown ones are reported
   - arguments are trimmed
   - the PATH_CASES table: null paths, tolerated spaces, source routes,
     quoted '>' and malformed paths
   - ESMTP parameters iterate with and without values
-  It runs past 75 lines because one command and its parameters serve every
-check.
 */
-bool d_tests_smtp_commands(
+bool
+d_tests_smtp_commands(
     struct dj_test_suite* _suite
 )
 {
@@ -556,10 +566,11 @@ bool d_tests_smtp_commands(
     {
         const struct dj_tests_smtp_path_case* test   = &PATH_CASES[i];
         struct dj_smtp_path                   path   = { .address = NULL };
-        const bool                           parsed = (d_smtp_path_parse(test->argument,
-                                                       strlen(test->argument),
-                                                       test->keyword,
-                                                       &path) == D_SMTP_OK);
+        const bool                           parsed = (d_smtp_path_parse(
+            test->argument,
+            strlen(test->argument),
+            test->keyword,
+            &path) == D_SMTP_OK);
         const bool         agrees = ( (parsed == test->parses) &&
                                       ( (!parsed) ||
                                         ( (d_tests_smtp_span_is(
@@ -610,15 +621,16 @@ bool d_tests_smtp_commands(
 
 /*
 d_tests_smtp_base64
+  base64.
   Tests the following:
   - the RFC 4648 vectors append, encoded and decoded
   - binary data with NULs round-trips
   - strict decoding refuses bad length, padding and alphabet
   - an encoding, or a decoding, that does not fit is refused, and the buffer
     is unchanged
-  It runs past 75 lines because its case tables share one output buffer.
 */
-bool d_tests_smtp_base64(
+bool
+d_tests_smtp_base64(
     struct dj_test_suite* _suite
 )
 {
@@ -721,7 +733,8 @@ d_tests_smtp_encode_all
 bytes, concatenating everything into `_out`, then finishes the message.
 */
 static
-void d_tests_smtp_encode_all(
+void
+d_tests_smtp_encode_all(
     const char*            _input,
     size_t                 _capacity,
     struct dj_smtp_buffer* _out
@@ -763,13 +776,15 @@ void d_tests_smtp_encode_all(
 
 /*
 d_tests_smtp_data
+  Message data.
   Tests the following:
   - LF, CR and CRLF all become CRLF, and leading dots are doubled
   - the output is identical for every chunk size
   - an unterminated last line is ended before the marker
   - unstuffing finds the marker and strips one transparency dot
 */
-bool d_tests_smtp_data(
+bool
+d_tests_smtp_data(
     struct dj_test_suite* _suite
 )
 {
@@ -848,11 +863,13 @@ struct dj_tests_smtp_mapping
 
 /*
 d_tests_smtp_errors_to_net
+  Errors to net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_smtp_errors_to_net(
+bool
+d_tests_smtp_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
@@ -943,12 +960,14 @@ static const struct dj_tests_smtp_from_net FROM_NET[] =
 
 /*
 d_tests_smtp_errors_from_net
+  Errors from net.
   Tests the following:
   - every dj_net_error becomes the error net.h's rules give it
   - a value outside the enum is TRANSPORT
   - the namesakes come back from d_smtp_error_to_net unchanged
 */
-bool d_tests_smtp_errors_from_net(
+bool
+d_tests_smtp_errors_from_net(
     struct dj_test_suite* _suite
 )
 {
@@ -1056,6 +1075,7 @@ static const struct dj_tests_smtp_from_tls FROM_TLS[] =
 
 /*
 d_tests_smtp_errors_from_tls
+  Errors from TLS.
   Tests the following:
   - every dj_tls_error with no cause: OK, CLOSED for a peer gone, either
     way, OUT_OF_MEMORY, TRANSPORT for a transport failure that reported
@@ -1064,7 +1084,8 @@ d_tests_smtp_errors_from_tls
     is TLS whatever its connection last said
   - a value outside the enum is TLS
 */
-bool d_tests_smtp_errors_from_tls(
+bool
+d_tests_smtp_errors_from_tls(
     struct dj_test_suite* _suite
 )
 {

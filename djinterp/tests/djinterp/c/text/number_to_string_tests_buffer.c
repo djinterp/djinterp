@@ -15,6 +15,16 @@
 
 // std
 #include <string.h>  // memcmp, memset
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // nts_fr_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // nts_it_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // nts_la_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // nts_pt_cardinal_i64
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"   // d_test_suite_check_text_at
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
 
 
 // dj_tests_number_to_string_writer
@@ -56,7 +66,6 @@ d_tests_number_to_string_writers[] =
     (sizeof(d_tests_number_to_string_writers) /                               \
          sizeof(d_tests_number_to_string_writers[0]))
 
-
 /*
 d_tests_number_to_string_rows
   Writes each row's value with its flags through _fn, and checks the text and
@@ -87,17 +96,18 @@ d_tests_number_to_string_rows(
             length = sizeof(text) - 1u;
         }
 
-        ok = d_test_suite_check_text_at(NULL,
-                                        _rows[i].expected,
-                                        d_test_text_buffer(text, length),
-                                        d_test_text_cstr(_rows[i].expected),
-                                        __FILE__,
-                                        __LINE__) && ok;
+        ok = ( (d_test_suite_check_text_at(NULL,
+                                           _rows[i].expected,
+                                           d_test_text_buffer(text,
+                                                              length),
+                                           d_test_text_cstr(_rows[i].expected),
+                                           __FILE__,
+                                           __LINE__)) &&
+               (ok) );
     }
 
     return ok;
 }
-
 
 /*
 d_tests_number_to_string_measure
@@ -106,6 +116,7 @@ d_tests_number_to_string_measure
   - each function given NULL and 0 returns the length it writes in full, for
     a short value and for INT64_MIN, the longest
   - a buffer given with a capacity of 0 is not written
+  - NULL given with a capacity measures too, and writes nothing
 */
 bool
 d_tests_number_to_string_measure(void)
@@ -123,21 +134,31 @@ d_tests_number_to_string_measure(void)
 
         for (j = 0u; j < (sizeof(values) / sizeof(values[0])); ++j)
         {
-            const size_t full = w->fn(text, sizeof(text), values[j], 0u);
+            const size_t full = w->fn(text,
+                                      sizeof(text),
+                                      values[j],
+                                      0u);
             char         untouched[1] = { 'x' };
 
-            ok = d_test_suite_require( ( (w->fn(NULL, 0u, values[j], 0u) ==
-                                          full) &&
-                                         (w->fn(untouched,
-                                                0u,
-                                                values[j],
-                                                0u) == full)  &&
-                                         (untouched[0] == 'x')         &&
-                                         (full > 0u)                   &&
-                                         (full < sizeof(text)) ),
-                                       w->name,
-                                       __FILE__,
-                                       __LINE__) && ok;
+            ok = ( (d_test_suite_require(( (w->fn(NULL,
+                                                  0u,
+                                                  values[j],
+                                                  0u) == full)   &&
+                                           (w->fn(NULL,
+                                                  sizeof(text),
+                                                  values[j],
+                                                  0u) == full)   &&
+                                           (w->fn(untouched,
+                                                  0u,
+                                                  values[j],
+                                                  0u) == full)   &&
+                                           (untouched[0] == 'x') &&
+                                           (full > 0u)           &&
+                                           (full < sizeof(text)) ),
+                                         w->name,
+                                         __FILE__,
+                                         __LINE__)) &&
+                   (ok) );
         }
     }
 
@@ -163,27 +184,41 @@ d_tests_number_to_string_cut(void)
     {
         const struct dj_tests_number_to_string_writer* w =
             &d_tests_number_to_string_writers[i];
-        const size_t full = w->fn(text, sizeof(text), 1234, 0u);
+        const size_t full = w->fn(text,
+                                  sizeof(text),
+                                  1234,
+                                  0u);
         char         six[6];
         char         one[1];
         size_t       cut_six;
         size_t       cut_one;
 
-        memset(six, 'x', sizeof(six));
+        memset(six,
+               'x',
+               sizeof(six));
         one[0]  = 'x';
-        cut_six = w->fn(six, sizeof(six), 1234, 0u);
-        cut_one = w->fn(one, sizeof(one), 1234, 0u);
+        cut_six = w->fn(six,
+                        sizeof(six),
+                        1234,
+                        0u);
+        cut_one = w->fn(one,
+                        sizeof(one),
+                        1234,
+                        0u);
 
         // every value here is at least five bytes in every language
-        ok = d_test_suite_require( ( (full >= 5u)                     &&
-                                     (cut_six == full)                &&
-                                     (memcmp(six, text, 5u) == 0)     &&
-                                     (six[5] == '\0')                 &&
-                                     (cut_one == full)                &&
-                                     (one[0] == '\0') ),
-                                   w->name,
-                                   __FILE__,
-                                   __LINE__) && ok;
+        ok = ( (d_test_suite_require(( (full >= 5u)      &&
+                                       (cut_six == full) &&
+                                       (memcmp(six,
+                                               text,
+                                               5u) == 0) &&
+                                       (six[5] == '\0')  &&
+                                       (cut_one == full) &&
+                                       (one[0] == '\0') ),
+                                     w->name,
+                                     __FILE__,
+                                     __LINE__)) &&
+               (ok) );
     }
 
     return ok;

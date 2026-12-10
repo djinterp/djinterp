@@ -13,16 +13,37 @@
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_u8
+#include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // dj_counter_atomic_i64
+#include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // dj_counter_mutex_u16_bounded
+#include "../../../../../inc/djinterp/c/util/counter/counter_event.h"  // dj_counter_event
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+#include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // dj_event_dispatcher
+#include "../../../../../inc/djinterp/c/event/event_common.h"  // dj_handler_id
+#include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
 
 
-// D_TESTS_COUNTER_KEY_*
-//   constant: the events the tests count. Any keys would do, the event core's
-// name hashes (d_event_key_of_name) among them; small numbers read better in
-// a failure.
+// D_TESTS_COUNTER_KEY_HIT
+//   constant: the hit event's key. The keys are the events the tests count. Any
+// keys would do, the event core's name hashes (d_event_key_of_name) among them;
+// small numbers read better in a failure.
 #define D_TESTS_COUNTER_KEY_HIT    ((dj_event_key)101)
+// D_TESTS_COUNTER_KEY_MISS
+//   constant: the miss event's key.
 #define D_TESTS_COUNTER_KEY_MISS   ((dj_event_key)102)
+// D_TESTS_COUNTER_KEY_UNDO
+//   constant: the undo event's key.
 #define D_TESTS_COUNTER_KEY_UNDO   ((dj_event_key)103)
+// D_TESTS_COUNTER_KEY_BYTES
+//   constant: the bytes event's key.
 #define D_TESTS_COUNTER_KEY_BYTES  ((dj_event_key)104)
+// D_TESTS_COUNTER_KEY_CLEAR
+//   constant: the clear event's key.
 #define D_TESTS_COUNTER_KEY_CLEAR  ((dj_event_key)105)
 
 /*
@@ -41,8 +62,12 @@ d_tests_counter_event_init(void)
     struct dj_counter_mutex_u16_bounded guarded;
     struct dj_counter_event             binding = { 0 };
 
-    d_counter_atomic_i64_init(&shared, 0);
-    D_TEST_REQUIRE(d_counter_mutex_u16_bounded_init(&guarded, 1, 0, 9));
+    d_counter_atomic_i64_init(&shared,
+                              0);
+    D_TEST_REQUIRE(d_counter_mutex_u16_bounded_init(&guarded,
+                                                    1,
+                                                    0,
+                                                    9));
 
     d_counter_event_init(&binding,
                          d_counter_u8_ref(&plain),
@@ -90,7 +115,11 @@ d_tests_counter_event_counts(void)
     struct dj_counter_event    binding    = { 0 };
     dj_handler_id              id         = D_HANDLER_ID_NULL;
 
-    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher, 0, 0, 0, 0) ==
+    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher,
+                                           0,
+                                           0,
+                                           0,
+                                           0) ==
                    D_EVENT_OK);
 
     d_counter_event_init(&binding,
@@ -104,17 +133,22 @@ d_tests_counter_event_counts(void)
                                            &id) == D_EVENT_OK);
     D_TEST_REQUIRE(id != D_HANDLER_ID_NULL);
 
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_MISS,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_MISS,
                                   NULL);
     D_TEST_REQUIRE(d_counter_u16_value(&hits) == 4);
 
-    D_TEST_REQUIRE(d_event_dispatcher_unbind(&dispatcher, id) ==
+    D_TEST_REQUIRE(d_event_dispatcher_unbind(&dispatcher,
+                                             id) ==
                    D_EVENT_OK);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
     D_TEST_REQUIRE(d_counter_u16_value(&hits) == 4);
 
@@ -144,54 +178,77 @@ d_tests_counter_event_operations(void)
     struct dj_counter_event    clear      = { 0 };
     int64_t                    size       = 40;
 
-    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher, 0, 0, 0, 0) ==
+    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher,
+                                           0,
+                                           0,
+                                           0,
+                                           0) ==
                    D_EVENT_OK);
 
-    d_counter_i32_init(&tally, 10);
-    d_counter_event_init(&undo, d_counter_i32_ref(&tally),
-                         D_COUNTER_EVENT_DECREMENT, 3);
-    d_counter_event_init(&back, d_counter_i32_ref(&tally),
-                         D_COUNTER_EVENT_INCREMENT, -4);
-    d_counter_event_init(&bytes, d_counter_i32_ref(&tally),
-                         D_COUNTER_EVENT_ADD, 0);
-    d_counter_event_init(&clear, d_counter_i32_ref(&tally),
-                         D_COUNTER_EVENT_RESET, 0);
+    d_counter_i32_init(&tally,
+                       10);
+    d_counter_event_init(&undo,
+                         d_counter_i32_ref(&tally),
+                         D_COUNTER_EVENT_DECREMENT,
+                         3);
+    d_counter_event_init(&back,
+                         d_counter_i32_ref(&tally),
+                         D_COUNTER_EVENT_INCREMENT,
+                         -4);
+    d_counter_event_init(&bytes,
+                         d_counter_i32_ref(&tally),
+                         D_COUNTER_EVENT_ADD,
+                         0);
+    d_counter_event_init(&clear,
+                         d_counter_i32_ref(&tally),
+                         D_COUNTER_EVENT_RESET,
+                         0);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_UNDO,
                                            d_counter_event_step(&undo),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_MISS,
                                            d_counter_event_step(&back),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_BYTES,
                                            d_counter_event_step(&bytes),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_CLEAR,
                                            d_counter_event_step(&clear),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
 
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_UNDO,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_UNDO,
                                   NULL);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == 7);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_MISS,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_MISS,
                                   NULL);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == 3);
 
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_BYTES,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_BYTES,
                                   &size);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == 43);
     size = -50;
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_BYTES,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_BYTES,
                                   &size);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == -7);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_BYTES,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_BYTES,
                                   NULL);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == -7);
 
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_CLEAR,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_CLEAR,
                                   NULL);
     D_TEST_REQUIRE(d_counter_i32_value(&tally) == 10);
 
@@ -218,20 +275,30 @@ d_tests_counter_event_extremes(void)
     struct dj_counter_event binding = { 0 };
     int64_t                 lowest  = INT64_MIN;
 
-    d_counter_event_init(&binding, d_counter_i64_ref(&wide),
-                         D_COUNTER_EVENT_DECREMENT, INT64_MIN);
-    D_TEST_REQUIRE(d_counter_event_apply(NULL, &binding) == D_VERDICT_PASS);
+    d_counter_event_init(&binding,
+                         d_counter_i64_ref(&wide),
+                         D_COUNTER_EVENT_DECREMENT,
+                         INT64_MIN);
+    D_TEST_REQUIRE(d_counter_event_apply(NULL,
+                                         &binding) == D_VERDICT_PASS);
     D_TEST_REQUIRE(d_counter_i64_value(&wide) == INT64_MAX);
 
-    d_counter_event_init(&binding, d_counter_i64_ref(&wide),
-                         D_COUNTER_EVENT_INCREMENT, INT64_MIN);
-    (void)d_counter_event_apply(NULL, &binding);
+    d_counter_event_init(&binding,
+                         d_counter_i64_ref(&wide),
+                         D_COUNTER_EVENT_INCREMENT,
+                         INT64_MIN);
+    (void)d_counter_event_apply(NULL,
+                                &binding);
     D_TEST_REQUIRE(d_counter_i64_value(&wide) == -1);
 
-    d_counter_u64_init(&high, UINT64_MAX);
-    d_counter_event_init(&binding, d_counter_u64_ref(&high),
-                         D_COUNTER_EVENT_ADD, 0);
-    (void)d_counter_event_apply(&lowest, &binding);
+    d_counter_u64_init(&high,
+                       UINT64_MAX);
+    d_counter_event_init(&binding,
+                         d_counter_u64_ref(&high),
+                         D_COUNTER_EVENT_ADD,
+                         0);
+    (void)d_counter_event_apply(&lowest,
+                                &binding);
     D_TEST_REQUIRE(d_counter_u64_value(&high) == (uint64_t)INT64_MAX);
 
     return true;
@@ -256,36 +323,57 @@ d_tests_counter_event_kinds(void)
     struct dj_counter_event              shared_hit = { 0 };
     struct dj_counter_event              guard_hit  = { 0 };
 
-    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher, 0, 0, 0, 0) ==
+    D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher,
+                                           0,
+                                           0,
+                                           0,
+                                           0) ==
                    D_EVENT_OK);
-    D_TEST_REQUIRE(d_counter_u8_bounded_init(&capped, 0, 0, 1));
-    d_counter_atomic_i16_init(&shared, 0);
-    D_TEST_REQUIRE(d_counter_mutex_u32_init(&guarded, 0));
+    D_TEST_REQUIRE(d_counter_u8_bounded_init(&capped,
+                                             0,
+                                             0,
+                                             1));
+    d_counter_atomic_i16_init(&shared,
+                              0);
+    D_TEST_REQUIRE(d_counter_mutex_u32_init(&guarded,
+                                            0));
 
-    d_counter_event_init(&cap_hit, d_counter_u8_bounded_ref(&capped),
-                         D_COUNTER_EVENT_INCREMENT, 1);
-    d_counter_event_init(&shared_hit, d_counter_atomic_i16_ref(&shared),
-                         D_COUNTER_EVENT_DECREMENT, 2);
-    d_counter_event_init(&guard_hit, d_counter_mutex_u32_ref(&guarded),
-                         D_COUNTER_EVENT_INCREMENT, 3);
+    d_counter_event_init(&cap_hit,
+                         d_counter_u8_bounded_ref(&capped),
+                         D_COUNTER_EVENT_INCREMENT,
+                         1);
+    d_counter_event_init(&shared_hit,
+                         d_counter_atomic_i16_ref(&shared),
+                         D_COUNTER_EVENT_DECREMENT,
+                         2);
+    d_counter_event_init(&guard_hit,
+                         d_counter_mutex_u32_ref(&guarded),
+                         D_COUNTER_EVENT_INCREMENT,
+                         3);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_HIT,
                                            d_counter_event_step(&cap_hit),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_HIT,
                                            d_counter_event_step(&shared_hit),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
     D_TEST_REQUIRE(d_event_dispatcher_bind(&dispatcher,
                                            D_TESTS_COUNTER_KEY_HIT,
                                            d_counter_event_step(&guard_hit),
-                                           NULL, NULL) == D_EVENT_OK);
+                                           NULL,
+                                           NULL) == D_EVENT_OK);
 
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
-    (void)d_event_dispatcher_fire(&dispatcher, D_TESTS_COUNTER_KEY_HIT,
+    (void)d_event_dispatcher_fire(&dispatcher,
+                                  D_TESTS_COUNTER_KEY_HIT,
                                   NULL);
 
     D_TEST_REQUIRE(d_counter_u8_bounded_value(&capped) == 1);
@@ -314,23 +402,32 @@ d_tests_counter_event_null(void)
     struct dj_counter_event binding = { 0 };
     struct dj_event_step    step;
 
-    d_counter_event_init(&binding, d_counter_u32_ref(NULL),
-                         D_COUNTER_EVENT_INCREMENT, 1);
+    d_counter_event_init(&binding,
+                         d_counter_u32_ref(NULL),
+                         D_COUNTER_EVENT_INCREMENT,
+                         1);
     D_TEST_REQUIRE(!d_counter_ref_is_valid(binding.target));
-    D_TEST_REQUIRE(d_counter_event_apply(NULL, NULL) == D_VERDICT_PASS);
-    D_TEST_REQUIRE(d_counter_event_apply(NULL, &binding) == D_VERDICT_PASS);
+    D_TEST_REQUIRE(d_counter_event_apply(NULL,
+                                         NULL) == D_VERDICT_PASS);
+    D_TEST_REQUIRE(d_counter_event_apply(NULL,
+                                         &binding) == D_VERDICT_PASS);
 
-    d_counter_event_init(&binding, d_counter_u32_ref(&counter),
-                         (enum dj_counter_event_op)99, 1);
-    D_TEST_REQUIRE(d_counter_event_apply(NULL, &binding) == D_VERDICT_PASS);
+    d_counter_event_init(&binding,
+                         d_counter_u32_ref(&counter),
+                         (enum dj_counter_event_op)99,
+                         1);
+    D_TEST_REQUIRE(d_counter_event_apply(NULL,
+                                         &binding) == D_VERDICT_PASS);
     D_TEST_REQUIRE(d_counter_u32_value(&counter) == 0u);
 
     step = d_counter_event_step(&binding);
     D_TEST_REQUIRE(step.fn == d_counter_event_apply);
     D_TEST_REQUIRE(step.state == &binding);
 
-    d_counter_event_init(NULL, d_counter_u32_ref(&counter),
-                         D_COUNTER_EVENT_RESET, 0);
+    d_counter_event_init(NULL,
+                         d_counter_u32_ref(&counter),
+                         D_COUNTER_EVENT_RESET,
+                         0);
 
     return true;
 }

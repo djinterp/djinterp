@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -44,7 +44,8 @@
  * remove it.
  */
 D_STATIC
-bool d_arg_internal_command_names_given(
+bool
+d_arg_internal_command_names_given(
     const char* _names
 )
 {
@@ -65,7 +66,8 @@ bool d_arg_internal_command_names_given(
  * emptied.
  */
 D_STATIC
-void d_arg_internal_command_drop_special(
+void
+d_arg_internal_command_drop_special(
     struct dj_arg_command* _command,
     struct dj_arg_option** _slot
 )
@@ -92,7 +94,8 @@ void d_arg_internal_command_drop_special(
  * runs first.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_mark_special(
+struct dj_arg_option*
+d_arg_internal_command_mark_special(
     struct dj_arg_option* _option
 )
 {
@@ -112,7 +115,8 @@ struct dj_arg_option* d_arg_internal_command_mark_special(
 d_arg_command_set_help_flag
   CLI11's set_help_flag: the old flag removed, then, for a name, a new one.
 */
-struct dj_arg_option* d_arg_command_set_help_flag(
+struct dj_arg_option*
+d_arg_command_set_help_flag(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
@@ -143,7 +147,8 @@ struct dj_arg_option* d_arg_command_set_help_flag(
 d_arg_command_set_help_all_flag
   CLI11's set_help_all_flag, as set_help_flag.
 */
-struct dj_arg_option* d_arg_command_set_help_all_flag(
+struct dj_arg_option*
+d_arg_command_set_help_all_flag(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
@@ -178,7 +183,8 @@ struct dj_arg_option* d_arg_command_set_help_all_flag(
  * The version flag removed, with its text and its function.
  */
 D_STATIC
-void d_arg_internal_command_drop_version(
+void
+d_arg_internal_command_drop_version(
     struct dj_arg_command* _command
 )
 {
@@ -205,7 +211,8 @@ void d_arg_internal_command_drop_version(
  * parse acts on, and nothing is left for its callback to do.
  */
 D_STATIC
-int d_arg_internal_command_version_noop(
+int
+d_arg_internal_command_version_noop(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -233,21 +240,23 @@ int d_arg_internal_command_version_noop(
  * with it, which CLI11's version() would no longer show.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_command_add_version(
+struct dj_arg_option*
+d_arg_internal_command_add_version(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
 )
 {
-    struct dj_arg_option* const flag = d_arg_command_add_flag_callback(
-        _command,
-        _names,
-        d_arg_internal_command_version_noop,
-        NULL,
-        NULL,
-        (_description != NULL)
-        ? _description
-        : "Display program version information and exit");
+    struct dj_arg_option* const flag =
+        d_arg_command_add_flag_callback(
+            _command,
+            _names,
+            d_arg_internal_command_version_noop,
+            NULL,
+            NULL,
+            (_description != NULL)
+            ? _description
+            : "Display program version information and exit");
 
     _command->version = d_arg_internal_command_mark_special(flag);
 
@@ -265,7 +274,8 @@ d_arg_command_set_version_flag
   CLI11's set_version_flag(name, version, help): the old flag removed with
 its version, then, for a name, the version copied and the new flag added.
 */
-struct dj_arg_option* d_arg_command_set_version_flag(
+struct dj_arg_option*
+d_arg_command_set_version_flag(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _version,
@@ -313,7 +323,8 @@ d_arg_command_set_version_fn
 the function kept in place of the text. The old flag's context is freed
 unless it is the one given again; a context nothing keeps is freed at once.
 */
-struct dj_arg_option* d_arg_command_set_version_fn(
+struct dj_arg_option*
+d_arg_command_set_version_fn(
     struct dj_arg_command* _command,
     const char*            _names,
     dj_arg_command_text_fn _write,
@@ -322,12 +333,12 @@ struct dj_arg_option* d_arg_command_set_version_fn(
     const char*            _description
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // validate the parameters; the context goes either way
     if (!_command)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -346,6 +357,9 @@ struct dj_arg_option* d_arg_command_set_version_fn(
     // no name, no flag, and nothing to keep the context for
     if (!d_arg_internal_command_names_given(_names))
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -374,7 +388,8 @@ struct dj_arg_option* d_arg_command_set_version_fn(
  * and the callback forced, so that the file is read when none is given.
  */
 D_STATIC
-int d_arg_internal_command_config_default(
+int
+d_arg_internal_command_config_default(
     struct dj_arg_option* _option,
     const char*           _default_file
 )
@@ -406,7 +421,8 @@ required only when asked, as CLI11 only ever sets it, with its default
 file, not configurable, and taking its files last first. An option whose
 default could not be kept is removed again.
 */
-struct dj_arg_option* d_arg_command_set_config(
+struct dj_arg_option*
+d_arg_command_set_config(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _default_file,
@@ -429,12 +445,12 @@ struct dj_arg_option* d_arg_command_set_config(
         return NULL;
     }
 
-    struct dj_arg_option* const option = d_arg_command_add_option(
-        _command,
-        _names,
-        (_description != NULL)
-        ? _description
-        : "Read an ini file");
+    struct dj_arg_option* const option =
+        d_arg_command_add_option(_command,
+                                 _names,
+                                 (_description != NULL)
+                                 ? _description
+                                 : "Read an ini file");
 
     // refused, recorded; or without the default it was given
     if ( (!option) ||
@@ -480,13 +496,13 @@ struct dj_arg_option* d_arg_command_set_config(
  * first character - the first itself included - that cannot follow in one.
  */
 D_STATIC
-int d_arg_internal_command_check_subcommand_name(
+int
+d_arg_internal_command_check_subcommand_name(
     const struct dj_arg_command* _command,
     const char*                  _name
 )
 {
     const struct dj_pack_text name = d_arg_internal_text_of(_name);
-    size_t                   at   = 0u;
 
     // no name, or a valid one
     if ( (name.length == 0u) ||
@@ -505,6 +521,8 @@ int d_arg_internal_command_check_subcommand_name(
                    "Subcommand name starts with invalid character, '!' "
                    "and '-' and control characters");
     }
+
+    size_t at = 0u;
 
     // the first character that cannot follow, which an invalid name has
     while ( (at < name.length) &&
@@ -532,7 +550,8 @@ int d_arg_internal_command_check_subcommand_name(
  * freed.
  */
 D_STATIC
-void d_arg_internal_command_discard(
+void
+d_arg_internal_command_discard(
     struct dj_arg_command* _subcommand
 )
 {
@@ -556,7 +575,8 @@ void d_arg_internal_command_discard(
  * discarded.
  */
 D_STATIC
-struct dj_arg_command* d_arg_internal_command_make(
+struct dj_arg_command*
+d_arg_internal_command_make(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _description
@@ -604,7 +624,8 @@ struct dj_arg_command* d_arg_internal_command_make(
  * fallthrough parent - then the subcommand kept; refused, it is discarded.
  */
 D_STATIC
-struct dj_arg_command* d_arg_internal_command_adopt(
+struct dj_arg_command*
+d_arg_internal_command_adopt(
     struct dj_arg_command* _command,
     struct dj_arg_command* _subcommand
 )
@@ -655,7 +676,8 @@ d_arg_command_add_subcommand
   CLI11's add_subcommand(name, desc): the name checked, the subcommand
 made, then adopted.
 */
-struct dj_arg_command* d_arg_command_add_subcommand(
+struct dj_arg_command*
+d_arg_command_add_subcommand(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _description
@@ -695,7 +717,8 @@ struct dj_arg_command* d_arg_command_add_subcommand(
  * for every group no help flag, no footer and no fallthrough.
  */
 D_STATIC
-int d_arg_internal_command_make_group(
+int
+d_arg_internal_command_make_group(
     struct dj_arg_command* _group,
     const char*            _group_name
 )
@@ -738,7 +761,8 @@ d_arg_command_add_option_group
   CLI11's add_option_group: the name checked for newlines, the group made
 nameless under the command and finished, then adopted as a subcommand is.
 */
-struct dj_arg_command* d_arg_command_add_option_group(
+struct dj_arg_command*
+d_arg_command_add_option_group(
     struct dj_arg_command* _command,
     const char*            _group_name,
     const char*            _description
@@ -757,19 +781,19 @@ struct dj_arg_command* d_arg_command_add_option_group(
                '\n') != NULL)
     {
         (void)d_arg_internal_fail_definition(
-                  _command,
-                  NULL,
-                  D_ARG_ERROR_INCORRECT_CONSTRUCTION,
-                  "option group names may not contain newlines or null "
-                  "characters");
+            _command,
+            NULL,
+            D_ARG_ERROR_INCORRECT_CONSTRUCTION,
+            "option group names may not contain newlines or null "
+            "characters");
 
         return NULL;
     }
 
-    struct dj_arg_command* const group = d_arg_internal_command_make(
-                                            _command,
-                                            NULL,
-                                            _description);
+    struct dj_arg_command* const group =
+        d_arg_internal_command_make(_command,
+                                    NULL,
+                                    _description);
 
     // made, finished and adopted; or recorded
     if (!group)
@@ -804,7 +828,8 @@ struct dj_arg_command* d_arg_command_add_option_group(
  * CLI11 words it, with the option's display name.
  */
 D_STATIC
-int d_arg_internal_command_move_clash(
+int
+d_arg_internal_command_move_clash(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -839,7 +864,8 @@ int d_arg_internal_command_move_clash(
  * with `_option`.
  */
 D_STATIC
-bool d_arg_internal_command_group_has(
+bool
+d_arg_internal_command_group_has(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -873,7 +899,8 @@ bool d_arg_internal_command_group_has(
  * into a group that has its name already.
  */
 D_STATIC
-int d_arg_internal_command_move_check(
+int
+d_arg_internal_command_move_check(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -924,7 +951,8 @@ d_arg_command_group_add_option
   Option_group::add_option(Option*): CLI11's _move_option on the group's
 parent, the option then the group's.
 */
-int d_arg_command_group_add_option(
+int
+d_arg_command_group_add_option(
     struct dj_arg_command* _group,
     struct dj_arg_option*  _option
 )
@@ -938,11 +966,10 @@ int d_arg_command_group_add_option(
     // CLI11's refusal of nothing
     if (!_option)
     {
-        return d_arg_internal_fail_definition(
-                   _group,
-                   NULL,
-                   D_ARG_ERROR_OPTION_NOT_FOUND,
-                   "the option is NULL not found");
+        return d_arg_internal_fail_definition(_group,
+                                              NULL,
+                                              D_ARG_ERROR_OPTION_NOT_FOUND,
+                                              "the option is NULL not found");
     }
 
     int status = d_arg_internal_command_move_check(_group,
@@ -982,7 +1009,8 @@ int d_arg_command_group_add_option(
  * Whether a command is `_ancestor` or lies below it.
  */
 D_STATIC
-bool d_arg_internal_command_within(
+bool
+d_arg_internal_command_within(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _ancestor
 )
@@ -1013,7 +1041,8 @@ bool d_arg_internal_command_within(
  * remove_excludes drops them - and its need of it.
  */
 D_STATIC
-void d_arg_internal_command_unlink(
+void
+d_arg_internal_command_unlink(
     struct dj_arg_command* _command,
     struct dj_arg_command* _subcommand
 )
@@ -1028,8 +1057,8 @@ void d_arg_internal_command_unlink(
                                           _subcommand))
         {
             (void)d_arg_internal_command_remove(
-                      &_subcommand->exclude_subcommands,
-                      sibling);
+                &_subcommand->exclude_subcommands,
+                sibling);
         }
 
         (void)d_arg_internal_command_remove(&sibling->need_subcommands,
@@ -1045,7 +1074,8 @@ d_arg_command_group_add_subcommand
 the group's list grown before anything moves; then the subcommand leaves
 its parent as CLI11's remove_subcommand has it leave, and joins the group.
 */
-int d_arg_command_group_add_subcommand(
+int
+d_arg_command_group_add_subcommand(
     struct dj_arg_command* _group,
     struct dj_arg_command* _subcommand
 )
@@ -1107,7 +1137,8 @@ d_arg_command_subcommand
   CLI11's get_subcommand_no_throw(name): _find_subcommand passing over
 neither disabled nor used subcommands.
 */
-struct dj_arg_command* d_arg_command_subcommand(
+struct dj_arg_command*
+d_arg_command_subcommand(
     const struct dj_arg_command* _command,
     const char*                  _name
 )
@@ -1128,7 +1159,8 @@ struct dj_arg_command* d_arg_command_subcommand(
 d_arg_command_subcommand_at
   CLI11's get_subcommand(index), NULL past the end.
 */
-struct dj_arg_command* d_arg_command_subcommand_at(
+struct dj_arg_command*
+d_arg_command_subcommand_at(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -1144,7 +1176,8 @@ d_arg_command_option_group
   CLI11's get_option_group: the first nameless subcommand whose group reads
 `_group_name`, an unset group reading "SUBCOMMANDS".
 */
-struct dj_arg_command* d_arg_command_option_group(
+struct dj_arg_command*
+d_arg_command_option_group(
     const struct dj_arg_command* _command,
     const char*                  _group_name
 )
@@ -1160,9 +1193,9 @@ struct dj_arg_command* d_arg_command_option_group(
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
         struct dj_arg_command* const group = _command->subcommands.items[index];
-        const char* const           text  = (group->group != NULL)
-                                            ? group->group
-                                            : "SUBCOMMANDS";
+        const char* const            text  = (group->group != NULL)
+                                             ? group->group
+                                             : "SUBCOMMANDS";
 
         if ( (d_arg_command_is_option_group(group)) &&
              (strcmp(text,
@@ -1185,7 +1218,8 @@ struct dj_arg_command* d_arg_command_option_group(
  * the last parse's list of subcommands, and a trigger's targets.
  */
 D_STATIC
-void d_arg_internal_command_forget_command(
+void
+d_arg_internal_command_forget_command(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _gone
 )
@@ -1226,7 +1260,8 @@ void d_arg_internal_command_forget_command(
  * to itself.
  */
 D_STATIC
-void d_arg_internal_command_forget_tree(
+void
+d_arg_internal_command_forget_tree(
     struct dj_arg_command*       _root,
     const struct dj_arg_command* _gone
 )
@@ -1257,7 +1292,8 @@ d_arg_command_remove_subcommand
 dropped first, owned or not - made safe: an owned subcommand leaves the
 tree, every reference into its subtree goes, and it is released.
 */
-bool d_arg_command_remove_subcommand(
+bool
+d_arg_command_remove_subcommand(
     struct dj_arg_command* _command,
     struct dj_arg_command* _subcommand
 )

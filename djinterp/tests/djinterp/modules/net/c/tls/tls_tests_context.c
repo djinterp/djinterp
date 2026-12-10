@@ -12,9 +12,10 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_context.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>  // snprintf
@@ -28,11 +29,12 @@ static int d_tests_tls_creates = 0;
 d_tests_tls_counting_create
   Counts the call, then passes it to the OpenSSL-family engine.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_tests_tls_counting_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
-    void**                     _out_context
+    void**                      _out_context
 )
 {
     ++d_tests_tls_creates;
@@ -47,7 +49,8 @@ d_tests_tls_counting_engine
   The OpenSSL-family engine, with its context_create counted.
 */
 static
-struct dj_tls_engine d_tests_tls_counting_engine(void)
+struct dj_tls_engine
+d_tests_tls_counting_engine(void)
 {
     struct dj_tls_engine engine = *d_tls_engine_openssl();
 
@@ -62,12 +65,13 @@ d_tests_tls_refused_as
 `_expected`, after `_asked` calls to the engine's context_create, and left
 empty. The context starts out holding values a refusal must clear.
 */
-static bool
+static
+bool
 d_tests_tls_refused_as(
     const struct dj_tls_engine* _engine,
     const struct dj_tls_config* _config,
     enum dj_tls_error           _expected,
-    int                        _asked
+    int                         _asked
 )
 {
     struct dj_tls_context context = { .engine = d_tls_engine_openssl(),
@@ -76,8 +80,8 @@ d_tests_tls_refused_as(
     d_tests_tls_creates = 0;
 
     const enum dj_tls_error status = d_tls_context_init(&context,
-                                                       _engine,
-                                                       _config);
+                                                        _engine,
+                                                        _config);
     const bool             empty  = ( (context.engine == NULL) &&
                                       (context.handle == NULL) );
 
@@ -98,7 +102,8 @@ d_tests_tls_context_arguments
 without a required operation, are refused before anything is asked.
 */
 static
-bool d_tests_tls_context_arguments(
+bool
+d_tests_tls_context_arguments(
     const struct dj_tls_engine* _counting,
     struct dj_test_suite*       _suite
 )
@@ -138,7 +143,8 @@ d_tests_tls_context_kernel
 before the engine is asked.
 */
 static
-bool d_tests_tls_context_kernel(
+bool
+d_tests_tls_context_kernel(
     const struct dj_tls_engine*      _counting,
     const struct dj_tests_tls_world* _world,
     struct dj_test_suite*            _suite
@@ -197,7 +203,8 @@ d_tests_tls_context_engine
 sound configuration it makes once.
 */
 static
-bool d_tests_tls_context_engine(
+bool
+d_tests_tls_context_engine(
     const struct dj_tls_engine*      _counting,
     const struct dj_tests_tls_world* _world,
     struct dj_test_suite*            _suite
@@ -246,15 +253,17 @@ bool d_tests_tls_context_engine(
                                            "cannot load",
                                            _suite);
 
-    return D_TESTS_NET_ASSERT( ( (made) &&
-                                 (context.engine == NULL) ),
-                               "d_tls_context_init",
-                               "a sound context is made, and destroyed",
-                               _suite) && result;
+    return ( (D_TESTS_NET_ASSERT( ( (made) &&
+                                    (context.engine == NULL) ),
+                                  "d_tls_context_init",
+                                  "a sound context is made, and destroyed",
+                                  _suite)) &&
+             (result) );
 }
 
 /*
 d_tests_tls_contexts
+  Contexts.
   Tests the following:
   - NULL arguments, and an engine missing a required operation, are
     INVALID_ARGUMENT, and leave the context empty
@@ -266,7 +275,8 @@ d_tests_tls_contexts
   - a sound configuration is made with one call to the engine, and a
     second destroy is harmless
 */
-bool d_tests_tls_contexts(
+bool
+d_tests_tls_contexts(
     struct dj_test_suite* _suite
 )
 {

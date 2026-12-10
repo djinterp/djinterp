@@ -8,11 +8,11 @@
 * path:      /tests/djinterp/c/container/array/array_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
-#include "./array_tests.h"
+#include "./array_tests.h"  // d_tests_array_free, d_tests_array_s_free
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -23,26 +23,32 @@ d_tests_array_free
   - freeing allocated array
   - handling NULL safely
 */
-bool d_tests_array_free(
+bool
+d_tests_array_free(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_free");
+    d_test_suite_test(_suite,
+                      "array_free");
+
+    struct dj_array* arr = NULL;
 
     // test freeing allocated array
-    (void)d_array_new(sizeof(int), 10, &arr);
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (arr)
     {
         d_array_free(arr);
 
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "`d_array_free` successfully frees array",
-                                        true,
-                                        "`d_array_free` failed");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "`d_array_free` successfully frees array",
+                           true,
+                           "`d_array_free` failed");
     }
 
     // test handling NULL safely
@@ -63,26 +69,32 @@ d_tests_array_s_free
   - freeing allocated array
   - handling NULL safely
 */
-bool d_tests_array_s_free(
+bool
+d_tests_array_s_free(
     struct dj_test_suite* _suite
 )
 {
-    bool              test_result = true;
-    struct dj_array_s* arr;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_s_free");
+    d_test_suite_test(_suite,
+                      "array_s_free");
+
+    struct dj_array_s* arr = NULL;
 
     // test freeing allocated array
-    (void)d_array_s_new(sizeof(int), 10, &arr);
+    (void)d_array_s_new(sizeof(int),
+                        10,
+                        &arr);
 
     if (arr)
     {
         d_array_s_free(arr);
 
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "`d_array_s_free` successfully frees array",
-                                        true,
-                                        "`d_array_s_free` failed");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "`d_array_s_free` successfully frees array",
+                           true,
+                           "`d_array_s_free` failed");
     }
 
     // test handling NULL safely
@@ -96,7 +108,6 @@ bool d_tests_array_s_free(
     return test_result;
 }
 
-
 /*
 ===============================================================================
                         MEMORY TEST GROUP RUNNER
@@ -107,13 +118,15 @@ bool d_tests_array_s_free(
 d_tests_array_run_memory_tests
   Runs all memory management tests.
 */
-bool d_tests_array_run_memory_tests(
+bool
+d_tests_array_run_memory_tests(
     struct dj_test_suite* _suite
 )
 {
     bool overall_result = true;
 
-    d_test_suite_block(_suite, "array_run_memory_tests");
+    d_test_suite_block(_suite,
+                       "array_run_memory_tests");
 
     printf("\n----------------------------------------\n");
     printf("Running Memory Management Tests\n");

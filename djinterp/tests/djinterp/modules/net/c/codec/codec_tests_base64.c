@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -55,12 +55,13 @@ d_tests_codec_decodes
 when that is success, `_plain` as the octets; on a refusal, whether nothing
 was written.
 */
-static bool
+static
+bool
 d_tests_codec_decodes(
-    const char*            _text,
-    unsigned int           _flags,
+    const char*             _text,
+    unsigned int            _flags,
     enum dj_net_codec_error _expected,
-    const char*            _plain
+    const char*             _plain
 )
 {
     const struct dj_pack_text text       = { _text,
@@ -77,10 +78,10 @@ d_tests_codec_decodes(
            sizeof(out));
 
     const enum dj_net_codec_error status = d_net_base64_decode(text,
-                                                              _flags,
-                                                              out,
-                                                              sizeof(out),
-                                                              &size);
+                                                               _flags,
+                                                               out,
+                                                               sizeof(out),
+                                                               &size);
 
     // a success gives the octets, a refusal nothing at all
     if (status != _expected)
@@ -105,7 +106,8 @@ d_tests_codec_encodes
 reported to match.
 */
 static
-bool d_tests_codec_encodes(
+bool
+d_tests_codec_encodes(
     const char*  _plain,
     unsigned int _flags,
     const char*  _expected
@@ -128,12 +130,14 @@ bool d_tests_codec_encodes(
 
 /*
 d_tests_codec_base64_known
+  base64 known answers.
   Tests the following:
   - RFC 4648 section 10's vectors encode, padded and unpadded
   - they decode padded strictly, and unpadded where that is allowed, which
     also accepts them padded
 */
-bool d_tests_codec_base64_known(
+bool
+d_tests_codec_base64_known(
     struct dj_test_suite* _suite
 )
 {
@@ -180,13 +184,15 @@ bool d_tests_codec_base64_known(
 
 /*
 d_tests_codec_base64_strict
+  base64 refusals.
   Tests the following:
   - strict decoding refuses missing padding, padding before data, too much
     padding, characters outside the alphabet, and whitespace, writing nothing
   - unpadded decoding still refuses a lone final character, and padding that
     does not complete its group
 */
-bool d_tests_codec_base64_strict(
+bool
+d_tests_codec_base64_strict(
     struct dj_test_suite* _suite
 )
 {
@@ -236,12 +242,14 @@ bool d_tests_codec_base64_strict(
 
 /*
 d_tests_codec_base64_canonical
+  base64, canonical.
   Tests the following:
   - bits past the last octet are accepted by default, and refused when the
     text must be canonical: four of them after two digits, two after three
   - text the encoder wrote is always canonical
 */
-bool d_tests_codec_base64_canonical(
+bool
+d_tests_codec_base64_canonical(
     struct dj_test_suite* _suite
 )
 {
@@ -295,12 +303,14 @@ bool d_tests_codec_base64_canonical(
 
 /*
 d_tests_codec_base64_blanks
+  base64, blanks.
   Tests the following:
   - with blanks allowed, space, tab, CR and LF are skipped anywhere, padding
     included, as PEM's lines put them
   - no other whitespace is a blank, and without the flag none is allowed
 */
-bool d_tests_codec_base64_blanks(
+bool
+d_tests_codec_base64_blanks(
     struct dj_test_suite* _suite
 )
 {
@@ -350,7 +360,8 @@ d_tests_codec_alphabets_agree
 and `_last` is the character for 63.
 */
 static
-bool d_tests_codec_alphabets_agree(
+bool
+d_tests_codec_alphabets_agree(
     unsigned int _flags,
     char         _last
 )
@@ -380,13 +391,15 @@ bool d_tests_codec_alphabets_agree(
 
 /*
 d_tests_codec_base64_modified
+  base64, IMAP's alphabet.
   Tests the following:
   - both alphabets map every value to a character and back, and differ only
     at 63: '/' or ','
   - octets that encode to 63 do so in each alphabet, and each decoder refuses
     the other's character
 */
-bool d_tests_codec_base64_modified(
+bool
+d_tests_codec_base64_modified(
     struct dj_test_suite* _suite
 )
 {
@@ -430,11 +443,13 @@ bool d_tests_codec_base64_modified(
 
 /*
 d_tests_codec_base64_lengths
+  base64 lengths.
   Tests the following:
   - encoded lengths, padded and unpadded, for 0 to 6 octets
   - a length whose encoding a size_t cannot hold, with its NUL, is 0
 */
-bool d_tests_codec_base64_lengths(
+bool
+d_tests_codec_base64_lengths(
     struct dj_test_suite* _suite
 )
 {
@@ -480,7 +495,8 @@ reported and `_out` left empty, and its encoding by a decode into 5 octets,
 its size still reported and `_out` otherwise as it was.
 */
 static
-bool d_tests_codec_too_small(
+bool
+d_tests_codec_too_small(
     char* _out
 )
 {
@@ -516,7 +532,8 @@ d_tests_codec_refusals
 missing its characters are each refused.
 */
 static
-bool d_tests_codec_refusals(void)
+bool
+d_tests_codec_refusals(void)
 {
     const struct dj_pack_bytes plain   = { "foobar",
                                           6 };
@@ -555,13 +572,15 @@ bool d_tests_codec_refusals(void)
 
 /*
 d_tests_codec_base64_buffers
+  base64 buffers.
   Tests the following:
   - a call with no buffer measures, encoding and decoding
   - a buffer too small is refused, the length still reported, an encode's
     buffer left empty and a decode's untouched
   - missing arguments and unknown flags are refused
 */
-bool d_tests_codec_base64_buffers(
+bool
+d_tests_codec_base64_buffers(
     struct dj_test_suite* _suite
 )
 {
@@ -611,7 +630,8 @@ d_tests_codec_round_trips
 canonically, to themselves.
 */
 static
-bool d_tests_codec_round_trips(
+bool
+d_tests_codec_round_trips(
     const uint8_t* _data,
     size_t         _size,
     unsigned int   _flags
@@ -650,11 +670,13 @@ bool d_tests_codec_round_trips(
 
 /*
 d_tests_codec_base64_round_trip
+  base64 round trips.
   Tests the following:
   - every length from 0 to 300 octets, of every octet value, encodes and
     decodes back canonically: padded, unpadded, and in IMAP's alphabet
 */
-bool d_tests_codec_base64_round_trip(
+bool
+d_tests_codec_base64_round_trip(
     struct dj_test_suite* _suite
 )
 {

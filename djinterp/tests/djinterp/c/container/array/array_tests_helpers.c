@@ -8,11 +8,11 @@
 * path:      /tests/djinterp/c/container/array/array_tests_helpers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
-#include "./array_tests.h"
+#include "./array_tests.h"  // d_test_int_comparator, d_test_arrays_equal_int
 
 
 /*
@@ -25,7 +25,8 @@ Parameter(s):
 Return:
   negative if a < b, zero if a == b, positive if a > b
 */
-int d_test_int_comparator(
+int
+d_test_int_comparator(
     const void* _a,
     const void* _b
 )
@@ -57,7 +58,8 @@ Parameter(s):
 Return:
   true if arrays are equal, false otherwise
 */
-bool d_test_arrays_equal_int(
+bool
+d_test_arrays_equal_int(
     const void* _arr1,
     const void* _arr2,
     size_t      _count
@@ -65,14 +67,14 @@ bool d_test_arrays_equal_int(
 {
     const int* a1 = (const int*)_arr1;
     const int* a2 = (const int*)_arr2;
-    size_t     i;
 
-    if (!a1 || !a2)
+    if ( (!a1) ||
+         (!a2) )
     {
         return (a1 == a2);
     }
 
-    for (i = 0; i < _count; i++)
+    for (size_t i = 0; i < _count; i++)
     {
         if (a1[i] != a2[i])
         {
@@ -93,18 +95,17 @@ Parameter(s):
 Return:
   none.
 */
-void d_test_create_test_data_int(
+void
+d_test_create_test_data_int(
     int**  _data,
     size_t _count
 )
 {
-    size_t i;
-
     *_data = malloc(_count * sizeof(int));
 
     if (*_data)
     {
-        for (i = 0; i < _count; i++)
+        for (size_t i = 0; i < _count; i++)
         {
             (*_data)[i] = (int)(i + 1);
         }

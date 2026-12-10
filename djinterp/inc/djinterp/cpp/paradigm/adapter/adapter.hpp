@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -1984,7 +1984,8 @@ template<typename AdaptationPolicy,
          typename Adaptee,
          typename Target>
     requires adaptable_to<Adaptee, Target>
-inline auto
+inline
+auto
 constrained_adapt(
     Adaptee& _adaptee
 )

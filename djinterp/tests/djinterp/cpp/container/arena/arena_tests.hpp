@@ -170,6 +170,100 @@ struct DAnPayload
     int m_value;  // the value
 };
 
+// DAnCounted
+//   struct: a payload with no default constructor that counts its live
+// instances, so a test sees the moment one is made or destroyed.
+struct DAnCounted
+{
+    /**
+     * @brief How many DAnCounted exist now.
+     *
+     * @return the count, which the constructors and the destructor keep.
+     */
+    static
+    int& live()
+    {
+        static int count = 0;
+
+        return count;
+    }
+
+    /**
+     * @brief Makes a payload holding a value.
+     *
+     * @param[in] _value  the value.
+     */
+    explicit
+    DAnCounted(
+        int _value
+    )
+        : m_value(_value)
+    {
+        ++live();
+    }
+
+    /**
+     * @brief Copies a payload.
+     *
+     * @param[in] _other  the payload.
+     */
+    DAnCounted(
+        const DAnCounted& _other
+    )
+        : m_value(_other.m_value)
+    {
+        ++live();
+    }
+
+    /**
+     * @brief As the copy: a moved-from payload still counts until it is
+     *        destroyed.
+     *
+     * @param[in] _other  the payload.
+     */
+    DAnCounted(
+        DAnCounted&& _other
+    ) D_NOEXCEPT
+        : m_value(_other.m_value)
+    {
+        ++live();
+    }
+
+    DAnCounted& operator=(
+        const DAnCounted& _other
+    ) = default;
+
+    DAnCounted& operator=(
+        DAnCounted&& _other
+    ) = default;
+
+    /**
+     * @brief Destroys the payload, which the count notes.
+     */
+    ~DAnCounted()
+    {
+        --live();
+    }
+
+    /**
+     * @brief Whether two payloads hold the same value.
+     *
+     * @param[in] _a  a payload.
+     * @param[in] _b  another.
+     * @return `true` when they do.
+     */
+    friend
+    bool operator==(
+        const DAnCounted& _a,
+        const DAnCounted& _b
+    )
+    {
+        return (_a.m_value == _b.m_value);
+    }
+
+    int m_value;  // the value
+};
+
 // DAnMoveOnly
 //   struct: movable but not copyable: still a payload.
 struct DAnMoveOnly
@@ -294,6 +388,9 @@ tests_arena_node_links();
 bool
 tests_arena_node_equality();
 
+bool
+tests_arena_node_payload_lifetime();
+
 // 3.3    The arena
 //------------------------------------------------------------------------------
 // arena.hpp 4: DNodeArena
@@ -341,6 +438,12 @@ tests_arena_equality();
 
 bool
 tests_arena_equivalence();
+
+bool
+tests_arena_payload_lifetime();
+
+bool
+tests_arena_binary_links();
 
 // 3.4    The traits
 //------------------------------------------------------------------------------
@@ -392,6 +495,9 @@ tests_arena_tree_equivalence();
 
 bool
 tests_arena_tree_aliases();
+
+bool
+tests_arena_tree_binary();
 
 // 3.7    The tree's traits and concepts
 //------------------------------------------------------------------------------
@@ -475,6 +581,11 @@ arena_spec()
                     { "tests_arena_node_equality",
                       "Nodes compare their observable state.",
                       &tests_arena_node_equality },
+                    { "tests_arena_node_payload_lifetime",
+                      "A node makes and destroys its payload; a dead one "
+                      "holds none, so a payload needs no default "
+                      "constructor.",
+                      &tests_arena_node_payload_lifetime },
                 }
             },
             dt::DBlockSpec{
@@ -528,6 +639,15 @@ arena_spec()
                     { "tests_arena_equivalence",
                       "equivalent(): the same forest, wherever it sits.",
                       &tests_arena_equivalence },
+                    { "tests_arena_payload_lifetime",
+                      "allocate makes the payload, deallocate destroys it "
+                      "at once; a payload that throws leaves the arena as "
+                      "it was.",
+                      &tests_arena_payload_lifetime },
+                    { "tests_arena_binary_links",
+                      "set_left, set_right and detach under the binary "
+                      "policies, with a parent link and without.",
+                      &tests_arena_binary_links },
                 }
             },
             dt::DBlockSpec{
@@ -589,6 +709,10 @@ arena_spec()
                     { "tests_arena_tree_aliases",
                       "The four aliases name the four policies.",
                       &tests_arena_tree_aliases },
+                    { "tests_arena_tree_binary",
+                      "A binary tree links with set_left and set_right, and "
+                      "remove and remove_subtree go through both sides.",
+                      &tests_arena_tree_binary },
                 }
             },
             dt::DBlockSpec{

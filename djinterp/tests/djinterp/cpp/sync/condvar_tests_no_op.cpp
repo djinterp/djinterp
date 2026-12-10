@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                           condvar_tests_no_op.cpp
-//   Section IV (b): internal::no_op_condvar - the condvar for a program with no
+//   Section IV (b): internal::DNoOpCondvar - the condvar for a program with no
 // other threads.
 //
-//   The header's promise is that null_lock_policy lets the same source compile
+//   The header's promise is that DNullLockPolicy lets the same source compile
 // and run single-threaded at zero cost.  For locks that is exactly true.  For a
 // CONDITION VARIABLE it cannot be, and the no-op's job is to fail as quietly as
 // possible.  What it actually does is worth writing down, because none of it is
@@ -43,7 +43,7 @@ NS_TESTING
 
 namespace
 {
-    typedef internal::no_op_condvar null_condvar;
+    typedef internal::DNoOpCondvar null_condvar;
 }
 
 /*
@@ -52,7 +52,7 @@ tests_no_op_condvar_is_empty
   Tests the following:
   - it is an empty class: one byte, no members, no vtable
   - it is default-constructible and trivially copyable
-  - unlike portable_condvar, which deletes its copy, the no-op itself is
+  - unlike DPortableCondvar, which deletes its copy, the no-op itself is
     copyable - it has no state to copy
 */
 bool tests_no_op_condvar_is_empty()
@@ -141,7 +141,7 @@ tests_no_op_wait_never_touches_the_lock
     zero lock() calls and zero unlock() calls
   - a REAL condvar unlocks on the way in and re-locks on the way out (see
     tests_wait_releases_the_mutex_while_blocked); the no-op does neither
-  - which is sound only because null_lock_policy's lock was already a no-op.
+  - which is sound only because DNullLockPolicy's lock was already a no-op.
     Hand the no-op condvar a real lock - it takes any type - and it will hold it
     right through the "wait".
 */
@@ -285,20 +285,20 @@ bool tests_no_op_wait_for_with_a_predicate_returns_it()
 tests_no_op_condvar_lives_in_internal
   it is an implementation detail, and it is spelled like one.
   Tests the following:
-  - no_op_condvar is ::djinterp::internal::no_op_condvar, not a public name
+  - DNoOpCondvar is ::djinterp::internal::DNoOpCondvar, not a public name
   - the selector that hands it out is internal too
-  - a consumer reaches it only through portable_condvar<null_lock_policy>, which
+  - a consumer reaches it only through DPortableCondvar<DNullLockPolicy>, which
     is how it should be reached
 */
 bool tests_no_op_condvar_lives_in_internal()
 {
     D_CONSTEXPR bool in_internal =
-        std::is_same<internal::no_op_condvar,
-                     ::djinterp::internal::no_op_condvar>::value;
+        std::is_same<internal::DNoOpCondvar,
+                     ::djinterp::internal::DNoOpCondvar>::value;
 
     D_CONSTEXPR bool reached_through_the_policy =
-        std::is_same<portable_condvar<null_lock_policy>::condvar_type,
-                     ::djinterp::internal::no_op_condvar>::value;
+        std::is_same<DPortableCondvar<DNullLockPolicy>::condvar_type,
+                     ::djinterp::internal::DNoOpCondvar>::value;
 
     static_assert(in_internal && reached_through_the_policy,
                   "the no-op condvar must live in djinterp::internal");
@@ -310,10 +310,10 @@ bool tests_no_op_condvar_lives_in_internal()
 tests_the_null_policy_condvar_is_free
   the whole point of the null policy, end to end.
   Tests the following:
-  - portable_condvar<null_lock_policy> is ONE BYTE - the empty no-op condvar is
+  - DPortableCondvar<DNullLockPolicy> is ONE BYTE - the empty no-op condvar is
     its only member, and nothing else is paid for
   - notify, wait and wait_for all go through the wrapper and return at once,
-    with the policy's own lock type (no_op_guard) as the lock
+    with the policy's own lock type (DNoOpGuard) as the lock
   - so single-threaded code that was written against the condvar protocol still
     compiles, still runs, and costs nothing - subject to the predicate caveat
     two tests up, which is the price of the zero
@@ -321,12 +321,12 @@ tests_the_null_policy_condvar_is_free
 bool tests_the_null_policy_condvar_is_free()
 {
     const bool costs_one_byte =
-        (sizeof(portable_condvar<null_lock_policy>) == 1);
+        (sizeof(DPortableCondvar<DNullLockPolicy>) == 1);
 
-    portable_condvar<null_lock_policy> cv;
-    no_op_mutex                        mutex;
-    no_op_guard                        lock(mutex);
-    std::atomic<int>                   predicate_calls(0);
+    DPortableCondvar<DNullLockPolicy> cv;
+    DNoOpMutex                        mutex;
+    DNoOpGuard                        lock(mutex);
+    std::atomic<int>                  predicate_calls(0);
 
     const test_clock::time_point start = test_clock::now();
 

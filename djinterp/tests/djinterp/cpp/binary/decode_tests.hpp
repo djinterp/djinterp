@@ -94,10 +94,10 @@ struct DRtLeaf
         _Sink& _sink
     ) const
     {
-        _sink.push_back(static_cast<byte>((payload >> 24) & 0xFFu));
-        _sink.push_back(static_cast<byte>((payload >> 16) & 0xFFu));
-        _sink.push_back(static_cast<byte>((payload >>  8) & 0xFFu));
-        _sink.push_back(static_cast<byte>((payload >>  0) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((payload >> 24) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((payload >> 16) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((payload >>  8) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((payload >>  0) & 0xFFu));
 
         return;
     }
@@ -107,7 +107,7 @@ struct DRtLeaf
         DByteReader& _reader
     )
     {
-        byte _b[4] = {0, 0, 0, 0};
+        DByte _b[4] = {0, 0, 0, 0};
 
         if (!_reader.take(_b, 4))
         {

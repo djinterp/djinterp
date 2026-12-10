@@ -1,34 +1,36 @@
 /*******************************************************************************
 * djinterp [c][meta]                                                 type_info.h
 *
-*  Umbrella header for the bit-efficient type information system.
-*  Includes the common definitions unconditionally, then pulls in either
-*  the C-specific or C++-specific extensions depending on the compiler.
+*   The umbrella header of the bit-efficient type information: it includes
+* type_info_common.h, the definitions both faces share, and under C the C
+* face's own, type_info_c.h. No C header includes a C++ one, so a C++ caller
+* includes type_info_cpp.hpp itself.
 *
-*  Module breakdown:
-*    type_info_common.h  — shared types, bit layout (0-23, 48-63),
-*                          X-macros, constants, builders, accessors,
-*                          predefined type constants, user type ID
-*                          support, extended-info structures, and
-*                          utility helpers.
-*    type_info_c.h       — C storage-class bits (24-31), SET macros,
-*                          predefined _Generic constants, C11 _Generic
-*                          type detection.
-*    type_info_cpp.hpp   — C++ modifier bits (32-47) and SET macros.
+* HOW TO USE
+* ----------
+*   Include type_info.h rather than its parts; under C++, include
+* type_info_cpp.hpp as well for the C++ face's bits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
 *
 *
 * path:      /inc/djinterp/c/meta/type_info.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_C_META_TYPE_INFO_H
 #define DJINTERP_C_META_TYPE_INFO_H 1
 
 // djinterp
-// common definitions — always included
-#include "type_info_common.h"
+#include "./type_info_common.h"  // the shared definitions
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
@@ -40,13 +42,12 @@
 #if RE_STD_HAS_INT64
 
 #if D_ENV_LANG_USING_CPP
-    // C++ modifier bits (32-47), feature-gated SET macros
-    // C++ callers include type_info_cpp.hpp themselves (no C header includes C++)
+    // C++ modifier bits (32-47) and their feature-gated SET macros live in
+    // type_info_cpp.hpp, which C++ callers include themselves: no C header
+    // includes C++.
 #else
-    // C storage-class bits (24-31) and C11 _Generic support
-    #include "type_info_c.h"
+    #include "./type_info_c.h"  // the C face: bits 24-31, _Generic
 #endif
-
 
 #endif  // RE_STD_HAS_INT64
 

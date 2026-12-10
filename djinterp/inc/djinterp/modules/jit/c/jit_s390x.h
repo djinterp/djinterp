@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_s390x.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -111,23 +111,68 @@ TABLE OF CONTENTS
 //   The 16 general registers, 64-bit. r15 is the stack pointer and r14 the
 // return address by convention; as an address base or index, r0 means zero.
 
-// D_JIT_S390X_REG_R<0-15>
-//   constant: general register rN's number, for N from 0 to 15.
+// D_JIT_S390X_REG_R0
+//   constant: general register r0's number.
 #define D_JIT_S390X_REG_R0      0
+
+// D_JIT_S390X_REG_R1
+//   constant: general register r1's number.
 #define D_JIT_S390X_REG_R1      1
+
+// D_JIT_S390X_REG_R2
+//   constant: general register r2's number.
 #define D_JIT_S390X_REG_R2      2
+
+// D_JIT_S390X_REG_R3
+//   constant: general register r3's number.
 #define D_JIT_S390X_REG_R3      3
+
+// D_JIT_S390X_REG_R4
+//   constant: general register r4's number.
 #define D_JIT_S390X_REG_R4      4
+
+// D_JIT_S390X_REG_R5
+//   constant: general register r5's number.
 #define D_JIT_S390X_REG_R5      5
+
+// D_JIT_S390X_REG_R6
+//   constant: general register r6's number.
 #define D_JIT_S390X_REG_R6      6
+
+// D_JIT_S390X_REG_R7
+//   constant: general register r7's number.
 #define D_JIT_S390X_REG_R7      7
+
+// D_JIT_S390X_REG_R8
+//   constant: general register r8's number.
 #define D_JIT_S390X_REG_R8      8
+
+// D_JIT_S390X_REG_R9
+//   constant: general register r9's number.
 #define D_JIT_S390X_REG_R9      9
+
+// D_JIT_S390X_REG_R10
+//   constant: general register r10's number.
 #define D_JIT_S390X_REG_R10     10
+
+// D_JIT_S390X_REG_R11
+//   constant: general register r11's number.
 #define D_JIT_S390X_REG_R11     11
+
+// D_JIT_S390X_REG_R12
+//   constant: general register r12's number.
 #define D_JIT_S390X_REG_R12     12
+
+// D_JIT_S390X_REG_R13
+//   constant: general register r13's number.
 #define D_JIT_S390X_REG_R13     13
+
+// D_JIT_S390X_REG_R14
+//   constant: general register r14's number; also named D_JIT_S390X_REG_RA.
 #define D_JIT_S390X_REG_R14     14
+
+// D_JIT_S390X_REG_R15
+//   constant: general register r15's number; also named D_JIT_S390X_REG_SP.
 #define D_JIT_S390X_REG_R15     15
 
 // D_JIT_S390X_REG_SP

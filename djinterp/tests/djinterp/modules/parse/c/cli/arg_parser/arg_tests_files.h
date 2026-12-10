@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_files.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h" // D_ENV_ARG_PARSER_STAT
+#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_STAT
 
 
 //==============================================================================
@@ -115,18 +115,18 @@ struct dj_tests_arg_files_entry
 // anything asked of it could not be done.
 struct dj_tests_arg_files
 {
-    void*                          home;
-    void*                          path;
+    void*                           home;
+    void*                           path;
     struct dj_tests_arg_files_entry entries[D_TESTS_ARG_FILES_MAX];
-    size_t                         count;
-    bool                           failed;
+    size_t                          count;
+    bool                            failed;
 };
 
 
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-// Each making call takes a name relative to the scratch directory, in UTF-8,
+// each making call takes a name relative to the scratch directory, in UTF-8,
 // with `/` between its parts, and records what it made; each returns whether
 // it was made, and a failure also sets `failed`, so that a section can make
 // everything and look once.
@@ -147,7 +147,8 @@ D_EXTERN_C_BEGIN
  *         left behind, `_files` holds nothing, and the working directory is
  *         unchanged.
  */
-bool d_tests_arg_files_enter(
+bool
+d_tests_arg_files_enter(
     struct dj_tests_arg_files* _files
 );
 
@@ -161,7 +162,8 @@ bool d_tests_arg_files_enter(
  *                        holds nothing, and is left as it is.
  * @post   `_files` holds nothing.
  */
-void d_tests_arg_files_leave(
+void
+d_tests_arg_files_leave(
     struct dj_tests_arg_files* _files
 );
 
@@ -176,7 +178,8 @@ void d_tests_arg_files_leave(
  * @param[in]     _name   the directory's name.
  * @return whether it was made.
  */
-bool d_tests_arg_files_folder(
+bool
+d_tests_arg_files_folder(
     struct dj_tests_arg_files* _files,
     const char*                _name
 );
@@ -192,12 +195,14 @@ bool d_tests_arg_files_folder(
  * @param[in]     _size   how many.
  * @return whether the file was made and holds every byte.
  */
-bool d_tests_arg_files_write(
+bool
+d_tests_arg_files_write(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const void*                _data,
     size_t                     _size
 );
+
 /**
  * @brief Makes a file holding a text, without its terminating NUL.
  *
@@ -206,7 +211,8 @@ bool d_tests_arg_files_write(
  * @param[in]     _content  the text.
  * @return whether the file was made and holds the text.
  */
-bool d_tests_arg_files_file(
+bool
+d_tests_arg_files_file(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const char*                _content
@@ -225,7 +231,8 @@ bool d_tests_arg_files_file(
  * @param[in]     _mode   the bits, as octal 0755 is written.
  * @return whether they were set.
  */
-bool d_tests_arg_files_mode(
+bool
+d_tests_arg_files_mode(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     unsigned int               _mode
@@ -243,11 +250,13 @@ bool d_tests_arg_files_mode(
  * @param[in]     _target  what it points to, as written into the link.
  * @return whether it was made.
  */
-bool d_tests_arg_files_link(
+bool
+d_tests_arg_files_link(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     const char*                _target
 );
+
 /**
  * @brief Makes a FIFO.
  *
@@ -255,7 +264,8 @@ bool d_tests_arg_files_link(
  * @param[in]     _name   the FIFO's name.
  * @return whether it was made.
  */
-bool d_tests_arg_files_fifo(
+bool
+d_tests_arg_files_fifo(
     struct dj_tests_arg_files* _files,
     const char*                _name
 );

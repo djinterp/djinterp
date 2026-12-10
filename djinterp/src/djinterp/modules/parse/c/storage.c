@@ -7,10 +7,9 @@
 * path:      /src/djinterp/modules/parse/c/storage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.09.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // corresponding header
-
 
 #if (D_INTERNAL_PARSE_HEAP == 1)
 
@@ -24,36 +23,15 @@
 // does not spend its first few appends reallocating.
 #define D_INTERNAL_STORAGE_FLOOR    16u
 
-
 /*
 d_parse_grow
-  Ensures an array can hold a given number of elements, reallocating if it must.
-NOTE:
   The new tail is zeroed. The operator registry depends on that - an undefined
 opcode must read as a hole, not as whatever the allocator handed back - and
 making it part of the contract rather than one caller's afterthought removes a
 class of bug from every container that grows.
-CAUTION:
-  Growth doubles, so the caller's own pointers into the old storage are invalid
-afterwards. Every container here stores offsets rather than interior pointers
-for exactly this reason.
-
-Parameter(s):
-  _data:     the current storage; may be NULL for a container that has none.
-  _capacity: in, the elements the storage holds; out, what it holds afterwards.
-  _needed:   the elements it must hold; must be at least 1.
-  _stride:   the size of one element in bytes.
-  _owned:    non-zero when this storage was allocated by its container, and may
-             therefore be reallocated. Caller-supplied storage never is.
-Pre-condition(s):
-  - _capacity is not NULL and _needed is not 0, so NULL unambiguously means
-    failure rather than "nothing to do".
-Return:
-  The storage to use - the same pointer when it was already large enough, a
-new one when it grew - or NULL when the storage is not growable, the
-requirement overflows, or the allocator refused.
 */
-void* d_parse_grow(
+void*
+d_parse_grow(
     void*     _data,
     uint32_t* _capacity,
     uint32_t  _needed,
@@ -105,7 +83,8 @@ void* d_parse_grow(
         return NULL;
     }
 
-    void* grown = realloc(_data, (size_t)capacity * (size_t)_stride);
+    void* grown = realloc(_data,
+                          (size_t)capacity * (size_t)_stride);
 
     // check if memory allocation was successful
     if (!grown)

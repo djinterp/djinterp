@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_validator_path_tests.h"  // corresponding header
 // std
@@ -835,8 +835,8 @@ static const struct dj_tests_arg_checked DIRECTORY_OPTION =
  *                        tree.
  * @return whether everything was made.
  */
-static
-bool d_tests_arg_path_posix_tree(
+static bool
+d_tests_arg_path_posix_tree(
     struct dj_tests_arg_files* _files
 )
 {
@@ -869,8 +869,8 @@ bool d_tests_arg_path_posix_tree(
  * @param[in,out] _files  the scratch directory.
  * @return whether the rest of the tree was made.
  */
-static
-bool d_tests_arg_path_posix_tree(
+static bool
+d_tests_arg_path_posix_tree(
     struct dj_tests_arg_files* _files
 )
 {
@@ -889,18 +889,18 @@ bool d_tests_arg_path_posix_tree(
  * The modes are set whatever the process's umask would have made them, so
  * that every run asks about the same bits.
  */
-static
-bool d_tests_arg_path_enter(
+static bool
+d_tests_arg_path_enter(
     struct dj_tests_arg_files* _files
 )
 {
-    static const char UTF8_FILE[] = "tree/\xc3\xa9t\xc3\xa9.txt";
-
     // a directory to work in
     if (!d_tests_arg_files_enter(_files))
     {
         return false;
     }
+
+    static const char UTF8_FILE[] = "tree/\xc3\xa9t\xc3\xa9.txt";
 
     (void)d_tests_arg_files_folder(_files,
                                    "tree");
@@ -955,8 +955,8 @@ bool d_tests_arg_path_enter(
  * @param[in] _expected   the transcript expected.
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_path_portable(
+static bool
+d_tests_arg_path_portable(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -984,8 +984,8 @@ bool d_tests_arg_path_portable(
  * checks and FileSizeValidator(5), as the reference ran them; each is
  * compared on its own, so that every mismatch is printed.
  */
-static
-bool d_tests_arg_path_every(
+static bool
+d_tests_arg_path_every(
     const char* const*                       _names,
     size_t                                   _count,
     const struct dj_tests_arg_path_expected* _expected
@@ -1005,9 +1005,9 @@ bool d_tests_arg_path_every(
         d_arg_validator_file_size(5u,
                                   0u)
     };
-    const size_t           count      = sizeof(validators) /
-                                        sizeof(validators[0]);
-    bool                   all        = true;
+    const size_t count = sizeof(validators) /
+                         sizeof(validators[0]);
+    bool         all   = true;
 
     // each validator against its own transcript
     for (size_t index = 0u; index < count; ++index)
@@ -1031,8 +1031,8 @@ bool d_tests_arg_path_every(
  *                        D_ARG_VALIDATOR_DIRECTORY.
  * @return whether its completion flags are the kind.
  */
-static
-bool d_tests_arg_path_kind(
+static bool
+d_tests_arg_path_kind(
     struct dj_arg_validator _validator,
     unsigned int            _kind
 )
@@ -1049,8 +1049,8 @@ bool d_tests_arg_path_kind(
  * @param[in] _status     the status expected.
  * @return whether d_arg_validator_run returned it.
  */
-static
-bool d_tests_arg_path_runs_as(
+static bool
+d_tests_arg_path_runs_as(
     struct dj_arg_validator _validator,
     const char*             _value,
     int                     _status
@@ -1084,15 +1084,14 @@ bool d_tests_arg_path_runs_as(
  * @return whether the copy was made and its transcript over PORTABLE is
  *         S_DEF.
  */
-static
-bool d_tests_arg_path_copied(void)
+static bool
+d_tests_arg_path_copied(void)
 {
     struct dj_arg_validator       original =
         d_arg_validator_file_on_default_path("tree/dir",
                                              true);
-    const struct dj_arg_validator copy     =
-        d_arg_validator_copy(&original);
-    const bool                   made     = (copy.status == D_ARG_OK);
+    const struct dj_arg_validator copy     = d_arg_validator_copy(&original);
+    const bool                    made     = (copy.status == D_ARG_OK);
 
     d_arg_validator_release(&original);
 
@@ -1110,14 +1109,14 @@ bool d_tests_arg_path_copied(void)
  *                     directory's.
  * @return whether the tree was made and the checks held.
  */
-static
-bool d_tests_arg_path_in_tree(
+static bool
+d_tests_arg_path_in_tree(
     bool (*_checks)(void)
 )
 {
     struct dj_tests_arg_files files = { 0 };
-    const bool               held  = ( (d_tests_arg_path_enter(&files)) &&
-                                       (_checks()) );
+    const bool                held  = ( (d_tests_arg_path_enter(&files)) &&
+                                        (_checks()) );
 
     d_tests_arg_files_leave(&files);
 
@@ -1129,25 +1128,25 @@ bool d_tests_arg_path_in_tree(
  *
  * @return whether each transcript was CLI11's.
  */
-static
-bool d_tests_arg_path_check_existence(void)
+static bool
+d_tests_arg_path_check_existence(void)
 {
-    const bool file   = d_tests_arg_path_portable(
-                            "E_FILE",
-                            d_arg_validator_existing_file(),
-                            E_FILE);
-    const bool folder = d_tests_arg_path_portable(
-                            "E_DIR",
-                            d_arg_validator_existing_directory(),
-                            E_DIR);
-    const bool path   = d_tests_arg_path_portable(
-                            "E_PATH",
-                            d_arg_validator_existing_path(),
-                            E_PATH);
-    const bool none   = d_tests_arg_path_portable(
-                            "E_NONE",
-                            d_arg_validator_nonexistent_path(),
-                            E_NONE);
+    const bool file   =
+        d_tests_arg_path_portable("E_FILE",
+                                  d_arg_validator_existing_file(),
+                                  E_FILE);
+    const bool folder =
+        d_tests_arg_path_portable("E_DIR",
+                                  d_arg_validator_existing_directory(),
+                                  E_DIR);
+    const bool path   =
+        d_tests_arg_path_portable("E_PATH",
+                                  d_arg_validator_existing_path(),
+                                  E_PATH);
+    const bool none   =
+        d_tests_arg_path_portable("E_NONE",
+                                  d_arg_validator_nonexistent_path(),
+                                  E_NONE);
 
     return ( (file)   &&
              (folder) &&
@@ -1160,8 +1159,8 @@ bool d_tests_arg_path_check_existence(void)
  *
  * @return whether each transcript was CLI11's.
  */
-static
-bool d_tests_arg_path_check_search(void)
+static bool
+d_tests_arg_path_check_search(void)
 {
     const bool plain = d_tests_arg_path_portable(
                            "S_DEF",
@@ -1173,16 +1172,16 @@ bool d_tests_arg_path_check_search(void)
                            d_arg_validator_file_on_default_path("tree/dir/",
                                                                 false),
                            S_DEF2);
-    const bool empty = d_tests_arg_path_portable(
-                           "S_DEF3",
-                           d_arg_validator_file_on_default_path("",
-                                                                true),
-                           S_DEF3);
-    const bool back  = d_tests_arg_path_portable(
-                           "S_DEF4",
-                           d_arg_validator_file_on_default_path("tree\\",
-                                                                true),
-                           S_DEF4);
+    const bool empty =
+        d_tests_arg_path_portable("S_DEF3",
+                                  d_arg_validator_file_on_default_path("",
+                                                                       true),
+                                  S_DEF3);
+    const bool back  =
+        d_tests_arg_path_portable("S_DEF4",
+                                  d_arg_validator_file_on_default_path("tree\\",
+                                                                       true),
+                                  S_DEF4);
 
     return ( (plain) &&
              (quiet) &&
@@ -1196,22 +1195,22 @@ bool d_tests_arg_path_check_search(void)
  *
  * @return whether each transcript was CLI11's on this system.
  */
-static
-bool d_tests_arg_path_check_permissions(void)
+static bool
+d_tests_arg_path_check_permissions(void)
 {
     const char* const exec  = (D_TESTS_ARG_FILES_WINDOWS == 1)
                               ? R_EXEC_WINDOWS
                               : R_EXEC;
-    const bool        read  = d_tests_arg_path_portable(
-                                  "R_READ",
+    const bool        read  =
+        d_tests_arg_path_portable("R_READ",
                                   d_arg_validator_read_permissions(),
                                   R_READ);
-    const bool        write = d_tests_arg_path_portable(
-                                  "R_WRITE",
+    const bool        write =
+        d_tests_arg_path_portable("R_WRITE",
                                   d_arg_validator_write_permissions(),
                                   R_WRITE);
-    const bool        run   = d_tests_arg_path_portable(
-                                  "R_EXEC",
+    const bool        run   =
+        d_tests_arg_path_portable("R_EXEC",
                                   d_arg_validator_exec_permissions(),
                                   exec);
 
@@ -1225,23 +1224,23 @@ bool d_tests_arg_path_check_permissions(void)
  *
  * @return whether each transcript was CLI11's.
  */
-static
-bool d_tests_arg_path_check_size(void)
+static bool
+d_tests_arg_path_check_size(void)
 {
-    const bool least   = d_tests_arg_path_portable(
-                             "Z_SIZE",
-                             d_arg_validator_file_size(5u,
-                                                       0u),
-                             Z_SIZE);
-    const bool between = d_tests_arg_path_portable(
-                             "Z_SIZE2",
-                             d_arg_validator_file_size(1u,
-                                                       9u),
-                             Z_SIZE2);
-    const bool filled  = d_tests_arg_path_portable(
-                             "Z_NONEMPTY",
-                             d_arg_validator_non_empty_file(),
-                             Z_NONEMPTY);
+    const bool least   =
+        d_tests_arg_path_portable("Z_SIZE",
+                                  d_arg_validator_file_size(5u,
+                                                            0u),
+                                  Z_SIZE);
+    const bool between =
+        d_tests_arg_path_portable("Z_SIZE2",
+                                  d_arg_validator_file_size(1u,
+                                                            9u),
+                                  Z_SIZE2);
+    const bool filled  =
+        d_tests_arg_path_portable("Z_NONEMPTY",
+                                  d_arg_validator_non_empty_file(),
+                                  Z_NONEMPTY);
 
     return ( (least)   &&
              (between) &&
@@ -1253,18 +1252,19 @@ bool d_tests_arg_path_check_size(void)
  *
  * @return whether the transcript was CLI11's on this system.
  */
-static
-bool d_tests_arg_path_check_system(void)
+static bool
+d_tests_arg_path_check_system(void)
 {
-    const bool               windows  = (D_TESTS_ARG_FILES_WINDOWS == 1);
-    const char* const* const names    = (windows)
-                                        ? WINDOWS_NAMES
-                                        : POSIX_NAMES;
-    const size_t             count    = (windows)
-                                        ? (sizeof(WINDOWS_NAMES) /
-                                           sizeof(WINDOWS_NAMES[0]))
-                                        : (sizeof(POSIX_NAMES) /
-                                           sizeof(POSIX_NAMES[0]));
+    const bool               windows = (D_TESTS_ARG_FILES_WINDOWS == 1);
+    const char* const* const names   = (windows)
+                                       ? WINDOWS_NAMES
+                                       : POSIX_NAMES;
+    const size_t             count   = (windows)
+                                       ? (sizeof(WINDOWS_NAMES) /
+                                          sizeof(WINDOWS_NAMES[0]))
+                                       : (sizeof(POSIX_NAMES) /
+                                          sizeof(POSIX_NAMES[0]));
+
     const struct dj_tests_arg_path_expected* const expected =
         (windows)
         ? SYSTEM_WINDOWS
@@ -1280,8 +1280,8 @@ bool d_tests_arg_path_check_system(void)
  *
  * @return whether the transcript was the one every system gives.
  */
-static
-bool d_tests_arg_path_check_utf8(void)
+static bool
+d_tests_arg_path_check_utf8(void)
 {
     return d_tests_arg_path_every(UTF8_NAMES,
                                   sizeof(UTF8_NAMES) / sizeof(UTF8_NAMES[0]),
@@ -1293,41 +1293,39 @@ bool d_tests_arg_path_check_utf8(void)
  *
  * @return whether each transcript was CLI11's.
  */
-static
-bool d_tests_arg_path_check_parses(void)
+static bool
+d_tests_arg_path_check_parses(void)
 {
-    const bool dir     = d_tests_arg_validates(
-                             &FILE_OPTION,
-                             d_arg_validator_existing_file(),
-                             "tree/dir",
-                             P_FILE_DIR);
-    const bool file    = d_tests_arg_validates(
-                             &FILE_OPTION,
-                             d_arg_validator_existing_file(),
-                             "tree/file10",
-                             P_FILE);
-    const bool found   = d_tests_arg_validates(
-                             &DEFAULT_OPTION,
-                             d_arg_validator_file_on_default_path("tree/dir",
-                                                                  true),
-                             "inner.txt",
-                             P_DEFAULT);
-    const bool missing = d_tests_arg_validates(
-                             &DEFAULT_OPTION,
-                             d_arg_validator_file_on_default_path("tree/dir",
-                                                                  true),
-                             "nope.txt",
-                             P_DEFAULT_MISSING);
-    const bool folder  = d_tests_arg_validates(
-                             &DIRECTORY_OPTION,
-                             d_arg_validator_existing_directory(),
-                             "tree/dir",
-                             P_DIRECTORY);
-    const bool other   = d_tests_arg_validates(
-                             &DIRECTORY_OPTION,
-                             d_arg_validator_existing_directory(),
-                             "tree/file10",
-                             P_DIRECTORY_FILE);
+    const bool dir     = d_tests_arg_validates(&FILE_OPTION,
+                                               d_arg_validator_existing_file(),
+                                               "tree/dir",
+                                               P_FILE_DIR);
+    const bool file    = d_tests_arg_validates(&FILE_OPTION,
+                                               d_arg_validator_existing_file(),
+                                               "tree/file10",
+                                               P_FILE);
+    const bool found   =
+        d_tests_arg_validates(&DEFAULT_OPTION,
+                              d_arg_validator_file_on_default_path("tree/dir",
+                                                                   true),
+                              "inner.txt",
+                              P_DEFAULT);
+    const bool missing =
+        d_tests_arg_validates(&DEFAULT_OPTION,
+                              d_arg_validator_file_on_default_path("tree/dir",
+                                                                   true),
+                              "nope.txt",
+                              P_DEFAULT_MISSING);
+    const bool folder  =
+        d_tests_arg_validates(&DIRECTORY_OPTION,
+                              d_arg_validator_existing_directory(),
+                              "tree/dir",
+                              P_DIRECTORY);
+    const bool other   =
+        d_tests_arg_validates(&DIRECTORY_OPTION,
+                              d_arg_validator_existing_directory(),
+                              "tree/file10",
+                              P_DIRECTORY_FILE);
 
     return ( (dir)     &&
              (file)    &&
@@ -1352,7 +1350,8 @@ d_tests_arg_path_existence
     empty name among them
   - a passing name stands as it was given
 */
-bool d_tests_arg_path_existence(void)
+bool
+d_tests_arg_path_existence(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_existence);
 }
@@ -1368,7 +1367,8 @@ d_tests_arg_path_search
   - one found in neither place is refused with "File does not exist:
     <name>", or stands when errors are not returned
 */
-bool d_tests_arg_path_search(void)
+bool
+d_tests_arg_path_search(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_search);
 }
@@ -1388,7 +1388,8 @@ d_tests_arg_path_permissions
   - on Windows everything that exists may be read and executed, and
     written unless read-only
 */
-bool d_tests_arg_path_permissions(void)
+bool
+d_tests_arg_path_permissions(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_permissions);
 }
@@ -1406,7 +1407,8 @@ and NonEmptyFile.
   - a directory refused with "Error getting file size: Is a directory",
     and a name that does not exist with "File does not exist: <name>"
 */
-bool d_tests_arg_path_size(void)
+bool
+d_tests_arg_path_size(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_size);
 }
@@ -1427,7 +1429,8 @@ d_tests_arg_path_system
   - on Windows: a backslash separates, at the end too, and names are
     matched without regard to case
 */
-bool d_tests_arg_path_system(void)
+bool
+d_tests_arg_path_system(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_system);
 }
@@ -1440,7 +1443,8 @@ d_tests_arg_path_utf8
     checks too, on every system: on Windows the name is widened from UTF-8
     for each of them
 */
-bool d_tests_arg_path_utf8(void)
+bool
+d_tests_arg_path_utf8(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_utf8);
 }
@@ -1460,7 +1464,8 @@ d_tests_arg_path_construction
   - a copy of FileOnDefaultPath owns its default path: it judges as the
     original once the original is gone
 */
-bool d_tests_arg_path_construction(void)
+bool
+d_tests_arg_path_construction(void)
 {
     const unsigned int path   = D_ARG_VALIDATOR_PATH;
     const bool         copied =
@@ -1508,7 +1513,8 @@ d_tests_arg_path_in_a_parse
   - FileOnDefaultPath added by transform() replaces a name found under the
     default path, in the results and the variable
 */
-bool d_tests_arg_path_in_a_parse(void)
+bool
+d_tests_arg_path_in_a_parse(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_parses);
 }

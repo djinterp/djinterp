@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/functional/functional_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // corresponding header
 // std
@@ -20,13 +20,20 @@
 #include <string.h>   // memcpy, memmove
 
 
-/*
-d_internal_functional_valid
-  The shared argument test: a callback, and an array whenever there is
-anything to visit in it.
-*/
+/**
+ * @brief The shared argument test: a callback, and an array whenever there is
+ *        anything to visit in it.
+ *
+ * @param[in] _input         the array.
+ * @param[in] _count         the number of elements.
+ * @param[in] _element_size  the size of each element, in bytes.
+ * @param[in] _has_callback  whether the callback is present.
+ * @return `true` if there is a callback, and an array and an element size
+ *         whenever _count is not 0.
+ */
 static
-bool d_internal_functional_valid(
+bool
+d_internal_functional_valid(
     const void* _input,
     size_t      _count,
     size_t      _element_size,
@@ -35,15 +42,21 @@ bool d_internal_functional_valid(
 {
     return ( (_has_callback) &&
              ( (_count == 0u) ||
-               ( (_input != NULL) && (_element_size > 0u) ) ) );
+               ( (_input != NULL) &&
+                 (_element_size > 0u) ) ) );
 }
 
-/*
-d_internal_functional_at
-  The address of element _i.
-*/
+/**
+ * @brief The address of element _i.
+ *
+ * @param[in] _input         the array.
+ * @param[in] _i             the element index.
+ * @param[in] _element_size  the size of each element, in bytes.
+ * @return the element's address.
+ */
 static
-const void* d_internal_functional_at(
+const void*
+d_internal_functional_at(
     const void* _input,
     size_t      _i,
     size_t      _element_size
@@ -58,7 +71,8 @@ d_functional_identity_transformer
 reads it from the context: `_context` must point to a size_t holding it.
 Without one there is nothing it can safely copy, and it fails.
 */
-bool d_functional_identity_transformer(
+bool
+d_functional_identity_transformer(
     const void* _input,
     void*       _output,
     void*       _context
@@ -74,7 +88,9 @@ bool d_functional_identity_transformer(
         return false;
     }
 
-    memcpy(_output, _input, *size);
+    memcpy(_output,
+           _input,
+           *size);
 
     return true;
 }
@@ -84,7 +100,8 @@ d_functional_identity_predicate
   The element as its own truth value, for arrays of bool; a missing element
 is false.
 */
-bool d_functional_identity_predicate(
+bool
+d_functional_identity_predicate(
     const void* _element,
     void*       _context
 )
@@ -95,7 +112,12 @@ bool d_functional_identity_predicate(
              (*(const bool*)_element) );
 }
 
-bool d_functional_constant_true(
+/*
+d_functional_constant_true
+  Accepts every element, as a predicate.
+*/
+bool
+d_functional_constant_true(
     const void* _element,
     void*       _context
 )
@@ -106,7 +128,12 @@ bool d_functional_constant_true(
     return true;
 }
 
-bool d_functional_constant_false(
+/*
+d_functional_constant_false
+  Rejects every element, as a predicate.
+*/
+bool
+d_functional_constant_false(
     const void* _element,
     void*       _context
 )
@@ -117,13 +144,17 @@ bool d_functional_constant_false(
     return false;
 }
 
-/*
-d_internal_functional_order
-  -1, 0 or 1 for the pointers' order, used when either is missing: a missing
-operand sorts first, and two missing ones are equal.
-*/
+/**
+ * @brief -1, 0 or 1 for the pointers' order, used when either is missing: a
+ *        missing operand sorts first, and two missing ones are equal.
+ *
+ * @param[in] _a  the first operand.
+ * @param[in] _b  the second operand.
+ * @return -1 when only _a is missing, 1 when only _b is, 0 when both are.
+ */
 static
-int d_internal_functional_order(
+int
+d_internal_functional_order(
     const void* _a,
     const void* _b
 )
@@ -136,7 +167,12 @@ int d_internal_functional_order(
     return (!_a) ? -1 : 1;
 }
 
-int d_functional_compare_int(
+/*
+d_functional_compare_int
+  Orders two int elements, as a comparator.
+*/
+int
+d_functional_compare_int(
     const void* _a,
     const void* _b,
     void*       _context
@@ -148,7 +184,8 @@ int d_functional_compare_int(
     if ( (!_a) ||
          (!_b) )
     {
-        return d_internal_functional_order(_a, _b);
+        return d_internal_functional_order(_a,
+                                           _b);
     }
 
     const int a = *(const int*)_a;
@@ -162,7 +199,8 @@ d_functional_compare_double
   A total order: NaN sorts after every number and equals another NaN, so a
 sort over doubles that contain NaN still terminates and is deterministic.
 */
-int d_functional_compare_double(
+int
+d_functional_compare_double(
     const void* _a,
     const void* _b,
     void*       _context
@@ -174,7 +212,8 @@ int d_functional_compare_double(
     if ( (!_a) ||
          (!_b) )
     {
-        return d_internal_functional_order(_a, _b);
+        return d_internal_functional_order(_a,
+                                           _b);
     }
 
     const double a     = *(const double*)_a;
@@ -192,7 +231,12 @@ int d_functional_compare_double(
     return (a < b) ? -1 : ((a > b) ? 1 : 0);
 }
 
-int d_functional_compare_size_t(
+/*
+d_functional_compare_size_t
+  Orders two size_t elements, as a comparator.
+*/
+int
+d_functional_compare_size_t(
     const void* _a,
     const void* _b,
     void*       _context
@@ -204,7 +248,8 @@ int d_functional_compare_size_t(
     if ( (!_a) ||
          (!_b) )
     {
-        return d_internal_functional_order(_a, _b);
+        return d_internal_functional_order(_a,
+                                           _b);
     }
 
     const size_t a = *(const size_t*)_a;
@@ -213,22 +258,36 @@ int d_functional_compare_size_t(
     return (a < b) ? -1 : ((a > b) ? 1 : 0);
 }
 
-bool d_functional_equal_int(
+/*
+d_functional_equal_int
+  Tests two int elements for equality, as an equality test.
+*/
+bool
+d_functional_equal_int(
     const void* _a,
     const void* _b,
     void*       _context
 )
 {
-    return (d_functional_compare_int(_a, _b, _context) == 0);
+    return (d_functional_compare_int(_a,
+                                     _b,
+                                     _context) == 0);
 }
 
-bool d_functional_equal_size_t(
+/*
+d_functional_equal_size_t
+  Tests two size_t elements for equality, as an equality test.
+*/
+bool
+d_functional_equal_size_t(
     const void* _a,
     const void* _b,
     void*       _context
 )
 {
-    return (d_functional_compare_size_t(_a, _b, _context) == 0);
+    return (d_functional_compare_size_t(_a,
+                                        _b,
+                                        _context) == 0);
 }
 
 /*
@@ -236,7 +295,8 @@ d_functional_is_null
   For arrays of pointers: the element holds a NULL pointer. A missing element
 counts as null too.
 */
-bool d_functional_is_null(
+bool
+d_functional_is_null(
     const void* _element,
     void*       _context
 )
@@ -247,12 +307,18 @@ bool d_functional_is_null(
              (*(const void* const*)_element == NULL) );
 }
 
-bool d_functional_is_not_null(
+/*
+d_functional_is_not_null
+  Tests whether a pointer element holds a pointer, as a predicate.
+*/
+bool
+d_functional_is_not_null(
     const void* _element,
     void*       _context
 )
 {
-    return !d_functional_is_null(_element, _context);
+    return !d_functional_is_null(_element,
+                                 _context);
 }
 
 /*
@@ -260,7 +326,8 @@ d_functional_map
   Output elements have the input's size; a transformer that fails stops the
 map where it failed, and the elements already written stay written.
 */
-bool d_functional_map(
+bool
+d_functional_map(
     const void*    _input,
     void*          _output,
     size_t         _count,
@@ -274,7 +341,8 @@ bool d_functional_map(
                                        _count,
                                        _element_size,
                                        (_transform != NULL))) ||
-         ( (_count > 0u) && (!_output) ) )
+         ( (_count > 0u) &&
+           (!_output) ) )
     {
         return false;
     }
@@ -282,7 +350,9 @@ bool d_functional_map(
     // transform each element into its slot, in order
     for (size_t i = 0u; i < _count; ++i)
     {
-        if (!_transform(d_internal_functional_at(_input, i, _element_size),
+        if (!_transform(d_internal_functional_at(_input,
+                                                 i,
+                                                 _element_size),
                         (unsigned char*)_output + (i * _element_size),
                         _context))
         {
@@ -299,7 +369,8 @@ d_functional_filter
 copied with memmove, so _output may be _input itself and the filter runs in
 place.
 */
-bool d_functional_filter(
+bool
+d_functional_filter(
     const void*  _input,
     void*        _output,
     size_t       _count,
@@ -309,18 +380,19 @@ bool d_functional_filter(
     size_t*      _out_count
 )
 {
-    size_t kept = 0u;
-
     // an output is needed whenever there is anything to filter
     if ( (!_out_count) ||
          (!d_internal_functional_valid(_input,
                                        _count,
                                        _element_size,
                                        (_test != NULL))) ||
-         ( (_count > 0u) && (!_output) ) )
+         ( (_count > 0u) &&
+           (!_output) ) )
     {
         return false;
     }
+
+    size_t kept = 0u;
 
     for (size_t i = 0u; i < _count; ++i)
     {
@@ -328,7 +400,8 @@ bool d_functional_filter(
                                                        i,
                                                        _element_size);
 
-        if (_test(element, _context))
+        if (_test(element,
+                  _context))
         {
             memmove((unsigned char*)_output + (kept * _element_size),
                     element,
@@ -342,7 +415,12 @@ bool d_functional_filter(
     return true;
 }
 
-bool d_functional_fold_left(
+/*
+d_functional_fold_left
+  Folds the elements into _accumulator from the first to the last.
+*/
+bool
+d_functional_fold_left(
     const void*    _input,
     size_t         _count,
     size_t         _element_size,
@@ -365,7 +443,9 @@ bool d_functional_fold_left(
     for (size_t i = 0u; i < _count; ++i)
     {
         if (!_combine(_accumulator,
-                      d_internal_functional_at(_input, i, _element_size),
+                      d_internal_functional_at(_input,
+                                               i,
+                                               _element_size),
                       _context))
         {
             return false;
@@ -375,7 +455,12 @@ bool d_functional_fold_left(
     return true;
 }
 
-bool d_functional_fold_right(
+/*
+d_functional_fold_right
+  Folds the elements into _accumulator from the last to the first.
+*/
+bool
+d_functional_fold_right(
     const void*    _input,
     size_t         _count,
     size_t         _element_size,
@@ -398,7 +483,9 @@ bool d_functional_fold_right(
     for (size_t i = _count; i > 0u; --i)
     {
         if (!_combine(_accumulator,
-                      d_internal_functional_at(_input, i - 1u, _element_size),
+                      d_internal_functional_at(_input,
+                                               i - 1u,
+                                               _element_size),
                       _context))
         {
             return false;
@@ -408,7 +495,12 @@ bool d_functional_fold_right(
     return true;
 }
 
-void d_functional_for_each(
+/*
+d_functional_for_each
+  Calls _apply on each element, in order; it may change them.
+*/
+void
+d_functional_for_each(
     void*       _input,
     size_t      _count,
     size_t      _element_size,
@@ -428,13 +520,19 @@ void d_functional_for_each(
     // apply to each element, in order
     for (size_t i = 0u; i < _count; ++i)
     {
-        _apply((unsigned char*)_input + (i * _element_size), _context);
+        _apply((unsigned char*)_input + (i * _element_size),
+               _context);
     }
 
     return;
 }
 
-void d_functional_for_each_const(
+/*
+d_functional_for_each_const
+  Calls _apply on each element, in order, without changing them.
+*/
+void
+d_functional_for_each_const(
     const void*       _input,
     size_t            _count,
     size_t            _element_size,
@@ -454,7 +552,10 @@ void d_functional_for_each_const(
     // apply to each element, in order
     for (size_t i = 0u; i < _count; ++i)
     {
-        _apply(d_internal_functional_at(_input, i, _element_size), _context);
+        _apply(d_internal_functional_at(_input,
+                                        i,
+                                        _element_size),
+               _context);
     }
 
     return;
@@ -465,7 +566,8 @@ d_functional_all
   Vacuously true for no elements; false for invalid arguments, since nothing
 was shown to hold.
 */
-bool d_functional_all(
+bool
+d_functional_all(
     const void*  _input,
     size_t       _count,
     size_t       _element_size,
@@ -485,7 +587,9 @@ bool d_functional_all(
     // the first failure decides
     for (size_t i = 0u; i < _count; ++i)
     {
-        if (!_test(d_internal_functional_at(_input, i, _element_size),
+        if (!_test(d_internal_functional_at(_input,
+                                            i,
+                                            _element_size),
                    _context))
         {
             return false;
@@ -495,7 +599,12 @@ bool d_functional_all(
     return true;
 }
 
-bool d_functional_any(
+/*
+d_functional_any
+  Tests whether _test accepts any element.
+*/
+bool
+d_functional_any(
     const void*  _input,
     size_t       _count,
     size_t       _element_size,
@@ -514,7 +623,8 @@ bool d_functional_any(
 d_functional_none
   Vacuously true for no elements; false for invalid arguments, as for all.
 */
-bool d_functional_none(
+bool
+d_functional_none(
     const void*  _input,
     size_t       _count,
     size_t       _element_size,
@@ -538,7 +648,12 @@ bool d_functional_none(
                                  _context) == NULL);
 }
 
-size_t d_functional_count_if(
+/*
+d_functional_count_if
+  Counts the elements _test accepts.
+*/
+size_t
+d_functional_count_if(
     const void*  _input,
     size_t       _count,
     size_t       _element_size,
@@ -546,8 +661,6 @@ size_t d_functional_count_if(
     void*        _context
 )
 {
-    size_t matches = 0u;
-
     // nothing to count
     if (!d_internal_functional_valid(_input,
                                      _count,
@@ -557,10 +670,14 @@ size_t d_functional_count_if(
         return 0u;
     }
 
+    size_t matches = 0u;
+
     // count every element the test accepts
     for (size_t i = 0u; i < _count; ++i)
     {
-        if (_test(d_internal_functional_at(_input, i, _element_size),
+        if (_test(d_internal_functional_at(_input,
+                                           i,
+                                           _element_size),
                   _context))
         {
             ++matches;
@@ -570,7 +687,12 @@ size_t d_functional_count_if(
     return matches;
 }
 
-void* d_functional_find_if(
+/*
+d_functional_find_if
+  Finds the first element _test accepts.
+*/
+void*
+d_functional_find_if(
     const void*  _input,
     size_t       _count,
     size_t       _element_size,
@@ -591,9 +713,12 @@ void* d_functional_find_if(
     for (size_t i = 0u; i < _count; ++i)
     {
         const void* const element =
-            d_internal_functional_at(_input, i, _element_size);
+            d_internal_functional_at(_input,
+                                     i,
+                                     _element_size);
 
-        if (_test(element, _context))
+        if (_test(element,
+                  _context))
         {
             return (void*)element;
         }

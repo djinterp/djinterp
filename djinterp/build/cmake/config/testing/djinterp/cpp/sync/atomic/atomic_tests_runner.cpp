@@ -23,9 +23,9 @@ int main()
     // One module per like-group section of atomic.hpp, so the report's module
     // summary lines up with the header's structure.
 
-    // I. atomic_size
-    rb.module("atomic_size",
-              "I. atomic_size: element-count wrapper - ctors, load/store, "
+    // I. DAtomicSize
+    rb.module("DAtomicSize",
+              "I. DAtomicSize: element-count wrapper - ctors, load/store, "
               "fetch, increment/decrement, CAS, conversion");
     D_AT_RUN(tests_atomic_size_default_ctor);
     D_AT_RUN(tests_atomic_size_explicit_ctor);
@@ -42,9 +42,9 @@ int main()
     D_AT_RUN(tests_atomic_size_notify);
 #endif
 
-    // II. atomic_version
-    rb.module("atomic_version",
-              "II. atomic_version: generation counter - ctors, load/store, "
+    // II. DAtomicVersion
+    rb.module("DAtomicVersion",
+              "II. DAtomicVersion: generation counter - ctors, load/store, "
               "fetch_add, bump, CAS, conversion, full 64-bit width");
     D_AT_RUN(tests_atomic_version_default_ctor);
     D_AT_RUN(tests_atomic_version_explicit_ctor);

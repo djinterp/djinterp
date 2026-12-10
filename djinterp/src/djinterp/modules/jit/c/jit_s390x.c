@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/jit/c/jit_s390x.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_s390x.h"  // corresponding header
@@ -42,9 +42,11 @@ d_jit_s390x_rr(
     int            _r2
 )
 {
-    unsigned char b[2];
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF));
+    const unsigned char b[2] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF))
+    };
 
     return d_jit_emit(_buf,
                       b,
@@ -69,11 +71,13 @@ d_jit_s390x_rre(
     int            _r2
 )
 {
-    unsigned char b[4];
-    b[0] = (unsigned char)(_op16 >> 8);
-    b[1] = (unsigned char)(_op16 & 0xFF);
-    b[2] = 0x00;
-    b[3] = (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF));
+    const unsigned char b[4] =
+    {
+        (unsigned char)(_op16 >> 8),
+        (unsigned char)(_op16 & 0xFF),
+        0x00,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF))
+    };
 
     return d_jit_emit(_buf,
                       b,
@@ -100,11 +104,13 @@ d_jit_s390x_ri(
     uint16_t       _imm
 )
 {
-    unsigned char b[4];
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_op4 & 0xF));
-    b[2] = (unsigned char)((_imm >> 8) & 0xFF);
-    b[3] = (unsigned char)(_imm & 0xFF);
+    const unsigned char b[4] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_op4 & 0xF)),
+        (unsigned char)((_imm >> 8) & 0xFF),
+        (unsigned char)(_imm & 0xFF)
+    };
 
     return d_jit_emit(_buf,
                       b,
@@ -131,13 +137,15 @@ d_jit_s390x_ril(
     uint32_t       _imm
 )
 {
-    unsigned char b[6];
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_op4 & 0xF));
-    b[2] = (unsigned char)((_imm >> 24) & 0xFF);
-    b[3] = (unsigned char)((_imm >> 16) & 0xFF);
-    b[4] = (unsigned char)((_imm >> 8) & 0xFF);
-    b[5] = (unsigned char)(_imm & 0xFF);
+    const unsigned char b[6] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_op4 & 0xF)),
+        (unsigned char)((_imm >> 24) & 0xFF),
+        (unsigned char)((_imm >> 16) & 0xFF),
+        (unsigned char)((_imm >> 8) & 0xFF),
+        (unsigned char)(_imm & 0xFF)
+    };
 
     return d_jit_emit(_buf,
                       b,
@@ -166,11 +174,13 @@ d_jit_s390x_rx(
     int            _b
 )
 {
-    unsigned char by[4];
-    by[0] = (unsigned char)_op8;
-    by[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_x & 0xF));
-    by[2] = (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF));
-    by[3] = (unsigned char)(_d & 0xFF);
+    const unsigned char by[4] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_x & 0xF)),
+        (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF)),
+        (unsigned char)(_d & 0xFF)
+    };
 
     return d_jit_emit(_buf,
                       by,
@@ -203,16 +213,19 @@ d_jit_s390x_rxy(
     unsigned       _op2
 )
 {
-    unsigned char by[6];
-    uint32_t d20 = (uint32_t)_d & 0xFFFFFu;
-    uint32_t dl  = d20 & 0xFFFu;
-    uint32_t dh  = (d20 >> 12) & 0xFFu;
-    by[0] = (unsigned char)_op8;
-    by[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_x & 0xF));
-    by[2] = (unsigned char)(((_b & 0xF) << 4) | ((dl >> 8) & 0xF));
-    by[3] = (unsigned char)(dl & 0xFF);
-    by[4] = (unsigned char)dh;
-    by[5] = (unsigned char)_op2;
+    const uint32_t d20 = (uint32_t)_d & 0xFFFFFu;
+    const uint32_t dl  = d20 & 0xFFFu;
+    const uint32_t dh  = (d20 >> 12) & 0xFFu;
+
+    const unsigned char by[6] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_x & 0xF)),
+        (unsigned char)(((_b & 0xF) << 4) | ((dl >> 8) & 0xF)),
+        (unsigned char)(dl & 0xFF),
+        (unsigned char)dh,
+        (unsigned char)_op2
+    };
 
     return d_jit_emit(_buf,
                       by,
@@ -241,11 +254,13 @@ d_jit_s390x_rs(
     int            _b
 )
 {
-    unsigned char b[4];
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_r3 & 0xF));
-    b[2] = (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF));
-    b[3] = (unsigned char)(_d & 0xFF);
+    const unsigned char b[4] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_r3 & 0xF)),
+        (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF)),
+        (unsigned char)(_d & 0xFF)
+    };
 
     return d_jit_emit(_buf,
                       b,
@@ -278,16 +293,19 @@ d_jit_s390x_rsy(
     unsigned       _op2
 )
 {
-    unsigned char by[6];
-    uint32_t d20 = (uint32_t)_d & 0xFFFFFu;
-    uint32_t dl  = d20 & 0xFFFu;
-    uint32_t dh  = (d20 >> 12) & 0xFFu;
-    by[0] = (unsigned char)_op8;
-    by[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_r3 & 0xF));
-    by[2] = (unsigned char)(((_b & 0xF) << 4) | ((dl >> 8) & 0xF));
-    by[3] = (unsigned char)(dl & 0xFF);
-    by[4] = (unsigned char)dh;
-    by[5] = (unsigned char)_op2;
+    const uint32_t d20 = (uint32_t)_d & 0xFFFFFu;
+    const uint32_t dl  = d20 & 0xFFFu;
+    const uint32_t dh  = (d20 >> 12) & 0xFFu;
+
+    const unsigned char by[6] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_r1 & 0xF) << 4) | (_r3 & 0xF)),
+        (unsigned char)(((_b & 0xF) << 4) | ((dl >> 8) & 0xF)),
+        (unsigned char)(dl & 0xFF),
+        (unsigned char)dh,
+        (unsigned char)_op2
+    };
 
     return d_jit_emit(_buf,
                       by,
@@ -408,11 +426,16 @@ d_jit_s390x_bri(
     dj_jit_label*  _t
 )
 {
-    unsigned char b[4];
-    size_t at = _buf->size;
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF));
-    b[2] = 0; b[3] = 0;
+    const size_t at = _buf->size;
+
+    const unsigned char b[4] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF)),
+        0,
+        0
+    };
+
     if (d_jit_emit(_buf,
                    b,
                    4) != 0)
@@ -448,11 +471,18 @@ d_jit_s390x_bril(
     dj_jit_label*  _t
 )
 {
-    unsigned char b[6];
-    size_t at = _buf->size;
-    b[0] = (unsigned char)_op8;
-    b[1] = (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF));
-    b[2] = 0; b[3] = 0; b[4] = 0; b[5] = 0;
+    const size_t at = _buf->size;
+
+    const unsigned char b[6] =
+    {
+        (unsigned char)_op8,
+        (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF)),
+        0,
+        0,
+        0,
+        0
+    };
+
     if (d_jit_emit(_buf,
                    b,
                    6) != 0)

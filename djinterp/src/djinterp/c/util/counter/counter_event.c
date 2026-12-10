@@ -11,6 +11,12 @@
 *                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter_event.h"  // corresponding header
+// djinterp
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_ref
+#include "../../../../../inc/djinterp/c/event/event_common.h"  // D_VERDICT_PASS
+#include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 /*
@@ -84,8 +90,8 @@ d_counter_event_apply(
             else
             {
                 (void)d_counter_ref_add(
-                    binding->target,
-                    (uint64_t)(-(binding->amount + 1)) + 1u);
+                          binding->target,
+                          (uint64_t)(-(binding->amount + 1)) + 1u);
             }
 
             break;

@@ -24,20 +24,25 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-/*
-d_internal_emoji_utf8_length
-  The number of bytes the UTF-8 encoding of `_cp` takes, 1 to 4, or 0 when
-`_cp` is not a Unicode scalar value: a surrogate, U+D800 to U+DFFF, which
-UTF-8 cannot carry, or a value past U+10FFFF. The three public functions
-validate through this one test, so they refuse exactly the same values.
-*/
+/**
+ * @brief The number of bytes the UTF-8 encoding of `_cp` takes, 1 to 4, or 0
+ *        when `_cp` is not a Unicode scalar value: a surrogate, U+D800 to
+ *        U+DFFF, which UTF-8 cannot carry, or a value past U+10FFFF.
+ *
+ * @param[in] _cp  the code point.
+ * @return the length, 1 to 4; 0 for a surrogate or a value past U+10FFFF.
+ *
+ * The three public functions validate through this one test, so they refuse
+ * exactly the same values.
+ */
 static
-size_t d_internal_emoji_utf8_length(
+size_t
+d_internal_emoji_utf8_length(
     uint32_t _cp
 )
 {
     // surrogates and values past the last code point have no encoding
-    if ( ( (_cp >= 0xD800u)  &&
+    if ( ( (_cp >= 0xD800u) &&
            (_cp <= 0xDFFFu) ) ||
          (_cp > 0x10FFFFu) )
     {
@@ -72,7 +77,8 @@ are above 0x7F, and converting such a value to a signed char is
 implementation-defined, while storing an unsigned char into any object's
 bytes is not. Nothing is written until the code point has been validated.
 */
-size_t d_text_emoji_utf8_encode(
+size_t
+d_text_emoji_utf8_encode(
     uint32_t _cp,
     char*    _out
 )
@@ -132,7 +138,8 @@ previous result intact. The buffer is a function-local static with
 thread-local storage: each thread gets its own, and the pointer returned
 stays valid until that thread calls again.
 */
-const char* d_text_emoji_utf8(
+const char*
+d_text_emoji_utf8(
     uint32_t _cp
 )
 {
@@ -163,7 +170,8 @@ is known to fit, so a refused call leaves the previous result intact. The
 running total never exceeds D_EMOJI_SEQ_CAPACITY - 1, so the room left,
 D_EMOJI_SEQ_CAPACITY - total, cannot wrap.
 */
-const char* d_text_emoji_utf8_seq(
+const char*
+d_text_emoji_utf8_seq(
     const uint32_t* _cps,
     size_t          _length
 )

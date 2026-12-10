@@ -41,8 +41,8 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Streams and colour
-         1.  stream
-         2.  colour
+         1.  DStream
+         2.  DColour
 2.  STREAMS AND TERMINALS
     ---------------------
     1.  Sinks
@@ -95,10 +95,12 @@ using namespace ::djinterp::parse::cli;
 // 1.1    Streams and colour
 //------------------------------------------------------------------------------
 // 1.1.1
-// stream
+// DStream
 //   enum: the dj_cli_stream values: the standard streams by what they hold.
-struct stream
+struct DStream
 {
+    // value
+    //   enum: the streams, as the kit numbers them.
     enum value
     {
         input  = D_CLI_STREAM_INPUT,
@@ -108,11 +110,13 @@ struct stream
 };
 
 // 1.1.2
-// colour
+// DColour
 //   enum: the dj_cli_colour values, `--color`'s three words; `auto` being a
 // keyword, its word is automatic.
-struct colour
+struct DColour
 {
+    // value
+    //   enum: the modes, as the kit numbers them.
     enum value
     {
         automatic = D_CLI_COLOUR_AUTO,
@@ -131,35 +135,70 @@ struct colour
 //------------------------------------------------------------------------------
 // 2.1.1
 // output_sink / error_sink
-//   functions: d_cli_sink_output and d_cli_sink_error: the standard output
-// and standard error as sinks, written through the console's wide interface
-// on a Windows console. Neither allocates or fails.
-::dj_pack_sink output_sink() D_NOEXCEPT;
-::dj_pack_sink error_sink() D_NOEXCEPT;
+/**
+ * @brief Standard output as a sink (d_cli_sink_output).
+ *
+ * @note Written through the console's wide interface on a Windows console; it
+ *       neither allocates nor fails.
+ *
+ * @return the sink.
+ */
+::dj_pack_sink
+output_sink() D_NOEXCEPT;
+
+/**
+ * @brief Standard error as a sink (d_cli_sink_error).
+ *
+ * @note Written through the console's wide interface on a Windows console; it
+ *       neither allocates nor fails.
+ *
+ * @return the sink.
+ */
+::dj_pack_sink
+error_sink() D_NOEXCEPT;
 
 // 2.2    Terminals
 //------------------------------------------------------------------------------
 // 2.2.1
 // is_terminal
-//   query: d_cli_is_terminal: whether a standard stream is a terminal.
-bool is_terminal(
-    stream::value _stream
+/**
+ * @brief Whether a standard stream is a terminal (d_cli_is_terminal).
+ *
+ * @param[in] _stream  the stream.
+ * @return whether it is a terminal.
+ */
+bool
+is_terminal(
+    DStream::value _stream
 ) D_NOEXCEPT;
 
 // 2.2.2
 // terminal_columns
-//   query: d_cli_terminal_columns: the width of the terminal standard output
-// is, in columns; `COLUMNS` where it is none; 0 where neither says.
-std::size_t terminal_columns() D_NOEXCEPT;
+/**
+ * @brief The width, in columns, of the terminal standard output is
+ *        (d_cli_terminal_columns).
+ *
+ * @return the terminal's width; `COLUMNS` where it is none; 0 where neither
+ *         says.
+ */
+std::size_t
+terminal_columns() D_NOEXCEPT;
 
 // 2.2.3
 // colour_wanted
-//   query: d_cli_colour_wanted: whether a stream takes colour under a mode:
-// always, never, or, automatically, a terminal that is not `TERM=dumb` with
-// `NO_COLOR` unset or empty, and one the console takes ANSI sequences for.
-bool colour_wanted(
-    stream::value _stream,
-    colour::value _mode
+/**
+ * @brief Whether a stream takes colour under a mode (d_cli_colour_wanted).
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _mode    the mode: always, never or automatic.
+ * @return whether it takes colour: always, never, or, automatically, for a
+ *         terminal that is not `TERM=dumb`, with `NO_COLOR` unset or empty, and
+ *         one the console takes ANSI sequences for.
+ */
+bool
+colour_wanted(
+    DStream::value _stream,
+    DColour::value _mode
 ) D_NOEXCEPT;
 
 
@@ -172,9 +211,15 @@ bool colour_wanted(
 //------------------------------------------------------------------------------
 // 3.1.1
 // is_standard
-//   predicate: d_cli_is_standard: whether a file operand is `-`, a standard
-// stream (R11).
-bool is_standard(
+/**
+ * @brief Whether a file operand names a standard stream, as `-` does
+ *        (d_cli_is_standard, R11).
+ *
+ * @param[in] _path  the operand.
+ * @return whether it is `-`.
+ */
+bool
+is_standard(
     DCString _path
 ) D_NOEXCEPT;
 
@@ -191,7 +236,8 @@ bool is_standard(
  * @return 0 when read, or the C call's errno value; std::bad_alloc, as
  *         std::string throws it, when the string cannot hold the bytes.
  */
-int read_file(
+int
+read_file(
     DCString     _path,
     std::string& _data
 );
@@ -207,7 +253,8 @@ int read_file(
  * @return 0 when written, or the C call's errno value; the file is then as
  *         it was.
  */
-int write_file(
+int
+write_file(
     DCString    _path,
     const text& _data
 ) D_NOEXCEPT;
@@ -220,38 +267,61 @@ int write_file(
 
 // 4.1    Streams and terminals
 //------------------------------------------------------------------------------
-// output_sink / error_sink / is_terminal / terminal_columns / colour_wanted
-//   The C calls, the enumerations as the ints they take.
+/*
+output_sink
+  The C call: d_cli_sink_output.
+*/
 inline
-::dj_pack_sink output_sink() D_NOEXCEPT
+::dj_pack_sink
+output_sink() D_NOEXCEPT
 {
     return d_cli_sink_output();
 }
 
+/*
+error_sink
+  The C call: d_cli_sink_error.
+*/
 inline
-::dj_pack_sink error_sink() D_NOEXCEPT
+::dj_pack_sink
+error_sink() D_NOEXCEPT
 {
     return d_cli_sink_error();
 }
 
+/*
+is_terminal
+  The C call, d_cli_is_terminal, the stream as the int it takes.
+*/
 inline
-bool is_terminal(
-    stream::value _stream
+bool
+is_terminal(
+    DStream::value _stream
 ) D_NOEXCEPT
 {
     return d_cli_is_terminal(static_cast<int>(_stream));
 }
 
+/*
+terminal_columns
+  The C call: d_cli_terminal_columns.
+*/
 inline
-std::size_t terminal_columns() D_NOEXCEPT
+std::size_t
+terminal_columns() D_NOEXCEPT
 {
     return d_cli_terminal_columns();
 }
 
+/*
+colour_wanted
+  The C call, d_cli_colour_wanted, the enumerations as the ints it takes.
+*/
 inline
-bool colour_wanted(
-    stream::value _stream,
-    colour::value _mode
+bool
+colour_wanted(
+    DStream::value _stream,
+    DColour::value _mode
 ) D_NOEXCEPT
 {
     return d_cli_colour_wanted(static_cast<int>(_stream),
@@ -260,19 +330,27 @@ bool colour_wanted(
 
 // 4.2    Files
 //------------------------------------------------------------------------------
-// is_standard / read_file / write_file
-//   The C calls; the bytes read are copied into the string, then freed,
-// before the string is touched, so that a std::bad_alloc leaks nothing.
+/*
+is_standard
+  The C call: d_cli_is_standard.
+*/
 inline
-bool is_standard(
+bool
+is_standard(
     DCString _path
 ) D_NOEXCEPT
 {
     return d_cli_is_standard(_path.get());
 }
 
+/*
+read_file
+  The C call, d_cli_read_file; the bytes read are copied into the string, then
+freed, before the string is touched, so that a std::bad_alloc leaks nothing.
+*/
 inline
-int read_file(
+int
+read_file(
     DCString     _path,
     std::string& _data
 )
@@ -306,8 +384,13 @@ int read_file(
     return 0;
 }
 
+/*
+write_file
+  The C call: d_cli_write_file.
+*/
 inline
-int write_file(
+int
+write_file(
     DCString    _path,
     const text& _data
 ) D_NOEXCEPT

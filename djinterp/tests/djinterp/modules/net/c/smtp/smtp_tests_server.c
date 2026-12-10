@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -55,6 +55,7 @@ static const char SCRIPTED_REPLIES[] =
 
 /*
 d_tests_smtp_server_script
+  Server, scripted.
   Tests the following:
   - the greeting and the EHLO list (no STARTTLS or AUTH without their
                                     prerequisites)
@@ -64,7 +65,8 @@ d_tests_smtp_server_script
   - the null sender, postmaster, RSET, unknown commands, SIZE above the
     limit, AUTH without a verifier, and QUIT
 */
-bool d_tests_smtp_server_script(
+bool
+d_tests_smtp_server_script(
     struct dj_test_suite* _suite
 )
 {
@@ -128,7 +130,8 @@ d_tests_smtp_auth_script
   Builds the AUTH conversation for d_tests_smtp_server_auth.
 */
 static
-void d_tests_smtp_auth_script(
+void
+d_tests_smtp_auth_script(
     struct dj_smtp_buffer* _text
 )
 {
@@ -162,7 +165,8 @@ at QUIT and every check on its output holds: each of `_present` written,
 none of `_absent`.
 */
 static
-bool d_tests_smtp_serve_text(
+bool
+d_tests_smtp_serve_text(
     const char*                         _script,
     const struct dj_smtp_server_config* _config,
     const char* const*                  _present,
@@ -184,14 +188,16 @@ bool d_tests_smtp_serve_text(
                                      true) == D_SMTP_OK);
 
         // what must be there, and what must not
-        for (size_t i = 0; (_present) && (_present[i]); ++i)
+        for (size_t i = 0; ( (_present)    &&
+                             (_present[i]) ); ++i)
         {
             served = ( (served) &&
                        (strstr(output,
                                _present[i]) != NULL) );
         }
 
-        for (size_t i = 0; (_absent) && (_absent[i]); ++i)
+        for (size_t i = 0; ( (_absent)    &&
+                             (_absent[i]) ); ++i)
         {
             served = ( (served) &&
                        (strstr(output,
@@ -206,12 +212,14 @@ bool d_tests_smtp_serve_text(
 
 /*
 d_tests_smtp_server_auth
+  Server, AUTH.
   Tests the following:
   - over an encrypted session AUTH is offered; a wrong password draws 535
     and LOGIN's prompts lead to 235; a second AUTH draws 503
   - over plaintext AUTH is not offered, and asking draws 538
 */
-bool d_tests_smtp_server_auth(
+bool
+d_tests_smtp_server_auth(
     struct dj_test_suite* _suite
 )
 {
@@ -276,7 +284,8 @@ answer is too long for the line it is read into, so the server must say it
 cannot decode it, and stay in step for the QUIT that follows.
 */
 static
-bool d_tests_smtp_long_answer(void)
+bool
+d_tests_smtp_long_answer(void)
 {
     static unsigned char           answer[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
     struct dj_tests_net_peer* const peer   = d_tests_net_peer_new();
@@ -321,6 +330,7 @@ bool d_tests_smtp_long_answer(void)
 
 /*
 d_tests_smtp_server_sasl_ends
+  Server, SASL ends.
   Tests the following:
   - a client that cancels AUTH with "*" draws 501 5.7.0, and the session
     goes on
@@ -328,7 +338,8 @@ d_tests_smtp_server_sasl_ends
     more than a user name may hold, draws 501 5.5.2, as an undecodable one
     does, and the stream stays in step
 */
-bool d_tests_smtp_server_sasl_ends(
+bool
+d_tests_smtp_server_sasl_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -396,7 +407,8 @@ d_tests_smtp_refused_config
 is refused before anything is written.
 */
 static
-bool d_tests_smtp_refused_config(
+bool
+d_tests_smtp_refused_config(
     struct dj_tests_net_peer*              _peer,
     const struct dj_tests_smtp_bad_config* _bad
 )
@@ -425,7 +437,8 @@ d_tests_smtp_refused_parts
 configuration, or a NULL handler.
 */
 static
-bool d_tests_smtp_refused_parts(
+bool
+d_tests_smtp_refused_parts(
     struct dj_tests_net_peer* _peer
 )
 {
@@ -467,6 +480,7 @@ bool d_tests_smtp_refused_parts(
 
 /*
 d_tests_smtp_server_arguments
+  Server, arguments.
   Tests the following:
   - a NULL or incomplete connection, a NULL configuration or handler are
     refused before anything is written
@@ -476,7 +490,8 @@ d_tests_smtp_server_arguments
   - the defaults: "localhost", the D_SMTP_SERVER_* limits, no context, and
     no callbacks; NULL is ignored
 */
-bool d_tests_smtp_server_arguments(
+bool
+d_tests_smtp_server_arguments(
     struct dj_test_suite* _suite
 )
 {
@@ -534,21 +549,24 @@ bool d_tests_smtp_server_arguments(
 
     d_tests_net_peer_free(peer);
 
-    return D_TESTS_NET_ASSERT(least,
-                              TEST,
-                              "limits of one are taken",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(least,
+                                 TEST,
+                                 "limits of one are taken",
+                                 _suite)) &&
+             (result) );
 }
 
 /*
 d_tests_smtp_server_contexts
+  Server, contexts.
   Tests the following:
   - a context made for a client is refused before anything is written, and
     so is one never made, whatever its plan says
   - a server's is taken, and a session that never asks for STARTTLS runs
     without making a TLS session
 */
-bool d_tests_smtp_server_contexts(
+bool
+d_tests_smtp_server_contexts(
     struct dj_test_suite* _suite
 )
 {
@@ -639,7 +657,8 @@ d_tests_smtp_ends
 says: it must end as the case expects, without writing what it must not.
 */
 static
-bool d_tests_smtp_ends(
+bool
+d_tests_smtp_ends(
     const struct dj_tests_smtp_ending* _case
 )
 {
@@ -682,7 +701,8 @@ the session must end on it, PROTOCOL, without the 501 it gives a client's
 undecodable answer.
 */
 static
-bool d_tests_smtp_protocol_mid_sasl(void)
+bool
+d_tests_smtp_protocol_mid_sasl(void)
 {
     static const char           SCRIPT[]     = "EHLO c.example\r\n"
                                                "AUTH LOGIN\r\n";
@@ -715,6 +735,7 @@ bool d_tests_smtp_protocol_mid_sasl(void)
 
 /*
 d_tests_smtp_server_failures
+  Server, failures.
   Tests the following:
   - a client that hangs up without QUIT ends the session CLOSED, and one
     that stalls ends it TIMED_OUT
@@ -725,7 +746,8 @@ d_tests_smtp_server_failures
     does a connection reporting a protocol failure of its own, PROTOCOL
   - an undecodable SASL answer ends only the exchange: 501, then QUIT
 */
-bool d_tests_smtp_server_failures(
+bool
+d_tests_smtp_server_failures(
     struct dj_test_suite* _suite
 )
 {

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -15,35 +15,36 @@
 
 
 // the bindings most tests resolve against
-static const struct interp_row g_interp_rows[] =
+static const struct dj_test_interp_row g_interp_rows[] =
 {
     { "name", "Ada" },
     { "n",    "42"  }
 };
 
-static const struct interp_table g_interp_table =
+static const struct dj_test_interp_table g_interp_table =
 {
     g_interp_rows,
     2
 };
 
-
-/*
-d_internal_tests_interp_one_key
-  Helper: a scanner of the caller's own, its state a flag, yielding one key,
-"gone", and no placeholder text.
-*/
-static bool
+/**
+ * @brief A scanner of the caller's own, its state a flag, yielding one key,
+ *        "gone", and no placeholder text.
+ *
+ * @param[in,out] _state  points to the int flag: 0 before the key is given, 1
+ *                        after.
+ * @param[out]    _out    receives the piece, a struct dj_interp_piece.
+ * @return `true` with the key, then `false`.
+ */
+static
+bool
 d_internal_tests_interp_one_key(
     void* _state,
     void* _out
 )
 {
-    int*                    done;
-    struct dj_interp_piece* piece;
-
-    done  = (int*)_state;
-    piece = (struct dj_interp_piece*)_out;
+    int*                    done  = (int*)_state;
+    struct dj_interp_piece* piece = (struct dj_interp_piece*)_out;
 
     if (*done)
     {
@@ -58,25 +59,29 @@ d_internal_tests_interp_one_key(
     return true;
 }
 
-/*
-d_internal_tests_interp_one_raw_key
-  Helper: as d_internal_tests_interp_one_key, with "[[gone]]" as the key's
-placeholder text.
-*/
-static bool
+/**
+ * @brief As d_internal_tests_interp_one_key, with "[[gone]]" as the key's
+ *        placeholder text.
+ *
+ * @param[in,out] _state  points to the int flag: 0 before the key is given, 1
+ *                        after.
+ * @param[out]    _out    receives the piece, a struct dj_interp_piece.
+ * @return `true` with the key, then `false`.
+ */
+static
+bool
 d_internal_tests_interp_one_raw_key(
     void* _state,
     void* _out
 )
 {
-    struct dj_interp_piece* piece;
-
-    if (!d_internal_tests_interp_one_key(_state, _out))
+    if (!d_internal_tests_interp_one_key(_state,
+                                         _out))
     {
         return false;
     }
 
-    piece             = (struct dj_interp_piece*)_out;
+    struct dj_interp_piece* piece = (struct dj_interp_piece*)_out;
     piece->raw        = "[[gone]]";
     piece->raw_length = 8;
 
@@ -92,30 +97,44 @@ d_tests_interp_engine_substitution
   - the output of a partial pass is a template a second pass completes
   - the empty text writes nothing
 */
-bool d_tests_interp_engine_substitution(
+bool
+d_tests_interp_engine_substitution(
     struct dj_test_suite* _suite
 )
 {
-    bool                           result;
-    bool                           ok;
-    static const struct interp_row later_rows[] = { { "gone", "found" } };
-    struct interp_table            later;
-    struct dj_interp_frame         frames[1];
-    struct dj_interp_chain         chain;
-    struct dj_interp_report        report;
-    char                           out[128];
-    char                           again[128];
+    static const struct dj_test_interp_row later_rows[] =
+        { { "gone", "found" } };
+    struct dj_interp_frame frames[1]  = {0};
+    char                   out[128]   = {0};
+    char                   again[128] = {0};
 
-    d_test_suite_test(_suite, "substitution");
+    d_test_suite_test(_suite,
+                      "substitution");
 
-    result      = true;
+    bool result = true;
+
+    struct dj_test_interp_table later = {0};
+
     later.rows  = later_rows;
     later.count = 1;
-    frames[0]   = d_interp_frame_make(&interp_lookup, (void*)&g_interp_table);
-    (void)d_interp_chain_init(&chain, frames, 1);
+    frames[0]   = d_interp_frame_make(&interp_lookup,
+                                      (void*)&g_interp_table);
 
-    (void)interp_render("hello {name}!", &chain, out, sizeof(out), &report);
-    ok      = (strcmp(out, "hello Ada!") == 0) &&
+    struct dj_interp_chain chain = {0};
+
+    (void)d_interp_chain_init(&chain,
+                              frames,
+                              1);
+
+    struct dj_interp_report report = {0};
+
+    (void)interp_render("hello {name}!",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
+    bool ok = (strcmp(out,
+                      "hello Ada!") == 0) &&
               (report.resolved == 1) &&
               (report.missed == 0) &&
               (report.pieces == 3);
@@ -129,7 +148,8 @@ bool d_tests_interp_engine_substitution(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out, "Ada has 42 and {gone}") == 0) &&
+    ok      = (strcmp(out,
+                      "Ada has 42 and {gone}") == 0) &&
               (report.resolved == 2) &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -137,28 +157,40 @@ bool d_tests_interp_engine_substitution(
                                ok,
                                "a miss leaves its placeholder standing");
 
-    frames[0] = d_interp_frame_make(&interp_lookup, &later);
-    (void)interp_render(out, &chain, again, sizeof(again), &report);
-    ok      = strcmp(again, "Ada has 42 and found") == 0;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    &later);
+    (void)interp_render(out,
+                        &chain,
+                        again,
+                        sizeof(again),
+                        &report);
+    ok      = strcmp(again,
+                     "Ada has 42 and found") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_partial_pass",
                                ok,
                                "a second pass completes a partial one");
 
-    frames[0] = d_interp_frame_make(&interp_lookup, (void*)&g_interp_table);
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    (void*)&g_interp_table);
     (void)interp_render("{ gone } {  } {\tgone\n}",
                         &chain,
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out, "{ gone } {  } {\tgone\n}") == 0) &&
+    ok      = (strcmp(out,
+                      "{ gone } {  } {\tgone\n}") == 0) &&
               (report.missed == 3);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_miss_as_written",
                                ok,
                                "a miss puts back its spaces too");
 
-    (void)interp_render("", &chain, out, sizeof(out), &report);
+    (void)interp_render("",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
     ok      = (report.written == 0) &&
               (report.pieces == 0);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -177,29 +209,36 @@ d_tests_interp_engine_escapes
   - a padded key resolves as its name
   - a doubled sigil renders as one sigil; a sigil miss is put back
 */
-bool d_tests_interp_engine_escapes(
+bool
+d_tests_interp_engine_escapes(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    bool                    ok;
-    struct dj_interp_frame  frames[1];
-    struct dj_interp_chain  chain;
-    struct dj_interp_report report;
-    char                    out[128];
+    struct dj_interp_frame frames[1] = {0};
+    char                   out[128]  = {0};
 
-    d_test_suite_test(_suite, "escapes");
+    d_test_suite_test(_suite,
+                      "escapes");
 
-    result    = true;
-    frames[0] = d_interp_frame_make(&interp_lookup, (void*)&g_interp_table);
-    (void)d_interp_chain_init(&chain, frames, 1);
+    bool result = true;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    (void*)&g_interp_table);
+
+    struct dj_interp_chain chain = {0};
+
+    (void)d_interp_chain_init(&chain,
+                              frames,
+                              1);
+
+    struct dj_interp_report report = {0};
 
     (void)interp_render("{{name}} is {name}",
                         &chain,
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out, "{name} is Ada") == 0) &&
+    bool ok = (strcmp(out,
+                      "{name} is Ada") == 0) &&
               (report.resolved == 1) &&
               (report.missed == 0);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -207,8 +246,13 @@ bool d_tests_interp_engine_escapes(
                                ok,
                                "an escaped placeholder is text, not a key");
 
-    (void)interp_render("a }} b {{ c }", &chain, out, sizeof(out), &report);
-    ok      = strcmp(out, "a } b { c }") == 0;
+    (void)interp_render("a }} b {{ c }",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
+    ok      = strcmp(out,
+                     "a } b { c }") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_brace_escape_lone",
                                ok,
@@ -220,7 +264,8 @@ bool d_tests_interp_engine_escapes(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out, "Ada and Ada") == 0) &&
+    ok      = (strcmp(out,
+                      "Ada and Ada") == 0) &&
               (report.resolved == 2);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_padded_key",
@@ -233,7 +278,8 @@ bool d_tests_interp_engine_escapes(
                               out,
                               sizeof(out),
                               &report);
-    ok      = (strcmp(out, "$name costs $5, Ada$") == 0) &&
+    ok      = (strcmp(out,
+                      "$name costs $5, Ada$") == 0) &&
               (report.resolved == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_escape",
@@ -246,7 +292,8 @@ bool d_tests_interp_engine_escapes(
                               out,
                               sizeof(out),
                               &report);
-    ok      = (strcmp(out, "hi $gone.") == 0) &&
+    ok      = (strcmp(out,
+                      "hi $gone.") == 0) &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_miss",
@@ -265,77 +312,129 @@ d_tests_interp_engine_chain
   - with no chain, every key misses
   - d_interp_chain_init's and d_interp_chain_resolve's unusable requests
 */
-bool d_tests_interp_engine_chain(
+bool
+d_tests_interp_engine_chain(
     struct dj_test_suite* _suite
 )
 {
-    bool                           result;
-    bool                           ok;
-    static const struct interp_row a_rows[] = { { "x", "A" } };
-    static const struct interp_row b_rows[] = { { "x", "B" }, { "y", "B2" } };
-    struct interp_table            a;
-    struct interp_table            b;
-    struct dj_interp_frame         frames[2];
-    struct dj_interp_chain         chain;
-    struct dj_interp_report        report;
-    char                           out[64];
-    const char*                    value;
-    size_t                         length;
+    static const struct dj_test_interp_row a_rows[] = { { "x", "A" } };
+    static const struct dj_test_interp_row b_rows[] =
+        { { "x", "B" }, { "y", "B2" } };
+    struct dj_interp_frame frames[2] = {0};
+    char                   out[64]   = {0};
 
-    d_test_suite_test(_suite, "chain");
+    d_test_suite_test(_suite,
+                      "chain");
 
-    result  = true;
+    bool result = true;
+
+    struct dj_test_interp_table a = {0};
+
     a.rows  = a_rows;
     a.count = 1;
+
+    struct dj_test_interp_table b = {0};
+
     b.rows  = b_rows;
     b.count = 2;
 
-    frames[0] = d_interp_frame_make(&interp_lookup, &a);
-    frames[1] = d_interp_frame_make(&interp_lookup, &b);
-    (void)d_interp_chain_init(&chain, frames, 2);
-    (void)interp_render("{x}{y}", &chain, out, sizeof(out), &report);
-    ok      = strcmp(out, "AB2") == 0;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    &a);
+    frames[1] = d_interp_frame_make(&interp_lookup,
+                                    &b);
+
+    struct dj_interp_chain chain = {0};
+
+    (void)d_interp_chain_init(&chain,
+                              frames,
+                              2);
+
+    struct dj_interp_report report = {0};
+
+    (void)interp_render("{x}{y}",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
+    bool ok = strcmp(out,
+                     "AB2") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_first_hit",
                                ok,
                                "the first frame to answer wins");
 
-    frames[0] = d_interp_frame_make(&interp_lookup, &b);
-    frames[1] = d_interp_frame_make(&interp_lookup, &a);
-    (void)interp_render("{x}", &chain, out, sizeof(out), &report);
-    ok      = strcmp(out, "B") == 0;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    &b);
+    frames[1] = d_interp_frame_make(&interp_lookup,
+                                    &a);
+    (void)interp_render("{x}",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
+    ok      = strcmp(out,
+                     "B") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_order",
                                ok,
                                "the chain's order is observable");
 
-    frames[0] = d_interp_frame_make(NULL, NULL);
-    frames[1] = d_interp_frame_make(&interp_lookup, &a);
-    (void)interp_render("{x}", &chain, out, sizeof(out), &report);
-    ok      = strcmp(out, "A") == 0;
+    frames[0] = d_interp_frame_make(NULL,
+                                    NULL);
+    frames[1] = d_interp_frame_make(&interp_lookup,
+                                    &a);
+    (void)interp_render("{x}",
+                        &chain,
+                        out,
+                        sizeof(out),
+                        &report);
+    ok      = strcmp(out,
+                     "A") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_no_resolver",
                                ok,
                                "a frame with no resolver is passed over");
 
-    (void)interp_render("{x}", NULL, out, sizeof(out), &report);
-    ok      = (strcmp(out, "{x}") == 0) &&
+    (void)interp_render("{x}",
+                        NULL,
+                        out,
+                        sizeof(out),
+                        &report);
+    ok      = (strcmp(out,
+                      "{x}") == 0) &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_none",
                                ok,
                                "with no chain every key misses");
 
-    ok      = (!d_interp_chain_init(NULL, frames, 2)) &&
-              (!d_interp_chain_init(&chain, NULL, 1)) &&
-              d_interp_chain_init(&chain, NULL, 0);
+    ok      = (!d_interp_chain_init(NULL,
+                                    frames,
+                                    2)) &&
+              (!d_interp_chain_init(&chain,
+                                    NULL,
+                                    1)) &&
+              d_interp_chain_init(&chain,
+                                  NULL,
+                                  0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_init_unusable",
                                ok,
                                "a chain claiming frames must have them");
 
-    ok      = (!d_interp_chain_resolve(&chain, NULL, 1, &value, &length)) &&
-              (!d_interp_chain_resolve(&chain, "x", 1, &value, &length));
+    const char* value  = NULL;
+    size_t      length = 0;
+
+    ok      = (!d_interp_chain_resolve(&chain,
+                                       NULL,
+                                       1,
+                                       &value,
+                                       &length)) &&
+              (!d_interp_chain_resolve(&chain,
+                                       "x",
+                                       1,
+                                       &value,
+                                       &length));
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_resolve_unusable",
                                ok,
@@ -351,48 +450,77 @@ d_tests_interp_engine_sink
   - a full sink takes what fits, counts the rest, and the pass reports it
   - d_interp_sink_init's and d_interp_sink_append's edges
 */
-bool d_tests_interp_engine_sink(
+bool
+d_tests_interp_engine_sink(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    bool                    ok;
-    struct dj_interp_frame  frames[1];
-    struct dj_interp_chain  chain;
-    struct dj_interp_report report;
-    struct dj_interp_sink   sink;
-    char                    out[8];
+    struct dj_interp_frame frames[1] = {0};
+    char                   out[8]    = {0};
 
-    d_test_suite_test(_suite, "sink");
+    d_test_suite_test(_suite,
+                      "sink");
 
-    result    = true;
-    frames[0] = d_interp_frame_make(&interp_lookup, (void*)&g_interp_table);
-    (void)d_interp_chain_init(&chain, frames, 1);
+    bool result = true;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    (void*)&g_interp_table);
 
-    ok      = (!d_interpolate_text("{name} is long", 14, &chain,
-                                   out, 4, &report)) &&
-              (report.written == 4) &&
-              (report.overflow == 7) &&
-              (memcmp(out, "Ada ", 4) == 0);
+    struct dj_interp_chain chain = {0};
+
+    (void)d_interp_chain_init(&chain,
+                              frames,
+                              1);
+
+    struct dj_interp_report report = {0};
+
+    bool ok = ( (!d_interpolate_text("{name} is long",
+                                     14,
+                                     &chain,
+                                     out,
+                                     4,
+                                     &report)) &&
+                (report.written == 4) &&
+                (report.overflow == 7) &&
+                (memcmp(out,
+                        "Ada ",
+                        4) == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sink_overflow",
                                ok,
                                "a full sink takes what fits and counts the "
                                "rest");
 
-    ok      = d_interp_sink_init(&sink, NULL, 0) &&
-              (!d_interp_sink_init(&sink, NULL, 4)) &&
-              (!d_interp_sink_init(NULL, out, 4));
+    struct dj_interp_sink sink = {0};
+
+    ok      = d_interp_sink_init(&sink,
+                                 NULL,
+                                 0) &&
+              (!d_interp_sink_init(&sink,
+                                   NULL,
+                                   4)) &&
+              (!d_interp_sink_init(NULL,
+                                   out,
+                                   4));
     result &= D_TEST_CHECK_MSG(_suite,
                                "sink_init_edges",
                                ok,
                                "storage is needed only for a capacity");
 
-    (void)d_interp_sink_init(&sink, out, 2);
-    ok      = d_interp_sink_append(&sink, "ab", 0) &&
-              d_interp_sink_append(&sink, "ab", 2) &&
-              (!d_interp_sink_append(&sink, "c", 1)) &&
-              (!d_interp_sink_append(&sink, NULL, 1)) &&
+    (void)d_interp_sink_init(&sink,
+                             out,
+                             2);
+    ok      = d_interp_sink_append(&sink,
+                                   "ab",
+                                   0) &&
+              d_interp_sink_append(&sink,
+                                   "ab",
+                                   2) &&
+              (!d_interp_sink_append(&sink,
+                                     "c",
+                                     1)) &&
+              (!d_interp_sink_append(&sink,
+                                     NULL,
+                                     1)) &&
               (sink.written == 2) &&
               (sink.overflow == 1);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -411,49 +539,72 @@ d_tests_interp_engine_own_scanners
   - a scanner of the caller's own: a key with placeholder text misses as that
     text, and one without misses as its name
 */
-bool d_tests_interp_engine_own_scanners(
+bool
+d_tests_interp_engine_own_scanners(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_frame   frames[1];
-    struct dj_interp_chain   chain;
-    struct dj_interp_report  report;
-    struct dj_interp_scanner state;
-    struct dj_interp_sink    sink;
-    struct dj_producer       scanner;
-    char                     out[64];
-    int                      done;
+    struct dj_interp_frame frames[1] = {0};
+    char                   out[64]   = {0};
 
-    d_test_suite_test(_suite, "own_scanners");
+    d_test_suite_test(_suite,
+                      "own_scanners");
 
-    result    = true;
-    frames[0] = d_interp_frame_make(&interp_lookup, (void*)&g_interp_table);
-    (void)d_interp_chain_init(&chain, frames, 1);
+    bool result = true;
+    frames[0] = d_interp_frame_make(&interp_lookup,
+                                    (void*)&g_interp_table);
 
-    (void)d_interp_sink_init(&sink, out, sizeof(out) - 1);
-    scanner     = d_interp_brace_scanner(&state,
-                                         "<name> and <gone> {name}",
-                                         24);
+    struct dj_interp_chain chain = {0};
+
+    (void)d_interp_chain_init(&chain,
+                              frames,
+                              1);
+
+    struct dj_interp_sink sink = {0};
+
+    (void)d_interp_sink_init(&sink,
+                             out,
+                             sizeof(out) - 1);
+
+    struct dj_interp_scanner state = {0};
+
+    struct dj_producer scanner = d_interp_brace_scanner(
+                                     &state,
+                                     "<name> and <gone> {name}",
+                                     24);
     state.open  = '<';
     state.close = '>';
-    (void)d_interpolate(&scanner, &chain, &sink, &report);
+
+    struct dj_interp_report report = {0};
+
+    (void)d_interpolate(&scanner,
+                        &chain,
+                        &sink,
+                        &report);
     out[sink.written] = '\0';
-    ok      = strcmp(out, "Ada and <gone> {name}") == 0;
+    bool ok = strcmp(out,
+                     "Ada and <gone> {name}") == 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_delimiters_miss",
                                ok,
                                "a miss keeps its own closer");
 
-    done = 0;
-    (void)d_interp_sink_init(&sink, out, sizeof(out) - 1);
+    (void)d_interp_sink_init(&sink,
+                             out,
+                             sizeof(out) - 1);
+
+    int done = 0;
+
     scanner = d_producer_make(&d_internal_tests_interp_one_raw_key,
                               &done,
                               sizeof(struct dj_interp_piece));
-    (void)d_interpolate(&scanner, &chain, &sink, &report);
+    (void)d_interpolate(&scanner,
+                        &chain,
+                        &sink,
+                        &report);
     out[sink.written] = '\0';
-    ok      = (strcmp(out, "[[gone]]") == 0) &&
+    ok      = (strcmp(out,
+                      "[[gone]]") == 0) &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_raw",
@@ -462,13 +613,19 @@ bool d_tests_interp_engine_own_scanners(
                                "text");
 
     done = 0;
-    (void)d_interp_sink_init(&sink, out, sizeof(out) - 1);
+    (void)d_interp_sink_init(&sink,
+                             out,
+                             sizeof(out) - 1);
     scanner = d_producer_make(&d_internal_tests_interp_one_key,
                               &done,
                               sizeof(struct dj_interp_piece));
-    (void)d_interpolate(&scanner, &chain, &sink, &report);
+    (void)d_interpolate(&scanner,
+                        &chain,
+                        &sink,
+                        &report);
     out[sink.written] = '\0';
-    ok      = (strcmp(out, "gone") == 0) &&
+    ok      = (strcmp(out,
+                      "gone") == 0) &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_no_raw",
@@ -485,25 +642,31 @@ d_tests_interp_engine_unusable
   - no scanner, or no sink: false, and a report of zeros
   - d_interpolate_text with no buffer for a capacity: false
 */
-bool d_tests_interp_engine_unusable(
+bool
+d_tests_interp_engine_unusable(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    bool                     ok;
-    struct dj_interp_report  report;
-    struct dj_interp_scanner state;
-    struct dj_interp_sink    sink;
-    struct dj_producer       scanner;
-    char                     out[16];
+    char out[16] = {0};
 
-    d_test_suite_test(_suite, "unusable");
+    d_test_suite_test(_suite,
+                      "unusable");
 
-    result = true;
+    bool result = true;
+
+    struct dj_interp_report report = {0};
 
     report.pieces = 7;
-    (void)d_interp_sink_init(&sink, out, sizeof(out));
-    ok      = (!d_interpolate(NULL, NULL, &sink, &report)) &&
+
+    struct dj_interp_sink sink = {0};
+
+    (void)d_interp_sink_init(&sink,
+                             out,
+                             sizeof(out));
+    bool ok = (!d_interpolate(NULL,
+                              NULL,
+                              &sink,
+                              &report)) &&
               (report.pieces == 0) &&
               (report.written == 0);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -511,14 +674,26 @@ bool d_tests_interp_engine_unusable(
                                ok,
                                "no scanner: false, and a report of zeros");
 
-    scanner = d_interp_brace_scanner(&state, "{x}", 3);
-    ok      = !d_interpolate(&scanner, NULL, NULL, &report);
+    struct dj_interp_scanner state = {0};
+
+    struct dj_producer scanner = d_interp_brace_scanner(&state,
+                                                        "{x}",
+                                                        3);
+    ok      = !d_interpolate(&scanner,
+                             NULL,
+                             NULL,
+                             &report);
     result &= D_TEST_CHECK_MSG(_suite,
                                "unusable_no_sink",
                                ok,
                                "no sink: false");
 
-    ok      = !d_interpolate_text("{x}", 3, NULL, NULL, 4, &report);
+    ok      = !d_interpolate_text("{x}",
+                                  3,
+                                  NULL,
+                                  NULL,
+                                  4,
+                                  &report);
     result &= D_TEST_CHECK_MSG(_suite,
                                "unusable_no_buffer",
                                ok,
@@ -531,22 +706,23 @@ bool d_tests_interp_engine_unusable(
 d_tests_interp_engine_all
   Section II: the engine.
 */
-bool d_tests_interp_engine_all(
+bool
+d_tests_interp_engine_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "engine");
+    d_test_suite_block(_suite,
+                       "engine");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_interp_engine_substitution(_suite) && result;
-    result = d_tests_interp_engine_escapes(_suite)      && result;
-    result = d_tests_interp_engine_chain(_suite)        && result;
-    result = d_tests_interp_engine_sink(_suite)         && result;
-    result = d_tests_interp_engine_own_scanners(_suite) && result;
-    result = d_tests_interp_engine_unusable(_suite)     && result;
+    result &= d_tests_interp_engine_substitution(_suite);
+    result &= d_tests_interp_engine_escapes(_suite);
+    result &= d_tests_interp_engine_chain(_suite);
+    result &= d_tests_interp_engine_sink(_suite);
+    result &= d_tests_interp_engine_own_scanners(_suite);
+    result &= d_tests_interp_engine_unusable(_suite);
 
     return result;
 }

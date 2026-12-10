@@ -12,9 +12,10 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>   // snprintf
@@ -363,7 +364,8 @@ d_tests_imap_response_row
   A row's line parsed, every field compared.
 */
 static
-bool d_tests_imap_response_row(
+bool
+d_tests_imap_response_row(
     const struct dj_tests_imap_response_case* _row
 )
 {
@@ -395,13 +397,15 @@ bool d_tests_imap_response_row(
 
 /*
 d_tests_imap_responses
+  Responses.
   Tests the following:
   - each line parses into its kind, condition, code, number, tag, keyword,
     code name and argument, text and rest
   - case is kept as sent, while the condition and code are recognized in
     any case
 */
-bool d_tests_imap_responses(
+bool
+d_tests_imap_responses(
     struct dj_test_suite* _suite
 )
 {
@@ -422,11 +426,13 @@ bool d_tests_imap_responses(
 
 /*
 d_tests_imap_response_refusals
+  Responses refused.
   Tests the following:
   - what is no response head is refused, the response left untouched
   - NULL and data-less input are refused
 */
-bool d_tests_imap_response_refusals(
+bool
+d_tests_imap_response_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -444,9 +450,9 @@ bool d_tests_imap_response_refusals(
         result = D_TESTS_NET_ASSERT( (error == REFUSED[i].error) &&
                                      (response.kind == 7)        &&
                                      (response.number == 7u),
-                                    "d_imap_response_parse",
-                                    REFUSED[i].what,
-                                    _suite) && result;
+                                     "d_imap_response_parse",
+                                     REFUSED[i].what,
+                                     _suite) && result;
     }
 
     const bool nulls =
@@ -470,7 +476,8 @@ d_tests_imap_render_octets
 octet outside printable ASCII as \xHH, and keeping what fits.
 */
 static
-void d_tests_imap_render_octets(
+void
+d_tests_imap_render_octets(
     struct dj_tests_imap_rendering* _rendering,
     const char*                     _data,
     size_t                          _size
@@ -522,7 +529,8 @@ d_tests_imap_render_text
   Appends a C string, as d_tests_imap_render_octets would.
 */
 static
-void d_tests_imap_render_text(
+void
+d_tests_imap_render_text(
     struct dj_tests_imap_rendering* _rendering,
     const char*                     _text
 )
@@ -539,7 +547,8 @@ d_tests_imap_render_token
   Appends one token, after a space unless it is the first.
 */
 static
-void d_tests_imap_render_token(
+void
+d_tests_imap_render_token(
     struct dj_tests_imap_rendering* _rendering,
     const struct dj_imap_token*     _token
 )
@@ -621,7 +630,8 @@ d_tests_imap_render
 first error, which it spells errN@position.
 */
 static
-void d_tests_imap_render(
+void
+d_tests_imap_render(
     struct dj_tests_imap_rendering* _rendering,
     struct dj_pack_text             _input,
     uint32_t                        _flags
@@ -639,8 +649,8 @@ void d_tests_imap_render(
     {
         struct dj_imap_token     token = { .kind = 0 };
         const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                          _flags,
-                                                          &token);
+                                                           _flags,
+                                                           &token);
         char                    fault[32] = { 0 };
 
         // an error ends the stream where the lexer stopped
@@ -673,12 +683,14 @@ void d_tests_imap_render(
 
 /*
 d_tests_imap_lexer
+  The lexer.
   Tests the following:
   - each input lexes into its token stream, spelled out whole
   - malformed input is refused where it stands, the position unmoved
   - the unread input is a view; NULL lexers and tokens are refused
 */
-bool d_tests_imap_lexer(
+bool
+d_tests_imap_lexer(
     struct dj_test_suite* _suite
 )
 {
@@ -741,7 +753,8 @@ d_tests_imap_partial_row
 described as the row has it.
 */
 static
-bool d_tests_imap_partial_row(
+bool
+d_tests_imap_partial_row(
     const struct dj_tests_imap_partial_case* _row
 )
 {
@@ -752,8 +765,8 @@ bool d_tests_imap_partial_row(
                       d_pack_text_from_cstr(_row->input));
 
     const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                      0u,
-                                                      &token);
+                                                       0u,
+                                                       &token);
 
     return ( (error == D_IMAP_ERROR_INCOMPLETE) &&
              (lexer.position == 0u)             &&
@@ -772,7 +785,8 @@ the literal described - its count, and the octets present - until the
 last octet completes it.
 */
 static
-bool d_tests_imap_literal_arrives(void)
+bool
+d_tests_imap_literal_arrives(void)
 {
     static const char   DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
     const size_t        head   = 20u;
@@ -796,7 +810,8 @@ bool d_tests_imap_literal_arrives(void)
     const struct dj_imap_lexer saved = lexer;
 
     // each octet of the literal arriving
-    for (size_t present = 0u; (held) && (present < 11u); ++present)
+    for (size_t present = 0u; ( (held)          &&
+                                (present < 11u) ); ++present)
     {
         struct dj_imap_lexer partial = saved;
 
@@ -821,12 +836,14 @@ bool d_tests_imap_literal_arrives(void)
 
 /*
 d_tests_imap_lexer_incomplete
+  Input that stops short.
   Tests the following:
   - input that stops short of a token is INCOMPLETE, the position unmoved
   - a literal stopped short is described: its count and the octets here
   - a literal arriving an octet at a time completes with its last octet
 */
-bool d_tests_imap_lexer_incomplete(
+bool
+d_tests_imap_lexer_incomplete(
     struct dj_test_suite* _suite
 )
 {
@@ -855,7 +872,8 @@ d_tests_imap_decode_row
 octets are compared on success.
 */
 static
-bool d_tests_imap_decode_row(
+bool
+d_tests_imap_decode_row(
     const struct dj_tests_imap_decode_case* _row,
     bool                                    _mailbox
 )
@@ -889,13 +907,15 @@ bool d_tests_imap_decode_row(
 
 /*
 d_tests_imap_decode
+  String values.
   Tests the following:
   - string tokens decode to their values; others are refused
   - mailbox-name tokens decode from modified UTF-7, or validate as UTF-8
     under UTF8=ACCEPT
   - NULL tokens and deaf sinks are refused
 */
-bool d_tests_imap_decode(
+bool
+d_tests_imap_decode(
     struct dj_test_suite* _suite
 )
 {

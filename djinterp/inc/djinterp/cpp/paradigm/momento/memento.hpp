@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -2121,7 +2121,8 @@ using any_memento_caretaker = DAnyMementoCaretaker<HistoryPolicy>;
  */
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State>
-inline auto
+inline
+auto
 make_memento(
     const State& _state
 )
@@ -2143,7 +2144,8 @@ make_memento(
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State,
          typename Snapshot>
-inline void
+inline
+void
 restore_memento(
     State&                   _state,
     const DMemento<Snapshot>& _m
@@ -2164,7 +2166,8 @@ restore_memento(
  */
 template<typename Snapshot,
          typename HistoryPolicy = DUnlimitedHistory>
-inline DMementoCaretaker<Snapshot, HistoryPolicy>
+inline
+DMementoCaretaker<Snapshot, HistoryPolicy>
 make_caretaker()
 {
     return DMementoCaretaker<Snapshot, HistoryPolicy>{};
@@ -2180,7 +2183,8 @@ make_caretaker()
 template<typename State,
          typename SnapshotPolicy = DDeepCopySnapshot,
          typename HistoryPolicy   = DUnlimitedHistory>
-inline DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>
+inline
+DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>
 make_undo_redo()
 {
     return DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>{};
@@ -2254,7 +2258,8 @@ concept history_policy = requires(
 template<typename       Policy = DDeepCopySnapshot,
          memento_source State>
 requires snapshot_strategy<Policy, State>
-inline auto
+inline
+auto
 constrained_checkpoint(
     const State& _state
 )

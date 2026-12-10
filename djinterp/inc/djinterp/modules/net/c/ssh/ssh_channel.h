@@ -11,11 +11,33 @@
 * standard output and writes its data, so a protocol written for any
 * connection - SFTP among them - runs over a channel unchanged.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_channel.h"
+*     struct dj_ssh_channel ch;
+*     if (d_ssh_channel_open(&session, &ch) == D_SSH_OK &&
+*         d_ssh_channel_exec(&ch, "uptime") == D_SSH_OK)
+*         d_ssh_channel_read(&ch, D_SSH_STREAM_STDOUT, buffer,
+*                            sizeof(buffer), &received);
+*     d_ssh_channel_close(&ch);
+*     status = d_ssh_channel_exit_status(&ch);
+*     d_ssh_channel_free(&ch);
+*   The channel's `base` is a net.h connection, for a protocol written for any.
+*
+* OPTIONS
+* -------
+*   Each channel's: exec, a subsystem or a shell, a pseudo-terminal before it,
+* or a direct-tcpip target.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -35,18 +57,18 @@ TABLE OF CONTENTS
     5.  As a connection
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_CHANNEL_H
-#define DJINTERP_C_NET_SSH_SSH_CHANNEL_H 1
+#ifndef DJINTERP_C_NET_SSH_CHANNEL_H
+#define DJINTERP_C_NET_SSH_CHANNEL_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_connection
-#include "./ssh_common.h"      // dj_ssh_error
-#include "./ssh_engine.h"      // dj_ssh_stream
-#include "./ssh_session.h"     // dj_ssh_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "./ssh_common.h"            // dj_ssh_error
+#include "./ssh_engine.h"            // dj_ssh_stream
+#include "./ssh_session.h"           // dj_ssh_session
 
 
 D_EXTERN_C_BEGIN
@@ -114,10 +136,13 @@ struct dj_ssh_channel
  * @return `D_SSH_OK`; `D_SSH_ERROR_CHANNEL` if the server refused; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_open(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_open(
     struct dj_ssh_session* _session,
     struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Opens a direct-tcpip channel: a TCP connection the server makes to
  *        `_host` and `_port` on the caller's behalf.
@@ -129,7 +154,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_open(
  * @return as d_ssh_channel_open; the server refuses where forwarding is
  *         disabled or the destination is unreachable.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_open_tcpip(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_open_tcpip(
     struct dj_ssh_session* _session,
     const char*            _host,
     unsigned int           _port,
@@ -150,12 +177,15 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_open_tcpip(
  *         `D_SSH_ERROR_UNSUPPORTED` if the engine has no pty operation; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_request_pty(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_request_pty(
     struct dj_ssh_channel* _channel,
     const char*            _term,
     unsigned int           _columns,
     unsigned int           _rows
 );
+
 /**
  * @brief Runs a command on a session channel.
  *
@@ -166,10 +196,13 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_request_pty(
  *         status; or `D_SSH_ERROR_STATE` (a request was already made) or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_exec(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_exec(
     struct dj_ssh_channel* _channel,
     const char*            _command
 );
+
 /**
  * @brief Starts a subsystem, such as "sftp", on a session channel.
  *
@@ -177,17 +210,22 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_exec(
  * @param[in]     _name     the subsystem's name.
  * @return as d_ssh_channel_exec.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_subsystem(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_subsystem(
     struct dj_ssh_channel* _channel,
     const char*            _name
 );
+
 /**
  * @brief Starts the user's login shell on a session channel.
  *
  * @param[in,out] _channel  an open session channel with no request made.
  * @return as d_ssh_channel_exec.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_shell(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_shell(
     struct dj_ssh_channel* _channel
 );
 
@@ -205,13 +243,16 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_shell(
  * @return `D_SSH_OK`; `D_SSH_ERROR_CLOSED` once the stream has ended; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_read(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_read(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_stream     _stream,
     void*                  _buffer,
     size_t                 _capacity,
     size_t*                _received
 );
+
 /**
  * @brief Writes all of `_data` to the channel, waiting as the server's
  *        window allows.
@@ -223,11 +264,14 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_read(
  *         open; `D_SSH_ERROR_CHANNEL`; a FATAL status; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_write(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_write(
     struct dj_ssh_channel* _channel,
     const void*            _data,
     size_t                 _size
 );
+
 /**
  * @brief Tells the server nothing more will be written, as closing a pipe
  *        would; the channel stays readable. Sending it twice is harmless.
@@ -236,7 +280,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_write(
  * @return `D_SSH_OK`; a FATAL status; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_send_eof(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_send_eof(
     struct dj_ssh_channel* _channel
 );
 
@@ -250,18 +296,24 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_send_eof(
  * @return `D_SSH_OK`; a FATAL status, after which the channel is closed all
  *         the same; or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_close(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_close(
     struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Returns the exit status the server reported for the command.
  *
  * @param[in] _channel  a closed channel.
  * @return the status; -1 if the channel is `NULL` or not yet closed.
  */
-D_NODISCARD int d_ssh_channel_exit_status(
+D_NODISCARD
+int
+d_ssh_channel_exit_status(
     const struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Releases the channel, closed or not, leaving it closed and empty,
  *        with an exit status of -1.
@@ -271,7 +323,8 @@ D_NODISCARD int d_ssh_channel_exit_status(
  *
  * @param[in,out] _channel  the channel, or `NULL`.
  */
-void d_ssh_channel_free(
+void
+d_ssh_channel_free(
     struct dj_ssh_channel* _channel
 );
 
@@ -297,4 +350,4 @@ void d_ssh_channel_free(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_CHANNEL_H
+#endif  // DJINTERP_C_NET_SSH_CHANNEL_H

@@ -6,11 +6,32 @@
 * and the incremental CR LF conversion an ASCII-type transfer needs between
 * local text and the network's NVT form.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_transfer.h"
+*     struct dj_ftp_ascii_state st;
+*     d_ftp_ascii_init(&st);
+*     d_ftp_ascii_to_network(&st, data, length, &used, &out);
+*     ...
+*     d_ftp_ascii_finish(&st, &out);
+*   for an ASCII transfer; d_ftp_type_format and its kin write and read TYPE,
+* STRU and MODE. Nothing here performs I/O or allocates: parsers return spans
+* into the caller's memory, and writers fill a dj_ftp_buffer the caller set up
+* with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.28
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -39,14 +60,14 @@ TABLE OF CONTENTS
     1.  Line-ending conversion
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_TRANSFER_H
-#define DJINTERP_C_NET_FTP_FTP_TRANSFER_H 1
+#ifndef DJINTERP_C_NET_FTP_TRANSFER_H
+#define DJINTERP_C_NET_FTP_TRANSFER_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -156,10 +177,12 @@ struct dj_ftp_ascii_state
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_type_format(
+enum dj_ftp_error
+d_ftp_type_format(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _out
 );
+
 /**
  * @brief Parses a TYPE argument, case-insensitively.
  *
@@ -172,7 +195,8 @@ enum dj_ftp_error d_ftp_type_format(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, D_FTP_ERROR_MALFORMED, or
  *         D_FTP_ERROR_UNSUPPORTED for an unknown type code (reply 504).
  */
-enum dj_ftp_error d_ftp_type_parse(
+enum dj_ftp_error
+d_ftp_type_parse(
     const char*         _text,
     size_t              _length,
     struct dj_ftp_type* _out
@@ -182,11 +206,14 @@ enum dj_ftp_error d_ftp_type_parse(
 //------------------------------------------------------------------------------
 // Single-letter STRU and MODE arguments, read case-insensitively. Each
 // returns false, leaving `_out` untouched, for an unknown code.
-bool d_ftp_structure_from_code(
+bool
+d_ftp_structure_from_code(
     char                   _code,
     enum dj_ftp_structure* _out
 );
-bool d_ftp_mode_from_code(
+
+bool
+d_ftp_mode_from_code(
     char                       _code,
     enum dj_ftp_transfer_mode* _out
 );
@@ -208,9 +235,11 @@ bool d_ftp_mode_from_code(
  *
  * @param[out] _state the state.
  */
-void d_ftp_ascii_init(
+void
+d_ftp_ascii_init(
     struct dj_ftp_ascii_state* _state
 );
+
 /**
  * @brief Converts local text for sending: each LF not already preceded by
  *        CR becomes CR LF.
@@ -223,13 +252,15 @@ void d_ftp_ascii_init(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT. A full buffer is not an
  *         error: `_out_used` falls short of `_length`.
  */
-enum dj_ftp_error d_ftp_ascii_to_network(
+enum dj_ftp_error
+d_ftp_ascii_to_network(
     struct dj_ftp_ascii_state* _state,
     const char*                _data,
     size_t                     _length,
     size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 );
+
 /**
  * @brief Converts received text to local form: CR LF becomes LF, and the
  *        Telnet CR NUL becomes a bare CR.
@@ -243,13 +274,15 @@ enum dj_ftp_error d_ftp_ascii_to_network(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT. A full buffer is not an
  *         error: `_out_used` falls short of `_length`.
  */
-enum dj_ftp_error d_ftp_ascii_from_network(
+enum dj_ftp_error
+d_ftp_ascii_from_network(
     struct dj_ftp_ascii_state* _state,
     const char*                _data,
     size_t                     _length,
     size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 );
+
 /**
  * @brief Ends a received transfer, emitting the CR that a final chunk may
  *        have left pending.
@@ -259,7 +292,8 @@ enum dj_ftp_error d_ftp_ascii_from_network(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_ascii_finish(
+enum dj_ftp_error
+d_ftp_ascii_finish(
     struct dj_ftp_ascii_state* _state,
     struct dj_ftp_buffer*      _out
 );
@@ -268,4 +302,4 @@ enum dj_ftp_error d_ftp_ascii_finish(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_TRANSFER_H
+#endif  // DJINTERP_C_NET_FTP_TRANSFER_H

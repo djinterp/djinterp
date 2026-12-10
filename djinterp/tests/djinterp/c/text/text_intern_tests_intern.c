@@ -14,6 +14,11 @@
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // strcmp, memcmp, strlen
+// djinterp
+#include "../../../../inc/djinterp/c/text/text_intern.h"  // dj_text_intern
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 /*
@@ -31,14 +36,21 @@ d_tests_text_intern_new(void)
 
     D_TEST_REQUIRE(table != NULL);
     D_TEST_EXPECT(d_text_intern_count(table) == 0u);
-    D_TEST_EXPECT(d_text_intern_find(table, "a", 1u) == D_TEXT_INTERN_NONE);
-    D_TEST_EXPECT(strcmp(d_text_intern_text(table, 0u), "") == 0);
-    D_TEST_EXPECT(d_text_intern_length(table, 0u) == 0u);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "a",
+                                     1u) == D_TEXT_INTERN_NONE);
+    D_TEST_EXPECT(strcmp(d_text_intern_text(table,
+                                            0u),
+                         "") == 0);
+    D_TEST_EXPECT(d_text_intern_length(table,
+                                       0u) == 0u);
     d_text_intern_free(table);
 
     table = d_text_intern_new();
     D_TEST_REQUIRE(table != NULL);
-    D_TEST_EXPECT(d_text_intern_add(table, "name", 4u) == 0u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "name",
+                                    4u) == 0u);
     d_text_intern_free(table);
 
     return true;
@@ -60,12 +72,23 @@ d_tests_text_intern_null(void)
     D_TEST_REQUIRE(table != NULL);
     d_text_intern_free(NULL);
     D_TEST_EXPECT(d_text_intern_count(NULL) == 0u);
-    D_TEST_EXPECT(strcmp(d_text_intern_text(NULL, 0u), "") == 0);
-    D_TEST_EXPECT(d_text_intern_length(NULL, 0u) == 0u);
-    D_TEST_EXPECT(d_text_intern_add(NULL, "a", 1u) == D_TEXT_INTERN_NONE);
-    D_TEST_EXPECT(d_text_intern_find(NULL, "a", 1u) == D_TEXT_INTERN_NONE);
-    D_TEST_EXPECT(d_text_intern_add(table, NULL, 0u) == D_TEXT_INTERN_NONE);
-    D_TEST_EXPECT(d_text_intern_find(table, NULL, 0u) == D_TEXT_INTERN_NONE);
+    D_TEST_EXPECT(strcmp(d_text_intern_text(NULL,
+                                            0u),
+                         "") == 0);
+    D_TEST_EXPECT(d_text_intern_length(NULL,
+                                       0u) == 0u);
+    D_TEST_EXPECT(d_text_intern_add(NULL,
+                                    "a",
+                                    1u) == D_TEXT_INTERN_NONE);
+    D_TEST_EXPECT(d_text_intern_find(NULL,
+                                     "a",
+                                     1u) == D_TEXT_INTERN_NONE);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    NULL,
+                                    0u) == D_TEXT_INTERN_NONE);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     NULL,
+                                     0u) == D_TEXT_INTERN_NONE);
     D_TEST_EXPECT(d_text_intern_count(table) == 0u);
     d_text_intern_free(table);
 
@@ -85,11 +108,21 @@ d_tests_text_intern_dense(void)
     struct dj_text_intern* table = d_text_intern_new();
 
     D_TEST_REQUIRE(table != NULL);
-    D_TEST_EXPECT(d_text_intern_add(table, "file", 4u) == 0u);
-    D_TEST_EXPECT(d_text_intern_add(table, "line", 4u) == 1u);
-    D_TEST_EXPECT(d_text_intern_add(table, "text", 4u) == 2u);
-    D_TEST_EXPECT(d_text_intern_add(table, "line", 4u) == 1u);
-    D_TEST_EXPECT(d_text_intern_add(table, "file", 4u) == 0u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "file",
+                                    4u) == 0u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "line",
+                                    4u) == 1u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "text",
+                                    4u) == 2u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "line",
+                                    4u) == 1u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "file",
+                                    4u) == 0u);
     D_TEST_EXPECT(d_text_intern_count(table) == 3u);
     d_text_intern_free(table);
 
@@ -113,16 +146,30 @@ d_tests_text_intern_counted(void)
     uint32_t               empty;
 
     D_TEST_REQUIRE(table != NULL);
-    abc = d_text_intern_add(table, "abcdef", 3u);
+    abc = d_text_intern_add(table,
+                            "abcdef",
+                            3u);
     D_TEST_EXPECT(abc == 0u);
-    D_TEST_EXPECT(d_text_intern_add(table, "abc", 3u) == abc);
-    D_TEST_EXPECT(d_text_intern_add(table, "abcdef", 6u) == 1u);
-    D_TEST_EXPECT(d_text_intern_add(table, "ab", 2u) == 2u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "abc",
+                                    3u) == abc);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "abcdef",
+                                    6u) == 1u);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "ab",
+                                    2u) == 2u);
 
-    empty = d_text_intern_add(table, "", 0u);
+    empty = d_text_intern_add(table,
+                              "",
+                              0u);
     D_TEST_EXPECT(empty == 3u);
-    D_TEST_EXPECT(d_text_intern_add(table, "xyz", 0u) == empty);
-    D_TEST_EXPECT(strcmp(d_text_intern_text(table, empty), "") == 0);
+    D_TEST_EXPECT(d_text_intern_add(table,
+                                    "xyz",
+                                    0u) == empty);
+    D_TEST_EXPECT(strcmp(d_text_intern_text(table,
+                                            empty),
+                         "") == 0);
     D_TEST_EXPECT(d_text_intern_count(table) == 4u);
     d_text_intern_free(table);
 
@@ -142,13 +189,25 @@ d_tests_text_intern_find(void)
     struct dj_text_intern* table = d_text_intern_new();
 
     D_TEST_REQUIRE(table != NULL);
-    (void)d_text_intern_add(table, "alpha", 5u);
-    (void)d_text_intern_add(table, "beta", 4u);
-    D_TEST_EXPECT(d_text_intern_find(table, "beta", 4u) == 1u);
-    D_TEST_EXPECT(d_text_intern_find(table, "alpha", 5u) == 0u);
-    D_TEST_EXPECT(d_text_intern_find(table, "gamma", 5u) ==
+    (void)d_text_intern_add(table,
+                            "alpha",
+                            5u);
+    (void)d_text_intern_add(table,
+                            "beta",
+                            4u);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "beta",
+                                     4u) == 1u);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "alpha",
+                                     5u) == 0u);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "gamma",
+                                     5u) ==
                   D_TEXT_INTERN_NONE);
-    D_TEST_EXPECT(d_text_intern_find(table, "alph", 4u) ==
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "alph",
+                                     4u) ==
                   D_TEXT_INTERN_NONE);
     D_TEST_EXPECT(d_text_intern_count(table) == 2u);
     d_text_intern_free(table);
@@ -176,10 +235,14 @@ d_tests_text_intern_growth(void)
 
     for (at = 0u; at < 10000u; ++at)
     {
-        const int length = snprintf(name, sizeof(name), "name_%lu",
+        const int length = snprintf(name,
+                                    sizeof(name),
+                                    "name_%lu",
                                     (unsigned long)at);
 
-        if (d_text_intern_add(table, name, (size_t)length) != (uint32_t)at)
+        if (d_text_intern_add(table,
+                              name,
+                              (size_t)length) != (uint32_t)at)
         {
             ok = false;
         }
@@ -190,13 +253,19 @@ d_tests_text_intern_growth(void)
 
     for (at = 0u, ok = true; at < 10000u; ++at)
     {
-        const int length = snprintf(name, sizeof(name), "name_%lu",
+        const int length = snprintf(name,
+                                    sizeof(name),
+                                    "name_%lu",
                                     (unsigned long)at);
 
-        if ( (d_text_intern_find(table, name, (size_t)length) !=
-              (uint32_t)at)                                          ||
-             (strcmp(d_text_intern_text(table, (uint32_t)at), name) != 0) ||
-             (d_text_intern_length(table, (uint32_t)at) != (size_t)length) )
+        if ( (d_text_intern_find(table,
+                                 name,
+                                 (size_t)length) != (uint32_t)at) ||
+             (strcmp(d_text_intern_text(table,
+                                        (uint32_t)at),
+                     name) != 0)                                  ||
+             (d_text_intern_length(table,
+                                   (uint32_t)at) != (size_t)length) )
         {
             ok = false;
         }
@@ -224,15 +293,24 @@ d_tests_text_intern_text(void)
     uint32_t               symbol;
 
     D_TEST_REQUIRE(table != NULL);
-    symbol = d_text_intern_add(table, buffer, 3u);
+    symbol = d_text_intern_add(table,
+                               buffer,
+                               3u);
     D_TEST_REQUIRE(symbol == 0u);
     buffer[0] = 'X';
-    D_TEST_EXPECT(strcmp(d_text_intern_text(table, symbol), "key") == 0);
-    D_TEST_EXPECT(d_text_intern_length(table, symbol) == 3u);
-    D_TEST_EXPECT(strcmp(d_text_intern_text(table, 1u), "") == 0);
-    D_TEST_EXPECT(strcmp(d_text_intern_text(table, D_TEXT_INTERN_NONE),
+    D_TEST_EXPECT(strcmp(d_text_intern_text(table,
+                                            symbol),
+                         "key") == 0);
+    D_TEST_EXPECT(d_text_intern_length(table,
+                                       symbol) == 3u);
+    D_TEST_EXPECT(strcmp(d_text_intern_text(table,
+                                            1u),
                          "") == 0);
-    D_TEST_EXPECT(d_text_intern_length(table, 1u) == 0u);
+    D_TEST_EXPECT(strcmp(d_text_intern_text(table,
+                                            D_TEXT_INTERN_NONE),
+                         "") == 0);
+    D_TEST_EXPECT(d_text_intern_length(table,
+                                       1u) == 0u);
     d_text_intern_free(table);
 
     return true;
@@ -253,13 +331,24 @@ d_tests_text_intern_embedded_nul(void)
     uint32_t               without;
 
     D_TEST_REQUIRE(table != NULL);
-    with    = d_text_intern_add(table, "a\0b", 3u);
-    without = d_text_intern_add(table, "a", 1u);
+    with    = d_text_intern_add(table,
+                                "a\0b",
+                                3u);
+    without = d_text_intern_add(table,
+                                "a",
+                                1u);
     D_TEST_EXPECT(with != without);
-    D_TEST_EXPECT(d_text_intern_length(table, with) == 3u);
-    D_TEST_EXPECT(memcmp(d_text_intern_text(table, with), "a\0b", 3u) == 0);
-    D_TEST_EXPECT(strlen(d_text_intern_text(table, with)) == 1u);
-    D_TEST_EXPECT(d_text_intern_find(table, "a\0b", 3u) == with);
+    D_TEST_EXPECT(d_text_intern_length(table,
+                                       with) == 3u);
+    D_TEST_EXPECT(memcmp(d_text_intern_text(table,
+                                            with),
+                         "a\0b",
+                         3u) == 0);
+    D_TEST_EXPECT(strlen(d_text_intern_text(table,
+                                            with)) == 1u);
+    D_TEST_EXPECT(d_text_intern_find(table,
+                                     "a\0b",
+                                     3u) == with);
     d_text_intern_free(table);
 
     return true;

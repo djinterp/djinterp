@@ -16,19 +16,24 @@
 /*
 d_tests_djin_run_all
   Module-level aggregation: every djin test, the set's first.
+  Tests the following:
+  - d_tests_djin_set_all
+  - d_tests_djin_text_all
+  - d_tests_djin_call_all
 */
 bool
 d_tests_djin_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
+    bool result = true;
 
-    result = true;
-
-    result = d_tests_djin_set_all(_suite)  && result;
-    result = d_tests_djin_text_all(_suite) && result;
-    result = d_tests_djin_call_all(_suite) && result;
+    result = ( (d_tests_djin_set_all(_suite)) &&
+               (result) );
+    result = ( (d_tests_djin_text_all(_suite)) &&
+               (result) );
+    result = ( (d_tests_djin_call_all(_suite)) &&
+               (result) );
 
     return result;
 }

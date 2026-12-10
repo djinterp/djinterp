@@ -6,71 +6,106 @@
 * callers use, tracking page state so that starting a page closes the previous
 * one.
 *
-*   THE PROTOCOL IS A TABLE OF FUNCTION POINTERS PLUS A CONTEXT, which is the
+*   The protocol is a table of function pointers plus a context, which is the
 * decision three earlier modules deferred to this one. C++ spells it as an
 * abstract class with nine pure virtuals; C spells it as `dj_pdf_backend`. The
 * answers to the questions that made it a decision rather than a translation:
-*
-*     WHO OWNS THE CONTEXT - the caller, always. The facade never frees it and
+*     Who owns the context: the caller, always. The facade never frees it and
 *   never copies it. A backend that allocates cleans up in its own `destroy`
 *   slot, which the facade calls only if the caller asked it to by setting
 *   `owns_context`. Ownership is therefore stated at the call site that knows
 *   the answer, rather than inferred by a facade that does not.
-*
-*     WHAT A NULL SLOT MEANS - unsupported, not a crash. Every dispatch checks
+*     What a null slot means: unsupported, not a crash. Every dispatch checks
 *   before calling and reports failure through the return, so a minimal backend
-*   supplies four slots and leaves five null rather than writing five stubs
-*   that do nothing. This mirrors the C++ side's split between pure virtuals
-*   and the ones with base-class fallbacks; the difference is that C cannot
-*   inherit a fallback, so the check moves to the caller and is written once
-*   here.
+*   supplies four slots and leaves five null rather than writing five stubs that
+*   do nothing. This mirrors the C++ side's split between pure virtuals and the
+*   ones with base-class fallbacks; the difference is that C cannot inherit a
+*   fallback, so the check moves to the caller and is written once here.
+*     Whether the table is versioned: yes, by a leading `size` field. A caller
+*   compiled against an older header passes a smaller table, and the facade
+*   tests `size` before reading any slot beyond the original set. The
+*   alternative is that adding a tenth operation silently reads past the end of
+*   every existing caller's struct. `size` is checked, never trusted to match
+*   sizeof. `save_to`, the first slot added since, is the proof: it sits after
+*   `destroy`, and an older table simply does not reach it. `draw_path` and
+*   `draw_image` followed it, so that a C document draws what a C++ one does:
+*   paths, graphics state, and images.
 *
-*     WHETHER THE TABLE IS VERSIONED - yes, by a leading `size` field. A
-*   caller compiled against an older header passes a smaller table, and the
-*   facade tests `size` before reading any slot beyond the original set. The
-*   alternative is that adding a tenth operation silently reads past the end
-*   of every existing caller's struct. `size` is checked, never trusted to
-*   match sizeof. `save_to`, the first slot added since, is the proof: it sits
-*   after `destroy`, and an older table simply does not reach it. `draw_path`
-*   and `draw_image` followed it, so that a C document draws what a C++ one
-*   does: paths, graphics state, and images.
+*   The built-in backend is pdf_builtin_writer.h. It fills every slot and writes
+* the C++ DBuiltinPdfBackend's file, byte for byte; any other backend is a table
+* of the caller's.
 *
-*   THE BUILT-IN BACKEND IS pdf_builtin_writer.h. It fills every slot and
-* writes the C++ DBuiltinPdfBackend's file, byte for byte; any other backend
-* is a table of the caller's.
+*   A document goes to a file, or to any stream. `save` writes a path; `save_to`
+* writes the same bytes to a struct dj_ostream (c/util/ostream), and so to a
+* string, the console, a caller's array, several of those at once, or any sink.
+* The stream keeps a failed write, so a backend's 0 has a reason the caller can
+* read from the stream.
 *
-*   A DOCUMENT GOES TO A FILE, OR TO ANY STREAM. `save` writes a path;
-* `save_to` writes the same bytes to a struct dj_ostream (c/util/ostream), and
-* so to a string, the console, a caller's array, several of those at once, or
-* any sink. The stream keeps a failed write, so a backend's 0 has a reason the
-* caller can read from the stream.
+*   The facade is a value, not a handle. `dj_pdf_document` is a struct the
+* caller owns and may put on the stack; there is no create/destroy pair, because
+* the facade holds no memory of its own - only a borrowed backend and four bits
+* of page state.
 *
-*   THE FACADE IS A VALUE, NOT A HANDLE. `dj_pdf_document` is a struct the
-* caller owns and may put on the stack; there is no create/destroy pair,
-* because the facade holds no memory of its own - only a borrowed backend and
-* four bits of page state.
+*   No umbrella header. The C++ module has `pdf.hpp`, which contains one include
+* and nothing else. A C `pdf.h` mirroring it would be a pure forwarder, and
+* those are being removed from this tree rather than added to it. A caller
+* includes the submodule it needs.
 *
-*   NO UMBRELLA HEADER. The C++ module has `pdf.hpp`, which contains one
-* include and nothing else. A C `pdf.h` mirroring it would be a pure
-* forwarder, and those are being removed from this tree rather than added to
-* it. A caller includes the submodule it needs.
+* HOW TO USE
+* ----------
+*   Fill a backend table - pdf_builtin_writer.h's d_pdf_builtin_init, or one of
+* the caller's - and make a facade over it with d_pdf_document_init. Add a page
+* with d_pdf_document_add_page, which opens the document; draw with
+* d_pdf_document_text, d_pdf_document_line, d_pdf_document_rect,
+* d_pdf_document_path and d_pdf_document_image; fill the information dictionary
+* with d_pdf_document_set_metadata; then d_pdf_document_save or
+* d_pdf_document_save_to, and d_pdf_document_dispose. A call that returns 0
+* leaves its reason in d_pdf_document_last_status.
+*
+* OPTIONS
+* -------
+*   The table's owns_context: whether disposing of the facade destroys the
+* backend's context.
+*
+* CONFIGURATION
+* -------------
+*   None of its own; the built-in backend's are pdf_builtin_writer.h's.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
-* author(s): TBA                                             created: 2026.08.09
-*                                                            revised: 2026.12.02
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_UTIL_PDF_PDF_DOCUMENT_H
-#define DJINTERP_C_UTIL_PDF_PDF_DOCUMENT_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  PROTOCOL VALIDATION
+    -------------------
+2.  FACADE LIFECYCLE
+    ----------------
+3.  PAGES
+    -----
+4.  DRAWING
+    -------
+5.  METADATA, CAPABILITIES, OUTPUT
+    ------------------------------
+6.  STATUS
+    ------
+7.  LAYOUT ASSERTIONS
+    -----------------
+*/
+
+#ifndef DJINTERP_C_UTIL_PDF_DOCUMENT_H
+#define DJINTERP_C_UTIL_PDF_DOCUMENT_H 1
 
 // std
 #include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../djinterp.h"      // framework root
-#include "./pdf_primitives.h"    // dj_pdf_point, dj_pdf_size, dj_pdf_font, ...
-#include "./pdf_backend.h"       // dj_pdf_capabilities
+#include "../../djinterp.h"    // framework root
+#include "./pdf_primitives.h"  // dj_pdf_point, dj_pdf_size, dj_pdf_font, ...
+#include "./pdf_backend.h"     // dj_pdf_capabilities
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -89,7 +124,7 @@ struct dj_ostream;
 // slots whose C++ counterparts return void, because a C caller has no
 // exception to catch and a write that failed must be reportable.
 //
-//   `size` MUST be set to sizeof(struct dj_pdf_backend) by the caller. It is
+//   `size` must be set to sizeof(struct dj_pdf_backend) by the caller. It is
 // the version field; the facade refuses a table whose size is smaller than the
 // slots it needs to read.
 struct dj_pdf_backend
@@ -182,34 +217,129 @@ enum dj_pdf_document_status
     D_PDF_DOC_STATUS_COUNT    = 5
 };
 
-// I.   protocol validation
-int32_t d_pdf_backend_is_valid(
+
+//==============================================================================
+// 1.  PROTOCOL VALIDATION
+//==============================================================================
+
+
+/**
+ * @brief Whether a backend table can be dispatched through.
+ *
+ * @note A null slot does not make a table invalid: it is reported as
+ *       unsupported when called.
+ *
+ * @param[in] _backend  the table; NULL is not valid.
+ * @return 1 when the table reaches every slot of the original protocol, through
+ *         save, else 0.
+ */
+int32_t
+d_pdf_backend_is_valid(
     const struct dj_pdf_backend* _backend
 );
 
-// II.  facade lifecycle
-int32_t d_pdf_document_init(
+
+//==============================================================================
+// 2.  FACADE LIFECYCLE
+//==============================================================================
+
+
+/**
+ * @brief Makes a facade over a backend.
+ *
+ * @param[out]    _doc      the facade to make; zeroed first.
+ * @param[in,out] _backend  the table, borrowed for the facade's life.
+ * @return 1 on success; 0 for a NULL _doc, or with last_status
+ *         D_PDF_DOC_NO_BACKEND for a table d_pdf_backend_is_valid refuses.
+ */
+int32_t
+d_pdf_document_init(
     struct dj_pdf_document* _doc,
     struct dj_pdf_backend*  _backend
 );
-int32_t d_pdf_document_open(
-    struct dj_pdf_document* _doc
-);
-int32_t d_pdf_document_close(
-    struct dj_pdf_document* _doc
-);
-void d_pdf_document_dispose(
+
+/**
+ * @brief Opens the document, through the table's begin_document slot.
+ *
+ * @param[in,out] _doc  the facade.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0. 1 at once when it is already open.
+ */
+int32_t
+d_pdf_document_open(
     struct dj_pdf_document* _doc
 );
 
-// III. pages
-int32_t d_pdf_document_add_page(
+/**
+ * @brief Closes the document, through the table's end_document slot.
+ *
+ * @param[in,out] _doc  the facade.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0. 1 at once when it is not open.
+ */
+int32_t
+d_pdf_document_close(
+    struct dj_pdf_document* _doc
+);
+
+/**
+ * @brief Lets go of the backend: destroys its context when the facade owns it.
+ *
+ * @note Does not close the document: closing writes output, and disposing does
+ *       not ask for any.
+ *
+ * @param[in,out] _doc  the facade.
+ */
+void
+d_pdf_document_dispose(
+    struct dj_pdf_document* _doc
+);
+
+
+//==============================================================================
+// 3.  PAGES
+//==============================================================================
+
+
+/**
+ * @brief Starts a page, ending the one before; opens the document first when it
+ *        is not open.
+ *
+ * @param[in,out] _doc   the facade.
+ * @param[in]     _size  the page's size, in points.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0.
+ */
+int32_t
+d_pdf_document_add_page(
     struct dj_pdf_document* _doc,
     struct dj_pdf_size      _size
 );
 
-// IV.  drawing
-int32_t d_pdf_document_text(
+
+//==============================================================================
+// 4.  DRAWING
+//==============================================================================
+
+
+/**
+ * @brief Draws text, through the table's draw_text slot.
+ *
+ * @param[in,out] _doc     the facade.
+ * @param[in]     _at      where the baseline starts, in points.
+ * @param[in]     _text    the text, in the face's encoding.
+ * @param[in]     _length  its length in bytes.
+ * @param[in]     _font    the font; NULL for the backend's default.
+ * @param[in]     _color   the colour; NULL for the backend's default.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0, D_PDF_DOC_BAD_STATE with no page open.
+ */
+int32_t
+d_pdf_document_text(
     struct dj_pdf_document*    _doc,
     struct dj_pdf_point        _at,
     const char*                _text,
@@ -217,13 +347,38 @@ int32_t d_pdf_document_text(
     const struct dj_pdf_font*  _font,
     const struct dj_pdf_color* _color
 );
-int32_t d_pdf_document_line(
+
+/**
+ * @brief Draws a line, through the table's draw_line slot.
+ *
+ * @param[in,out] _doc    the facade.
+ * @param[in]     _from   one end, in points.
+ * @param[in]     _to     the other.
+ * @param[in]     _paint  the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0, D_PDF_DOC_BAD_STATE with no page open.
+ */
+int32_t
+d_pdf_document_line(
     struct dj_pdf_document*    _doc,
     struct dj_pdf_point        _from,
     struct dj_pdf_point        _to,
     const struct dj_pdf_paint* _paint
 );
-int32_t d_pdf_document_rect(
+
+/**
+ * @brief Draws a rectangle, through the table's draw_rect slot.
+ *
+ * @param[in,out] _doc    the facade.
+ * @param[in]     _rect   the rectangle, in points.
+ * @param[in]     _paint  the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0, D_PDF_DOC_BAD_STATE with no page open.
+ */
+int32_t
+d_pdf_document_rect(
     struct dj_pdf_document*    _doc,
     struct dj_pdf_rect         _rect,
     const struct dj_pdf_paint* _paint
@@ -237,7 +392,8 @@ int32_t d_pdf_document_rect(
  * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED for a table
  *         without the slot, or as the other drawing calls fail.
  */
-int32_t d_pdf_document_path(
+int32_t
+d_pdf_document_path(
     struct dj_pdf_document*    _doc,
     const struct dj_pdf_path*  _path,
     const struct dj_pdf_paint* _paint
@@ -252,7 +408,8 @@ int32_t d_pdf_document_path(
  * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED for a table
  *         without the slot, or as the other drawing calls fail.
  */
-int32_t d_pdf_document_image(
+int32_t
+d_pdf_document_image(
     struct dj_pdf_document*    _doc,
     const struct dj_pdf_image* _image,
     struct dj_pdf_rect         _dest
@@ -265,27 +422,82 @@ int32_t d_pdf_document_image(
  * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED where the
  *         slot is null, or as the other drawing calls fail.
  */
-int32_t d_pdf_document_save_state(
-    struct dj_pdf_document* _doc
-);
-int32_t d_pdf_document_restore_state(
+int32_t
+d_pdf_document_save_state(
     struct dj_pdf_document* _doc
 );
 
-// V.   metadata, capabilities, output
-int32_t d_pdf_document_set_metadata(
+/**
+ * @brief Restores the graphics state last saved (Q), through the table's
+ *        restore_state slot.
+ *
+ * @param[in,out] _doc  the facade.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0, D_PDF_DOC_BAD_STATE with no page open.
+ */
+int32_t
+d_pdf_document_restore_state(
+    struct dj_pdf_document* _doc
+);
+
+
+//==============================================================================
+// 5.  METADATA, CAPABILITIES, OUTPUT
+//==============================================================================
+
+
+/**
+ * @brief Sets one entry of the document's information dictionary; opens the
+ *        document first when it is not open.
+ *
+ * @param[in,out] _doc    the facade.
+ * @param[in]     _key    the entry's name, as "Title".
+ * @param[in]     _value  its value.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0.
+ */
+int32_t
+d_pdf_document_set_metadata(
     struct dj_pdf_document* _doc,
     const char*             _key,
     const char*             _value
 );
-int32_t d_pdf_document_capabilities(
+
+/**
+ * @brief What the backend can do.
+ *
+ * @note A backend that leaves the slot null reports text only, as
+ *       d_pdf_capabilities_init.
+ *
+ * @param[in,out] _doc  the facade.
+ * @param[out]    _out  receives the capabilities.
+ * @return 1 on success; 0 with last_status D_PDF_DOC_BAD_STATE for a NULL _out,
+ *         or as the other calls fail.
+ */
+int32_t
+d_pdf_document_capabilities(
     struct dj_pdf_document*     _doc,
     struct dj_pdf_capabilities* _out
 );
-int32_t d_pdf_document_save(
+
+/**
+ * @brief Closes the document and saves it to a file, through the table's save
+ *        slot.
+ *
+ * @param[in,out] _doc   the facade.
+ * @param[in]     _path  the file's path.
+ * @return 1 on success; 0 with last_status saying why: D_PDF_DOC_NO_BACKEND,
+ *         D_PDF_DOC_UNSUPPORTED for a null slot, D_PDF_DOC_BACKEND_FAILED when
+ *         the slot returned 0.
+ */
+int32_t
+d_pdf_document_save(
     struct dj_pdf_document* _doc,
     const char*             _path
 );
+
 /**
  * @brief Closes the document, then writes it to a stream through the
  *        backend's save_to slot.
@@ -296,28 +508,57 @@ int32_t d_pdf_document_save(
  *         without the slot (an older table, or a null slot), or
  *         D_PDF_DOC_BACKEND_FAILED when the backend or the stream failed.
  */
-int32_t d_pdf_document_save_to(
+int32_t
+d_pdf_document_save_to(
     struct dj_pdf_document* _doc,
     struct dj_ostream*      _os
 );
 
-// VI.  status
-const char* d_pdf_document_status_name(
+
+//==============================================================================
+// 6.  STATUS
+//==============================================================================
+
+
+/**
+ * @brief A facade status's name.
+ *
+ * @param[in] _status  an enum dj_pdf_document_status value.
+ * @return the name, as "no backend"; "unknown" for any other value.
+ */
+const char*
+d_pdf_document_status_name(
     int32_t _status
 );
-int32_t d_pdf_document_last_status(
+
+/**
+ * @brief Why the facade's last call failed, or that it did not.
+ *
+ * @param[in] _doc  the facade; NULL is allowed.
+ * @return an enum dj_pdf_document_status value; D_PDF_DOC_NO_BACKEND for a NULL
+ *         _doc.
+ */
+int32_t
+d_pdf_document_last_status(
     const struct dj_pdf_document* _doc
 );
 
-// VII. layout assertions
+
+//==============================================================================
+// 7.  LAYOUT ASSERTIONS
+//==============================================================================
+
+
 D_STATIC_ASSERT(D_PDF_DOC_OK == 0,
                 "success must be the zero status - a zeroed status field "
                 "means nothing has gone wrong yet");
-D_STATIC_ASSERT(offsetof(struct dj_pdf_backend, size) == 0,
+
+D_STATIC_ASSERT(offsetof(struct dj_pdf_backend,
+                         size) == 0,
                 "size must be the FIRST member - it is the version field, and "
                 "reading it must not depend on the rest of the layout");
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_PDF_PDF_DOCUMENT_H
+#endif  // DJINTERP_C_UTIL_PDF_DOCUMENT_H

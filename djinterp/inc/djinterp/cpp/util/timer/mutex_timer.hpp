@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
-#include "../../sync/lock_policy.hpp"  // default_lock_policy
+#include "../../sync/lock_policy.hpp"  // DDefaultLockPolicy
 #include "../../sync/lock_guard.hpp"   // the scoped read, write and try locks
 #include "./timer.hpp"                 // DTimer
 
@@ -94,7 +94,7 @@ NS_DJINTERP
 // policy struct.
 template<typename Clock    = std::chrono::steady_clock,
          typename Duration = typename Clock::duration,
-         typename Policy   = default_lock_policy>
+         typename Policy   = DDefaultLockPolicy>
 class DMutexTimer
 {
 private:
@@ -580,7 +580,7 @@ public:
 
     /**
      * @brief Gives the mutex, for synchronization outside the timer or a
-     *        portable_condvar.
+     *        DPortableCondvar.
      *
      * @return the mutex.
      */

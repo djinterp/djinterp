@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -63,7 +63,8 @@ static const struct dj_arg_config_format FORMAT_TOML =
 d_arg_config_format_init
   CLI11's ConfigTOML.
 */
-void d_arg_config_format_init(
+void
+d_arg_config_format_init(
     struct dj_arg_config_format* _format
 )
 {
@@ -83,7 +84,8 @@ d_arg_config_format_init_ini
   CLI11's ConfigINI: ConfigTOML with `;` comments, no array brackets, and
 values separated by spaces.
 */
-void d_arg_config_format_init_ini(
+void
+d_arg_config_format_init_ini(
     struct dj_arg_config_format* _format
 )
 {
@@ -107,7 +109,8 @@ void d_arg_config_format_init_ini(
 d_arg_config_format_release
   The section's name freed, the format made CLI11's ConfigTOML again.
 */
-void d_arg_config_format_release(
+void
+d_arg_config_format_release(
     struct dj_arg_config_format* _format
 )
 {
@@ -128,7 +131,8 @@ d_arg_config_format_set_section
   CLI11's section(): the name copied, replacing the one before only once the
 copy is made; NULL or "" for every section.
 */
-int d_arg_config_format_set_section(
+int
+d_arg_config_format_set_section(
     struct dj_arg_config_format* _format,
     const char*                  _section
 )
@@ -163,7 +167,8 @@ d_arg_config_format_set_index
   CLI11's index(): which occurrence of a repeated section is read, -1 for
 all of them.
 */
-void d_arg_config_format_set_index(
+void
+d_arg_config_format_set_index(
     struct dj_arg_config_format* _format,
     int                          _index
 )
@@ -184,7 +189,8 @@ d_arg_config_format_set_max_layers
   CLI11's maxLayers(), whose uint8_t holds 0 to 255; a value outside is held
 at the nearer end.
 */
-void d_arg_config_format_set_max_layers(
+void
+d_arg_config_format_set_max_layers(
     struct dj_arg_config_format* _format,
     int                          _layers
 )
@@ -207,7 +213,8 @@ d_arg_config_format_set_flag
   CLI11's commentDefaults() and allowDuplicateFields(): one switch on or
 off; any other bit is ignored.
 */
-void d_arg_config_format_set_flag(
+void
+d_arg_config_format_set_flag(
     struct dj_arg_config_format* _format,
     uint32_t                     _flag,
     bool                         _value
@@ -231,9 +238,11 @@ void d_arg_config_format_set_flag(
 
 /*
 d_arg_command_config_format
-  The command's own format, else the nearest ancestor's, else the parser's.
+  Walks up the parent chain; at the root, the fallback is the parser's own
+format, by address.
 */
-const struct dj_arg_config_format* d_arg_command_config_format(
+const struct dj_arg_config_format*
+d_arg_command_config_format(
     const struct dj_arg_command* _command
 )
 {
@@ -274,7 +283,8 @@ static const struct dj_arg_config_item ITEM_EMPTY = D_ARG_CONFIG_ITEM_INIT;
 d_arg_config_item_release
   The item's lists and copies, the item left empty.
 */
-void d_arg_config_item_release(
+void
+d_arg_config_item_release(
     struct dj_arg_config_item* _item
 )
 {
@@ -294,9 +304,11 @@ void d_arg_config_item_release(
 
 /*
 d_arg_config_item_list_release
-  Every item, then the list's storage.
+  Each item goes through d_arg_config_item_release before the array is freed,
+and the list is left empty and usable.
 */
-void d_arg_config_item_list_release(
+void
+d_arg_config_item_list_release(
     struct dj_arg_config_item_list* _items
 )
 {
@@ -333,7 +345,8 @@ void d_arg_config_item_list_release(
  * refused, the item and `_copy` stay as they were.
  */
 D_STATIC
-int d_arg_internal_config_keep(
+int
+d_arg_internal_config_keep(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text,
     struct dj_pack_text*       _copy
@@ -367,16 +380,17 @@ int d_arg_internal_config_keep(
  * that a refusal leaves no copy behind.
  */
 D_STATIC
-int d_arg_internal_config_append(
+int
+d_arg_internal_config_append(
     struct dj_arg_config_item* _item,
     struct dj_arg_text_list*   _list,
     struct dj_pack_text        _text
 )
 {
     struct dj_pack_text copy   = d_arg_internal_span("",
-                                                    0u);
-    int                status = d_arg_internal_text_reserve(_list,
-                                                            _list->count + 1u);
+                                                     0u);
+    int                 status = d_arg_internal_text_reserve(_list,
+                                                             _list->count + 1u);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_config_keep(_item,
@@ -401,7 +415,8 @@ int d_arg_internal_config_append(
  * data with a length is refused.
  */
 D_STATIC
-bool d_arg_internal_config_text(
+bool
+d_arg_internal_config_text(
     struct dj_pack_text* _text
 )
 {
@@ -426,7 +441,8 @@ bool d_arg_internal_config_text(
 d_arg_config_item_set_name
   The name copied into the item's storage.
 */
-int d_arg_config_item_set_name(
+int
+d_arg_config_item_set_name(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 )
@@ -447,9 +463,11 @@ int d_arg_config_item_set_name(
 
 /*
 d_arg_config_item_add_parent
-  A section appended, innermost last.
+  d_arg_internal_config_text checks the text, and d_arg_internal_config_append
+reserves the slot before copying it, so a failed copy leaves the list as it was.
 */
-int d_arg_config_item_add_parent(
+int
+d_arg_config_item_add_parent(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 )
@@ -472,7 +490,8 @@ int d_arg_config_item_add_parent(
 d_arg_config_item_add_input
   A value appended.
 */
-int d_arg_config_item_add_input(
+int
+d_arg_config_item_add_input(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 )
@@ -496,7 +515,8 @@ d_arg_config_item_list_adopt
   The item moved to the end of the list, which grows first; the item left
 empty.
 */
-int d_arg_config_item_list_adopt(
+int
+d_arg_config_item_list_adopt(
     struct dj_arg_config_item_list* _items,
     struct dj_arg_config_item*      _item
 )
@@ -511,7 +531,7 @@ int d_arg_config_item_list_adopt(
     // room for one more
     if (_items->count >= _items->capacity)
     {
-        size_t                          capacity = 0u;
+        size_t                           capacity = 0u;
         struct dj_arg_config_item* const grown    =
             (struct dj_arg_config_item*)d_arg_internal_grow(
                 _items->items,
@@ -542,7 +562,8 @@ d_arg_config_item_fullname
   CLI11's fullname(): the parents and the name joined by `.`, as its join
 joins them - a `.` that ends the text dropped, as when the name is empty.
 */
-int d_arg_config_item_fullname(
+int
+d_arg_config_item_fullname(
     const struct dj_arg_config_item* _item,
     struct dj_arg_buffer*            _out
 )
@@ -586,7 +607,8 @@ d_arg_config_to_flag_default
   CLI11's Config::to_flag: the single value, `{}` for none; more than one is
 the failure CLI11 reports as TooManyInputsFlag.
 */
-int d_arg_config_to_flag_default(
+int
+d_arg_config_to_flag_default(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -618,7 +640,8 @@ int d_arg_config_to_flag_default(
 d_arg_config_to_flag
   The format's to_flag, or CLI11's when the table has none.
 */
-int d_arg_config_to_flag(
+int
+d_arg_config_to_flag(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -652,7 +675,8 @@ int d_arg_config_to_flag(
 d_arg_config_from_text
   The format's from_config, or CLI11's when the table has none.
 */
-int d_arg_config_from_text(
+int
+d_arg_config_from_text(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
@@ -687,7 +711,8 @@ d_arg_config_from_file
 it, then read as configuration; one that cannot be read is
 FileError::Missing.
 */
-int d_arg_config_from_file(
+int
+d_arg_config_from_file(
     const struct dj_arg_config_format* _format,
     const char*                        _path,
     struct dj_arg_config_item_list*    _out,
@@ -704,9 +729,9 @@ int d_arg_config_from_file(
     }
 
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_read_file(_path,
-                                                          true,
-                                                          &text);
+    int                  status = d_arg_internal_read_file(_path,
+                                                           true,
+                                                           &text);
 
     // a file that cannot be read
     if (status == D_ARG_ERROR_FILE)
@@ -731,7 +756,8 @@ int d_arg_config_from_file(
 d_arg_config_to_text
   The format's to_config, or CLI11's when the table has none.
 */
-int d_arg_config_to_text(
+int
+d_arg_config_to_text(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -771,7 +797,8 @@ d_arg_command_config_to_sink
   CLI11's config_to_str: the command written through its format with no
 prefix, then handed to the sink.
 */
-int d_arg_command_config_to_sink(
+int
+d_arg_command_config_to_sink(
     const struct dj_arg_command* _command,
     int                          _mode,
     bool                         _describe,

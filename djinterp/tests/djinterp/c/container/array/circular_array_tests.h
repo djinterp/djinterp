@@ -10,246 +10,337 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CIRCULAR_ARRAY_
 #define DJINTERP_TESTS_CIRCULAR_ARRAY_ 1
 
 // std
-#include <errno.h>
-#include <stdlib.h>
+#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"
-#include "../../../../../inc/djinterp/c/memory/dmemory.h"
-#include "../../../../../inc/djinterp/c/container/array/circular_array.h"
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // dj_circular_array (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * I. CONSTRUCTOR FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_new(
+//==============================================================================
+// 1.  CONSTRUCTOR FUNCTION TESTS
+//==============================================================================
+
+bool
+d_tests_circular_array_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_default_capacity(
+
+bool
+d_tests_circular_array_new_default_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_from_arr(
+
+bool
+d_tests_circular_array_new_from_arr(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_from_args(
+
+bool
+d_tests_circular_array_new_from_args(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_copy(
+
+bool
+d_tests_circular_array_new_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_copy_resized(
+
+bool
+d_tests_circular_array_new_copy_resized(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_new_fill(
+
+bool
+d_tests_circular_array_new_fill(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_circular_array_constructor_all(
+bool
+d_tests_circular_array_constructor_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  ELEMENT ACCESS FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. ELEMENT ACCESS FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_get(
+bool
+d_tests_circular_array_get(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_set(
+
+bool
+d_tests_circular_array_set(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_front(
+
+bool
+d_tests_circular_array_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_back(
+
+bool
+d_tests_circular_array_back(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_peek(
+
+bool
+d_tests_circular_array_peek(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_peek_back(
+
+bool
+d_tests_circular_array_peek_back(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_circular_array_access_all(
+bool
+d_tests_circular_array_access_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  MODIFICATION FUNCTION TESTS - PUSH/POP OPERATIONS
+//==============================================================================
 
-/******************************************************************************
- * III. MODIFICATION FUNCTION TESTS - PUSH/POP OPERATIONS
- *****************************************************************************/
-bool d_tests_circular_array_push(
+bool
+d_tests_circular_array_push(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_push_front(
+
+bool
+d_tests_circular_array_push_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_push_back(
+
+bool
+d_tests_circular_array_push_back(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_push_all(
+
+bool
+d_tests_circular_array_push_all(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_push_all_front(
+
+bool
+d_tests_circular_array_push_all_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_pop(
+
+bool
+d_tests_circular_array_pop(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_pop_front(
+
+bool
+d_tests_circular_array_pop_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_pop_back(
+
+bool
+d_tests_circular_array_pop_back(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_pop_to(
+
+bool
+d_tests_circular_array_pop_to(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_push_overwrite(
+
+bool
+d_tests_circular_array_push_overwrite(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_circular_array_modification_all(
+bool
+d_tests_circular_array_modification_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 4.  BULK OPERATION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * IV. BULK OPERATION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_clear(
+bool
+d_tests_circular_array_clear(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_fill(
+
+bool
+d_tests_circular_array_fill(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_rotate_left(
+
+bool
+d_tests_circular_array_rotate_left(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_rotate_right(
+
+bool
+d_tests_circular_array_rotate_right(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_reverse(
+
+bool
+d_tests_circular_array_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_swap(
+
+bool
+d_tests_circular_array_swap(
     struct dj_test_suite* _suite
 );
 
 // IV.  aggregation function
-bool d_tests_circular_array_bulk_all(
+bool
+d_tests_circular_array_bulk_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 5.  QUERY FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * V. QUERY FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_is_empty(
+bool
+d_tests_circular_array_is_empty(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_is_full(
+
+bool
+d_tests_circular_array_is_full(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_count(
+
+bool
+d_tests_circular_array_count(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_capacity(
+
+bool
+d_tests_circular_array_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_available_space(
+
+bool
+d_tests_circular_array_available_space(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_element_size(
+
+bool
+d_tests_circular_array_element_size(
     struct dj_test_suite* _suite
 );
 
 // V.   aggregation function
-bool d_tests_circular_array_query_all(
+bool
+d_tests_circular_array_query_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 6.  SEARCH FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VI. SEARCH FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_contains(
+bool
+d_tests_circular_array_contains(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_find(
+
+bool
+d_tests_circular_array_find(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_find_last(
+
+bool
+d_tests_circular_array_find_last(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_count_value(
+
+bool
+d_tests_circular_array_count_value(
     struct dj_test_suite* _suite
 );
 
 // VI.  aggregation function
-bool d_tests_circular_array_search_all(
+bool
+d_tests_circular_array_search_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 7.  CONVERSION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VII. CONVERSION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_to_linear_array(
+bool
+d_tests_circular_array_to_linear_array(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_to_d_array(
+
+bool
+d_tests_circular_array_to_d_array(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_copy_to(
+
+bool
+d_tests_circular_array_copy_to(
     struct dj_test_suite* _suite
 );
 
 // VII. aggregation function
-bool d_tests_circular_array_conversion_all(
+bool
+d_tests_circular_array_conversion_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 8.  UTILITY AND MEMORY MANAGEMENT FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * VIII. UTILITY AND MEMORY MANAGEMENT FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_circular_array_sort(
+bool
+d_tests_circular_array_sort(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_linearize(
+
+bool
+d_tests_circular_array_linearize(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_free(
+
+bool
+d_tests_circular_array_free(
     struct dj_test_suite* _suite
 );
-bool d_tests_circular_array_free_deep(
+
+bool
+d_tests_circular_array_free_deep(
     struct dj_test_suite* _suite
 );
 
 // VIII. aggregation function
-bool d_tests_circular_array_utility_all(
+bool
+d_tests_circular_array_utility_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 9.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_circular_array_run_all(
+bool
+d_tests_circular_array_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_CIRCULAR_ARRAY_

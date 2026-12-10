@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -41,7 +41,6 @@ struct dj_tests_curl_take
     char   peer[8];
 };
 
-
 /*
 d_tests_curl_setting
   An environment variable's value in _out, or false when it is unset, empty
@@ -49,7 +48,8 @@ or longer than _capacity allows: through dstdlib.h's d_getenv_copy, the
 same on every platform.
 */
 static
-bool d_tests_curl_setting(
+bool
+d_tests_curl_setting(
     const char* _name,
     char*       _out,
     size_t      _capacity
@@ -71,7 +71,8 @@ d_tests_curl_on_body
 which the tests would see as a SINK failure.
 */
 static
-bool d_tests_curl_on_body(
+bool
+d_tests_curl_on_body(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -100,7 +101,8 @@ d_tests_curl_on_header
   Keeps x-peer's value; every other field passes.
 */
 static
-bool d_tests_curl_on_header(
+bool
+d_tests_curl_on_header(
     void*               _context,
     struct dj_pack_text _name,
     struct dj_pack_text _value
@@ -131,16 +133,17 @@ d_tests_curl_get
 proxy, whatever the environment says; fills _out and _take.
 */
 static
-enum dj_curl_error d_tests_curl_get(
+enum dj_curl_error
+d_tests_curl_get(
     const char*                _url,
     enum dj_curl_http_version  _version,
     struct dj_curl_result*     _out,
     struct dj_tests_curl_take* _take
 )
 {
-    struct dj_curl_request request;
-    struct dj_curl_options options;
-    struct dj_curl_sink    sink;
+    struct dj_curl_request request = {0};
+    struct dj_curl_options options = {0};
+    struct dj_curl_sink    sink    = {0};
 
     memset(&request,
            0,
@@ -166,10 +169,13 @@ enum dj_curl_error d_tests_curl_get(
 /*
 d_tests_curl_has_http2
   Whether this run can speak HTTP/2 through libcurl; the version tests skip
-where it can't, with the reason.
+  where it can't, with the reason.
+  Tests the following:
+  - a libcurl without HTTP/2 makes the calling test a skipped one
 */
 static
-bool d_tests_curl_has_http2(
+bool
+d_tests_curl_has_http2(
     struct dj_test_suite* _suite
 )
 {
@@ -194,7 +200,8 @@ GET asking for _version, and the peer joined. Returns false, with a failed
 check, if the peer couldn't start.
 */
 static
-bool d_tests_curl_exchange(
+bool
+d_tests_curl_exchange(
     struct dj_test_suite*      _suite,
     const char*                _test,
     bool                       _speaks_h2,
@@ -225,17 +232,18 @@ bool d_tests_curl_exchange(
     return true;
 }
 
-
 /*
 d_tests_curl_options_default
+  The default version.
   Tests the following:
   - d_curl_options_init leaves the HTTP version to libcurl
 */
-bool d_tests_curl_options_default(
+bool
+d_tests_curl_options_default(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_curl_options options;
+    struct dj_curl_options options = {0};
 
     memset(&options,
            0xA5,
@@ -250,20 +258,22 @@ bool d_tests_curl_options_default(
 
 /*
 d_tests_curl_version_refused
+  An unlisted version.
   Tests the following:
   - an http_version the enum doesn't list is INVALID_ARGUMENT, with or
     without libcurl, and nothing is sent: the URL's port has no listener
   - the refusal's result reports no status and no version
 */
-bool d_tests_curl_version_refused(
+bool
+d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST    = "d_curl_perform";
-    struct dj_curl_request request;
-    struct dj_curl_options options;
-    struct dj_curl_result  result;
-    bool                  passed  = true;
+    const char* const     TEST     = "d_curl_perform";
+    struct dj_curl_request request = {0};
+    struct dj_curl_options options = {0};
+    struct dj_curl_result  result  = {0};
+    bool                  passed   = true;
 
     memset(&request,
            0,
@@ -298,6 +308,7 @@ bool d_tests_curl_version_refused(
 
 /*
 d_tests_curl_without_http2
+  HTTP/2 without its support.
   Tests the following:
   - without libcurl, a transfer asking for HTTP/2 is UNSUPPORTED
   - with a libcurl lacking HTTP/2, it is UNSUPPORTED_PROTOCOL, before a byte
@@ -305,13 +316,14 @@ d_tests_curl_without_http2
   - with one that has it, there is nothing to check here; the version
     tests cover it, and this test skips
 */
-bool d_tests_curl_without_http2(
+bool
+d_tests_curl_without_http2(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "d_curl_perform";
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const        TEST    = "d_curl_perform";
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
 
     // a libcurl that speaks HTTP/2: the other tests' case
     if (d_curl_supports(D_CURL_FEATURE_HTTP2))
@@ -346,6 +358,7 @@ bool d_tests_curl_without_http2(
 
 /*
 d_tests_curl_prior_knowledge
+  HTTP/2 by prior knowledge.
   Tests the following:
   - HTTP_2_PRIOR_KNOWLEDGE in the clear opens with HTTP/2's preface, no
     HTTP/1 request first
@@ -353,14 +366,15 @@ d_tests_curl_prior_knowledge
     body
   - the result says HTTP/2
 */
-bool d_tests_curl_prior_knowledge(
+bool
+d_tests_curl_prior_knowledge(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_PRIOR_KNOWLEDGE";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_PRIOR_KNOWLEDGE";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -369,9 +383,13 @@ bool d_tests_curl_prior_knowledge(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true,
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
                                D_CURL_HTTP_2_PRIOR_KNOWLEDGE,
-                               &peer, &result, &take))
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -405,19 +423,21 @@ bool d_tests_curl_prior_knowledge(
 
 /*
 d_tests_curl_upgrade
+  HTTP/2 by an upgrade.
   Tests the following:
   - HTTP_2 in the clear sends an HTTP/1.1 request asking to upgrade to h2c
   - a server that takes the upgrade answers it over HTTP/2, and the result
     says HTTP/2
 */
-bool d_tests_curl_upgrade(
+bool
+d_tests_curl_upgrade(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2, upgraded";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2, upgraded";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -426,8 +446,13 @@ bool d_tests_curl_upgrade(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_2,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_2,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -457,18 +482,20 @@ bool d_tests_curl_upgrade(
 
 /*
 d_tests_curl_upgrade_declined
+  An upgrade declined.
   Tests the following:
   - HTTP_2 in the clear, to a server that speaks only HTTP/1.1, falls back:
     the transfer completes over HTTP/1.1, and the result says so
 */
-bool d_tests_curl_upgrade_declined(
+bool
+d_tests_curl_upgrade_declined(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2, declined";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2, declined";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -477,8 +504,13 @@ bool d_tests_curl_upgrade_declined(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, false, D_CURL_HTTP_2,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               false,
+                               D_CURL_HTTP_2,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -503,18 +535,20 @@ bool d_tests_curl_upgrade_declined(
 
 /*
 d_tests_curl_http1_only
+  HTTP/1.1 only.
   Tests the following:
   - HTTP_1_1, to a server that speaks HTTP/2, never asks for it: no
     preface, no upgrade, and the result says HTTP/1.1
 */
-bool d_tests_curl_http1_only(
+bool
+d_tests_curl_http1_only(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_1_1";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_1_1";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -524,8 +558,13 @@ bool d_tests_curl_http1_only(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_1_1,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_1_1,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -552,18 +591,20 @@ bool d_tests_curl_http1_only(
 
 /*
 d_tests_curl_http1_0
+  HTTP/1.0.
   Tests the following:
   - HTTP_1_0 sends an HTTP/1.0 request, and the result says HTTP/1.0 for
     the HTTP/1.0 answer
 */
-bool d_tests_curl_http1_0(
+bool
+d_tests_curl_http1_0(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_1_0";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_1_0";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -573,8 +614,13 @@ bool d_tests_curl_http1_0(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_1_0,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_1_0,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -598,18 +644,20 @@ bool d_tests_curl_http1_0(
 
 /*
 d_tests_curl_tls_only_in_clear
+  HTTP/2 over TLS, in the clear.
   Tests the following:
   - HTTP_2_TLS over a URL in the clear asks for nothing: HTTP/1.1, no
     upgrade, though the server would take one
 */
-bool d_tests_curl_tls_only_in_clear(
+bool
+d_tests_curl_tls_only_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_TLS, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_TLS, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -618,8 +666,13 @@ bool d_tests_curl_tls_only_in_clear(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_2_TLS,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_2_TLS,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -641,18 +694,20 @@ bool d_tests_curl_tls_only_in_clear(
 
 /*
 d_tests_curl_default_in_clear
+  Libcurl's choice, in the clear.
   Tests the following:
   - DEFAULT over a URL in the clear is HTTP/1.1 with no upgrade, libcurl's
     own choice from 7.62
 */
-bool d_tests_curl_default_in_clear(
+bool
+d_tests_curl_default_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "DEFAULT, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "DEFAULT, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -662,8 +717,13 @@ bool d_tests_curl_default_in_clear(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_DEFAULT,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_DEFAULT,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -685,20 +745,22 @@ bool d_tests_curl_default_in_clear(
 
 /*
 d_tests_curl_prior_knowledge_refused
+  Prior knowledge refused.
   Tests the following:
   - HTTP_2_PRIOR_KNOWLEDGE to a server that speaks only HTTP/1.1 fails: the
     server answers HTTP/2's preface as a bad HTTP/1 request, and libcurl,
     expecting frames, gives up
   - the failure reports no HTTP version
 */
-bool d_tests_curl_prior_knowledge_refused(
+bool
+d_tests_curl_prior_knowledge_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_PRIOR_KNOWLEDGE, refused";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_PRIOR_KNOWLEDGE, refused";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -707,9 +769,13 @@ bool d_tests_curl_prior_knowledge_refused(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, false,
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               false,
                                D_CURL_HTTP_2_PRIOR_KNOWLEDGE,
-                               &peer, &result, &take))
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -731,6 +797,7 @@ bool d_tests_curl_prior_knowledge_refused(
 
 /*
 d_tests_curl_without_http3
+  HTTP/3 without its support.
   Tests the following:
   - without libcurl, a transfer asking for HTTP/3 is UNSUPPORTED
   - with a libcurl lacking HTTP/3, HTTP_3 and HTTP_3_ONLY are each
@@ -738,15 +805,16 @@ d_tests_curl_without_http3
   - with one that has it, this test skips; d_tests_curl_http3_server
     covers it
 */
-bool d_tests_curl_without_http3(
+bool
+d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "d_curl_perform";
-    const char* const        URL  = "https://127.0.0.1:9/hello";
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
-    bool                     passed = true;
+    const char* const        TEST    = "d_curl_perform";
+    const char* const        URL     = "https://127.0.0.1:9/hello";
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
+    bool                     passed  = true;
 
     // a libcurl that speaks HTTP/3: the other test's case
     if (d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -790,24 +858,26 @@ bool d_tests_curl_without_http3(
 
 /*
 d_tests_curl_http3_server
-  Tests the following, against the server DJINTERP_TEST_CURL_HTTP3_URL
-names:
+  HTTP/3 against the server DJINTERP_TEST_CURL_HTTP3_URL names.
+  Tests the following:
   - HTTP_3_ONLY gets its 200 over HTTP/3, and the result says HTTP/3
   - HTTP_3, which may fall back, gets it over HTTP/3 too from a server that
     answers QUIC
+  - a libcurl without HTTP/3, or no server named, is a skipped test
 */
-bool d_tests_curl_http3_server(
+bool
+d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "HTTP_3, to a named server";
-    char                     url[512];
-    char                     verify[8];
-    struct dj_curl_request    request;
-    struct dj_curl_options    options;
-    struct dj_curl_result     only;
-    struct dj_curl_result     either;
-    bool                     passed = true;
+    const char* const        TEST      = "HTTP_3, to a named server";
+    char                     url[512]  = {0};
+    char                     verify[8] = {0};
+    struct dj_curl_request    request  = {0};
+    struct dj_curl_options    options  = {0};
+    struct dj_curl_result     only     = {0};
+    struct dj_curl_result     either   = {0};
+    bool                     passed    = true;
 
     // a libcurl with HTTP/3, and a server to ask
     if (!d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -870,20 +940,21 @@ bool d_tests_curl_http3_server(
 
 /*
 d_tests_curl_http3_in_clear
-  Tests the following, where libcurl has HTTP/3:
-  - HTTP_3 over a URL in the clear is HTTP/1.1: QUIC is TLS's own, so there
-    is nothing to race, and nothing HTTP/2's is asked for either
-  - HTTP_3_ONLY over a URL in the clear fails before any connection: the
-    peer never sees a request
+  HTTP/3 asked for over a URL in the clear, where libcurl has HTTP/3.
+  Tests the following:
+  - HTTP_3 is HTTP/1.1: QUIC is TLS's own, so there is nothing to race, and
+    nothing HTTP/2's is asked for either
+  - HTTP_3_ONLY fails before any connection: the peer never sees a request
 */
-bool d_tests_curl_http3_in_clear(
+bool
+d_tests_curl_http3_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_3, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_3, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/3
@@ -895,8 +966,13 @@ bool d_tests_curl_http3_in_clear(
                                      : "this libcurl has no HTTP/3");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_3,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_3,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }

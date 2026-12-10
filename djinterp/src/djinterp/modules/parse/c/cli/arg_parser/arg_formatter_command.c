@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -49,18 +49,19 @@
  * a buffer that ran out of memory turns the sink's refusal into what it was.
  */
 D_STATIC
-int d_arg_internal_help_written(
+int
+d_arg_internal_help_written(
     const struct dj_arg_command* _command,
     bool                         _footer,
     struct dj_arg_buffer*        _text
 )
 {
     const struct dj_pack_sink sink   = d_arg_buffer_sink(_text);
-    const int                status = (_footer)
-                                      ? d_arg_command_footer(_command,
-                                                             sink)
-                                      : d_arg_command_usage(_command,
-                                                            sink);
+    const int                 status = (_footer)
+                                       ? d_arg_command_footer(_command,
+                                                              sink)
+                                       : d_arg_command_usage(_command,
+                                                             sink);
 
     return (_text->failed != 0)
            ? D_ARG_ERROR_OUT_OF_MEMORY
@@ -80,16 +81,14 @@ int d_arg_internal_help_written(
  * requirements: at most, exactly, between or at least so many.
  */
 D_STATIC
-int d_arg_internal_help_requirement(
+int
+d_arg_internal_help_requirement(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
 {
-    const size_t low   = _command->require_option_min;
-    const size_t high  = _command->require_option_max;
-    const bool   range = ( (low > 0u)   &&
-                           (high > 0u)  &&
-                           (high != low) );
+    const size_t low  = _command->require_option_min;
+    const size_t high = _command->require_option_max;
 
     // no requirement, no sentence
     if ( (low == 0u) &&
@@ -97,6 +96,10 @@ int d_arg_internal_help_requirement(
     {
         return D_ARG_OK;
     }
+
+    const bool range = ( (low > 0u)   &&
+                         (high > 0u)  &&
+                         (high != low) );
 
     int status = d_arg_buffer_append_cstr(_out,
                                           (low == 0u)
@@ -138,7 +141,8 @@ d_arg_format_description_default
 command, the requirement sentence, and a blank line after whatever was
 written - nothing at all when that was nothing.
 */
-int d_arg_format_description_default(
+int
+d_arg_format_description_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -153,9 +157,9 @@ int d_arg_format_description_default(
     }
 
     const size_t start  = _out->length;
-    int          status = d_arg_buffer_append_cstr(
-                              _out,
-                              d_arg_command_description(_command));
+    int          status =
+        d_arg_buffer_append_cstr(_out,
+                                 d_arg_command_description(_command));
 
     // a required command says so, between spaces
     if ( (status == D_ARG_OK) &&
@@ -199,7 +203,8 @@ int d_arg_format_description_default(
  * hidden ones and the help flag among them.
  */
 D_STATIC
-bool d_arg_internal_help_named(
+bool
+d_arg_internal_help_named(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -221,7 +226,8 @@ bool d_arg_internal_help_named(
  * positional name, and a group, so not hidden.
  */
 D_STATIC
-bool d_arg_internal_help_shown_positional(
+bool
+d_arg_internal_help_shown_positional(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -244,19 +250,20 @@ bool d_arg_internal_help_shown_positional(
  * " [OPTIONS]" when the command lists any option with a name.
  */
 D_STATIC
-int d_arg_internal_help_badge(
+int
+d_arg_internal_help_badge(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 )
 {
     struct dj_arg_option_list named  = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_command_options_where(
-                                          _command,
-                                          true,
-                                          d_arg_internal_help_named,
-                                          NULL,
-                                          &named);
+    int                       status =
+        d_arg_internal_command_options_where(_command,
+                                             true,
+                                             d_arg_internal_help_named,
+                                             NULL,
+                                             &named);
 
     // a name, a badge
     if ( (status == D_ARG_OK) &&
@@ -295,17 +302,18 @@ int d_arg_internal_help_badge(
  * space.
  */
 D_STATIC
-int d_arg_internal_help_usage_options(
+int
+d_arg_internal_help_usage_options(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 )
 {
     struct dj_arg_option_list positionals = D_ARG_LIST_INIT;
-    int                      status      = d_arg_internal_help_badge(
-                                               _formatter,
-                                               _command,
-                                               _out);
+    int                       status      =
+        d_arg_internal_help_badge(_formatter,
+                                  _command,
+                                  _out);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_command_options_where(
@@ -318,7 +326,8 @@ int d_arg_internal_help_usage_options(
 
     // each after a space
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < positionals.count);
+         ( (status == D_ARG_OK) &&
+           (index < positionals.count) );
          ++index)
     {
         status = d_arg_buffer_append_char(_out,
@@ -349,7 +358,8 @@ int d_arg_internal_help_usage_options(
  * the singular when at most one may be given.
  */
 D_STATIC
-int d_arg_internal_help_usage_marker(
+int
+d_arg_internal_help_usage_marker(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -408,7 +418,8 @@ int d_arg_internal_help_usage_marker(
  * subcommand marker, then a blank line.
  */
 D_STATIC
-int d_arg_internal_help_usage_line(
+int
+d_arg_internal_help_usage_line(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -453,7 +464,8 @@ d_arg_format_usage_default
   CLI11's make_usage: the command's own usage, when it has any, followed by
 a blank line; otherwise the line composed.
 */
-int d_arg_format_usage_default(
+int
+d_arg_format_usage_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -469,11 +481,11 @@ int d_arg_format_usage_default(
     }
 
     struct dj_arg_buffer usage  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_help_written(_command,
-                                                             false,
-                                                             &usage);
-    const bool          own    = ( (status != D_ARG_OK) ||
-                                   (usage.length > 0u) );
+    int                  status = d_arg_internal_help_written(_command,
+                                                              false,
+                                                              &usage);
+    const bool           own    = ( (status != D_ARG_OK) ||
+                                    (usage.length > 0u) );
 
     // the command's own usage stands for the line
     if (own)
@@ -502,7 +514,8 @@ int d_arg_format_usage_default(
 d_arg_format_footer_default
   CLI11's make_footer: the footer between line feeds, or nothing.
 */
-int d_arg_format_footer_default(
+int
+d_arg_format_footer_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -517,9 +530,9 @@ int d_arg_format_footer_default(
     }
 
     struct dj_arg_buffer footer = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_help_written(_command,
-                                                             true,
-                                                             &footer);
+    int                  status = d_arg_internal_help_written(_command,
+                                                              true,
+                                                              &footer);
 
     // a footer goes between line feeds
     if ( (status == D_ARG_OK) &&
@@ -552,7 +565,8 @@ d_arg_format_positionals_default
 hidden, as one group under the POSITIONALS label; nothing when there are
 none.
 */
-int d_arg_format_positionals_default(
+int
+d_arg_format_positionals_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -567,25 +581,24 @@ int d_arg_format_positionals_default(
     }
 
     struct dj_arg_option_list chosen = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_command_options_where(
-                                          _command,
-                                          true,
-                                          d_arg_internal_help_shown_positional,
-                                          NULL,
-                                          &chosen);
+    int                       status = d_arg_internal_command_options_where(
+                                           _command,
+                                           true,
+                                           d_arg_internal_help_shown_positional,
+                                           NULL,
+                                           &chosen);
 
     // a group only when there are some
     if ( (status == D_ARG_OK) &&
          (chosen.count > 0u) )
     {
-        status = d_arg_format_group(
-                     _formatter,
-                     d_arg_formatter_label(
-                         _formatter,
-                         d_arg_internal_text_of("POSITIONALS")),
-                     true,
-                     &chosen,
-                     _out);
+        status = d_arg_format_group(_formatter,
+                                    d_arg_formatter_label(
+                                        _formatter,
+                                        d_arg_internal_text_of("POSITIONALS")),
+                                    true,
+                                    &chosen,
+                                    _out);
     }
 
     d_arg_internal_option_list_release(&chosen);
@@ -601,7 +614,7 @@ struct dj_arg_internal_help_groups
 {
     const struct dj_arg_formatter* formatter;
     const struct dj_arg_command*   command;
-    int                           mode;
+    int                            mode;
     struct dj_arg_buffer*          out;
     struct dj_pack_text            group;
 };
@@ -619,7 +632,8 @@ struct dj_arg_internal_help_groups
  * an expanded subcommand, not the command's own help flags.
  */
 D_STATIC
-bool d_arg_internal_help_in_group(
+bool
+d_arg_internal_help_in_group(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -647,7 +661,8 @@ bool d_arg_internal_help_in_group(
  * through the filter; nothing for the hidden group or a group left empty.
  */
 D_STATIC
-int d_arg_internal_help_group_visit(
+int
+d_arg_internal_help_group_visit(
     struct dj_pack_text _group,
     void*               _context
 )
@@ -659,12 +674,12 @@ int d_arg_internal_help_group_visit(
 
     groups->group = _group;
 
-    int status = d_arg_internal_command_options_where(
-                     groups->command,
-                     true,
-                     d_arg_internal_help_in_group,
-                     groups,
-                     &chosen);
+    int status =
+        d_arg_internal_command_options_where(groups->command,
+                                             true,
+                                             d_arg_internal_help_in_group,
+                                             groups,
+                                             &chosen);
 
     // shown when named and not empty
     if ( (status == D_ARG_OK) &&
@@ -689,7 +704,8 @@ d_arg_format_groups
 first met, each with the options the command lists in it - its option
 groups' merged ones and its fallthrough parent's among them.
 */
-int d_arg_format_groups(
+int
+d_arg_format_groups(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -730,7 +746,8 @@ d_arg_format_subcommand_default
 required one, padded to the left column, then the description in the right
 column - on the next line when the name fills the left.
 */
-int d_arg_format_subcommand_default(
+int
+d_arg_format_subcommand_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -802,7 +819,8 @@ int d_arg_format_subcommand_default(
  * folded, as CLI11 compares them through to_lower.
  */
 D_STATIC
-bool d_arg_internal_help_seen(
+bool
+d_arg_internal_help_seen(
     const struct dj_arg_text_list* _seen,
     struct dj_pack_text            _group
 )
@@ -839,7 +857,8 @@ bool d_arg_internal_help_seen(
  * room this one leaves, and a line feed.
  */
 D_STATIC
-int d_arg_internal_help_subgroup(
+int
+d_arg_internal_help_subgroup(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _group,
@@ -861,18 +880,19 @@ int d_arg_internal_help_subgroup(
 
     // each named subcommand of the group
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* sub  = _command->subcommands.items[index];
-        const char*                 name = d_arg_command_name(sub);
+        const char*                  name = d_arg_command_name(sub);
 
         // another group's, or an option group
         if ( (!d_arg_internal_names_match(
-                  d_arg_internal_text_of(d_arg_command_group(sub)),
-                  _group,
-                  true,
-                  false)) ||
+                   d_arg_internal_text_of(d_arg_command_group(sub)),
+                   _group,
+                   true,
+                   false)) ||
              (name[0] == '\0') )
         {
             continue;
@@ -913,7 +933,8 @@ int d_arg_internal_help_subgroup(
  * the groups of the named subcommands noted in the order first met.
  */
 D_STATIC
-int d_arg_internal_help_gather(
+int
+d_arg_internal_help_gather(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -925,12 +946,13 @@ int d_arg_internal_help_gather(
 
     // each subcommand: an option group expanded, a group noted
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         const struct dj_arg_command* sub   = _command->subcommands.items[index];
         const struct dj_pack_text    group = d_arg_internal_text_of(
-                                                d_arg_command_group(sub));
+                                                 d_arg_command_group(sub));
 
         // an option group in place; a named one's group, if new
         if (d_arg_command_name(sub)[0] == '\0')
@@ -960,7 +982,8 @@ d_arg_format_subcommands_default
   CLI11's make_subcommands: the option groups and the groups gathered, then
 each group's subcommands under its name.
 */
-int d_arg_format_subcommands_default(
+int
+d_arg_format_subcommands_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -977,15 +1000,16 @@ int d_arg_format_subcommands_default(
     }
 
     struct dj_arg_text_list seen   = D_ARG_LIST_INIT;
-    int                    status = d_arg_internal_help_gather(_formatter,
-                                                               _command,
-                                                               _mode,
-                                                               &seen,
-                                                               _out);
+    int                     status = d_arg_internal_help_gather(_formatter,
+                                                                _command,
+                                                                _mode,
+                                                                &seen,
+                                                                _out);
 
     // each group's subcommands
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < seen.count);
+         ( (status == D_ARG_OK) &&
+           (index < seen.count) );
          ++index)
     {
         status = d_arg_internal_help_subgroup(_formatter,
@@ -1016,7 +1040,8 @@ int d_arg_format_subcommands_default(
  * CLI11's indent_block: the indent before each line that is not empty.
  */
 D_STATIC
-int d_arg_internal_help_indent(
+int
+d_arg_internal_help_indent(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     size_t                _indent
@@ -1065,7 +1090,8 @@ int d_arg_internal_help_indent(
  * fix_newlines inserts them, and a line feed.
  */
 D_STATIC
-int d_arg_internal_help_aliases(
+int
+d_arg_internal_help_aliases(
     struct dj_arg_buffer*            _out,
     const struct dj_arg_string_list* _aliases,
     size_t                           _width
@@ -1074,9 +1100,8 @@ int d_arg_internal_help_aliases(
     static const char LABEL[]  = "     aliases: ";
     const size_t      labelled = sizeof(LABEL) - 1u;
     int               status   = (_width > labelled)
-                                 ? d_arg_internal_help_spaces(
-                                       _out,
-                                       _width - labelled)
+                                 ? d_arg_internal_help_spaces(_out,
+                                                              _width - labelled)
                                  : D_ARG_OK;
 
     status = (status == D_ARG_OK)
@@ -1086,7 +1111,8 @@ int d_arg_internal_help_aliases(
 
     // each alias, its line breaks indented
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _aliases->count);
+         ( (status == D_ARG_OK) &&
+           (index < _aliases->count) );
          ++index)
     {
         const char* alias = _aliases->items[index];
@@ -1097,7 +1123,8 @@ int d_arg_internal_help_aliases(
                  : D_ARG_OK;
 
         // each character, a line break followed by the indent
-        for (size_t at = 0u; (status == D_ARG_OK) && (alias[at] != '\0'); ++at)
+        for (size_t at = 0u; ( (status == D_ARG_OK) &&
+                               (alias[at] != '\0') ); ++at)
         {
             status = d_arg_buffer_append_char(_out,
                                               alias[at]);
@@ -1132,7 +1159,8 @@ int d_arg_internal_help_aliases(
  * indented, and followed by a line feed, when expanded.
  */
 D_STATIC
-int d_arg_internal_help_described(
+int
+d_arg_internal_help_described(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     size_t                         _indent,
@@ -1141,9 +1169,9 @@ int d_arg_internal_help_described(
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_format_description(_formatter,
-                                                          _command,
-                                                          &text);
+    int                  status = d_arg_format_description(_formatter,
+                                                           _command,
+                                                           &text);
 
     // paragraphs, or the text as it is
     if ((_formatter->flags & D_ARG_FORMAT_DESCRIPTION_PARAGRAPHS) != 0u)
@@ -1191,7 +1219,8 @@ int d_arg_internal_help_described(
  * when footer paragraphs are on, as it is otherwise.
  */
 D_STATIC
-int d_arg_internal_help_footed(
+int
+d_arg_internal_help_footed(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _footer,
     struct dj_arg_buffer*          _out
@@ -1201,10 +1230,9 @@ int d_arg_internal_help_footed(
            ? d_arg_internal_help_paragraph(
                  _out,
                  _footer,
-                 d_arg_internal_help_fitted(
-                     _formatter,
-                     _formatter->footer_paragraph_width,
-                     0u),
+                 d_arg_internal_help_fitted(_formatter,
+                                            _formatter->footer_paragraph_width,
+                                            0u),
                  0u,
                  false)
            : d_arg_buffer_append_text(_out,
@@ -1226,7 +1254,8 @@ int d_arg_internal_help_footed(
  * whole and then indented.
  */
 D_STATIC
-int d_arg_internal_help_body(
+int
+d_arg_internal_help_body(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1235,9 +1264,9 @@ int d_arg_internal_help_body(
 )
 {
     struct dj_arg_buffer part   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_format_positionals(_formatter,
-                                                          _command,
-                                                          &part);
+    int                  status = d_arg_format_positionals(_formatter,
+                                                           _command,
+                                                           &part);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_help_indent(_out,
@@ -1287,7 +1316,8 @@ int d_arg_internal_help_body(
  * parent shows as well - the copy a subcommand inherits.
  */
 D_STATIC
-int d_arg_internal_help_expanded_footer(
+int
+d_arg_internal_help_expanded_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1296,9 +1326,9 @@ int d_arg_internal_help_expanded_footer(
 {
     struct dj_arg_buffer footer = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer parent = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_format_footer(_formatter,
-                                                     _command,
-                                                     &footer);
+    int                  status = d_arg_format_footer(_formatter,
+                                                      _command,
+                                                      &footer);
 
     // the parent's footer, to compare
     if ( (status == D_ARG_OK)              &&
@@ -1345,7 +1375,8 @@ int d_arg_internal_help_expanded_footer(
  * its description, and an option group's aliases.
  */
 D_STATIC
-int d_arg_internal_help_heading(
+int
+d_arg_internal_help_heading(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     size_t                         _indent,
@@ -1384,7 +1415,8 @@ group's description and body are indented two spaces; with a line width,
 they are laid out by a copy of the formatter whose line width is two less,
 so that the indented lines keep within the original's.
 */
-int d_arg_format_expanded_default(
+int
+d_arg_format_expanded_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1400,9 +1432,9 @@ int d_arg_format_expanded_default(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const size_t           indent = (d_arg_command_name(_command)[0] == '\0')
-                                    ? 2u
-                                    : 0u;
+    const size_t            indent = (d_arg_command_name(_command)[0] == '\0')
+                                     ? 2u
+                                     : 0u;
     struct dj_arg_formatter nested = *_formatter;
 
     // the nested text keeps within what the indent leaves
@@ -1448,7 +1480,8 @@ int d_arg_format_expanded_default(
  * the footer, in turn.
  */
 D_STATIC
-int d_arg_internal_help_rest(
+int
+d_arg_internal_help_rest(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1456,9 +1489,9 @@ int d_arg_internal_help_rest(
 )
 {
     struct dj_arg_buffer footer = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_format_positionals(_formatter,
-                                                          _command,
-                                                          _out);
+    int                  status = d_arg_format_positionals(_formatter,
+                                                           _command,
+                                                           _out);
 
     status = (status == D_ARG_OK)
              ? d_arg_format_groups(_formatter,
@@ -1501,7 +1534,8 @@ int d_arg_internal_help_rest(
  * group and a colon, unless the group is "SUBCOMMANDS".
  */
 D_STATIC
-int d_arg_internal_help_group_name(
+int
+d_arg_internal_help_group_name(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -1532,7 +1566,8 @@ d_arg_format_help_default
 otherwise an option group's name, the description, the usage, then the
 positionals, the groups, the subcommands and the footer.
 */
-int d_arg_format_help_default(
+int
+d_arg_format_help_default(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,

@@ -8,10 +8,10 @@
 * path:      /tests/djinterp/c/container/map/min_enum_map_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./min_enum_map_tests.h"  // corresponding header
 // djinterp
-#include "./min_enum_map_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -27,10 +27,14 @@ d_tests_min_enum_map_run_all
   This function aggregates all test categories and returns a complete
   test tree for execution by the test framework.
 */
-bool d_tests_min_enum_map_run_all(struct dj_test_suite* _suite)
+bool
+d_tests_min_enum_map_run_all(
+    struct dj_test_suite* _suite
+)
 {
     // create master test group
-    d_test_suite_block(_suite, "min_enum_map Module Tests");
+    d_test_suite_block(_suite,
+                       "min_enum_map Module Tests");
 
     // add all test categories
     d_tests_min_enum_map_core_all(_suite);

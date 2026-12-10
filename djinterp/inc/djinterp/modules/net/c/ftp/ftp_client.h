@@ -34,11 +34,41 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_client.h"
+*     struct dj_ftp_options o;
+*     d_ftp_options_init(&o);
+*     o.user = "anna";  o.password = secret;
+*     d_ftp_client_init(&client, &o);
+*     if (d_ftp_client_connect(&client, "ftp.example.com",
+*                              D_FTP_PORT_CONTROL) == D_FTP_OK &&
+*         d_ftp_client_login(&client) == D_FTP_OK)
+*         d_ftp_client_retrieve(&client, "/pub/file", sink, context);
+*     d_ftp_client_quit(&client);
+*     d_ftp_client_close(&client);
+*   For FTPS, give the client a security layer with d_ftp_client_set_security
+* before connecting; ftps.h makes one. The client lives in caller storage, and
+* nothing here allocates.
+*
+* OPTIONS
+* -------
+*   The dj_ftp_options it is initialized with (ftp_options.h): credentials,
+* security and data protection, data mode, representation type, verification and
+* timeouts.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ftp.h's D_CFG_FTP_REPLY_SIZE, _INPUT_SIZE, _LINE_SIZE and _CHUNK_SIZE
+* size the client's buffers. Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit
+* integer type, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
+* for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -72,23 +102,23 @@ TABLE OF CONTENTS
     5.  Teardown
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_CLIENT_H
-#define DJINTERP_C_NET_FTP_FTP_CLIENT_H 1
+#ifndef DJINTERP_C_NET_FTP_CLIENT_H
+#define DJINTERP_C_NET_FTP_CLIENT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"           // framework root
-#include "../../config/c/ftp/cfg_ftp.h"                    // D_INTERNAL_FTP_*
-#include "../net_common.h"                   // dj_net_error
-#include "../tcp/tcp.h"                      // dj_tcp_connection
-#include "./ftp_command.h"                   // dj_ftp_command
-#include "./ftp_common.h"                    // dj_ftp_error
-#include "./ftp_listing.h"                   // dj_ftp_listing_format
-#include "./ftp_options.h"                   // dj_ftp_options
-#include "./ftp_reply.h"                     // dj_ftp_reply_parser
-#include "./ftp_security.h"                  // dj_ftp_protection
-#include "../../config/c/cfg_net.h"                          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"      // framework root
+#include "../../config/c/ftp/cfg_ftp.h"  // D_INTERNAL_FTP_*
+#include "../net_common.h"               // dj_net_error
+#include "../tcp/tcp.h"                  // dj_tcp_connection
+#include "./ftp_command.h"               // dj_ftp_command
+#include "./ftp_common.h"                // dj_ftp_error
+#include "./ftp_listing.h"               // dj_ftp_listing_format
+#include "./ftp_options.h"               // dj_ftp_options
+#include "./ftp_reply.h"                 // dj_ftp_reply_parser
+#include "./ftp_security.h"              // dj_ftp_protection
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
@@ -311,7 +341,8 @@ struct dj_ftp_client
  *                      defaults. The strings they point to must outlive the
  *                      client.
  */
-void d_ftp_client_init(
+void
+d_ftp_client_init(
     struct dj_ftp_client*        _client,
     const struct dj_ftp_options* _options
 );
@@ -327,12 +358,12 @@ void d_ftp_client_init(
  * @param[in]     _layer   the state they are given; it must outlive the
  *                         client.
  */
-void d_ftp_client_set_security(
+void
+d_ftp_client_set_security(
     struct dj_ftp_client*             _client,
     const struct dj_ftp_security_ops* _ops,
     void*                             _layer
 );
-
 
 // 3.2    Session
 //------------------------------------------------------------------------------
@@ -355,19 +386,22 @@ void d_ftp_client_set_security(
  *         On failure it is closed again.
  * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for NULL, empty, or overlong
  *         arguments, a client already connected, security options without a
- *         layer, or a layer that checks less than the options require; D_FTP_ERROR_RESOLVE, D_FTP_ERROR_CONNECT, or
- *         D_FTP_ERROR_TIMED_OUT when no connection is made, with the
- *         transport's error in `net_error`; D_FTP_ERROR_TLS for a
- *         failed handshake, with the layer's status in `security_status`;
- *         D_FTP_ERROR_SECURITY if the server refused AUTH while security is
- *         required, or sent plaintext after agreeing to it; the error of
- *         a greeting other than 220; or a control-connection failure.
+ *         layer, or a layer that checks less than the options require;
+ *         D_FTP_ERROR_RESOLVE, D_FTP_ERROR_CONNECT, or D_FTP_ERROR_TIMED_OUT
+ *         when no connection is made, with the transport's error in
+ *         `net_error`; D_FTP_ERROR_TLS for a failed handshake, with the layer's
+ *         status in `security_status`; D_FTP_ERROR_SECURITY if the server
+ *         refused AUTH while security is required, or sent plaintext after
+ *         agreeing to it; the error of a greeting other than 220; or a
+ *         control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_connect(
+enum dj_ftp_error
+d_ftp_client_connect(
     struct dj_ftp_client* _client,
     const char*           _host,
     uint16_t              _port
 );
+
 /**
  * @brief Logs in, then sets up data protection and session options.
  *
@@ -387,10 +421,10 @@ enum dj_ftp_error d_ftp_client_connect(
  *         refused PBSZ or PROT P while security is required; or a
  *         control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_login(
+enum dj_ftp_error
+d_ftp_client_login(
     struct dj_ftp_client* _client
 );
-
 
 // 3.3    Commands
 //------------------------------------------------------------------------------
@@ -414,26 +448,27 @@ enum dj_ftp_error d_ftp_client_login(
  *         that cannot be sent; D_FTP_ERROR_BAD_SEQUENCE when not connected;
  *         or a control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_command(
+enum dj_ftp_error
+d_ftp_client_command(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
 
-
 // 3.4    Transfers
 //------------------------------------------------------------------------------
-// Each transfer opens a data connection as the options' data_mode says,
-// sending TYPE first if it has not been sent, and secures it with the layer
-// while PROT P is in force. Each needs a logged-in client, and returns D_FTP_OK only once
-// all the data has moved and the server has confirmed it. Failing, it
-// returns the first error: D_FTP_ERROR_BAD_SEQUENCE when not logged in;
+// Each transfer opens a data connection as the options' data_mode says, sending
+// TYPE first if it has not been sent, and secures it with the layer while PROT
+// P is in force. Each needs a logged-in client, and returns D_FTP_OK only once
+// all the data has moved and the server has confirmed it. Failing, it returns
+// the first error: D_FTP_ERROR_BAD_SEQUENCE when not logged in;
 // D_FTP_ERROR_INVALID_ARGUMENT for NULL or empty arguments; the error of a
 // refused command or of the final reply; the callback's own error, which
 // abandons the transfer; D_FTP_ERROR_DATA_CONNECTION or D_FTP_ERROR_TIMED_OUT
 // for a data connection that could not be made or failed; D_FTP_ERROR_TLS for
 // the layer failing on it, or a secured stream that ended without its close
-// (TLS's close_notify); or a control-connection failure. `reply` holds the last reply read.
+// (TLS's close_notify); or a control-connection failure. `reply` holds the last
+// reply read.
 /**
  * @brief Downloads a file (RETR) into a sink.
  *
@@ -446,12 +481,14 @@ enum dj_ftp_error d_ftp_client_command(
  * @param[in]     _context passed to `_sink`.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_retrieve(
+enum dj_ftp_error
+d_ftp_client_retrieve(
     struct dj_ftp_client* _client,
     const char*           _path,
     dj_ftp_sink_fn        _sink,
     void*                 _context
 );
+
 /**
  * @brief Uploads a file (STOR) from a source.
  *
@@ -465,12 +502,14 @@ enum dj_ftp_error d_ftp_client_retrieve(
  * @param[in]     _context passed to `_source`.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_store(
+enum dj_ftp_error
+d_ftp_client_store(
     struct dj_ftp_client* _client,
     const char*           _path,
     dj_ftp_source_fn      _source,
     void*                 _context
 );
+
 /**
  * @brief Lists a directory into a sink: MLSD where the server offers it,
  *        LIST otherwise.
@@ -487,14 +526,14 @@ enum dj_ftp_error d_ftp_client_store(
  *                            be NULL.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_list(
+enum dj_ftp_error
+d_ftp_client_list(
     struct dj_ftp_client*       _client,
     const char*                 _path,
     dj_ftp_sink_fn              _sink,
     void*                       _context,
     enum dj_ftp_listing_format* _out_format
 );
-
 
 // 3.5    Teardown
 //------------------------------------------------------------------------------
@@ -507,13 +546,23 @@ enum dj_ftp_error d_ftp_client_list(
  *         D_FTP_ERROR_BAD_SEQUENCE when not connected; or
  *         D_FTP_ERROR_INVALID_ARGUMENT for a NULL client.
  */
-enum dj_ftp_error d_ftp_client_quit(
+enum dj_ftp_error
+d_ftp_client_quit(
     struct dj_ftp_client* _client
 );
+
 // d_ftp_client_close() closes every connection at once, sending nothing, to
 // abandon a session; the client may connect again. NULL is ignored, and
 // closing twice is harmless.
-void d_ftp_client_close(
+/**
+ * @brief Closes every connection at once, sending nothing, to abandon a
+ *        session; the client may connect again.
+ *
+ * @param[in,out] _client  the client; NULL is ignored, and closing twice is
+ *                         harmless.
+ */
+void
+d_ftp_client_close(
     struct dj_ftp_client* _client
 );
 
@@ -525,4 +574,4 @@ D_EXTERN_C_END
     #error "ftp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_FTP_FTP_CLIENT_H
+#endif  // DJINTERP_C_NET_FTP_CLIENT_H

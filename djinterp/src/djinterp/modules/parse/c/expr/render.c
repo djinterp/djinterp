@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -36,17 +36,32 @@
 
 // task kinds: a node; text as given; an infix operator's spelling, spaced;
 // a prefix operator's spelling, guarded against fusion
+// D_INTERNAL_RENDER_NODE
+//   constant: a task that renders a node.
 #define D_INTERNAL_RENDER_NODE          1u
+// D_INTERNAL_RENDER_TEXT
+//   constant: a task that writes text as given.
 #define D_INTERNAL_RENDER_TEXT          2u
+// D_INTERNAL_RENDER_INFIX
+//   constant: a task that writes an infix operator's spelling, spaced.
 #define D_INTERNAL_RENDER_INFIX         3u
+// D_INTERNAL_RENDER_PREFIX
+//   constant: a task that writes a prefix operator's spelling, guarded against
+// fusion.
 #define D_INTERNAL_RENDER_PREFIX        4u
 
 // node task flags: BRACKET, the node is to be bracketed; WRITTEN, its
 // brackets are written already, so it is not bracketed again
+// D_INTERNAL_RENDER_BRACKET
+//   constant: the task's node is written in its brackets.
 #define D_INTERNAL_RENDER_BRACKET       0x01u
+// D_INTERNAL_RENDER_WRITTEN
+//   constant: the task has written its text.
 #define D_INTERNAL_RENDER_WRITTEN       0x02u
 
 // the task stack's own room before it needs the heap
+// D_INTERNAL_RENDER_TASKS
+//   constant: the tasks a rendering holds on its own stack before it allocates.
 #define D_INTERNAL_RENDER_TASKS   128u
 
 // dj_internal_render_task
@@ -95,11 +110,9 @@ struct dj_internal_render_side
     int32_t                        precedence;
 };
 
-
 //==============================================================================
 // 1.  WRITING
 //==============================================================================
-
 
 /**
  * @brief Whether a character is one an operator's spelling is made of.
@@ -113,7 +126,8 @@ d_internal_render_op_char(
 )
 {
     return ( (_c != '\0') &&
-             (strchr("+-*/^!'=<>|&~%?:.@#$\\", _c) != NULL) );
+             (strchr("+-*/^!'=<>|&~%?:.@#$\\",
+                     _c) != NULL) );
 }
 
 /**
@@ -140,9 +154,11 @@ d_internal_render_emit(
     const size_t length = strlen(_text);
 
     // two operator characters in a row would read as one token
-    if ( (_r->guard) &&
+    if ( (_r->guard)                           &&
          (d_internal_render_op_char(_text[0])) &&
-         (_r->write(_r->write_ctx, " ", 1u) != 1u) )
+         (_r->write(_r->write_ctx,
+                    " ",
+                    1u) != 1u) )
     {
         _r->failed = true;
 
@@ -151,7 +167,10 @@ d_internal_render_emit(
 
     _r->guard = false;
 
-    if (_r->write(_r->write_ctx, _text, length) != length)
+    // a writer that took less than all of it has failed
+    if (_r->write(_r->write_ctx,
+                  _text,
+                  length) != length)
     {
         _r->failed = true;
     }
@@ -172,17 +191,22 @@ d_internal_render_atom(
     uint32_t                     _node
 )
 {
-    const struct dj_parse_expr_node* node = &_r->term->nodes[_node];
-    const struct dj_parse_expr_render_options* o = _r->options;
-    char                             value[16];
-    size_t                           end = 0u;
+    const struct dj_parse_expr_node*           node = &_r->term->nodes[_node];
+    const struct dj_parse_expr_render_options* o    = _r->options;
+    size_t                                     end  = 0u;
 
     // the language's own writer
-    if ( (o) && (o->atom) )
+    if ( (o) &&
+         (o->atom) )
     {
         _r->guard = false;
 
-        if (!o->atom(o->atom_ctx, _r->term, _node, _r->write, _r->write_ctx))
+        // the writer's refusal fails the rendering
+        if (!o->atom(o->atom_ctx,
+                     _r->term,
+                     _node,
+                     _r->write,
+                     _r->write_ctx))
         {
             _r->failed = true;
         }
@@ -192,11 +216,14 @@ d_internal_render_atom(
 
     // its text, where the text is given and holds its span: an empty span,
     // awk's empty block read raw, is empty text
-    if ( (o)                                                           &&
-         (o->text)                                                     &&
-         (!d_ckd_add(&end, (size_t)node->offset, (size_t)node->length)) &&
+    if ( (o)                                &&
+         (o->text)                          &&
+         (!d_ckd_add(&end,
+                     (size_t)node->offset,
+                     (size_t)node->length)) &&
          (end <= o->text_length) )
     {
+        // an empty span writes nothing
         if (node->length == 0u)
         {
             _r->guard = false;
@@ -207,9 +234,13 @@ d_internal_render_atom(
         _r->guard = ( (_r->guard) &&
                       (d_internal_render_op_char(o->text[node->offset])) );
 
+        // a space where two operator characters would join, then the text
         if ( ( (_r->guard) &&
-               (_r->write(_r->write_ctx, " ", 1u) != 1u) )              ||
-             (_r->write(_r->write_ctx, o->text + node->offset,
+               (_r->write(_r->write_ctx,
+                          " ",
+                          1u) != 1u) )              ||
+             (_r->write(_r->write_ctx,
+                        o->text + node->offset,
                         (size_t)node->length) != (size_t)node->length) )
         {
             _r->failed = true;
@@ -220,17 +251,21 @@ d_internal_render_atom(
         return;
     }
 
-    (void)snprintf(value, sizeof(value), "%lu", (unsigned long)node->first);
-    d_internal_render_emit(_r, value);
+    char value[16] = {0};
+
+    (void)snprintf(value,
+                   sizeof(value),
+                   "%lu",
+                   (unsigned long)node->first);
+    d_internal_render_emit(_r,
+                           value);
 
     return;
 }
 
-
 //==============================================================================
 // 2.  THE TASK STACK
 //==============================================================================
-
 
 /**
  * @brief Pushes a task.
@@ -259,9 +294,13 @@ d_internal_render_push(
         size_t elements = 0u;
         size_t bytes    = 0u;
 
-        if ( (d_ckd_mul(&elements, (size_t)_r->capacity, 2u))        ||
-             (elements > (size_t)0xFFFFFFFFu)                        ||
-             (d_ckd_mul(&bytes, elements,
+        // double the stack, its size checked for overflow
+        if ( (d_ckd_mul(&elements,
+                        (size_t)_r->capacity,
+                        2u))                  ||
+             (elements > (size_t)0xFFFFFFFFu) ||
+             (d_ckd_mul(&bytes,
+                        elements,
                         sizeof(struct dj_internal_render_task))) )
         {
             _r->failed = true;
@@ -271,8 +310,10 @@ d_internal_render_push(
 
         void* grown = (_r->tasks == _r->local)
                       ? malloc(bytes)
-                      : realloc(_r->tasks, bytes);
+                      : realloc(_r->tasks,
+                                bytes);
 
+        // no memory to grow into
         if (!grown)
         {
             _r->failed = true;
@@ -280,9 +321,11 @@ d_internal_render_push(
             return;
         }
 
+        // the first growth copies the stack out of its local room
         if (_r->tasks == _r->local)
         {
-            memcpy(grown, _r->local,
+            memcpy(grown,
+                   _r->local,
                    (size_t)_r->count * sizeof(struct dj_internal_render_task));
         }
 
@@ -342,16 +385,19 @@ d_internal_render_push_text(
     const char*                  _text
 )
 {
-    d_internal_render_push(_r, D_INTERNAL_RENDER_TEXT, 0u, 0u, _text, false);
+    d_internal_render_push(_r,
+                           D_INTERNAL_RENDER_TEXT,
+                           0u,
+                           0u,
+                           _text,
+                           false);
 
     return;
 }
 
-
 //==============================================================================
 // 3.  BRACKETS
 //==============================================================================
-
 
 /**
  * @brief The operator a node's text begins with an operand of, as the
@@ -371,17 +417,21 @@ d_internal_render_left_side(
     const struct dj_parse_expr_node* node = &_r->term->nodes[_node];
     const struct dj_parse_expr_op*   op   =
         (node->kind == D_PARSE_EXPR_NODE_APPLY)
-        ? d_parse_expr_find_op(_r->sig, node->op)
+        ? d_parse_expr_find_op(_r->sig,
+                               node->op)
         : NULL;
 
-    memset(_side, 0, sizeof(*_side));
+    memset(_side,
+           0,
+           sizeof(*_side));
 
     // a chain's join is open as its first link is
     while ( (op) &&
             ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u) )
     {
         node = &_r->term->nodes[_r->term->args[node->first]];
-        op   = d_parse_expr_find_op(_r->sig, node->op);
+        op   = d_parse_expr_find_op(_r->sig,
+                                    node->op);
     }
 
     // a leaf, a hole, a prefix operator and a mixfix one with no lead begin
@@ -418,21 +468,25 @@ d_internal_render_right_side(
     struct dj_internal_render_side*    _side
 )
 {
-    const struct dj_parse_expr_node* node = &_r->term->nodes[_node];
-    const struct dj_parse_expr_op*   op   =
+    const struct dj_parse_expr_node* node  = &_r->term->nodes[_node];
+    const struct dj_parse_expr_op*   op    =
         (node->kind == D_PARSE_EXPR_NODE_APPLY)
-        ? d_parse_expr_find_op(_r->sig, node->op)
+        ? d_parse_expr_find_op(_r->sig,
+                               node->op)
         : NULL;
     bool                             chain = false;
 
-    memset(_side, 0, sizeof(*_side));
+    memset(_side,
+           0,
+           sizeof(*_side));
 
     // a chain's join is open as its links' operator is
     while ( (op) &&
             ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u) )
     {
         node  = &_r->term->nodes[_r->term->args[node->first + 1u]];
-        op    = d_parse_expr_find_op(_r->sig, node->op);
+        op    = d_parse_expr_find_op(_r->sig,
+                                     node->op);
         chain = true;
     }
 
@@ -453,7 +507,8 @@ d_internal_render_right_side(
     _side->kind       =
         (op->form == D_PARSE_EXPR_FORM_PREFIX) ? D_INTERNAL_EXPR_FRAME_PREFIX
       : (op->form == D_PARSE_EXPR_FORM_MIXFIX) ? D_INTERNAL_EXPR_FRAME_TAIL
-      : ( (chain) || (op->assoc == D_PARSE_EXPR_ASSOC_CHAIN) )
+      : ( (chain) ||
+          (op->assoc == D_PARSE_EXPR_ASSOC_CHAIN) )
                                                ? D_INTERNAL_EXPR_FRAME_CHAIN
       : ((op->flags & D_PARSE_EXPR_OP_FLATTEN) != 0u)
                                                ? D_INTERNAL_EXPR_FRAME_FLAT
@@ -512,16 +567,23 @@ d_internal_render_closes_right(
     uint32_t                           _child
 )
 {
-    struct dj_internal_render_side parent;
-    struct dj_internal_render_side side;
+    struct dj_internal_render_side parent = {0};
+    struct dj_internal_render_side side = {0};
 
-    d_internal_render_right_side(_r, _parent, &parent);
-    d_internal_render_left_side(_r, _child, &side);
+    d_internal_render_right_side(_r,
+                                 _parent,
+                                 &parent);
+    d_internal_render_left_side(_r,
+                                _child,
+                                &side);
 
     return ( (parent.op) &&
              (side.op)   &&
-             (d_internal_expr_decide(parent.kind, parent.precedence,
-                                     parent.assoc, parent.op, side.op,
+             (d_internal_expr_decide(parent.kind,
+                                     parent.precedence,
+                                     parent.assoc,
+                                     parent.op,
+                                     side.op,
                                      side.postfix) !=
               D_INTERNAL_EXPR_STOP) );
 }
@@ -552,11 +614,14 @@ d_internal_render_left_needs(
 {
     uint32_t node = _child;
 
+    // walk down the right edge of the operand on the left
     while (node != D_PARSE_EXPR_NO_NODE)
     {
-        struct dj_internal_render_side side;
+        struct dj_internal_render_side side = {0};
 
-        d_internal_render_right_side(_r, node, &side);
+        d_internal_render_right_side(_r,
+                                     node,
+                                     &side);
 
         // a closed edge: nothing open to take the operator
         if (!side.op)
@@ -564,17 +629,25 @@ d_internal_render_left_needs(
             return false;
         }
 
-        if (d_internal_expr_decide(side.kind, side.precedence, side.assoc,
-                                   side.op, _op, _postfix) !=
+        // an operator there that would take the operand away needs brackets
+        if (d_internal_expr_decide(side.kind,
+                                   side.precedence,
+                                   side.assoc,
+                                   side.op,
+                                   _op,
+                                   _postfix) !=
             D_INTERNAL_EXPR_REDUCE)
         {
             return true;
         }
 
-        const uint32_t last = d_internal_render_last_child(_r, node);
+        const uint32_t last = d_internal_render_last_child(_r,
+                                                           node);
 
         node = ( (last == D_PARSE_EXPR_NO_NODE) ||
-                 (d_internal_render_closes_right(_r, node, last)) )
+                 (d_internal_render_closes_right(_r,
+                                                 node,
+                                                 last)) )
                ? D_PARSE_EXPR_NO_NODE
                : last;
     }
@@ -611,11 +684,14 @@ d_internal_render_right_needs(
 {
     uint32_t node = _child;
 
+    // walk down the left edge of the operand on the right
     while (node != D_PARSE_EXPR_NO_NODE)
     {
-        struct dj_internal_render_side side;
+        struct dj_internal_render_side side = {0};
 
-        d_internal_render_left_side(_r, node, &side);
+        d_internal_render_left_side(_r,
+                                    node,
+                                    &side);
 
         // a closed edge: nothing arrives to take the parent's operand
         if (!side.op)
@@ -623,7 +699,12 @@ d_internal_render_right_needs(
             return false;
         }
 
-        if (d_internal_expr_decide(_kind, _precedence, _assoc, _op, side.op,
+        // an operator there that would take the operand away needs brackets
+        if (d_internal_expr_decide(_kind,
+                                   _precedence,
+                                   _assoc,
+                                   _op,
+                                   side.op,
                                    side.postfix) != D_INTERNAL_EXPR_STOP)
         {
             return true;
@@ -639,12 +720,17 @@ d_internal_render_right_needs(
         }
 
         const uint32_t first = _r->term->args[n->first];
-        struct dj_internal_render_side inner;
+        struct dj_internal_render_side inner = {0};
 
-        d_internal_render_right_side(_r, first, &inner);
+        d_internal_render_right_side(_r,
+                                     first,
+                                     &inner);
         node = ( (inner.op) &&
-                 (d_internal_expr_decide(inner.kind, inner.precedence,
-                                         inner.assoc, inner.op, side.op,
+                 (d_internal_expr_decide(inner.kind,
+                                         inner.precedence,
+                                         inner.assoc,
+                                         inner.op,
+                                         side.op,
                                          side.postfix) !=
                   D_INTERNAL_EXPR_REDUCE) )
                ? D_PARSE_EXPR_NO_NODE
@@ -686,8 +772,10 @@ d_internal_render_token_ambiguous(
     }
     else if (_op)
     {
+        // the roles that make the operator's spelling an operand too
         for (uint32_t i = 0u; i < _r->sig->role_count; ++i)
         {
+            // a prefix role of this operator
             if ( (_r->sig->roles[i].kind == D_PARSE_EXPR_ROLE_OP)       &&
                  (_r->sig->roles[i].position == D_PARSE_EXPR_OPERAND)   &&
                  (_r->sig->roles[i].op == _op->id) )
@@ -700,11 +788,15 @@ d_internal_render_token_ambiguous(
     }
 
     const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_r->sig, cls, D_PARSE_EXPR_OPERATOR, &count);
+        d_parse_expr_find_roles(_r->sig,
+                                cls,
+                                D_PARSE_EXPR_OPERATOR,
+                                &count);
 
     // a role a preceding space does not turn off
     for (uint32_t i = 0u; i < count; ++i)
     {
+        // a role that is not adjacent-only makes the token ambiguous
         if ((roles[i].flags & D_PARSE_EXPR_ROLE_ADJACENT) == 0u)
         {
             return true;
@@ -737,9 +829,12 @@ d_internal_render_starts_ambiguous(
         const struct dj_parse_expr_node* n  = &_r->term->nodes[node];
         const struct dj_parse_expr_op*   op =
             (n->kind == D_PARSE_EXPR_NODE_APPLY)
-            ? d_parse_expr_find_op(_r->sig, n->op)
+            ? d_parse_expr_find_op(_r->sig,
+                                   n->op)
             : NULL;
 
+        // an operand that opens with an operator a reader could take for this
+        // one
         if ( (op)                                               &&
              ((n->flags & D_PARSE_EXPR_NODE_ROWS) == 0u)        &&
              (op->form != D_PARSE_EXPR_FORM_PREFIX)             &&
@@ -752,15 +847,15 @@ d_internal_render_starts_ambiguous(
             continue;
         }
 
-        return d_internal_render_token_ambiguous(_r, n, op);
+        return d_internal_render_token_ambiguous(_r,
+                                                 n,
+                                                 op);
     }
 }
-
 
 //==============================================================================
 // 4.  EXPANSION
 //==============================================================================
-
 
 /**
  * @brief Pushes a part's or a separator's spelling, spaced as a word where
@@ -782,10 +877,6 @@ d_internal_render_push_part(
     bool                         _after
 )
 {
-    const bool word = ( (_text) &&
-                        ( ( (_text[0] >= 'a') && (_text[0] <= 'z') ) ||
-                          ( (_text[0] >= 'A') && (_text[0] <= 'Z') ) ) );
-
     // nothing spelled
     if ( (!_text) ||
          (_text[0] == '\0') )
@@ -793,18 +884,29 @@ d_internal_render_push_part(
         return;
     }
 
+    const bool word = ( (_text) &&
+                        ( ( (_text[0] >= 'a') &&
+                            (_text[0] <= 'z') ) ||
+                          ( (_text[0] >= 'A') &&
+                            (_text[0] <= 'Z') ) ) );
+
+    // a space after the part where a word or the caller asks for it
     if ( (word) ||
          (_after) )
     {
-        d_internal_render_push_text(_r, " ");
+        d_internal_render_push_text(_r,
+                                    " ");
     }
 
-    d_internal_render_push_text(_r, _text);
+    d_internal_render_push_text(_r,
+                                _text);
 
+    // a space before a word that follows something
     if ( (word) &&
          (_before) )
     {
-        d_internal_render_push_text(_r, " ");
+        d_internal_render_push_text(_r,
+                                    " ");
     }
 
     return;
@@ -827,14 +929,15 @@ d_internal_render_infix(
 {
     const uint32_t* c    = &_r->term->args[_n->first];
     const bool      word = ((_op->flags & D_PARSE_EXPR_OP_WORD) != 0u);
-    const bool      bare = ( ((_n->flags & D_PARSE_EXPR_NODE_JUXTAPOSED) != 0u)
-                             && ( (!_op->spelling) ||
-                                  (_op->spelling[0] == '\0') ) );
+    const bool      bare =
+        ( ((_n->flags & D_PARSE_EXPR_NODE_JUXTAPOSED) != 0u) &&
+          ( (!_op->spelling) ||
+            (_op->spelling[0] == '\0') ) );
     const uint8_t   kind =
         (_op->assoc == D_PARSE_EXPR_ASSOC_CHAIN) ? D_INTERNAL_EXPR_FRAME_CHAIN
       : ((_op->flags & D_PARSE_EXPR_OP_FLATTEN) != 0u)
-                                               ? D_INTERNAL_EXPR_FRAME_FLAT
-                                               : D_INTERNAL_EXPR_FRAME_INFIX;
+                                                 ? D_INTERNAL_EXPR_FRAME_FLAT
+                                                 : D_INTERNAL_EXPR_FRAME_INFIX;
 
     // last first; each operand bracketed by the rule of each side it has
     for (uint32_t i = _n->count; i > 0u; --i)
@@ -842,28 +945,43 @@ d_internal_render_infix(
         const uint32_t child   = c[i - 1u];
         bool           bracket = false;
 
+        // an operand after the first may need brackets on its left
         if (i > 1u)
         {
-            bracket = ( (d_internal_render_right_needs(_r, kind, _op,
+            bracket = ( (d_internal_render_right_needs(_r,
+                                                       kind,
+                                                       _op,
                                                        _op->precedence,
-                                                       _op->assoc, child)) ||
+                                                       _op->assoc,
+                                                       child)) ||
                         ( (bare) &&
-                          (d_internal_render_starts_ambiguous(_r, child)) ) );
+                          (d_internal_render_starts_ambiguous(_r,
+                                                              child)) ) );
         }
 
+        // and one before the last on its right
         if (i < _n->count)
         {
             bracket = ( (bracket) ||
-                        (d_internal_render_left_needs(_r, _op, false,
+                        (d_internal_render_left_needs(_r,
+                                                      _op,
+                                                      false,
                                                       child)) );
         }
 
-        d_internal_render_push_node(_r, child, bracket);
+        d_internal_render_push_node(_r,
+                                    child,
+                                    bracket);
 
+        // the operator between each pair of operands
         if (i > 1u)
         {
-            d_internal_render_push(_r, D_INTERNAL_RENDER_INFIX, 0u, 0u,
-                                   (bare) ? "" : _op->spelling, word);
+            d_internal_render_push(_r,
+                                   D_INTERNAL_RENDER_INFIX,
+                                   0u,
+                                   0u,
+                                   (bare) ? "" : _op->spelling,
+                                   word);
         }
     }
 
@@ -890,22 +1008,27 @@ d_internal_render_chain(
     const struct dj_parse_expr_node* join  = _n;
     const struct dj_parse_expr_op*   after = NULL;
 
+    // each joined chain, as long as the rendering holds
     while ( (!_r->failed) &&
             (join) )
     {
-        const uint32_t* c    = &_r->term->args[join->first];
-        const struct dj_parse_expr_node* down =
-            &_r->term->nodes[c[0]];
-        const bool      more = ((down->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u);
+        const uint32_t*                  c    = &_r->term->args[join->first];
+        const struct dj_parse_expr_node* down = &_r->term->nodes[c[0]];
+        const bool                       more =
+            ((down->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u);
 
+        // each link's operand and operator, last first
         for (uint32_t i = join->count; i > ((more) ? 1u : 0u); --i)
         {
-            const struct dj_parse_expr_node* link =
+            const struct dj_parse_expr_node* link  =
                 &_r->term->nodes[c[i - 1u]];
-            const struct dj_parse_expr_op*   op   =
-                d_parse_expr_find_op(_r->sig, link->op);
-            const uint32_t right = _r->term->args[link->first + 1u];
+            const struct dj_parse_expr_op*   op    =
+                d_parse_expr_find_op(_r->sig,
+                                     link->op);
+            const uint32_t                   right =
+                _r->term->args[link->first + 1u];
 
+            // a link with no operator is a broken term
             if (!op)
             {
                 _r->failed = true;
@@ -914,14 +1037,23 @@ d_internal_render_chain(
             }
 
             d_internal_render_push_node(
-                _r, right,
-                ( (d_internal_render_right_needs(
-                       _r, D_INTERNAL_EXPR_FRAME_CHAIN, op, op->precedence,
-                       D_PARSE_EXPR_ASSOC_CHAIN, right)) ||
+                _r,
+                right,
+                ( (d_internal_render_right_needs(_r,
+                                                 D_INTERNAL_EXPR_FRAME_CHAIN,
+                                                 op,
+                                                 op->precedence,
+                                                 D_PARSE_EXPR_ASSOC_CHAIN,
+                                                 right)) ||
                   ( (after) &&
-                    (d_internal_render_left_needs(_r, after, false,
+                    (d_internal_render_left_needs(_r,
+                                                  after,
+                                                  false,
                                                   right)) ) ));
-            d_internal_render_push(_r, D_INTERNAL_RENDER_INFIX, 0u, 0u,
+            d_internal_render_push(_r,
+                                   D_INTERNAL_RENDER_INFIX,
+                                   0u,
+                                   0u,
                                    op->spelling,
                                    ((op->flags & D_PARSE_EXPR_OP_WORD) != 0u));
 
@@ -933,9 +1065,12 @@ d_internal_render_chain(
             {
                 const uint32_t left = _r->term->args[link->first];
 
-                d_internal_render_push_node(
-                    _r, left, d_internal_render_left_needs(_r, op, false,
-                                                           left));
+                d_internal_render_push_node(_r,
+                                            left,
+                                            d_internal_render_left_needs(_r,
+                                                                         op,
+                                                                         false,
+                                                                         left));
             }
         }
 
@@ -960,60 +1095,82 @@ d_internal_render_mixfix(
     const struct dj_parse_expr_op*   _op
 )
 {
-    const struct dj_parse_expr_mixfix* m      = &_op->mixfix;
-    const uint32_t*                    c      = &_r->term->args[_n->first];
-    const uint32_t                     lead   = (m->lead) ? 1u : 0u;
-    const uint32_t                     tail   = (m->tail) ? 1u : 0u;
-    const uint32_t                     holes  = (uint32_t)m->parts - 1u -
-                                                ((m->list_hole) ? 1u : 0u);
-    const uint32_t                     items  =
+    const struct dj_parse_expr_mixfix* m     = &_op->mixfix;
+    const uint32_t*                    c     = &_r->term->args[_n->first];
+    const uint32_t                     lead  = (m->lead) ? 1u : 0u;
+    const uint32_t                     tail  = (m->tail) ? 1u : 0u;
+    const uint32_t                     holes = (uint32_t)m->parts - 1u -
+                                               ((m->list_hole) ? 1u : 0u);
+    const uint32_t                     items =
         _n->count - lead - tail - ((m->list_hole) ? holes : 0u);
-    uint32_t                           at     = _n->count;
+    uint32_t                           at    = _n->count;
 
     // the tail, then each part and the hole before it, last first
     if (tail)
     {
         --at;
         d_internal_render_push_node(
-            _r, c[at],
-            d_internal_render_right_needs(_r, D_INTERNAL_EXPR_FRAME_TAIL, _op,
-                                          _op->precedence, _op->assoc,
+            _r,
+            c[at],
+            d_internal_render_right_needs(_r,
+                                          D_INTERNAL_EXPR_FRAME_TAIL,
+                                          _op,
+                                          _op->precedence,
+                                          _op->assoc,
                                           c[at]));
     }
 
+    // each part and the hole before it, last first
     for (uint32_t k = m->parts; k > 1u; --k)
     {
-        d_internal_render_push_part(_r, m->part_spelling[k - 1u], true,
+        d_internal_render_push_part(_r,
+                                    m->part_spelling[k - 1u],
+                                    true,
                                     false);
 
         // the list hole lies between parts 0 and 1
         if ( (k == 2u) &&
              (m->list_hole) )
         {
+            // the list's items, last first
             for (uint32_t i = items; i > 0u; --i)
             {
-                d_internal_render_push_node(_r, c[--at], false);
+                d_internal_render_push_node(_r,
+                                            c[--at],
+                                            false);
 
+                // a separator between items
                 if (i > 1u)
                 {
-                    d_internal_render_push_part(_r, m->separator_spelling,
-                                                false, true);
+                    d_internal_render_push_part(_r,
+                                                m->separator_spelling,
+                                                false,
+                                                true);
                 }
             }
         }
         else
         {
-            d_internal_render_push_node(_r, c[--at], false);
+            d_internal_render_push_node(_r,
+                                        c[--at],
+                                        false);
         }
     }
 
-    d_internal_render_push_part(_r, m->part_spelling[0],
-                                (lead == 1u), false);
+    d_internal_render_push_part(_r,
+                                m->part_spelling[0],
+                                (lead == 1u),
+                                false);
 
+    // the leading operand, where there is one
     if (lead)
     {
-        d_internal_render_push_node(
-            _r, c[0], d_internal_render_left_needs(_r, _op, true, c[0]));
+        d_internal_render_push_node(_r,
+                                    c[0],
+                                    d_internal_render_left_needs(_r,
+                                                                 _op,
+                                                                 true,
+                                                                 c[0]));
     }
 
     return;
@@ -1034,10 +1191,12 @@ d_internal_render_rows(
     const struct dj_parse_expr_mixfix* m = NULL;
 
     // the list operator whose rows these are
-    for (uint32_t i = 0u; ( (i < _r->sig->op_count) && (!m) ); ++i)
+    for (uint32_t i = 0u; ( (i < _r->sig->op_count) &&
+                            (!m) ); ++i)
     {
         const struct dj_parse_expr_op* op = &_r->sig->ops[i];
 
+        // the mixfix whose list hole holds these rows
         if ( (op->form == D_PARSE_EXPR_FORM_MIXFIX) &&
              (op->mixfix.list_hole)                 &&
              (op->mixfix.rows_op == _n->op) )
@@ -1046,6 +1205,7 @@ d_internal_render_rows(
         }
     }
 
+    // no such mixfix is a broken term
     if (!m)
     {
         _r->failed = true;
@@ -1053,33 +1213,113 @@ d_internal_render_rows(
         return;
     }
 
-    d_internal_render_push_part(_r, m->part_spelling[1], false, false);
+    d_internal_render_push_part(_r,
+                                m->part_spelling[1],
+                                false,
+                                false);
 
+    // each row, last first
     for (uint32_t r = _n->count; r > 0u; --r)
     {
         const struct dj_parse_expr_node* row =
             &_r->term->nodes[_r->term->args[_n->first + r - 1u]];
 
+        // each item of the row, last first
         for (uint32_t i = row->count; i > 0u; --i)
         {
-            d_internal_render_push_node(
-                _r, _r->term->args[row->first + i - 1u], false);
+            d_internal_render_push_node(_r,
+                                        _r->term->args[row->first + i - 1u],
+                                        false);
 
+            // a separator between items
             if (i > 1u)
             {
-                d_internal_render_push_part(_r, m->separator_spelling,
-                                            false, true);
+                d_internal_render_push_part(_r,
+                                            m->separator_spelling,
+                                            false,
+                                            true);
             }
         }
 
+        // a row separator between rows
         if (r > 1u)
         {
-            d_internal_render_push_part(_r, m->row_separator_spelling,
-                                        false, true);
+            d_internal_render_push_part(_r,
+                                        m->row_separator_spelling,
+                                        false,
+                                        true);
         }
     }
 
-    d_internal_render_push_part(_r, m->part_spelling[0], false, false);
+    d_internal_render_push_part(_r,
+                                m->part_spelling[0],
+                                false,
+                                false);
+
+    return;
+}
+
+/**
+ * @brief Expands a prefix operator's node: its spelling, then its operand,
+ *        bracketed where it must be.
+ *
+ * @param[in,out] _r   the renderer.
+ * @param[in]     _n   the node.
+ * @param[in]     _op  its operator.
+ */
+static void
+d_internal_render_prefix(
+    struct dj_internal_renderer*     _r,
+    const struct dj_parse_expr_node* _n,
+    const struct dj_parse_expr_op*   _op
+)
+{
+    const uint32_t child = _r->term->args[_n->first];
+
+    d_internal_render_push_node(
+        _r,
+        child,
+        d_internal_render_right_needs(_r,
+                                      D_INTERNAL_EXPR_FRAME_PREFIX,
+                                      _op,
+                                      _op->precedence,
+                                      _op->assoc,
+                                      child));
+    d_internal_render_push(_r,
+                           D_INTERNAL_RENDER_PREFIX,
+                           0u,
+                           0u,
+                           _op->spelling,
+                           ((_op->flags & D_PARSE_EXPR_OP_WORD) != 0u));
+
+    return;
+}
+
+/**
+ * @brief Expands a postfix operator's node: its operand, bracketed where it
+ *        must be, then its spelling.
+ *
+ * @param[in,out] _r   the renderer.
+ * @param[in]     _n   the node.
+ * @param[in]     _op  its operator.
+ */
+static void
+d_internal_render_postfix(
+    struct dj_internal_renderer*     _r,
+    const struct dj_parse_expr_node* _n,
+    const struct dj_parse_expr_op*   _op
+)
+{
+    const uint32_t child = _r->term->args[_n->first];
+
+    d_internal_render_push_text(_r,
+                                _op->spelling);
+    d_internal_render_push_node(_r,
+                                child,
+                                d_internal_render_left_needs(_r,
+                                                             _op,
+                                                             true,
+                                                             child));
 
     return;
 }
@@ -1108,39 +1348,52 @@ d_internal_render_node(
          ( ((_task->flags & D_INTERNAL_RENDER_BRACKET) != 0u) ||
            ((n->flags & keep) != 0u) ) )
     {
-        d_internal_render_push_text(_r, _r->close);
-        d_internal_render_push(_r, D_INTERNAL_RENDER_NODE, _task->node,
-                               D_INTERNAL_RENDER_WRITTEN, NULL, false);
-        d_internal_render_push_text(_r, _r->open);
+        d_internal_render_push_text(_r,
+                                    _r->close);
+        d_internal_render_push(_r,
+                               D_INTERNAL_RENDER_NODE,
+                               _task->node,
+                               D_INTERNAL_RENDER_WRITTEN,
+                               NULL,
+                               false);
+        d_internal_render_push_text(_r,
+                                    _r->open);
 
         return;
     }
 
+    // a leaf is its atom
     if (n->kind == D_PARSE_EXPR_NODE_LEAF)
     {
-        d_internal_render_atom(_r, _task->node);
+        d_internal_render_atom(_r,
+                               _task->node);
 
         return;
     }
 
     if (n->kind == D_PARSE_EXPR_NODE_HOLE)
     {
-        d_internal_render_emit(_r, ( (_r->options) && (_r->options->hole) )
-                                   ? _r->options->hole
-                                   : "?");
+        d_internal_render_emit(_r,
+                               ( (_r->options) &&
+                                 (_r->options->hole) )
+                               ? _r->options->hole
+                               : "?");
 
         return;
     }
 
-    const struct dj_parse_expr_op* op = d_parse_expr_find_op(_r->sig, n->op);
+    const struct dj_parse_expr_op* op = d_parse_expr_find_op(_r->sig,
+                                                             n->op);
 
     if ((n->flags & D_PARSE_EXPR_NODE_ROWS) != 0u)
     {
-        d_internal_render_rows(_r, n);
+        d_internal_render_rows(_r,
+                               n);
     }
     else if ((n->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
     {
-        d_internal_render_chain(_r, n);
+        d_internal_render_chain(_r,
+                                n);
     }
     else if (!op)
     {
@@ -1148,32 +1401,27 @@ d_internal_render_node(
     }
     else if (op->form == D_PARSE_EXPR_FORM_PREFIX)
     {
-        const uint32_t child = _r->term->args[n->first];
-
-        d_internal_render_push_node(
-            _r, child,
-            d_internal_render_right_needs(_r, D_INTERNAL_EXPR_FRAME_PREFIX,
-                                          op, op->precedence, op->assoc,
-                                          child));
-        d_internal_render_push(_r, D_INTERNAL_RENDER_PREFIX, 0u, 0u,
-                               op->spelling,
-                               ((op->flags & D_PARSE_EXPR_OP_WORD) != 0u));
+        d_internal_render_prefix(_r,
+                                 n,
+                                 op);
     }
     else if (op->form == D_PARSE_EXPR_FORM_POSTFIX)
     {
-        const uint32_t child = _r->term->args[n->first];
-
-        d_internal_render_push_text(_r, op->spelling);
-        d_internal_render_push_node(
-            _r, child, d_internal_render_left_needs(_r, op, true, child));
+        d_internal_render_postfix(_r,
+                                  n,
+                                  op);
     }
     else if (op->form == D_PARSE_EXPR_FORM_INFIX)
     {
-        d_internal_render_infix(_r, n, op);
+        d_internal_render_infix(_r,
+                                n,
+                                op);
     }
     else
     {
-        d_internal_render_mixfix(_r, n, op);
+        d_internal_render_mixfix(_r,
+                                 n,
+                                 op);
     }
 
     return;
@@ -1191,20 +1439,17 @@ d_internal_render_spelled(
     const struct dj_internal_render_task* _task
 )
 {
-    const bool compact =
-        ( (_r->options) &&
-          ((_r->options->flags & D_PARSE_EXPR_RENDER_COMPACT) != 0u) &&
-          (!_task->word) );
-
     // a prefix operator, a word spaced, a symbol guarded against fusion
     if (_task->kind == D_INTERNAL_RENDER_PREFIX)
     {
-        d_internal_render_emit(_r, _task->text);
+        d_internal_render_emit(_r,
+                               _task->text);
         _r->guard = (!_task->word);
 
         if (_task->word)
         {
-            d_internal_render_emit(_r, " ");
+            d_internal_render_emit(_r,
+                                   " ");
         }
 
         return;
@@ -1215,17 +1460,25 @@ d_internal_render_spelled(
     if ( (!_task->text) ||
          (_task->text[0] == '\0') )
     {
-        d_internal_render_emit(_r, " ");
+        d_internal_render_emit(_r,
+                               " ");
 
         return;
     }
 
+    const bool compact =
+        ( (_r->options)                                              &&
+          ((_r->options->flags & D_PARSE_EXPR_RENDER_COMPACT) != 0u) &&
+          (!_task->word) );
+
     if (!compact)
     {
-        d_internal_render_emit(_r, " ");
+        d_internal_render_emit(_r,
+                               " ");
     }
 
-    d_internal_render_emit(_r, _task->text);
+    d_internal_render_emit(_r,
+                           _task->text);
 
     if (compact)
     {
@@ -1233,17 +1486,16 @@ d_internal_render_spelled(
     }
     else
     {
-        d_internal_render_emit(_r, " ");
+        d_internal_render_emit(_r,
+                               " ");
     }
 
     return;
 }
 
-
 //==============================================================================
 // 5.  THE ENTRIES
 //==============================================================================
-
 
 /*
 d_parse_expr_render
@@ -1261,17 +1513,20 @@ d_parse_expr_render(
 )
 {
     // a sealed signature, a node of a term, a writer
-    if ( (!_signature)                                                 ||
-         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u)  ||
-         (!d_parse_expr_term_node(_term, _root))                       ||
+    if ( (!_signature)                                               ||
+         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u) ||
+         (!d_parse_expr_term_node(_term,
+                                  _root))                            ||
          (!_write) )
     {
         return false;
     }
 
-    struct dj_internal_renderer r;
+    struct dj_internal_renderer r = {0};
 
-    memset(&r, 0, sizeof(r));
+    memset(&r,
+           0,
+           sizeof(r));
     r.sig       = _signature;
     r.term      = _term;
     r.options   = _options;
@@ -1298,7 +1553,9 @@ d_parse_expr_render(
         }
     }
 
-    d_internal_render_push_node(&r, _root, false);
+    d_internal_render_push_node(&r,
+                                _root,
+                                false);
 
     while ( (!r.failed) &&
             (r.count > 0u) )
@@ -1307,15 +1564,18 @@ d_parse_expr_render(
 
         if (task.kind == D_INTERNAL_RENDER_NODE)
         {
-            d_internal_render_node(&r, &task);
+            d_internal_render_node(&r,
+                                   &task);
         }
         else if (task.kind == D_INTERNAL_RENDER_TEXT)
         {
-            d_internal_render_emit(&r, task.text);
+            d_internal_render_emit(&r,
+                                   task.text);
         }
         else
         {
-            d_internal_render_spelled(&r, &task);
+            d_internal_render_spelled(&r,
+                                      &task);
         }
     }
 
@@ -1386,15 +1646,18 @@ d_parse_expr_render_buffer(
     size_t                                     _size
 )
 {
-    struct dj_internal_render_buffer b;
+    struct dj_internal_render_buffer b = {0};
 
     b.out    = _out;
     b.size   = (_out) ? _size : 0u;
     b.length = 0u;
 
-    const bool whole = d_parse_expr_render(_signature, _term, _root,
+    const bool whole = d_parse_expr_render(_signature,
+                                           _term,
+                                           _root,
                                            _options,
-                                           d_internal_render_to_buffer, &b);
+                                           d_internal_render_to_buffer,
+                                           &b);
 
     // NUL-terminated where there is room for anything
     if (b.size > 0u)

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -21,15 +21,15 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memmove, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_bytes
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // codec
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"   // dj_ssh_channel
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"    // dj_ssh_error
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"    // dj_ssh_stream
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"   // dj_ssh_session
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"      // dj_ssh_writer
-#include "./sftp_client_internal.h"                         // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // dj_ssh_channel
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"  // dj_ssh_error
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // dj_ssh_stream
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_writer
+#include "./sftp_client_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX
@@ -49,15 +49,24 @@ static const uint64_t PACKET_ROOM = 1024u;
 // 3.  CLIENT
 //==============================================================================
 
-/*
-d_sftp_internal_client_failed
-  File-local: records a stream failure - the connection's error and, over
-the client's own channel, the SSH status beneath it - and returns its
-error. A read of nothing with no error is the stream's end, before the
-reply's: D_NET_ERROR_CLOSED, the stream ended too soon, as
-d_net_read_exactly would say, and the channel's output ended beneath it.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Records a stream failure, and returns its error.
+ *
+ * @param[in,out] _client  the client; keeps the connection's error and, over
+ *                         its own channel, the SSH status beneath it.
+ * @param[in]     _error   the connection's error; D_NET_OK for a read of
+ *                         nothing, the stream's end.
+ * @return D_SFTP_ERROR_CONNECTION_LOST for an ended or lost stream, else the
+ *         error as SFTP's.
+ *
+ * File-local: records a stream failure - the connection's error and, over the
+ * client's own channel, the SSH status beneath it - and returns its error. A
+ * read of nothing with no error is the stream's end, before the reply's:
+ * D_NET_ERROR_CLOSED, the stream ended too soon, as d_net_read_exactly would
+ * say, and the channel's output ended beneath it.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_failed(
     struct dj_sftp_client* _client,
     enum dj_net_error      _error
@@ -102,8 +111,8 @@ d_sftp_internal_client_receive(
                                              _client->buffer_start;
         size_t                     total   = 0u;
         const enum dj_sftp_frame    frame   = d_sftp_packet_frame(pending,
-                                                                 size,
-                                                                 &total);
+                                                                  size,
+                                                                  &total);
 
         // a length no packet may have
         if (frame == D_SFTP_FRAME_MALFORMED)
@@ -156,7 +165,8 @@ Ids run from 1 and wrap back to 1, so a reply can never be mistaken for one
 to a request long gone: no more than a pipeline's worth are outstanding.
 */
 D_STATIC
-bool d_sftp_internal_client_begin(
+bool
+d_sftp_internal_client_begin(
     struct dj_sftp_client* _client,
     uint8_t                _type,
     uint32_t*              _out_id,
@@ -176,17 +186,26 @@ bool d_sftp_internal_client_begin(
                                _out_mark);
 }
 
-/*
-d_sftp_internal_client_send
-  File-local: finishes the request in the writer and writes it. Arguments
-are validated before building, so a request that could not be built was
-too long for a packet, or ran out of memory.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Finishes the request in the writer, and writes it.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _built   whether the request was built.
+ * @param[in]     _mark    where the request starts in the writer.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: finishes the request in the writer and writes it. Arguments are
+ * validated before building, so a request that could not be built was too long
+ * for a packet, or ran out of memory.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_send(
     struct dj_sftp_client* _client,
-    bool                  _built,
-    size_t                _mark
+    bool                   _built,
+    size_t                 _mark
 )
 {
     // a failed build, or a packet past the limit
@@ -200,29 +219,37 @@ d_sftp_internal_client_send(
     }
 
     const enum dj_net_error written = d_net_write_all(_client->connection,
-                                                     _client->writer.data,
-                                                     _client->writer.size,
-                                                     NULL);
+                                                      _client->writer.data,
+                                                      _client->writer.size,
+                                                      NULL);
 
     return (written == D_NET_OK) ? D_SFTP_OK
                                  : d_sftp_internal_client_failed(_client,
                                                                  written);
 }
 
-/*
-d_sftp_internal_client_reply
-  File-local: reads the reply to the one request outstanding. A packet with
-any other id breaks the protocol.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Reads the reply to the one request outstanding.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the reply.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a reply with another id; or the
+ *         stream's error.
+ *
+ * File-local: reads the reply to the one request outstanding. A packet with any
+ * other id breaks the protocol.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_reply(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
+    uint32_t               _id,
     struct dj_sftp_packet* _out
 )
 {
     const enum dj_sftp_error error = d_sftp_internal_client_receive(_client,
-                                                                   _out);
+                                                                    _out);
 
     // a failure, or the reply awaited
     if ( (error != D_SFTP_OK) ||
@@ -276,44 +303,60 @@ d_sftp_internal_client_status(
     return d_sftp_error_from_status(code);
 }
 
-/*
-d_sftp_internal_client_done
-  File-local: awaits a request that STATUS alone answers - REMOVE, MKDIR,
-CLOSE, and the like - and returns what it means.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Awaits a request that STATUS alone answers, and returns what it means.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @return D_SFTP_OK; the server's refusal, as an SFTP error; or the stream's
+ *         error.
+ *
+ * File-local: awaits a request that STATUS alone answers - REMOVE, MKDIR,
+ * CLOSE, and the like - and returns what it means.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_done(
     struct dj_sftp_client* _client,
-    uint32_t              _id
+    uint32_t               _id
 )
 {
     struct dj_sftp_packet    packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     const enum dj_sftp_error error  = d_sftp_internal_client_reply(_client,
-                                                                  _id,
-                                                                  &packet);
+                                                                   _id,
+                                                                   &packet);
 
     return (error != D_SFTP_OK) ? error
                                 : d_sftp_internal_client_status(_client,
                                                                 &packet);
 }
 
-/*
-d_sftp_internal_client_answer
-  File-local: awaits a reply of `_type`. A STATUS instead carries the
-server's refusal - or, if it claims success, breaks the protocol, since it
-answered without the result asked for.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Awaits a reply of `_type`.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[in]     _type    the reply wanted.
+ * @param[out]    _out     the reply.
+ * @return D_SFTP_OK; the server's refusal; D_SFTP_ERROR_PROTOCOL for a STATUS
+ *         claiming success, or a reply of another type; or the stream's error.
+ *
+ * File-local: awaits a reply of `_type`. A STATUS instead carries the server's
+ * refusal - or, if it claims success, breaks the protocol, since it answered
+ * without the result asked for.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_answer(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
-    uint8_t               _type,
+    uint32_t               _id,
+    uint8_t                _type,
     struct dj_sftp_packet* _out
 )
 {
     enum dj_sftp_error error = d_sftp_internal_client_reply(_client,
-                                                           _id,
-                                                           _out);
+                                                            _id,
+                                                            _out);
 
     // a failure, or the reply asked for
     if ( (error != D_SFTP_OK) ||
@@ -328,17 +371,28 @@ d_sftp_internal_client_answer(
     return (error != D_SFTP_OK) ? error : D_SFTP_ERROR_PROTOCOL;
 }
 
-/*
-d_sftp_internal_client_path
-  File-local: sends a request whose body is one path: STAT, LSTAT, REMOVE,
-RMDIR, REALPATH, READLINK, or OPENDIR.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Sends a request whose body is one path.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _type    STAT, LSTAT, REMOVE, RMDIR, REALPATH, READLINK or
+ *                         OPENDIR.
+ * @param[in]     _path    the path.
+ * @param[out]    _out_id  the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is one path: STAT, LSTAT, REMOVE,
+ * RMDIR, REALPATH, READLINK, or OPENDIR.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_path(
     struct dj_sftp_client* _client,
-    uint8_t               _type,
-    const char*           _path,
-    uint32_t*             _out_id
+    uint8_t                _type,
+    const char*            _path,
+    uint32_t*              _out_id
 )
 {
     size_t     mark  = 0u;
@@ -354,18 +408,29 @@ d_sftp_internal_client_path(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_path_attributes
-  File-local: sends a request whose body is a path and an attribute record:
-MKDIR or SETSTAT.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Sends a request whose body is a path and an attribute record.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in]     _type        MKDIR or SETSTAT.
+ * @param[in]     _path        the path.
+ * @param[in]     _attributes  the record.
+ * @param[out]    _out_id      the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is a path and an attribute record:
+ * MKDIR or SETSTAT.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_path_attributes(
     struct dj_sftp_client*           _client,
-    uint8_t                         _type,
-    const char*                     _path,
+    uint8_t                          _type,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes,
-    uint32_t*                       _out_id
+    uint32_t*                        _out_id
 )
 {
     size_t     mark  = 0u;
@@ -383,18 +448,30 @@ d_sftp_internal_client_path_attributes(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_handle_request
-  File-local: sends a request whose body is a handle - CLOSE, FSTAT,
-READDIR - or, with `_extension`, an EXTENDED request naming it first.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Sends a request whose body is a handle, or an EXTENDED request naming
+ *        its extension first.
+ *
+ * @param[in,out] _client     the client.
+ * @param[in]     _type       CLOSE, FSTAT, READDIR, or EXTENDED.
+ * @param[in]     _extension  the extension's name, for EXTENDED; else NULL.
+ * @param[in]     _handle     the handle.
+ * @param[out]    _out_id     the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is a handle - CLOSE, FSTAT, READDIR -
+ * or, with `_extension`, an EXTENDED request naming it first.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handle_request(
     struct dj_sftp_client*       _client,
-    uint8_t                     _type,
-    const char*                 _extension,
+    uint8_t                      _type,
+    const char*                  _extension,
     const struct dj_sftp_handle* _handle,
-    uint32_t*                   _out_id
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -422,9 +499,9 @@ enum dj_sftp_error
 d_sftp_internal_client_read_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
-    uint32_t                    _length,
-    uint32_t*                   _out_id
+    uint64_t                     _offset,
+    uint32_t                     _length,
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -453,9 +530,9 @@ enum dj_sftp_error
 d_sftp_internal_client_write_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
+    uint64_t                     _offset,
     struct dj_pack_bytes         _data,
-    uint32_t*                   _out_id
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -477,14 +554,22 @@ d_sftp_internal_client_write_request(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_handle
-  File-local: awaits a HANDLE reply, copying the handle out.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Awaits a HANDLE reply, and copies the handle out.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the handle.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed handle; the server's
+ *         refusal, as an SFTP error; or the stream's error.
+ *
+ * File-local: awaits a HANDLE reply, copying the handle out.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handle(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
+    uint32_t               _id,
     struct dj_sftp_handle* _out
 )
 {
@@ -500,14 +585,22 @@ d_sftp_internal_client_handle(
                                                      _out);
 }
 
-/*
-d_sftp_internal_client_attributes
-  File-local: awaits an ATTRS reply, reading the record out.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Awaits an ATTRS reply, and reads the record out.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the record.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed record; the server's
+ *         refusal, as an SFTP error; or the stream's error.
+ *
+ * File-local: awaits an ATTRS reply, reading the record out.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_attributes(
     struct dj_sftp_client*     _client,
-    uint32_t                  _id,
+    uint32_t                   _id,
     struct dj_sftp_attributes* _out
 )
 {
@@ -530,17 +623,28 @@ d_sftp_internal_client_attributes(
     return error;
 }
 
-/*
-d_sftp_internal_client_single_name
-  File-local: awaits a NAME reply holding exactly one entry, as REALPATH and
-READLINK return, and copies its name out, NUL-terminated.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Awaits a NAME reply of exactly one entry, and copies its name out,
+ *        terminated.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _id        the request's id.
+ * @param[out]    _out       the name.
+ * @param[in]     _capacity  its room.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE for a name past
+ *         `_capacity`; D_SFTP_ERROR_PROTOCOL for any other count; the server's
+ *         refusal; or the stream's error.
+ *
+ * File-local: awaits a NAME reply holding exactly one entry, as REALPATH and
+ * READLINK return, and copies its name out, NUL-terminated.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_single_name(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
-    char*                 _out,
-    size_t                _capacity
+    uint32_t               _id,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
@@ -601,8 +705,8 @@ pointers it needs, and the client open.
 enum dj_sftp_error
 d_sftp_internal_client_ready(
     const struct dj_sftp_client* _client,
-    const void*                 _first,
-    const void*                 _second
+    const void*                  _first,
+    const void*                  _second
 )
 {
     // parameter validation
@@ -622,7 +726,8 @@ d_sftp_internal_attributes_ok
 record flagging only fields version 3 defines.
 */
 D_STATIC
-bool d_sftp_internal_attributes_ok(
+bool
+d_sftp_internal_attributes_ok(
     const struct dj_sftp_attributes* _attributes
 )
 {
@@ -641,7 +746,8 @@ d_sftp_internal_chunk
 D_SFTP_CHUNK_MAX; D_SFTP_CHUNK_SIZE where the server states none.
 */
 D_STATIC
-uint32_t d_sftp_internal_chunk(
+uint32_t
+d_sftp_internal_chunk(
     uint64_t _limit
 )
 {
@@ -660,7 +766,8 @@ d_sftp_internal_packet_cap
 server's packet limit, where it states one.
 */
 D_STATIC
-uint64_t d_sftp_internal_packet_cap(
+uint64_t
+d_sftp_internal_packet_cap(
     uint64_t _data_limit,
     uint64_t _packet_limit
 )
@@ -677,13 +784,18 @@ uint64_t d_sftp_internal_packet_cap(
              (_data_limit > room) ) ? room : _data_limit;
 }
 
-/*
-d_sftp_internal_client_limits
-  File-local: asks for limits@openssh.com's limits and sizes chunks by them.
-The extension is a courtesy: a server that refuses the request leaves the
-defaults in place; only a broken stream fails the opening.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Asks for limits@openssh.com's limits, and sizes chunks by them.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SFTP_OK, a refusal leaving the defaults; or the stream's error.
+ *
+ * File-local: asks for limits@openssh.com's limits and sizes chunks by them.
+ * The extension is a courtesy: a server that refuses the request leaves the
+ * defaults in place; only a broken stream fails the opening.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_limits(
     struct dj_sftp_client* _client
 )
@@ -700,8 +812,8 @@ d_sftp_internal_client_limits(
           (d_ssh_write_cstring(&_client->writer,
                                "limits@openssh.com")) );
     enum dj_sftp_error    error  = d_sftp_internal_client_send(_client,
-                                                              built,
-                                                              mark);
+                                                               built,
+                                                               mark);
 
     // the reply, and the limits in it
     if (error == D_SFTP_OK)
@@ -743,14 +855,21 @@ d_sftp_internal_client_limits(
     return D_SFTP_OK;
 }
 
-/*
-d_sftp_internal_client_handshake
-  File-local: INIT, which carries the version where other packets carry an
-id, then VERSION. A server may answer with a version above 3 only by
-breaking draft 02, which bids it answer with the lower of the two; such a
-server is spoken to in version 3 all the same.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Sends INIT, then reads VERSION.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SFTP_OK; D_SFTP_ERROR_VERSION for a server below version 3;
+ *         D_SFTP_ERROR_PROTOCOL for a reply that is not VERSION; or the
+ *         stream's error.
+ *
+ * File-local: INIT, which carries the version where other packets carry an id,
+ * then VERSION. A server may answer with a version above 3 only by breaking
+ * draft 02, which bids it answer with the lower of the two; such a server is
+ * spoken to in version 3 all the same.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handshake(
     struct dj_sftp_client* _client
 )
@@ -766,8 +885,8 @@ d_sftp_internal_client_handshake(
                                                   D_SFTP_VERSION,
                                                   &mark);
     enum dj_sftp_error error = d_sftp_internal_client_send(_client,
-                                                          built,
-                                                          mark);
+                                                           built,
+                                                           mark);
 
     // the server's VERSION
     if (error == D_SFTP_OK)
@@ -814,7 +933,8 @@ d_sftp_client_init
 the first request id, and the default chunk sizes. A zeroed channel is a
 closed one.
 */
-void d_sftp_client_init(
+void
+d_sftp_client_init(
     struct dj_sftp_client* _client
 )
 {
@@ -845,7 +965,8 @@ closing the channel's view says both. A caller's connection is the
 caller's. The diagnostics survive, for a caller inspecting why an open
 failed.
 */
-void d_sftp_client_close(
+void
+d_sftp_client_close(
     struct dj_sftp_client* _client
 )
 {
@@ -971,7 +1092,7 @@ d_sftp_client_open(
     _client->ssh_status = D_SSH_OK;
 
     enum dj_ssh_error status = d_ssh_channel_open(_session,
-                                                 &_client->channel);
+                                                  &_client->channel);
 
     // the channel, then the subsystem on it
     if (status == D_SSH_OK)
@@ -1011,15 +1132,15 @@ d_sftp_client_realpath
 enum dj_sftp_error
 d_sftp_client_realpath(
     struct dj_sftp_client* _client,
-    const char*           _path,
-    char*                 _out,
-    size_t                _capacity
+    const char*            _path,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // room for at least the terminator
     if ( (error == D_SFTP_OK) &&
@@ -1051,14 +1172,14 @@ d_sftp_client_stat
 enum dj_sftp_error
 d_sftp_client_stat(
     struct dj_sftp_client*     _client,
-    const char*               _path,
+    const char*                _path,
     struct dj_sftp_attributes* _out
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1081,14 +1202,14 @@ d_sftp_client_lstat
 enum dj_sftp_error
 d_sftp_client_lstat(
     struct dj_sftp_client*     _client,
-    const char*               _path,
+    const char*                _path,
     struct dj_sftp_attributes* _out
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1112,14 +1233,14 @@ express is the caller's error, not a failed write.
 enum dj_sftp_error
 d_sftp_client_setstat(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _attributes);
+                                                            _path,
+                                                            _attributes);
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
@@ -1149,13 +1270,13 @@ d_sftp_client_remove
 enum dj_sftp_error
 d_sftp_client_remove(
     struct dj_sftp_client* _client,
-    const char*           _path
+    const char*            _path
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     if (error == D_SFTP_OK)
     {
@@ -1178,16 +1299,16 @@ name; it replaces the target as rename(2) does, atomically.
 enum dj_sftp_error
 d_sftp_client_rename(
     struct dj_sftp_client* _client,
-    const char*           _from,
-    const char*           _to,
-    bool                  _replace
+    const char*            _from,
+    const char*            _to,
+    bool                   _replace
 )
 {
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _from,
-                                                           _to);
+                                                            _from,
+                                                            _to);
 
     // replacing needs the extension; version 3's RENAME refuses to
     if ( (error == D_SFTP_OK) &&
@@ -1231,15 +1352,15 @@ d_sftp_client_readlink
 enum dj_sftp_error
 d_sftp_client_readlink(
     struct dj_sftp_client* _client,
-    const char*           _path,
-    char*                 _out,
-    size_t                _capacity
+    const char*            _path,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // room for at least the terminator
     if ( (error == D_SFTP_OK) &&
@@ -1272,15 +1393,15 @@ which the OpenSSH PROTOCOL file records and every deployed server follows.
 enum dj_sftp_error
 d_sftp_client_symlink(
     struct dj_sftp_client* _client,
-    const char*           _target,
-    const char*           _link
+    const char*            _target,
+    const char*            _link
 )
 {
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _target,
-                                                           _link);
+                                                            _target,
+                                                            _link);
 
     if (error == D_SFTP_OK)
     {
@@ -1310,14 +1431,14 @@ d_sftp_client_mkdir
 enum dj_sftp_error
 d_sftp_client_mkdir(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
@@ -1347,13 +1468,13 @@ d_sftp_client_rmdir
 enum dj_sftp_error
 d_sftp_client_rmdir(
     struct dj_sftp_client* _client,
-    const char*           _path
+    const char*            _path
 )
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     if (error == D_SFTP_OK)
     {
@@ -1368,17 +1489,26 @@ d_sftp_client_rmdir(
                                                               id);
 }
 
-/*
-d_sftp_internal_client_entries
-  File-local: one READDIR, its entries passed on in order. Returns
-D_SFTP_ERROR_EOF once the directory is exhausted.
-*/
-D_STATIC enum dj_sftp_error
+/**
+ * @brief Sends one READDIR, and passes its entries on in order.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _handle    the directory's handle.
+ * @param[in]     _callback  takes each entry.
+ * @param[in]     _context   the callback's context.
+ * @return D_SFTP_OK; D_SFTP_ERROR_EOF once the directory is exhausted; the
+ *         callback's error; the server's refusal; or the stream's error.
+ *
+ * File-local: one READDIR, its entries passed on in order. Returns
+ * D_SFTP_ERROR_EOF once the directory is exhausted.
+ */
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_entries(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_entry_fn             _callback,
-    void*                       _context
+    void*                        _context
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
@@ -1408,7 +1538,8 @@ d_sftp_internal_client_entries(
     }
 
     // each entry in turn, until the callback declines
-    for (uint32_t index = 0u; (error == D_SFTP_OK) && (index < count); index++)
+    for (uint32_t index = 0u; ( (error == D_SFTP_OK) &&
+                                (index < count) ); index++)
     {
         struct dj_sftp_name entry = { 0 };
 
@@ -1444,16 +1575,16 @@ listing, so a callback that stops early leaks nothing on the server.
 enum dj_sftp_error
 d_sftp_client_list(
     struct dj_sftp_client* _client,
-    const char*           _path,
+    const char*            _path,
     dj_sftp_entry_fn       _callback,
-    void*                 _context
+    void*                  _context
 )
 {
     struct dj_sftp_handle handle = { 0 };
     uint32_t             id    = 0u;
     enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                              _path,
-                                                              _path);
+                                                               _path,
+                                                               _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -1497,7 +1628,7 @@ d_sftp_client_list(
     } while (error == D_SFTP_OK);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
-                                                               &handle);
+                                                                &handle);
 
     // the directory's end is the listing's success
     error = (error == D_SFTP_ERROR_EOF) ? D_SFTP_OK : error;
@@ -1513,8 +1644,8 @@ sent.
 enum dj_sftp_error
 d_sftp_client_open_file(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
-    uint32_t                        _flags,
+    const char*                      _path,
+    uint32_t                         _flags,
     const struct dj_sftp_attributes* _attributes,
     struct dj_sftp_handle*           _out
 )
@@ -1528,8 +1659,8 @@ d_sftp_client_open_file(
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // flags and attributes this version can send
     if ( (error == D_SFTP_OK)                              &&
@@ -1575,8 +1706,8 @@ d_sftp_client_close_file(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _handle);
+                                                            _handle,
+                                                            _handle);
 
     if (error == D_SFTP_OK)
     {
@@ -1601,18 +1732,18 @@ enum dj_sftp_error
 d_sftp_client_read(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
-    void*                       _buffer,
-    size_t                      _capacity,
-    size_t*                     _out_read
+    uint64_t                     _offset,
+    void*                        _buffer,
+    size_t                       _capacity,
+    size_t*                      _out_read
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_pack_bytes  data   = { NULL, 0u };
     uint32_t             id     = 0u;
     enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
-                                                               _handle,
-                                                               _buffer);
+                                                                _handle,
+                                                                _buffer);
 
     // somewhere to put the count, and room for a byte
     if ( (error == D_SFTP_OK) &&
@@ -1682,8 +1813,8 @@ d_sftp_client_fstat(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _out);
+                                                            _handle,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1712,8 +1843,8 @@ d_sftp_client_fsync(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _handle);
+                                                            _handle,
+                                                            _handle);
 
     // the server must offer it
     if ( (error == D_SFTP_OK) &&

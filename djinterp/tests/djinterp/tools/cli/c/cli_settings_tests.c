@@ -42,21 +42,20 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
+
 // D_TESTS_CLI_SETTINGS_ON
 //   macro: 1 where the suite has its sections: the option core built, and
 // the kit built for testing, which lets go of a run's settings
 // (d_cli_settings_reset).
-#if defined(D_TESTING)
-    #if (D_TESTING == 1) && RE_STD_HAS_INT64
-        #define D_TESTS_CLI_SETTINGS_ON 1
-    #endif
-#endif
-#ifndef D_TESTS_CLI_SETTINGS_ON
+#if ( (defined(D_TESTING)) &&                                                  \
+      (D_TESTING == 1)      &&                                                 \
+      (RE_STD_HAS_INT64) )
+    #define D_TESTS_CLI_SETTINGS_ON 1
+#else
     #define D_TESTS_CLI_SETTINGS_ON 0
 #endif
 
 #if D_TESTS_CLI_SETTINGS_ON
-
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -80,18 +79,19 @@
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_settings_work_show(
+int
+d_tests_cli_settings_work_show(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    const char* const search = d_cli_settings_plugin_search();
-    const char* const path   = d_cli_settings_plugin_path();
-    char              level[64];
-    char              output[64];
-    char              mode[64];
-    char              words[128];
+    const char* const search     = d_cli_settings_plugin_search();
+    const char* const path       = d_cli_settings_plugin_path();
+    char              level[64]  = {0};
+    char              output[64] = {0};
+    char              mode[64]   = {0};
+    char              words[128] = {0};
 
     (void)_context;
 
@@ -100,12 +100,25 @@ int d_tests_cli_settings_work_show(
         "strict=%d search=%s path=%s level=%s output=%s mode=%s words=%s\n",
         d_cli_settings_plugin_strict_version(_program->plugin_versions)
             ? 1 : 0,
-        (strcmp(search, D_CFG_CLI_PLUGIN_SEARCH) == 0) ? "default" : search,
+        (strcmp(search,
+                D_CFG_CLI_PLUGIN_SEARCH) == 0) ? "default" : search,
         (path != NULL) ? path : "-",
-        d_tests_cli_values(_command, "--level", level, sizeof(level)),
-        d_tests_cli_values(_command, "--output", output, sizeof(output)),
-        d_tests_cli_values(_command, "--mode", mode, sizeof(mode)),
-        d_tests_cli_values(_command, "WORD", words, sizeof(words)));
+        d_tests_cli_values(_command,
+                           "--level",
+                           level,
+                           sizeof(level)),
+        d_tests_cli_values(_command,
+                           "--output",
+                           output,
+                           sizeof(output)),
+        d_tests_cli_values(_command,
+                           "--mode",
+                           mode,
+                           sizeof(mode)),
+        d_tests_cli_values(_command,
+                           "WORD",
+                           words,
+                           sizeof(words)));
 
     return D_CLI_EXIT_OK;
 }
@@ -120,13 +133,15 @@ int d_tests_cli_settings_work_show(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_settings_make(
+bool
+d_tests_cli_settings_make(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
     d_cli_settings_reset();
 
+    // the program, with its commands
     if (d_cli_program_init(_program,
                            _parser,
                            "prog",
@@ -137,23 +152,27 @@ bool d_tests_cli_settings_make(
     }
 
     struct dj_arg_command* const root = &_parser->command;
-    struct dj_arg_command* const show = d_cli_program_add_command(
-                                           _program,
-                                           NULL,
-                                           "show",
-                                           "say what the kit reads",
-                                           d_tests_cli_settings_work_show,
-                                           NULL,
-                                           NULL);
+    struct dj_arg_command* const show =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "show",
+                                  "say what the kit reads",
+                                  d_tests_cli_settings_work_show,
+                                  NULL,
+                                  NULL);
 
-    return ( (show != NULL) &&
-             (d_arg_command_add_option(root, "--level",
+    return ( (show != NULL)                                &&
+             (d_arg_command_add_option(root,
+                                       "--level",
                                        "a level") != NULL) &&
-             (d_arg_command_add_option(root, "-o,--output",
-                                       "a file") != NULL) &&
-             (d_arg_command_add_option(show, "--mode",
-                                       "a mode") != NULL) &&
-             (d_arg_command_add_option(show, "WORD",
+             (d_arg_command_add_option(root,
+                                       "-o,--output",
+                                       "a file") != NULL)  &&
+             (d_arg_command_add_option(show,
+                                       "--mode",
+                                       "a mode") != NULL)  &&
+             (d_arg_command_add_option(show,
+                                       "WORD",
                                        "words") != NULL) );
 }
 
@@ -169,34 +188,49 @@ bool d_tests_cli_settings_make(
  * @return whether it was done.
  */
 static
-bool d_tests_cli_settings_home(
+bool
+d_tests_cli_settings_home(
     char*       _path,
     size_t      _capacity,
     const char* _text
 )
 {
-    char   home[D_TESTS_CLI_SETTINGS_ROOM];
-    char   folder[D_TESTS_CLI_SETTINGS_ROOM + 16u];
-    size_t length;
+    char home[D_TESTS_CLI_SETTINGS_ROOM] = {0};
 
-    if (d_dir_get_current(home, sizeof(home) - 32u) == NULL)
+    // the scratch home, under the current folder
+    if (d_dir_get_current(home,
+                          sizeof(home) - 32u) == NULL)
     {
         return false;
     }
 
-    (void)snprintf(home + strlen(home), 32u, "/cli_settings_home_%ld",
+    (void)snprintf(home + strlen(home),
+                   32u,
+                   "/cli_settings_home_%ld",
                    (long)D_ENV_LANG_C_STANDARD);
-    (void)snprintf(folder, sizeof(folder), "%s/djinterp", home);
 
-    if ( (!d_tests_cli_setenv("XDG_CONFIG_HOME", home)) ||
-         (!d_tests_cli_setenv("APPDATA", home)) ||
-         (d_dir_create_parents(folder, 0755u) != 0) )
+    char folder[D_TESTS_CLI_SETTINGS_ROOM + 16u] = {0};
+
+    (void)snprintf(folder,
+                   sizeof(folder),
+                   "%s/djinterp",
+                   home);
+
+    // the home as the file's for each system, and its folder made
+    if ( (!d_tests_cli_setenv("XDG_CONFIG_HOME",
+                              home)) ||
+         (!d_tests_cli_setenv("APPDATA",
+                              home)) ||
+         (d_dir_create_parents(folder,
+                               0755u) != 0) )
     {
         return false;
     }
 
-    length = d_cli_settings_file(_path, _capacity);
+    const size_t length = d_cli_settings_file(_path,
+                                              _capacity);
 
+    // no path for the file, or one that does not fit
     if ( (length == 0u) ||
          (length >= _capacity) )
     {
@@ -206,14 +240,17 @@ bool d_tests_cli_settings_home(
     (void)remove(_path);
 
     return ( (_text == NULL) ||
-             (d_tests_cli_file_write(_path, _text, strlen(_text))) );
+             (d_tests_cli_file_write(_path,
+                                     _text,
+                                     strlen(_text))) );
 }
 
 /**
  * @brief Unsets the environment's settings the cases set.
  */
 static
-void d_tests_cli_settings_unset(void)
+void
+d_tests_cli_settings_unset(void)
 {
     static const char* const NAMES[] =
     {
@@ -229,14 +266,15 @@ void d_tests_cli_settings_unset(void)
         "DJINTERP_CLI_UNKNOWN_DJIN"
     };
 
+    // each variable a case may set, unset
     for (size_t i = 0u; i < D_TESTS_CLI_SETTINGS_COUNT(NAMES); ++i)
     {
-        (void)d_tests_cli_setenv(NAMES[i], NULL);
+        (void)d_tests_cli_setenv(NAMES[i],
+                                 NULL);
     }
 
     return;
 }
-
 
 //==============================================================================
 // 1.  TAKEN
@@ -308,13 +346,15 @@ d_tests_cli_settings_taken
   - nothing past `--` is taken
   - `cli.plugin_search` and `plugin_path` given, and read by the kit
 */
-bool d_tests_cli_settings_taken(void)
+bool
+d_tests_cli_settings_taken(void)
 {
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-
     d_tests_cli_settings_unset();
 
-    return ( (D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+
+    return ( (D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                          sizeof(path),
                                                           NULL),
                                 "T00",
                                 "a scratch home for the user's settings")) &&
@@ -322,7 +362,6 @@ bool d_tests_cli_settings_taken(void)
                                     D_TESTS_CLI_SETTINGS_COUNT(TAKEN),
                                     d_tests_cli_settings_make)) );
 }
-
 
 //==============================================================================
 // 2.  REFUSED
@@ -385,13 +424,15 @@ d_tests_cli_settings_refused
     the command and after it, and after a bare bool that is taken
   - each exits 2 and writes nothing to standard output
 */
-bool d_tests_cli_settings_refused(void)
+bool
+d_tests_cli_settings_refused(void)
 {
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-
     d_tests_cli_settings_unset();
 
-    return ( (D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+
+    return ( (D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                          sizeof(path),
                                                           NULL),
                                 "R00",
                                 "a scratch home for the user's settings")) &&
@@ -399,7 +440,6 @@ bool d_tests_cli_settings_refused(void)
                                     D_TESTS_CLI_SETTINGS_COUNT(REFUSED),
                                     d_tests_cli_settings_make)) );
 }
-
 
 //==============================================================================
 // 3.  THE USER'S FILE
@@ -426,27 +466,33 @@ d_tests_cli_settings_file
   - where the file is: XDG_CONFIG_HOME's, and the home's .config when
     XDG_CONFIG_HOME is not a full path
 */
-bool d_tests_cli_settings_file(void)
+bool
+d_tests_cli_settings_file(void)
 {
-    char                     path[D_TESTS_CLI_SETTINGS_ROOM];
-    char                     said[D_TESTS_CLI_SETTINGS_ROOM * 4u];
-    struct dj_tests_cli_case cases[3];
-    bool                     held;
-
     d_tests_cli_settings_unset();
-    held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
-                                                       FILE_TEXT),
-                             "F00",
-                             "a scratch home holding the user's settings");
 
-    (void)snprintf(said, sizeof(said),
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                            sizeof(path),
+                                                            FILE_TEXT),
+                                  "F00",
+                                  "a scratch home holding the user's settings");
+
+    char said[D_TESTS_CLI_SETTINGS_ROOM * 4u] = {0};
+
+    (void)snprintf(said,
+                   sizeof(said),
                    "%s:3: warning: no setting is named 'cli.nosuch'\n"
                    "%s:4: warning: 'maybe' is not a value "
                    "'cli.plugin_strict_version' takes\n"
                    "%s:4: warning: no setting is named "
                    "'cli.plugin_strict_versoin'; did you mean "
                    "'cli.plugin_strict_version'?\n",
-                   path, path, path);
+                   path,
+                   path,
+                   path);
+
+    struct dj_tests_cli_case cases[3] = {0};
 
     cases[0].tag    = "F01";
     cases[0].line   = "prog show";
@@ -459,45 +505,60 @@ bool d_tests_cli_settings_file(void)
     cases[1].line   = "prog --cli.plugin_strict_version=1 show";
     cases[1].out    = "strict=1 search=default path=- level=- output=- "
                       "mode=- words=-\n";
-    held = (d_tests_cli_cases_run(cases, 2u, d_tests_cli_settings_make)) &&
-           (held);
+    held            = ( (d_tests_cli_cases_run(cases,
+                                               2u,
+                                               d_tests_cli_settings_make)) &&
+                        (held) );
 
     // no file: nothing said
-    held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) && (held);
+    held         = ( (d_tests_cli_settings_home(path,
+                                                sizeof(path),
+                                                NULL)) &&
+                     (held) );
     cases[2]     = cases[0];
     cases[2].tag = "F03";
     cases[2].out = "strict=1 search=default path=- level=- output=- "
                    "mode=- words=-\n";
     cases[2].err = "";
-    held = (d_tests_cli_cases_run(cases + 2, 1u,
-                                  d_tests_cli_settings_make)) && (held);
+    held         = ( (d_tests_cli_cases_run(cases + 2,
+                                            1u,
+                                            d_tests_cli_settings_make)) &&
+                     (held) );
 
 #if !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     {
-        static const char  WANT[] = "/home/someone/.config/djinterp/settings";
-        char               kept[D_TESTS_CLI_SETTINGS_ROOM];
-        const bool         had    = (d_getenv_copy("HOME", kept, sizeof(kept),
-                                                   NULL) == 0);
+        static const char WANT[] = "/home/someone/.config/djinterp/settings";
+        char              kept[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+        const bool        had = (d_getenv_copy("HOME",
+                                               kept,
+                                               sizeof(kept),
+                                               NULL) == 0);
 
         // not a full path: the home's
-        (void)d_tests_cli_setenv("XDG_CONFIG_HOME", "relative");
-        (void)d_tests_cli_setenv("HOME", "/home/someone");
-        held = D_TESTS_CLI_CHECK(
-                   (d_cli_settings_file(path, sizeof(path)) ==
-                    sizeof(WANT) - 1u) &&
-                   (strcmp(path, WANT) == 0),
-                   "F04",
-                   "the home's .config, XDG_CONFIG_HOME not a full path") &&
-               (held);
-        (void)d_tests_cli_setenv("HOME", (had) ? kept : NULL);
-        held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) &&
-               (held);
+        (void)d_tests_cli_setenv("XDG_CONFIG_HOME",
+                                 "relative");
+        (void)d_tests_cli_setenv("HOME",
+                                 "/home/someone");
+        held = ( (D_TESTS_CLI_CHECK(
+                    ( (d_cli_settings_file(path,
+                                           sizeof(path)) ==
+                      sizeof(WANT) - 1u) &&
+                      (strcmp(path,
+                              WANT) == 0) ),
+                    "F04",
+                    "the home's .config, XDG_CONFIG_HOME not a full path")) &&
+                 (held) );
+        (void)d_tests_cli_setenv("HOME",
+                                 (had) ? kept : NULL);
+        held = ( (d_tests_cli_settings_home(path,
+                                            sizeof(path),
+                                            NULL)) &&
+                 (held) );
     }
 #endif
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  THE ENVIRONMENT
@@ -534,11 +595,15 @@ d_tests_cli_settings_environment
   - the command line stands above the environment
   - PROG_PLUGIN_PATH binds the program's plugin_path
 */
-bool d_tests_cli_settings_environment(void)
+bool
+d_tests_cli_settings_environment(void)
 {
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-    bool held = d_tests_cli_settings_home(path, sizeof(path), NULL);
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = d_tests_cli_settings_home(path,
+                                          sizeof(path),
+                                          NULL);
 
+    // each case, its environment set
     for (size_t i = 0u; i < D_TESTS_CLI_SETTINGS_COUNT(ENVIRONMENT); ++i)
     {
         d_tests_cli_settings_unset();
@@ -546,8 +611,9 @@ bool d_tests_cli_settings_environment(void)
                                  ENVIRONMENT[i].shared);
         (void)d_tests_cli_setenv("PROG_CLI_PLUGIN_STRICT_VERSION",
                                  ENVIRONMENT[i].own);
-        held = (d_tests_cli_case_run(&ENVIRONMENT[i].run,
-                                     d_tests_cli_settings_make)) && (held);
+        held = ( (d_tests_cli_case_run(&ENVIRONMENT[i].run,
+                                       d_tests_cli_settings_make)) &&
+                 (held) );
     }
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
@@ -560,10 +626,13 @@ bool d_tests_cli_settings_environment(void)
         };
 
         d_tests_cli_settings_unset();
-        (void)d_tests_cli_setenv("PROG_PLUGIN_PATH", "/env");
-        (void)d_tests_cli_setenv("DJINTERP_CLI_PLUGIN_SEARCH", "/s");
-        held = (d_tests_cli_case_run(&PATH,
-                                     d_tests_cli_settings_make)) && (held);
+        (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
+                                 "/env");
+        (void)d_tests_cli_setenv("DJINTERP_CLI_PLUGIN_SEARCH",
+                                 "/s");
+        held = ( (d_tests_cli_case_run(&PATH,
+                                       d_tests_cli_settings_make)) &&
+                 (held) );
     }
 #endif
 
@@ -572,7 +641,6 @@ bool d_tests_cli_settings_environment(void)
     return held;
 }
 
-
 //==============================================================================
 // 4a. THE SHARED FILE
 //==============================================================================
@@ -580,12 +648,26 @@ bool d_tests_cli_settings_environment(void)
 // dj_tests_cli_settings_probe_storage, the probe's frame
 //   a djin of the cases' own, `probe`, with one bool that refuses the user's
 // file and the environment, as a setting that decides what code runs does.
-D_OPTION_ENV_DECLARE(dj_tests_cli_settings_probe_storage, 4u, 2u, 256u);
+D_OPTION_ENV_DECLARE(dj_tests_cli_settings_probe_storage,
+                     4u,
+                     2u,
+                     256u);
 
 static const struct dj_option_env_var D_TESTS_CLI_SETTINGS_SECRET[] =
 {
-    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_BOOL, "secret", NULL, 0u,
-                              NULL, 0u, NULL, 0, 0, 1, 0.0, NULL, NULL,
+    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_BOOL,
+                              "secret",
+                              NULL,
+                              0u,
+                              NULL,
+                              0u,
+                              NULL,
+                              0,
+                              0,
+                              1,
+                              0.0,
+                              NULL,
+                              NULL,
                               "a bool the shared sources cannot set",
                               D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_FILE) |
                               D_OPTION_ENV_REFUSES(
@@ -595,11 +677,19 @@ static const struct dj_option_env_var D_TESTS_CLI_SETTINGS_SECRET[] =
 static struct dj_option_env                        d_tests_cli_settings_probe;
 static struct dj_tests_cli_settings_probe_storage d_tests_cli_settings_room;
 
-/*
-d_tests_cli_settings_make_probe
-  The cases' program, with the probe's djin registered before it runs.
-*/
-static bool
+/**
+ * @brief Makes the cases' program, with the probe's djin registered before it
+ *        runs.
+ *
+ * @note A probe frame a case before left on the registry's list is taken off it
+ *       first.
+ *
+ * @param[out]    _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return whether it was made.
+ */
+static
+bool
 d_tests_cli_settings_make_probe(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
@@ -607,20 +697,24 @@ d_tests_cli_settings_make_probe(
 {
     struct dj_option_env_registry* const registry = d_option_env_registry();
 
-    if (d_option_env_registry_find(registry, "probe", 5u) != NULL)
+    // a probe frame left by a case before: off the list
+    if (d_option_env_registry_find(registry,
+                                   "probe",
+                                   5u) != NULL)
     {
         (void)d_option_env_registry_remove(registry,
                                            &d_tests_cli_settings_probe);
     }
 
-    return ( (d_tests_cli_settings_make(_program, _parser)) &&
+    return ( (d_tests_cli_settings_make(_program,
+                                        _parser))                 &&
              (D_OPTION_ENV_VIEW(&d_tests_cli_settings_probe,
                                 d_tests_cli_settings_room).is_ok) &&
              (d_option_env_set_name(&d_tests_cli_settings_probe,
-                                    "probe").is_ok) &&
+                                    "probe").is_ok)               &&
              (d_option_env_declare_all(&d_tests_cli_settings_probe,
                                        D_TESTS_CLI_SETTINGS_SECRET,
-                                       1u).is_ok) &&
+                                       1u).is_ok)                 &&
              (d_option_env_registry_add(registry,
                                         &d_tests_cli_settings_probe).is_ok) );
 }
@@ -639,13 +733,19 @@ static const char SHARED_TEXT[] =
 #define D_TESTS_CLI_SETTINGS_SHOW                                              \
     "strict=1 search=default path=- level=- output=- mode=- words=-\n"
 
-/*
-d_tests_cli_settings_said
-  The text of the shared file's notes, chosen by mask: bit 0 the foreign
-line, 1 the near miss, 2 the known djin's, 3 the refusal; and the words
-each is said with.
-*/
-static void
+/**
+ * @brief Writes the text of the shared file's notes, chosen by mask.
+ *
+ * @param[out] _buffer    receives the text.
+ * @param[in]  _capacity  `_buffer`'s size.
+ * @param[in]  _path      the file's path, each note's first word.
+ * @param[in]  _mask      bit 0 the foreign line, 1 the near miss, 2 the known
+ *                        djin's, 3 the refusal.
+ * @param[in]  _unknown   the word the first three are said with.
+ * @param[in]  _refused   the word the refusal is said with.
+ */
+static
+void
 d_tests_cli_settings_said(
     char*       _buffer,
     size_t      _capacity,
@@ -655,31 +755,50 @@ d_tests_cli_settings_said(
     const char* _refused
 )
 {
+    _buffer[0] = '\0';
     size_t used = 0u;
 
-    _buffer[0] = '\0';
-    used += (_mask & 1u) ? (size_t)snprintf(_buffer + used, _capacity - used,
-        "%s:1: %s: no djin is named 'nosuch'\n", _path, _unknown)
-        : 0u;
-    used += (_mask & 2u) ? (size_t)snprintf(_buffer + used, _capacity - used,
-        "%s:2: %s: no setting is named 'cli.plugin_serch'; did you mean "
-        "'cli.plugin_search'?\n", _path, _unknown) : 0u;
-    used += (_mask & 4u) ? (size_t)snprintf(_buffer + used, _capacity - used,
-        "%s:3: %s: no setting is named 'cli.nosuch'\n", _path, _unknown)
-        : 0u;
-    (void)((_mask & 8u) ? snprintf(_buffer + used, _capacity - used,
-        "%s:4: %s: 'probe.secret' is not taken from the user's settings "
-        "file\n", _path, _refused) : 0);
+    used += (_mask & 1u) ? (size_t)snprintf(
+                                       _buffer + used,
+                                       _capacity - used,
+                                       "%s:1: %s: no djin is named 'nosuch'\n",
+                                       _path,
+                                       _unknown)
+                         : 0u;
+    used += (_mask & 2u) ? (size_t)snprintf(
+                                       _buffer + used,
+                                       _capacity - used,
+                                       "%s:2: %s: no setting is named 'cli.plugin_serch'; did you mean "
+                                       "'cli.plugin_search'?\n",
+                                       _path,
+                                       _unknown) : 0u;
+    used += (_mask & 4u) ? (size_t)snprintf(
+                                       _buffer + used,
+                                       _capacity - used,
+                                       "%s:3: %s: no setting is named 'cli.nosuch'\n",
+                                       _path,
+                                       _unknown)
+                         : 0u;
+    (void)((_mask & 8u) ? snprintf(
+                              _buffer + used,
+                              _capacity - used,
+                              "%s:4: %s: 'probe.secret' is not taken from the user's settings "
+                              "file\n",
+                              _path,
+                              _refused) : 0);
 
     return;
 }
 
-/*
-d_tests_cli_settings_shared_environment
-  The environment's cases of d_tests_cli_settings_shared, with no file: each
-variable set alone, then unset again.
-*/
-static bool
+/**
+ * @brief Runs the environment's cases of d_tests_cli_settings_shared, with no
+ *        file: each variable set alone, then unset again.
+ *
+ * @param[in] _held  whether the checks before held.
+ * @return whether they and these held.
+ */
+static
+bool
 d_tests_cli_settings_shared_environment(
     bool _held
 )
@@ -709,17 +828,21 @@ d_tests_cli_settings_shared_environment(
         { "DJINTERP_CLI_PLUGIN_STRICT_VERSION", "",
           { "V05", "prog show", 0, D_TESTS_CLI_SETTINGS_SHOW, "" } }
     };
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-    bool held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) &&
-                (_held);
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = ( (d_tests_cli_settings_home(path,
+                                             sizeof(path),
+                                             NULL)) &&
+                  (_held) );
 
+    // each case, its variable set
     for (size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
     {
         d_tests_cli_settings_unset();
-        (void)d_tests_cli_setenv(CASES[i].name, CASES[i].value);
-        held = (d_tests_cli_case_run(&CASES[i].run,
-                                     d_tests_cli_settings_make_probe)) &&
-               (held);
+        (void)d_tests_cli_setenv(CASES[i].name,
+                                 CASES[i].value);
+        held = ( (d_tests_cli_case_run(&CASES[i].run,
+                                       d_tests_cli_settings_make_probe)) &&
+                 (held) );
     }
 
     d_tests_cli_settings_unset();
@@ -740,11 +863,9 @@ d_tests_cli_settings_shared
     the program's own prefix a warning; a value not taken, a warning; a
     variable set empty, nothing
 */
-bool d_tests_cli_settings_shared(void)
+bool
+d_tests_cli_settings_shared(void)
 {
-    struct dj_tests_cli_case cases[7];
-    char                     said[7][D_TESTS_CLI_SETTINGS_ROOM * 4u];
-    char                     path[D_TESTS_CLI_SETTINGS_ROOM];
     static const char* const lines[7] =
     {
         "prog show",
@@ -755,33 +876,46 @@ bool d_tests_cli_settings_shared(void)
         "prog --cli.shared_refusals=warn show",
         "prog --cli.shared_refusals=error show"
     };
-    static const unsigned masks[7] = { 6u, 7u, 0u, 7u, 14u, 14u, 14u };
-    static const char* const tags[7] =
+    static const unsigned    masks[7] = { 6u, 7u, 0u, 7u, 14u, 14u, 14u };
+    static const char* const tags[7]  =
         { "S01", "S02", "S03", "S04", "S05", "S06", "S07" };
-    bool held;
 
     d_tests_cli_settings_unset();
-    held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
-                                                       SHARED_TEXT),
-                             "S00",
-                             "a scratch home holding the shared file");
 
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                            sizeof(path),
+                                                            SHARED_TEXT),
+                                  "S00",
+                                  "a scratch home holding the shared file");
+
+    struct dj_tests_cli_case cases[7]                                = {0};
+    char                     said[7][D_TESTS_CLI_SETTINGS_ROOM * 4u] = {0};
+
+    // each case, the notes it should say
     for (size_t i = 0u; i < 7u; ++i)
     {
-        d_tests_cli_settings_said(said[i], sizeof(said[i]), path, masks[i],
+        d_tests_cli_settings_said(said[i],
+                                  sizeof(said[i]),
+                                  path,
+                                  masks[i],
                                   (i == 3u) ? "error" : "warning",
                                   (i == 4u) ? "note"
                                   : (i == 6u) ? "error" : "warning");
         cases[i].tag    = tags[i];
         cases[i].line   = lines[i];
-        cases[i].status = ( (i == 3u) || (i == 6u) ) ? 2 : 0;
-        cases[i].out    = ( (i == 3u) || (i == 6u) )
+        cases[i].status = ( (i == 3u) ||
+                            (i == 6u) ) ? 2 : 0;
+        cases[i].out    = ( (i == 3u) ||
+                            (i == 6u) )
                           ? "" : D_TESTS_CLI_SETTINGS_SHOW;
         cases[i].err    = said[i];
     }
 
-    held = (d_tests_cli_cases_run(cases, 7u,
-                                  d_tests_cli_settings_make_probe)) && (held);
+    held = ( (d_tests_cli_cases_run(cases,
+                                    7u,
+                                    d_tests_cli_settings_make_probe)) &&
+             (held) );
 
     return d_tests_cli_settings_shared_environment(held);
 }
@@ -820,50 +954,75 @@ d_tests_cli_settings_headers
 a comment, one inside a statement passed over, `[*]`, a malformed one, the
 text's end; whose a section is.
 */
-static bool
+static
+bool
 d_tests_cli_settings_headers(void)
 {
-    static const char TEXT[]  = "a = 1 ; [x] # c\nb = \"[y]\"\n[*]\n";
+    static const char TEXT[] = "a = 1 ; [x] # c\nb = \"[y]\"\n[*]\n";
     static const char WRONG[] = "[a b]\n";
-    struct dj_cli_settings_header header;
-    bool                          held;
+    struct dj_cli_settings_header header = {0};
 
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_settings_next_header(TEXT, 0u, &header)) &&
-               (header.at == 8u) && (header.end == 15u) &&
-               (header.size == 1u) && (header.name[0] == 'x') &&
-               (d_cli_settings_next_header(TEXT, header.end, &header)) &&
-               (header.at == 26u) && (header.size == 1u) &&
-               (header.name[0] == '*') &&
-               (!d_cli_settings_next_header(TEXT, header.end, &header)) &&
-               (header.at == sizeof(TEXT) - 1u) && (header.size == 0u),
-               "N05",
-               "each header where a statement could begin, and none past");
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_settings_next_header(WRONG, 0u, &header)) &&
-               (header.at == 0u) && (header.size == 0u) &&
-               (!d_cli_settings_next_header(NULL, 0u, &header)),
-               "N06",
-               "a malformed header found, its size 0; none in no text") &&
-           (held);
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_settings_section_reads("PROG", 4u, "prog")) &&
-               (d_cli_settings_section_reads("*", 1u, NULL)) &&
-               (!d_cli_settings_section_reads("prog", 4u, NULL)) &&
-               (!d_cli_settings_section_reads("pro", 3u, "prog")) &&
-               (!d_cli_settings_section_reads("other", 5u, "prog")),
-               "N07",
-               "a section the program's by name, case aside, or `*`") &&
-           (held);
+    bool held = D_TESTS_CLI_CHECK(
+                    ( (d_cli_settings_next_header(TEXT,
+                                                  0u,
+                                                  &header))  &&
+                      (header.at == 8u)                      &&
+                      (header.end == 15u)                    &&
+                      (header.size == 1u)                    &&
+                      (header.name[0] == 'x')                &&
+                      (d_cli_settings_next_header(TEXT,
+                                                  header.end,
+                                                  &header))  &&
+                      (header.at == 26u)                     &&
+                      (header.size == 1u)                    &&
+                      (header.name[0] == '*')                &&
+                      (!d_cli_settings_next_header(TEXT,
+                                                   header.end,
+                                                   &header)) &&
+                      (header.at == sizeof(TEXT) - 1u)       &&
+                      (header.size == 0u) ),
+                    "N05",
+                    "each header where a statement could begin, and none past");
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_settings_next_header(WRONG,
+                                              0u,
+                                              &header)) &&
+                  (header.at == 0u)                     &&
+                  (header.size == 0u)                   &&
+                  (!d_cli_settings_next_header(NULL,
+                                               0u,
+                                               &header)) ),
+                "N06",
+                "a malformed header found, its size 0; none in no text")) &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_settings_section_reads("PROG",
+                                                4u,
+                                                "prog"))  &&
+                  (d_cli_settings_section_reads("*",
+                                                1u,
+                                                NULL))    &&
+                  (!d_cli_settings_section_reads("prog",
+                                                 4u,
+                                                 NULL))   &&
+                  (!d_cli_settings_section_reads("pro",
+                                                 3u,
+                                                 "prog")) &&
+                  (!d_cli_settings_section_reads("other",
+                                                 5u,
+                                                 "prog")) ),
+                "N07",
+                "a section the program's by name, case aside, or `*`")) &&
+             (held) );
 
     d_cli_settings_reset();
 
-    return D_TESTS_CLI_CHECK(
-               d_cli_settings_sectioned() ==
-               (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1),
-               "N08",
-               "before the settings start, the knob says whether") &&
-           (held);
+    return ( (D_TESTS_CLI_CHECK(
+                d_cli_settings_sectioned() ==
+                (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1),
+                "N08",
+                "before the settings start, the knob says whether")) &&
+             (held) );
 }
 
 /*
@@ -879,25 +1038,30 @@ d_tests_cli_settings_sections
   - the setting refused from the command line
   - the queries a program that writes the file finds the headers with
 */
-bool d_tests_cli_settings_sections(void)
+bool
+d_tests_cli_settings_sections(void)
 {
-    struct dj_tests_cli_case cases[4];
-    char                     said[2][D_TESTS_CLI_SETTINGS_ROOM * 8u];
-    char                     path[D_TESTS_CLI_SETTINGS_ROOM];
     static const char* const prefix[2] =
         { "DJINTERP_CLI_SETTINGS_SECTIONS", "PROG_CLI_SETTINGS_SECTIONS" };
-    bool                     held;
 
     d_tests_cli_settings_unset();
-    held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
-                                                       SECTIONS_TEXT),
-                             "N00",
-                             "a scratch home holding a file in sections");
 
-    (void)snprintf(said[0], sizeof(said[0]),
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                            sizeof(path),
+                                                            SECTIONS_TEXT),
+                                  "N00",
+                                  "a scratch home holding a file in sections");
+
+    char said[2][D_TESTS_CLI_SETTINGS_ROOM * 8u] = {0};
+
+    (void)snprintf(said[0],
+                   sizeof(said[0]),
                    "%s:6: warning: '[bad header' is not a section's header: "
-                   "[PROGRAM] or [*]\n", path);
-    (void)snprintf(said[1], sizeof(said[1]),
+                   "[PROGRAM] or [*]\n",
+                   path);
+    (void)snprintf(said[1],
+                   sizeof(said[1]),
                    "%s:2: warning: '[other]' is a section's header, and this "
                    "run reads the file without sections "
                    "(cli.settings_sections)\n"
@@ -911,7 +1075,14 @@ bool d_tests_cli_settings_sections(void)
                    "%s:7: warning: no setting is named 'cli.nosuch'\n"
                    "%s:8: warning: '[*]' is a section's header, and this run "
                    "reads the file without sections (cli.settings_sections)\n",
-                   path, path, path, path, path, path);
+                   path,
+                   path,
+                   path,
+                   path,
+                   path,
+                   path);
+
+    struct dj_tests_cli_case cases[4] = {0};
 
     cases[0].tag    = "N01";
     cases[0].line   = "prog show";
@@ -933,26 +1104,37 @@ bool d_tests_cli_settings_sections(void)
                       "line\nTry 'prog --help' for more information.\n";
 
     // in sections whatever the knob, the environment being the one source
-    (void)d_tests_cli_setenv(prefix[0], "true");
-    held = (d_tests_cli_case_run(&cases[0],
-                                 d_tests_cli_settings_make)) && (held);
-    (void)d_tests_cli_setenv(prefix[0], NULL);
+    (void)d_tests_cli_setenv(prefix[0],
+                             "true");
+    held = ( (d_tests_cli_case_run(&cases[0],
+                                   d_tests_cli_settings_make)) &&
+             (held) );
+    (void)d_tests_cli_setenv(prefix[0],
+                             NULL);
 
+    // each prefix set false: still in sections
     for (size_t i = 0u; i < 2u; ++i)
     {
-        (void)d_tests_cli_setenv(prefix[i], "false");
-        held = (d_tests_cli_case_run(&cases[1u + i],
-                                     d_tests_cli_settings_make)) && (held);
-        (void)d_tests_cli_setenv(prefix[i], NULL);
+        (void)d_tests_cli_setenv(prefix[i],
+                                 "false");
+        held = ( (d_tests_cli_case_run(&cases[1u + i],
+                                       d_tests_cli_settings_make)) &&
+                 (held) );
+        (void)d_tests_cli_setenv(prefix[i],
+                                 NULL);
     }
 
-    held = (d_tests_cli_case_run(&cases[3],
-                                 d_tests_cli_settings_make)) && (held);
-    held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) && (held);
+    held = ( (d_tests_cli_case_run(&cases[3],
+                                   d_tests_cli_settings_make)) &&
+             (held) );
+    held = ( (d_tests_cli_settings_home(path,
+                                        sizeof(path),
+                                        NULL)) &&
+             (held) );
 
-    return d_tests_cli_settings_headers() && (held);
+    return ( (d_tests_cli_settings_headers()) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 4c. AN UNKNOWN DJIN
@@ -963,21 +1145,29 @@ bool d_tests_cli_settings_sections(void)
 // djin has.
 static const char* const d_tests_cli_settings_net[1] = { "net" };
 
-/*
-d_tests_cli_settings_make_net
-  The cases' program, the root frame given the scope `net`, which no djin
-is named: a name whose first part the registry finds, but no frame.
-*/
-static bool
+/**
+ * @brief Makes the cases' program, the root frame given the scope `net`, which
+ *        no djin is named.
+ *
+ * @note A name whose first part the registry finds, but no frame.
+ *
+ * @param[out]    _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return whether it was made.
+ */
+static
+bool
 d_tests_cli_settings_make_net(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return ( (d_tests_cli_settings_make(_program, _parser)) &&
+    return ( (d_tests_cli_settings_make(_program,
+                                        _parser)) &&
              (d_option_env_set_scopes(
                   d_option_env_registry_frame(d_option_env_registry()),
-                  d_tests_cli_settings_net, 1u).is_ok) );
+                  d_tests_cli_settings_net,
+                  1u).is_ok) );
 }
 
 // UNKNOWN_TEXT
@@ -1000,89 +1190,127 @@ d_tests_cli_settings_unknown_djin
     a djin nothing has another's either way; a name without a `.`, or the
     kit's own, never another's
 */
-bool d_tests_cli_settings_unknown_djin(void)
+bool
+d_tests_cli_settings_unknown_djin(void)
 {
-    struct dj_tests_cli_case cases[6];
-    char                     said[2][D_TESTS_CLI_SETTINGS_ROOM * 4u];
-    char                     path[D_TESTS_CLI_SETTINGS_ROOM];
-    struct dj_option_env*    root;
-    const char* const*       scopes;
-    uint32_t                 scope_count;
-    bool                     held;
-
     d_tests_cli_settings_unset();
-    root        = d_option_env_registry_frame(d_option_env_registry());
-    scopes      = root->scopes;
-    scope_count = root->scope_count;
-    held        = D_TESTS_CLI_CHECK(
-                      d_tests_cli_settings_home(path, sizeof(path),
-                                                UNKNOWN_TEXT),
-                      "U00", "a scratch home naming an unknown djin");
+    struct dj_option_env* const root =
+        d_option_env_registry_frame(d_option_env_registry());
+    const char* const* const    scopes = root->scopes;
+    const uint32_t              scope_count = root->scope_count;
+    char                        path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool                        held =
+        D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                    sizeof(path),
+                                                    UNKNOWN_TEXT),
+                          "U00",
+                          "a scratch home naming an unknown djin");
 
-    (void)snprintf(said[0], sizeof(said[0]),
-                   "%s:1: warning: no setting is named 'net.depth'\n", path);
-    (void)snprintf(said[1], sizeof(said[1]),
+    char said[2][D_TESTS_CLI_SETTINGS_ROOM * 4u] = {0};
+
+    (void)snprintf(said[0],
+                   sizeof(said[0]),
+                   "%s:1: warning: no setting is named 'net.depth'\n",
+                   path);
+    (void)snprintf(said[1],
+                   sizeof(said[1]),
                    "%s:1: warning: no djin is named 'net'\n"
-                   "%s:2: warning: no djin is named 'nosuch'\n", path, path);
+                   "%s:2: warning: no djin is named 'nosuch'\n",
+                   path,
+                   path);
 
-    cases[0].tag    = "U01";
-    cases[0].line   = "prog --cli.unknown_djin=reason show";
+    struct dj_tests_cli_case cases[6] = {0};
+
+    cases[0].tag = "U01";
+    cases[0].line = "prog --cli.unknown_djin=reason show";
     cases[0].status = 0;
-    cases[0].out    = D_TESTS_CLI_SETTINGS_SHOW;
-    cases[0].err    = said[0];
-    cases[1]        = cases[0];
-    cases[1].tag    = "U02";
-    cases[1].line   = "prog --cli.unknown_djin=lookup show";
-    cases[1].err    = "";
-    cases[2]        = cases[1];
-    cases[2].tag    = "U03";
-    cases[2].line   = "prog --cli.unknown_djin=lookup "
-                      "--cli.unknown_settings=all show";
-    cases[2].err    = said[1];
-    cases[3]        = cases[2];
-    cases[3].tag    = "U04";
-    cases[3].line   = "prog --cli.unknown_settings=all show";
-    held = (d_tests_cli_cases_run(cases, 1u,
-                                  d_tests_cli_settings_make_net)) && (held);
-    held = D_TESTS_CLI_CHECK(
-               (!d_cli_settings_foreign("net.depth", 9u, "3")) &&
-               (d_cli_settings_foreign("nosuch.depth", 12u, "3")) &&
-               (!d_cli_settings_foreign("nodot", 5u, "3")) &&
-               (!d_cli_settings_foreign("cli.plugin_search", 17u, "x")),
-               "U07", "another program's name, by reason") && (held);
-    held = (d_tests_cli_cases_run(cases + 1, 2u,
-                                  d_tests_cli_settings_make_net)) && (held);
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_settings_foreign("net.depth", 9u, "3")) &&
-               (d_cli_settings_foreign("nosuch.depth", 12u, "3")) &&
-               (!d_cli_settings_foreign("nodot", 5u, "3")) &&
-               (!d_cli_settings_foreign("cli.plugin_search", 17u, "x")),
-               "U08", "another program's name, by lookup") && (held);
+    cases[0].out = D_TESTS_CLI_SETTINGS_SHOW;
+    cases[0].err = said[0];
+    cases[1] = cases[0];
+    cases[1].tag = "U02";
+    cases[1].line = "prog --cli.unknown_djin=lookup show";
+    cases[1].err = "";
+    cases[2] = cases[1];
+    cases[2].tag = "U03";
+    cases[2].line = "prog --cli.unknown_djin=lookup "
+                    "--cli.unknown_settings=all show";
+    cases[2].err = said[1];
+    cases[3] = cases[2];
+    cases[3].tag = "U04";
+    cases[3].line = "prog --cli.unknown_settings=all show";
+    held = ( (d_tests_cli_cases_run(cases,
+                                    1u,
+                                    d_tests_cli_settings_make_net)) &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(( (!d_cli_settings_foreign("net.depth",
+                                                           9u,
+                                                           "3")) &&
+                                  (d_cli_settings_foreign("nosuch.depth",
+                                                          12u,
+                                                          "3"))  &&
+                                  (!d_cli_settings_foreign("nodot",
+                                                           5u,
+                                                           "3")) &&
+                                  (!d_cli_settings_foreign("cli.plugin_search",
+                                                           17u,
+                                                           "x")) ),
+                                "U07",
+                                "another program's name, by reason")) &&
+             (held) );
+    held = ( (d_tests_cli_cases_run(cases + 1,
+                                    2u,
+                                    d_tests_cli_settings_make_net)) &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(( (d_cli_settings_foreign("net.depth",
+                                                          9u,
+                                                          "3"))  &&
+                                  (d_cli_settings_foreign("nosuch.depth",
+                                                          12u,
+                                                          "3"))  &&
+                                  (!d_cli_settings_foreign("nodot",
+                                                           5u,
+                                                           "3")) &&
+                                  (!d_cli_settings_foreign("cli.plugin_search",
+                                                           17u,
+                                                           "x")) ),
+                                "U08",
+                                "another program's name, by lookup")) &&
+             (held) );
 
     // the environment's way, under the command line's words
-    (void)d_tests_cli_setenv("DJINTERP_CLI_UNKNOWN_DJIN", "lookup");
-    held = (d_tests_cli_case_run(&cases[3],
-                                 d_tests_cli_settings_make_net)) && (held);
-    (void)d_tests_cli_setenv("DJINTERP_CLI_UNKNOWN_DJIN", NULL);
+    (void)d_tests_cli_setenv("DJINTERP_CLI_UNKNOWN_DJIN",
+                             "lookup");
+    held = ( (d_tests_cli_case_run(&cases[3],
+                                   d_tests_cli_settings_make_net)) &&
+             (held) );
+    (void)d_tests_cli_setenv("DJINTERP_CLI_UNKNOWN_DJIN",
+                             NULL);
 
     // on the command line, a usage error either way
-    held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) && (held);
-    cases[4].tag    = "U05";
-    cases[4].line   = "prog --cli.unknown_djin=reason --net.depth=3 show";
+    held = ( (d_tests_cli_settings_home(path,
+                                        sizeof(path),
+                                        NULL)) &&
+             (held) );
+    cases[4].tag = "U05";
+    cases[4].line = "prog --cli.unknown_djin=reason --net.depth=3 show";
     cases[4].status = 2;
-    cases[4].out    = "";
-    cases[4].err    = "prog: error: --net.depth: no setting is named "
-                      "'net.depth'\nTry 'prog --help' for more "
-                      "information.\n";
-    cases[5]        = cases[4];
-    cases[5].tag    = "U06";
-    cases[5].line   = "prog --cli.unknown_djin=lookup --net.depth=3 show";
-    cases[5].err    = "prog: error: --net.depth: no djin is named 'net'\n"
-                      "Try 'prog --help' for more information.\n";
-    held = (d_tests_cli_cases_run(cases + 4, 2u,
-                                  d_tests_cli_settings_make_net)) && (held);
+    cases[4].out = "";
+    cases[4].err = "prog: error: --net.depth: no setting is named "
+                   "'net.depth'\nTry 'prog --help' for more "
+                   "information.\n";
+    cases[5] = cases[4];
+    cases[5].tag = "U06";
+    cases[5].line = "prog --cli.unknown_djin=lookup --net.depth=3 show";
+    cases[5].err = "prog: error: --net.depth: no djin is named 'net'\n"
+                   "Try 'prog --help' for more information.\n";
+    held = ( (d_tests_cli_cases_run(cases + 4,
+                                    2u,
+                                    d_tests_cli_settings_make_net)) &&
+             (held) );
 
-    (void)d_option_env_set_scopes(root, scopes, scope_count);
+    (void)d_option_env_set_scopes(root,
+                                  scopes,
+                                  scope_count);
 
     return held;
 }
@@ -1098,48 +1326,58 @@ d_tests_cli_settings_reads
   - the program's own say decides where no source above it gave one
   - the environment, above the program, decides over it
 */
-bool d_tests_cli_settings_reads(void)
+bool
+d_tests_cli_settings_reads(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err = D_ARG_BUFFER_INIT;
-    static const char*    SHOW[] = { "prog", "show", NULL };
-    char                  path[D_TESTS_CLI_SETTINGS_ROOM];
-    bool                  held;
+    static const char* SHOW[] = { "prog", "show", NULL };
 
     d_tests_cli_settings_unset();
     d_cli_settings_reset();
 
-    held = D_TESTS_CLI_CHECK(
-               (strcmp(d_cli_settings_plugin_search(),
-                       D_CFG_CLI_PLUGIN_SEARCH) == 0) &&
-               (d_cli_settings_plugin_path() == NULL) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_WARN) == false) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_REFUSE) == true) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
-                (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1)),
-               "K01",
-               "before the settings start: the knobs, and the program's");
+    bool held = D_TESTS_CLI_CHECK(
+                    ( (strcmp(d_cli_settings_plugin_search(),
+                              D_CFG_CLI_PLUGIN_SEARCH) == 0)           &&
+                      (d_cli_settings_plugin_path() == NULL)           &&
+                      (d_cli_settings_plugin_strict_version(
+                           (int)D_CLI_PLUGIN_VERSIONS_WARN) == false)  &&
+                      (d_cli_settings_plugin_strict_version(
+                           (int)D_CLI_PLUGIN_VERSIONS_REFUSE) == true) &&
+                      (d_cli_settings_plugin_strict_version(
+                           (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
+                       (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1)) ),
+                    "K01",
+                    "before the settings start: the knobs, and the program's");
 
     // the environment above the program's own say
-    (void)d_tests_cli_setenv("PROG_CLI_PLUGIN_STRICT_VERSION", "true");
-    held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) &&
-           (d_tests_cli_start(&program, &parser, d_tests_cli_settings_make,
-                              &out, &err)) &&
-           (held);
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_program_run(&program, 2, SHOW) == D_CLI_EXIT_OK) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_WARN) == true),
-               "K02",
-               "the environment stands above the program's own say") &&
-           (held);
+    (void)d_tests_cli_setenv("PROG_CLI_PLUGIN_STRICT_VERSION",
+                             "true");
 
-    d_tests_cli_finish(&program, &parser);
+    struct dj_cli_program program                         = {0};
+    struct dj_arg_parser  parser                          = {0};
+    struct dj_arg_buffer  out                             = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err                             = D_ARG_BUFFER_INIT;
+    char                  path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    held = ( (d_tests_cli_settings_home(path,
+                                        sizeof(path),
+                                        NULL)) &&
+             (d_tests_cli_start(&program,
+                                &parser,
+                                d_tests_cli_settings_make,
+                                &out,
+                                &err))         &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_program_run(&program,
+                                     2,
+                                     SHOW) == D_CLI_EXIT_OK) &&
+                  (d_cli_settings_plugin_strict_version(
+                       (int)D_CLI_PLUGIN_VERSIONS_WARN) == true) ),
+                "K02",
+                "the environment stands above the program's own say")) &&
+             (held) );
+
+    d_tests_cli_finish(&program,
+                       &parser);
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
     d_tests_cli_settings_unset();
@@ -1148,27 +1386,32 @@ bool d_tests_cli_settings_reads(void)
     return held;
 }
 
-
 //==============================================================================
 // 5a. A PRIVILEGED RUN
 //==============================================================================
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1) &&                                   \
     (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
-/*
-d_tests_cli_settings_make_trust
-  The cases' program, which trusts its caller in a privileged run
-(cli_plugin.h, D_CLI_PLUGIN_PRIVILEGED_TRUST).
-*/
-static bool
+/**
+ * @brief Makes the cases' program, which trusts its caller in a privileged run
+ *        (cli_plugin.h, D_CLI_PLUGIN_PRIVILEGED_TRUST).
+ *
+ * @param[out]    _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return whether it was made.
+ */
+static
+bool
 d_tests_cli_settings_make_trust(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return ( (d_tests_cli_settings_make(_program, _parser)) &&
+    return ( (d_tests_cli_settings_make(_program,
+                                        _parser)) &&
              (d_cli_program_set_plugin_privileged(
-                  _program, (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)) );
+                  _program,
+                  (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)) );
 }
 #endif
 
@@ -1177,16 +1420,17 @@ d_tests_cli_settings_privileged_runs
   The privileged run's cases of d_tests_cli_settings_privileged, the run
 taken as privileged and the plugin settings set from the environment.
 */
-static bool
+static
+bool
 d_tests_cli_settings_privileged_runs(void)
 {
-    static const struct dj_tests_cli_case CLOSED =
+    static const struct dj_tests_cli_case CLOSED    =
     {
         "P01", "prog show", 0, D_TESTS_CLI_SETTINGS_SHOW,
         "prog: warning: PROG_PLUGIN_PATH: 'plugin_path' is not taken from "
         "the environment\n"
     };
-    static const struct dj_tests_cli_case TRUSTED =
+    static const struct dj_tests_cli_case TRUSTED   =
     {
         "P02", "prog show", 0,
         "strict=1 search=/s path=/env level=- output=- mode=- words=-\n",
@@ -1194,14 +1438,14 @@ d_tests_cli_settings_privileged_runs(void)
         "taking the plugin settings from the caller, as the program "
         "says\n"
     };
-    static const struct dj_tests_cli_case REFUSED =
+    static const struct dj_tests_cli_case NOT_TAKEN =
     {
         "P03", "prog --no-cli.privileged_refuse show", 2, "",
         "prog: error: --no-cli.privileged_refuse: 'cli.privileged_refuse' "
         "is not taken from the command line\nTry 'prog --help' for more "
         "information.\n"
     };
-    static const struct dj_tests_cli_case BUILT =
+    static const struct dj_tests_cli_case BUILT     =
     {
         "P01", "prog show", 0,
         "strict=1 search=/s path=/env level=- output=- mode=- words=-\n",
@@ -1209,21 +1453,26 @@ d_tests_cli_settings_privileged_runs(void)
         "taking the plugin settings from the caller, as the build says "
         "(D_CFG_CLI_PRIVILEGED_REFUSE)\n"
     };
-    bool held = true;
 
     d_tests_cli_settings_unset();
-    (void)d_tests_cli_setenv("PROG_PLUGIN_PATH", "/env");
-    (void)d_tests_cli_setenv("DJINTERP_CLI_PLUGIN_SEARCH", "/s");
+    (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
+                             "/env");
+    (void)d_tests_cli_setenv("DJINTERP_CLI_PLUGIN_SEARCH",
+                             "/s");
 
     // refused by default; trusted where the build says so
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1) &&                                   \
     (D_INTERNAL_CLI_PRIVILEGED_REFUSE == 1)
-    held = (d_tests_cli_case_run(&CLOSED,
-                                 d_tests_cli_settings_make)) && (held);
+
+    bool held = true;
+    held = ( (d_tests_cli_case_run(&CLOSED,
+                                   d_tests_cli_settings_make)) &&
+             (held) );
     (void)BUILT;
 #elif (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
-    held = (d_tests_cli_case_run(&BUILT,
-                                 d_tests_cli_settings_make)) && (held);
+    held = ( (d_tests_cli_case_run(&BUILT,
+                                   d_tests_cli_settings_make)) &&
+             (held) );
     (void)CLOSED;
 #else
     (void)CLOSED;
@@ -1232,13 +1481,15 @@ d_tests_cli_settings_privileged_runs(void)
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1) &&                                   \
     (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
-    held = (d_tests_cli_case_run(&TRUSTED,
-                                 d_tests_cli_settings_make_trust)) && (held);
-    held = (d_tests_cli_case_run(&REFUSED,
-                                 d_tests_cli_settings_make)) && (held);
+    held = ( (d_tests_cli_case_run(&TRUSTED,
+                                   d_tests_cli_settings_make_trust)) &&
+             (held) );
+    held = ( (d_tests_cli_case_run(&NOT_TAKEN,
+                                   d_tests_cli_settings_make)) &&
+             (held) );
 #else
     (void)TRUSTED;
-    (void)REFUSED;
+    (void)NOT_TAKEN;
 #endif
 
     d_tests_cli_settings_unset();
@@ -1258,37 +1509,43 @@ d_tests_cli_settings_privileged
     in a run that is not privileged
   - the program's say comes too late once the djin is made
 */
-bool d_tests_cli_settings_privileged(void)
+bool
+d_tests_cli_settings_privileged(void)
 {
     static const struct dj_tests_cli_case PLAIN =
     {
         "P04", "prog --no-cli.privileged_refuse show", 0,
         D_TESTS_CLI_SETTINGS_SHOW, ""
     };
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-    bool held = d_tests_cli_settings_home(path, sizeof(path), NULL);
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = d_tests_cli_settings_home(path,
+                                          sizeof(path),
+                                          NULL);
 
     d_cli_settings_pretend_privileged(1);
-    held = (d_tests_cli_settings_privileged_runs()) && (held);
+    held = ( (d_tests_cli_settings_privileged_runs()) &&
+             (held) );
 
     // once the djin is made, the say is too late, and the run's own
     d_cli_settings_reset();
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_settings_djin() != NULL) &&
-               (!d_cli_settings_privileged(
-                    (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)) &&
-               (d_cli_settings_closed() ==
-                ( (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) ||
-                  (D_INTERNAL_CLI_PRIVILEGED_REFUSE == 1) )),
+    held =
+        ( (D_TESTS_CLI_CHECK(
+               ( (d_cli_settings_djin() != NULL)           &&
+                 (!d_cli_settings_privileged(
+                      (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)) &&
+                 (d_cli_settings_closed() ==
+                  ( (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) ||
+                    (D_INTERNAL_CLI_PRIVILEGED_REFUSE == 1) )) ),
                "P05",
-               "the program's say too late once the djin is made") &&
-           (held);
+               "the program's say too late once the djin is made")) &&
+          (held) );
 
     d_cli_settings_pretend_privileged(0);
 
 #if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
-    held = (d_tests_cli_case_run(&PLAIN,
-                                 d_tests_cli_settings_make)) && (held);
+    held = ( (d_tests_cli_case_run(&PLAIN,
+                                   d_tests_cli_settings_make)) &&
+             (held) );
 #else
     (void)PLAIN;
 #endif
@@ -1298,7 +1555,6 @@ bool d_tests_cli_settings_privileged(void)
 
     return held;
 }
-
 
 //==============================================================================
 // 6.  THE PARSER'S HOOK
@@ -1314,15 +1570,16 @@ bool d_tests_cli_settings_privileged(void)
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_settings_work_hooked(
+int
+d_tests_cli_settings_work_hooked(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char output[64];
-    char ab[64];
-    char words[128];
+    char output[64] = {0};
+    char ab[64]     = {0};
+    char words[128] = {0};
 
     (void)_context;
 
@@ -1331,9 +1588,18 @@ int d_tests_cli_settings_work_hooked(
         "strict=%d output=%s ab=%s words=%s\n",
         d_cli_settings_plugin_strict_version(_program->plugin_versions)
             ? 1 : 0,
-        d_tests_cli_values(_command, "--output", output, sizeof(output)),
-        d_tests_cli_values(_command, "-ab", ab, sizeof(ab)),
-        d_tests_cli_values(_command, "WORD", words, sizeof(words)));
+        d_tests_cli_values(_command,
+                           "--output",
+                           output,
+                           sizeof(output)),
+        d_tests_cli_values(_command,
+                           "-ab",
+                           ab,
+                           sizeof(ab)),
+        d_tests_cli_values(_command,
+                           "WORD",
+                           words,
+                           sizeof(words)));
 
     return D_CLI_EXIT_OK;
 }
@@ -1349,13 +1615,15 @@ int d_tests_cli_settings_work_hooked(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_settings_make_hooked(
+bool
+d_tests_cli_settings_make_hooked(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
     d_cli_settings_reset();
 
+    // the program, with its commands, response files and abbreviations
     if (d_cli_program_init(_program,
                            _parser,
                            "prog",
@@ -1368,26 +1636,31 @@ bool d_tests_cli_settings_make_hooked(
     }
 
     struct dj_arg_command* const root = &_parser->command;
-    struct dj_arg_command* const show = d_cli_program_add_command(
-                                           _program,
-                                           NULL,
-                                           "show",
-                                           "say what the kit reads",
-                                           d_tests_cli_settings_work_hooked,
-                                           NULL,
-                                           NULL);
+    struct dj_arg_command* const show =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "show",
+                                  "say what the kit reads",
+                                  d_tests_cli_settings_work_hooked,
+                                  NULL,
+                                  NULL);
 
     root->flags |= D_ARG_COMMAND_NON_STANDARD_NAMES;
 
-    return ( (show != NULL) &&
-             (d_cli_program_add_plugin(_program, NULL, "pre",
+    return ( (show != NULL)                                         &&
+             (d_cli_program_add_plugin(_program,
+                                       NULL,
+                                       "pre",
                                        "a plugin command") != NULL) &&
-             (d_arg_command_add_option(root, "-o,--output",
-                                       "a file") != NULL) &&
-             (d_arg_command_add_option(root, "-ab",
+             (d_arg_command_add_option(root,
+                                       "-o,--output",
+                                       "a file") != NULL)           &&
+             (d_arg_command_add_option(root,
+                                       "-ab",
                                        "a multi-letter short option") !=
-              NULL) &&
-             (d_arg_command_add_option(show, "WORD",
+              NULL)                                                 &&
+             (d_arg_command_add_option(show,
+                                       "WORD",
                                        "words") != NULL) );
 }
 
@@ -1424,38 +1697,53 @@ static const struct dj_tests_cli_case HOOKED[] =
  * @return whether it held.
  */
 static
-bool d_tests_cli_settings_hook_response(void)
+bool
+d_tests_cli_settings_hook_response(void)
 {
-    char                    folder[D_TESTS_CLI_SETTINGS_ROOM];
-    char                    path[D_TESTS_CLI_SETTINGS_ROOM + 32u];
-    char                    line[D_TESTS_CLI_SETTINGS_ROOM + 64u];
+    char folder[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+
+    bool held = (d_dir_get_current(folder,
+                                   sizeof(folder)) != NULL);
+    char path[D_TESTS_CLI_SETTINGS_ROOM + 32u] = {0};
+    char line[D_TESTS_CLI_SETTINGS_ROOM + 64u] = {0};
+
+    // a response file holding a setting
+    if (held)
+    {
+        static const char TEXT[] = "--cli.plugin_strict_version=false\n";
+
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/cli_settings_rf_%ld",
+                       folder,
+                       (long)D_ENV_LANG_C_STANDARD);
+        (void)snprintf(line,
+                       sizeof(line),
+                       "prog '@%s' show a",
+                       path);
+        held = d_tests_cli_file_write(path,
+                                      TEXT,
+                                      sizeof(TEXT) - 1u);
+    }
+
+    // no response file to read
+    if (!D_TESTS_CLI_CHECK(held,
+                           "H01",
+                           "a response file to read"))
+    {
+        return false;
+    }
+
     struct dj_tests_cli_case each =
     {
         "H01", NULL, 0,
         "strict=0 output=- ab=- words=a\n",
         ""
     };
-    bool                    held;
-
-    held = (d_dir_get_current(folder, sizeof(folder)) != NULL);
-
-    if (held)
-    {
-        static const char TEXT[] = "--cli.plugin_strict_version=false\n";
-
-        (void)snprintf(path, sizeof(path), "%s/cli_settings_rf_%ld", folder,
-                       (long)D_ENV_LANG_C_STANDARD);
-        (void)snprintf(line, sizeof(line), "prog '@%s' show a", path);
-        held = d_tests_cli_file_write(path, TEXT, sizeof(TEXT) - 1u);
-    }
-
-    if (!D_TESTS_CLI_CHECK(held, "H01", "a response file to read"))
-    {
-        return false;
-    }
 
     each.line = line;
-    held      = d_tests_cli_case_run(&each, d_tests_cli_settings_make_hooked);
+    held      = d_tests_cli_case_run(&each,
+                                     d_tests_cli_settings_make_hooked);
     (void)remove(path);
 
     return held;
@@ -1464,11 +1752,16 @@ bool d_tests_cli_settings_hook_response(void)
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 /**
- * @brief A visit of a command's unused arguments: each appended to the text
- *        `_context` holds, after a space, as far as it has room.
+ * @brief Visits a command's unused argument: appends it to a text, after a
+ *        space, as far as the text has room (dj_arg_extra_visit_fn).
+ *
+ * @param[in]     _extra    the argument.
+ * @param[in,out] _context  the text, D_TESTS_CLI_SETTINGS_ROOM bytes.
+ * @return D_ARG_OK, to go on.
  */
 static
-int d_tests_cli_settings_kept(
+int
+d_tests_cli_settings_kept(
     const struct dj_arg_extra* _extra,
     void*                      _context
 )
@@ -1476,8 +1769,11 @@ int d_tests_cli_settings_kept(
     char* const  text = (char*)_context;
     const size_t used = strlen(text);
 
-    (void)snprintf(text + used, D_TESTS_CLI_SETTINGS_ROOM - used, "%s%.*s",
-                   (used > 0u) ? " " : "", (int)_extra->text.length,
+    (void)snprintf(text + used,
+                   D_TESTS_CLI_SETTINGS_ROOM - used,
+                   "%s%.*s",
+                   (used > 0u) ? " " : "",
+                   (int)_extra->text.length,
                    _extra->text.data);
 
     return D_ARG_OK;
@@ -1492,46 +1788,59 @@ int d_tests_cli_settings_kept(
  * @return whether it held.
  */
 static
-bool d_tests_cli_settings_hook_plugin(void)
+bool
+d_tests_cli_settings_hook_plugin(void)
 {
-    static const char* const LINE[] =
+    static const char* const LINE[]  =
     {
         "prog", "pre", "--x.y=1", "--cli.plugin_strict_version=false", NULL
     };
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err  = D_ARG_BUFFER_INIT;
-    int                       exit = -1;
-    bool                      held;
+    struct dj_cli_program    program = {0};
+    struct dj_arg_parser     parser  = {0};
+    struct dj_arg_buffer     out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer     err     = D_ARG_BUFFER_INIT;
 
-    held = d_tests_cli_start(&program, &parser,
-                             d_tests_cli_settings_make_hooked, &out, &err);
+    bool held = d_tests_cli_start(&program,
+                                  &parser,
+                                  d_tests_cli_settings_make_hooked,
+                                  &out,
+                                  &err);
 
+    int exit = -1;
+
+    // made: the settings after `pre` are its own, kept as given
     if (held)
     {
-        struct dj_arg_command* const pre =
-            d_arg_command_subcommand(&parser.command, "pre");
+        struct dj_arg_command* const pre                             =
+            d_arg_command_subcommand(&parser.command,
+                                     "pre");
         char                         kept[D_TESTS_CLI_SETTINGS_ROOM] = "";
 
-        held = (!d_cli_program_parse(&program, 4, LINE, &exit)) &&
-               (pre != NULL) &&
-               (d_arg_command_each_remaining(pre, false,
-                                             d_tests_cli_settings_kept,
-                                             kept) == D_ARG_OK) &&
-               (strcmp(kept, "--x.y=1 --cli.plugin_strict_version=false") ==
-                0) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
-                (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1)) &&
-               (err.length == 0u);
+        held = ( (!d_cli_program_parse(&program,
+                                       4,
+                                       LINE,
+                                       &exit))                    &&
+                 (pre != NULL)                                    &&
+                 (d_arg_command_each_remaining(pre,
+                                               false,
+                                               d_tests_cli_settings_kept,
+                                               kept) == D_ARG_OK) &&
+                 (strcmp(kept,
+                         "--x.y=1 --cli.plugin_strict_version=false") ==
+                  0)                                              &&
+                 (d_cli_settings_plugin_strict_version(
+                      (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
+                  (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1))    &&
+                 (err.length == 0u) );
     }
 
-    d_tests_cli_finish(&program, &parser);
+    d_tests_cli_finish(&program,
+                       &parser);
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
-    return D_TESTS_CLI_CHECK(held, "H07",
+    return D_TESTS_CLI_CHECK(held,
+                             "H07",
                              "a plugin command keeps the settings after "
                              "its name, the host binding none");
 }
@@ -1541,11 +1850,19 @@ bool d_tests_cli_settings_hook_plugin(void)
 static int d_tests_cli_settings_counted;
 
 /**
- * @brief A program's own hook, which counts what it is offered and hands
- *        each argument on to the kit's.
+ * @brief A program's own setting hook: counts what it is offered and hands each
+ *        argument on to the kit's.
+ *
+ * @param[in]     _ctx     the kit's hook's.
+ * @param[in]     _argc    the parser's argument count.
+ * @param[in]     _argv    the parser's arguments.
+ * @param[in,out] _at      the offered argument's index.
+ * @param[out]    _status  receives a refusal's reason.
+ * @return d_cli_settings_hook's answer.
  */
 static
-int d_tests_cli_settings_own_hook(
+int
+d_tests_cli_settings_own_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -1555,7 +1872,11 @@ int d_tests_cli_settings_own_hook(
 {
     ++d_tests_cli_settings_counted;
 
-    return d_cli_settings_hook(_ctx, _argc, _argv, _at, _status);
+    return d_cli_settings_hook(_ctx,
+                               _argc,
+                               _argv,
+                               _at,
+                               _status);
 }
 
 /**
@@ -1566,47 +1887,60 @@ int d_tests_cli_settings_own_hook(
  * @return whether it held.
  */
 static
-bool d_tests_cli_settings_hook_own(void)
+bool
+d_tests_cli_settings_hook_own(void)
 {
     static const char* const LINE[] =
     {
         "prog", "--cli.plugin_strict_version=false", "show", "--a.b=1", NULL
     };
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err  = D_ARG_BUFFER_INIT;
-    int                       exit = -1;
-    bool                      held;
 
     d_tests_cli_settings_counted = 0;
-    held = d_tests_cli_start(&program, &parser,
-                             d_tests_cli_settings_make_hooked, &out, &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser parser = {0};
+    struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer err = D_ARG_BUFFER_INIT;
+    bool held = d_tests_cli_start(&program,
+                                  &parser,
+                                  d_tests_cli_settings_make_hooked,
+                                  &out,
+                                  &err);
 
+    int exit = -1;
+
+    // made: parsed with the program's own hook in the kit's place
     if (held)
     {
-        d_arg_parser_set_setting_hook(&parser, d_tests_cli_settings_own_hook,
+        d_arg_parser_set_setting_hook(&parser,
+                                      d_tests_cli_settings_own_hook,
                                       NULL);
-        held = (d_cli_program_parse(&program, 4, LINE, &exit)) &&
-               (exit == D_CLI_EXIT_TROUBLE) &&
-               (d_tests_cli_settings_counted == 2) &&
-               (parser.setting_hook == d_tests_cli_settings_own_hook) &&
-               (d_cli_settings_plugin_strict_version(
-                    (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) == false);
+        held = ( (d_cli_program_parse(&program,
+                                      4,
+                                      LINE,
+                                      &exit))                           &&
+                 (exit == D_CLI_EXIT_TROUBLE)                           &&
+                 (d_tests_cli_settings_counted == 2)                    &&
+                 (parser.setting_hook == d_tests_cli_settings_own_hook) &&
+                 (d_cli_settings_plugin_strict_version(
+                      (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) == false) );
     }
 
-    d_tests_cli_finish(&program, &parser);
-    held = (d_tests_cli_same("H08", "err",
-                             "prog: error: show: --a.b: no djin is named "
-                             "'a'\n"
-                             "Try 'prog show --help' for more "
-                             "information.\n",
-                             err.data, err.length)) &&
-           (held);
+    d_tests_cli_finish(&program,
+                       &parser);
+    held = ( (d_tests_cli_same("H08",
+                               "err",
+                               "prog: error: show: --a.b: no djin is named "
+                               "'a'\n"
+                               "Try 'prog show --help' for more "
+                               "information.\n",
+                               err.data,
+                               err.length)) &&
+             (held) );
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
-    return D_TESTS_CLI_CHECK(held, "H08",
+    return D_TESTS_CLI_CHECK(held,
+                             "H08",
                              "a program's own hook kept, the kit's called "
                              "from it");
 }
@@ -1622,34 +1956,33 @@ d_tests_cli_settings_hooked
   - a setting after a plugin command's name is left to the command
   - a program's own hook is kept, and the kit's takes what it hands on
 */
-bool d_tests_cli_settings_hooked(void)
+bool
+d_tests_cli_settings_hooked(void)
 {
-    char path[D_TESTS_CLI_SETTINGS_ROOM];
-    bool held;
-
     d_tests_cli_settings_unset();
 
-    held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path, sizeof(path),
-                                                       NULL),
-                             "H00",
-                             "a scratch home for the user's settings");
+    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    bool held = D_TESTS_CLI_CHECK(d_tests_cli_settings_home(path,
+                                                            sizeof(path),
+                                                            NULL),
+                                  "H00",
+                                  "a scratch home for the user's settings");
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     // a response file's setting, where the parser reads response files
-    held = (held) &&
-           (d_tests_cli_settings_hook_response());
+    held = ( (held) &&
+             (d_tests_cli_settings_hook_response()) );
 #endif
-    held = (d_tests_cli_cases_run(HOOKED,
-                                  D_TESTS_CLI_SETTINGS_COUNT(HOOKED),
-                                  d_tests_cli_settings_make_hooked)) &&
-           (held);
-    held = (d_tests_cli_settings_hook_plugin()) &&
-           (held);
-    held = (d_tests_cli_settings_hook_own()) &&
-           (held);
+    held = ( (d_tests_cli_cases_run(HOOKED,
+                                    D_TESTS_CLI_SETTINGS_COUNT(HOOKED),
+                                    d_tests_cli_settings_make_hooked)) &&
+             (held) );
+    held = ( (d_tests_cli_settings_hook_plugin()) &&
+             (held) );
+    held = ( (d_tests_cli_settings_hook_own()) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -1704,7 +2037,6 @@ const struct dj_test_block_spec d_tests_cli_settings_block =
     NULL,
     NULL
 };
-
 
 #else  // !D_TESTS_CLI_SETTINGS_ON
 

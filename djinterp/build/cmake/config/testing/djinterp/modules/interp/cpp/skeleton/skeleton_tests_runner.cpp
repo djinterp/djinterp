@@ -15,11 +15,17 @@
 #include "../../../../../../../../../tests/djinterp/modules/interp/cpp/skeleton_tests.hpp"  // the suite
 
 
-/*
-main
-  The suite's one module, run as the command line asks.
-*/
-int main(
+/**
+ * @brief Runs the suite's one module, as the command line asks.
+ *
+ * @param[in]     _argc  the argument count.
+ * @param[in,out] _argv  the arguments.
+ * @return the suite's status.
+ *
+ * The suite's one module, run as the command line asks.
+ */
+int
+main(
     int    _argc,
     char** _argv
 )
@@ -29,6 +35,9 @@ int main(
         &d_tests_interp_skeleton_module
     };
 
-    return d_test_run_modules(_argc, _argv, "djinterp interpreter skeleton",
-                              MODULES, 1u);
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp interpreter skeleton",
+                              MODULES,
+                              1u);
 }

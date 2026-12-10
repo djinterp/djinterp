@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -31,7 +31,9 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // dj_arg_validator, dj_arg_validation
 #include "./arg_internal.h"  // numbers, scratch, slices, validator parts
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, intmax_t, uintmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                                // intmax_t,
+                                                                // uintmax_t
 
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
@@ -57,12 +59,12 @@ struct dj_arg_internal_unit
 struct dj_arg_internal_units
 {
     const struct dj_arg_type*    type;
-    uint32_t                    options;
+    uint32_t                     options;
     struct dj_arg_internal_unit* units;
-    size_t                      count;
+    size_t                       count;
     struct dj_arg_internal_slice unit_name;
-    char*                       text;
-    size_t                      text_size;
+    char*                        text;
+    size_t                       text_size;
 };
 
 // dj_arg_internal_unit_parts
@@ -73,7 +75,7 @@ struct dj_arg_internal_unit_parts
 {
     struct dj_pack_text number;
     struct dj_pack_text unit;
-    bool               fold;
+    bool                fold;
 };
 
 // NOTHING
@@ -143,14 +145,13 @@ static const char* const SIZE_DESCRIPTIONS[2] =
  * A unit, as written or in lowercase; it holds letters only.
  */
 D_STATIC
-int d_arg_internal_unit_append(
+int
+d_arg_internal_unit_append(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _unit,
     bool                  _fold
 )
 {
-    int status = D_ARG_OK;
-
     // as written
     if (!_fold)
     {
@@ -158,9 +159,12 @@ int d_arg_internal_unit_append(
                                         _unit);
     }
 
+    int status = D_ARG_OK;
+
     // a letter at a time, lowered
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _unit.length);
+         ( (status == D_ARG_OK) &&
+           (index < _unit.length) );
          ++index)
     {
         status = d_arg_buffer_append_char(
@@ -182,7 +186,8 @@ int d_arg_internal_unit_append(
  * throws, or the failure that cost the message.
  */
 D_STATIC
-int d_arg_internal_unit_thrown(
+int
+d_arg_internal_unit_thrown(
     const struct dj_arg_buffer* _message
 )
 {
@@ -212,14 +217,14 @@ int d_arg_internal_unit_thrown(
  * trimmed.
  */
 D_STATIC
-int d_arg_internal_unit_split(
+int
+d_arg_internal_unit_split(
     struct dj_arg_validation*          _validation,
     uint32_t                           _options,
     struct dj_arg_internal_unit_parts* _parts
 )
 {
     const struct dj_pack_text value = d_arg_internal_trim(_validation->value);
-    size_t                   begin = value.length;
 
     // nothing but space
     if (value.length == 0u)
@@ -229,6 +234,8 @@ int d_arg_internal_unit_split(
                                              NOTHING,
                                              "");
     }
+
+    size_t begin = value.length;
 
     // the letters at the end are the unit
     while ( (begin > 0u) &&
@@ -274,7 +281,8 @@ int d_arg_internal_unit_split(
  * <number> could not be converted to <TYPE>".
  */
 D_STATIC
-int d_arg_internal_unit_read(
+int
+d_arg_internal_unit_read(
     const struct dj_arg_type* _type,
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _number,
@@ -282,9 +290,9 @@ int d_arg_internal_unit_read(
 )
 {
     const struct dj_arg_convert_context context = { _validation->integer_rule,
-                                                   _validation->option,
-                                                   NULL };
-    const int                          status  =
+                                                    _validation->option,
+                                                    NULL };
+    const int                           status  =
         d_arg_internal_lexical_cast(_type,
                                     _number,
                                     &context,
@@ -319,14 +327,15 @@ int d_arg_internal_unit_read(
  * leaves the value it trimmed in place.
  */
 D_STATIC
-int d_arg_internal_unit_plain(
+int
+d_arg_internal_unit_plain(
     const struct dj_arg_type* _type,
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _number
 )
 {
     union dj_arg_internal_scratch scratch = { 0.0L };
-    void* const                  object  =
+    void* const                   object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        _type->size);
 
@@ -364,7 +373,8 @@ int d_arg_internal_unit_plain(
  * infinite though neither factor is.
  */
 D_STATIC
-bool d_arg_internal_unit_times_float(
+bool
+d_arg_internal_unit_times_float(
     long double _a,
     long double _b,
     void*       _object
@@ -401,7 +411,8 @@ bool d_arg_internal_unit_times_float(
  * (d_arg_internal_double_stored).
  */
 D_STATIC
-bool d_arg_internal_unit_times_double(
+bool
+d_arg_internal_unit_times_double(
     long double _a,
     long double _b,
     void*       _object
@@ -438,7 +449,8 @@ bool d_arg_internal_unit_times_double(
  * As d_arg_internal_unit_times_float, in `long double`.
  */
 D_STATIC
-bool d_arg_internal_unit_times_long_double(
+bool
+d_arg_internal_unit_times_long_double(
     long double _a,
     long double _b,
     void*       _object
@@ -474,7 +486,8 @@ bool d_arg_internal_unit_times_long_double(
  * differ, judged by quotients that cannot overflow themselves.
  */
 D_STATIC
-bool d_arg_internal_unit_overflows(
+bool
+d_arg_internal_unit_overflows(
     intmax_t _a,
     intmax_t _b
 )
@@ -502,7 +515,8 @@ bool d_arg_internal_unit_overflows(
  * has no magnitude, then the quotients.
  */
 D_STATIC
-bool d_arg_internal_unit_times_integer(
+bool
+d_arg_internal_unit_times_integer(
     struct dj_arg_internal_number*       _a,
     const struct dj_arg_internal_number* _b
 )
@@ -563,7 +577,8 @@ bool d_arg_internal_unit_times_integer(
  * the type itself refuse it.
  */
 D_STATIC
-bool d_arg_internal_unit_multiply(
+bool
+d_arg_internal_unit_multiply(
     const struct dj_arg_type*            _type,
     void*                                _object,
     const struct dj_arg_internal_number* _factor
@@ -616,7 +631,8 @@ bool d_arg_internal_unit_multiply(
  * type writes it, and the unit, lowercase when units match without case.
  */
 D_STATIC
-int d_arg_internal_unit_overflow(
+int
+d_arg_internal_unit_overflow(
     const struct dj_arg_type*                _type,
     const void*                              _object,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -657,7 +673,8 @@ int d_arg_internal_unit_overflow(
  * validation.
  */
 D_STATIC
-int d_arg_internal_unit_scale(
+int
+d_arg_internal_unit_scale(
     const struct dj_arg_type*                _type,
     struct dj_arg_validation*                _validation,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -701,7 +718,8 @@ int d_arg_internal_unit_scale(
  * type writes values, replaces the value.
  */
 D_STATIC
-int d_arg_internal_unit_apply(
+int
+d_arg_internal_unit_apply(
     const struct dj_arg_type*                _type,
     struct dj_arg_validation*                _validation,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -709,7 +727,7 @@ int d_arg_internal_unit_apply(
 )
 {
     union dj_arg_internal_scratch scratch = { 0.0L };
-    void* const                  object  =
+    void* const                   object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        _type->size);
 
@@ -761,7 +779,8 @@ int d_arg_internal_unit_apply(
  * lowercase when units match without case; the units allowed follow it.
  */
 D_STATIC
-void d_arg_internal_unit_unknown(
+void
+d_arg_internal_unit_unknown(
     const struct dj_arg_internal_unit_parts* _parts,
     struct dj_arg_buffer*                    _message
 )
@@ -791,7 +810,8 @@ void d_arg_internal_unit_unknown(
  * when units match without case; NULL for none. The units are few.
  */
 D_STATIC
-const struct dj_arg_internal_unit* d_arg_internal_units_find(
+const struct dj_arg_internal_unit*
+d_arg_internal_units_find(
     const struct dj_arg_internal_units*      _units,
     const struct dj_arg_internal_unit_parts* _parts
 )
@@ -829,7 +849,8 @@ const struct dj_arg_internal_unit* d_arg_internal_units_find(
  * in the map's order between braces.
  */
 D_STATIC
-int d_arg_internal_units_unknown(
+int
+d_arg_internal_units_unknown(
     const struct dj_arg_internal_units*      _units,
     const struct dj_arg_internal_unit_parts* _parts,
     struct dj_arg_validation*                _validation
@@ -848,9 +869,9 @@ int d_arg_internal_units_unknown(
         (void)d_arg_buffer_append_cstr(message,
                                        (index > 0u) ? "," : "");
         (void)d_arg_buffer_append_text(
-                  message,
-                  d_arg_internal_slice_text(_units->text,
-                                            _units->units[index].name));
+            message,
+            d_arg_internal_slice_text(_units->text,
+                                      _units->units[index].name));
     }
 
     (void)d_arg_buffer_append_char(message,
@@ -872,7 +893,8 @@ int d_arg_internal_units_unknown(
  * converts, and a unit looked up among the validator's units and applied.
  */
 D_STATIC
-int d_arg_internal_units_validate(
+int
+d_arg_internal_units_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -880,7 +902,7 @@ int d_arg_internal_units_validate(
     const struct dj_arg_internal_units* const units  =
         (const struct dj_arg_internal_units*)_validator->data;
     struct dj_arg_internal_unit_parts         parts  = UNIT_PARTS_NONE;
-    const int                                status =
+    const int                                 status =
         d_arg_internal_unit_split(_validation,
                                   units->options,
                                   &parts);
@@ -925,14 +947,15 @@ int d_arg_internal_units_validate(
  * a unit is required.
  */
 D_STATIC
-int d_arg_internal_units_describe(
+int
+d_arg_internal_units_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
 {
     const struct dj_arg_internal_units* const units    =
         (const struct dj_arg_internal_units*)_validator->data;
-    const bool                               required =
+    const bool                                required =
         ((units->options & D_ARG_UNIT_REQUIRED) != 0u);
 
     (void)d_arg_buffer_append_cstr(_out,
@@ -940,9 +963,8 @@ int d_arg_internal_units_describe(
     (void)d_arg_buffer_append_cstr(_out,
                                    (required) ? " " : " [");
     (void)d_arg_buffer_append_text(_out,
-                                   d_arg_internal_slice_text(
-                                       units->text,
-                                       units->unit_name));
+                                   d_arg_internal_slice_text(units->text,
+                                                             units->unit_name));
 
     return d_arg_buffer_append_cstr(_out,
                                     (required) ? "" : "]");
@@ -956,7 +978,8 @@ int d_arg_internal_units_describe(
  * The units, their text, then the record; the validator's release function.
  */
 D_STATIC
-void d_arg_internal_units_release(
+void
+d_arg_internal_units_release(
     void* _context
 )
 {
@@ -988,7 +1011,8 @@ void d_arg_internal_units_release(
  * allocation is refused.
  */
 D_STATIC
-void* d_arg_internal_units_copy(
+void*
+d_arg_internal_units_copy(
     const void* _context
 )
 {
@@ -1000,13 +1024,13 @@ void* d_arg_internal_units_copy(
 
     const struct dj_arg_internal_units* const source =
         (const struct dj_arg_internal_units*)_context;
-    const size_t                             bytes  =
+    const size_t                              bytes  =
         ((source->count > 0u) ? source->count : 1u) * sizeof(*source->units);
     struct dj_arg_internal_units* const       copy   =
         (struct dj_arg_internal_units*)malloc(sizeof(*copy));
     struct dj_arg_internal_unit* const        units  =
         (struct dj_arg_internal_unit*)malloc(bytes);
-    char* const                              text   =
+    char* const                               text   =
         (char*)malloc(source->text_size);
 
     // each allocation, or none
@@ -1046,7 +1070,8 @@ void* d_arg_internal_units_copy(
  * can be allocated.
  */
 D_STATIC
-bool d_arg_internal_units_given(
+bool
+d_arg_internal_units_given(
     const struct dj_arg_mapping* _units,
     size_t                       _count
 )
@@ -1085,7 +1110,8 @@ bool d_arg_internal_units_given(
  * refused.
  */
 D_STATIC
-bool d_arg_internal_units_text(
+bool
+d_arg_internal_units_text(
     struct dj_arg_internal_units* _units,
     const struct dj_arg_mapping*  _mapping,
     const char*                   _unit_name
@@ -1137,22 +1163,24 @@ bool d_arg_internal_units_text(
  * widened; D_ARG_ERROR_BAD_ARGUMENT for one that does not convert.
  */
 D_STATIC
-int d_arg_internal_units_factors(
+int
+d_arg_internal_units_factors(
     struct dj_arg_internal_units* _units,
     const struct dj_arg_mapping*  _mapping
 )
 {
     union dj_arg_internal_scratch scratch = { 0.0L };
-    void* const                  object  =
+    void* const                   object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        _units->type->size);
-    int                          status  = (object != NULL)
-                                           ? D_ARG_OK
-                                           : D_ARG_ERROR_OUT_OF_MEMORY;
+    int                           status  = (object != NULL)
+                                            ? D_ARG_OK
+                                            : D_ARG_ERROR_OUT_OF_MEMORY;
 
     // each factor in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _units->count);
+         ( (status == D_ARG_OK) &&
+           (index < _units->count) );
          ++index)
     {
         status = d_arg_internal_lexical_cast(
@@ -1186,7 +1214,8 @@ int d_arg_internal_units_factors(
  * compared as unsigned, a prefix first.
  */
 D_STATIC
-int d_arg_internal_units_order(
+int
+d_arg_internal_units_order(
     const struct dj_arg_internal_units* _units,
     struct dj_arg_internal_slice        _a,
     struct dj_arg_internal_slice        _b
@@ -1217,7 +1246,8 @@ int d_arg_internal_units_order(
  * first given stays first, and fast enough for the few units there are.
  */
 D_STATIC
-void d_arg_internal_units_sort(
+void
+d_arg_internal_units_sort(
     struct dj_arg_internal_units* _units
 )
 {
@@ -1225,7 +1255,7 @@ void d_arg_internal_units_sort(
     for (size_t index = 1u; index < _units->count; ++index)
     {
         const struct dj_arg_internal_unit unit  = _units->units[index];
-        size_t                           place = index;
+        size_t                            place = index;
 
         // the greater names move up
         while ( (place > 0u)                                         &&
@@ -1253,7 +1283,8 @@ void d_arg_internal_units_sort(
  * first given is kept and the others dropped.
  */
 D_STATIC
-void d_arg_internal_units_unique(
+void
+d_arg_internal_units_unique(
     struct dj_arg_internal_units* _units
 )
 {
@@ -1293,7 +1324,8 @@ void d_arg_internal_units_unique(
  * given kept; nothing is kept on failure.
  */
 D_STATIC
-int d_arg_internal_units_make(
+int
+d_arg_internal_units_make(
     const struct dj_arg_type*      _type,
     const struct dj_arg_mapping*   _mapping,
     size_t                         _count,
@@ -1313,9 +1345,9 @@ int d_arg_internal_units_make(
     *units       = UNITS_NONE;
     units->type  = _type;
     units->count = _count;
-    units->units = (struct dj_arg_internal_unit*)calloc(
-                       (_count > 0u) ? _count : 1u,
-                       sizeof(*units->units));
+    units->units =
+        (struct dj_arg_internal_unit*)calloc((_count > 0u) ? _count : 1u,
+                                             sizeof(*units->units));
 
     const int status = ( (units->units != NULL) &&
                          (d_arg_internal_units_text(units,
@@ -1350,7 +1382,8 @@ int d_arg_internal_units_make(
  * Whether a name is letters only, as CLI11's isalpha asks of a unit.
  */
 D_STATIC
-bool d_arg_internal_units_letters(
+bool
+d_arg_internal_units_letters(
     struct dj_pack_text _name
 )
 {
@@ -1377,7 +1410,8 @@ bool d_arg_internal_units_letters(
  * Whether a unit before `_index` has the name the unit at `_index` has.
  */
 D_STATIC
-bool d_arg_internal_units_seen(
+bool
+d_arg_internal_units_seen(
     const struct dj_arg_internal_units* _units,
     size_t                              _index
 )
@@ -1411,7 +1445,8 @@ bool d_arg_internal_units_seen(
  * then the units sorted again, by their lowercase names.
  */
 D_STATIC
-int d_arg_internal_units_lower(
+int
+d_arg_internal_units_lower(
     struct dj_arg_internal_units* _units,
     struct dj_arg_buffer*         _reason
 )
@@ -1420,7 +1455,7 @@ int d_arg_internal_units_lower(
     for (size_t index = 0u; index < _units->count; ++index)
     {
         const struct dj_arg_internal_slice name    = _units->units[index].name;
-        char* const                       letters = _units->text + name.offset;
+        char* const                        letters = _units->text + name.offset;
 
         // the name, a letter at a time
         for (size_t at = 0u; at < name.length; ++at)
@@ -1436,9 +1471,9 @@ int d_arg_internal_units_lower(
                                            "Several matching lowercase unit "
                                            "representations are found: ");
             (void)d_arg_buffer_append_text(
-                      _reason,
-                      d_arg_internal_slice_text(_units->text,
-                                                name));
+                _reason,
+                d_arg_internal_slice_text(_units->text,
+                                          name));
 
             return D_ARG_ERROR_VALIDATION;
         }
@@ -1462,7 +1497,8 @@ int d_arg_internal_units_lower(
  * units matching without case, the lowercase map.
  */
 D_STATIC
-int d_arg_internal_units_check(
+int
+d_arg_internal_units_check(
     struct dj_arg_internal_units* _units,
     struct dj_arg_buffer*         _reason
 )
@@ -1509,13 +1545,14 @@ int d_arg_internal_units_check(
  * numbers.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_units_validator(
+struct dj_arg_validator
+d_arg_internal_units_validator(
     struct dj_arg_internal_units* _units
 )
 {
     struct dj_arg_buffer reason = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_units_check(_units,
-                                                            &reason);
+    int                  status = d_arg_internal_units_check(_units,
+                                                             &reason);
 
     // a reason that could not be kept is a refused allocation
     if ( (status != D_ARG_OK) &&
@@ -1559,7 +1596,8 @@ d_arg_validator_as_number_with_unit
   The units read into a record, which d_arg_internal_units_validator checks
 as CLI11 checks its map and makes the validator over.
 */
-struct dj_arg_validator d_arg_validator_as_number_with_unit(
+struct dj_arg_validator
+d_arg_validator_as_number_with_unit(
     const struct dj_arg_type*    _number,
     const struct dj_arg_mapping* _units,
     size_t                       _count,
@@ -1582,7 +1620,7 @@ struct dj_arg_validator d_arg_validator_as_number_with_unit(
     }
 
     struct dj_arg_internal_units* units  = NULL;
-    const int                    status =
+    const int                     status =
         d_arg_internal_units_make(_number,
                                   _units,
                                   _count,
@@ -1620,24 +1658,25 @@ struct dj_arg_validator d_arg_validator_as_number_with_unit(
  * AsSizeValue matches units.
  */
 D_STATIC
-bool d_arg_internal_size_factor(
+bool
+d_arg_internal_size_factor(
     struct dj_pack_text            _unit,
     bool                           _kb_is_1000,
     struct dj_arg_internal_number* _factor
 )
 {
-    const char* const        prefix = (_unit.length > 0u)
-                                      ? (const char*)memchr(
-                                            SIZE_PREFIXES,
-                                            d_arg_internal_to_lower(
-                                                _unit.data[0]),
-                                            sizeof(SIZE_PREFIXES) - 1u)
-                                      : NULL;
+    const char* const         prefix = (_unit.length > 0u)
+                                       ? (const char*)memchr(
+                                             SIZE_PREFIXES,
+                                             d_arg_internal_to_lower(
+                                                 _unit.data[0]),
+                                             sizeof(SIZE_PREFIXES) - 1u)
+                                       : NULL;
     const struct dj_pack_text after  = (prefix != NULL)
-                                      ? d_arg_internal_span(_unit.data + 1,
-                                                            _unit.length - 1u)
-                                      : NOTHING;
-    const bool               binary =
+                                     ? d_arg_internal_span(_unit.data + 1,
+                                                           _unit.length - 1u)
+                                     : NOTHING;
+    const bool                binary =
         ( (d_arg_internal_equal_nocase_cstr(after,
                                             "i")) ||
           (d_arg_internal_equal_nocase_cstr(after,
@@ -1692,7 +1731,8 @@ bool d_arg_internal_size_factor(
  * unsigned integer, the units' factors worked out rather than looked up.
  */
 D_STATIC
-int d_arg_internal_size_validate(
+int
+d_arg_internal_size_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1701,7 +1741,7 @@ int d_arg_internal_size_validate(
         (const struct dj_arg_type*)_validator->parameter;
     struct dj_arg_internal_unit_parts parts  = UNIT_PARTS_NONE;
     struct dj_arg_internal_number     factor = D_INTERNAL_ARG_NUMBER_INIT;
-    const int                        status =
+    const int                         status =
         d_arg_internal_unit_split(_validation,
                                   D_ARG_UNIT_DEFAULT,
                                   &parts);
@@ -1748,7 +1788,8 @@ int d_arg_internal_size_validate(
  * kilobyte.
  */
 D_STATIC
-int d_arg_internal_size_describe(
+int
+d_arg_internal_size_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1764,7 +1805,8 @@ d_arg_validator_as_size_value
 kilobyte in `low`, so that nothing is allocated; its values complete as
 numbers.
 */
-struct dj_arg_validator d_arg_validator_as_size_value(
+struct dj_arg_validator
+d_arg_validator_as_size_value(
     bool _kb_is_1000
 )
 {

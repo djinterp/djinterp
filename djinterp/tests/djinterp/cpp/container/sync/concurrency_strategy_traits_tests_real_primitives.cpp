@@ -40,11 +40,11 @@ bool tests_real_cow_state()
                DConcurrencyStrategy::hybrid);
 
     D_CS_CHECK(read_progress_of_v<real_cow_t> ==
-               concurrency_progress::wait_free);
+               DConcurrencyProgress::wait_free);
     D_CS_CHECK(write_progress_of_v<real_cow_t> ==
-               concurrency_progress::lock_free);
+               DConcurrencyProgress::lock_free);
     D_CS_CHECK(reclamation_obligation_of_v<real_cow_t> ==
-               reclamation_obligation::reference_count);
+               DReclamationObligation::reference_count);
     return true;
 }
 
@@ -62,14 +62,14 @@ bool tests_real_rcu_protected()
     D_CS_CHECK(!is_locked_container_v<real_rcu_t>);
 
     D_CS_CHECK(read_progress_of_v<real_rcu_t> ==
-               concurrency_progress::wait_free);
+               DConcurrencyProgress::wait_free);
     D_CS_CHECK(reclamation_obligation_of_v<real_rcu_t> ==
-               reclamation_obligation::grace_period);
+               DReclamationObligation::grace_period);
     return true;
 }
 
 // tests_real_atomic_types
-//   Verifies atomic_size and atomic_version classify as atomic and carry the
+//   Verifies DAtomicSize and DAtomicVersion classify as atomic and carry the
 //   atomic signature.  (Their value_type is a plain integer, so they rely on
 //   the tag, not the value-is-atomic structural probe.)
 //   Tests the following:
@@ -86,14 +86,14 @@ bool tests_real_atomic_types()
 
     D_CS_CHECK(is_lock_free_container_v<real_asize_t>);
     D_CS_CHECK(concurrency_arity_of_v<real_asize_t> ==
-               concurrency_arity::mwmr);
+               DConcurrencyArity::mwmr);
     D_CS_CHECK(reclamation_obligation_of_v<real_asize_t> ==
-               reclamation_obligation::none);
+               DReclamationObligation::none);
     return true;
 }
 
 // tests_real_hazard_domains
-//   Verifies hazard_domain and DMultiHazardDomain classify as hazard and
+//   Verifies DHazardDomain and DMultiHazardDomain classify as hazard and
 //   carry the hazard signature.
 //   Tests the following:
 //   - both are hazard; strategy == hazard
@@ -109,7 +109,7 @@ bool tests_real_hazard_domains()
 
     D_CS_CHECK(is_lock_free_container_v<real_haz_t>);
     D_CS_CHECK(reclamation_obligation_of_v<real_haz_t> ==
-               reclamation_obligation::hazard);
+               DReclamationObligation::hazard);
     return true;
 }
 

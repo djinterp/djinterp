@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -50,25 +50,26 @@ static const struct dj_arg_command COMMAND_EMPTY;
  * options where the configuration says, and options starting configurable.
  */
 D_STATIC
-void d_arg_internal_command_defaults(
+void
+d_arg_internal_command_defaults(
     struct dj_arg_command* _command,
     struct dj_arg_parser*  _parser,
     struct dj_arg_command* _parent
 )
 {
-    *_command                                 = COMMAND_EMPTY;
-    _command->parser                          = _parser;
-    _command->parent                          = _parent;
-    _command->allow_extras                    = (int)D_ARG_EXTRAS_ERROR;
-    _command->allow_config_extras             = (int)D_ARG_CONFIG_EXTRAS_IGNORE;
-    _command->prefix_command                  = (int)D_ARG_PREFIX_OFF;
-    _command->startup                         = (int)D_ARG_STARTUP_STABLE;
-    _command->flags                           =
+    *_command                       = COMMAND_EMPTY;
+    _command->parser                = _parser;
+    _command->parent                = _parent;
+    _command->allow_extras          = (int)D_ARG_EXTRAS_ERROR;
+    _command->allow_config_extras   = (int)D_ARG_CONFIG_EXTRAS_IGNORE;
+    _command->prefix_command        = (int)D_ARG_PREFIX_OFF;
+    _command->startup               = (int)D_ARG_STARTUP_STABLE;
+    _command->flags                 =
         D_ARG_COMMAND_SUBCOMMAND_FALLTHROUGH |
         ( (D_INTERNAL_ARG_PARSER_WINDOWS_STYLE == 1)
           ? D_ARG_COMMAND_WINDOWS_STYLE
           : 0u );
-    _command->option_defaults.flags           = D_ARG_OPTION_CONFIGURABLE;
+    _command->option_defaults.flags = D_ARG_OPTION_CONFIGURABLE;
     _command->option_defaults.multi_option_policy =
         (int)D_ARG_MULTI_THROW;
     _command->option_defaults.callback_priority   =
@@ -95,16 +96,17 @@ void d_arg_internal_command_defaults(
  * refuses.
  */
 D_STATIC
-int d_arg_internal_command_copy_flag(
+int
+d_arg_internal_command_copy_flag(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _source,
     bool                        _all
 )
 {
     struct dj_arg_buffer names  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_option_name(_source,
-                                                   D_ARG_NAME_ALL,
-                                                   &names);
+    int                  status = d_arg_option_name(_source,
+                                                    D_ARG_NAME_ALL,
+                                                    &names);
 
     // the copy, under the same names
     if (status == D_ARG_OK)
@@ -140,7 +142,8 @@ int d_arg_internal_command_copy_flag(
  * the plain option defaults.
  */
 D_STATIC
-int d_arg_internal_command_copy_help(
+int
+d_arg_internal_command_copy_help(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _parent
 )
@@ -177,7 +180,8 @@ int d_arg_internal_command_copy_help(
  * A copy of a parent's text field; NULL stays NULL.
  */
 D_STATIC
-int d_arg_internal_command_copy_text(
+int
+d_arg_internal_command_copy_text(
     const char* _text,
     char**      _field
 )
@@ -207,7 +211,8 @@ int d_arg_internal_command_copy_text(
  * so that no command keeps a context its parent may free.
  */
 D_STATIC
-int d_arg_internal_command_inherit(
+int
+d_arg_internal_command_inherit(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _parent
 )
@@ -233,9 +238,9 @@ int d_arg_internal_command_inherit(
     _command->config_format          = _parent->config_format;
     _command->require_subcommand_max = _parent->require_subcommand_max;
 
-    int status = d_arg_internal_command_copy_text(
-                     _parent->option_defaults.group,
-                     &_command->option_defaults.group);
+    int status =
+        d_arg_internal_command_copy_text(_parent->option_defaults.group,
+                                         &_command->option_defaults.group);
 
     // the three texts
     if (status == D_ARG_OK)
@@ -263,7 +268,8 @@ help flags and the inherited settings, in CLI11's order; a failure is
 recorded against the parent, which outlives a subcommand that failed, and
 leaves the command releasable.
 */
-int d_arg_internal_command_init(
+int
+d_arg_internal_command_init(
     struct dj_arg_command* _command,
     struct dj_arg_parser*  _parser,
     struct dj_arg_command* _parent,
@@ -275,12 +281,11 @@ int d_arg_internal_command_init(
                                     _parser,
                                     _parent);
 
-    int status = d_arg_internal_command_copy_text(
-                     ( (_name != NULL) &&
-                       (_name[0] != '\0') )
-                     ? _name
-                     : NULL,
-                     &_command->name);
+    int status = d_arg_internal_command_copy_text(( (_name != NULL) &&
+                                                    (_name[0] != '\0') )
+                                                  ? _name
+                                                  : NULL,
+                                                  &_command->name);
 
     if (status == D_ARG_OK)
     {
@@ -319,7 +324,8 @@ int d_arg_internal_command_init(
  * Every callback's context, through the function kept beside it.
  */
 D_STATIC
-void d_arg_internal_command_release_contexts(
+void
+d_arg_internal_command_release_contexts(
     struct dj_arg_command* _command
 )
 {
@@ -352,7 +358,8 @@ void d_arg_internal_command_release_contexts(
  * The lists that point at records owned elsewhere, and the parse state.
  */
 D_STATIC
-void d_arg_internal_command_release_lists(
+void
+d_arg_internal_command_release_lists(
     struct dj_arg_command* _command
 )
 {
@@ -373,7 +380,8 @@ d_arg_internal_command_release
 texts, the options, the subcommands in turn, and the lists; the command is
 left empty, as if never made.
 */
-void d_arg_internal_command_release(
+void
+d_arg_internal_command_release(
     struct dj_arg_command* _command
 )
 {
@@ -433,7 +441,8 @@ void d_arg_internal_command_release(
  * underscores when they are ignored.
  */
 D_STATIC
-size_t d_arg_internal_command_skip(
+size_t
+d_arg_internal_command_skip(
     struct dj_pack_text _text,
     size_t              _at,
     bool                _underscore
@@ -469,7 +478,8 @@ size_t d_arg_internal_command_skip(
  * proper beginning of `_local`.
  */
 D_STATIC
-int d_arg_internal_command_compare(
+int
+d_arg_internal_command_compare(
     struct dj_pack_text _name,
     struct dj_pack_text _local,
     bool                _case,
@@ -523,7 +533,8 @@ d_arg_command_check_name_detail
   CLI11's check_name_detail: the name, then each alias, as
 d_arg_internal_command_compare reads them, the first match deciding.
 */
-int d_arg_command_check_name_detail(
+int
+d_arg_command_check_name_detail(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 )
@@ -536,23 +547,23 @@ int d_arg_command_check_name_detail(
 
     const bool case_free  = d_arg_command_has_flag(_command,
                                                    D_ARG_COMMAND_IGNORE_CASE);
-    const bool underscore = d_arg_command_has_flag(
-                                _command,
-                                D_ARG_COMMAND_IGNORE_UNDERSCORE);
-    const bool prefix     = d_arg_command_has_flag(
-                                _command,
-                                D_ARG_COMMAND_PREFIX_MATCHING);
-    int        match      = d_arg_internal_command_compare(
-                                _name,
-                                d_arg_internal_text_of(_command->name),
-                                case_free,
-                                underscore,
-                                prefix);
+    const bool underscore =
+        d_arg_command_has_flag(_command,
+                               D_ARG_COMMAND_IGNORE_UNDERSCORE);
+    const bool prefix     =
+        d_arg_command_has_flag(_command,
+                               D_ARG_COMMAND_PREFIX_MATCHING);
+    int        match      =
+        d_arg_internal_command_compare(_name,
+                                       d_arg_internal_text_of(_command->name),
+                                       case_free,
+                                       underscore,
+                                       prefix);
 
     // then the aliases, until one matches
     for (size_t index = 0u;
-         (match == (int)D_ARG_NAME_MATCH_NONE) &&
-         (index < _command->aliases.count);
+         ( (match == (int)D_ARG_NAME_MATCH_NONE) &&
+           (index < _command->aliases.count) );
          ++index)
     {
         match = d_arg_internal_command_compare(
@@ -570,7 +581,8 @@ int d_arg_command_check_name_detail(
 d_arg_command_check_name
   Any match at all.
 */
-bool d_arg_command_check_name(
+bool
+d_arg_command_check_name(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 )
@@ -585,7 +597,8 @@ d_arg_command_is_option_group
   CLI11's test `name_.empty() && parent_ != nullptr`: a command without a
 name that is not the root.
 */
-bool d_arg_command_is_option_group(
+bool
+d_arg_command_is_option_group(
     const struct dj_arg_command* _command
 )
 {
@@ -610,7 +623,8 @@ bool d_arg_command_is_option_group(
  * option group.
  */
 D_STATIC
-bool d_arg_internal_command_named(
+bool
+d_arg_internal_command_named(
     const struct dj_arg_command* _command
 )
 {
@@ -622,13 +636,14 @@ bool d_arg_internal_command_named(
 d_arg_internal_fallthrough_parent
   Up from the parent past every nameless command that is not the root.
 */
-struct dj_arg_command* d_arg_internal_fallthrough_parent(
+struct dj_arg_command*
+d_arg_internal_fallthrough_parent(
     const struct dj_arg_command* _command
 )
 {
     struct dj_arg_command* parent = (_command != NULL)
-                                   ? _command->parent
-                                   : NULL;
+                                  ? _command->parent
+                                  : NULL;
 
     // past the option groups
     while ( (parent != NULL)                       &&
@@ -655,7 +670,8 @@ struct dj_arg_command* d_arg_internal_fallthrough_parent(
  * that clashes, or NULL.
  */
 D_STATIC
-const char* d_arg_internal_command_names_clash(
+const char*
+d_arg_internal_command_names_clash(
     const struct dj_arg_command* _subcommand,
     const struct dj_arg_command* _other
 )
@@ -705,7 +721,8 @@ d_arg_internal_subcommand_clash
 nothing; otherwise each enabled sibling under `_base` is tested, and an
 option group on either side is searched in turn.
 */
-const char* d_arg_internal_subcommand_clash(
+const char*
+d_arg_internal_subcommand_clash(
     const struct dj_arg_command* _subcommand,
     const struct dj_arg_command* _base
 )
@@ -759,8 +776,8 @@ const char* d_arg_internal_subcommand_clash(
 struct dj_arg_internal_command_search
 {
     struct dj_pack_text    name;
-    bool                  ignore_disabled;
-    bool                  ignore_used;
+    bool                   ignore_disabled;
+    bool                   ignore_used;
     struct dj_arg_command* found;
 };
 
@@ -778,7 +795,8 @@ struct dj_arg_internal_command_search
  * is over, with its result in `found`.
  */
 D_STATIC
-bool d_arg_internal_command_offer(
+bool
+d_arg_internal_command_offer(
     struct dj_arg_internal_command_search* _search,
     struct dj_arg_command*                 _candidate,
     bool                                   _prefix
@@ -810,7 +828,8 @@ bool d_arg_internal_command_offer(
  * search is over.
  */
 D_STATIC
-bool d_arg_internal_command_search_group(
+bool
+d_arg_internal_command_search_group(
     struct dj_arg_command*                 _group,
     struct dj_arg_internal_command_search* _search,
     bool                                   _prefix
@@ -842,7 +861,8 @@ bool d_arg_internal_command_search_group(
  * over when asked. Returns whether the search is over.
  */
 D_STATIC
-bool d_arg_internal_command_search_name(
+bool
+d_arg_internal_command_search_name(
     struct dj_arg_command*                 _candidate,
     struct dj_arg_internal_command_search* _search,
     bool                                   _prefix
@@ -886,7 +906,8 @@ bool d_arg_internal_command_search_name(
  * name is tested, a disabled one passed over when asked.
  */
 D_STATIC
-bool d_arg_internal_command_search_in(
+bool
+d_arg_internal_command_search_in(
     const struct dj_arg_command*           _command,
     struct dj_arg_internal_command_search* _search
 )
@@ -928,23 +949,24 @@ d_arg_internal_find_subcommand
   A search over the command's subcommands, its result whatever the search
 ended with.
 */
-struct dj_arg_command* d_arg_internal_find_subcommand(
+struct dj_arg_command*
+d_arg_internal_find_subcommand(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     bool                         _skip_disabled,
     bool                         _skip_used
 )
 {
-    struct dj_arg_internal_command_search search = { _name,
-                                                    _skip_disabled,
-                                                    _skip_used,
-                                                    NULL };
-
     // nothing to search without a command
     if (!_command)
     {
         return NULL;
     }
+
+    struct dj_arg_internal_command_search search = { _name,
+                                                     _skip_disabled,
+                                                     _skip_used,
+                                                     NULL };
 
     (void)d_arg_internal_command_search_in(_command,
                                            &search);
@@ -958,7 +980,8 @@ d_arg_internal_find_option
 groups', then, for a named command that falls through, its fallthrough
 parent's.
 */
-struct dj_arg_option* d_arg_internal_find_option(
+struct dj_arg_option*
+d_arg_internal_find_option(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 )
@@ -1004,7 +1027,8 @@ struct dj_arg_option* d_arg_internal_find_option(
 d_arg_command_option
   d_arg_internal_find_option, for a NUL-terminated name.
 */
-struct dj_arg_option* d_arg_command_option(
+struct dj_arg_option*
+d_arg_command_option(
     const struct dj_arg_command* _command,
     const char*                  _name
 )
@@ -1024,7 +1048,8 @@ struct dj_arg_option* d_arg_command_option(
 d_arg_internal_parser_of
   An option's command's parser.
 */
-struct dj_arg_parser* d_arg_internal_parser_of(
+struct dj_arg_parser*
+d_arg_internal_parser_of(
     const struct dj_arg_option* _option
 )
 {
@@ -1055,20 +1080,23 @@ struct dj_arg_parser* d_arg_internal_parser_of(
  * subcommand shadows - its `--help` twice.
  */
 D_STATIC
-int d_arg_internal_command_has_display(
+int
+d_arg_internal_command_has_display(
     const struct dj_arg_option_list* _list,
     const struct dj_arg_option*      _option,
     bool*                            _found
 )
 {
     struct dj_arg_buffer name   = D_ARG_BUFFER_INIT;
-    int                 status = D_ARG_OK;
+    int                  status = D_ARG_OK;
 
     *_found = false;
 
     // each option kept, by its display name
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (!*_found) && (index < _list->count);
+         ( (status == D_ARG_OK) &&
+           (!*_found)           &&
+           (index < _list->count) );
          ++index)
     {
         d_arg_buffer_clear(&name);
@@ -1102,7 +1130,8 @@ int d_arg_internal_command_has_display(
  * CLI11 compares them against the list its filter has already narrowed.
  */
 D_STATIC
-int d_arg_internal_command_collect_parent(
+int
+d_arg_internal_command_collect_parent(
     const struct dj_arg_command* _command,
     bool                         _help,
     dj_arg_internal_filter_fn    _test,
@@ -1111,17 +1140,18 @@ int d_arg_internal_command_collect_parent(
 )
 {
     struct dj_arg_option_list parent = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_command_options_where(
-                                          d_arg_internal_fallthrough_parent(
-                                              _command),
-                                          _help,
-                                          _test,
-                                          _context,
-                                          &parent);
+    int                       status =
+        d_arg_internal_command_options_where(d_arg_internal_fallthrough_parent(
+                                                 _command),
+                                             _help,
+                                             _test,
+                                             _context,
+                                             &parent);
 
     // each of the parent's that is not shadowed
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < parent.count);
+         ( (status == D_ARG_OK) &&
+           (index < parent.count) );
          ++index)
     {
         bool shadowed = false;
@@ -1153,7 +1183,8 @@ int d_arg_internal_command_collect_parent(
  * every nameless one and every one whose group starts with `+`.
  */
 D_STATIC
-bool d_arg_internal_command_merges(
+bool
+d_arg_internal_command_merges(
     const struct dj_arg_command* _sub,
     bool                         _help
 )
@@ -1175,7 +1206,8 @@ d_arg_internal_command_options_where
 that pass the test, then those of the subcommands it merges, then, for a
 named command that falls through, its parent's that it does not shadow.
 */
-int d_arg_internal_command_options_where(
+int
+d_arg_internal_command_options_where(
     const struct dj_arg_command* _command,
     bool                         _help,
     dj_arg_internal_filter_fn    _test,
@@ -1187,7 +1219,8 @@ int d_arg_internal_command_options_where(
 
     // the command's own that pass
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->options.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->options.count) );
          ++index)
     {
         status = ( (_test == NULL) ||
@@ -1200,7 +1233,8 @@ int d_arg_internal_command_options_where(
 
     // the subcommands it merges
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _command->subcommands.count);
+         ( (status == D_ARG_OK) &&
+           (index < _command->subcommands.count) );
          ++index)
     {
         status = (d_arg_internal_command_merges(
@@ -1232,7 +1266,8 @@ int d_arg_internal_command_options_where(
 d_arg_internal_command_options
   CLI11's get_options() with no filter.
 */
-int d_arg_internal_command_options(
+int
+d_arg_internal_command_options(
     const struct dj_arg_command* _command,
     bool                         _help,
     struct dj_arg_option_list*   _out

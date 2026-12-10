@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -72,10 +72,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t, wchar_t
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text
-#include "./arg_common.h"                    // dj_arg_buffer,
-                                             // dj_arg_string_list, statuses
+#include "../../../../../c/djinterp.h"          // framework root
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./arg_common.h"                       // dj_arg_buffer,
+                                                // dj_arg_string_list, statuses
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -174,7 +174,9 @@ D_EXTERN_C_BEGIN
  *                                    nonzero length, or `_quoting` is not a
  *                                    dj_arg_quoting value.
  */
-D_ARG_PARSER_API int d_arg_split_line(
+D_ARG_PARSER_API
+int
+d_arg_split_line(
     struct dj_pack_text        _line,
     int                        _quoting,
     uint32_t                   _flags,
@@ -207,7 +209,9 @@ D_ARG_PARSER_API int d_arg_split_line(
  *         NULL buffer, NULL word data with a nonzero length, or a
  *         `_quoting` that is not a dj_arg_quoting value.
  */
-D_ARG_PARSER_API int d_arg_quote_word(
+D_ARG_PARSER_API
+int
+d_arg_quote_word(
     struct dj_pack_text   _word,
     int                   _quoting,
     struct dj_arg_buffer* _out
@@ -237,7 +241,9 @@ D_ARG_PARSER_API int d_arg_quote_word(
  * @return D_ARG_OK, or the buffer's status; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL argument, or NULL line data with a nonzero length.
  */
-D_ARG_PARSER_API int d_arg_split_program_name(
+D_ARG_PARSER_API
+int
+d_arg_split_program_name(
     struct dj_pack_text   _line,
     struct dj_arg_buffer* _name,
     struct dj_pack_text*  _rest
@@ -275,7 +281,9 @@ D_ARG_PARSER_API int d_arg_split_program_name(
  * @return D_ARG_OK; D_ARG_ERROR_FILE when the file could not be read, "<path>
  *         was not readable (missing?)"; or a status of d_arg_split_line.
  */
-D_ARG_PARSER_API int d_arg_read_response_file(
+D_ARG_PARSER_API
+int
+d_arg_read_response_file(
     const char*                _path,
     int                        _quoting,
     struct dj_arg_string_list* _out,
@@ -313,7 +321,9 @@ D_EXTERN_C_BEGIN
  * @return D_ARG_OK, or the buffer's status; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL buffer, or NULL text with a nonzero length.
  */
-D_ARG_PARSER_API int d_arg_utf8_from_wide(
+D_ARG_PARSER_API
+int
+d_arg_utf8_from_wide(
     const wchar_t*        _text,
     size_t                _length,
     struct dj_arg_buffer* _out
@@ -345,7 +355,9 @@ D_ARG_PARSER_API int d_arg_utf8_from_wide(
  *         NULL text with a nonzero length, or a NULL `_out` with a nonzero
  *         capacity. A failure writes nothing.
  */
-D_ARG_PARSER_API int d_arg_wide_from_utf8(
+D_ARG_PARSER_API
+int
+d_arg_wide_from_utf8(
     const char* _text,
     size_t      _length,
     wchar_t*    _out,

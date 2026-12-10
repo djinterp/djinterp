@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std
@@ -111,7 +111,8 @@ d_tests_http1_text
   A view of a C string.
 */
 static
-struct dj_pack_text d_tests_http1_text(
+struct dj_pack_text
+d_tests_http1_text(
     const char* _text
 )
 {
@@ -125,12 +126,13 @@ struct dj_pack_text d_tests_http1_text(
 d_tests_http1_request
   Parses a request head whole, into a fresh parser and eight fields.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_tests_http1_request(
     struct dj_pack_text      _text,
     struct dj_http1_request* _out,
     struct dj_http1_field*   _items,
-    size_t*                 _consumed
+    size_t*                  _consumed
 )
 {
     struct dj_http1_parser parser = { .line = 0u };
@@ -152,12 +154,13 @@ d_tests_http1_request(
 d_tests_http1_response
   Parses a response head whole, into a fresh parser and eight fields.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_tests_http1_response(
     struct dj_pack_text       _text,
     struct dj_http1_response* _out,
     struct dj_http1_field*    _items,
-    size_t*                  _consumed
+    size_t*                   _consumed
 )
 {
     struct dj_http1_parser parser = { .line = 0u };
@@ -180,7 +183,8 @@ d_tests_http1_right
   How many cases of a table parse as listed, as requests or as responses.
 */
 static
-size_t d_tests_http1_right(
+size_t
+d_tests_http1_right(
     const struct dj_tests_http1_case* _cases,
     size_t                            _count,
     bool                              _requests
@@ -194,7 +198,7 @@ size_t d_tests_http1_right(
         struct dj_http1_field     items[8];  // filled before it is read
         struct dj_http1_request   request  = { 0 };
         struct dj_http1_response  response = { 0 };
-        size_t                   used     = 0u;
+        size_t                   used      = 0u;
         const struct dj_pack_text text     = d_tests_http1_text(_cases[i].text);
 
         const enum dj_http_error found = (_requests)
@@ -216,10 +220,12 @@ size_t d_tests_http1_right(
 
 /*
 d_tests_http1_heads
+  Http/1.1 heads.
   Tests the following:
   - every case of REQUESTS and RESPONSES parses as listed, whole
 */
-bool d_tests_http1_heads(
+bool
+d_tests_http1_heads(
     struct dj_test_suite* _suite
 )
 {
@@ -250,7 +256,8 @@ d_tests_http1_text_is
   Whether a view holds exactly a C string.
 */
 static
-bool d_tests_http1_text_is(
+bool
+d_tests_http1_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 )
@@ -270,11 +277,12 @@ d_tests_http1_forms_hold
 its name.
 */
 static
-bool d_tests_http1_forms_hold(void)
+bool
+d_tests_http1_forms_hold(void)
 {
     struct dj_http1_field   items[8];  // filled before it is read
     struct dj_http1_request request = { 0 };
-    size_t                 used    = 0u;
+    size_t                 used     = 0u;
 
     const bool connect   = ( (d_tests_http1_request(
                                   d_tests_http1_text(REQUESTS[4].text),
@@ -298,23 +306,25 @@ bool d_tests_http1_forms_hold(void)
 
 /*
 d_tests_http1_parts
+  Head parts.
   Tests the following:
   - a request's method, name, target, form, version, and trimmed fields;
     its length stops where a pipelined request begins
   - an extension method keeps its name; each target form is recognized
   - a response's version, status, reason, and fields
 */
-bool d_tests_http1_parts(
+bool
+d_tests_http1_parts(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       text     = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
+    const char* const       text      = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
                                        "X-Y:  z  \r\n\r\nGET /next";
     struct dj_http1_field    items[8];  // filled before it is read
     struct dj_http1_request  request  = { 0 };
     struct dj_http1_response response = { 0 };
-    size_t                  used     = 0u;
-    bool                    result   = true;
+    size_t                  used      = 0u;
+    bool                    result    = true;
 
     const bool request_ok = ( (d_tests_http1_request(
                                    d_tests_http1_text(text),
@@ -364,7 +374,8 @@ d_tests_http1_fed
 verdict and length its whole parse does, answering INCOMPLETE until then.
 */
 static
-bool d_tests_http1_fed(
+bool
+d_tests_http1_fed(
     const struct dj_tests_http1_case* _case,
     bool                              _requests
 )
@@ -374,8 +385,8 @@ bool d_tests_http1_fed(
     struct dj_http1_field     items[8];  // filled before it is read
     struct dj_http1_request   request  = { 0 };
     struct dj_http1_response  response = { 0 };
-    size_t                   whole    = 0u;
-    size_t                   used     = 0u;
+    size_t                   whole     = 0u;
+    size_t                   used      = 0u;
     enum dj_http_error        found    = D_HTTP_ERROR_INCOMPLETE;
 
     const enum dj_http_error expected = (_requests)
@@ -416,11 +427,13 @@ bool d_tests_http1_fed(
 
 /*
 d_tests_http1_incremental
+  Byte at a time.
   Tests the following:
   - every case of both tables, fed a byte at a time, reaches the verdict
     and the length its whole parse does
 */
-bool d_tests_http1_incremental(
+bool
+d_tests_http1_incremental(
     struct dj_test_suite* _suite
 )
 {
@@ -489,7 +502,8 @@ static const struct dj_tests_http1_limit_case LIMITS[] =
 d_tests_http1_limited
   A limit case's request parsed whole with its limits and field room.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_tests_http1_limited(
     const struct dj_tests_http1_limit_case* _case
 )
@@ -499,7 +513,7 @@ d_tests_http1_limited(
     struct dj_http1_request request = { .fields = { items,
                                                    _case->capacity,
                                                    0u } };
-    size_t                 used    = 0u;
+    size_t                 used     = 0u;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -516,7 +530,8 @@ d_tests_http1_limited_fed
   A limit case's request fed one byte at a time, with its limits: the
 verdict it reaches.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_tests_http1_limited_fed(
     const struct dj_tests_http1_limit_case* _case
 )
@@ -527,8 +542,8 @@ d_tests_http1_limited_fed(
     struct dj_http1_request   request = { .fields = { items,
                                                      _case->capacity,
                                                      0u } };
-    size_t            used  = 0u;
-    enum dj_http_error found = D_HTTP_ERROR_INCOMPLETE;
+    size_t            used            = 0u;
+    enum dj_http_error found          = D_HTTP_ERROR_INCOMPLETE;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -552,6 +567,7 @@ d_tests_http1_limited_fed(
 
 /*
 d_tests_http1_limits
+  Head limits.
   Tests the following:
   - a start line over its limit, ended or still open, and one exactly at it
   - a head over its limit, ended or still open, and one exactly at it
@@ -560,7 +576,8 @@ d_tests_http1_limits
     is the fuzzer's find, a long start line ending in a bare LF, where the
     start line's limit comes first in the bytes
 */
-bool d_tests_http1_limits(
+bool
+d_tests_http1_limits(
     struct dj_test_suite* _suite
 )
 {
@@ -584,19 +601,21 @@ bool d_tests_http1_limits(
 
 /*
 d_tests_http1_lookup
+  Field lookup.
   Tests the following:
   - a field found without case; the next of a repeated one; none missing
   - NULL arguments refused
 */
-bool d_tests_http1_lookup(
+bool
+d_tests_http1_lookup(
     struct dj_test_suite* _suite
 )
 {
     struct dj_http1_field   items[8];  // filled before it is read
     struct dj_http1_request request = { 0 };
     struct dj_http1_parser  parser  = { .line = 0u };
-    size_t                 used    = 0u;
-    bool                   result  = true;
+    size_t                 used     = 0u;
+    bool                   result   = true;
 
     (void)d_tests_http1_request(
         d_tests_http1_text("GET / HTTP/1.1\r\nHost: h\r\nAccept: a\r\n"

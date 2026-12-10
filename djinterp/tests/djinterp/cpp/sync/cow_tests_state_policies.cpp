@@ -102,10 +102,10 @@ namespace
     //   function: try to take the state's mutex from another thread while a
     // write lock is held.  It must fail.
     void write_prober(
-        DCowState<int, exclusive_lock_policy>* _state,
-        const std::atomic<bool>*               _inside,
-        std::atomic<bool>*                     _took_the_lock,
-        std::atomic<bool>*                     _done
+        DCowState<int, DExclusiveLockPolicy>* _state,
+        const std::atomic<bool>*              _inside,
+        std::atomic<bool>*                    _took_the_lock,
+        std::atomic<bool>*                    _done
     )
     {
         while (!_inside->load())
@@ -134,7 +134,7 @@ tests_state_under_the_null_policy
   Tests the following:
   - the whole DCowState protocol - read, snapshot, cloning write, modify,
     replace, version - behaves identically with no lock at all
-  - the state's mutex_type is no_op_mutex and its lock types are empty guards
+  - the state's mutex_type is DNoOpMutex and its lock types are empty guards
   So the single-threaded build of a container is the same source as the shared
   one, with one template argument changed.  What it does NOT get is safety: the
   null policy makes concurrent use undefined, quietly.
@@ -142,14 +142,14 @@ tests_state_under_the_null_policy
 bool tests_state_under_the_null_policy()
 {
     D_CONSTEXPR bool no_real_mutex =
-        std::is_same<DCowState<tracked, null_lock_policy>::mutex_type,
-                     no_op_mutex>::value;
+        std::is_same<DCowState<tracked, DNullLockPolicy>::mutex_type,
+                     DNoOpMutex>::value;
 
     static_assert(no_real_mutex,
                   "the null policy must carry no real mutex");
 
     return ( no_real_mutex &&
-             exercise_the_protocol<null_lock_policy>() );
+             exercise_the_protocol<DNullLockPolicy>() );
 }
 
 /*
@@ -163,14 +163,14 @@ tests_state_under_the_exclusive_policy
 bool tests_state_under_the_exclusive_policy()
 {
     D_CONSTEXPR bool is_a_std_mutex =
-        std::is_same<DCowState<tracked, exclusive_lock_policy>::mutex_type,
+        std::is_same<DCowState<tracked, DExclusiveLockPolicy>::mutex_type,
                      std::mutex>::value;
 
     static_assert(is_a_std_mutex,
                   "the exclusive policy must carry a std::mutex");
 
     return ( is_a_std_mutex &&
-             exercise_the_protocol<exclusive_lock_policy>() );
+             exercise_the_protocol<DExclusiveLockPolicy>() );
 }
 
 /*
@@ -184,14 +184,14 @@ tests_state_under_the_timed_policy
 bool tests_state_under_the_timed_policy()
 {
     D_CONSTEXPR bool is_a_timed_mutex =
-        std::is_same<DCowState<tracked, timed_lock_policy>::mutex_type,
+        std::is_same<DCowState<tracked, DTimedLockPolicy>::mutex_type,
                      std::timed_mutex>::value;
 
     static_assert(is_a_timed_mutex,
                   "the timed policy must carry a std::timed_mutex");
 
     return ( is_a_timed_mutex &&
-             exercise_the_protocol<timed_lock_policy>() );
+             exercise_the_protocol<DTimedLockPolicy>() );
 }
 
 /*
@@ -208,11 +208,11 @@ bool tests_state_under_the_shared_policy()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool is_a_shared_mutex =
-        std::is_same<DCowState<tracked, shared_lock_policy>::mutex_type,
+        std::is_same<DCowState<tracked, DSharedLockPolicy>::mutex_type,
                      std::shared_mutex>::value;
 
     D_CONSTEXPR bool reads_share =
-        std::is_same<shared_lock_policy::read_lock_type,
+        std::is_same<DSharedLockPolicy::read_lock_type,
                      std::shared_lock<std::shared_mutex> >::value;
 
     static_assert(is_a_shared_mutex && reads_share,
@@ -220,9 +220,9 @@ bool tests_state_under_the_shared_policy()
 
     return ( is_a_shared_mutex &&
              reads_share       &&
-             exercise_the_protocol<shared_lock_policy>() );
+             exercise_the_protocol<DSharedLockPolicy>() );
 #else
-    // std::shared_mutex is C++17; there is no shared_lock_policy to exercise
+    // std::shared_mutex is C++17; there is no DSharedLockPolicy to exercise
     return true;
 #endif
 }
@@ -238,14 +238,14 @@ bool tests_state_under_the_shared_timed_policy()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     D_CONSTEXPR bool is_a_shared_timed_mutex =
-        std::is_same<DCowState<tracked, shared_timed_lock_policy>::mutex_type,
+        std::is_same<DCowState<tracked, DSharedTimedLockPolicy>::mutex_type,
                      std::shared_timed_mutex>::value;
 
     static_assert(is_a_shared_timed_mutex,
                   "the shared_timed policy must carry a shared_timed_mutex");
 
     return ( is_a_shared_timed_mutex &&
-             exercise_the_protocol<shared_timed_lock_policy>() );
+             exercise_the_protocol<DSharedTimedLockPolicy>() );
 #else
     // std::shared_timed_mutex is C++14; there is no policy to exercise
     return true;
@@ -268,7 +268,7 @@ tests_state_write_excludes_other_agents
 */
 bool tests_state_write_excludes_other_agents()
 {
-    DCowState<int, exclusive_lock_policy> state(0);
+    DCowState<int, DExclusiveLockPolicy> state(0);
 
     std::atomic<bool> inside(false);
     std::atomic<bool> took_the_lock(true);      // pessimistic
@@ -298,8 +298,8 @@ bool tests_state_write_excludes_other_agents()
 tests_state_null_policy_costs_no_mutex
   the null policy is smaller, and measurably so.
   Tests the following:
-  - DCowState<T, null_lock_policy> is SMALLER than DCowState<T,
-    exclusive_lock_policy>: the no_op_mutex is an empty type, and the std::mutex
+  - DCowState<T, DNullLockPolicy> is SMALLER than DCowState<T,
+    DExclusiveLockPolicy>: the DNoOpMutex is an empty type, and the std::mutex
     is not
   - the null state is no bigger than its own parts - a DCowPtr and a version
     stamp - plus at most a byte for the empty mutex
@@ -309,16 +309,16 @@ tests_state_null_policy_costs_no_mutex
 bool tests_state_null_policy_costs_no_mutex()
 {
     const bool smaller =
-        (sizeof(DCowState<int, null_lock_policy>) <
-         sizeof(DCowState<int, exclusive_lock_policy>));
+        (sizeof(DCowState<int, DNullLockPolicy>) <
+         sizeof(DCowState<int, DExclusiveLockPolicy>));
 
     const bool the_mutex_is_empty =
-        ( std::is_empty<no_op_mutex>::value &&
-          (sizeof(no_op_mutex) == 1) );
+        ( std::is_empty<DNoOpMutex>::value &&
+          (sizeof(DNoOpMutex) == 1) );
 
     // a pointer, a 64-bit version, and an empty mutex - and nothing else
     const bool nothing_else_in_there =
-        (sizeof(DCowState<int, null_lock_policy>) <=
+        (sizeof(DCowState<int, DNullLockPolicy>) <=
          (sizeof(void*) + sizeof(std::uint64_t) + sizeof(void*)));
 
     return ( smaller             &&
@@ -337,32 +337,32 @@ tests_every_policy_yields_a_usable_state
 bool tests_every_policy_yields_a_usable_state()
 {
     D_CONSTEXPR bool core_policies =
-        ( std::is_constructible<DCowState<int, null_lock_policy>,
+        ( std::is_constructible<DCowState<int, DNullLockPolicy>,
                                 const int&>::value                &&
-          std::is_constructible<DCowState<int, exclusive_lock_policy>,
+          std::is_constructible<DCowState<int, DExclusiveLockPolicy>,
                                 const int&>::value                &&
-          std::is_constructible<DCowState<int, timed_lock_policy>,
+          std::is_constructible<DCowState<int, DTimedLockPolicy>,
                                 const int&>::value                &&
           !std::is_copy_constructible<
-              DCowState<int, null_lock_policy> >::value           &&
+              DCowState<int, DNullLockPolicy> >::value           &&
           !std::is_move_constructible<
-              DCowState<int, exclusive_lock_policy> >::value );
+              DCowState<int, DExclusiveLockPolicy> >::value );
 
     D_CONSTEXPR bool all_are_tagged_cow =
         ( std::is_same<
-              DCowState<int, null_lock_policy>::concurrency_strategy_tag,
-              cow_strategy_tag>::value &&
+              DCowState<int, DNullLockPolicy>::concurrency_strategy_tag,
+              DCowStrategyTag>::value &&
           std::is_same<
-              DCowState<int, timed_lock_policy>::concurrency_strategy_tag,
-              cow_strategy_tag>::value );
+              DCowState<int, DTimedLockPolicy>::concurrency_strategy_tag,
+              DCowStrategyTag>::value );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool the_shared_policy_too =
-        ( std::is_constructible<DCowState<int, shared_lock_policy>,
+        ( std::is_constructible<DCowState<int, DSharedLockPolicy>,
                                 const int&>::value &&
           std::is_same<
-              DCowState<int, shared_lock_policy>::concurrency_strategy_tag,
-              cow_strategy_tag>::value );
+              DCowState<int, DSharedLockPolicy>::concurrency_strategy_tag,
+              DCowStrategyTag>::value );
 #else
     D_CONSTEXPR bool the_shared_policy_too = true;
 #endif

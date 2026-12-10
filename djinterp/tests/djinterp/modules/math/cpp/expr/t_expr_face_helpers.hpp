@@ -75,9 +75,9 @@ namespace
 #include <vector>       // std::vector
 // djinterp
 // literal_to_value
-#include "../../../../../../inc/djinterp/modules/math/c/literal.h"
+#include "../../../../../../inc/djinterp/modules/math/c/number/literal.h"
 // a boxed kind
-#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"
+#include "../../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
 // constants::of
 #include "../../../../../../inc/djinterp/modules/math/cpp/constants.hpp"
 #include "../../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"
