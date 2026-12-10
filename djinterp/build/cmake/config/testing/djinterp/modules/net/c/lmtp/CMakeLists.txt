@@ -59,7 +59,11 @@ djinterp_add_test_executable(c_net_lmtp_live_tests
               "${_tests_dir}/lmtp/lmtp_tests_live.c"
               ${_common}
     INCLUDES  "${_tests_dir}/lmtp")
-set_property(TEST c_net_lmtp_live_tests APPEND PROPERTY LABELS needs-server)
+# label the test only where it exists: with BUILD_TESTING off there is none
+if (TEST c_net_lmtp_live_tests)
+    set_property(TEST c_net_lmtp_live_tests
+                 APPEND PROPERTY LABELS needs-server)
+endif()
 
 # the loopback's unix-domain socket path, through c/filesys
 target_link_libraries(c_net_lmtp_tests PRIVATE djinterp_c_filesys)
