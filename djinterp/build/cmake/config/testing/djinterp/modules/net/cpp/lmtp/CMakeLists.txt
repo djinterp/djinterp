@@ -43,7 +43,11 @@ djinterp_cpp_net_program(NAME lmtp_live OPENSSL
         "${_tests}/lmtp/lmtp_live_tests_main.cpp"
     C   ${_c}
     CXX ${_cxx})
+# label each test only where it exists: on Windows the programs are not
+# built, and with BUILD_TESTING off no test is made
 foreach(_level 98 20)
-    set_property(TEST cpp_net_lmtp_live_tests_cxx${_level}
-                 APPEND PROPERTY LABELS needs-server)
+    if (TEST cpp_net_lmtp_live_tests_cxx${_level})
+        set_property(TEST cpp_net_lmtp_live_tests_cxx${_level}
+                     APPEND PROPERTY LABELS needs-server)
+    endif()
 endforeach()

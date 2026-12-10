@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
@@ -695,6 +695,10 @@ d_cli_internal_write_stream(
 
     d_cli_internal_binary_streams();
 
+    FILE* const stream = (_stream == (int)D_CLI_STREAM_ERROR)
+                         ? stderr
+                         : stdout;
+
 #if (D_INTERNAL_CLI_CONSOLE_WIDE == 1)
     const HANDLE console = d_cli_internal_console(_stream);
 
@@ -710,9 +714,6 @@ d_cli_internal_write_stream(
     }
 #endif
 
-    FILE* const  stream  = (_stream == (int)D_CLI_STREAM_ERROR)
-                           ? stderr
-                           : stdout;
     const size_t written = fwrite(_data,
                                   1u,
                                   _size,
@@ -1406,11 +1407,12 @@ d_cli_internal_module_entry(
         return NULL;
     }
 
+    dj_cli_plugin_entry_fn entry = NULL;
+
 #if (D_ENV_CLI_MODULES == D_ENV_CLI_MODULES_DLOPEN)
     void* const symbol = dlsym(_module,
                                D_CLI_PLUGIN_ENTRY_NAME);
 
-    dj_cli_plugin_entry_fn entry = NULL;
     D_STATIC_ASSERT(sizeof(symbol) == sizeof(entry),
                     "a data pointer must hold a function pointer for dlsym");
 

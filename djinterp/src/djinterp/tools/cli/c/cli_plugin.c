@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_plugin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // corresponding header
 // std
@@ -86,8 +86,8 @@ d_cli_internal_directory_end(
     const char* _path
 )
 {
-    const char* const slash = strrchr(_path,
-                                      '/');
+    const char* slash = strrchr(_path,
+                                '/');
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     const char* const back = strrchr(_path,
                                      '\\');
@@ -347,7 +347,7 @@ d_cli_internal_module_names(
                                ? (slash + 1)
                                : _executable;
     const size_t      own    = strlen(_program);
-    const size_t      length = strlen(file);
+    size_t            length = strlen(file);
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     // `.exe`, in any case, is not part of the tag

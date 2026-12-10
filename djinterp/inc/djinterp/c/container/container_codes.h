@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/container/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -145,9 +145,12 @@ enum dj_container_status
     D_CONTAINER_STATUS_FROZEN           = 9,   // the container is frozen
     D_CONTAINER_STATUS_DEPTH            = 10,  // a path or a tree too deep
     D_CONTAINER_STATUS_LOCK             = 11,  // a lock could not be taken
-    D_CONTAINER_STATUS_IO               = 12   // the file system refused an
+    D_CONTAINER_STATUS_IO               = 12,  // the file system refused an
                                                // operation (a directory that
                                                // is there but cannot be read)
+    D_CONTAINER_STATUS_CYCLE            = 13   // a cycle forbids it: the graph
+                                               // has one, or the edge would
+                                               // close one
 };
 
 
@@ -336,7 +339,10 @@ d_container_yes(
       "{?operation}{operation}: {/}a lock could not be taken", (operation))    \
     X(m, 12, io, IO_FAILED, FAILED,                                            \
       "{?operation}{operation}: {/}the file system refused an operation",      \
-      (operation))
+      (operation))                                                             \
+    X(m, 13, cycle, CONSTRAINT_VIOLATED, REJECTED,                             \
+      "{?operation}{operation}: {/}a cycle forbids it: the graph has one, "    \
+      "or the edge would close one", (operation))
 
 D_EXTERN_C_END
 
