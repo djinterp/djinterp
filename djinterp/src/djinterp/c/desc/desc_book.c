@@ -1,0 +1,2761 @@
+/*******************************************************************************
+* djinterp [c][desc]                                                 desc_book.c
+*
+*   A workbook's tabs as text cells, declared in desc_book.h. Opening a
+* workbook extracts its zip archive whole (util/archive): the parts stay in
+* the extraction's arena, in the archive's order, with their names, modes
+* and times. The package's relationships name the workbook part, and the
+* workbook's name its worksheets and its shared strings, which are read into
+* a list. Opening a tab reads its worksheet: the text before its rows, each
+* row (its start tag, its cells, and the row as read) and the text after.
+*   A cell's text is decoded from its element: a shared string's by its
+* index, an inline string's from its runs, and any other cell's from its
+* cached value; rich runs are joined, phonetic runs left out, and entities
+* and _xHHHH_ escapes undone.
+*   Saving writes each part again in its place: a worksheet with cells set is
+* its text before its rows (its dimension widened where the rows grew), its
+* rows (those unchanged as they were read) and its text after; the shared
+* strings, with any added, are their part as read, the new items before its
+* end, and their counts set. The archive is written whole again, DEFLATE'd.
+*
+*
+* path:      /src/djinterp/c/desc/desc_book.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
+*                                                            revised: 2026.12.10
+*******************************************************************************/
+#include "../../../../inc/djinterp/c/desc/desc_book.h"  // its API
+// std
+#include <stdio.h>   // snprintf
+#include <stdlib.h>  // calloc, free, malloc, realloc, strtoul
+#include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strcmp,
+                     // strlen, strrchr, strstr
+// djinterp
+#include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
+
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEXT
+2.  XML
+3.  THE PACKAGE
+4.  THE SHARED STRINGS
+5.  A TAB'S ROWS
+6.  THE WORKBOOK
+7.  READING AND WRITING CELLS
+8.  SAVING
+*/
+
+//==============================================================================
+// 1.  TEXT
+//==============================================================================
+
+// D_INTERNAL_DESC_BOOK_NONE
+//   constant: no part, row or column.
+#define D_INTERNAL_DESC_BOOK_NONE ((size_t)-1)
+
+// D_INTERNAL_DESC_BOOK_ROWS
+//   constant: the most rows a worksheet has, 1048576.
+#define D_INTERNAL_DESC_BOOK_ROWS 1048576u
+
+// D_INTERNAL_DESC_BOOK_COLUMNS
+//   constant: the most columns a worksheet has, 16384 (XFD).
+#define D_INTERNAL_DESC_BOOK_COLUMNS 16384u
+
+// D_INTERNAL_DESC_BOOK_PATH
+//   constant: the room for a part's name.
+#define D_INTERNAL_DESC_BOOK_PATH 512u
+
+// dj_internal_desc_book_text
+//   struct: a text that grows: its bytes, always ended, their count and the
+// room.
+struct dj_internal_desc_book_text
+{
+    char*  data;
+    size_t length;
+    size_t capacity;
+};
+
+/**
+ * @brief Adds bytes to a text, growing it.
+ *
+ * @param[in,out] _text  the text.
+ * @param[in]     _data  the bytes.
+ * @param[in]     _size  how many.
+ * @return 0 when added; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_add(
+    struct dj_internal_desc_book_text* _text,
+    const char*                        _data,
+    size_t                             _size
+)
+{
+    // room for the bytes and the end
+    if (_text->length + _size + 1u > _text->capacity)
+    {
+        size_t      capacity = (_text->capacity > 0u) ? _text->capacity : 256u;
+        char* grown = NULL;
+
+        while (_text->length + _size + 1u > capacity)
+        {
+            capacity *= 2u;
+        }
+
+        grown = (char*)realloc(_text->data,
+                               capacity);
+
+        if (grown == NULL)
+        {
+            return -1;
+        }
+
+        _text->data     = grown;
+        _text->capacity = capacity;
+    }
+
+    if (_size > 0u)
+    {
+        memcpy(_text->data + _text->length,
+               _data,
+               _size);
+    }
+
+    _text->length              += _size;
+    _text->data[_text->length]  = '\0';
+
+    return 0;
+}
+
+/**
+ * @brief Adds an ended string to a text.
+ *
+ * @param[in,out] _text    the text.
+ * @param[in]     _string  the string.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_put(
+    struct dj_internal_desc_book_text* _text,
+    const char*                        _string
+)
+{
+    return d_internal_desc_book_add(_text,
+                                    _string,
+                                    strlen(_string));
+}
+
+/**
+ * @brief Adds a text escaped for XML, as an element's content or an
+ *        attribute's value: & < > " escaped, and control characters other than
+ *        tab, line feed and return as SpreadsheetML's _xHHHH_.
+ *
+ * @param[in,out] _text    the text.
+ * @param[in]     _string  the string, UTF-8.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_escape(
+    struct dj_internal_desc_book_text* _text,
+    const char*                        _string
+)
+{
+    int held = 0;
+
+    for (const char* at = _string; ( (held == 0) && (*at != '\0') ); ++at)
+    {
+        const unsigned char c          = (unsigned char)*at;
+        char                code[16]   = { 0 };
+
+        if (c == '&')
+        {
+            held = d_internal_desc_book_put(_text, "&amp;");
+        }
+        else if (c == '<')
+        {
+            held = d_internal_desc_book_put(_text, "&lt;");
+        }
+        else if (c == '>')
+        {
+            held = d_internal_desc_book_put(_text, "&gt;");
+        }
+        else if (c == '"')
+        {
+            held = d_internal_desc_book_put(_text, "&quot;");
+        }
+        else if ( (c < 0x20u) &&
+                  (c != '\t') &&
+                  (c != '\n') &&
+                  (c != '\r') )
+        {
+            (void)snprintf(code,
+                           sizeof(code),
+                           "_x%04X_",
+                           (unsigned)c);
+            held = d_internal_desc_book_put(_text, code);
+        }
+        else
+        {
+            held = d_internal_desc_book_add(_text, at, 1u);
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief Copies bytes into a new ended string.
+ *
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return the string, which the caller frees; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_book_copy(
+    const char* _data,
+    size_t      _size
+)
+{
+    char* const copy = (char*)malloc(_size + 1u);
+
+    if (copy != NULL)
+    {
+        if (_size > 0u)
+        {
+            memcpy(copy,
+                   _data,
+                   _size);
+        }
+
+        copy[_size] = '\0';
+    }
+
+    return copy;
+}
+
+/**
+ * @brief Writes why something failed, where there is room for it.
+ *
+ * @param[out] _why       the room; may be NULL.
+ * @param[in]  _capacity  its size in bytes.
+ * @param[in]  _what      what to say.
+ * @param[in]  _name      a name it is about, or NULL.
+ */
+static
+void
+d_internal_desc_book_why(
+    char*       _why,
+    size_t      _capacity,
+    const char* _what,
+    const char* _name
+)
+{
+    if ( (_why != NULL) &&
+         (_capacity > 0u) )
+    {
+        (void)snprintf(_why,
+                       _capacity,
+                       (_name != NULL) ? "%s '%s'" : "%s",
+                       _what,
+                       (_name != NULL) ? _name : "");
+    }
+}
+
+
+//==============================================================================
+// 2.  XML
+//==============================================================================
+
+/**
+ * @brief Whether a tag at a place is an element of a local name, its prefix
+ *        set aside: `<row`, `<x:row`, and with _closing, `</row`.
+ *
+ * @param[in] _xml      the text.
+ * @param[in] _size     its length.
+ * @param[in] _at       the place of a '<'.
+ * @param[in] _local    the local name.
+ * @param[in] _closing  1 for an end tag.
+ * @return 1 when it is; 0 when not.
+ */
+static
+int
+d_internal_desc_book_is(
+    const char* _xml,
+    size_t      _size,
+    size_t      _at,
+    const char* _local,
+    int         _closing
+)
+{
+    const size_t local = strlen(_local);
+    size_t       name  = _at + 1u + (size_t)(_closing != 0);
+    size_t       end   = name;
+
+    if ( (_at >= _size) ||
+         (_xml[_at] != '<') ||
+         ( (_closing != 0) &&
+           ( (name > _size) ||
+             (_xml[name - 1u] != '/') ) ) )
+    {
+        return 0;
+    }
+
+    // the name runs to a space, '>' or '/'
+    while ( (end < _size) &&
+            (strchr(" \t\r\n>/", _xml[end]) == NULL) )
+    {
+        ++end;
+    }
+
+    // its local name: after a prefix's ':'
+    for (size_t i = name; i < end; ++i)
+    {
+        if (_xml[i] == ':')
+        {
+            name = i + 1u;
+        }
+    }
+
+    return ( (end - name == local) &&
+             (memcmp(_xml + name,
+                     _local,
+                     local) == 0) ) ? 1 : 0;
+}
+
+/**
+ * @brief The next tag of a local name at or after a place.
+ *
+ * @param[in] _xml      the text.
+ * @param[in] _from     where to look from.
+ * @param[in] _to       where to stop.
+ * @param[in] _local    the local name.
+ * @param[in] _closing  1 for an end tag.
+ * @return its '<''s place; D_INTERNAL_DESC_BOOK_NONE for none.
+ */
+static
+size_t
+d_internal_desc_book_find(
+    const char* _xml,
+    size_t      _from,
+    size_t      _to,
+    const char* _local,
+    int         _closing
+)
+{
+    for (size_t at = _from; at < _to; ++at)
+    {
+        if ( (_xml[at] == '<') &&
+             (d_internal_desc_book_is(_xml,
+                                      _to,
+                                      at,
+                                      _local,
+                                      _closing) != 0) )
+        {
+            return at;
+        }
+    }
+
+    return D_INTERNAL_DESC_BOOK_NONE;
+}
+
+/**
+ * @brief Where a tag ends: one past its '>', quoted values passed over.
+ *
+ * @param[in] _xml   the text.
+ * @param[in] _at    the tag's '<'.
+ * @param[in] _to    where the text ends.
+ * @return the place; D_INTERNAL_DESC_BOOK_NONE for a tag not ended.
+ */
+static
+size_t
+d_internal_desc_book_tag_end(
+    const char* _xml,
+    size_t      _at,
+    size_t      _to
+)
+{
+    char quote = '\0';
+
+    for (size_t i = _at; i < _to; ++i)
+    {
+        if (quote != '\0')
+        {
+            quote = (_xml[i] == quote) ? '\0' : quote;
+        }
+        else if ( (_xml[i] == '"') ||
+                  (_xml[i] == '\'') )
+        {
+            quote = _xml[i];
+        }
+        else if (_xml[i] == '>')
+        {
+            return i + 1u;
+        }
+    }
+
+    return D_INTERNAL_DESC_BOOK_NONE;
+}
+
+/**
+ * @brief Where an element ends: one past its end tag, or past its start tag
+ *        where that closes it (`<c r="A1"/>`).
+ *
+ * @param[in] _xml    the text.
+ * @param[in] _at     its start tag's '<'.
+ * @param[in] _to     where the text ends.
+ * @param[in] _local  its local name; the element holds none of its own name.
+ * @return the place; D_INTERNAL_DESC_BOOK_NONE for an element not ended.
+ */
+static
+size_t
+d_internal_desc_book_element_end(
+    const char* _xml,
+    size_t      _at,
+    size_t      _to,
+    const char* _local
+)
+{
+    const size_t open = d_internal_desc_book_tag_end(_xml,
+                                                     _at,
+                                                     _to);
+    size_t       close = D_INTERNAL_DESC_BOOK_NONE;
+
+    if (open == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        return D_INTERNAL_DESC_BOOK_NONE;
+    }
+
+    // a start tag that closes the element
+    if (_xml[open - 2u] == '/')
+    {
+        return open;
+    }
+
+    close = d_internal_desc_book_find(_xml,
+                                      open,
+                                      _to,
+                                      _local,
+                                      1);
+
+    return (close == D_INTERNAL_DESC_BOOK_NONE)
+        ? D_INTERNAL_DESC_BOOK_NONE
+        : d_internal_desc_book_tag_end(_xml,
+                                       close,
+                                       _to);
+}
+
+/**
+ * @brief Decodes XML text: its five entities, character references, and
+ *        SpreadsheetML's _xHHHH_ escapes, each written as UTF-8.
+ *
+ * @param[in,out] _out   the text decoded is added to.
+ * @param[in]     _xml   the text.
+ * @param[in]     _size  how many bytes.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_decode(
+    struct dj_internal_desc_book_text* _out,
+    const char*                        _xml,
+    size_t                             _size
+)
+{
+    int held = d_internal_desc_book_add(_out, "", 0u);
+
+    for (size_t i = 0u; ( (held == 0) && (i < _size) ); ++i)
+    {
+        unsigned long code = 0ul;
+        size_t        used = 0u;
+
+        // an entity or a reference: its code, and how many bytes it took
+        if (_xml[i] == '&')
+        {
+            static const char* const names[5] = { "amp;", "lt;", "gt;",
+                                                  "quot;", "apos;" };
+            static const char        chars[5] = { '&', '<', '>', '"', '\'' };
+
+            for (size_t n = 0u; n < 5u; ++n)
+            {
+                const size_t length = strlen(names[n]);
+
+                if ( (i + 1u + length <= _size) &&
+                     (memcmp(_xml + i + 1u, names[n], length) == 0) )
+                {
+                    code = (unsigned long)(unsigned char)chars[n];
+                    used = 1u + length;
+                }
+            }
+
+            if ( (used == 0u) &&
+                 (i + 2u < _size) &&
+                 (_xml[i + 1u] == '#') )
+            {
+                char* end = NULL;
+                const int hex = ( (_xml[i + 2u] == 'x') ||
+                                  (_xml[i + 2u] == 'X') ) ? 1 : 0;
+
+                code = strtoul(_xml + i + 2u + (size_t)hex,
+                               &end,
+                               (hex != 0) ? 16 : 10);
+                used = ( (end != NULL) &&
+                         ((size_t)(end - _xml) < _size) &&
+                         (*end == ';') ) ? (size_t)(end - (_xml + i)) + 1u
+                                         : 0u;
+            }
+        }
+        else if ( (_xml[i] == '_') &&
+                  (i + 7u <= _size) &&
+                  (_xml[i + 1u] == 'x') &&
+                  (_xml[i + 6u] == '_') )
+        {
+            char  hex[5] = { _xml[i + 2u], _xml[i + 3u], _xml[i + 4u],
+                             _xml[i + 5u], '\0' };
+            char* end    = NULL;
+
+            code = strtoul(hex,
+                           &end,
+                           16);
+            used = ( (end == hex + 4) &&
+                     (strchr(hex, ' ') == NULL) ) ? 7u : 0u;
+        }
+
+        if (used == 0u)
+        {
+            held = d_internal_desc_book_add(_out, _xml + i, 1u);
+        }
+        else
+        {
+            char utf8[4] = { 0 };
+            size_t n     = 0u;
+
+            if (code < 0x80ul)
+            {
+                utf8[n++] = (char)code;
+            }
+            else if (code < 0x800ul)
+            {
+                utf8[n++] = (char)(0xC0ul | (code >> 6));
+                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
+            }
+            else if (code < 0x10000ul)
+            {
+                utf8[n++] = (char)(0xE0ul | (code >> 12));
+                utf8[n++] = (char)(0x80ul | ((code >> 6) & 0x3Ful));
+                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
+            }
+            else
+            {
+                utf8[n++] = (char)(0xF0ul | ((code >> 18) & 0x07ul));
+                utf8[n++] = (char)(0x80ul | ((code >> 12) & 0x3Ful));
+                utf8[n++] = (char)(0x80ul | ((code >> 6) & 0x3Ful));
+                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
+            }
+
+            held = d_internal_desc_book_add(_out, utf8, n);
+            i   += used - 1u;
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief An attribute's value, by its local name, decoded.
+ *
+ * @param[in]  _xml    the text.
+ * @param[in]  _at     the tag's '<'.
+ * @param[in]  _end    one past its '>'.
+ * @param[in]  _local  the attribute's local name: "id" finds `r:id`.
+ * @param[out] _out    the value; emptied first.
+ * @return 1 when found; 0 when not; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_attribute(
+    const char*                        _xml,
+    size_t                             _at,
+    size_t                             _end,
+    const char*                        _local,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    const size_t local = strlen(_local);
+    size_t       i     = _at + 1u;
+
+    _out->length = 0u;
+
+    // past the element's name
+    while ( (i < _end) &&
+            (strchr(" \t\r\n>/", _xml[i]) == NULL) )
+    {
+        ++i;
+    }
+
+    // each attribute: its name, '=', and its quoted value
+    while (i < _end)
+    {
+        size_t name = 0u;
+        size_t stop = 0u;
+        char   quote = '\0';
+
+        while ( (i < _end) &&
+                (strchr(" \t\r\n", _xml[i]) != NULL) )
+        {
+            ++i;
+        }
+
+        name = i;
+
+        while ( (i < _end) &&
+                (strchr(" \t\r\n=>/", _xml[i]) == NULL) )
+        {
+            ++i;
+        }
+
+        stop = i;
+
+        while ( (i < _end) &&
+                (_xml[i] != '"') &&
+                (_xml[i] != '\'') &&
+                (_xml[i] != '>') )
+        {
+            ++i;
+        }
+
+        if ( (i >= _end) ||
+             (_xml[i] == '>') )
+        {
+            return 0;
+        }
+
+        quote = _xml[i++];
+
+        {
+            const size_t value = i;
+            size_t       colon = name;
+
+            while ( (i < _end) &&
+                    (_xml[i] != quote) )
+            {
+                ++i;
+            }
+
+            for (size_t c = name; c < stop; ++c)
+            {
+                colon = (_xml[c] == ':') ? c + 1u : colon;
+            }
+
+            if ( (stop - colon == local) &&
+                 (memcmp(_xml + colon, _local, local) == 0) )
+            {
+                return (d_internal_desc_book_decode(_out,
+                                                    _xml + value,
+                                                    i - value) == 0) ? 1
+                                                                      : -1;
+            }
+        }
+
+        ++i;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief The text of the `<t>` elements in a stretch of XML, joined, those in
+ *        phonetic runs (`<rPh>`) left out: a shared string's or an inline
+ *        string's text.
+ *
+ * @param[in]  _xml   the text.
+ * @param[in]  _from  where the stretch starts.
+ * @param[in]  _to    where it ends.
+ * @param[out] _out   the text; emptied first.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_runs(
+    const char*                        _xml,
+    size_t                             _from,
+    size_t                             _to,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    size_t at   = _from;
+    int    held = 0;
+
+    _out->length = 0u;
+    held         = d_internal_desc_book_add(_out, "", 0u);
+
+    while ( (held == 0) &&
+            (at < _to) )
+    {
+        const size_t t   = d_internal_desc_book_find(_xml, at, _to, "t", 0);
+        const size_t rph = d_internal_desc_book_find(_xml, at, _to, "rPh", 0);
+        size_t       open = 0u;
+        size_t       close = 0u;
+
+        // a phonetic run before the next <t>: passed over whole
+        if ( (rph != D_INTERNAL_DESC_BOOK_NONE) &&
+             ( (t == D_INTERNAL_DESC_BOOK_NONE) ||
+               (rph < t) ) )
+        {
+            at = d_internal_desc_book_element_end(_xml, rph, _to, "rPh");
+            at = (at == D_INTERNAL_DESC_BOOK_NONE) ? _to : at;
+
+            continue;
+        }
+
+        if (t == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        open  = d_internal_desc_book_tag_end(_xml, t, _to);
+        close = (open == D_INTERNAL_DESC_BOOK_NONE)
+            ? D_INTERNAL_DESC_BOOK_NONE
+            : (_xml[open - 2u] == '/')
+                ? open
+                : d_internal_desc_book_find(_xml, open, _to, "t", 1);
+
+        if (close == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        // its content, decoded and joined
+        if (close > open)
+        {
+            held = d_internal_desc_book_decode(_out,
+                                               _xml + open,
+                                               close - open);
+        }
+
+        at = close + 1u;
+    }
+
+    return held;
+}
+
+
+//==============================================================================
+// 3.  THE PACKAGE
+//==============================================================================
+
+// dj_internal_desc_book_row
+//   struct: a row of a tab: its number from 0; its start tag's attributes; the
+// row as read, or NULL for one made; its cells, in their columns' order; and
+// whether a cell of it was set.
+struct dj_internal_desc_book_row;
+
+// dj_internal_desc_book_cell
+//   struct: a cell: its column from 0; its element, as read or as made; its
+// text; and whether it held a shared string, for the strings' count.
+struct dj_internal_desc_book_cell
+{
+    size_t column;
+    char*  xml;
+    char*  text;
+    int    shared;
+};
+
+struct dj_internal_desc_book_row
+{
+    size_t                             number;
+    char*                              attributes;
+    char*                              xml;
+    struct dj_internal_desc_book_cell* cells;
+    size_t                             count;
+    size_t                             capacity;
+    int                                changed;
+};
+
+struct dj_desc_tab
+{
+    struct dj_desc_book*              book;
+    char*                             name;
+    size_t                            part;
+    char*                             head;
+    char*                             tail;
+    struct dj_internal_desc_book_row* rows;
+    size_t                            count;
+    size_t                            capacity;
+    size_t                            columns;
+    int                               empty;
+    int                               changed;
+};
+
+struct dj_desc_book
+{
+    void*                    arena;
+    struct dj_archive_entry* entries;
+    size_t                   count;
+    size_t                   workbook;
+    char                     folder[D_INTERNAL_DESC_BOOK_PATH];
+    size_t                   strings;
+    char**                   shared;
+    size_t                   shared_count;
+    size_t                   shared_capacity;
+    size_t                   shared_read;
+    long                     shared_references;
+    struct dj_desc_tab**     tabs;
+    size_t                   tab_count;
+};
+
+/**
+ * @brief A part by its name.
+ *
+ * @param[in] _book  the workbook.
+ * @param[in] _name  the part's name, without a leading '/'.
+ * @return its index; D_INTERNAL_DESC_BOOK_NONE for none.
+ */
+static
+size_t
+d_internal_desc_book_part(
+    const struct dj_desc_book* _book,
+    const char*                _name
+)
+{
+    const size_t length = strlen(_name);
+
+    for (size_t i = 0u; i < _book->count; ++i)
+    {
+        const struct dj_archive_entry* const entry = &_book->entries[i];
+
+        if ( (entry->name.length == length) &&
+             (memcmp(entry->name.data, _name, length) == 0) )
+        {
+            return i;
+        }
+    }
+
+    return D_INTERNAL_DESC_BOOK_NONE;
+}
+
+/**
+ * @brief A relationship's target as a part's name: from the package's root
+ *        where it starts with '/', else from the folder of the part the
+ *        relationships are of; each "../" takes a folder off and each "./"
+ *        is passed over.
+ *
+ * @param[in]  _folder    the folder, ending in '/', or "".
+ * @param[in]  _target    the target.
+ * @param[out] _out       the part's name.
+ * @param[in]  _capacity  _out's size.
+ * @return 0; -1 for a name too long.
+ */
+static
+int
+d_internal_desc_book_resolve(
+    const char* _folder,
+    const char* _target,
+    char*       _out,
+    size_t      _capacity
+)
+{
+    size_t length = 0u;
+
+    if (_target[0] == '/')
+    {
+        ++_target;
+    }
+    else if (strlen(_folder) < _capacity)
+    {
+        length = strlen(_folder);
+        memcpy(_out, _folder, length);
+    }
+
+    // each segment: "..", ".", or a name and its '/'
+    while (*_target != '\0')
+    {
+        const char* const slash = strchr(_target, '/');
+        const size_t      size  = (slash != NULL) ? (size_t)(slash - _target)
+                                                  : strlen(_target);
+
+        if ( (size == 2u) &&
+             (memcmp(_target, "..", 2u) == 0) )
+        {
+            length -= (length > 0u) ? 1u : 0u;
+
+            while ( (length > 0u) &&
+                    (_out[length - 1u] != '/') )
+            {
+                --length;
+            }
+        }
+        else if ( (size != 1u) ||
+                  (_target[0] != '.') )
+        {
+            if (length + size + 2u > _capacity)
+            {
+                return -1;
+            }
+
+            memcpy(_out + length, _target, size);
+            length += size;
+            _out[length] = '/';
+            length += (slash != NULL) ? 1u : 0u;
+        }
+
+        _target += size + ((slash != NULL) ? 1u : 0u);
+    }
+
+    _out[length] = '\0';
+
+    return 0;
+}
+
+/**
+ * @brief The name of a part's relationships part: "xl/workbook.xml" has
+ *        "xl/_rels/workbook.xml.rels".
+ *
+ * @param[in]  _part      the part's name.
+ * @param[in]  _length    its length.
+ * @param[out] _out       the name.
+ * @param[in]  _capacity  _out's size.
+ * @return 0; -1 for a name too long.
+ */
+static
+int
+d_internal_desc_book_rels(
+    const char* _part,
+    size_t      _length,
+    char*       _out,
+    size_t      _capacity
+)
+{
+    size_t folder = _length;
+
+    while ( (folder > 0u) &&
+            (_part[folder - 1u] != '/') )
+    {
+        --folder;
+    }
+
+    if (_length + sizeof("_rels/.rels") > _capacity)
+    {
+        return -1;
+    }
+
+    memcpy(_out, _part, folder);
+    memcpy(_out + folder, "_rels/", 6u);
+    memcpy(_out + folder + 6u, _part + folder, _length - folder);
+    memcpy(_out + 6u + _length, ".rels", sizeof(".rels"));
+
+    return 0;
+}
+
+/**
+ * @brief Finds a relationship in a relationships part, by its type's last
+ *        word or by its id, and gives its target as a part's name.
+ *
+ * @param[in]  _book      the workbook.
+ * @param[in]  _rels      the relationships part's name.
+ * @param[in]  _folder    the folder its targets are from.
+ * @param[in]  _type      the type's last word ("worksheet"), or NULL.
+ * @param[in]  _id        the id ("rId2"), or NULL.
+ * @param[out] _out       the part's name.
+ * @param[in]  _capacity  _out's size.
+ * @return 1 when found; 0 when not; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_relation(
+    const struct dj_desc_book* _book,
+    const char*                _rels,
+    const char*                _folder,
+    const char*                _type,
+    const char*                _id,
+    char*                      _out,
+    size_t                     _capacity
+)
+{
+    const size_t part   = d_internal_desc_book_part(_book, _rels);
+    const char*  xml    = NULL;
+    size_t       size   = 0u;
+    size_t       at     = 0u;
+    int          found  = 0;
+    struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
+
+    if (part == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        return 0;
+    }
+
+    xml  = (const char*)_book->entries[part].data.data;
+    size = _book->entries[part].data.size;
+
+    // each relationship, until one matches
+    while ( (found == 0) &&
+            ( (at = d_internal_desc_book_find(xml, at, size, "Relationship",
+                                              0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end = d_internal_desc_book_tag_end(xml, at, size);
+        int          held = 1;
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        if (_type != NULL)
+        {
+            const char* slash = NULL;
+
+            held = d_internal_desc_book_attribute(xml, at, end, "Type", &value);
+            slash = (held == 1) ? strrchr(value.data, '/') : NULL;
+            held  = ( (slash != NULL) &&
+                      (strcmp(slash + 1, _type) == 0) ) ? held : 0;
+        }
+
+        if ( (held == 1) &&
+             (_id != NULL) )
+        {
+            held = d_internal_desc_book_attribute(xml, at, end, "Id", &value);
+            held = ( (held == 1) &&
+                     (strcmp(value.data, _id) == 0) ) ? 1 : held;
+            held = ( (held == 1) &&
+                     (strcmp(value.data, _id) != 0) ) ? 0 : held;
+        }
+
+        if ( (held == 1) &&
+             (d_internal_desc_book_attribute(xml, at, end, "Target",
+                                             &value) == 1) )
+        {
+            found = (d_internal_desc_book_resolve(_folder,
+                                                  value.data,
+                                                  _out,
+                                                  _capacity) == 0) ? 1 : 0;
+        }
+
+        found = (held < 0) ? -1 : found;
+        at    = end;
+    }
+
+    free(value.data);
+
+    return found;
+}
+
+
+//==============================================================================
+// 4.  THE SHARED STRINGS
+//==============================================================================
+
+/**
+ * @brief Adds a string to the shared strings' list.
+ *
+ * @param[in,out] _book  the workbook.
+ * @param[in]     _text  the string, taken: the list frees it.
+ * @return 0; -1 for no memory, _text freed.
+ */
+static
+int
+d_internal_desc_book_share(
+    struct dj_desc_book* _book,
+    char*                _text
+)
+{
+    if (_book->shared_count == _book->shared_capacity)
+    {
+        const size_t capacity = (_book->shared_capacity > 0u)
+            ? _book->shared_capacity * 2u
+            : 64u;
+        char** const grown    = (char**)realloc(_book->shared,
+                                                capacity * sizeof(char*));
+
+        if (grown == NULL)
+        {
+            free(_text);
+
+            return -1;
+        }
+
+        _book->shared          = grown;
+        _book->shared_capacity = capacity;
+    }
+
+    _book->shared[_book->shared_count++] = _text;
+
+    return 0;
+}
+
+/**
+ * @brief Reads the shared strings' part, an item a string.
+ *
+ * @param[in,out] _book  the workbook, its `strings` part found.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_strings(
+    struct dj_desc_book* _book
+)
+{
+    const char*  xml  = (const char*)_book->entries[_book->strings].data.data;
+    const size_t size = _book->entries[_book->strings].data.size;
+    size_t       at   = 0u;
+    int          held = 0;
+    struct dj_internal_desc_book_text text = { NULL, 0u, 0u };
+
+    // each item
+    while ( (held == 0) &&
+            ( (at = d_internal_desc_book_find(xml, at, size, "si", 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end = d_internal_desc_book_element_end(xml, at, size,
+                                                            "si");
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        held = d_internal_desc_book_runs(xml, at, end, &text);
+
+        if (held == 0)
+        {
+            char* const copy = d_internal_desc_book_copy(text.data,
+                                                         text.length);
+
+            held = (copy != NULL) ? d_internal_desc_book_share(_book, copy)
+                                  : -1;
+        }
+
+        at = end;
+    }
+
+    free(text.data);
+    _book->shared_read = _book->shared_count;
+
+    return held;
+}
+
+/**
+ * @brief A string's index among the shared strings, added where it is not
+ *        among them.
+ *
+ * @param[in,out] _book  the workbook.
+ * @param[in]     _text  the string.
+ * @return its index; D_INTERNAL_DESC_BOOK_NONE for no memory.
+ */
+static
+size_t
+d_internal_desc_book_index(
+    struct dj_desc_book* _book,
+    const char*          _text
+)
+{
+    char* copy = NULL;
+
+    for (size_t i = 0u; i < _book->shared_count; ++i)
+    {
+        if (strcmp(_book->shared[i], _text) == 0)
+        {
+            return i;
+        }
+    }
+
+    copy = d_internal_desc_book_copy(_text,
+                                     strlen(_text));
+
+    return ( (copy != NULL) &&
+             (d_internal_desc_book_share(_book,
+                                         copy) == 0) )
+        ? _book->shared_count - 1u
+        : D_INTERNAL_DESC_BOOK_NONE;
+}
+
+
+//==============================================================================
+// 5.  A TAB'S ROWS
+//==============================================================================
+
+/**
+ * @brief Reads a cell reference: "B12" is column 1 of row 11.
+ *
+ * @param[in]  _reference  the reference.
+ * @param[out] _row        its row, from 0; untouched where it has none.
+ * @param[out] _column     its column, from 0.
+ * @return 1 for a column and a row; 0 for a column alone or a reference
+ *         that does not read.
+ */
+static
+int
+d_internal_desc_book_reference(
+    const char* _reference,
+    size_t*     _row,
+    size_t*     _column
+)
+{
+    size_t      column = 0u;
+    const char* at     = _reference;
+
+    while ( (*at >= 'A') &&
+            (*at <= 'Z') )
+    {
+        column = column * 26u + (size_t)(*at - 'A' + 1);
+        ++at;
+    }
+
+    if ( (at == _reference) ||
+         (column > D_INTERNAL_DESC_BOOK_COLUMNS) )
+    {
+        return 0;
+    }
+
+    *_column = column - 1u;
+
+    if ( (*at >= '1') &&
+         (*at <= '9') )
+    {
+        const unsigned long row = strtoul(at,
+                                          NULL,
+                                          10);
+
+        if ( (row >= 1ul) &&
+             (row <= D_INTERNAL_DESC_BOOK_ROWS) )
+        {
+            *_row = (size_t)row - 1u;
+
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Writes a cell reference: column 1 of row 11 is "B12".
+ *
+ * @param[in]  _row     the row, from 0.
+ * @param[in]  _column  the column, from 0.
+ * @param[out] _out     at least 16 bytes.
+ */
+static
+void
+d_internal_desc_book_name(
+    size_t _row,
+    size_t _column,
+    char*  _out
+)
+{
+    char   letters[8] = { 0 };
+    size_t count      = 0u;
+    size_t column     = _column + 1u;
+
+    while ( (column > 0u) &&
+            (count < sizeof(letters)) )
+    {
+        letters[count++] = (char)('A' + (int)((column - 1u) % 26u));
+        column           = (column - 1u) / 26u;
+    }
+
+    for (size_t i = 0u; i < count; ++i)
+    {
+        _out[i] = letters[count - 1u - i];
+    }
+
+    (void)snprintf(_out + count,
+                   16u - count,
+                   "%lu",
+                   (unsigned long)_row + 1ul);
+}
+
+/**
+ * @brief Reads a cell's text from its element: a shared string by its index,
+ *        an inline string from its runs, and any other cell's cached value.
+ *
+ * @param[in]  _book   the workbook.
+ * @param[in]  _xml    the text.
+ * @param[in]  _at     the cell's '<'.
+ * @param[in]  _end    one past its element.
+ * @param[out] _cell   its text and whether it held a shared string.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_cell_text(
+    const struct dj_desc_book*         _book,
+    const char*                        _xml,
+    size_t                             _at,
+    size_t                             _end,
+    struct dj_internal_desc_book_cell* _cell
+)
+{
+    struct dj_internal_desc_book_text kind  = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text text  = { NULL, 0u, 0u };
+    const size_t open = d_internal_desc_book_tag_end(_xml, _at, _end);
+    int          held = (d_internal_desc_book_attribute(_xml, _at, open, "t",
+                                                        &kind) < 0) ? -1 : 0;
+    const char*  type = (kind.data != NULL) ? kind.data : "";
+
+    // an inline string: its runs
+    if ( (held == 0) &&
+         (strcmp(type, "inlineStr") == 0) )
+    {
+        held = d_internal_desc_book_runs(_xml, open, _end, &text);
+    }
+    else if (held == 0)
+    {
+        const size_t v     = d_internal_desc_book_find(_xml, open, _end, "v",
+                                                       0);
+        const size_t start = (v != D_INTERNAL_DESC_BOOK_NONE)
+            ? d_internal_desc_book_tag_end(_xml, v, _end)
+            : D_INTERNAL_DESC_BOOK_NONE;
+        const size_t stop  = (start != D_INTERNAL_DESC_BOOK_NONE)
+            ? d_internal_desc_book_find(_xml, start, _end, "v", 1)
+            : D_INTERNAL_DESC_BOOK_NONE;
+
+        held = d_internal_desc_book_add(&text, "", 0u);
+
+        // its value, decoded
+        if ( (held == 0) &&
+             (stop != D_INTERNAL_DESC_BOOK_NONE) )
+        {
+            held = d_internal_desc_book_decode(&text,
+                                               _xml + start,
+                                               stop - start);
+        }
+
+        // a shared string's index: the string
+        if ( (held == 0) &&
+             (strcmp(type, "s") == 0) )
+        {
+            const unsigned long index = strtoul(text.data, NULL, 10);
+
+            _cell->shared = 1;
+            text.length   = 0u;
+            held          = d_internal_desc_book_put(&text,
+                (index < _book->shared_read) ? _book->shared[index] : "");
+        }
+    }
+
+    _cell->text = (held == 0) ? d_internal_desc_book_copy(text.data,
+                                                          text.length)
+                              : NULL;
+    free(kind.data);
+    free(text.data);
+
+    return (_cell->text != NULL) ? 0 : -1;
+}
+
+/**
+ * @brief Makes room for more cells in a row.
+ *
+ * @param[in,out] _row  the row.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_grow(
+    struct dj_internal_desc_book_row* _row
+)
+{
+    const size_t capacity = (_row->capacity > 0u) ? _row->capacity * 2u : 8u;
+    struct dj_internal_desc_book_cell* const grown =
+        (struct dj_internal_desc_book_cell*)realloc(_row->cells,
+                                                    capacity * sizeof(*grown));
+
+    if (grown == NULL)
+    {
+        return -1;
+    }
+
+    _row->cells    = grown;
+    _row->capacity = capacity;
+
+    return 0;
+}
+
+/**
+ * @brief Reads a row's cells.
+ *
+ * @param[in]     _book  the workbook.
+ * @param[in]     _xml   the worksheet.
+ * @param[in]     _at    the row's '<'.
+ * @param[in]     _end   one past its element.
+ * @param[in,out] _row   the row; its cells added.
+ * @param[in,out] _tab   the tab; its columns widened.
+ * @return 0; -1 for a cell past the worksheet's columns, or no memory.
+ */
+static
+int
+d_internal_desc_book_cells(
+    const struct dj_desc_book*        _book,
+    const char*                       _xml,
+    size_t                            _at,
+    size_t                            _end,
+    struct dj_internal_desc_book_row* _row,
+    struct dj_desc_tab*               _tab
+)
+{
+    size_t at     = d_internal_desc_book_tag_end(_xml, _at, _end);
+    size_t column = 0u;
+    struct dj_internal_desc_book_text reference = { NULL, 0u, 0u };
+
+    while ( (at != D_INTERNAL_DESC_BOOK_NONE) &&
+            ( (at = d_internal_desc_book_find(_xml, at, _end, "c", 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t stop = d_internal_desc_book_element_end(_xml, at, _end,
+                                                             "c");
+        const size_t open = d_internal_desc_book_tag_end(_xml, at, _end);
+        size_t       row  = 0u;
+        struct dj_internal_desc_book_cell cell = { 0u, NULL, NULL, 0 };
+
+        if ( (stop == D_INTERNAL_DESC_BOOK_NONE) ||
+             (d_internal_desc_book_attribute(_xml, at, open, "r",
+                                             &reference) < 0) )
+        {
+            break;
+        }
+
+        // its column: by its reference, else the one after the last
+        if (reference.length > 0u)
+        {
+            (void)d_internal_desc_book_reference(reference.data, &row,
+                                                 &column);
+        }
+
+        cell.column = column++;
+
+        if ( (cell.column >= D_INTERNAL_DESC_BOOK_COLUMNS) ||
+             ( (_row->count == _row->capacity) &&
+               (d_internal_desc_book_grow(_row) != 0) ) )
+        {
+            break;
+        }
+
+        cell.xml = d_internal_desc_book_copy(_xml + at, stop - at);
+
+        if ( (cell.xml == NULL) ||
+             (d_internal_desc_book_cell_text(_book, _xml, at, stop,
+                                             &cell) != 0) )
+        {
+            free(cell.xml);
+            break;
+        }
+
+        _row->cells[_row->count++] = cell;
+        _tab->columns = (column > _tab->columns) ? column : _tab->columns;
+        at            = stop;
+    }
+
+    free(reference.data);
+
+    return (at == D_INTERNAL_DESC_BOOK_NONE) ? 0 : -1;
+}
+
+/**
+ * @brief Frees a row's cells and its texts.
+ *
+ * @param[in,out] _row  the row.
+ */
+static
+void
+d_internal_desc_book_row_free(
+    struct dj_internal_desc_book_row* _row
+)
+{
+    for (size_t i = 0u; i < _row->count; ++i)
+    {
+        free(_row->cells[i].xml);
+        free(_row->cells[i].text);
+    }
+
+    free(_row->cells);
+    free(_row->attributes);
+    free(_row->xml);
+}
+
+/**
+ * @brief Makes room for one more row in a tab.
+ *
+ * @param[in,out] _tab  the tab.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_room(
+    struct dj_desc_tab* _tab
+)
+{
+    if (_tab->count == _tab->capacity)
+    {
+        const size_t capacity = (_tab->capacity > 0u)
+            ? _tab->capacity * 2u : 64u;
+        struct dj_internal_desc_book_row* const grown =
+            (struct dj_internal_desc_book_row*)realloc(
+                _tab->rows,
+                capacity * sizeof(*grown));
+
+        if (grown == NULL)
+        {
+            return -1;
+        }
+
+        _tab->rows     = grown;
+        _tab->capacity = capacity;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Reads a row: its number, its start tag's attributes, the row as
+ *        read, and its cells.
+ *
+ * @param[in,out] _tab     the tab; the row added.
+ * @param[in]     _xml     the worksheet.
+ * @param[in]     _at      the row's '<'.
+ * @param[in]     _end     one past its element.
+ * @param[in]     _number  its number where it names none: the one after the
+ *                         last.
+ * @return 0; -1 for a row past the worksheet's, or no memory.
+ */
+static
+int
+d_internal_desc_book_row(
+    struct dj_desc_tab* _tab,
+    const char*         _xml,
+    size_t              _at,
+    size_t              _end,
+    size_t              _number
+)
+{
+    const size_t open   = d_internal_desc_book_tag_end(_xml, _at, _end);
+    size_t       name   = _at + 1u;
+    struct dj_internal_desc_book_text number = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_row  row    =
+        { _number, NULL, NULL, NULL, 0u, 0u, 0 };
+    int held = d_internal_desc_book_attribute(_xml, _at, open, "r", &number);
+
+    // its number, by its r
+    if (held == 1)
+    {
+        const unsigned long r = strtoul(number.data, NULL, 10);
+
+        row.number = ( (r >= 1ul) &&
+                       (r <= D_INTERNAL_DESC_BOOK_ROWS) ) ? (size_t)r - 1u
+                                                          : _number;
+    }
+
+    free(number.data);
+
+    while (strchr(" \t\r\n>/", _xml[name]) == NULL)
+    {
+        ++name;
+    }
+
+    // its start tag's attributes, the row as read, and its cells
+    row.attributes = d_internal_desc_book_copy(_xml + name,
+        open - name - ((_xml[open - 2u] == '/') ? 2u : 1u));
+    row.xml        = d_internal_desc_book_copy(_xml + _at, _end - _at);
+
+    if ( (held < 0) ||
+         (row.number >= D_INTERNAL_DESC_BOOK_ROWS) ||
+         (row.attributes == NULL) ||
+         (row.xml == NULL) ||
+         (d_internal_desc_book_cells(_tab->book, _xml, _at, _end, &row,
+                                     _tab) != 0) ||
+         (d_internal_desc_book_room(_tab) != 0) )
+    {
+        d_internal_desc_book_row_free(&row);
+
+        return -1;
+    }
+
+    _tab->rows[_tab->count++] = row;
+
+    return 0;
+}
+
+/**
+ * @brief Reads a worksheet: the text before its rows, each row, and the text
+ *        after.
+ *
+ * @param[in,out] _tab  the tab, its part found.
+ * @return 0; -1 for a worksheet with no sheetData, rows that do not end, or
+ *         no memory.
+ */
+static
+int
+d_internal_desc_book_sheet(
+    struct dj_desc_tab* _tab
+)
+{
+    const struct dj_archive_entry* const entry =
+        &_tab->book->entries[_tab->part];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    const size_t data  = d_internal_desc_book_find(xml, 0u, size, "sheetData",
+                                                   0);
+    const size_t open  = (data != D_INTERNAL_DESC_BOOK_NONE)
+        ? d_internal_desc_book_tag_end(xml, data, size)
+        : D_INTERNAL_DESC_BOOK_NONE;
+    const int    empty = ( (open != D_INTERNAL_DESC_BOOK_NONE) &&
+                           (xml[open - 2u] == '/') ) ? 1 : 0;
+    const size_t close = (empty != 0)
+        ? open
+        : (open != D_INTERNAL_DESC_BOOK_NONE)
+            ? d_internal_desc_book_find(xml, open, size, "sheetData", 1)
+            : D_INTERNAL_DESC_BOOK_NONE;
+    size_t       at    = open;
+    size_t       next  = 0u;
+
+    if (close == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        return -1;
+    }
+
+    _tab->empty = empty;
+
+    // before the rows: to sheetData's start tag, ended, where it closed itself
+    _tab->head = d_internal_desc_book_copy(xml, (empty != 0) ? data : open);
+    _tab->tail = d_internal_desc_book_copy(xml + close, size - close);
+
+    if ( (_tab->head == NULL) ||
+         (_tab->tail == NULL) )
+    {
+        return -1;
+    }
+
+    // each row
+    while ( (empty == 0) &&
+            ( (at = d_internal_desc_book_find(xml, at, close, "row", 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end = d_internal_desc_book_element_end(xml, at, close,
+                                                            "row");
+
+        if ( (end == D_INTERNAL_DESC_BOOK_NONE) ||
+             (d_internal_desc_book_row(_tab, xml, at, end, next) != 0) )
+        {
+            return -1;
+        }
+
+        next = _tab->rows[_tab->count - 1u].number + 1u;
+        at   = end;
+    }
+
+    return 0;
+}
+
+
+//==============================================================================
+// 6.  THE WORKBOOK
+//==============================================================================
+
+/**
+ * @brief Extracts the archive's parts into a workbook.
+ *
+ * @param[in,out] _book          the workbook.
+ * @param[in]     _xlsx          the file's bytes.
+ * @param[in]     _size          how many.
+ * @param[out]    _why           why not; may be NULL.
+ * @param[in]     _why_capacity  _why's size.
+ * @return 0; -1 for an archive this build does not read, or no memory.
+ */
+static
+int
+d_internal_desc_book_extract(
+    struct dj_desc_book* _book,
+    const void*          _xlsx,
+    size_t               _size,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    struct dj_archive_layout layout = { 0u, 0u };
+
+    if (d_archive_measure(D_FORMAT_ID_ZIP,
+                          _xlsx,
+                          _size,
+                          NULL,
+                          &layout) != D_PACK_STATUS_OK)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+            "not a zip archive this build reads (an .xlsx file's parts "
+            "are DEFLATE'd: D_CFG_COMPRESS_CODEC_DEFLATE)", NULL);
+
+        return -1;
+    }
+
+    _book->entries = (struct dj_archive_entry*)calloc(
+        (layout.entry_count > 0u) ? layout.entry_count : 1u,
+        sizeof(struct dj_archive_entry));
+    _book->arena   = malloc((layout.arena_size > 0u) ? layout.arena_size
+                                                     : 1u);
+
+    if ( (_book->entries == NULL) ||
+         (_book->arena == NULL) ||
+         (d_archive_extract(D_FORMAT_ID_ZIP,
+                            _xlsx,
+                            _size,
+                            NULL,
+                            _book->entries,
+                            layout.entry_count,
+                            _book->arena,
+                            layout.arena_size,
+                            &layout) != D_PACK_STATUS_OK) )
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "the archive's parts could not be read",
+                                 NULL);
+
+        return -1;
+    }
+
+    _book->count = layout.entry_count;
+
+    return 0;
+}
+
+/**
+ * @brief Finds the workbook part, by the package's relationships, else at
+ *        xl/workbook.xml, and its shared strings, by its own.
+ *
+ * @param[in,out] _book          the workbook, its parts extracted.
+ * @param[out]    _why           why not; may be NULL.
+ * @param[in]     _why_capacity  _why's size.
+ * @return 0; -1 for no workbook part, shared strings that do not read, or no
+ *         memory.
+ */
+static
+int
+d_internal_desc_book_find_parts(
+    struct dj_desc_book* _book,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    char   name[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    char   rels[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    char*  slash = NULL;
+    int    found = d_internal_desc_book_relation(_book, "_rels/.rels", "",
+                                                 "officeDocument", NULL,
+                                                 name, sizeof(name));
+
+    if (found <= 0)
+    {
+        memcpy(name, "xl/workbook.xml", sizeof("xl/workbook.xml"));
+    }
+
+    _book->workbook = d_internal_desc_book_part(_book, name);
+
+    if (_book->workbook == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "no workbook part, as", name);
+
+        return -1;
+    }
+
+    // its folder, and its relationships' part: folder/_rels/name.rels
+    slash = strrchr(name, '/');
+    memcpy(_book->folder, name, (slash != NULL) ? (size_t)(slash - name) + 1u
+                                                : 0u);
+    (void)d_internal_desc_book_rels(name, strlen(name), rels, sizeof(rels));
+
+    found = d_internal_desc_book_relation(_book, rels, _book->folder,
+                                          "sharedStrings", NULL, name,
+                                          sizeof(name));
+    _book->strings = (found == 1) ? d_internal_desc_book_part(_book, name)
+                                  : D_INTERNAL_DESC_BOOK_NONE;
+
+    if ( (_book->strings != D_INTERNAL_DESC_BOOK_NONE) &&
+         (d_internal_desc_book_strings(_book) != 0) )
+    {
+        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/*
+d_desc_book_open
+  The archive extracted, the workbook part and its shared strings found and
+read.
+*/
+struct dj_desc_book*
+d_desc_book_open(
+    const void* _xlsx,
+    size_t      _size,
+    char*       _why,
+    size_t      _why_capacity
+)
+{
+    struct dj_desc_book* book = (struct dj_desc_book*)calloc(1u,
+                                                             sizeof(*book));
+
+    if (book == NULL)
+    {
+        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+
+        return NULL;
+    }
+
+    book->strings = D_INTERNAL_DESC_BOOK_NONE;
+
+    if ( (_xlsx == NULL) ||
+         (d_internal_desc_book_extract(book, _xlsx, _size, _why,
+                                       _why_capacity) != 0) ||
+         (d_internal_desc_book_find_parts(book, _why, _why_capacity) != 0) )
+    {
+        d_desc_book_free(book);
+
+        return NULL;
+    }
+
+    return book;
+}
+
+/**
+ * @brief Frees a tab: its rows, its texts and itself.
+ *
+ * @param[in] _tab  the tab.
+ */
+static
+void
+d_internal_desc_book_tab_free(
+    struct dj_desc_tab* _tab
+)
+{
+    for (size_t r = 0u; r < _tab->count; ++r)
+    {
+        d_internal_desc_book_row_free(&_tab->rows[r]);
+    }
+
+    free(_tab->rows);
+    free(_tab->head);
+    free(_tab->tail);
+    free(_tab->name);
+    free(_tab);
+}
+
+/*
+d_desc_book_free
+  Each tab's rows, the shared strings, the parts.
+*/
+void
+d_desc_book_free(
+    struct dj_desc_book* _book
+)
+{
+    if (_book == NULL)
+    {
+        return;
+    }
+
+    for (size_t t = 0u; t < _book->tab_count; ++t)
+    {
+        d_internal_desc_book_tab_free(_book->tabs[t]);
+    }
+
+    for (size_t s = 0u; s < _book->shared_count; ++s)
+    {
+        free(_book->shared[s]);
+    }
+
+    free(_book->tabs);
+    free(_book->shared);
+    free(_book->entries);
+    free(_book->arena);
+    free(_book);
+}
+
+/**
+ * @brief The worksheet part of a tab named in the workbook part.
+ *
+ * @param[in]  _book      the workbook.
+ * @param[in]  _name      the tab's name.
+ * @param[out] _part      its part's index.
+ * @return 1 when found; 0 when not; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_sheet_part(
+    const struct dj_desc_book* _book,
+    const char*                _name,
+    size_t*                    _part
+)
+{
+    const struct dj_archive_entry* const entry =
+        &_book->entries[_book->workbook];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    size_t       at    = 0u;
+    int          found = 0;
+    char         part[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    char         rels[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
+    const char*  file  = (const char*)entry->name.data;
+
+    // the workbook's relationships part: folder/_rels/name.rels
+    (void)d_internal_desc_book_rels(file, entry->name.length, rels,
+                                    sizeof(rels));
+
+    // each <sheet>, until one of that name
+    while ( (found == 0) &&
+            ( (at = d_internal_desc_book_find(xml, at, size, "sheet", 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end  = d_internal_desc_book_tag_end(xml, at, size);
+        int          held = 0;
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        held = d_internal_desc_book_attribute(xml, at, end, "name", &value);
+
+        if ( (held == 1) &&
+             (strcmp(value.data, _name) == 0) )
+        {
+            held  = d_internal_desc_book_attribute(xml, at, end, "id",
+                                                   &value);
+            found = (held == 1)
+                ? d_internal_desc_book_relation(_book, rels, _book->folder,
+                                                NULL, value.data, part,
+                                                sizeof(part))
+                : held;
+            found = (found == 0) ? -2 : found;
+        }
+
+        found = (held < 0) ? -1 : found;
+        at    = end;
+    }
+
+    free(value.data);
+    *_part = (found == 1) ? d_internal_desc_book_part(_book, part)
+                          : D_INTERNAL_DESC_BOOK_NONE;
+
+    return ( (found == 1) &&
+             (*_part != D_INTERNAL_DESC_BOOK_NONE) ) ? 1
+                                                     : (found == -1) ? -1 : 0;
+}
+
+/*
+d_desc_book_tab
+  A tab open already, else its worksheet found by the workbook's sheets and
+relationships, and read.
+*/
+struct dj_desc_tab*
+d_desc_book_tab(
+    struct dj_desc_book* _book,
+    const char*          _name,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    struct dj_desc_tab*  tab   = NULL;
+    struct dj_desc_tab** grown = NULL;
+    size_t               part  = D_INTERNAL_DESC_BOOK_NONE;
+
+    if ( (_book == NULL) ||
+         (_name == NULL) )
+    {
+        return NULL;
+    }
+
+    for (size_t t = 0u; t < _book->tab_count; ++t)
+    {
+        if (strcmp(_book->tabs[t]->name, _name) == 0)
+        {
+            return _book->tabs[t];
+        }
+    }
+
+    if (d_internal_desc_book_sheet_part(_book, _name, &part) != 1)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "the workbook has no worksheet named",
+                                 _name);
+
+        return NULL;
+    }
+
+    tab   = (struct dj_desc_tab*)calloc(1u, sizeof(*tab));
+    grown = (struct dj_desc_tab**)realloc(_book->tabs,
+                (_book->tab_count + 1u) * sizeof(*grown));
+
+    if (grown != NULL)
+    {
+        _book->tabs = grown;
+    }
+
+    if ( (tab == NULL) ||
+         (grown == NULL) ||
+         ( (tab->name = d_internal_desc_book_copy(_name, strlen(_name))) ==
+           NULL ) )
+    {
+        free(tab);
+        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+
+        return NULL;
+    }
+
+    tab->book = _book;
+    tab->part = part;
+
+    if (d_internal_desc_book_sheet(tab) != 0)
+    {
+        d_internal_desc_book_tab_free(tab);
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "the worksheet does not read:", _name);
+
+        return NULL;
+    }
+
+    _book->tabs[_book->tab_count++] = tab;
+
+    return tab;
+}
+
+
+//==============================================================================
+// 7.  READING AND WRITING CELLS
+//==============================================================================
+
+/**
+ * @brief A row of a tab by its number, or where it would go.
+ *
+ * @param[in]  _tab     the tab.
+ * @param[in]  _number  the row's number, from 0.
+ * @param[out] _place   where it is, or where it would go.
+ * @return 1 when it is there; 0 when not.
+ */
+static
+int
+d_internal_desc_book_find_row(
+    const struct dj_desc_tab* _tab,
+    size_t                    _number,
+    size_t*                   _place
+)
+{
+    size_t low  = 0u;
+    size_t high = _tab->count;
+
+    // the rows are in their numbers' order
+    while (low < high)
+    {
+        const size_t middle = low + (high - low) / 2u;
+
+        if (_tab->rows[middle].number < _number)
+        {
+            low = middle + 1u;
+        }
+        else
+        {
+            high = middle;
+        }
+    }
+
+    *_place = low;
+
+    return ( (low < _tab->count) &&
+             (_tab->rows[low].number == _number) ) ? 1 : 0;
+}
+
+/*
+d_desc_tab_rows
+  One past the last row's number.
+*/
+size_t
+d_desc_tab_rows(
+    const struct dj_desc_tab* _tab
+)
+{
+    return ( (_tab == NULL) ||
+             (_tab->count == 0u) ) ? 0u
+                                   : _tab->rows[_tab->count - 1u].number + 1u;
+}
+
+/*
+d_desc_tab_columns
+  One past the last column with a cell, kept as cells are read and set.
+*/
+size_t
+d_desc_tab_columns(
+    const struct dj_desc_tab* _tab
+)
+{
+    return (_tab != NULL) ? _tab->columns : 0u;
+}
+
+/*
+d_desc_tab_cell
+  The row by its number, the cell by its column.
+*/
+const char*
+d_desc_tab_cell(
+    const struct dj_desc_tab* _tab,
+    size_t                    _row,
+    size_t                    _column
+)
+{
+    size_t place = 0u;
+
+    if ( (_tab != NULL) &&
+         (d_internal_desc_book_find_row(_tab, _row, &place) != 0) )
+    {
+        const struct dj_internal_desc_book_row* const row =
+            &_tab->rows[place];
+
+        for (size_t i = 0u; i < row->count; ++i)
+        {
+            if (row->cells[i].column == _column)
+            {
+                return row->cells[i].text;
+            }
+        }
+    }
+
+    return "";
+}
+
+/*
+d_desc_tab_column
+  Row 0's cells, compared.
+*/
+size_t
+d_desc_tab_column(
+    const struct dj_desc_tab* _tab,
+    const char*               _heading
+)
+{
+    const size_t columns = d_desc_tab_columns(_tab);
+
+    for (size_t c = 0u; ( (_heading != NULL) && (c < columns) ); ++c)
+    {
+        if (strcmp(d_desc_tab_cell(_tab, 0u, c), _heading) == 0)
+        {
+            return c;
+        }
+    }
+
+    return D_INTERNAL_DESC_BOOK_NONE;
+}
+
+/**
+ * @brief Makes a cell's element anew for a text: a shared string where the
+ *        workbook has shared strings, else an inline string; nothing but its
+ *        style for an empty text. Its style, `s`, is kept from the element as
+ *        read.
+ *
+ * @param[in,out] _book    the workbook; a shared string added.
+ * @param[in]     _old     the element as read, or NULL.
+ * @param[in]     _row     the cell's row.
+ * @param[in]     _column  its column.
+ * @param[in]     _text    the text.
+ * @return the element, which the caller frees; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_book_element(
+    struct dj_desc_book* _book,
+    const char*          _old,
+    size_t               _row,
+    size_t               _column,
+    const char*          _text
+)
+{
+    struct dj_internal_desc_book_text xml   = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text style = { NULL, 0u, 0u };
+    char   reference[16] = { 0 };
+    char   number[32]    = { 0 };
+    int    held          = 0;
+    size_t index         = 0u;
+
+    d_internal_desc_book_name(_row, _column, reference);
+
+    // its style, kept
+    if (_old != NULL)
+    {
+        held = (d_internal_desc_book_attribute(_old, 0u, strlen(_old), "s",
+                                               &style) < 0) ? -1 : 0;
+    }
+
+    held = (held == 0) ? d_internal_desc_book_put(&xml, "<c r=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&xml, reference) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&xml, "\"") : held;
+
+    if ( (held == 0) &&
+         (style.length > 0u) )
+    {
+        held = d_internal_desc_book_put(&xml, " s=\"");
+        held = (held == 0) ? d_internal_desc_book_escape(&xml, style.data)
+                           : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml, "\"") : held;
+    }
+
+    // its value: none, a shared string, or an inline string
+    if ( (held == 0) &&
+         (_text[0] == '\0') )
+    {
+        held = d_internal_desc_book_put(&xml, "/>");
+    }
+    else if ( (held == 0) &&
+              (_book->strings != D_INTERNAL_DESC_BOOK_NONE) )
+    {
+        index = d_internal_desc_book_index(_book, _text);
+        (void)snprintf(number, sizeof(number), "%lu", (unsigned long)index);
+        held = (index != D_INTERNAL_DESC_BOOK_NONE)
+            ? d_internal_desc_book_put(&xml, " t=\"s\"><v>") : -1;
+        held = (held == 0) ? d_internal_desc_book_put(&xml, number) : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml, "</v></c>")
+                           : held;
+    }
+    else if (held == 0)
+    {
+        held = d_internal_desc_book_put(&xml, " t=\"inlineStr\"><is><t "
+                                              "xml:space=\"preserve\">");
+        held = (held == 0) ? d_internal_desc_book_escape(&xml, _text) : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml, "</t></is></c>")
+                           : held;
+    }
+
+    free(style.data);
+
+    if (held != 0)
+    {
+        free(xml.data);
+
+        return NULL;
+    }
+
+    return xml.data;
+}
+
+/**
+ * @brief A row of a tab, made where it has none.
+ *
+ * @param[in,out] _tab     the tab.
+ * @param[in]     _number  the row's number.
+ * @return the row; NULL for no memory.
+ */
+static
+struct dj_internal_desc_book_row*
+d_internal_desc_book_make_row(
+    struct dj_desc_tab* _tab,
+    size_t              _number
+)
+{
+    size_t place = 0u;
+    char   attributes[32] = { 0 };
+
+    if (d_internal_desc_book_find_row(_tab, _number, &place) != 0)
+    {
+        return &_tab->rows[place];
+    }
+
+    (void)snprintf(attributes, sizeof(attributes), " r=\"%lu\"",
+                   (unsigned long)_number + 1ul);
+
+    if (d_internal_desc_book_room(_tab) != 0)
+    {
+        return NULL;
+    }
+
+    memmove(&_tab->rows[place + 1u],
+            &_tab->rows[place],
+            (_tab->count - place) * sizeof(_tab->rows[0]));
+    memset(&_tab->rows[place], 0, sizeof(_tab->rows[0]));
+    ++_tab->count;
+    _tab->rows[place].number     = _number;
+    _tab->rows[place].attributes =
+        d_internal_desc_book_copy(attributes,
+                                  strlen(attributes));
+
+    return (_tab->rows[place].attributes != NULL) ? &_tab->rows[place] : NULL;
+}
+
+/*
+d_desc_tab_set
+  The row and its cell found or made, the cell's element made anew and its
+text kept; the row and the tab marked changed.
+*/
+int
+d_desc_tab_set(
+    struct dj_desc_tab* _tab,
+    size_t              _row,
+    size_t              _column,
+    const char*         _text
+)
+{
+    struct dj_internal_desc_book_row* row  = NULL;
+    size_t                            at   = 0u;
+    char*                             xml  = NULL;
+    char*                             text = NULL;
+
+    if ( (_tab == NULL) ||
+         (_text == NULL) ||
+         (_row >= D_INTERNAL_DESC_BOOK_ROWS) ||
+         (_column >= D_INTERNAL_DESC_BOOK_COLUMNS) ||
+         ( (row = d_internal_desc_book_make_row(_tab, _row)) == NULL ) )
+    {
+        return -1;
+    }
+
+    // the cell's place in its row
+    while ( (at < row->count) &&
+            (row->cells[at].column < _column) )
+    {
+        ++at;
+    }
+
+    xml  = d_internal_desc_book_element(_tab->book,
+        ( (at < row->count) && (row->cells[at].column == _column) )
+            ? row->cells[at].xml : NULL,
+        _row, _column, _text);
+    text = d_internal_desc_book_copy(_text, strlen(_text));
+
+    if ( (xml == NULL) ||
+         (text == NULL) ||
+         ( ( (at == row->count) || (row->cells[at].column != _column) ) &&
+           (row->count == row->capacity) &&
+           (d_internal_desc_book_grow(row) != 0) ) )
+    {
+        free(xml);
+        free(text);
+
+        return -1;
+    }
+
+    // a cell made: room for it at its place
+    if ( (at == row->count) ||
+         (row->cells[at].column != _column) )
+    {
+        memmove(&row->cells[at + 1u], &row->cells[at],
+                (row->count - at) * sizeof(row->cells[0]));
+        memset(&row->cells[at], 0, sizeof(row->cells[0]));
+        row->cells[at].column = _column;
+        ++row->count;
+    }
+
+    // the shared strings' references: one less, one more
+    _tab->book->shared_references -= (long)row->cells[at].shared;
+    row->cells[at].shared = ( (_text[0] != '\0') &&
+                              (_tab->book->strings !=
+                               D_INTERNAL_DESC_BOOK_NONE) ) ? 1 : 0;
+    _tab->book->shared_references += (long)row->cells[at].shared;
+
+    free(row->cells[at].xml);
+    free(row->cells[at].text);
+    row->cells[at].xml  = xml;
+    row->cells[at].text = text;
+    row->changed        = 1;
+    _tab->changed       = 1;
+    _tab->columns       = (_column + 1u > _tab->columns) ? _column + 1u
+                                                         : _tab->columns;
+
+    return 0;
+}
+
+
+//==============================================================================
+// 8.  SAVING
+//==============================================================================
+
+/**
+ * @brief Adds a stretch of XML with an attribute of a tag set: the tag at
+ *        _tag, the attribute `name="..."`, its value replaced; where the tag
+ *        has no such attribute, the stretch is added as it was.
+ *
+ * @param[in,out] _out    the text added to.
+ * @param[in]     _xml    the stretch.
+ * @param[in]     _size   its length.
+ * @param[in]     _tag    the tag's '<' in it, or D_INTERNAL_DESC_BOOK_NONE.
+ * @param[in]     _name   the attribute's name, as written, with its prefix.
+ * @param[in]     _value  its new value, escaped already.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_with(
+    struct dj_internal_desc_book_text* _out,
+    const char*                        _xml,
+    size_t                             _size,
+    size_t                             _tag,
+    const char*                        _name,
+    const char*                        _value
+)
+{
+    const size_t end    = (_tag != D_INTERNAL_DESC_BOOK_NONE)
+        ? d_internal_desc_book_tag_end(_xml, _tag, _size)
+        : D_INTERNAL_DESC_BOOK_NONE;
+    const size_t length = strlen(_name);
+    size_t       value  = D_INTERNAL_DESC_BOOK_NONE;
+
+    // the attribute's value: after ` name=` and its quote
+    for (size_t i = _tag; ( (end != D_INTERNAL_DESC_BOOK_NONE) && (i < end) );
+         ++i)
+    {
+        if ( (strchr(" \t\r\n", _xml[i]) != NULL) &&
+             (i + 2u + length < end) &&
+             (memcmp(_xml + i + 1u, _name, length) == 0) &&
+             (_xml[i + 1u + length] == '=') &&
+             ( (_xml[i + 2u + length] == '"') ||
+               (_xml[i + 2u + length] == '\'') ) )
+        {
+            value = i + 3u + length;
+            break;
+        }
+    }
+
+    if (value == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        return d_internal_desc_book_add(_out, _xml, _size);
+    }
+
+    {
+        const char* const close = strchr(_xml + value, _xml[value - 1u]);
+        const size_t      after = (close != NULL) ? (size_t)(close - _xml)
+                                                  : value;
+
+        return ( (d_internal_desc_book_add(_out, _xml, value) == 0) &&
+                 (d_internal_desc_book_put(_out, _value) == 0) &&
+                 (d_internal_desc_book_add(_out, _xml + after,
+                                           _size - after) == 0) ) ? 0 : -1;
+    }
+}
+
+/**
+ * @brief Adds a row: as read where none of its cells was set; else its start
+ *        tag, without its `spans` hint, and its cells.
+ *
+ * @param[in,out] _out  the text added to.
+ * @param[in]     _row  the row.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_put_row(
+    struct dj_internal_desc_book_text* _out,
+    const struct dj_internal_desc_book_row* _row
+)
+{
+    const char* spans = NULL;
+    int         held  = 0;
+
+    if ( (_row->changed == 0) &&
+         (_row->xml != NULL) )
+    {
+        return d_internal_desc_book_put(_out, _row->xml);
+    }
+
+    spans = strstr(_row->attributes, " spans=");
+    held  = d_internal_desc_book_put(_out, "<row");
+
+    // its attributes, but spans
+    if ( (held == 0) &&
+         (spans != NULL) &&
+         ( (spans[7] == '"') ||
+           (spans[7] == '\'') ) )
+    {
+        const char* const close = strchr(spans + 8, spans[7]);
+
+        held = d_internal_desc_book_add(_out, _row->attributes,
+                                        (size_t)(spans - _row->attributes));
+        held = ( (held == 0) &&
+                 (close != NULL) ) ? d_internal_desc_book_put(_out, close + 1)
+                                   : held;
+    }
+    else if (held == 0)
+    {
+        held = d_internal_desc_book_put(_out, _row->attributes);
+    }
+
+    held = (held == 0) ? d_internal_desc_book_put(_out, ">") : held;
+
+    for (size_t i = 0u; ( (held == 0) && (i < _row->count) ); ++i)
+    {
+        held = d_internal_desc_book_put(_out, _row->cells[i].xml);
+    }
+
+    return (held == 0) ? d_internal_desc_book_put(_out, "</row>") : held;
+}
+
+/**
+ * @brief Writes a tab's worksheet again: its text before its rows, its
+ *        dimension widened where the rows grew past it, its rows, and its
+ *        text after.
+ *
+ * @param[in]  _tab  the tab.
+ * @param[out] _out  the worksheet.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_put_sheet(
+    const struct dj_desc_tab*          _tab,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    const size_t dimension = d_internal_desc_book_find(_tab->head, 0u,
+                                                       strlen(_tab->head),
+                                                       "dimension", 0);
+    char         last[16]  = { 0 };
+    char         ref[40]   = { 0 };
+    int          held      = 0;
+
+    // its dimension: from A1 to its last row and column
+    d_internal_desc_book_name((d_desc_tab_rows(_tab) > 0u)
+                                  ? d_desc_tab_rows(_tab) - 1u : 0u,
+                              (_tab->columns > 0u) ? _tab->columns - 1u : 0u,
+                              last);
+    (void)snprintf(ref, sizeof(ref), "A1:%s", last);
+
+    held = d_internal_desc_book_with(_out, _tab->head, strlen(_tab->head),
+                                     dimension, "ref", ref);
+    held = ( (held == 0) &&
+             (_tab->empty != 0) ) ? d_internal_desc_book_put(_out,
+                                                              "<sheetData>")
+                                  : held;
+
+    for (size_t r = 0u; ( (held == 0) && (r < _tab->count) ); ++r)
+    {
+        held = d_internal_desc_book_put_row(_out, &_tab->rows[r]);
+    }
+
+    held = ( (held == 0) &&
+             (_tab->empty != 0) ) ? d_internal_desc_book_put(_out,
+                                                              "</sheetData>")
+                                  : held;
+
+    return (held == 0) ? d_internal_desc_book_put(_out, _tab->tail) : held;
+}
+
+/**
+ * @brief Writes the shared strings' part again: as read, the strings added
+ *        before its end, and its counts set.
+ *
+ * @param[in]  _book  the workbook.
+ * @param[out] _out   the part.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_put_strings(
+    const struct dj_desc_book*         _book,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    const struct dj_archive_entry* const entry =
+        &_book->entries[_book->strings];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    const size_t sst   = d_internal_desc_book_find(xml, 0u, size, "sst", 0);
+    const size_t open  = (sst != D_INTERNAL_DESC_BOOK_NONE)
+        ? d_internal_desc_book_tag_end(xml, sst, size)
+        : D_INTERNAL_DESC_BOOK_NONE;
+    const int    empty = ( (open != D_INTERNAL_DESC_BOOK_NONE) &&
+                           (xml[open - 2u] == '/') ) ? 1 : 0;
+    const size_t close = (empty != 0)
+        ? open - 2u
+        : (open != D_INTERNAL_DESC_BOOK_NONE)
+            ? d_internal_desc_book_find(xml, open, size, "sst", 1)
+            : D_INTERNAL_DESC_BOOK_NONE;
+    struct dj_internal_desc_book_text count  = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text head   = { NULL, 0u, 0u };
+    char         number[32] = { 0 };
+    int          held       = (close == D_INTERNAL_DESC_BOOK_NONE) ? -1 : 0;
+
+    // count: what it said, and the references the cells set moved
+    if ( (held == 0) &&
+         (d_internal_desc_book_attribute(xml, sst, open, "count", &count) ==
+          1) )
+    {
+        const long said = (long)strtoul(count.data, NULL, 10);
+
+        (void)snprintf(number, sizeof(number), "%ld",
+                       (said + _book->shared_references > 0l)
+                           ? said + _book->shared_references : 0l);
+        held = d_internal_desc_book_with(&head, xml, close, sst, "count",
+                                         number);
+    }
+    else if (held == 0)
+    {
+        held = d_internal_desc_book_add(&head, xml, close);
+    }
+
+    // uniqueCount: how many strings
+    (void)snprintf(number, sizeof(number), "%lu",
+                   (unsigned long)_book->shared_count);
+    held = (held == 0) ? d_internal_desc_book_with(_out, head.data,
+                                                   head.length, sst,
+                                                   "uniqueCount", number)
+                       : held;
+    held = ( (held == 0) &&
+             (empty != 0) ) ? d_internal_desc_book_put(_out, ">") : held;
+
+    // each string added
+    for (size_t i = _book->shared_read; ( (held == 0) &&
+                                          (i < _book->shared_count) ); ++i)
+    {
+        held = d_internal_desc_book_put(_out, "<si><t xml:space=\"preserve\">");
+        held = (held == 0) ? d_internal_desc_book_escape(_out,
+                                                         _book->shared[i])
+                           : held;
+        held = (held == 0) ? d_internal_desc_book_put(_out, "</t></si>")
+                           : held;
+    }
+
+    held = ( (held == 0) &&
+             (empty != 0) ) ? d_internal_desc_book_put(_out, "</sst>")
+                            : (held == 0) ? d_internal_desc_book_add(_out,
+                                                xml + close, size - close)
+                                          : held;
+    free(count.data);
+    free(head.data);
+
+    return held;
+}
+
+/**
+ * @brief Writes the parts as an .xlsx file's bytes.
+ *
+ * @param[in]  _book      the workbook.
+ * @param[in]  _entries   its parts, some replaced.
+ * @param[out] _out       the bytes, malloc'd.
+ * @param[out] _out_size  how many.
+ * @return 0; -1 for no memory or an archive not written.
+ */
+static
+int
+d_internal_desc_book_archive(
+    const struct dj_desc_book*     _book,
+    const struct dj_archive_entry* _entries,
+    void**                         _out,
+    size_t*                        _out_size
+)
+{
+    size_t need = 0u;
+    void*  out  = NULL;
+    const enum dj_pack_status measured = d_archive_create(D_FORMAT_ID_ZIP,
+                                                          _entries,
+                                                          _book->count,
+                                                          NULL,
+                                                          NULL,
+                                                          0u,
+                                                          &need);
+
+    if ( (measured != D_PACK_STATUS_OK) &&
+         (measured != D_PACK_STATUS_BUFFER_TOO_SMALL) )
+    {
+        return -1;
+    }
+
+    out = malloc((need > 0u) ? need : 1u);
+
+    if ( (out == NULL) ||
+         (d_archive_create(D_FORMAT_ID_ZIP,
+                           _entries,
+                           _book->count,
+                           NULL,
+                           out,
+                           need,
+                           &need) != D_PACK_STATUS_OK) )
+    {
+        free(out);
+
+        return -1;
+    }
+
+    *_out      = out;
+    *_out_size = need;
+
+    return 0;
+}
+
+/*
+d_desc_book_save
+  Each changed tab's worksheet and the shared strings, where they changed,
+written again into a copy of the parts' list, and the archive written whole.
+*/
+int
+d_desc_book_save(
+    const struct dj_desc_book* _book,
+    void**                     _out,
+    size_t*                    _out_size,
+    char*                      _why,
+    size_t                     _why_capacity
+)
+{
+    struct dj_archive_entry*           entries = NULL;
+    struct dj_internal_desc_book_text* parts   = NULL;
+    int                                held    = 0;
+
+    if ( (_book == NULL) ||
+         (_out == NULL) ||
+         (_out_size == NULL) )
+    {
+        return -1;
+    }
+
+    entries = (struct dj_archive_entry*)malloc(
+        (_book->count + 1u) * sizeof(*entries));
+    parts   = (struct dj_internal_desc_book_text*)calloc(
+        _book->tab_count + 1u, sizeof(*parts));
+    held    = ( (entries != NULL) &&
+                (parts != NULL) ) ? 0 : -1;
+
+    if (held == 0)
+    {
+        memcpy(entries, _book->entries, _book->count * sizeof(*entries));
+    }
+
+    // each tab with cells set
+    for (size_t t = 0u; ( (held == 0) && (t < _book->tab_count) ); ++t)
+    {
+        if (_book->tabs[t]->changed != 0)
+        {
+            held = d_internal_desc_book_put_sheet(_book->tabs[t], &parts[t]);
+            entries[_book->tabs[t]->part].data.data = parts[t].data;
+            entries[_book->tabs[t]->part].data.size = parts[t].length;
+        }
+    }
+
+    // the shared strings, where any were added or referred to anew
+    if ( (held == 0) &&
+         (_book->strings != D_INTERNAL_DESC_BOOK_NONE) &&
+         ( (_book->shared_count > _book->shared_read) ||
+           (_book->shared_references != 0l) ) )
+    {
+        held = d_internal_desc_book_put_strings(_book,
+                                                &parts[_book->tab_count]);
+        entries[_book->strings].data.data = parts[_book->tab_count].data;
+        entries[_book->strings].data.size = parts[_book->tab_count].length;
+    }
+
+    held = (held == 0) ? d_internal_desc_book_archive(_book, entries, _out,
+                                                      _out_size)
+                       : held;
+
+    if (held != 0)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "the workbook could not be written", NULL);
+    }
+
+    for (size_t t = 0u; ( (parts != NULL) && (t <= _book->tab_count) ); ++t)
+    {
+        free(parts[t].data);
+    }
+
+    free(parts);
+    free(entries);
+
+    return held;
+}

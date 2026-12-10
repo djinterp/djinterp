@@ -239,6 +239,48 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     endif()
     add_test(NAME djinterp_djin_desc COMMAND djinterp_djin_desc_tests)
 
+    # desc's workbook (DS40 A), on the archive and compress modules, DEFLATE
+    # by zlib where the build finds it; the codecs a workbook never meets
+    # are off, so nothing else is linked
+    find_package(ZLIB)
+    set(_book_codecs D_CFG_COMPRESS_CODEC_BZIP2=0 D_CFG_COMPRESS_CODEC_LZMA=0
+                     D_CFG_COMPRESS_CODEC_ZSTD=0 D_CFG_COMPRESS_CODEC_LZ4=0
+                     D_CFG_COMPRESS_CODEC_BROTLI=0)
+    if(NOT ZLIB_FOUND)
+        list(APPEND _book_codecs D_CFG_COMPRESS_CODEC_DEFLATE=0)
+    endif()
+    add_executable(djinterp_desc_book_tests
+        ${_program_sources}
+        "${_djinterp_sources}/c/desc/desc_book.c"
+        "${_djinterp_sources}/c/util/archive/archive_common.c"
+        "${_djinterp_sources}/c/util/compress/compress_common.c"
+        "${_djinterp_sources}/env/util/archive/env_archive.c"
+        "${_djinterp_sources}/env/util/compress/env_compress.c"
+        "${DJINTERP_ROOT}/tests/djinterp/c/desc/desc_book_tests.c"
+        ${_dtest})
+    target_link_libraries(djinterp_desc_book_tests PRIVATE djinterp::cli)
+    target_compile_definitions(djinterp_desc_book_tests PRIVATE
+                               ${_book_codecs})
+    if(ZLIB_FOUND)
+        target_link_libraries(djinterp_desc_book_tests PRIVATE ZLIB::ZLIB)
+    endif()
+    if(Threads_FOUND)
+        target_link_libraries(djinterp_desc_book_tests PRIVATE Threads::Threads)
+    endif()
+    set_target_properties(djinterp_desc_book_tests PROPERTIES
+        C_STANDARD          99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS        OFF)
+    if(NOT MSVC)
+        target_compile_options(djinterp_desc_book_tests PRIVATE
+                               -Wall -Wextra -pedantic)
+        if(UNIX AND NOT APPLE)
+            target_compile_definitions(djinterp_desc_book_tests PRIVATE
+                                       _XOPEN_SOURCE=700)
+        endif()
+    endif()
+    add_test(NAME djinterp_desc_book COMMAND djinterp_desc_book_tests)
+
     # each test's home starts empty
     file(REMOVE_RECURSE "${CMAKE_CURRENT_BINARY_DIR}/homes")
 
