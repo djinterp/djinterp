@@ -6,13 +6,14 @@
 * graph_path.hpp's shortest paths, over the C suite's graph: six vertices, 0
 * to 5, and the edges 0>1 (4), 0>2 (1), 2>1 (2), 1>3 (1), 2>3 (5) and 3>4
 * (3). Every log, order and distance is the C suite's, which the C++
-* templates must reproduce.
+* templates must reproduce. It also holds the suite's spec, the options'
+* block among its rows.
 *
 *
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_search.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -876,8 +877,8 @@ tests_graph_path_errors()
 
 /*
 tests_graph_spec
-  The suite as DTest runs it: a block for the graph, and one for what is
-searched over it.
+  The suite as DTest runs it: a block for the graph, one for what is
+searched over it, and one for its options.
 */
 const struct dj_test_module_spec* tests_graph_spec()
 {
@@ -929,6 +930,23 @@ const struct dj_test_module_spec* tests_graph_spec()
         D_TEST_CASE(tests_graph_path_errors,
                     "every refusal, and readers of vertices not reached")
     };
+    static const struct dj_test_case_spec OPTION_ROWS[] =
+    {
+        D_TEST_CASE(tests_graph_option_kinds,
+                    "a kind fixed in the type; the kinds by name"),
+        D_TEST_CASE(tests_graph_option_property,
+                    "the graph's own value, through copies and moves"),
+        D_TEST_CASE(tests_graph_option_index_type,
+                    "8- and 16-bit indices: caps, retired slots, searches"),
+        D_TEST_CASE(tests_graph_option_bounds,
+                    "bounds on vertices, parallel edges and depth"),
+        D_TEST_CASE(tests_graph_option_tree,
+                    "root, parent, children, depth and depth_from"),
+        D_TEST_CASE(tests_graph_option_index,
+                    "the sorted index answers as the walk does"),
+        D_TEST_CASE(tests_graph_option_lock,
+                    "one lock a call, never twice; threads from C++11")
+    };
     static const struct dj_test_block_spec BLOCKS[] =
     {
         { "graph",
@@ -943,6 +961,14 @@ const struct dj_test_module_spec* tests_graph_spec()
           "graph_traverse.hpp, graph_algo.hpp and graph_path.hpp",
           SEARCH_ROWS,
           sizeof(SEARCH_ROWS) / sizeof(SEARCH_ROWS[0]),
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR },
+        { "options",
+          "graph.hpp's Options: kinds, values, indices, bounds, trees, locks",
+          OPTION_ROWS,
+          sizeof(OPTION_ROWS) / sizeof(OPTION_ROWS[0]),
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,

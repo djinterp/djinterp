@@ -7,13 +7,13 @@
 * and the searches, algorithms and paths of graph_traverse.hpp,
 * graph_algo.hpp and graph_path.hpp over the same small graph the C suite
 * builds (tests/djinterp/c/container/graph/graph_tests.h), whose results they
-* must match.
+* must match; and what a graph's Options make it.
 *
 *
 * path:      /tests/djinterp/cpp/container/graph/graph_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -23,6 +23,7 @@ TABLE OF CONTENTS
     -----
     1.  The graph (graph_tests_graph.cpp)
     2.  Searches, algorithms and paths (graph_tests_search.cpp)
+    3.  The options (graph_tests_options.cpp)
 2.  SPEC
     ----
     1.  The provider
@@ -73,6 +74,16 @@ bool tests_graph_components();
 bool tests_graph_paths();
 bool tests_graph_path_errors();
 
+// 1.3    The options (graph_tests_options.cpp)
+//------------------------------------------------------------------------------
+bool tests_graph_option_kinds();
+bool tests_graph_option_property();
+bool tests_graph_option_index_type();
+bool tests_graph_option_bounds();
+bool tests_graph_option_tree();
+bool tests_graph_option_index();
+bool tests_graph_option_lock();
+
 
 //==============================================================================
 // 2.  SPEC
@@ -83,7 +94,7 @@ bool tests_graph_path_errors();
 //------------------------------------------------------------------------------
 // 2.1.1
 /**
- * @brief The suite as DTest runs it: two blocks, a row for each test.
+ * @brief The suite as DTest runs it: three blocks, a row for each test.
  *
  * @return the module spec.
  */
