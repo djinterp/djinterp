@@ -13,45 +13,35 @@
 * D_CFG_DESC_RING, _LAYERS, _STYLE, _FORM, _FORMAT and _TEXT_PRESET; a
 * choice the knobs did not build is refused by name.
 *
-*   Three more say what a session of desc's natural language does with a tie
-* (desc_session.h, 3.7): `ties` (refuse, resolve), `tie_rules` (the rules
-* that resolve one, in order, joined by commas: near, far, fewer, more,
-* shallow, deep, order, rank, known, heard, machine, first) and `tie_offer`
-* (chosen, all: whether a reading the rules set aside is offered when those
-* before it are refused). Their defaults are D_CFG_DESC_TIES, _TIE_RULES and
-* _TIE_OFFER (cfg_desc_session.h). A session does not read the djin: a
-* program gives a session what the djin holds,
-*     const char* rules = d_desc_option_tie_rules();
-*     d_desc_set_ties_text(session, d_desc_option_ties(),
-*                          d_desc_option_tie_offer(), rules, strlen(rules));
-* and d_desc_set_ties_text refuses a chain that names a rule there is not.
-*
-*   The djin is static and ready before the program runs.
+*   The djin is static and ready before the program runs. A program
+* registers it to read settings into it with the registry's calls:
+*     d_desc_register(NULL);                       // the program's registry
+*     d_option_env_registry_import(d_option_env_registry(), "DJINTERP_");
+* With D_CFG_DESC_OPTIONS 0, or below the option core's 64-bit floor, there
+* is no djin, and the knobs decide alone.
 *
 * HOW TO USE
 * ----------
-*   A program registers the djin to read settings into it with the registry's
-* calls:
-*     d_desc_register(NULL);                       // the program's registry
-*     d_option_env_registry_import(d_option_env_registry(), "DJINTERP_");
-* d_desc_option_ties, d_desc_option_tie_rules and d_desc_option_tie_offer give
-* what it holds for a session's ties.
+*   d_desc_register adds the djin to a registry; d_desc_declare (desc_units.h)
+* makes a type a scope of it, so its variables can be set for that type alone.
+* d_desc_djin is the djin's frame.
 *
 * OPTIONS
 * -------
-*   The djin's variables, above: ring, layers, style, form, format, text,
-* json_integers, json_nonfinite, json_utf8, ties, tie_rules and tie_offer.
+*   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
+* desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
+* desc.<type>.<name> for a declared type.
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_OPTIONS builds the djin. With it 0, or below the option core's
-* 64-bit floor, there is no djin, and the knobs decide alone.
+*   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
+* D_CFG_DESC_SCOPES: how many types it can declare; and each variable's knob.
 *
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -59,15 +49,20 @@ TABLE OF CONTENTS
 =================
 1.  THE DJIN
     --------
-    1.  Built
-    2.  Variables
-    3.  The djin
-    4.  Registering
-2.  THE TIES
-    --------
-    1.  Accepting a tie
-    2.  The rules
-    3.  Offering what was set aside
+    1.  The build and the variables
+         1.  D_DESC_OPTIONS_BUILT
+         2.  D_DESC_VAR_*
+              1.  D_DESC_VAR_RING
+              2.  D_DESC_VAR_LAYERS
+              3.  D_DESC_VAR_STYLE
+              4.  D_DESC_VAR_FORM
+              5.  D_DESC_VAR_FORMAT
+              6.  D_DESC_VAR_TEXT
+              7.  D_DESC_VAR_JSON_INTEGERS
+              8.  D_DESC_VAR_JSON_NONFINITE
+              9.  D_DESC_VAR_JSON_UTF8
+              10. D_DESC_VARS
+    2.  Registering
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -77,15 +72,17 @@ TABLE OF CONTENTS
 #include "./desc_units.h"                                // the engine
 #include "../option/option_env.h"                        // frames
 #include "../option/option_env_registry.h"               // the registry
-#include "../../config/c/desc/cfg_desc_session.h"        // the ties' knobs
+#include "../../config/c/desc/cfg_desc_session.h"               // the registry
 
 
 //==============================================================================
 // 1.  THE DJIN
 //==============================================================================
 
-// 1.1    Built
+
+// 1.1    The build and the variables
 //------------------------------------------------------------------------------
+// 1.1.1
 // D_DESC_OPTIONS_BUILT
 //   constant: 1 when this build has desc's djin.
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_OPTIONS && RE_STD_HAS_INT64
@@ -98,49 +95,59 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// 1.2    Variables
-//------------------------------------------------------------------------------
-//   the djin's variables, by their place among its declarations;
+// 1.1.2
+// D_DESC_VAR_*
+//   constants: the djin's variables, by their place among its declarations;
 // D_OPTION_ENV_ID(d_desc_djin()->depth, place) is a variable's id.
 
+// 1.1.2.1
 // D_DESC_VAR_RING
-//   constant: desc.ring.
-#define D_DESC_VAR_RING            0u
+//   constant: desc.ring's place among the djin's declarations.
+#define D_DESC_VAR_RING  0u
 
+// 1.1.2.2
 // D_DESC_VAR_LAYERS
-//   constant: desc.layers.
-#define D_DESC_VAR_LAYERS          1u
+//   constant: desc.layers's place among the djin's declarations.
+#define D_DESC_VAR_LAYERS  1u
 
+// 1.1.2.3
 // D_DESC_VAR_STYLE
-//   constant: desc.style.
-#define D_DESC_VAR_STYLE           2u
+//   constant: desc.style's place among the djin's declarations.
+#define D_DESC_VAR_STYLE  2u
 
+// 1.1.2.4
 // D_DESC_VAR_FORM
-//   constant: desc.form.
-#define D_DESC_VAR_FORM            3u
+//   constant: desc.form's place among the djin's declarations.
+#define D_DESC_VAR_FORM  3u
 
+// 1.1.2.5
 // D_DESC_VAR_FORMAT
-//   constant: desc.format.
-#define D_DESC_VAR_FORMAT          4u
+//   constant: desc.format's place among the djin's declarations.
+#define D_DESC_VAR_FORMAT  4u
 
+// 1.1.2.6
 // D_DESC_VAR_TEXT
-//   constant: desc.text.
-#define D_DESC_VAR_TEXT            5u
+//   constant: desc.text's place among the djin's declarations.
+#define D_DESC_VAR_TEXT  5u
 
+// 1.1.2.7
 // D_DESC_VAR_JSON_INTEGERS
-//   constant: desc.json_integers.
-#define D_DESC_VAR_JSON_INTEGERS   6u
+//   constant: desc.json_integers's place among the djin's declarations.
+#define D_DESC_VAR_JSON_INTEGERS  6u
 
+// 1.1.2.8
 // D_DESC_VAR_JSON_NONFINITE
-//   constant: desc.json_nonfinite.
+//   constant: desc.json_nonfinite's place among the djin's declarations.
 #define D_DESC_VAR_JSON_NONFINITE  7u
 
+// 1.1.2.9
 // D_DESC_VAR_JSON_UTF8
-//   constant: desc.json_utf8.
-#define D_DESC_VAR_JSON_UTF8       8u
+//   constant: desc.json_utf8's place among the djin's declarations.
+#define D_DESC_VAR_JSON_UTF8  8u
 
-// D_DESC_VAR_TIES
-//   constant: desc.ties.
+// 1.1.2.10
+// D_DESC_VARS
+//   constant: the djin's variables, how many it declares.
 #define D_DESC_VAR_TIES            9u
 
 // D_DESC_VAR_TIE_RULES
@@ -153,10 +160,8 @@ D_EXTERN_C_BEGIN
 
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS                12u
+#define D_DESC_VARS  12u
 
-// 1.3    The djin
-//------------------------------------------------------------------------------
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
  *
@@ -165,7 +170,8 @@ D_EXTERN_C_BEGIN
 struct dj_option_env*
 d_desc_djin(void);
 
-// 1.4    Registering
+
+// 1.2    Registering
 //------------------------------------------------------------------------------
 /**
  * @brief Registers desc's djin, so the registry's settings reach it.
@@ -225,7 +231,7 @@ d_desc_option_tie_rules(void);
 uint32_t
 d_desc_option_tie_offer(void);
 
-D_EXTERN_C_END
+D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 
 
 #endif  // DJINTERP_C_DESC_OPTIONS_H

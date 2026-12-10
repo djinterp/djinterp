@@ -61,7 +61,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -264,9 +264,9 @@ bool tests_quick_sort_entry_pointer_iterators();
 // quick_sort_traits_block
 //   provider: the "traits" block of quick_sort_spec.
 inline
-dt::block_spec quick_sort_traits_block()
+dt::DBlockSpec quick_sort_traits_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "traits",
         "quick_sort_traits",
@@ -283,9 +283,9 @@ dt::block_spec quick_sort_traits_block()
 // quick_sort_median_block
 //   provider: the "median" block of quick_sort_spec.
 inline
-dt::block_spec quick_sort_median_block()
+dt::DBlockSpec quick_sort_median_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "median",
         "internal::quick_sort_median_of_three",
@@ -312,9 +312,9 @@ dt::block_spec quick_sort_median_block()
 // quick_sort_partition_block
 //   provider: the "partition" block of quick_sort_spec.
 inline
-dt::block_spec quick_sort_partition_block()
+dt::DBlockSpec quick_sort_partition_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "partition",
         "internal::quick_sort_partition",
@@ -346,9 +346,9 @@ dt::block_spec quick_sort_partition_block()
 // quick_sort_apply_block
 //   provider: the "apply" block of quick_sort_spec.
 inline
-dt::block_spec quick_sort_apply_block()
+dt::DBlockSpec quick_sort_apply_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "apply",
         "internal::quick_sort_apply",
@@ -375,9 +375,9 @@ dt::block_spec quick_sort_apply_block()
 // quick_sort_entry_block
 //   provider: the "entry" block of quick_sort_spec.
 inline
-dt::block_spec quick_sort_entry_block()
+dt::DBlockSpec quick_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "quick_sort / quick_sort_ordered",
@@ -415,9 +415,9 @@ dt::block_spec quick_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // quick_sort_tests_runner.cpp.
 inline
-dt::module_spec quick_sort_spec()
+dt::DModuleSpec quick_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "quick_sort.hpp",
         "quicksort: the traits and configured threshold, median-of-three "

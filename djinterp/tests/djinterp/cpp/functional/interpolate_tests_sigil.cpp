@@ -189,10 +189,10 @@ bool test_sigil_constexpr()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec sigil_block()
+dt::DBlockSpec sigil_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "sigil_scanner",
         "the $name placeholder syntax, escape, and configurable sigil",
         {
@@ -211,7 +211,7 @@ dt::block_spec sigil_block()
         }
     };
 #else
-    return dt::block_spec{ "sigil_scanner", "sigil scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "sigil_scanner", "sigil scanner (requires C++17)", {} };
 #endif
 }
 

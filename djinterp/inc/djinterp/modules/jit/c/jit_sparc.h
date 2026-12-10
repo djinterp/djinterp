@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_sparc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -115,48 +115,132 @@ TABLE OF CONTENTS
 //   The 32 integer registers by window name. %g0 always reads as 0; writes to
 // it are discarded. %sp/%fp and the return-address regs have aliases.
 
-// D_JIT_SPARC_REG_G<0-7>
-//   constant: global register %gN's number, for N from 0 to 7.
+// D_JIT_SPARC_REG_G0
+//   constant: global register %g0's number.
 #define D_JIT_SPARC_REG_G0      0
+
+// D_JIT_SPARC_REG_G1
+//   constant: global register %g1's number.
 #define D_JIT_SPARC_REG_G1      1
+
+// D_JIT_SPARC_REG_G2
+//   constant: global register %g2's number.
 #define D_JIT_SPARC_REG_G2      2
+
+// D_JIT_SPARC_REG_G3
+//   constant: global register %g3's number.
 #define D_JIT_SPARC_REG_G3      3
+
+// D_JIT_SPARC_REG_G4
+//   constant: global register %g4's number.
 #define D_JIT_SPARC_REG_G4      4
+
+// D_JIT_SPARC_REG_G5
+//   constant: global register %g5's number.
 #define D_JIT_SPARC_REG_G5      5
+
+// D_JIT_SPARC_REG_G6
+//   constant: global register %g6's number.
 #define D_JIT_SPARC_REG_G6      6
+
+// D_JIT_SPARC_REG_G7
+//   constant: global register %g7's number.
 #define D_JIT_SPARC_REG_G7      7
 
-// D_JIT_SPARC_REG_O<0-7>
-//   constant: out register %oN's number, for N from 0 to 7.
+// D_JIT_SPARC_REG_O0
+//   constant: out register %o0's number.
 #define D_JIT_SPARC_REG_O0      8
+
+// D_JIT_SPARC_REG_O1
+//   constant: out register %o1's number.
 #define D_JIT_SPARC_REG_O1      9
+
+// D_JIT_SPARC_REG_O2
+//   constant: out register %o2's number.
 #define D_JIT_SPARC_REG_O2      10
+
+// D_JIT_SPARC_REG_O3
+//   constant: out register %o3's number.
 #define D_JIT_SPARC_REG_O3      11
+
+// D_JIT_SPARC_REG_O4
+//   constant: out register %o4's number.
 #define D_JIT_SPARC_REG_O4      12
+
+// D_JIT_SPARC_REG_O5
+//   constant: out register %o5's number.
 #define D_JIT_SPARC_REG_O5      13
+
+// D_JIT_SPARC_REG_O6
+//   constant: out register %o6's number; also named D_JIT_SPARC_REG_SP.
 #define D_JIT_SPARC_REG_O6      14
+
+// D_JIT_SPARC_REG_O7
+//   constant: out register %o7's number; also named D_JIT_SPARC_REG_RA_LEAF.
 #define D_JIT_SPARC_REG_O7      15
 
-// D_JIT_SPARC_REG_L<0-7>
-//   constant: local register %lN's number, for N from 0 to 7.
+// D_JIT_SPARC_REG_L0
+//   constant: local register %l0's number.
 #define D_JIT_SPARC_REG_L0      16
+
+// D_JIT_SPARC_REG_L1
+//   constant: local register %l1's number.
 #define D_JIT_SPARC_REG_L1      17
+
+// D_JIT_SPARC_REG_L2
+//   constant: local register %l2's number.
 #define D_JIT_SPARC_REG_L2      18
+
+// D_JIT_SPARC_REG_L3
+//   constant: local register %l3's number.
 #define D_JIT_SPARC_REG_L3      19
+
+// D_JIT_SPARC_REG_L4
+//   constant: local register %l4's number.
 #define D_JIT_SPARC_REG_L4      20
+
+// D_JIT_SPARC_REG_L5
+//   constant: local register %l5's number.
 #define D_JIT_SPARC_REG_L5      21
+
+// D_JIT_SPARC_REG_L6
+//   constant: local register %l6's number.
 #define D_JIT_SPARC_REG_L6      22
+
+// D_JIT_SPARC_REG_L7
+//   constant: local register %l7's number.
 #define D_JIT_SPARC_REG_L7      23
 
-// D_JIT_SPARC_REG_I<0-7>
-//   constant: in register %iN's number, for N from 0 to 7.
+// D_JIT_SPARC_REG_I0
+//   constant: in register %i0's number.
 #define D_JIT_SPARC_REG_I0      24
+
+// D_JIT_SPARC_REG_I1
+//   constant: in register %i1's number.
 #define D_JIT_SPARC_REG_I1      25
+
+// D_JIT_SPARC_REG_I2
+//   constant: in register %i2's number.
 #define D_JIT_SPARC_REG_I2      26
+
+// D_JIT_SPARC_REG_I3
+//   constant: in register %i3's number.
 #define D_JIT_SPARC_REG_I3      27
+
+// D_JIT_SPARC_REG_I4
+//   constant: in register %i4's number.
 #define D_JIT_SPARC_REG_I4      28
+
+// D_JIT_SPARC_REG_I5
+//   constant: in register %i5's number.
 #define D_JIT_SPARC_REG_I5      29
+
+// D_JIT_SPARC_REG_I6
+//   constant: in register %i6's number; also named D_JIT_SPARC_REG_FP.
 #define D_JIT_SPARC_REG_I6      30
+
+// D_JIT_SPARC_REG_I7
+//   constant: in register %i7's number; also named D_JIT_SPARC_REG_RA.
 #define D_JIT_SPARC_REG_I7      31
 
 // aliases

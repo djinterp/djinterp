@@ -8,7 +8,7 @@
 #    - cpp_net_client_tests: client.hpp, over loopback TCP;
 #    - cpp_net_server_tests: server.hpp, plain and over TLS;
 #    - cpp_net_reactor_tests: reactor.hpp, where epoll is; without it
-#      the program says so and passes.
+#      the run is one test, skipped, saying why.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================

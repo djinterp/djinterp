@@ -98,35 +98,35 @@ bool tests_aempty_distinct_types()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec alternative_aempty_block()
+dt::DBlockSpec alternative_aempty_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.1 aempty";
     block.descriptor =
         "the empty / failure element: value, delegation, type identity";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "opt<int> is disengaged",
         "aempty<opt<int>>() is the failure value",
         &tests_aempty_opt_int_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "opt<string> is disengaged",
         "aempty at another element type is the failure value",
         &tests_aempty_opt_string_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "delegates to empty()",
         "aempty<F>() equals the instance's empty()",
         &tests_aempty_matches_trait_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type identity",
         "decltype(aempty<opt<T>>()) is opt<T>",
         &tests_aempty_type_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "independent per element type",
         "opt<int> and opt<double> each yield their own empty",
         &tests_aempty_distinct_types });

@@ -6,9 +6,9 @@
 *   - normal mode (the four section TUs): includes the header under test and
 *     exposes the check helper; the TUs define the tests_* bodies.
 *   - spec mode (the runner): includes the authoring surface and exposes
-*     common_spec(), the module_spec provider the runner hands to run_module.
+*     common_spec(), the DModuleSpec provider the runner hands to run_module.
 * The tests_* declarations are visible in both modes.  (Same shape as
-* test_options / test_callable / test_context.)
+* test_options / test_callable / DTestContext.)
 *
 *   Sections -> one translation unit each:
 *   - test_common_tests_type_id.cpp    -> I.   Test type identification
@@ -41,7 +41,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -50,7 +50,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -114,14 +114,14 @@ bool tests_d_test_static_constexpr();
 // =========================================================================
 
 inline
-dt::module_spec common_spec()
+dt::DModuleSpec common_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_common",
         "Foundational test types, status classification, and events - the "
         "DTest common header the rest of the framework is built on.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "type_id",
                 "The node-identity types: the kind id, the callable id, and "
                 "the no-callable sentinel.",
@@ -140,18 +140,18 @@ dt::module_spec common_spec()
                       &tests_k_no_callable },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "status",
                 "Status classification: the terminal-state enum.",
                 {
                     { "tests_test_status",
-                      "test_status enumerates the terminal states (passed / "
+                      "DTestStatus enumerates the terminal states (passed / "
                       "failed / skipped / error / pending) with their "
                       "documented underlying values",
                       &tests_test_status },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "event",
                 "The event system's identity and record types.",
                 {
@@ -165,7 +165,7 @@ dt::module_spec common_spec()
                       &tests_test_event },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "constexpr",
                 "The constexpr-support macros that adapt to the "
                 "language level.",

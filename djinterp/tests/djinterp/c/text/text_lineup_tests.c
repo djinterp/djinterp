@@ -7,10 +7,17 @@
 * author(s): TBA                                             created: 2026.02.28
 *                                                            revised: 2026.11.24
 *******************************************************************************/
+#include "./text_lineup_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+#include <stdarg.h>  // va_start
+#include <stdio.h>   // printf
 // djinterp
-#include "./text_lineup_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"       // DTest's C face
+#include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
+#include "../../../../inc/djinterp/c/text/text_lineup.h"              // dj_string_array
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 /******************************************************************************
@@ -23,7 +30,8 @@ d_tests_text_lineup_setup
 Return:
   true (no setup actions currently required; present for extensibility).
 */
-bool d_tests_text_lineup_setup(void)
+bool
+d_tests_text_lineup_setup(void)
 {
     // no specific setup required for text_lineup tests;
     // function retained for consistency and future use.
@@ -37,7 +45,8 @@ d_tests_text_lineup_teardown
 Return:
   true (no teardown actions currently required).
 */
-bool d_tests_text_lineup_teardown(void)
+bool
+d_tests_text_lineup_teardown(void)
 {
     // no specific teardown required;
     // retained for consistency and future use.
@@ -54,7 +63,8 @@ Parameter(s):
 Return:
   A pointer to the newly allocated buffer, or NULL on allocation failure.
 */
-struct dj_text_buffer* d_tests_text_lineup_make_buffer(
+struct dj_text_buffer*
+d_tests_text_lineup_make_buffer(
     size_t _capacity
 )
 {
@@ -63,7 +73,8 @@ struct dj_text_buffer* d_tests_text_lineup_make_buffer(
     buffer = NULL;
 
     // NULL when the buffer cannot be made
-    (void)d_text_buffer_new(_capacity, &buffer);
+    (void)d_text_buffer_new(_capacity,
+                            &buffer);
 
     return buffer;
 }
@@ -79,7 +90,8 @@ Parameter(s):
 Return:
   A pointer to the populated string array, or NULL on failure.
 */
-struct dj_string_array* d_tests_text_lineup_make_token_array(
+struct dj_string_array*
+d_tests_text_lineup_make_token_array(
     size_t _count,
     ...
 )
@@ -96,13 +108,16 @@ struct dj_string_array* d_tests_text_lineup_make_token_array(
         return NULL;
     }
 
-    va_start(args, _count);
+    va_start(args,
+             _count);
 
     for (i = 0; i < _count; i++)
     {
-        str = va_arg(args, const char*);
+        str = va_arg(args,
+                     const char*);
 
-        if (!d_string_array_append(array, str))
+        if (!d_string_array_append(array,
+                                   str))
         {
             va_end(args);
             d_string_array_free(array);
@@ -134,7 +149,8 @@ Parameter(s):
 Return:
   A fully initialised dj_text_lineup_template value.
 */
-struct dj_text_lineup_template d_tests_text_lineup_make_template(
+struct dj_text_lineup_template
+d_tests_text_lineup_make_template(
     struct dj_string_array* _tokens,
     const char*             _separator,
     bool                    _sep_before,
@@ -159,7 +175,6 @@ struct dj_text_lineup_template d_tests_text_lineup_make_template(
     return tmpl;
 }
 
-
 /******************************************************************************
  * MASTER TEST RUNNER
  *****************************************************************************/
@@ -168,10 +183,13 @@ struct dj_text_lineup_template d_tests_text_lineup_make_template(
 d_tests_text_lineup_run_all
   Master test runner for all text_lineup module tests.
   Tests the following:
-  - dj_string_array operations (Section II)
-  - d_text_lineup formatting (Section III)
+  - dj_string_array operations (section 2)
+  - d_text_lineup formatting (section 3)
 */
-bool d_tests_text_lineup_run_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_lineup_run_all(
+    struct dj_test_suite* _suite
+)
 {
     bool                  setup_ok;
 
@@ -186,7 +204,8 @@ bool d_tests_text_lineup_run_all(struct dj_test_suite* _suite)
     }
 
     // create master group
-    d_test_suite_block(_suite, "text_lineup Module Tests");
+    d_test_suite_block(_suite,
+                       "text_lineup Module Tests");
 
     // run all sections
     d_tests_text_lineup_string_array_all(_suite);

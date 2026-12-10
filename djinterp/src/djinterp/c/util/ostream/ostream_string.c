@@ -18,16 +18,15 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.05
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 // std
 #include <errno.h>   // errno, ENOMEM
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add
-#include "../../../../../inc/djinterp/c/dstring.h"  // struct dj_string,
-                                                    // d_string_reserve
-#include "../../../../../inc/djinterp/c/util/sink_common.h"
-                                                    // struct dj_pack_sink
+#include "../../../../../inc/djinterp/c/dckdint.h"           // d_ckd_add
+#include "../../../../../inc/djinterp/c/dstring.h"           // struct dj_string,
+                                                             // d_string_reserve
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -45,7 +44,8 @@
  * byte outside the window; a request that would overflow size_t is refused
  * before it reaches the allocator.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_string_grow(
     struct dj_ostream* _os,
     size_t             _need
@@ -66,8 +66,12 @@ d_internal_ostream_string_grow(
         size_t required = 0u;
 
         // what the string must hold, checked before it is asked for
-        if ( (d_ckd_add(&required, string->size, _need)) ||
-             (d_ckd_add(&required, required, 1u)) )
+        if ( (d_ckd_add(&required,
+                        string->size,
+                        _need)) ||
+             (d_ckd_add(&required,
+                        required,
+                        1u)) )
         {
             errno = ENOMEM;
 
@@ -75,7 +79,8 @@ d_internal_ostream_string_grow(
         }
 
         if ( (string->capacity < required) &&
-             (!d_string_reserve(string, required)) )
+             (!d_string_reserve(string,
+                                required)) )
         {
             errno = ENOMEM;
 
@@ -106,7 +111,8 @@ d_internal_ostream_string_grow(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_string_query(
     void*                   _context,
     struct dj_ostream_info* _out

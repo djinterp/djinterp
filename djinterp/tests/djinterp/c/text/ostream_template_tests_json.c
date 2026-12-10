@@ -13,7 +13,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "ostream_template_tests.h"  // the shared checks and helpers
+#include "./ostream_template_tests.h"  // the shared checks and helpers
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <locale.h>  // setlocale, LC_NUMERIC
@@ -22,7 +22,10 @@
 #include <stdlib.h>  // malloc, free, strtod
 #include <string.h>  // memcpy, strchr, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
+#include "../../../../inc/djinterp/c/text/ostream_template.h"    // the engine
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 // D_TESTS_TEMPLATE_JSON_COUNT
@@ -37,9 +40,9 @@
 //   constant: U+FFFD as UTF-8.
 #define D_TESTS_TEMPLATE_FFFD  "\xEF\xBF\xBD"
 
-
 /*
 d_tests_template_json_reals
+  Tests that a JSON real has the fewest digits that read back.
   Tests the following:
   - a JSON real has the fewest digits that read back: 0.1, 100, 1e+300,
     1e+21, -0, 2^53 in 16 digits, a third in 16, 0.1 + 0.2 in 17
@@ -62,83 +65,115 @@ d_tests_template_json_reals(void)
                           "double");
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(0.1),
-                                               "!json", "0.1"));
+                                               "!json",
+                                               "0.1"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(100.0),
-                                               "!json", "100"));
+                                               "!json",
+                                               "100"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1e300),
-                                               "!json", "1e+300"));
+                                               "!json",
+                                               "1e+300"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1e21),
-                                               "!json", "1e+21"));
+                                               "!json",
+                                               "1e+21"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(-0.0),
-                                               "!json", "-0"));
+                                               "!json",
+                                               "-0"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(9007199254740992.0), "!json",
-        "9007199254740992"));
+                               d_ostream_value_real(9007199254740992.0),
+                               "!json",
+                               "9007199254740992"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(-123456.0),
+                                               "!json",
+                                               "-123456"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(-123456.0), "!json", "-123456"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(999999999999999.0), "!json",
-        "999999999999999"));
+                               d_ostream_value_real(999999999999999.0),
+                               "!json",
+                               "999999999999999"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1e15),
-                                               "!json", "1e+15"));
+                                               "!json",
+                                               "1e+15"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(4503599627370497.0), "!json",
-        "4503599627370497"));
+                               d_ostream_value_real(4503599627370497.0),
+                               "!json",
+                               "4503599627370497"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1.0 / 3.0),
+                                               "!json",
+                                               "0.3333333333333333"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(0.1 + 0.2),
+                                               "!json",
+                                               "0.30000000000000004"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(1.0 / 3.0), "!json", "0.3333333333333333"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(0.1 + 0.2), "!json", "0.30000000000000004"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(30716667960829400.0), "!json",
-        "30716667960829400"));
+                               d_ostream_value_real(30716667960829400.0),
+                               "!json",
+                               "30716667960829400"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1e16),
-                                               "!json", "1e+16"));
+                                               "!json",
+                                               "1e+16"));
+
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(DBL_MAX),
+                                               "!json",
+                                               "1.7976931348623157e+308"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(DBL_MIN),
+                                               "!json",
+                                               "2.2250738585072014e-308"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
+                               d_ostream_value_real(4.9406564584124654e-324),
+                               "!json",
+                               "5e-324"));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(DBL_MAX), "!json", "1.7976931348623157e+308"));
+                               d_ostream_value_real(7.120236347223045e-307),
+                               "!json",
+                               "7.120236347223045e-307"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(DBL_MIN), "!json", "2.2250738585072014e-308"));
+                               d_ostream_value_real(1.0261342003245941e-289),
+                               "!json",
+                               "1.0261342003245941e-289"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(4.9406564584124654e-324), "!json", "5e-324"));
-
+                               d_ostream_value_real(8.98846567431158e+307),
+                               "!json",
+                               "8.98846567431158e+307"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(7.120236347223045e-307), "!json",
-        "7.120236347223045e-307"));
+                               d_ostream_value_real(36028797018963968.0),
+                               "!json",
+                               "36028797018963970"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(1.0261342003245941e-289), "!json",
-        "1.0261342003245941e-289"));
+                               d_ostream_value_real(-36028797018963968.0),
+                               "!json",
+                               "-36028797018963970"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(8.98846567431158e+307), "!json",
-        "8.98846567431158e+307"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(36028797018963968.0), "!json",
-        "36028797018963970"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(-36028797018963968.0), "!json",
-        "-36028797018963970"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_real(18014398509481984.0), "!json",
-        "18014398509481984"));
+                               d_ostream_value_real(18014398509481984.0),
+                               "!json",
+                               "18014398509481984"));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(0.1),
-                                               "!json:.3", "0.1"));
+                                               "!json:.3",
+                                               "0.1"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(2.0 / 3.0),
-                                               "!json:.3", "0.667"));
+                                               "!json:.3",
+                                               "0.667"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(NAN),
-                                               "!json", "null"));
+                                               "!json",
+                                               "null"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(INFINITY),
-                                               "!json", "null"));
+                                               "!json",
+                                               "null"));
 
     return;
 }
 
-
-/*
-d_tests_template_json_write_all
-  Writes _count random finite doubles as JSON into _texts, in the program's
-locale as it is, keeping each double in _values.
-*/
-static void
+/**
+ * @brief Writes random finite doubles as JSON, in the program's locale as it
+ *        is.
+ *
+ * @param[out] _values  receives the doubles.
+ * @param[out] _texts   receives the texts, D_TESTS_TEMPLATE_JSON_WIDTH bytes
+ *                      each.
+ * @param[in]  _count   how many.
+ */
+static
+void
 d_tests_template_json_write_all(
     double* _values,
     char*   _texts,
@@ -152,10 +187,12 @@ d_tests_template_json_write_all(
         const uint64_t bits = d_tests_template_next();
         double         value;
 
-        memcpy(&value, &bits, sizeof(value));
+        memcpy(&value,
+               &bits,
+               sizeof(value));
 
         // the finite ones: not-a-number and the infinities are null
-        if ( (value != value) ||
+        if ( (value != value)  ||
              (value > DBL_MAX) ||
              (value < -DBL_MAX) )
         {
@@ -174,13 +211,20 @@ d_tests_template_json_write_all(
     return;
 }
 
-
-/*
-d_tests_template_json_bad
-  How many of _count written doubles fail to read back in the C locale, or
-are longer than %.17g's form, or hold a comma; the first five are noted.
-*/
-static size_t
+/**
+ * @brief Counts the doubles written as JSON whose texts are wrong.
+ *
+ * @param[in] _values  the doubles.
+ * @param[in] _texts   their texts.
+ * @param[in] _count   how many.
+ * @param[in] _locale  the locale they were written in, for the notes.
+ * @return the count wrong.
+ *
+ * A text is wrong when it does not read back in the C locale, is longer than
+ * %.17g's form, or holds a comma; the first five are noted.
+ */
+static
+size_t
 d_tests_template_json_bad(
     const double* _values,
     const char*   _texts,
@@ -195,15 +239,20 @@ d_tests_template_json_bad(
         const char* const text = _texts + (i * D_TESTS_TEMPLATE_JSON_WIDTH);
         char*             end  = NULL;
         char              longest[40];
-        const double      back = strtod(text, &end);
+        const double      back = strtod(text,
+                                        &end);
 
-        (void)snprintf(longest, sizeof(longest), "%.17g", _values[i]);
+        (void)snprintf(longest,
+                       sizeof(longest),
+                       "%.17g",
+                       _values[i]);
 
-        if ( (end == text) ||
-             (*end != '\0') ||
-             (back != _values[i]) ||
+        if ( (end == text)                    ||
+             (*end != '\0')                   ||
+             (back != _values[i])             ||
              (strlen(text) > strlen(longest)) ||
-             (strchr(text, ',') != NULL) )
+             (strchr(text,
+                     ',') != NULL) )
         {
             if (++bad <= 5u)
             {
@@ -219,9 +268,9 @@ d_tests_template_json_bad(
     return bad;
 }
 
-
 /*
 d_tests_template_json_random
+  Tests random doubles as JSON, under three locales.
   Tests the following:
   - random doubles, every bit pattern that is finite, written as JSON under
     the C, German and Pashto locales (a comma, and a two-byte point), read
@@ -247,7 +296,8 @@ d_tests_template_json_random(void)
     if ( (values == NULL) ||
          (texts == NULL) )
     {
-        D_TESTS_TEMPLATE_CHECK((values != NULL) && (texts != NULL));
+        D_TESTS_TEMPLATE_CHECK( (values != NULL) &&
+                                (texts != NULL) );
         free(values);
         free(texts);
 
@@ -256,7 +306,8 @@ d_tests_template_json_random(void)
 
     for (size_t i = 0u; i < (sizeof(locales) / sizeof(locales[0])); ++i)
     {
-        if (setlocale(LC_NUMERIC, locales[i]) == NULL)
+        if (setlocale(LC_NUMERIC,
+                      locales[i]) == NULL)
         {
             (void)d_test_suite_note(d_tests_template_suite,
                                     "left out: locale %s not installed",
@@ -265,12 +316,19 @@ d_tests_template_json_random(void)
             continue;
         }
 
-        d_tests_template_json_write_all(values, texts, count);
-        (void)setlocale(LC_NUMERIC, "C");
-        bad += d_tests_template_json_bad(values, texts, count, locales[i]);
+        d_tests_template_json_write_all(values,
+                                        texts,
+                                        count);
+        (void)setlocale(LC_NUMERIC,
+                        "C");
+        bad += d_tests_template_json_bad(values,
+                                         texts,
+                                         count,
+                                         locales[i]);
     }
 
-    (void)setlocale(LC_NUMERIC, "C");
+    (void)setlocale(LC_NUMERIC,
+                    "C");
     D_TESTS_TEMPLATE_CHECK(bad == 0u);
 
     free(values);
@@ -279,9 +337,9 @@ d_tests_template_json_random(void)
     return;
 }
 
-
 /*
 d_tests_template_json_utf8
+  Tests how invalid UTF-8 becomes U+FFFD in JSON.
   Tests the following:
   - "x\xFF\xC3y" holds two invalid runs, written as two U+FFFD
   - a sequence cut short at the end is one run; an overlong form, a
@@ -299,40 +357,55 @@ d_tests_template_json_utf8(void)
                           "U+FFFD");
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("x\xFF\xC3y"), "!json",
-        "\"x" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD "y\""));
+                               d_ostream_value_text("x\xFF\xC3y"),
+                               "!json",
+                               "\"x" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               "y\""));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("ab\xE2\x82"), "!json",
-        "\"ab" D_TESTS_TEMPLATE_FFFD "\""));
+                               d_ostream_value_text("ab\xE2\x82"),
+                               "!json",
+                               "\"ab" D_TESTS_TEMPLATE_FFFD "\""));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("\xC0\xAF"), "!json",
-        "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD "\""));
+                               d_ostream_value_text("\xC0\xAF"),
+                               "!json",
+                               "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               "\""));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("\xED\xA0\x80"), "!json",
-        "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
-        D_TESTS_TEMPLATE_FFFD "\""));
+                               d_ostream_value_text("\xED\xA0\x80"),
+                               "!json",
+                               "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               D_TESTS_TEMPLATE_FFFD "\""));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("\xF4\x90\x80\x80"), "!json",
-        "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
-        D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD "\""));
+                               d_ostream_value_text("\xF4\x90\x80\x80"),
+                               "!json",
+                               "\"" D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               "\""));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80 "
-                             "\xF4\x8F\xBF\xBF"), "!json",
-        "\"caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80 \xF4\x8F\xBF\xBF\""));
+                               d_ostream_value_text(
+                                   "caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80 "
+                                   "\xF4\x8F\xBF\xBF"),
+                               "!json",
+                               "\"caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80 "
+                               "\xF4\x8F\xBF\xBF\""));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("a\xFF<"), "!xml",
-        "a" D_TESTS_TEMPLATE_FFFD "&lt;"));
+                               d_ostream_value_text("a\xFF<"),
+                               "!xml",
+                               "a" D_TESTS_TEMPLATE_FFFD "&lt;"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("\xFF"), "!json:>4",
-        " \"" D_TESTS_TEMPLATE_FFFD "\""));
+                               d_ostream_value_text("\xFF"),
+                               "!json:>4",
+                               " \"" D_TESTS_TEMPLATE_FFFD "\""));
 
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("x\xFFy"), "!raw", "x\xFFy"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("x\xFFy"), "!csv", "x\xFFy"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("x\xFFy"),
+                                               "!raw",
+                                               "x\xFFy"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("x\xFFy"),
+                                               "!csv",
+                                               "x\xFFy"));
 
     return;
 }

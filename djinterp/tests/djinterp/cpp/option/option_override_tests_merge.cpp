@@ -143,9 +143,9 @@ bool merge_preserves_arg_qualifiers()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_override_merge_block()
+::djinterp::test::DBlockSpec option_override_merge_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "II. merge_args_union";
     b.descriptor = "option-aware arg union: delta args first, base args second, no dedupe";
 

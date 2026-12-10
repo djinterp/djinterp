@@ -94,7 +94,7 @@ V.    test declarations
 #include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -484,15 +484,15 @@ bool tests_pack_element_depth();
 // pack_element_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 pack_element_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "pack_element",
         "direct positional access into a typename parameter pack, without "
         "routing through std::tuple",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "indexing",
                 "Indexing",
                 {
@@ -508,7 +508,7 @@ pack_element_spec()
                       &tests_pack_element_trait_shape },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "alias",
                 "The pack_element_t alias",
                 {
@@ -521,7 +521,7 @@ pack_element_spec()
                       &tests_pack_element_alias_arity },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "types",
                 "Element fidelity",
                 {
@@ -536,7 +536,7 @@ pack_element_spec()
                       &tests_pack_element_duplicates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bounds",
                 "Bounds and the guard",
                 {

@@ -12,22 +12,8 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// enable POSIX.1-2008 (getaddrinfo, poll, inet_ntop, gethostname) under a
-// strict C compiler, and Windows Vista's API (WSAPoll, InitOnceExecuteOnce)
-// under Winsock; a feature-test macro must precede every include, so these
-// sit ahead of the corresponding header
-#if defined(_WIN32) || defined(_WIN64)
-    #ifndef _WIN32_WINNT
-        #define _WIN32_WINNT 0x0600
-    #endif  // _WIN32_WINNT
-#else
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINTR, EAGAIN, and the codes mapped below
@@ -36,6 +22,7 @@
 #include <string.h>  // memchr, memcpy, memset, strlen
 // platform
 #if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
+// posix
     #include <arpa/inet.h>    // inet_ntop, ntohs
     #include <fcntl.h>        // fcntl, FD_CLOEXEC, O_NONBLOCK
     #include <netdb.h>        // getaddrinfo, freeaddrinfo, EAI_*
@@ -81,7 +68,8 @@ d_tcp_os_handle
   Narrows a dj_tcp_socket to the descriptor it holds.
 */
 static
-dj_tcp_native d_tcp_os_handle(
+dj_tcp_native
+d_tcp_os_handle(
     dj_tcp_socket _socket
 )
 {
@@ -94,7 +82,8 @@ d_tcp_os_map
 ahead of the switch: it equals EAGAIN on most systems, and a duplicate case
 label would not compile.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_os_map(
     int _code
 )
@@ -153,7 +142,8 @@ d_tcp_os_map(
 d_tcp_os_error
   The last socket call's error.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_os_error(void)
 {
     return d_tcp_os_map(errno);
@@ -164,7 +154,8 @@ d_tcp_os_interrupted
   Whether the last socket call was interrupted by a signal.
 */
 static
-bool d_tcp_os_interrupted(void)
+bool
+d_tcp_os_interrupted(void)
 {
     return (errno == EINTR);
 }
@@ -174,7 +165,8 @@ d_tcp_os_in_progress
   Whether the last connect is still completing, as a non-blocking one does.
 */
 static
-bool d_tcp_os_in_progress(void)
+bool
+d_tcp_os_in_progress(void)
 {
     return (errno == EINPROGRESS);
 }
@@ -184,7 +176,8 @@ d_tcp_os_resolver_system
   Whether a getaddrinfo failure is EAI_SYSTEM, whose cause is left in errno.
 */
 static
-bool d_tcp_os_resolver_system(
+bool
+d_tcp_os_resolver_system(
     int _code
 )
 {
@@ -196,7 +189,8 @@ d_tcp_os_startup
   BSD sockets need no starting.
 */
 static
-bool d_tcp_os_startup(void)
+bool
+d_tcp_os_startup(void)
 {
     return true;
 }
@@ -206,7 +200,8 @@ d_tcp_os_cloexec
   Marks a descriptor close-on-exec; a failure leaves it as it was.
 */
 static
-void d_tcp_os_cloexec(
+void
+d_tcp_os_cloexec(
     dj_tcp_native _handle
 )
 {
@@ -231,7 +226,8 @@ d_tcp_os_no_sigpipe
 Elsewhere each send passes MSG_NOSIGNAL instead.
 */
 static
-void d_tcp_os_no_sigpipe(
+void
+d_tcp_os_no_sigpipe(
     dj_tcp_native _handle
 )
 {
@@ -256,7 +252,8 @@ d_tcp_os_prepare
 itself can say so.
 */
 static
-void d_tcp_os_prepare(
+void
+d_tcp_os_prepare(
     dj_tcp_native _handle
 )
 {
@@ -271,13 +268,14 @@ d_tcp_os_open
   A new, prepared stream socket of an address family.
 */
 static
-dj_tcp_socket d_tcp_os_open(
+dj_tcp_socket
+d_tcp_os_open(
     int _family
 )
 {
     const dj_tcp_native handle = socket(_family,
-                                       SOCK_STREAM,
-                                       0);
+                                        SOCK_STREAM,
+                                        0);
 
     // a failure leaves errno for the caller
     if (handle < 0)
@@ -296,13 +294,14 @@ d_tcp_os_accept
 socket is.
 */
 static
-dj_tcp_socket d_tcp_os_accept(
+dj_tcp_socket
+d_tcp_os_accept(
     dj_tcp_socket _listening
 )
 {
     const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
-                                         NULL,
-                                         NULL);
+                                          NULL,
+                                          NULL);
 
     // a failure leaves errno for the caller
     if (accepted < 0)
@@ -315,12 +314,16 @@ dj_tcp_socket d_tcp_os_accept(
     return (dj_tcp_socket)accepted;
 }
 
-/*
-d_tcp_os_close
-  Closes a socket. EINTR is not retried: the descriptor is released anyway.
-*/
+/**
+ * @brief Closes a socket, EINTR not retried, the descriptor released anyway.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * Closes a socket. EINTR is not retried: the descriptor is released anyway.
+ */
 static
-void d_tcp_os_close(
+void
+d_tcp_os_close(
     dj_tcp_socket _socket
 )
 {
@@ -329,12 +332,20 @@ void d_tcp_os_close(
     return;
 }
 
-/*
-d_tcp_os_receive
-  One recv, retried while signals interrupt it.
-*/
+/**
+ * @brief Receives once, retried while signals interrupt it.
+ *
+ * @param[in]  _socket  the socket.
+ * @param[out] _buffer  where the bytes go.
+ * @param[in]  _size    the most to read.
+ * @return the count received and D_NET_OK, none at the stream's end; or none,
+ *         with the system's error.
+ *
+ * One recv, retried while signals interrupt it.
+ */
 static
-struct dj_net_io_result d_tcp_os_receive(
+struct dj_net_io_result
+d_tcp_os_receive(
     dj_tcp_socket _socket,
     void*         _buffer,
     size_t        _size
@@ -364,12 +375,19 @@ struct dj_net_io_result d_tcp_os_receive(
     }
 }
 
-/*
-d_tcp_os_send
-  One send, retried while signals interrupt it.
-*/
+/**
+ * @brief Sends once, retried while signals interrupt it.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _data    the bytes.
+ * @param[in] _size    how many.
+ * @return the count sent and D_NET_OK, or none with the system's error.
+ *
+ * One send, retried while signals interrupt it.
+ */
 static
-struct dj_net_io_result d_tcp_os_send(
+struct dj_net_io_result
+d_tcp_os_send(
     dj_tcp_socket _socket,
     const void*   _data,
     size_t        _size
@@ -404,7 +422,8 @@ d_tcp_os_set_blocking
   Switches a socket between blocking and non-blocking mode.
 */
 static
-bool d_tcp_os_set_blocking(
+bool
+d_tcp_os_set_blocking(
     dj_tcp_socket _socket,
     bool          _blocking
 )
@@ -431,7 +450,8 @@ d_tcp_os_poll
   poll, which BSD sockets and Winsock share but for its name.
 */
 static
-int d_tcp_os_poll(
+int
+d_tcp_os_poll(
     struct pollfd* _watched,
     unsigned int   _count,
     int            _timeout_ms
@@ -448,7 +468,8 @@ d_tcp_os_wake_open
 writes to it, so an accept blocked in poll wakes.
 */
 static
-bool d_tcp_os_wake_open(
+bool
+d_tcp_os_wake_open(
     struct dj_tcp_listener* _listener
 )
 {
@@ -474,7 +495,8 @@ d_tcp_os_wake_signal
   Writes the wake pipe's one byte.
 */
 static
-void d_tcp_os_wake_signal(
+void
+d_tcp_os_wake_signal(
     struct dj_tcp_listener* _listener
 )
 {
@@ -493,12 +515,16 @@ void d_tcp_os_wake_signal(
     return;
 }
 
-/*
-d_tcp_os_wake_close
-  Closes both ends of a listener's wake pipe.
-*/
+/**
+ * @brief Closes both ends of a listener's wake pipe.
+ *
+ * @param[in,out] _listener  the listener.
+ *
+ * Closes both ends of a listener's wake pipe.
+ */
 static
-void d_tcp_os_wake_close(
+void
+d_tcp_os_wake_close(
     struct dj_tcp_listener* _listener
 )
 {
@@ -520,18 +546,26 @@ void d_tcp_os_wake_close(
     return;
 }
 
-/*
-d_tcp_os_await_accept
-  Waits until the listener has a connection to accept or its wake pipe is
-written, or until the wait runs out; a negative wait is unlimited. The pipe
-is examined first, so a close always wins; any event on it, a hang-up
-included, counts as a wake. A signal restarts the wait with its whole
-limit, which can stretch it.
-*/
-static enum dj_net_error
+/**
+ * @brief Waits until the listener has a connection, its wake pipe is written,
+ *        or the wait runs out.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _wait_ms   the longest wait; negative is unlimited.
+ * @return D_NET_OK with a connection waiting; D_NET_ERROR_CLOSED for a wake,
+ *         which always wins; D_NET_ERROR_TIMED_OUT; or poll's error.
+ *
+ * Waits until the listener has a connection to accept or its wake pipe is
+ * written, or until the wait runs out; a negative wait is unlimited. The pipe
+ * is examined first, so a close always wins; any event on it, a hang-up
+ * included, counts as a wake. A signal restarts the wait with its whole limit,
+ * which can stretch it.
+ */
+static
+enum dj_net_error
 d_tcp_os_await_accept(
     struct dj_tcp_listener* _listener,
-    int                    _wait_ms
+    int                     _wait_ms
 )
 {
     struct pollfd watched[2] =
@@ -585,17 +619,24 @@ d_tcp_os_await_accept(
     }
 }
 
-/*
-d_tcp_os_await_connect
-  Waits until a connect under way finishes, one way or the other, which
-poll reports as writable, or until the wait runs out; a negative wait is
-unlimited. A signal restarts the wait with its whole limit, which can
-stretch it.
-*/
-static enum dj_net_error
+/**
+ * @brief Waits until a connect under way finishes, or the wait runs out.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _wait_ms  the longest wait; negative is unlimited.
+ * @return D_NET_OK once it has finished, either way; D_NET_ERROR_TIMED_OUT; or
+ *         poll's error.
+ *
+ * Waits until a connect under way finishes, one way or the other, which poll
+ * reports as writable, or until the wait runs out; a negative wait is
+ * unlimited. A signal restarts the wait with its whole limit, which can stretch
+ * it.
+ */
+static
+enum dj_net_error
 d_tcp_os_await_connect(
     dj_tcp_socket _socket,
-    int          _wait_ms
+    int           _wait_ms
 )
 {
     struct pollfd watched = { .fd      = d_tcp_os_handle(_socket),
@@ -629,16 +670,24 @@ d_tcp_os_await_connect(
     }
 }
 
-/*
-d_tcp_os_unix_address
-  Builds a sockaddr_un from a unix-domain endpoint's path, refusing a path
-empty or too long for sun_path with its terminator.
-*/
-static enum dj_net_error
+/**
+ * @brief Builds a sockaddr_un from a unix-domain endpoint's path.
+ *
+ * @param[in]  _endpoint  the endpoint.
+ * @param[out] _address   the address.
+ * @param[out] _length    its length.
+ * @return D_NET_OK, or D_NET_ERROR_ADDRESS_INVALID for a path empty or too long
+ *         for sun_path.
+ *
+ * Builds a sockaddr_un from a unix-domain endpoint's path, refusing a path
+ * empty or too long for sun_path with its terminator.
+ */
+static
+enum dj_net_error
 d_tcp_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
-    struct sockaddr_storage*     _address,
-    socklen_t*                   _length
+    struct sockaddr_storage*      _address,
+    socklen_t*                    _length
 )
 {
     const struct dj_pack_text path  = d_net_endpoint_host(_endpoint);
@@ -670,7 +719,8 @@ socket's path. An unnamed one, as a unix-domain client usually is, has no
 endpoint.
 */
 static
-bool d_tcp_os_endpoint_other(
+bool
+d_tcp_os_endpoint_other(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
     struct dj_net_endpoint*        _out
@@ -706,7 +756,8 @@ d_tcp_os_remove_path
   Removes the file at a unix-domain endpoint's path, if there is one.
 */
 static
-void d_tcp_os_remove_path(
+void
+d_tcp_os_remove_path(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -719,7 +770,8 @@ void d_tcp_os_remove_path(
 d_tcp_os_shutdown_how
   The shutdown() direction for a mode, or -1 for no mode.
 */
-static int
+static
+int
 d_tcp_os_shutdown_how(
     enum dj_net_shutdown _mode
 )
@@ -743,7 +795,8 @@ d_tcp_os_listening
 the wait and the accept fails the accept rather than stalling it.
 */
 static
-void d_tcp_os_listening(
+void
+d_tcp_os_listening(
     dj_tcp_socket _socket
 )
 {
@@ -758,7 +811,8 @@ d_tcp_os_set_timeout
   SO_RCVTIMEO and SO_SNDTIMEO, a struct timeval apiece; zero lifts both.
 */
 static
-bool d_tcp_os_set_timeout(
+bool
+d_tcp_os_set_timeout(
     dj_tcp_socket _socket,
     long          _timeout_ms
 )
@@ -782,13 +836,20 @@ bool d_tcp_os_set_timeout(
                          (socklen_t)sizeof(limit)) == 0) );
 }
 
-/*
-d_tcp_os_expired
-  An expired SO_RCVTIMEO or SO_SNDTIMEO surfaces as EAGAIN, which a
-non-blocking socket also reports when it simply has nothing; on a blocking
-socket it can only be the limit.
-*/
-static enum dj_net_error
+/**
+ * @brief Tells an expired socket timeout from a socket with nothing yet.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _error   the call's error.
+ * @return D_NET_ERROR_TIMED_OUT for WOULD_BLOCK on a blocking socket; else
+ *         `_error`.
+ *
+ * An expired SO_RCVTIMEO or SO_SNDTIMEO surfaces as EAGAIN, which a
+ * non-blocking socket also reports when it simply has nothing; on a blocking
+ * socket it can only be the limit.
+ */
+static
+enum dj_net_error
 d_tcp_os_expired(
     dj_tcp_socket     _socket,
     enum dj_net_error _error
@@ -817,7 +878,8 @@ d_tcp_os_count
   FIONREAD counts what recv could return now, taking none of it.
 */
 static
-bool d_tcp_os_count(
+bool
+d_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -845,7 +907,8 @@ d_tcp_os_count
   Without FIONREAD there is no counting.
 */
 static
-bool d_tcp_os_count(
+bool
+d_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -864,7 +927,8 @@ d_tcp_os_host_name
 not offer, so a name the call truncates is still terminated.
 */
 static
-bool d_tcp_os_host_name(
+bool
+d_tcp_os_host_name(
     char*  _name,
     size_t _size
 )
@@ -890,7 +954,8 @@ d_tcp_os_handle
   Narrows a dj_tcp_socket to the SOCKET it holds.
 */
 static
-dj_tcp_native d_tcp_os_handle(
+dj_tcp_native
+d_tcp_os_handle(
     dj_tcp_socket _socket
 )
 {
@@ -902,7 +967,8 @@ d_tcp_os_map
   Maps a Winsock error onto dj_net_error, following the BSD layer's mapping
 code for code.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_os_map(
     int _code
 )
@@ -955,7 +1021,8 @@ d_tcp_os_map(
 d_tcp_os_error
   The last socket call's error.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_os_error(void)
 {
     return d_tcp_os_map(WSAGetLastError());
@@ -967,7 +1034,8 @@ d_tcp_os_interrupted
 call blocked on the same socket.
 */
 static
-bool d_tcp_os_interrupted(void)
+bool
+d_tcp_os_interrupted(void)
 {
     return (WSAGetLastError() == WSAEINTR);
 }
@@ -978,7 +1046,8 @@ d_tcp_os_in_progress
 non-blocking connect under way as WSAEWOULDBLOCK.
 */
 static
-bool d_tcp_os_in_progress(void)
+bool
+d_tcp_os_in_progress(void)
 {
     return (WSAGetLastError() == WSAEWOULDBLOCK);
 }
@@ -988,7 +1057,8 @@ d_tcp_os_resolver_system
   Winsock reports resolver failures directly; none defers to another code.
 */
 static
-bool d_tcp_os_resolver_system(
+bool
+d_tcp_os_resolver_system(
     int _code
 )
 {
@@ -1003,13 +1073,14 @@ d_tcp_winsock_start
 records whether it did.
 */
 static
-BOOL CALLBACK d_tcp_winsock_start(
+BOOL CALLBACK
+d_tcp_winsock_start(
     PINIT_ONCE _once,
     PVOID      _parameter,
     PVOID*     _context
 )
 {
-    WSADATA data;
+    WSADATA data = {0};
 
     (void)_once;
     (void)_parameter;
@@ -1025,7 +1096,8 @@ d_tcp_os_startup
   Starts Winsock on first use; InitOnceExecuteOnce makes that thread-safe.
 */
 static
-bool d_tcp_os_startup(void)
+bool
+d_tcp_os_startup(void)
 {
     (void)InitOnceExecuteOnce(&d_tcp_winsock_once,
                               d_tcp_winsock_start,
@@ -1041,7 +1113,8 @@ d_tcp_os_cloexec
 close-on-exec.
 */
 static
-void d_tcp_os_cloexec(
+void
+d_tcp_os_cloexec(
     dj_tcp_native _handle
 )
 {
@@ -1057,7 +1130,8 @@ d_tcp_os_no_sigpipe
   Nothing to do: Winsock never raises SIGPIPE.
 */
 static
-void d_tcp_os_no_sigpipe(
+void
+d_tcp_os_no_sigpipe(
     dj_tcp_native _handle
 )
 {
@@ -1071,7 +1145,8 @@ d_tcp_os_prepare
   Readies a new socket: not inherited by child processes.
 */
 static
-void d_tcp_os_prepare(
+void
+d_tcp_os_prepare(
     dj_tcp_native _handle
 )
 {
@@ -1086,13 +1161,14 @@ d_tcp_os_open
   A new, prepared stream socket of an address family.
 */
 static
-dj_tcp_socket d_tcp_os_open(
+dj_tcp_socket
+d_tcp_os_open(
     int _family
 )
 {
     const dj_tcp_native handle = socket(_family,
-                                       SOCK_STREAM,
-                                       0);
+                                        SOCK_STREAM,
+                                        0);
 
     // a failure leaves its code for WSAGetLastError
     if (handle == INVALID_SOCKET)
@@ -1111,13 +1187,14 @@ d_tcp_os_accept
 socket is.
 */
 static
-dj_tcp_socket d_tcp_os_accept(
+dj_tcp_socket
+d_tcp_os_accept(
     dj_tcp_socket _listening
 )
 {
     const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
-                                         NULL,
-                                         NULL);
+                                          NULL,
+                                          NULL);
 
     // a failure leaves its code for WSAGetLastError
     if (accepted == INVALID_SOCKET)
@@ -1130,12 +1207,16 @@ dj_tcp_socket d_tcp_os_accept(
     return (dj_tcp_socket)accepted;
 }
 
-/*
-d_tcp_os_close
-  Closes a socket.
-*/
+/**
+ * @brief Closes a socket, with closesocket.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * Closes a socket.
+ */
 static
-void d_tcp_os_close(
+void
+d_tcp_os_close(
     dj_tcp_socket _socket
 )
 {
@@ -1144,12 +1225,20 @@ void d_tcp_os_close(
     return;
 }
 
-/*
-d_tcp_os_receive
-  One recv of at most INT_MAX bytes, Winsock's limit.
-*/
+/**
+ * @brief Receives once, at most INT_MAX bytes, Winsock's limit.
+ *
+ * @param[in]  _socket  the socket.
+ * @param[out] _buffer  where the bytes go.
+ * @param[in]  _size    the most to read.
+ * @return the count received and D_NET_OK, none at the stream's end; or none,
+ *         with the system's error.
+ *
+ * One recv of at most INT_MAX bytes, Winsock's limit.
+ */
 static
-struct dj_net_io_result d_tcp_os_receive(
+struct dj_net_io_result
+d_tcp_os_receive(
     dj_tcp_socket _socket,
     void*         _buffer,
     size_t        _size
@@ -1173,12 +1262,19 @@ struct dj_net_io_result d_tcp_os_receive(
                                 D_NET_OK);
 }
 
-/*
-d_tcp_os_send
-  One send of at most INT_MAX bytes, Winsock's limit.
-*/
+/**
+ * @brief Sends once, at most INT_MAX bytes, Winsock's limit.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _data    the bytes.
+ * @param[in] _size    how many.
+ * @return the count sent and D_NET_OK, or none with the system's error.
+ *
+ * One send of at most INT_MAX bytes, Winsock's limit.
+ */
 static
-struct dj_net_io_result d_tcp_os_send(
+struct dj_net_io_result
+d_tcp_os_send(
     dj_tcp_socket _socket,
     const void*   _data,
     size_t        _size
@@ -1207,7 +1303,8 @@ d_tcp_os_set_blocking
   Switches a socket between blocking and non-blocking mode.
 */
 static
-bool d_tcp_os_set_blocking(
+bool
+d_tcp_os_set_blocking(
     dj_tcp_socket _socket,
     bool          _blocking
 )
@@ -1227,7 +1324,8 @@ d_tcp_os_poll
   WSAPoll, Winsock's poll.
 */
 static
-int d_tcp_os_poll(
+int
+d_tcp_os_poll(
     struct pollfd* _watched,
     unsigned int   _count,
     int            _timeout_ms
@@ -1244,7 +1342,8 @@ d_tcp_os_wake_open
 socket, so the pipe's ends stay invalid.
 */
 static
-bool d_tcp_os_wake_open(
+bool
+d_tcp_os_wake_open(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1258,7 +1357,8 @@ d_tcp_os_wake_signal
   Nothing to write; see d_tcp_os_wake_open.
 */
 static
-void d_tcp_os_wake_signal(
+void
+d_tcp_os_wake_signal(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1267,12 +1367,16 @@ void d_tcp_os_wake_signal(
     return;
 }
 
-/*
-d_tcp_os_wake_close
-  Nothing to close; see d_tcp_os_wake_open.
-*/
+/**
+ * @brief Closes nothing: Winsock's listener has no wake pipe.
+ *
+ * @param[in,out] _listener  the listener.
+ *
+ * Nothing to close; see d_tcp_os_wake_open.
+ */
 static
-void d_tcp_os_wake_close(
+void
+d_tcp_os_wake_close(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1281,16 +1385,24 @@ void d_tcp_os_wake_close(
     return;
 }
 
-/*
-d_tcp_os_await_accept
-  Without a limit there is nothing to await: accept itself blocks, and
-closesocket interrupts it. With one, WSAPoll waits on the listening socket,
-and a close from another thread is seen when the wait ends.
-*/
-static enum dj_net_error
+/**
+ * @brief Waits, when there is a limit, until the listening socket has a
+ *        connection.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _wait_ms   the longest wait; negative is unlimited.
+ * @return D_NET_OK, at once without a limit; D_NET_ERROR_TIMED_OUT; or
+ *         WSAPoll's error.
+ *
+ * Without a limit there is nothing to await: accept itself blocks, and
+ * closesocket interrupts it. With one, WSAPoll waits on the listening socket,
+ * and a close from another thread is seen when the wait ends.
+ */
+static
+enum dj_net_error
 d_tcp_os_await_accept(
     struct dj_tcp_listener* _listener,
-    int                    _wait_ms
+    int                     _wait_ms
 )
 {
     // an unlimited wait is accept's own
@@ -1316,18 +1428,26 @@ d_tcp_os_await_accept(
                         : D_NET_OK;
 }
 
-/*
-d_tcp_os_await_connect
-  Waits until a connect under way finishes, one way or the other, or until
-the wait runs out; a negative wait is unlimited. Winsock reports a connect
-that succeeded as writable and one that failed in select's exceptfds, its
-documented contract; WSAPoll has not always reported a failed one, so
-select watches both.
-*/
-static enum dj_net_error
+/**
+ * @brief Waits until a connect under way finishes, or the wait runs out, select
+ *        watching both outcomes.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _wait_ms  the longest wait; negative is unlimited.
+ * @return D_NET_OK once it has finished, either way; D_NET_ERROR_TIMED_OUT; or
+ *         select's error.
+ *
+ * Waits until a connect under way finishes, one way or the other, or until the
+ * wait runs out; a negative wait is unlimited. Winsock reports a connect that
+ * succeeded as writable and one that failed in select's exceptfds, its
+ * documented contract; WSAPoll has not always reported a failed one, so select
+ * watches both.
+ */
+static
+enum dj_net_error
 d_tcp_os_await_connect(
     dj_tcp_socket _socket,
-    int          _wait_ms
+    int           _wait_ms
 )
 {
     const SOCKET   handle   = d_tcp_os_handle(_socket);
@@ -1336,8 +1456,8 @@ d_tcp_os_await_connect(
         .tv_sec  = (long)(_wait_ms / 1000),
         .tv_usec = (long)((_wait_ms % 1000) * 1000)
     };
-    fd_set         writable;
-    fd_set         failed;
+    fd_set         writable = {0};
+    fd_set         failed   = {0};
 
     FD_ZERO(&writable);
     FD_ZERO(&failed);
@@ -1363,16 +1483,23 @@ d_tcp_os_await_connect(
                         : d_tcp_os_error();
 }
 
-/*
-d_tcp_os_unix_address
-  Unix-domain sockets are not served under Winsock: a facility the platform
-does not have, which no retry helps.
-*/
-static enum dj_net_error
+/**
+ * @brief Refuses a unix-domain endpoint, which Winsock does not serve.
+ *
+ * @param[in]  _endpoint  the endpoint.
+ * @param[out] _address   the address.
+ * @param[out] _length    its length.
+ * @return D_NET_ERROR_UNSUPPORTED.
+ *
+ * Unix-domain sockets are not served under Winsock: a facility the platform
+ * does not have, which no retry helps.
+ */
+static
+enum dj_net_error
 d_tcp_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
-    struct sockaddr_storage*     _address,
-    socklen_t*                   _length
+    struct sockaddr_storage*      _address,
+    socklen_t*                    _length
 )
 {
     (void)_endpoint;
@@ -1387,7 +1514,8 @@ d_tcp_os_endpoint_other
   Only IPv4 and IPv6 addresses have endpoints under Winsock.
 */
 static
-bool d_tcp_os_endpoint_other(
+bool
+d_tcp_os_endpoint_other(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
     struct dj_net_endpoint*        _out
@@ -1405,7 +1533,8 @@ d_tcp_os_remove_path
   No unix-domain path is ever created under Winsock.
 */
 static
-void d_tcp_os_remove_path(
+void
+d_tcp_os_remove_path(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -1418,7 +1547,8 @@ void d_tcp_os_remove_path(
 d_tcp_os_shutdown_how
   The shutdown() direction for a mode, or -1 for no mode.
 */
-static int
+static
+int
 d_tcp_os_shutdown_how(
     enum dj_net_shutdown _mode
 )
@@ -1442,7 +1572,8 @@ d_tcp_os_listening
 it, and that is how an unlimited wait ends.
 */
 static
-void d_tcp_os_listening(
+void
+d_tcp_os_listening(
     dj_tcp_socket _socket
 )
 {
@@ -1457,7 +1588,8 @@ d_tcp_os_set_timeout
 both.
 */
 static
-bool d_tcp_os_set_timeout(
+bool
+d_tcp_os_set_timeout(
     dj_tcp_socket _socket,
     long          _timeout_ms
 )
@@ -1477,12 +1609,19 @@ bool d_tcp_os_set_timeout(
                          (int)sizeof(limit)) == 0) );
 }
 
-/*
-d_tcp_os_expired
-  Winsock reports an expired limit as WSAETIMEDOUT, which maps to
-D_NET_ERROR_TIMED_OUT already.
-*/
-static enum dj_net_error
+/**
+ * @brief Passes an error on: Winsock reports an expired limit as TIMED_OUT
+ *        already.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _error   the call's error.
+ * @return `_error`.
+ *
+ * Winsock reports an expired limit as WSAETIMEDOUT, which maps to
+ * D_NET_ERROR_TIMED_OUT already.
+ */
+static
+enum dj_net_error
 d_tcp_os_expired(
     dj_tcp_socket     _socket,
     enum dj_net_error _error
@@ -1498,7 +1637,8 @@ d_tcp_os_count
   ioctlsocket with FIONREAD counts what recv could return now.
 */
 static
-bool d_tcp_os_count(
+bool
+d_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -1525,7 +1665,8 @@ d_tcp_os_host_name
   Winsock's gethostname, which takes its size as an int.
 */
 static
-bool d_tcp_os_host_name(
+bool
+d_tcp_os_host_name(
     char*  _name,
     size_t _size
 )
@@ -1547,7 +1688,8 @@ family the platform does not have UNSUPPORTED; bad flags the caller's
 INVALID_ARGUMENT; and anything else UNKNOWN. EAI_NODATA is its own case only
 where the platform keeps it apart from EAI_NONAME.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_resolver_error(
     int _code
 )
@@ -1568,6 +1710,7 @@ d_tcp_resolver_error(
 #if defined(EAI_NODATA) && (EAI_NODATA != EAI_NONAME)
         case EAI_NODATA:
 #endif
+
             return D_NET_ERROR_HOST_NOT_FOUND;
         case EAI_FAIL:
             return D_NET_ERROR_HOST_UNREACHABLE;
@@ -1586,7 +1729,8 @@ d_tcp_set_option
 ignored it: the options only tune a working socket.
 */
 static
-void d_tcp_set_option(
+void
+d_tcp_set_option(
     dj_tcp_socket _socket,
     int           _level,
     int           _name,
@@ -1610,7 +1754,8 @@ d_tcp_set_no_delay
   Sets TCP_NODELAY where the platform has it.
 */
 static
-void d_tcp_set_no_delay(
+void
+d_tcp_set_no_delay(
     dj_tcp_socket _socket
 )
 {
@@ -1631,7 +1776,8 @@ d_tcp_set_reuse_port
   Sets SO_REUSEPORT where the platform has it.
 */
 static
-void d_tcp_set_reuse_port(
+void
+d_tcp_set_reuse_port(
     dj_tcp_socket _socket
 )
 {
@@ -1651,10 +1797,11 @@ void d_tcp_set_reuse_port(
 d_tcp_endpoint_numeric
   Records an IP address as numeric text, a port, and a protocol.
 */
-static bool
+static
+bool
 d_tcp_endpoint_numeric(
-    int                    _family,
-    const void*            _address,
+    int                     _family,
+    const void*             _address,
     dj_net_port             _port,
     enum dj_net_protocol    _protocol,
     struct dj_net_endpoint* _out
@@ -1687,12 +1834,13 @@ d_tcp_endpoint_from
 datagram socket and TCP otherwise, and anything else by the platform layer.
 An address it cannot express leaves _out empty.
 */
-static bool
+static
+bool
 d_tcp_endpoint_from(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
-    enum dj_net_protocol            _protocol,
-    struct dj_net_endpoint*         _out
+    enum dj_net_protocol           _protocol,
+    struct dj_net_endpoint*        _out
 )
 {
     const enum dj_net_protocol ip = (_protocol == D_NET_PROTOCOL_UDP)
@@ -1736,7 +1884,8 @@ d_tcp_record_endpoints
 cannot name; a unix-domain client is usually unnamed.
 */
 static
-void d_tcp_record_endpoints(
+void
+d_tcp_record_endpoints(
     struct dj_tcp_connection* _connection
 )
 {
@@ -1774,11 +1923,18 @@ void d_tcp_record_endpoints(
     return;
 }
 
-/*
-d_tcp_take
-  Makes a closed connection the owner of a connected socket.
-*/
-static enum dj_net_error
+/**
+ * @brief Makes a closed connection the owner of a connected socket.
+ *
+ * @param[out] _connection  the connection; owns the socket after.
+ * @param[in]  _socket      the socket.
+ * @param[in]  _protocol    TCP or unix-domain.
+ * @return D_NET_OK.
+ *
+ * Makes a closed connection the owner of a connected socket.
+ */
+static
+enum dj_net_error
 d_tcp_take(
     struct dj_tcp_connection* _connection,
     dj_tcp_socket             _socket,
@@ -1796,7 +1952,8 @@ d_tcp_take(
 d_tcp_pending_error
   A finished connect's outcome: the socket's pending error, SO_ERROR.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tcp_pending_error(
     dj_tcp_socket _socket
 )
@@ -1817,17 +1974,27 @@ d_tcp_pending_error(
     return d_tcp_os_map(code);
 }
 
-/*
-d_tcp_connect_once
-  One connect. One that has not finished at once - under way on a
-non-blocking socket, or interrupted by a signal, after which it continues
-in the background - is finished by waiting for the socket to become
-writable and reading its pending error; calling connect again would not
-report the outcome.
-*/
-static enum dj_net_error
+/**
+ * @brief Connects once, finishing one that is under way by waiting for the
+ *        socket.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _address  the address.
+ * @param[in] _length   its length.
+ * @param[in] _wait_ms  the longest wait; negative is unlimited.
+ * @return D_NET_OK; the connect's pending error; D_NET_ERROR_TIMED_OUT; or the
+ *         system's error.
+ *
+ * One connect. One that has not finished at once - under way on a non-blocking
+ * socket, or interrupted by a signal, after which it continues in the
+ * background - is finished by waiting for the socket to become writable and
+ * reading its pending error; calling connect again would not report the
+ * outcome.
+ */
+static
+enum dj_net_error
 d_tcp_connect_once(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     int                    _wait_ms
@@ -1846,7 +2013,7 @@ d_tcp_connect_once(
          (d_tcp_os_interrupted()) )
     {
         const enum dj_net_error ready = d_tcp_os_await_connect(_socket,
-                                                              _wait_ms);
+                                                               _wait_ms);
 
         return (ready == D_NET_OK) ? d_tcp_pending_error(_socket)
                                            : ready;
@@ -1855,15 +2022,24 @@ d_tcp_connect_once(
     return d_tcp_os_error();
 }
 
-/*
-d_tcp_connect_socket
-  Connects a socket to one address. Without a timeout the connect blocks;
-with one the socket is non-blocking for the connect, and blocking again
-after, as every socket here is.
-*/
-static enum dj_net_error
+/**
+ * @brief Connects a socket to one address, non-blocking for the connect when
+ *        there is a timeout.
+ *
+ * @param[in] _socket      the socket.
+ * @param[in] _address     the address.
+ * @param[in] _length      its length.
+ * @param[in] _timeout_ms  the timeout; 0 blocks.
+ * @return D_NET_OK, or the connect's or the system's error.
+ *
+ * Connects a socket to one address. Without a timeout the connect blocks; with
+ * one the socket is non-blocking for the connect, and blocking again after, as
+ * every socket here is.
+ */
+static
+enum dj_net_error
 d_tcp_connect_socket(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     long                   _timeout_ms
@@ -1883,9 +2059,9 @@ d_tcp_connect_socket(
     }
 
     const enum dj_net_error result = d_tcp_connect_once(_socket,
-                                                       _address,
-                                                       _length,
-                                                       wait);
+                                                        _address,
+                                                        _length,
+                                                        wait);
 
     // the socket blocks again
     if (timed)
@@ -1897,17 +2073,25 @@ d_tcp_connect_socket(
     return result;
 }
 
-/*
-d_tcp_resolve
-  Resolves an endpoint into stream addresses: passive ones to bind, where an
-empty host means every local address, or active ones to connect to, where
-it means loopback.
-*/
-static enum dj_net_error
+/**
+ * @brief Resolves an endpoint into stream addresses.
+ *
+ * @param[in]  _endpoint  the endpoint.
+ * @param[in]  _passive   whether they are to bind, an empty host meaning every
+ *                        local address, or to connect to, meaning loopback.
+ * @param[out] _out       the list, the caller's to free with freeaddrinfo.
+ * @return D_NET_OK, or the resolver's error, as net's.
+ *
+ * Resolves an endpoint into stream addresses: passive ones to bind, where an
+ * empty host means every local address, or active ones to connect to, where it
+ * means loopback.
+ */
+static
+enum dj_net_error
 d_tcp_resolve(
     const struct dj_net_endpoint* _endpoint,
-    bool                         _passive,
-    struct addrinfo**            _out
+    bool                          _passive,
+    struct addrinfo**             _out
 )
 {
     // the port as text, as getaddrinfo takes it
@@ -1932,14 +2116,21 @@ d_tcp_resolve(
                        : d_tcp_resolver_error(code);
 }
 
-/*
-d_tcp_connect_address
-  Opens a socket for one resolved address and connects it.
-*/
-static enum dj_net_error
+/**
+ * @brief Opens a socket for one resolved address, and connects it.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _entry       the address.
+ * @param[in]     _options     the options.
+ * @return D_NET_OK, or the error of opening or connecting it.
+ *
+ * Opens a socket for one resolved address and connects it.
+ */
+static
+enum dj_net_error
 d_tcp_connect_address(
     struct dj_tcp_connection*    _connection,
-    const struct addrinfo*      _entry,
+    const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
 )
 {
@@ -1976,12 +2167,19 @@ d_tcp_connect_address(
                       D_NET_PROTOCOL_TCP);
 }
 
-/*
-d_tcp_connect_tcp
-  Tries each resolved address in turn, stopping at the first to connect;
-the last failure is reported when none does.
-*/
-static enum dj_net_error
+/**
+ * @brief Tries each resolved address in turn, stopping at the first to connect.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _endpoint    the endpoint.
+ * @param[in]     _options     the options.
+ * @return D_NET_OK; the resolver's error; or the last failure.
+ *
+ * Tries each resolved address in turn, stopping at the first to connect; the
+ * last failure is reported when none does.
+ */
+static
+enum dj_net_error
 d_tcp_connect_tcp(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
@@ -1990,8 +2188,8 @@ d_tcp_connect_tcp(
 {
     struct addrinfo*       results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                   false,
-                                                   &results);
+                                                    false,
+                                                    &results);
 
     // an unresolved host has no address to try
     if (found != D_NET_OK)
@@ -2022,11 +2220,18 @@ d_tcp_connect_tcp(
     return last;
 }
 
-/*
-d_tcp_connect_unix
-  Connects to a unix-domain socket's path.
-*/
-static enum dj_net_error
+/**
+ * @brief Connects to a unix-domain socket's path.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _endpoint    the endpoint.
+ * @param[in]     _options     the options.
+ * @return D_NET_OK, or the error of the path, the socket or the connect.
+ *
+ * Connects to a unix-domain socket's path.
+ */
+static
+enum dj_net_error
 d_tcp_connect_unix(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
@@ -2036,8 +2241,8 @@ d_tcp_connect_unix(
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
     const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+                                                             &address,
+                                                             &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2077,7 +2282,8 @@ d_tcp_available
   Starting the backend is the test of it: BSD sockets always pass, Winsock
 passes once started.
 */
-bool d_tcp_available(void)
+bool
+d_tcp_available(void)
 {
     return d_tcp_os_startup();
 }
@@ -2098,7 +2304,8 @@ d_tcp_error_from_native(
 d_tcp_socket_cloexec
   The platform layer's close-on-exec, for a socket made elsewhere.
 */
-void d_tcp_socket_cloexec(
+void
+d_tcp_socket_cloexec(
     dj_tcp_socket _socket
 )
 {
@@ -2116,7 +2323,8 @@ d_tcp_socket_no_sigpipe
   The platform layer's per-socket SIGPIPE suppression, for a socket made
 elsewhere.
 */
-void d_tcp_socket_no_sigpipe(
+void
+d_tcp_socket_no_sigpipe(
     dj_tcp_socket _socket
 )
 {
@@ -2129,16 +2337,23 @@ void d_tcp_socket_no_sigpipe(
     return;
 }
 
-/*
-d_tcp_limit
-  Gives a connection just opened its I/O timeout. A limit that cannot be
-set closes the connection again: a caller who asked for one must not be
-handed a socket that can hang.
-*/
-static enum dj_net_error
+/**
+ * @brief Gives a connection just opened its I/O timeout, closing it when the
+ *        limit cannot be set.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _timeout_ms  the timeout; 0 sets none.
+ * @return D_NET_OK, or the error of setting it, the connection closed.
+ *
+ * Gives a connection just opened its I/O timeout. A limit that cannot be set
+ * closes the connection again: a caller who asked for one must not be handed a
+ * socket that can hang.
+ */
+static
+enum dj_net_error
 d_tcp_limit(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     // no limit asked for, none to set
@@ -2160,11 +2375,19 @@ d_tcp_limit(
     return limited;
 }
 
-/*
-d_tcp_connect_protocol
-  Connects by the endpoint's protocol.
-*/
-static enum dj_net_error
+/**
+ * @brief Connects by the endpoint's protocol.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _endpoint    the endpoint.
+ * @param[in]     _options     the options.
+ * @return D_NET_OK; the connect's error; or D_NET_ERROR_INVALID_ARGUMENT for a
+ *         protocol other than TCP or unix-domain.
+ *
+ * Connects by the endpoint's protocol.
+ */
+static
+enum dj_net_error
 d_tcp_connect_protocol(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
@@ -2277,7 +2500,8 @@ d_tcp_connection_read
   A zero-byte read is answered here: recv would return 0, which reads as the
 end of the stream.
 */
-struct dj_net_io_result d_tcp_connection_read(
+struct dj_net_io_result
+d_tcp_connection_read(
     struct dj_tcp_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -2307,8 +2531,8 @@ struct dj_net_io_result d_tcp_connection_read(
     }
 
     struct dj_net_io_result result = d_tcp_os_receive(_connection->socket,
-                                                     _buffer,
-                                                     _size);
+                                                      _buffer,
+                                                      _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
@@ -2324,7 +2548,8 @@ struct dj_net_io_result d_tcp_connection_read(
 d_tcp_connection_write
   A zero-byte write is answered here, never reaching the system.
 */
-struct dj_net_io_result d_tcp_connection_write(
+struct dj_net_io_result
+d_tcp_connection_write(
     struct dj_tcp_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -2354,8 +2579,8 @@ struct dj_net_io_result d_tcp_connection_write(
     }
 
     struct dj_net_io_result result = d_tcp_os_send(_connection->socket,
-                                                  _data,
-                                                  _size);
+                                                   _data,
+                                                   _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
@@ -2410,7 +2635,7 @@ writes know what an expired wait looks like.
 enum dj_net_error
 d_tcp_connection_set_timeout(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     // parameter validation
@@ -2444,7 +2669,8 @@ d_tcp_connection_set_timeout(
 d_tcp_connection_available
   The count is zeroed first, so a refusal never leaves a stale one behind.
 */
-bool d_tcp_connection_available(
+bool
+d_tcp_connection_available(
     const struct dj_tcp_connection* _connection,
     size_t*                         _out_count
 )
@@ -2481,7 +2707,8 @@ d_tcp_connection_close
   The socket is marked closed before it is released, so the connection
 never names a socket another open may reuse.
 */
-void d_tcp_connection_close(
+void
+d_tcp_connection_close(
     struct dj_tcp_connection* _connection
 )
 {
@@ -2498,13 +2725,21 @@ void d_tcp_connection_close(
     return;
 }
 
-/*
-d_tcp_bind_listen
-  Binds a socket to an address and starts it listening.
-*/
-static enum dj_net_error
+/**
+ * @brief Binds a socket to an address, and starts it listening.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _address  the address.
+ * @param[in] _length   its length.
+ * @param[in] _backlog  listen's backlog.
+ * @return D_NET_OK, or the system's error.
+ *
+ * Binds a socket to an address and starts it listening.
+ */
+static
+enum dj_net_error
 d_tcp_bind_listen(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     int                    _backlog
@@ -2525,15 +2760,23 @@ d_tcp_bind_listen(
                                    : d_tcp_os_error();
 }
 
-/*
-d_tcp_bind_address
-  Opens a socket for one resolved address, sets the reuse options, and binds
-and listens.
-*/
-static enum dj_net_error
+/**
+ * @brief Opens a socket for one resolved address, sets the reuse options, and
+ *        binds and listens.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _entry     the address.
+ * @param[in]     _options   the options.
+ * @return D_NET_OK, or the error of opening, binding or listening.
+ *
+ * Opens a socket for one resolved address, sets the reuse options, and binds
+ * and listens.
+ */
+static
+enum dj_net_error
 d_tcp_bind_address(
     struct dj_tcp_listener*      _listener,
-    const struct addrinfo*      _entry,
+    const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
 )
 {
@@ -2581,12 +2824,19 @@ d_tcp_bind_address(
     return D_NET_OK;
 }
 
-/*
-d_tcp_listen_tcp
-  Binds the first resolved address that accepts it; the last failure is
-reported when none does.
-*/
-static enum dj_net_error
+/**
+ * @brief Binds the first resolved address that accepts it.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in]     _options   the options.
+ * @return D_NET_OK; the resolver's error; or the last failure.
+ *
+ * Binds the first resolved address that accepts it; the last failure is
+ * reported when none does.
+ */
+static
+enum dj_net_error
 d_tcp_listen_tcp(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
@@ -2595,8 +2845,8 @@ d_tcp_listen_tcp(
 {
     struct addrinfo*       results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                   true,
-                                                   &results);
+                                                    true,
+                                                    &results);
 
     // an unresolved host has no address to bind
     if (found != D_NET_OK)
@@ -2627,12 +2877,19 @@ d_tcp_listen_tcp(
     return last;
 }
 
-/*
-d_tcp_listen_unix
-  Binds a unix-domain path. A file already at the path, typically left by a
-listener that did not close, is removed first, as tcp.hpp removed it.
-*/
-static enum dj_net_error
+/**
+ * @brief Binds a unix-domain path, removing a file already there first.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in]     _options   the options.
+ * @return D_NET_OK, or the error of the path, the socket or the binding.
+ *
+ * Binds a unix-domain path. A file already at the path, typically left by a
+ * listener that did not close, is removed first, as tcp.hpp removed it.
+ */
+static
+enum dj_net_error
 d_tcp_listen_unix(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
@@ -2642,8 +2899,8 @@ d_tcp_listen_unix(
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
     const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+                                                             &address,
+                                                             &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2683,11 +2940,19 @@ d_tcp_listen_unix(
                                     d_net_endpoint_host(_endpoint));
 }
 
-/*
-d_tcp_listen_protocol
-  Binds by the endpoint's protocol.
-*/
-static enum dj_net_error
+/**
+ * @brief Binds by the endpoint's protocol.
+ *
+ * @param[in,out] _listener  the listener.
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in]     _options   the options.
+ * @return D_NET_OK; the binding's error; or D_NET_ERROR_INVALID_ARGUMENT for a
+ *         protocol other than TCP or unix-domain.
+ *
+ * Binds by the endpoint's protocol.
+ */
+static
+enum dj_net_error
 d_tcp_listen_protocol(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
@@ -2715,7 +2980,8 @@ d_tcp_record_listener
 unix-domain listener recorded its path when it bound.
 */
 static
-void d_tcp_record_listener(
+void
+d_tcp_record_listener(
     struct dj_tcp_listener* _listener
 )
 {
@@ -2794,13 +3060,21 @@ d_tcp_listen(
     return D_NET_OK;
 }
 
-/*
-d_tcp_welcome
-  Makes a connection of an accepted socket: blocking, as BSD systems do not
-make it when the listener is not; without Nagle when the listener was asked
-to; and limited by the listener's I/O timeout.
-*/
-static enum dj_net_error
+/**
+ * @brief Makes a connection of an accepted socket: blocking, without Nagle when
+ *        asked, and limited by the listener's I/O timeout.
+ *
+ * @param[in]  _listener    the listener.
+ * @param[out] _connection  the connection.
+ * @param[in]  _accepted    the accepted socket.
+ * @return D_NET_OK, or the limit's error, the connection closed.
+ *
+ * Makes a connection of an accepted socket: blocking, as BSD systems do not
+ * make it when the listener is not; without Nagle when the listener was asked
+ * to; and limited by the listener's I/O timeout.
+ */
+static
+enum dj_net_error
 d_tcp_welcome(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
@@ -2825,18 +3099,26 @@ d_tcp_welcome(
                        _listener->io_timeout_ms);
 }
 
-/*
-d_tcp_refused
-  What a failed accept answers: CLOSED for a listener closed meanwhile; for
-a connection that left between the wait and the accept, which a
-non-blocking listener reports as "would block", nothing under an unlimited
-wait, which goes on, and an expired limit under a limited one; and the
-system's error otherwise.
-*/
-static enum dj_net_error
+/**
+ * @brief What a failed accept answers.
+ *
+ * @param[in] _listener  the listener.
+ * @param[in] _wait_ms   the longest wait; negative is unlimited.
+ * @return D_NET_ERROR_CLOSED for a listener closed meanwhile; for a connection
+ *         that left before the accept, D_NET_OK under an unlimited wait, which
+ *         goes on, or D_NET_ERROR_TIMED_OUT; else the system's error.
+ *
+ * What a failed accept answers: CLOSED for a listener closed meanwhile; for a
+ * connection that left between the wait and the accept, which a non-blocking
+ * listener reports as "would block", nothing under an unlimited wait, which
+ * goes on, and an expired limit under a limited one; and the system's error
+ * otherwise.
+ */
+static
+enum dj_net_error
 d_tcp_refused(
     const struct dj_tcp_listener* _listener,
-    int                          _wait_ms
+    int                           _wait_ms
 )
 {
     const enum dj_net_error failed = d_tcp_os_error();
@@ -2866,7 +3148,7 @@ enum dj_net_error
 d_tcp_accept_wait(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
-    long                     _wait_ms
+    long                      _wait_ms
 )
 {
     d_tcp_connection_init(_connection);
@@ -2892,7 +3174,7 @@ d_tcp_accept_wait(
         }
 
         const enum dj_net_error ready = d_tcp_os_await_accept(_listener,
-                                                             wait);
+                                                              wait);
 
         // a woken, expired, or failed wait ends here
         if (ready != D_NET_OK)
@@ -2917,7 +3199,7 @@ d_tcp_accept_wait(
         if (!d_tcp_os_interrupted())
         {
             const enum dj_net_error refused = d_tcp_refused(_listener,
-                                                           wait);
+                                                            wait);
 
             // the answer, unless the wait goes on
             if (refused != D_NET_OK)
@@ -2984,7 +3266,8 @@ d_tcp_listener_close
   The socket is marked closed first, so an accept woken in another thread
 reads it as closed; the wake byte goes out before the descriptors close.
 */
-void d_tcp_listener_close(
+void
+d_tcp_listener_close(
     struct dj_tcp_listener* _listener
 )
 {
@@ -3020,7 +3303,8 @@ void d_tcp_listener_close(
 d_tcp_available
   No backend was built.
 */
-bool d_tcp_available(void)
+bool
+d_tcp_available(void)
 {
     return false;
 }
@@ -3042,7 +3326,8 @@ d_tcp_error_from_native(
 d_tcp_socket_cloexec
   Without a backend there is no socket to mark.
 */
-void d_tcp_socket_cloexec(
+void
+d_tcp_socket_cloexec(
     dj_tcp_socket _socket
 )
 {
@@ -3055,7 +3340,8 @@ void d_tcp_socket_cloexec(
 d_tcp_socket_no_sigpipe
   Without a backend there is no socket to mark.
 */
-void d_tcp_socket_no_sigpipe(
+void
+d_tcp_socket_no_sigpipe(
     dj_tcp_socket _socket
 )
 {
@@ -3108,7 +3394,8 @@ d_tcp_connection_adopt(
 d_tcp_connection_read
   A stub connection is never open.
 */
-struct dj_net_io_result d_tcp_connection_read(
+struct dj_net_io_result
+d_tcp_connection_read(
     struct dj_tcp_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -3126,7 +3413,8 @@ struct dj_net_io_result d_tcp_connection_read(
 d_tcp_connection_write
   A stub connection is never open.
 */
-struct dj_net_io_result d_tcp_connection_write(
+struct dj_net_io_result
+d_tcp_connection_write(
     struct dj_tcp_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -3160,7 +3448,8 @@ d_tcp_connection_shutdown(
 d_tcp_connection_close
   A stub connection holds no socket to close.
 */
-void d_tcp_connection_close(
+void
+d_tcp_connection_close(
     struct dj_tcp_connection* _connection
 )
 {
@@ -3200,7 +3489,7 @@ enum dj_net_error
 d_tcp_accept_wait(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
-    long                     _wait_ms
+    long                      _wait_ms
 )
 {
     (void)_wait_ms;
@@ -3218,7 +3507,7 @@ d_tcp_connection_set_timeout
 enum dj_net_error
 d_tcp_connection_set_timeout(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     (void)_timeout_ms;
@@ -3231,7 +3520,8 @@ d_tcp_connection_set_timeout(
 d_tcp_connection_available
   A stub connection is never open, so nothing is ever counted.
 */
-bool d_tcp_connection_available(
+bool
+d_tcp_connection_available(
     const struct dj_tcp_connection* _connection,
     size_t*                         _out_count
 )
@@ -3274,7 +3564,8 @@ d_tcp_host_name(
 d_tcp_listener_close
   A stub listener holds no socket to close.
 */
-void d_tcp_listener_close(
+void
+d_tcp_listener_close(
     struct dj_tcp_listener* _listener
 )
 {
@@ -3309,7 +3600,8 @@ d_tcp_options_init
   The defaults tcp.hpp's socket_options had, the backlog from cfg_tcp.h,
 and no I/O timeout.
 */
-void d_tcp_options_init(
+void
+d_tcp_options_init(
     struct dj_tcp_options* _options
 )
 {
@@ -3327,13 +3619,20 @@ void d_tcp_options_init(
     return;
 }
 
-/*
-d_tcp_read_operation
-  The table's read: a dj_net_connection here is the base, and so the start,
-of a dj_tcp_connection.
-*/
+/**
+ * @brief The vtable's read: a TCP connection's.
+ *
+ * @param[in,out] _connection  a TCP connection's base.
+ * @param[out]    _buffer      where the bytes go.
+ * @param[in]     _size        the most to read.
+ * @return as d_tcp_connection_read's.
+ *
+ * The table's read: a dj_net_connection here is the base, and so the start, of
+ * a dj_tcp_connection.
+ */
 static
-struct dj_net_io_result d_tcp_read_operation(
+struct dj_net_io_result
+d_tcp_read_operation(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -3344,12 +3643,19 @@ struct dj_net_io_result d_tcp_read_operation(
                                  _size);
 }
 
-/*
-d_tcp_write_operation
-  The table's write, as d_tcp_read_operation.
-*/
+/**
+ * @brief The vtable's write: a TCP connection's.
+ *
+ * @param[in,out] _connection  a TCP connection's base.
+ * @param[in]     _data        the bytes.
+ * @param[in]     _size        how many.
+ * @return as d_tcp_connection_write's.
+ *
+ * The table's write, as d_tcp_read_operation.
+ */
 static
-struct dj_net_io_result d_tcp_write_operation(
+struct dj_net_io_result
+d_tcp_write_operation(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -3365,7 +3671,8 @@ d_tcp_is_open_operation
   The table's is_open, as d_tcp_read_operation.
 */
 static
-bool d_tcp_is_open_operation(
+bool
+d_tcp_is_open_operation(
     const struct dj_net_connection* _connection
 )
 {
@@ -3378,7 +3685,8 @@ d_tcp_close_operation
   The table's close, as d_tcp_read_operation.
 */
 static
-void d_tcp_close_operation(
+void
+d_tcp_close_operation(
     struct dj_net_connection* _connection
 )
 {
@@ -3387,11 +3695,17 @@ void d_tcp_close_operation(
     return;
 }
 
-/*
-d_tcp_shutdown_operation
-  The table's shutdown, as d_tcp_read_operation.
-*/
-static enum dj_net_error
+/**
+ * @brief The vtable's shutdown: a TCP connection's.
+ *
+ * @param[in,out] _connection  a TCP connection's base.
+ * @param[in]     _mode        the direction or directions.
+ * @return as d_tcp_connection_shutdown's.
+ *
+ * The table's shutdown, as d_tcp_read_operation.
+ */
+static
+enum dj_net_error
 d_tcp_shutdown_operation(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
@@ -3406,7 +3720,8 @@ d_tcp_remote_operation
   The table's remote_endpoint, as d_tcp_read_operation.
 */
 static
-bool d_tcp_remote_operation(
+bool
+d_tcp_remote_operation(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -3421,7 +3736,8 @@ d_tcp_local_operation
   The table's local_endpoint, as d_tcp_read_operation.
 */
 static
-bool d_tcp_local_operation(
+bool
+d_tcp_local_operation(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -3436,7 +3752,8 @@ d_tcp_available_operation
   The table's available, as d_tcp_read_operation.
 */
 static
-bool d_tcp_available_operation(
+bool
+d_tcp_available_operation(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -3468,7 +3785,8 @@ static const struct dj_net_connection_vtable TCP_OPERATIONS =
 d_tcp_connection_init
   The table is complete, so d_net_connection_init cannot refuse it.
 */
-void d_tcp_connection_init(
+void
+d_tcp_connection_init(
     struct dj_tcp_connection* _connection
 )
 {
@@ -3493,7 +3811,8 @@ d_tcp_copy_endpoint
 recorded.
 */
 static
-bool d_tcp_copy_endpoint(
+bool
+d_tcp_copy_endpoint(
     const struct dj_net_endpoint* _recorded,
     struct dj_net_endpoint*       _out
 )
@@ -3514,7 +3833,8 @@ bool d_tcp_copy_endpoint(
 d_tcp_connection_is_open
   Open while it holds a socket.
 */
-bool d_tcp_connection_is_open(
+bool
+d_tcp_connection_is_open(
     const struct dj_tcp_connection* _connection
 )
 {
@@ -3526,7 +3846,8 @@ bool d_tcp_connection_is_open(
 d_tcp_connection_remote_endpoint
   The peer recorded at opening.
 */
-bool d_tcp_connection_remote_endpoint(
+bool
+d_tcp_connection_remote_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -3540,7 +3861,8 @@ bool d_tcp_connection_remote_endpoint(
 d_tcp_connection_local_endpoint
   This end, recorded at opening.
 */
-bool d_tcp_connection_local_endpoint(
+bool
+d_tcp_connection_local_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -3554,7 +3876,8 @@ bool d_tcp_connection_local_endpoint(
 d_tcp_connection_native
   The socket, or D_TCP_SOCKET_INVALID.
 */
-dj_tcp_socket d_tcp_connection_native(
+dj_tcp_socket
+d_tcp_connection_native(
     const struct dj_tcp_connection* _connection
 )
 {
@@ -3566,7 +3889,8 @@ dj_tcp_socket d_tcp_connection_native(
 d_tcp_connection_release
   Forgets the socket without closing it.
 */
-dj_tcp_socket d_tcp_connection_release(
+dj_tcp_socket
+d_tcp_connection_release(
     struct dj_tcp_connection* _connection
 )
 {
@@ -3587,7 +3911,8 @@ dj_tcp_socket d_tcp_connection_release(
 d_tcp_listener_init
   Closed, with no socket, no wake pipe, and nothing recorded.
 */
-void d_tcp_listener_init(
+void
+d_tcp_listener_init(
     struct dj_tcp_listener* _listener
 )
 {
@@ -3611,7 +3936,8 @@ void d_tcp_listener_init(
 d_tcp_listener_is_open
   Open while it holds a socket.
 */
-bool d_tcp_listener_is_open(
+bool
+d_tcp_listener_is_open(
     const struct dj_tcp_listener* _listener
 )
 {
@@ -3623,7 +3949,8 @@ bool d_tcp_listener_is_open(
 d_tcp_listener_local_endpoint
   The address recorded when the listener bound.
 */
-bool d_tcp_listener_local_endpoint(
+bool
+d_tcp_listener_local_endpoint(
     const struct dj_tcp_listener* _listener,
     struct dj_net_endpoint*       _out
 )
@@ -3637,7 +3964,8 @@ bool d_tcp_listener_local_endpoint(
 d_tcp_listener_native
   The listening socket, or D_TCP_SOCKET_INVALID.
 */
-dj_tcp_socket d_tcp_listener_native(
+dj_tcp_socket
+d_tcp_listener_native(
     const struct dj_tcp_listener* _listener
 )
 {

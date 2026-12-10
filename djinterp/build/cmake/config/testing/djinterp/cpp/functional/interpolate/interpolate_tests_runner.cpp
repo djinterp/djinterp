@@ -3,7 +3,7 @@
 *
 *   Entry point for the interpolate.hpp unit suite.  Assembles the thirteen
 * section blocks - each contributed by its own translation unit through the
-* block-provider declared in interpolate_tests.hpp - into a single module_spec
+* block-provider declared in interpolate_tests.hpp - into a single DModuleSpec
 * and hands it to the framework runner.
 *
 *   Sections:
@@ -47,7 +47,7 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "interpolate.hpp";
     mod.descriptor =
         "scan-event vocabulary, the brace / sigil / replay scanners, "

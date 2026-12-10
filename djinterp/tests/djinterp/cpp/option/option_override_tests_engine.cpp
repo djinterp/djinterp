@@ -198,9 +198,9 @@ bool engine_t_alias_matches_struct()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_override_engine_block()
+::djinterp::test::DBlockSpec option_override_engine_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "IV. option_set_override engine";
     b.descriptor = "engine structure under keep_delta: lift, empties, ordering, whole-option replace";
 

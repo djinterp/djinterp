@@ -39,28 +39,73 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 0.  THE MODULES
-//   setting: the directory the probe modules are in, as the runner was
-// given it, made absolute before any section moves into a scratch directory;
-// NULL for the runner's own.
-void d_tests_cli_sweep_modules(
+// the modules
+/**
+ * @brief Says where the probe modules are: the directory as the runner was
+ *        given it, made absolute before any section moves into a scratch
+ *        directory.
+ *
+ * @note The runner says it before the first section.
+ *
+ * @param[in] _directory  the directory, or NULL for the runner's own.
+ */
+void
+d_tests_cli_sweep_modules(
     const char* _directory
 );
 
-// 1.  MAKING
-bool d_tests_cli_sweep_making(void);
+/**
+ * @brief Tests making, under refused allocations.
+ *
+ * @note MAKING: every fixture made and released, every allocation refused in
+ *       turn.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_sweep_making(void);
 
-// 2.  ENDINGS
-bool d_tests_cli_sweep_endings(void);
+/**
+ * @brief Tests the endings, under refused allocations.
+ *
+ * @note ENDINGS: each line, every allocation refused in turn.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_sweep_endings(void);
 
-// 3.  WORK
-bool d_tests_cli_sweep_work(void);
+/**
+ * @brief Tests the work, under refused allocations.
+ *
+ * @note WORK: each line, every allocation refused in turn.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_sweep_work(void);
 
-// 4.  FILES
-bool d_tests_cli_sweep_files(void);
+/**
+ * @brief Tests the files, under refused allocations.
+ *
+ * @note FILES in a scratch directory holding `target.txt` and, where there are
+ *       links, `link.txt` pointing at it and `example:x`.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_sweep_files(void);
 
-// 5.  PLUGINS
-bool d_tests_cli_sweep_plugins(void);
+/**
+ * @brief Tests the plugins, under refused allocations.
+ *
+ * @note PLUGINS in a scratch directory, where PROBE writes its report, with
+ *       PROG_PLUGIN_PATH the modules' directory.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_sweep_plugins(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_sweep[];

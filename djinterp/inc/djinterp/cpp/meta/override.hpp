@@ -92,17 +92,20 @@ NS_DJINTERP
 // I.   dropped sentinel
 // ===========================================================================
 
-// dropped
+// DDropped
 //   type: returned by a policy hook to signal "this position does not
 // appear in the result".  The engine that consumes a policy is
 // responsible for filtering dropped values out of its accumulator.
-struct dropped
+struct DDropped
 {};
+
+// old name, until 0.9.0-rc.1
+using dropped = DDropped;
 
 // is_dropped
 //   trait: detects the dropped sentinel.
 template<typename Type>
-struct is_dropped : std::is_same<Type, dropped>
+struct is_dropped : std::is_same<Type, DDropped>
 {};
 
 template<typename Type>
@@ -187,7 +190,7 @@ struct DKeepBase
     using on_base_only = B;
 
     template<typename D>
-    using on_delta_only = dropped;
+    using on_delta_only = DDropped;
 
     template<typename B, typename D>
     using on_both = B;
@@ -221,7 +224,7 @@ struct DDropExtras
     using on_base_only = B;
 
     template<typename D>
-    using on_delta_only = dropped;
+    using on_delta_only = DDropped;
 
     template<typename B, typename D>
     using on_both = D;
@@ -253,7 +256,7 @@ struct DStrictSubset
             "in base, but the active policy forbids extension.  "
             "Either remove the delta-only entry or switch to a "
             "non-strict policy (keep_delta, drop_extras).");
-        using type = dropped;
+        using type = DDropped;
     };
 
     template<typename D>
@@ -267,7 +270,7 @@ struct DStrictSubset
 struct DDropUnmatchedBase
 {
     template<typename B>
-    using on_base_only = dropped;
+    using on_base_only = DDropped;
 
     template<typename D>
     using on_delta_only = D;
@@ -337,7 +340,7 @@ struct identity_t
 template<typename>
 struct always_drop
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 // always_keep_left

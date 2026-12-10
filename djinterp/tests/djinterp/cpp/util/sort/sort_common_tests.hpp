@@ -67,7 +67,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -266,9 +266,9 @@ bool tests_sort_common_include_guard();
 // sort_common_order_block
 //   provider: the "order" block of sort_common_spec.
 inline
-dt::block_spec sort_common_order_block()
+dt::DBlockSpec sort_common_order_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "order",
         "sort_order",
@@ -295,9 +295,9 @@ dt::block_spec sort_common_order_block()
 // sort_common_order_comparator_block
 //   provider: the "order_comparator" block of sort_common_spec.
 inline
-dt::block_spec sort_common_order_comparator_block()
+dt::DBlockSpec sort_common_order_comparator_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "order_comparator",
         "internal::DOrderComparator",
@@ -344,9 +344,9 @@ dt::block_spec sort_common_order_comparator_block()
 // sort_common_algebra_block
 //   provider: the "algebra" block of sort_common_spec.
 inline
-dt::block_spec sort_common_algebra_block()
+dt::DBlockSpec sort_common_algebra_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "algebra",
         "the functional comparator vocabulary",
@@ -378,9 +378,9 @@ dt::block_spec sort_common_algebra_block()
 // sort_common_header_block
 //   provider: the "header" block of sort_common_spec.
 inline
-dt::block_spec sort_common_header_block()
+dt::DBlockSpec sort_common_header_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "header",
         "the include guard",
@@ -398,9 +398,9 @@ dt::block_spec sort_common_header_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_common_tests_runner.cpp.
 inline
-dt::module_spec sort_common_spec()
+dt::DModuleSpec sort_common_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort_common.hpp",
         "the shared vocabulary: the sort_order direction and its parity with "

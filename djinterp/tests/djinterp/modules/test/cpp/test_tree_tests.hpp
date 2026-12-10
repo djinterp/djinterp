@@ -11,7 +11,7 @@
 *
 * CONJUNCTIVE-ROOT ACCOUNTING (read this once)
 * --------------------------------------------
-*   test_tree backs its forest with a single tree whose root node is the
+*   DTestTree backs its forest with a single tree whose root node is the
 * implied conjunctive root.  That root is created on the first add_root (as a
 * default-constructed element, hence status `pending`, type id 0) and is an
 * ordinary node in the walk - it is visited by begin()/end() and counted by
@@ -44,14 +44,14 @@
 // djinterp  - framework header first, then mode-gated.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_tree.hpp"  // test_tree
+#include "../../../../../inc/djinterp/modules/test/cpp/test_tree.hpp"  // DTestTree
 #include "../../../../../inc/djinterp/modules/test/cpp/test_common.hpp"  // DTestTypeId
-#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // test_kind
-#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // basic_test
+#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // DTestKind
+#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // DBasicTest
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -60,7 +60,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -73,11 +73,11 @@ namespace dt = ::djinterp::test;
 //  names under test (brought in from djinterp::test for brevity)
 // ---------------------------------------------------------------------------
 
-using ::djinterp::test::test_tree;
+using ::djinterp::test::DTestTree;
 using ::djinterp::test::is_test_tree;
-using ::djinterp::test::basic_test;
-using ::djinterp::test::test_kind;
-using ::djinterp::test::test_status;
+using ::djinterp::test::DBasicTest;
+using ::djinterp::test::DTestKind;
+using ::djinterp::test::DTestStatus;
 using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
 using ::djinterp::test::make_test_kind;
@@ -89,40 +89,40 @@ using ::djinterp::nary_tree;
 // ---------------------------------------------------------------------------
 
 // make_status_test
-//   helper: builds a basic_test of the given type id whose status is forced
+//   helper: builds a DBasicTest of the given type id whose status is forced
 // to _status.  For passed / failed the result flag is set consistently (via
 // evaluate); the other states set only the status, matching how those nodes
 // are produced in practice.
 inline
-basic_test make_status_test(
+DBasicTest make_status_test(
     DTestTypeId _id,
-    test_status _status
+    DTestStatus _status
 )
 {
-    basic_test t(_id);
+    DBasicTest t(_id);
 
     // drive the node into the requested status
-    if (_status == test_status::passed)
+    if (_status == DTestStatus::passed)
     {
         t.evaluate(true);
     }
-    else if (_status == test_status::failed)
+    else if (_status == DTestStatus::failed)
     {
         t.evaluate(false);
     }
-    else if (_status == test_status::skipped)
+    else if (_status == DTestStatus::skipped)
     {
         t.skip();
     }
-    else if (_status == test_status::error)
+    else if (_status == DTestStatus::error)
     {
-        t.set_status(basic_test::status_error);
+        t.set_status(DBasicTest::status_error);
     }
     else
     {
-        // test_status::pending - already the default-constructed state, set
+        // DTestStatus::pending - already the default-constructed state, set
         // explicitly for clarity
-        t.set_status(basic_test::status_pending);
+        t.set_status(DBasicTest::status_pending);
     }
 
     return t;
@@ -130,11 +130,11 @@ basic_test make_status_test(
 
 // status_is
 //   helper: true iff _t's status matches _expected, compared numerically -
-// exactly the comparison test_tree's count_by_status performs internally.
+// exactly the comparison DTestTree's count_by_status performs internally.
 inline
 bool status_is(
-    const basic_test& _t,
-    test_status       _expected
+    const DBasicTest& _t,
+    DTestStatus       _expected
 )
 {
     return ( static_cast<int>(_t.status()) ==
@@ -142,10 +142,10 @@ bool status_is(
 }
 
 // make_interior_kind
-//   helper: a test_kind record describing an INTERIOR node of the given id
+//   helper: a DTestKind record describing an INTERIOR node of the given id
 // and rank (is_leaf == false, no default options).
 inline
-test_kind make_interior_kind(
+DTestKind make_interior_kind(
     DTestTypeId   _id,
     std::uint16_t _rank
 )
@@ -154,10 +154,10 @@ test_kind make_interior_kind(
 }
 
 // make_leaf_kind
-//   helper: a test_kind record describing a LEAF node of the given id and
+//   helper: a DTestKind record describing a LEAF node of the given id and
 // rank (is_leaf == true, no default options).
 inline
-test_kind make_leaf_kind(
+DTestKind make_leaf_kind(
     DTestTypeId   _id,
     std::uint16_t _rank
 )
@@ -313,9 +313,9 @@ bool tests_tree_test_tree_concept();
 // =========================================================================
 
 inline
-dt::module_spec tree_spec()
+dt::DModuleSpec tree_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_tree",
         "test_tree.hpp - the default test container: a six-kind set paired "
         "with a node forest whose implied conjunctive root anchors every "
@@ -323,7 +323,7 @@ dt::module_spec tree_spec()
         "surface, add_root, rank-checked append_child, the rank-validation "
         "opt-out, the counting surface, and the is_test_tree detection trait.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Construction, type aliases, and access to the kind "
                 "set / backing.",
@@ -352,7 +352,7 @@ dt::module_spec tree_spec()
                       "backing forest", &tests_tree_underlying_accessor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "forwarding",
                 "The forwarded capacity / iteration / root / clear surface.",
                 {
@@ -378,7 +378,7 @@ dt::module_spec tree_spec()
                       &tests_tree_clear },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "add_root",
                 "add_root: the lazily-created conjunctive root and "
                 "unconstrained top-level insertion.",
@@ -405,7 +405,7 @@ dt::module_spec tree_spec()
                       &tests_tree_add_root_conjunctive_root_is_pending },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "append_child",
                 "The rank-checked build surface (validate_rank == true): the "
                 "null-parent guard, the rank rule, the leaf rule, and their "
@@ -459,7 +459,7 @@ dt::module_spec tree_spec()
                       &tests_tree_append_child_success_increments_size },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "rank_validation",
                 "The validate_rank flag and the validation-off (_ValidateRank "
                 "== false) path.",
@@ -485,7 +485,7 @@ dt::module_spec tree_spec()
                       &tests_tree_rank_disabled_null_parent_still_null },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "counting",
                 "The run / counting surface: count_by_status, all_passed, and "
                 "any_failed, remembering the conjunctive root's pending "
@@ -533,7 +533,7 @@ dt::module_spec tree_spec()
                       "empty forest", &tests_tree_any_failed_false_when_none },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The is_test_tree trait, its _v companion, and the concept.",
                 {

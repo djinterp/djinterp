@@ -13,15 +13,16 @@
 * compress_detect.hpp.
 *
 *   LINKAGE, STATED PLAINLY:
-*   Requires archive_common.c for the signature table.  Does NOT require
-* archive.cpp or any format backend.
+*   Requires archive_common.c for the signature table and archive_detect.c
+* for the probes.  Does NOT require archive.cpp or any format backend.
 *
 *   TWO KINDS OF QUESTION LIVE HERE:
 *   The format predicates forward to the kernel, so the framing rule stays with
 * the format.  The ZIP directory probes do not: scanning back for an
 * end-of-central-directory record and reading its member count is structural
 * inspection with no kernel equivalent that avoids a backend - d_archive_measure
-* dispatches.  Those stay here, deliberately lenient.  They answer "this looks
+* dispatches.  Those live in C, in archive_detect.h, deliberately lenient, and
+* this header puts them over a std::string.  They answer "this looks
 * like format X and claims N members", not byte-for-byte exactness, which
 * belongs to a suite that knows what it wrote.
 *
@@ -39,9 +40,9 @@
 *
 *
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
-* link(s):   archive_common.c
+* link(s):   archive_common.c, archive_detect.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -73,6 +74,7 @@ V.    TAR STRUCTURE PROBES
 // djinterp
 #include "../../djinterp.hpp"
 #include "../../../c/util/archive/archive_common.h"   // the signature table
+#include "../../../c/util/archive/archive_detect.h"   // the probes
 
 
 NS_DJINTERP
@@ -82,7 +84,8 @@ NS_DJINTERP
 // I.   INTERNAL: LITTLE-ENDIAN READ HELPERS
 // =============================================================================
 //   ZIP records are little-endian regardless of host byte order, so the probes
-// below decode explicitly rather than casting.
+// decode explicitly rather than casting.  Both read through archive_detect.h's
+// readers, which the C probes use too.
 
 namespace archive_detect_internal
 {
@@ -101,9 +104,8 @@ namespace archive_detect_internal
         std::size_t _at
     )
     {
-        const unsigned char* u = (const unsigned char*)_p + _at;
-
-        return (unsigned int)u[0] | ((unsigned int)u[1] << 8);
+        return (unsigned int)d_internal_archive_read_u16_le(
+                   (const unsigned char*)_p, _at);
     }
 
     // read_u32_le
@@ -121,12 +123,8 @@ namespace archive_detect_internal
         std::size_t _at
     )
     {
-        const unsigned char* u = (const unsigned char*)_p + _at;
-
-        return (  (unsigned long)u[0]         |
-                 ((unsigned long)u[1] << 8)   |
-                 ((unsigned long)u[2] << 16)  |
-                 ((unsigned long)u[3] << 24) );
+        return (unsigned long)d_internal_archive_read_u32_le(
+                   (const unsigned char*)_p, _at);
     }
 }   // namespace archive_detect_internal
 
@@ -159,7 +157,7 @@ format_magic_at(
 //   function: the gzip framing.  A pure forward - the kernel checks the same
 // three bytes (1F 8B 08) the hand-written probe did, at the same minimum size.
 inline bool looks_like_gzip(const std::string& _b)
-{ return format_magic_at(D_FORMAT_ID_GZ, _b.data(), _b.size()); }
+{ return d_archive_looks_like_gzip(_b.data(), _b.size()); }
 
 // looks_like_zip
 //   function: front signature AND a findable end-of-central-directory.
@@ -176,12 +174,7 @@ bool looks_like_zip(
     const std::string& _b
 )
 {
-    if (!format_magic_at(D_FORMAT_ID_ZIP, _b.data(), _b.size()))
-    {
-        return false;
-    }
-
-    return (zip_find_eocd(_b) != (std::size_t)-1);
+    return d_archive_looks_like_zip(_b.data(), _b.size());
 }
 
 // tar_has_ustar_magic
@@ -199,18 +192,7 @@ bool tar_has_ustar_magic(
     const std::string& _b
 )
 {
-    const char* p = _b.data();
-
-    if (_b.size() < 263u)
-    {
-        return false;
-    }
-
-    return ( (p[257] == 'u') &&
-             (p[258] == 's') &&
-             (p[259] == 't') &&
-             (p[260] == 'a') &&
-             (p[261] == 'r') );
+    return d_archive_tar_has_ustar_magic(_b.data(), _b.size());
 }
 
 
@@ -266,10 +248,9 @@ detect_format(
 // =============================================================================
 // IV.  ZIP DIRECTORY PROBES / V.  TAR STRUCTURE PROBES
 // =============================================================================
-//   Lifted verbatim from test_archive.hpp so the byte-level behaviour is
-// carried over rather than re-derived.  These have no kernel equivalent that
-// avoids a backend, which is why they are implementations here and not
-// forwards.
+//   Forwards to archive_detect.h's probes.  They have no kernel equivalent
+// that avoids a backend, which is why they are probes and not the kernel's
+// recognition rules.
 
 // zip_find_eocd
 //   function: locate the ZIP end-of-central-directory record by scanning
@@ -285,30 +266,7 @@ std::size_t zip_find_eocd(
     const std::string& _blob
 )
 {
-    const std::size_t npos = (std::size_t)-1;
-    const char*       p    = _blob.data();
-    std::size_t       n    = _blob.size();
-    std::size_t       i;
-
-    // the smallest possible EOCD is 22 bytes
-    if (n < 22u)
-    {
-        return npos;
-    }
-
-    // scan backward from the latest position an EOCD could begin
-    for (i = n - 22u + 1u; i-- > 0; )
-    {
-        if ( (p[i] == 'P')                          &&
-             (p[i + 1] == 'K')                       &&
-             ((unsigned char)p[i + 2] == 0x05u)      &&
-             ((unsigned char)p[i + 3] == 0x06u) )
-        {
-            return i;
-        }
-    }
-
-    return npos;
+    return d_archive_zip_find_eocd(_blob.data(), _blob.size());
 }
 
 // zip_total_entries
@@ -325,15 +283,7 @@ long zip_total_entries(
     const std::string& _blob
 )
 {
-    std::size_t eocd = zip_find_eocd(_blob);
-
-    if (eocd == (std::size_t)-1)
-    {
-        return -1L;
-    }
-
-    // total-entries-on-all-disks lives 10 bytes into the EOCD record
-    return (long)archive_detect_internal::read_u16_le(_blob.data(), eocd + 10u);
+    return d_archive_zip_total_entries(_blob.data(), _blob.size());
 }
 
 // zip_local_methods
@@ -353,46 +303,19 @@ bool zip_local_methods(
     std::vector<unsigned int>& _out
 )
 {
-    const char* in  = _blob.data();
-    std::size_t n   = _blob.size();
-    std::size_t pos = 0;
+    std::size_t count = 0;
+    bool        whole = false;
 
-    _out.clear();
+    // count, then fill: the C probe keeps at most what it is given room for
+    (void)d_archive_zip_local_methods(_blob.data(), _blob.size(), NULL, 0u,
+                                      &count);
+    _out.assign(count, 0u);
+    whole = d_archive_zip_local_methods(_blob.data(), _blob.size(),
+                                        _out.empty() ? NULL : &_out[0],
+                                        _out.size(), &count);
+    _out.resize(count);
 
-    while (pos + 4u <= n)
-    {
-        unsigned long sig = archive_detect_internal::read_u32_le(in, pos);
-
-        // the central directory ends the run of local headers
-        if (sig != 0x04034b50UL)
-        {
-            break;
-        }
-
-        // a local header is 30 bytes before the name / extra / data
-        if (pos + 30u > n)
-        {
-            return false;
-        }
-
-        {
-            unsigned int  method    = archive_detect_internal::read_u16_le(in, pos + 8u);
-            unsigned long comp_size = archive_detect_internal::read_u32_le(in, pos + 18u);
-            unsigned int  name_len  = archive_detect_internal::read_u16_le(in, pos + 26u);
-            unsigned int  extra_len = archive_detect_internal::read_u16_le(in, pos + 28u);
-            std::size_t   data_at   = pos + 30u + name_len + extra_len;
-
-            if (data_at + comp_size > n)
-            {
-                return false;
-            }
-
-            _out.push_back(method);
-            pos = data_at + comp_size;
-        }
-    }
-
-    return true;
+    return whole;
 }
 
 // tar_is_terminated
@@ -408,24 +331,7 @@ bool tar_is_terminated(
     const std::string& _blob
 )
 {
-    const char* p = _blob.data();
-    std::size_t n = _blob.size();
-    std::size_t i;
-
-    if (n < 1024u)
-    {
-        return false;
-    }
-
-    for (i = n - 1024u; i < n; ++i)
-    {
-        if (p[i] != 0)
-        {
-            return false;
-        }
-    }
-
-    return true;
+    return d_archive_tar_is_terminated(_blob.data(), _blob.size());
 }
 
 NS_END  // djinterp

@@ -332,10 +332,10 @@ bool test_parity_c_kernel()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec parity_block()
+dt::DBlockSpec parity_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "parity",
         "Parity with the C kernel (c/functional/interpolate.h)",
         {
@@ -343,7 +343,7 @@ dt::block_spec parity_block()
         }
     };
 #else
-    return dt::block_spec{ "parity", "parity with the C kernel (requires C++17)", {} };
+    return dt::DBlockSpec{ "parity", "parity with the C kernel (requires C++17)", {} };
 #endif
 }
 

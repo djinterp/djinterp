@@ -489,7 +489,7 @@ bool tests_concept_non_event_safety();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required, which is what lets the
 //  aggregate runner include every suite header in one TU.
 // =========================================================================
@@ -497,15 +497,15 @@ bool tests_concept_non_event_safety();
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec event_handler_spec()
+dt::DModuleSpec event_handler_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "event_handler",
         "The handler primitive: handler_id, verdict normalization and "
         "tuple-apply, handler compatibility traits, the seq/skip monoid, "
         "and the C++20 concept layer.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "handler_id",
                 "The opaque handler_id handle: ordering, validity, value semantics.",
                 {
@@ -523,7 +523,7 @@ dt::module_spec event_handler_spec()
                       &tests_handler_id_value_semantics },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "invocation",
                 "Verdict normalization and payload-tuple application.",
                 {
@@ -544,7 +544,7 @@ dt::module_spec event_handler_spec()
                       &tests_apply_handler_forwards_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "monoid",
                 "The sequencing monoid: skip (identity) and seq (combine).",
                 {
@@ -571,7 +571,7 @@ dt::module_spec event_handler_spec()
                       &tests_seq_clean_type },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "handler_traits: invocability, return kind, compatibility, arity.",
                 {
@@ -598,7 +598,7 @@ dt::module_spec event_handler_spec()
                       &tests_handler_traits_cvref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 handler concept layer.",
                 {

@@ -6,7 +6,7 @@
 * D_CFG_* knobs of cfg_test_object.h set. Compiled by both C and C++.
 *
 *   The status values are written once, as macros. dj_test_status is a scoped
-* enum in C++ (test_status::passed) and C has no equivalent, so each language
+* enum in C++ (DTestStatus::passed) and C has no equivalent, so each language
 * declares the enum in the form it can express, and both declarations read the
 * same macros. The module is event-agnostic by design: test_event.h includes
 * it, and not the other way round.
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/test/c/test_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -87,8 +87,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_TEST_COMMON_H
 #define DJINTERP_C_TEST_COMMON_H 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../c/djinterp.h"          // framework root
 #include "../config/c/cfg_test_object.h"  // D_CFG_TEST_*
@@ -234,7 +232,7 @@ D_STATIC_ASSERT(( (sizeof(dj_test_status) == 1) ||
 //------------------------------------------------------------------------------
 // 2.2.1
 // dj_test_type_id
-//   type: a node's structural type identity: the key into its test_kind
+//   type: a node's structural type identity: the key into its DTestKind
 // definition.  Not a per-instance unique id: a node carries neither a unique id
 // nor a depth, because both are facts of position that the owning tree confers
 // during the walk.

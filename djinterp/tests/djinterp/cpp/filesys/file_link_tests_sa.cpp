@@ -331,17 +331,17 @@ struct dj_test_object* d_tests_link_create_read(void)
     idx = 0;
 
     {
-        const char*     target = d_tests_link_name();
-        const char*     link   = d_tests_link_name();
-        djinterp::error ec;
+        const char*      target = d_tests_link_name();
+        const char*      link   = d_tests_link_name();
+        djinterp::DError ec;
 
         d_tests_link_touch(target);
 
-        created = djinterp::create_symlink(djinterp::path(target),
-                                           djinterp::path(link), ec) && !ec.failed();
+        created = djinterp::create_symlink(djinterp::DPath(target),
+                                           djinterp::DPath(link), ec) && !ec.failed();
 
         {
-            djinterp::path got = djinterp::read_symlink(djinterp::path(link), ec);
+            djinterp::DPath got = djinterp::read_symlink(djinterp::DPath(link), ec);
             read_ok = !ec.failed() && (std::strcmp(got.c_str(), target) == 0);
         }
 
@@ -377,15 +377,15 @@ struct dj_test_object* d_tests_link_is(void)
     idx = 0;
 
     {
-        const char*     target = d_tests_link_name();
-        const char*     link   = d_tests_link_name();
-        djinterp::error ec;
+        const char*      target = d_tests_link_name();
+        const char*      link   = d_tests_link_name();
+        djinterp::DError ec;
 
         d_tests_link_touch(target);
-        djinterp::create_symlink(djinterp::path(target), djinterp::path(link), ec);
+        djinterp::create_symlink(djinterp::DPath(target), djinterp::DPath(link), ec);
 
-        link_yes = djinterp::is_symlink(djinterp::path(link), ec) && !ec.failed();
-        file_no  = !djinterp::is_symlink(djinterp::path(target), ec) && !ec.failed();
+        link_yes = djinterp::is_symlink(djinterp::DPath(link), ec) && !ec.failed();
+        file_no  = !djinterp::is_symlink(djinterp::DPath(target), ec) && !ec.failed();
 
         (void)remove(link);
         (void)remove(target);
@@ -421,19 +421,19 @@ struct dj_test_object* d_tests_link_follow(void)
     idx = 0;
 
     {
-        const char*     target = d_tests_link_name();
-        const char*     link   = d_tests_link_name();
-        djinterp::error ec;
+        const char*      target = d_tests_link_name();
+        const char*      link   = d_tests_link_name();
+        djinterp::DError ec;
 
         d_tests_link_touch(target);
-        djinterp::create_symlink(djinterp::path(target), djinterp::path(link), ec);
+        djinterp::create_symlink(djinterp::DPath(target), djinterp::DPath(link), ec);
 
         {
-            djinterp::file_status s = djinterp::status(djinterp::path(link), ec);
+            djinterp::DFileStatus s = djinterp::status(djinterp::DPath(link), ec);
             follows = !ec.failed() && s.is_regular_file();      // followed to the target
         }
         {
-            djinterp::file_status s = djinterp::symlink_status(djinterp::path(link), ec);
+            djinterp::DFileStatus s = djinterp::symlink_status(djinterp::DPath(link), ec);
             nofollow = !ec.failed() && s.is_symlink();          // saw the link itself
         }
 
@@ -473,14 +473,14 @@ struct dj_test_object* d_tests_link_textual(void)
     idx = 0;
 
     {
-        const char*     link   = d_tests_link_name();
-        const char*     target = "this_target_does_not_exist.dat";
-        djinterp::error ec;
+        const char*      link   = d_tests_link_name();
+        const char*      target = "this_target_does_not_exist.dat";
+        djinterp::DError ec;
 
-        djinterp::create_symlink(djinterp::path(target), djinterp::path(link), ec);
+        djinterp::create_symlink(djinterp::DPath(target), djinterp::DPath(link), ec);
 
         {
-            djinterp::path got = djinterp::read_symlink(djinterp::path(link), ec);
+            djinterp::DPath got = djinterp::read_symlink(djinterp::DPath(link), ec);
             dangling_ok = !ec.failed() && (std::strcmp(got.c_str(), target) == 0);
         }
 
@@ -516,23 +516,23 @@ struct dj_test_object* d_tests_link_failure(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        create_inval = !djinterp::create_symlink(djinterp::path((const char*)0),
-                                                 djinterp::path("x"), ec) &&
+        djinterp::DError ec;
+        create_inval = !djinterp::create_symlink(djinterp::DPath((const char*)0),
+                                                 djinterp::DPath("x"), ec) &&
                        (ec.value() == EINVAL);
     }
     {
-        djinterp::error ec;
-        is_inval = !djinterp::is_symlink(djinterp::path((const char*)0), ec) &&
+        djinterp::DError ec;
+        is_inval = !djinterp::is_symlink(djinterp::DPath((const char*)0), ec) &&
                    (ec.value() == EINVAL);
     }
     {
-        const char*     target = d_tests_link_name();
-        djinterp::error ec;
+        const char*      target = d_tests_link_name();
+        djinterp::DError ec;
 
         d_tests_link_touch(target);
         // reading a plain file as a symlink fails - it is not a link
-        (void)djinterp::read_symlink(djinterp::path(target), ec);
+        (void)djinterp::read_symlink(djinterp::DPath(target), ec);
         read_notlink = ec.failed();
 
         (void)remove(target);

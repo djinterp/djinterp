@@ -234,14 +234,14 @@ bool test_parity_c_kernel()
 
 // foldable_parity_block
 //   function: the parity section as a DTest block.
-dt::block_spec foldable_parity_block()
+dt::DBlockSpec foldable_parity_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "III. parity";
     block.descriptor = "Parity with the C kernel (c/functional/foldable.h)";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "test_parity_c_kernel",
         "the same carriers fold alike on both faces",
         &test_parity_c_kernel });

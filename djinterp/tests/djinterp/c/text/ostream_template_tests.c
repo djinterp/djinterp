@@ -24,7 +24,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "ostream_template_tests.h"  // the suite's entry point, DTest's C face
+#include "./ostream_template_tests.h"  // corresponding header
 // std
 #include <limits.h>   // LONG_MIN, LONG_MAX, ULONG_MAX
 #include <math.h>     // NAN, INFINITY
@@ -32,8 +32,9 @@
 #include <stdio.h>    // printf, snprintf
 #include <string.h>   // memcmp, memset, strlen, strcmp
 // djinterp
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"   // streams
-#include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"     // streams
+#include "../../../../inc/djinterp/c/text/ostream_template.h"    // the engine
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
@@ -77,8 +78,10 @@ d_tests_template_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_template_suite, _name);
-    (void)d_test_suite_describe(d_tests_template_suite, _descriptor);
+    (void)d_test_suite_test(d_tests_template_suite,
+                            _name);
+    (void)d_test_suite_describe(d_tests_template_suite,
+                                _descriptor);
 
     return;
 }
@@ -104,24 +107,32 @@ terminated, and returns the buffer.
 */
 const char*
 d_tests_template_format(
-    char*                          _buffer,
-    size_t                         _size,
-    struct dj_ostream_value        _value,
-    const char*                    _spec
+    char*                   _buffer,
+    size_t                  _size,
+    struct dj_ostream_value _value,
+    const char*             _spec
 )
 {
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
     struct dj_ostream_spec  spec;
 
-    if (d_ostream_spec_parse(&spec, _spec, strlen(_spec)) !=
+    if (d_ostream_spec_parse(&spec,
+                             _spec,
+                             strlen(_spec)) !=
         D_OSTREAM_TEMPLATE_OK)
     {
         return "(bad spec)";
     }
 
-    (void)d_ostream_init_fixed(&os, &fixed, _buffer, _size, 1);
-    (void)d_ostream_write_value(&os, &_value, &spec);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _buffer,
+                               _size,
+                               1);
+    (void)d_ostream_write_value(&os,
+                                &_value,
+                                &spec);
     (void)d_ostream_close(&os);
 
     return _buffer;
@@ -144,7 +155,8 @@ d_tests_template_is(
                                               _value,
                                               _spec);
 
-    if (strcmp(got, _expected) != 0)
+    if (strcmp(got,
+               _expected) != 0)
     {
         (void)d_test_suite_note(d_tests_template_suite,
                                 "\"%s\" with \"%s\": got [%s], expected [%s]",
@@ -163,13 +175,15 @@ d_tests_template_is(
 
 /*
 d_tests_template_values
+  Tests the value constructors, to_long and truthiness.
   Tests the following:
   - each constructor's kind, halves and sign, LONG_MIN, ULONG_MAX, INT64_MIN
     and UINT64_MAX included
   - to_long's clamping
   - truthiness of every kind
 */
-static void
+static
+void
 d_tests_template_values(void)
 {
     struct dj_ostream_value value = d_ostream_value_long(LONG_MIN);
@@ -233,12 +247,14 @@ d_tests_template_values(void)
 
 /*
 d_tests_template_specs
+  Tests d_ostream_spec_parse.
   Tests the following:
   - every part of a specification parses, in its place
   - a field, a stray character, a big width, a bad fill, an empty precision
     and an unknown conversion are refused, and leave the default
 */
-static void
+static
+void
 d_tests_template_specs(void)
 {
     struct dj_ostream_spec spec;
@@ -247,47 +263,69 @@ d_tests_template_specs(void)
                           "a specification's parts parse, and bad ones are "
                           "refused");
 
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "", 0u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "",
+                                                0u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.width == 0u) &&
+    D_TESTS_TEMPLATE_CHECK( (spec.width == 0u)                              &&
                             (spec.precision == D_OSTREAM_SPEC_NO_PRECISION) &&
                             (spec.fill == ' ') );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!csv:*^+#012.5x", 15u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!csv:*^+#012.5x",
+                                                15u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.convert == D_OSTREAM_CONVERT_CSV)         &&
-                            (spec.fill == '*')                              &&
-                            (spec.align == D_OSTREAM_ALIGN_CENTER)          &&
-                            (spec.sign == D_OSTREAM_SIGN_PLUS)              &&
+    D_TESTS_TEMPLATE_CHECK( (spec.convert == D_OSTREAM_CONVERT_CSV) &&
+                            (spec.fill == '*') &&
+                            (spec.align == D_OSTREAM_ALIGN_CENTER) &&
+                            (spec.sign == D_OSTREAM_SIGN_PLUS) &&
                             (spec.flags == (D_OSTREAM_SPEC_ALTERNATE |
-                                            D_OSTREAM_SPEC_ZERO))           &&
-                            (spec.width == 12u)                             &&
-                            (spec.precision == 5u)                          &&
+                                            D_OSTREAM_SPEC_ZERO)) &&
+                            (spec.width == 12u) &&
+                            (spec.precision == 5u) &&
                             (spec.type == 'x') );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":0>4", 4u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":0>4",
+                                                4u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.fill == '0') &&
+    D_TESTS_TEMPLATE_CHECK( (spec.fill == '0')                    &&
                             (spec.align == D_OSTREAM_ALIGN_RIGHT) &&
-                            (spec.width == 4u) &&
+                            (spec.width == 4u)                    &&
                             (spec.flags == 0u) );
 
     // refusals, each leaving the default
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":{w}", 4u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":{w}",
+                                                4u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":5q", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":5q",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":5000", 5u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":5000",
+                                                5u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":\t<5", 4u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":\t<5",
+                                                4u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, ":5.", 3u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                ":5.",
+                                                3u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "!yaml", 5u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "!yaml",
+                                                5u)
                            == D_OSTREAM_TEMPLATE_BAD_CONVERSION);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec, "x", 1u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
+                                                "x",
+                                                1u)
                            == D_OSTREAM_TEMPLATE_BAD_SPEC);
     D_TESTS_TEMPLATE_CHECK( (spec.width == 0u) &&
                             (spec.convert == D_OSTREAM_CONVERT_RAW) );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(NULL, "", 0u)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(NULL,
+                                                "",
+                                                0u)
                            == D_OSTREAM_TEMPLATE_INVALID);
 
     return;
@@ -295,134 +333,183 @@ d_tests_template_specs(void)
 
 /*
 d_tests_template_text
+  Tests text values under widths, precisions and conversions.
   Tests the following:
   - widths and alignment, by code points, UTF-8 included
   - precision cuts by code points, before conversion
   - every conversion's escapes, and CSV's quoting rule
   - a width counts what a conversion writes
 */
-static void
+static
+void
 d_tests_template_text(void)
 {
     d_tests_template_open("text and conversions",
                           "widths, precision and every conversion's escapes");
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("ab"),
-                                               ":5", "ab   "));
+                                               ":5",
+                                               "ab   "));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("ab"),
-                                               ":>5", "   ab"));
+                                               ":>5",
+                                               "   ab"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("ab"),
-                                               ":*^5", "*ab**"));
+                                               ":*^5",
+                                               "*ab**"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("abcdef"),
-                                               ":3", "abcdef"));
+                                               ":3",
+                                               "abcdef"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("caf\xC3\xA9"), ":>6", "  caf\xC3\xA9"));
+                               d_ostream_value_text("caf\xC3\xA9"),
+                               ":>6",
+                               "  caf\xC3\xA9"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("\xC3\xA9t\xC3\xA9s"), ":.2", "\xC3\xA9t"));
+                               d_ostream_value_text("\xC3\xA9t\xC3\xA9s"),
+                               ":.2",
+                               "\xC3\xA9t"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("abcdef"),
-                                               ":-<5.3", "abc--"));
+                                               ":-<5.3",
+                                               "abc--"));
 
     // JSON: quoted, escaped; a cut string stays a string
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("a\"b\\c\n\x01"), "!json",
-        "\"a\\\"b\\\\c\\n\\u0001\""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("a\"bcd"), "!json:.2", "\"a\\\"\""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("a\""), "!json:>8", "   \"a\\\"\""));
+                               d_ostream_value_text("a\"b\\c\n\x01"),
+                               "!json",
+                               "\"a\\\"b\\\\c\\n\\u0001\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("a\"bcd"),
+                                               "!json:.2",
+                                               "\"a\\\"\""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("a\""),
+                                               "!json:>8",
+                                               "   \"a\\\"\""));
 
     // CSV: quoted only when it must be
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("plain"),
-                                               "!csv", "plain"));
+                                               "!csv",
+                                               "plain"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("a,b"),
-                                               "!csv", "\"a,b\""));
+                                               "!csv",
+                                               "\"a,b\""));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("say \"hi\""), "!csv", "\"say \"\"hi\"\"\""));
+                               d_ostream_value_text("say \"hi\""),
+                               "!csv",
+                               "\"say \"\"hi\"\"\""));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text(" pad"),
-                                               "!csv", "\" pad\""));
+                                               "!csv",
+                                               "\" pad\""));
 
     // Markdown and XML
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("__cpp_x|*y*`z`\n"), "!md",
-        "\\_\\_cpp\\_x\\|\\*y\\*\\`z\\` "));
+                               d_ostream_value_text("__cpp_x|*y*`z`\n"),
+                               "!md",
+                               "\\_\\_cpp\\_x\\|\\*y\\*\\`z\\` "));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_text("<a href='x'>&\"\x02"), "!xml",
-        "&lt;a href=&#39;x&#39;&gt;&amp;&quot;\xEF\xBF\xBD"));
+                               d_ostream_value_text("<a href='x'>&\"\x02"),
+                               "!xml",
+                               "&lt;a href=&#39;x&#39;&gt;&amp;&quot;"
+                               "\xEF\xBF\xBD"));
 
     // NONE: empty, or JSON's null; raw text is untouched
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_none(),
-                                               ":3", "   "));
+                                               ":3",
+                                               "   "));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_none(),
-                                               "!json", "null"));
+                                               "!json",
+                                               "null"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("a\"<|"),
-                                               "!raw", "a\"<|"));
+                                               "!raw",
+                                               "a\"<|"));
 
     return;
 }
 
 /*
 d_tests_template_integers
+  Tests integer and boolean values under every specification.
   Tests the following:
   - the extremes of 64 bits, signed and unsigned, in every base
   - signs, the alternate prefix, zero padding after sign and prefix
   - booleans as words, as numbers and as JSON; JSON ignores the flags
 */
-static void
+static
+void
 d_tests_template_integers(void)
 {
     d_tests_template_open("integers and booleans",
                           "64-bit extremes in every base, signs and booleans");
 
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_int64(INT64_MIN),
+                                               "",
+                                               "-9223372036854775808"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_int64(INT64_MIN), "", "-9223372036854775808"));
+                               d_ostream_value_uint64(UINT64_MAX),
+                               "",
+                               "18446744073709551615"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_uint64(UINT64_MAX), "", "18446744073709551615"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
-        d_ostream_value_uint64(UINT64_MAX), ":#X", "0XFFFFFFFFFFFFFFFF"));
+                               d_ostream_value_uint64(UINT64_MAX),
+                               ":#X",
+                               "0XFFFFFFFFFFFFFFFF"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(5L),
-                                               ":#010b", "0b00000101"));
+                                               ":#010b",
+                                               "0b00000101"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(8L),
-                                               ":#o", "0o10"));
+                                               ":#o",
+                                               "0o10"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(-42L),
-                                               ":06", "-00042"));
+                                               ":06",
+                                               "-00042"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ":+", "+42"));
+                                               ":+",
+                                               "+42"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ": ", " 42"));
+                                               ": ",
+                                               " 42"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ":<6", "42    "));
+                                               ":<6",
+                                               "42    "));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ":^7", "  42   "));
+                                               ":^7",
+                                               "  42   "));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ":*<06", "42****"));
+                                               ":*<06",
+                                               "42****"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(0L),
-                                               ":x", "0"));
+                                               ":x",
+                                               "0"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(42L),
-                                               ":f", "42"));
+                                               ":f",
+                                               "42"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_long(-42L),
-                                               "!json:+#08x", "     -42"));
+                                               "!json:+#08x",
+                                               "     -42"));
 
     // booleans
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(1),
-                                               "", "true"));
+                                               "",
+                                               "true"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(0),
-                                               ":>7", "  false"));
+                                               ":>7",
+                                               "  false"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(1),
-                                               ":d", "1"));
+                                               ":d",
+                                               "1"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_bool(0),
-                                               "!json:d", "false"));
+                                               "!json:d",
+                                               "false"));
 
     return;
 }
 
 /*
 d_tests_template_reals
+  Tests real values, plain and as JSON.
   Tests the following:
   - styles and precision, signs and zero padding
   - JSON: the fewest digits that read back; nan and the infinities as null
   - non-finite values are never zero-padded
 */
-static void
+static
+void
 d_tests_template_reals(void)
 {
     d_tests_template_open("reals",
@@ -430,35 +517,47 @@ d_tests_template_reals(void)
                           "values");
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1.5),
-                                               "", "1.5"));
+                                               "",
+                                               "1.5"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1.5),
-                                               ":+08.2f", "+0001.50"));
+                                               ":+08.2f",
+                                               "+0001.50"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(-1.5),
-                                               ":08.1f", "-00001.5"));
+                                               ":08.1f",
+                                               "-00001.5"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(1234.5),
-                                               ":.2e", "1.23e+03"));
+                                               ":.2e",
+                                               "1.23e+03"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(0.1),
-                                               "!json", "0.1"));
+                                               "!json",
+                                               "0.1"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(NAN),
-                                               "!json", "null"));
+                                               "!json",
+                                               "null"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(-INFINITY),
-                                               "!json", "null"));
+                                               "!json",
+                                               "null"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(INFINITY),
-                                               ":06", "   inf"));
+                                               ":06",
+                                               "   inf"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(INFINITY),
-                                               ":+", "+inf"));
+                                               ":+",
+                                               "+inf"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_real(2.0),
-                                               ":^7", "   2   "));
+                                               ":^7",
+                                               "   2   "));
 
     return;
 }
 
 /*
 d_tests_template_random_integers
+  Tests random integers against snprintf.
   Tests the following:
   - 200000 random integers with random specifications agree with snprintf
 */
-static void
+static
+void
 d_tests_template_random_integers(void)
 {
     static const char TYPES[] = "dxXo";
@@ -474,25 +573,32 @@ d_tests_template_random_integers(void)
         const char     type  = TYPES[d_tests_template_next() % 4u];
         const unsigned width = (unsigned)(d_tests_template_next() % 24u);
         const unsigned flags = (unsigned)(d_tests_template_next() % 16u);
-        const int      sign  = (type == 'd') && ((flags & 1u) != 0u);
+        const int      sign  = ( (type == 'd') &&
+                                 ((flags & 1u) != 0u) );
         const int      left  = ((flags & 2u) != 0u);
-        const int      zero  = ((flags & 4u) != 0u) && (left == 0);
-        const int      alt   = ((flags & 8u) != 0u) && (type != 'o')
-                               && (type != 'd');
+        const int      zero  = ( ((flags & 4u) != 0u) &&
+                                 (left == 0) );
+        const int      alt   = ( ((flags & 8u) != 0u) &&
+                                 (type != 'o')        &&
+                                 (type != 'd') );
         char           spec[32];
         char           mine[128];
         char           theirs[128];
         char           format[32];
 
         // the value: signed for d, unsigned for the rest
-        snprintf(spec, sizeof(spec), ":%s%s%s%s%u%c",
+        snprintf(spec,
+                 sizeof(spec),
+                 ":%s%s%s%s%u%c",
                  left ? "<" : "",
                  sign ? "+" : "",
                  alt ? "#" : "",
                  zero ? "0" : "",
                  width,
                  type);
-        snprintf(format, sizeof(format), "%%%s%s%s%s%ull%c",
+        snprintf(format,
+                 sizeof(format),
+                 "%%%s%s%s%s%ull%c",
                  left ? "-" : "",
                  sign ? "+" : "",
                  alt ? "#" : "",
@@ -504,8 +610,12 @@ d_tests_template_random_integers(void)
         {
             const long long value = (long long)(int64_t)(bits >> shift);
 
-            snprintf(theirs, sizeof(theirs), format, value);
-            (void)d_tests_template_format(mine, sizeof(mine),
+            snprintf(theirs,
+                     sizeof(theirs),
+                     format,
+                     value);
+            (void)d_tests_template_format(mine,
+                                          sizeof(mine),
                                           d_ostream_value_int64(value),
                                           spec);
         }
@@ -514,20 +624,27 @@ d_tests_template_random_integers(void)
             const unsigned long long value =
                 (unsigned long long)(bits >> shift);
 
-            snprintf(theirs, sizeof(theirs), format, value);
-            (void)d_tests_template_format(mine, sizeof(mine),
+            snprintf(theirs,
+                     sizeof(theirs),
+                     format,
+                     value);
+            (void)d_tests_template_format(mine,
+                                          sizeof(mine),
                                           d_ostream_value_uint64(value),
                                           spec);
         }
 
         // printf writes 0 with '#x' as plain 0; this engine as 0x0
         if ( (alt != 0) &&
-             (strcmp(theirs + strspn(theirs, " 0"), "") == 0) )
+             (strcmp(theirs + strspn(theirs,
+                                     " 0"),
+                     "") == 0) )
         {
             continue;
         }
 
-        if (strcmp(mine, theirs) != 0)
+        if (strcmp(mine,
+                   theirs) != 0)
         {
             if (++failed <= 5u)
             {
@@ -548,11 +665,13 @@ d_tests_template_random_integers(void)
 
 /*
 d_tests_template_random_reals
+  Tests random doubles against snprintf.
   Tests the following:
   - 100000 random doubles with random styles, precisions, widths, signs and
     zero padding agree with snprintf in the C locale
 */
-static void
+static
+void
 d_tests_template_random_reals(void)
 {
     static const char STYLES[] = "feg";
@@ -582,23 +701,33 @@ d_tests_template_random_reals(void)
             value = (exponent < 0) ? (value / 10.0) : (value * 10.0);
         }
 
-        snprintf(spec, sizeof(spec), ":%s%s%u.%u%c",
+        snprintf(spec,
+                 sizeof(spec),
+                 ":%s%s%u.%u%c",
                  ((flags & 1u) != 0u) ? "+" : "",
                  ((flags & 2u) != 0u) ? "0" : "",
                  width,
                  precision,
                  style);
-        snprintf(format, sizeof(format), "%%%s%s%u.%u%c",
+        snprintf(format,
+                 sizeof(format),
+                 "%%%s%s%u.%u%c",
                  ((flags & 1u) != 0u) ? "+" : "",
                  ((flags & 2u) != 0u) ? "0" : "",
                  width,
                  precision,
                  style);
-        snprintf(theirs, sizeof(theirs), format, value);
-        (void)d_tests_template_format(mine, sizeof(mine),
-                                      d_ostream_value_real(value), spec);
+        snprintf(theirs,
+                 sizeof(theirs),
+                 format,
+                 value);
+        (void)d_tests_template_format(mine,
+                                      sizeof(mine),
+                                      d_ostream_value_real(value),
+                                      spec);
 
-        if (strcmp(mine, theirs) != 0)
+        if (strcmp(mine,
+                   theirs) != 0)
         {
             if (++failed <= 5u)
             {
@@ -623,11 +752,16 @@ static const char* const D_TESTS_TEMPLATE_FIELDS[] =
     "a", "b", "flag", "none", "width", "prec", "n"
 };
 
-/*
-d_tests_template_lookup
-  The harness's fields, by name.
-*/
-static int32_t
+/**
+ * @brief Looks up one of the harness's fields by name.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _name     the field's name, not terminated.
+ * @param[in] _size     the name's length.
+ * @return the field's index; -1 for a name the harness does not have.
+ */
+static
+int32_t
 d_tests_template_lookup(
     void*       _context,
     const char* _name,
@@ -642,7 +776,9 @@ d_tests_template_lookup(
     for (size_t i = 0u; i < count; ++i)
     {
         if ( (strlen(D_TESTS_TEMPLATE_FIELDS[i]) == _size) &&
-             (memcmp(D_TESTS_TEMPLATE_FIELDS[i], _name, _size) == 0) )
+             (memcmp(D_TESTS_TEMPLATE_FIELDS[i],
+                     _name,
+                     _size) == 0) )
         {
             return (int32_t)i;
         }
@@ -659,12 +795,21 @@ struct dj_tests_template_state
     size_t calls;
 };
 
-/*
-d_tests_template_resolve
-  The harness's values: a is "alpha", b is 42, flag is the state's, none is
-NONE, width is 8, prec is 2, n is -7; stop_at stops at that field.
-*/
-static int32_t
+/**
+ * @brief Gives the harness's value of a field.
+ *
+ * @param[in,out] _context  the struct dj_tests_template_state, whose calls it
+ *                          counts.
+ * @param[in]     _field    the field's index.
+ * @param[out]    _value    receives the value.
+ * @return 1 with the value; 0 to stop the run.
+ *
+ * a is "alpha", b is 42, flag is the state's, none is NONE, width is 8, prec is
+ * 2 and n is -7. The field stop_at names stops the run, as does one the harness
+ * does not have.
+ */
+static
+int32_t
 d_tests_template_resolve(
     void*                    _context,
     uint32_t                 _field,
@@ -696,12 +841,18 @@ d_tests_template_resolve(
     return 1;
 }
 
-/*
-d_tests_template_run
-  Compiles and runs a template into a buffer; returns the buffer, or a
-marker naming the compile status.
-*/
-static const char*
+/**
+ * @brief Compiles a template and runs it into a buffer.
+ *
+ * @param[out] _buffer  receives the text.
+ * @param[in]  _size    how many bytes _buffer holds.
+ * @param[in]  _source  the template's text.
+ * @param[in]  _flag    the value of the field flag.
+ * @return _buffer; or, when the template does not compile, the name of its
+ *         status.
+ */
+static
+const char*
 d_tests_template_run(
     char*       _buffer,
     size_t      _size,
@@ -731,7 +882,11 @@ d_tests_template_run(
         return d_ostream_template_status_name(error.status);
     }
 
-    (void)d_ostream_init_fixed(&os, &fixed, _buffer, _size, 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _buffer,
+                               _size,
+                               1);
     (void)d_ostream_template_render(&os,
                                     &compiled,
                                     d_tests_template_resolve,
@@ -741,11 +896,16 @@ d_tests_template_run(
     return _buffer;
 }
 
-/*
-d_tests_template_renders
-  Whether a template runs to the text expected.
-*/
-static int
+/**
+ * @brief Whether a template runs to the text expected.
+ *
+ * @param[in] _source    the template's text.
+ * @param[in] _flag      the value of the field flag.
+ * @param[in] _expected  the text expected.
+ * @return 1 when it does, else 0.
+ */
+static
+int
 d_tests_template_renders(
     const char* _source,
     int         _flag,
@@ -758,7 +918,8 @@ d_tests_template_renders(
                                            _source,
                                            _flag);
 
-    if (strcmp(got, _expected) != 0)
+    if (strcmp(got,
+               _expected) != 0)
     {
         (void)d_test_suite_note(d_tests_template_suite,
                                 "[%s] flag %d: got [%s], expected [%s]",
@@ -773,11 +934,16 @@ d_tests_template_renders(
     return 1;
 }
 
-/*
-d_tests_template_compile_errors
-  Whether a template fails to compile with a status at an offset.
-*/
-static int
+/**
+ * @brief Whether a template fails to compile with a status at an offset.
+ *
+ * @param[in] _source  the template's text.
+ * @param[in] _status  the compile status expected.
+ * @param[in] _offset  the offset expected.
+ * @return 1 when it does, else 0.
+ */
+static
+int
 d_tests_template_fails(
     const char* _source,
     int32_t     _status,
@@ -816,44 +982,64 @@ d_tests_template_fails(
 
 /*
 d_tests_template_templates
+  Tests compiled templates, fields and blocks.
   Tests the following:
   - literals, escaped braces, fields with conversions and specifications
   - widths and precisions from fields
   - blocks: ?, ^, {:}, nesting, {/name}
 */
-static void
+static
+void
 d_tests_template_templates(void)
 {
     d_tests_template_open("templates",
                           "literals, fields, widths from fields and blocks");
 
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("", 0, ""));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("plain text", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("",
+                                                    0,
+                                                    ""));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("plain text",
+                                                    0,
                                                     "plain text"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{{a}} {a}}}", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{{a}} {a}}}",
+                                                    0,
                                                     "{a} alpha}"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("[{a:>{width}}|{b:04}]", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("[{a:>{width}}|{b:04}]",
+                                                    0,
                                                     "[   alpha|0042]"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("[{a:.{prec}}]", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("[{a:.{prec}}]",
+                                                    0,
                                                     "[al]"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{a!json}: {none!json}", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{a!json}: {none!json}",
+                                                    0,
                                                     "\"alpha\": null"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{n:{a}}", 0, "-7"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{n:{a}}",
+                                                    0,
+                                                    "-7"));
 
     // blocks
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{?flag}yes{/}>", 1,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{?flag}yes{/}>",
+                                                    1,
                                                     "<yes>"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{?flag}yes{/}>", 0,
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{?flag}yes{/}>",
+                                                    0,
                                                     "<>"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{?flag}y{:}n{/flag}>",
-                                                    0, "<n>"));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{^flag}y{:}n{/}>", 0,
+                                                    0,
+                                                    "<n>"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("<{^flag}y{:}n{/}>",
+                                                    0,
                                                     "<y>"));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_renders(
-        "{?a}A{?none}N{:}{^flag}F{/}{/}{:}x{/}.", 0, "AF."));
+                               "{?a}A{?none}N{:}{^flag}F{/}{/}{:}x{/}.",
+                               0,
+                               "AF."));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_renders(
-        "{?a}A{?none}N{:}{^flag}F{/}{/}{:}x{/}.", 1, "A."));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{?b}{b}{/}{?n}{n}{/}", 0,
+                               "{?a}A{?none}N{:}{^flag}F{/}{/}{:}x{/}.",
+                               1,
+                               "A."));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_renders("{?b}{b}{/}{?n}{n}{/}",
+                                                    0,
                                                     "42-7"));
 
     return;
@@ -861,13 +1047,15 @@ d_tests_template_templates(void)
 
 /*
 d_tests_template_errors
+  Tests every compile error, at its offset.
   Tests the following:
   - every compile error, at its offset: stray and unclosed braces, empty and
     malformed tags, unknown fields (in a value, a width, a block), unknown
     conversions, bad specifications, unbalanced and misnamed blocks, a second
     {:}, nesting past D_CFG_OSTREAM_TEMPLATE_DEPTH
 */
-static void
+static
+void
 d_tests_template_errors(void)
 {
     d_tests_template_open("template errors",
@@ -885,12 +1073,18 @@ d_tests_template_errors(void)
     D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("x{ a}",
                                                   D_OSTREAM_TEMPLATE_SYNTAX,
                                                   1u));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("x{zz}",
-        D_OSTREAM_TEMPLATE_UNKNOWN_FIELD, 2u));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("{a:{zz}}",
-        D_OSTREAM_TEMPLATE_UNKNOWN_FIELD, 3u));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("{a!yaml}",
-        D_OSTREAM_TEMPLATE_BAD_CONVERSION, 2u));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails(
+                               "x{zz}",
+                               D_OSTREAM_TEMPLATE_UNKNOWN_FIELD,
+                               2u));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails(
+                               "{a:{zz}}",
+                               D_OSTREAM_TEMPLATE_UNKNOWN_FIELD,
+                               3u));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails(
+                               "{a!yaml}",
+                               D_OSTREAM_TEMPLATE_BAD_CONVERSION,
+                               2u));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("{a:5q}",
                                                   D_OSTREAM_TEMPLATE_BAD_SPEC,
                                                   4u));
@@ -915,17 +1109,22 @@ d_tests_template_errors(void)
     D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("{?}",
                                                   D_OSTREAM_TEMPLATE_SYNTAX,
                                                   0u));
-    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails("{?zz}",
-        D_OSTREAM_TEMPLATE_UNKNOWN_FIELD, 2u));
     D_TESTS_TEMPLATE_CHECK(d_tests_template_fails(
-        "{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}",
-        D_OSTREAM_TEMPLATE_NESTING, 64u));
+                               "{?zz}",
+                               D_OSTREAM_TEMPLATE_UNKNOWN_FIELD,
+                               2u));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_fails(
+                               "{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}{?a}"
+                               "{?a}{?a}{?a}{?a}{?a}{?a}",
+                               D_OSTREAM_TEMPLATE_NESTING,
+                               64u));
 
     return;
 }
 
 /*
 d_tests_template_limits
+  Tests the engine's limits and its NULL arguments.
   Tests the following:
   - a template too large reports the operations it needs, and compiles none
   - a null source is an empty template; a null template is INVALID; a null
@@ -934,7 +1133,8 @@ d_tests_template_limits
     a null resolver or stream renders nothing
   - an unknown status has a name
 */
-static void
+static
+void
 d_tests_template_limits(void)
 {
     struct dj_ostream_template_op    ops[4];
@@ -950,47 +1150,84 @@ d_tests_template_limits(void)
                           "lookup");
 
     // too large: the room it needs is reported
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled, ops, 4u,
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
+                                                      ops,
+                                                      4u,
                                                       "{a}-{b}-{a}-{b}",
                                                       d_tests_template_lookup,
-                                                      NULL, &error)
+                                                      NULL,
+                                                      &error)
                            == D_OSTREAM_TEMPLATE_CAPACITY);
     D_TESTS_TEMPLATE_CHECK( (error.needed == 7u) &&
                             (compiled.count == 0u) );
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled, ops, 4u,
-                                                      NULL, NULL, NULL, NULL)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
+                                                      ops,
+                                                      4u,
+                                                      NULL,
+                                                      NULL,
+                                                      NULL,
+                                                      NULL)
                            == D_OSTREAM_TEMPLATE_OK);
     D_TESTS_TEMPLATE_CHECK(compiled.count == 0u);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(NULL, ops, 4u, "", NULL,
-                                                      NULL, &error)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(NULL,
+                                                      ops,
+                                                      4u,
+                                                      "",
+                                                      NULL,
+                                                      NULL,
+                                                      &error)
                            == D_OSTREAM_TEMPLATE_INVALID);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled, ops, 4u, "{a}",
-                                                      NULL, NULL, &error)
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
+                                                      ops,
+                                                      4u,
+                                                      "{a}",
+                                                      NULL,
+                                                      NULL,
+                                                      &error)
                            == D_OSTREAM_TEMPLATE_UNKNOWN_FIELD);
 
     // a resolver that stops: INVALID on the stream, the text before kept
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled, ops, 4u,
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
+                                                      ops,
+                                                      4u,
                                                       "ok {b} {a}",
                                                       d_tests_template_lookup,
-                                                      NULL, &error)
+                                                      NULL,
+                                                      &error)
                            == D_OSTREAM_TEMPLATE_OK);
     state.flag    = 0;
     state.stop_at = 0;
     state.calls   = 0u;
     // filled first, so the text kept is terminated by the stream, not by luck
-    memset(buffer, 'X', sizeof(buffer));
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os, &compiled,
+    memset(buffer,
+           'X',
+           sizeof(buffer));
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os,
+                                                     &compiled,
                                                      d_tests_template_resolve,
                                                      &state) == 0);
     D_TESTS_TEMPLATE_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
     (void)d_ostream_close(&os);
-    D_TESTS_TEMPLATE_CHECK(strcmp(buffer, "ok 42 ") == 0);
+    D_TESTS_TEMPLATE_CHECK(strcmp(buffer,
+                                  "ok 42 ") == 0);
     D_TESTS_TEMPLATE_CHECK(state.calls == 2u);
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os, &compiled, NULL,
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os,
+                                                     &compiled,
+                                                     NULL,
                                                      NULL) == 0);
-    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(NULL, &compiled, NULL,
+    D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(NULL,
+                                                     &compiled,
+                                                     NULL,
                                                      NULL) == 0);
     D_TESTS_TEMPLATE_CHECK(strcmp(d_ostream_template_status_name(99),
                                   "unknown") == 0);
@@ -1009,11 +1246,13 @@ d_tests_template_all(
 {
     d_tests_template_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "ostream_template");
+    (void)d_test_suite_module(_suite,
+                              "ostream_template");
     (void)d_test_suite_describe(_suite,
                                 "the template engine: values, formatting, "
                                 "conversions, compiling and running");
-    (void)d_test_suite_block(_suite, "ostream_template.h");
+    (void)d_test_suite_block(_suite,
+                             "ostream_template.h");
 
     d_tests_template_values();
     d_tests_template_specs();

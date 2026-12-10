@@ -153,58 +153,58 @@ bool tests_concept_applicable_with()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec applicative_applicable_block()
+dt::DBlockSpec applicative_applicable_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0. is_applicable";
     block.descriptor =
         "ap well-formedness: positives, non-callable, cross-kind negatives";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "applicable: box positive",
         "ap(box<fn>, box<arg>) is well-formed",
         &tests_applicable_box_positive });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "applicable: ident positive",
         "ap(ident<fn>, ident<arg>) is well-formed",
         &tests_applicable_ident_positive });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "not applicable: int/int",
         "neither operand an applicative",
         &tests_applicable_int_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "not applicable: wrapped non-function",
         "ap(box<int>, box<int>) - value not callable",
         &tests_applicable_wrapped_nonfunc });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "not applicable: non-applicative arg",
         "ap(box<fn>, int)",
         &tests_applicable_arg_nonapplicative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "not applicable: non-applicative fn pos",
         "ap(int, box<arg>)",
         &tests_applicable_first_nonapplicative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "not applicable: mismatched kinds",
         "ap(box<fn>, ident<arg>) - must be same applicative",
         &tests_applicable_mismatched_kinds });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicable_v shorthand",
         "is_applicable_v agrees with is_applicable<>::value (C++14+)",
         &tests_is_applicable_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "applicable_with concept",
         "applicable_with satisfied by valid pairing only (C++20)",
         &tests_concept_applicable_with });

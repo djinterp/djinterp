@@ -234,7 +234,7 @@ bool tests_concept_variadic_event_type();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required, which is what lets the
 //  aggregate runner include every suite header in one TU.
 // =========================================================================
@@ -242,15 +242,15 @@ bool tests_concept_variadic_event_type();
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec event_common_spec()
+dt::DModuleSpec event_common_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "event_common",
         "Event foundations: the verdict set, tag detection, the "
         "index-sequence and tuple-apply utilities, event traits, the "
         "declaration macros, and the C++20 concept layer.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verdict",
                 "The verdict set P: the scoped enum and consumed().",
                 {
@@ -268,7 +268,7 @@ dt::module_spec event_common_spec()
                       &tests_consumed_consistency },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "Event-tag detection: payload spellings, names, is_tuple.",
                 {
@@ -292,7 +292,7 @@ dt::module_spec event_common_spec()
                       &tests_is_tuple },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "index_apply",
                 "The index_sequence polyfill and the tuple-apply utilities.",
                 {
@@ -313,7 +313,7 @@ dt::module_spec event_common_spec()
                       &tests_apply_tuple_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "event_traits: payload, arity, has_name / has_args.",
                 {
@@ -337,7 +337,7 @@ dt::module_spec event_common_spec()
                       &tests_event_traits_legacy_and_both },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "macros",
                 "The D_EVENT / D_EVENT_EMPTY declaration macros.",
                 {
@@ -365,7 +365,7 @@ dt::module_spec event_common_spec()
                       &tests_d_event_namespace },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 concept layer (vacuous pass where concepts are absent).",
                 {

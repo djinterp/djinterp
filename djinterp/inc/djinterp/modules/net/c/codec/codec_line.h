@@ -14,11 +14,31 @@
 * nothing itself: a module asks it for a line, and when none is whole, asks
 * where to read the next bytes to and reads them through its own transport.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_line.h"
+*     struct dj_pack_text cursor = text, line;
+*     while (d_net_line_next(&cursor, &line))
+*         ...
+*   or, reading through its own transport, a dj_net_line_buffer:
+* d_net_line_buffer_find for a whole line, and when it answers D_NET_LINE_MORE,
+* d_net_line_buffer_room to read into and d_net_line_buffer_commit for what
+* came.
+*
+* OPTIONS
+* -------
+*   None: whether a bare LF may end a line is the caller's protocol's rule; each
+* found line says whether CR LF ended it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -41,14 +61,14 @@ TABLE OF CONTENTS
     3.  Bytes
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_LINE_H
-#define DJINTERP_C_NET_CODEC_CODEC_LINE_H 1
+#ifndef DJINTERP_C_NET_CODEC_LINE_H
+#define DJINTERP_C_NET_CODEC_LINE_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
 
 
 D_EXTERN_C_BEGIN
@@ -91,11 +111,13 @@ struct dj_net_line
  *         none has arrived, `_from` is past the text, or an argument is
  *         missing.
  */
-bool d_net_line_find(
+bool
+d_net_line_find(
     struct dj_pack_text _text,
     size_t              _from,
     struct dj_net_line* _out
 );
+
 /**
  * @brief Takes the next line of a whole text, and moves past it.
  *
@@ -109,10 +131,12 @@ bool d_net_line_find(
  * @return `true` with a line; `false` when the cursor is empty, or an
  *         argument is missing.
  */
-bool d_net_line_next(
+bool
+d_net_line_next(
     struct dj_pack_text* _cursor,
     struct dj_pack_text* _out_line
 );
+
 /**
  * @brief The text without the CR and LF bytes that end it, however many.
  *
@@ -121,7 +145,8 @@ bool d_net_line_next(
  * @param[in] _text  the text; one that is `NULL` comes back as it went.
  * @return the part of `_text` before its trailing CR and LF bytes.
  */
-struct dj_pack_text d_net_line_chomp(
+struct dj_pack_text
+d_net_line_chomp(
     struct dj_pack_text _text
 );
 
@@ -141,10 +166,13 @@ struct dj_pack_text d_net_line_chomp(
 // a break and is not clean:
 //   has_break  whether the text holds a CR or an LF
 //   is_clean   whether it holds no CR, no LF, and no NUL
-bool d_net_line_has_break(
+bool
+d_net_line_has_break(
     struct dj_pack_text _text
 );
-bool d_net_line_is_clean(
+
+bool
+d_net_line_is_clean(
     struct dj_pack_text _text
 );
 
@@ -197,10 +225,12 @@ enum dj_net_line_found
  * @param[in]  _capacity  the storage's size; at least 2, so that a line's
  *                        CR LF fits.
  */
-void d_net_line_buffer_init(
+void
+d_net_line_buffer_init(
     struct dj_net_line_buffer* _buffer,
     size_t                     _capacity
 );
+
 /**
  * @brief Finds the first line among the bytes held.
  *
@@ -212,11 +242,13 @@ void d_net_line_buffer_init(
  * @return D_NET_LINE_FOUND with a line; D_NET_LINE_MORE or D_NET_LINE_FULL,
  *         leaving `_out` alone, when no LF has arrived.
  */
-enum dj_net_line_found d_net_line_buffer_find(
+enum dj_net_line_found
+d_net_line_buffer_find(
     struct dj_net_line_buffer* _buffer,
     const char*                _storage,
     struct dj_net_line*        _out
 );
+
 /**
  * @brief Takes what is held of a line not yet whole, all but a CR that ends
  *        it, which may be the first half of the line's CR LF.
@@ -226,7 +258,8 @@ enum dj_net_line_found d_net_line_buffer_find(
  * @return the bytes taken, borrowing `_storage` until the next
  *         d_net_line_buffer_room().
  */
-struct dj_pack_text d_net_line_buffer_spill(
+struct dj_pack_text
+d_net_line_buffer_spill(
     struct dj_net_line_buffer* _buffer,
     const char*                _storage
 );
@@ -245,31 +278,47 @@ struct dj_pack_text d_net_line_buffer_spill(
  *       call is invalid.
  * @return where the free bytes begin, in `_storage`.
  */
-char* d_net_line_buffer_room(
+char*
+d_net_line_buffer_room(
     struct dj_net_line_buffer* _buffer,
     char*                      _storage,
     size_t*                    _room
 );
+
 // the bytes held - O(1), never fail. `commit` adds the `_count` bytes a read
 // put in the room, no more than it gave; `held` is the bytes not consumed,
 // borrowing the storage, and `pending` their count; `consume` drops the
 // first `_count` of them, no more than are held; `clear` drops them all.
-void d_net_line_buffer_commit(
+void
+d_net_line_buffer_commit(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 );
-struct dj_pack_text d_net_line_buffer_held(
+
+struct dj_pack_text
+d_net_line_buffer_held(
     const struct dj_net_line_buffer* _buffer,
     const char*                      _storage
 );
-size_t d_net_line_buffer_pending(
+
+size_t
+d_net_line_buffer_pending(
     const struct dj_net_line_buffer* _buffer
 );
-void d_net_line_buffer_consume(
+
+void
+d_net_line_buffer_consume(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 );
-void d_net_line_buffer_clear(
+
+/**
+ * @brief Discards everything the buffer holds; its capacity stays.
+ *
+ * @param[in,out] _buffer  the buffer; NULL is ignored.
+ */
+void
+d_net_line_buffer_clear(
     struct dj_net_line_buffer* _buffer
 );
 
@@ -277,4 +326,4 @@ void d_net_line_buffer_clear(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_LINE_H
+#endif  // DJINTERP_C_NET_CODEC_LINE_H

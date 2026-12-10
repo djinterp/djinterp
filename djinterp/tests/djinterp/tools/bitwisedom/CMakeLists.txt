@@ -28,16 +28,66 @@
 #     cli_*              the command line, by transcript: each file in cli/
 #                        is commands run one after another in a directory of
 #                        their own, and what each writes and exits with
-#                        (check_cli.cmake)
 #
+#   Every test but the model's is a run of bitwisedom_checks, a runner on
+# DTest's C face (checks.h) that starts the programs - bitwisedom-gen, the
+# compiler, a self-test, bitwisedom - and compares what they write: a test
+# passes by its exit status, and a difference is DTest's note, line by line.
+# DTest's update mode, the runner's `--update`, rewrites a transcript that
+# differs, its output lines only, and fails the run, noted "updated": run a
+# cli_* test's command, as `ctest -V` prints it, with `--update` added.
 #   The window's test, ui_smoke, is build/ui's, beside the window: it needs
 # uxoxo, which the djinterp tree does not.
 #
 # path:      /tests/djinterp/tools/bitwisedom/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.11.04
+#                                                            revised: 2026.12.07
 #*******************************************************************************
+
+#-------------------------------------------------------------------------------
+# the checks' runner, on DTest's C face
+#-------------------------------------------------------------------------------
+# DTest's C face and what it calls beyond the runtime's portable forms and
+# filesys, which the kit links, are the lists DTest keeps beside its library
+# (test_sources.cmake); the runner is C at djinterp's floor
+include("${DJINTERP_ROOT}/build/cmake/djinterp/test_sources.cmake")
+find_package(Threads)
+
+add_executable(bitwisedom_checks
+    checks.c
+    checks_builds.c
+    checks_cli.c
+    checks_runner.c
+    ${DJINTERP_C_TEST_SOURCES}
+    ${DJINTERP_C_TEST_REACHED_SOURCES})
+bitwisedom_output(bitwisedom_checks)
+target_link_libraries(bitwisedom_checks PRIVATE djinterp::headers djinterp::cli)
+set_target_properties(bitwisedom_checks PROPERTIES
+    C_STANDARD          99
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS        OFF)
+
+if(Threads_FOUND)
+    target_link_libraries(bitwisedom_checks PRIVATE Threads::Threads)
+endif()
+
+if(MSVC)
+    target_compile_options(bitwisedom_checks PRIVATE /utf-8)
+
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+        target_compile_options(bitwisedom_checks PRIVATE /Zc:preprocessor)
+    endif()
+else()
+    target_compile_options(bitwisedom_checks PRIVATE
+                           -Wall -Wextra -pedantic -Werror=undef)
+
+    if(UNIX AND NOT APPLE)
+        target_compile_definitions(bitwisedom_checks PRIVATE
+                                   _XOPEN_SOURCE=700)
+    endif()
+endif()
+
 
 #-------------------------------------------------------------------------------
 # the model, at every level
@@ -129,22 +179,17 @@ array words a width of their own, and its tests a suffix.
 function(bitwisedom_header_tests _name)
     cmake_parse_arguments(_arg "RUN" "SHEET;WORD" "LEVELS" ${ARGN})
 
-    set(_source "-DEXAMPLE=${_name}")
+    set(_source "EXAMPLE=${_name}")
     set(_suffix "")
-    set(_options "-DRUN=${_arg_RUN}")
-    set(_passes "self-test compiled")
+    set(_options "RUN=${_arg_RUN}")
 
     if(_arg_SHEET)
-        set(_source "-DSHEET=${_arg_SHEET}")
+        set(_source "SHEET=${_arg_SHEET}")
     endif()
 
     if(_arg_WORD)
         set(_suffix "_w${_arg_WORD}")
-        list(APPEND _options "-DWORD=${_arg_WORD}")
-    endif()
-
-    if(_arg_RUN)
-        set(_passes "self-test compiled and ran")
+        list(APPEND _options "WORD=${_arg_WORD}")
     endif()
 
     foreach(_entry ${_levels})
@@ -185,21 +230,18 @@ function(bitwisedom_header_tests _name)
             set(_test header_${_name}${_suffix}_${_level}_${_form})
 
             add_test(NAME ${_test}
-                     COMMAND "${CMAKE_COMMAND}"
-                             "-DGEN=$<TARGET_FILE:bitwisedom-gen>"
-                             "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+                     COMMAND bitwisedom_checks header
+                             "GEN=$<TARGET_FILE:bitwisedom-gen>"
+                             "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
                              "${_source}"
                              ${_options}
-                             "-DLEVEL=${_level}"
-                             "-DFORM=${_form}"
-                             "-DLANGUAGE=${_language}"
-                             "-DCOMPILER=${_compiler}"
-                             "-DFLAG=${_flag}"
-                             "-DSTYLE=${_style}"
-                             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/headers"
-                             -P "${CMAKE_CURRENT_LIST_DIR}/check_header.cmake")
-            set_tests_properties(${_test} PROPERTIES
-                PASS_REGULAR_EXPRESSION "${_passes}")
+                             "LEVEL=${_level}"
+                             "FORM=${_form}"
+                             "LANGUAGE=${_language}"
+                             "COMPILER=${_compiler}"
+                             "FLAG=${_flag}"
+                             "STYLE=${_style}"
+                             "WORK=${CMAKE_CURRENT_BINARY_DIR}/headers")
         endforeach()
     endforeach()
 endfunction()
@@ -249,14 +291,11 @@ foreach(_file ${_large_files} ${_test_sheets})
     string(REGEX REPLACE "[.]bitfield[.]json$" "" _name "${_name}")
 
     add_test(NAME bitfield_${_name}
-             COMMAND "${CMAKE_COMMAND}"
-                     "-DGEN=$<TARGET_FILE:bitwisedom-gen>"
-                     "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
-                     "-DFILE=${_file}"
-                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/bitfields"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/check_bitfield.cmake")
-    set_tests_properties(bitfield_${_name} PROPERTIES
-        PASS_REGULAR_EXPRESSION "is the bitfield it writes back")
+             COMMAND bitwisedom_checks bitfield
+                     "GEN=$<TARGET_FILE:bitwisedom-gen>"
+                     "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+                     "FILE=${_file}"
+                     "WORK=${CMAKE_CURRENT_BINARY_DIR}/bitfields")
 endforeach()
 
 
@@ -287,17 +326,14 @@ endif()
 
 foreach(_example ${_platform_examples})
     add_test(NAME platform_${_example}
-             COMMAND "${CMAKE_COMMAND}"
-                     "-DGEN=$<TARGET_FILE:bitwisedom-gen>"
-                     "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
-                     "-DEXAMPLE=${_example}"
-                     "-DCHECK=${CMAKE_CURRENT_LIST_DIR}/platform/${_example}.c"
-                     "-DCOMPILER=${CMAKE_C_COMPILER}"
-                     "-DSTYLE=${_style}"
-                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/platform"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/check_platform.cmake")
-    set_tests_properties(platform_${_example} PROPERTIES
-        PASS_REGULAR_EXPRESSION "agrees with the platform's headers")
+             COMMAND bitwisedom_checks platform
+                     "GEN=$<TARGET_FILE:bitwisedom-gen>"
+                     "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+                     "EXAMPLE=${_example}"
+                     "CHECK=${CMAKE_CURRENT_LIST_DIR}/platform/${_example}.c"
+                     "COMPILER=${CMAKE_C_COMPILER}"
+                     "STYLE=${_style}"
+                     "WORK=${CMAKE_CURRENT_BINARY_DIR}/platform")
 endforeach()
 
 
@@ -310,13 +346,10 @@ set(_transcripts
 
 foreach(_transcript ${_transcripts})
     add_test(NAME cli_${_transcript}
-             COMMAND "${CMAKE_COMMAND}"
-                     "-DBITWISEDOM=$<TARGET_FILE:bitwisedom>"
-                     "-DBITWISEDOM_GEN=$<TARGET_FILE:bitwisedom-gen>"
-                     "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
-                     "-DTRANSCRIPT=${CMAKE_CURRENT_LIST_DIR}/cli/${_transcript}.txt"
-                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli/${_transcript}"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/check_cli.cmake")
-    set_tests_properties(cli_${_transcript} PROPERTIES
-        PASS_REGULAR_EXPRESSION "transcript passed")
+             COMMAND bitwisedom_checks cli
+                     "BITWISEDOM=$<TARGET_FILE:bitwisedom>"
+                     "BITWISEDOM_GEN=$<TARGET_FILE:bitwisedom-gen>"
+                     "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+                     "TRANSCRIPT=${CMAKE_CURRENT_LIST_DIR}/cli/${_transcript}.txt"
+                     "WORK=${CMAKE_CURRENT_BINARY_DIR}/cli/${_transcript}")
 endforeach()

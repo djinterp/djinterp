@@ -123,9 +123,9 @@ bool keylist_equal()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_compare_keylist_block()
+::djinterp::test::DBlockSpec option_set_compare_keylist_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "I+II. key lists + operations";
     b.descriptor = "key_list / option_set_keys and value_in_pack / key_list_subset / key_list_equal";
     b.tests = {

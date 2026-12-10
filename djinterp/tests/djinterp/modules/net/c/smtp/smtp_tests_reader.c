@@ -12,9 +12,10 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
@@ -27,19 +28,20 @@
 d_tests_smtp_line_is
   Reads one line, which must come back as `_status` holding `_expected`.
 */
-static bool
+static
+bool
 d_tests_smtp_line_is(
     struct dj_smtp_reader* _reader,
     enum dj_smtp_error     _status,
-    const char*           _expected
+    const char*            _expected
 )
 {
     char                    line[16] = { 0 };
     size_t                  length   = 99u;
     const enum dj_smtp_error read     = d_smtp_reader_line(_reader,
-                                                          line,
-                                                          sizeof(line),
-                                                          &length);
+                                                           line,
+                                                           sizeof(line),
+                                                           &length);
 
     return ( (read == _status)             &&
              (length == strlen(_expected)) &&
@@ -55,7 +57,8 @@ started again over `_connection`, it has forgotten the last line's
 terminator and holds nothing.
 */
 static
-bool d_tests_smtp_reader_ends(
+bool
+d_tests_smtp_reader_ends(
     struct dj_smtp_reader*    _reader,
     struct dj_net_connection* _connection
 )
@@ -79,6 +82,7 @@ bool d_tests_smtp_reader_ends(
 
 /*
 d_tests_smtp_reader_lines
+  Reader, lines.
   Tests the following:
   - lines arriving a byte a read come back whole, terminators removed
   - CRLF and a bare LF both end a line, and `crlf` tells which
@@ -88,7 +92,8 @@ d_tests_smtp_reader_lines
   - a reader started again forgets the last line's terminator and holds
     nothing
 */
-bool d_tests_smtp_reader_lines(
+bool
+d_tests_smtp_reader_lines(
     struct dj_test_suite* _suite
 )
 {
@@ -158,7 +163,8 @@ d_tests_smtp_edge
 reader's buffer, and whose second is the LF that ends it and one more line.
 */
 static
-struct dj_tests_net_peer* d_tests_smtp_edge(
+struct dj_tests_net_peer*
+d_tests_smtp_edge(
     size_t _count
 )
 {
@@ -192,11 +198,12 @@ d_tests_smtp_edge_line
   Reads the edge peer's long line into `_capacity` bytes: its status, its
 length, and whether the line after it is still found.
 */
-static bool
+static
+bool
 d_tests_smtp_edge_line(
-    size_t            _capacity,
+    size_t             _capacity,
     enum dj_smtp_error _status,
-    size_t            _length
+    size_t             _length
 )
 {
     static char              line[D_SMTP_READER_BUFFER + 8u] = { 0 };
@@ -234,11 +241,12 @@ reader's buffer - into `_capacity` bytes of the heap, which hold no more:
 its status, its length, whether what was kept is all 'b's, and whether the
 line after it is still found.
 */
-static bool
+static
+bool
 d_tests_smtp_spilled_line(
-    size_t            _capacity,
+    size_t             _capacity,
     enum dj_smtp_error _status,
-    size_t            _length
+    size_t             _length
 )
 {
     static char              bytes[D_SMTP_READER_BUFFER] = { 0 };
@@ -297,6 +305,7 @@ d_tests_smtp_spilled_line(
 
 /*
 d_tests_smtp_reader_limits
+  Reader, limits.
   Tests the following:
   - a line longer than the caller's buffer is LINE_TOO_LONG, holds its
     beginning, and is consumed whole, so the next line is found
@@ -307,7 +316,8 @@ d_tests_smtp_reader_limits
     buffer holds them, and up to its end when it does not
   - a bare CR inside a line is kept
 */
-bool d_tests_smtp_reader_limits(
+bool
+d_tests_smtp_reader_limits(
     struct dj_test_suite* _suite
 )
 {
@@ -382,7 +392,8 @@ without a connection refuses to read, and keeps no cause: nothing failed
 beneath it.
 */
 static
-bool d_tests_smtp_reader_refusals(
+bool
+d_tests_smtp_reader_refusals(
     struct dj_smtp_reader* _reader
 )
 {
@@ -425,12 +436,13 @@ d_tests_smtp_reader_cause
 read with `_status`, giving up `_held` and holding nothing more, and keep
 `_cause` until it starts again.
 */
-static bool
+static
+bool
 d_tests_smtp_reader_cause(
-    const char*       _script,
-    bool              _lies,
+    const char*        _script,
+    bool               _lies,
     enum dj_smtp_error _status,
-    const char*       _held,
+    const char*        _held,
     enum dj_net_error  _cause
 )
 {
@@ -465,6 +477,7 @@ d_tests_smtp_reader_cause(
 
 /*
 d_tests_smtp_reader_failures
+  Reader, failures.
   Tests the following:
   - a peer that stalls mid-line times out: TIMED_OUT, the part of the line
     held given up - a CR that may have begun its CR LF dropped - and the
@@ -474,7 +487,8 @@ d_tests_smtp_reader_failures
   - pending counts what was read but not consumed, and discard drops it
   - every argument the reader refuses
 */
-bool d_tests_smtp_reader_failures(
+bool
+d_tests_smtp_reader_failures(
     struct dj_test_suite* _suite
 )
 {

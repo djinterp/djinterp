@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -48,7 +48,8 @@ d_tests_lmtp_live_names
   The mailboxes, from the environment; false without ACCEPTS.
 */
 static
-bool d_tests_lmtp_live_names(
+bool
+d_tests_lmtp_live_names(
     struct dj_tests_lmtp_live* _live
 )
 {
@@ -92,7 +93,8 @@ one refused at RCPT and given no final reply, the full one accepted at RCPT
 and refused after the data.
 */
 static
-bool d_tests_lmtp_live_round(
+bool
+d_tests_lmtp_live_round(
     struct dj_test_suite*                _suite,
     const char*                          _test,
     const struct dj_smtp_client_options* _options,
@@ -109,7 +111,7 @@ bool d_tests_lmtp_live_round(
         .recipients      = _live->recipients,
         .recipient_count = _live->count
     };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client = {0};
     static const char               MESSAGE[]   =
         "From: djinterp-tests@example.org\r\n"
         "Subject: djinterp's LMTP test\r\n\r\n"
@@ -120,7 +122,7 @@ bool d_tests_lmtp_live_round(
     d_lmtp_client_init(&client);
 
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
-                                                           _options);
+                                                            _options);
 
     if (opened == D_SMTP_OK)
     {
@@ -187,23 +189,25 @@ bool d_tests_lmtp_live_round(
 
 /*
 d_tests_lmtp_live
-  Tests the following, against each transport the environment names:
-  - LHLO, a pipelined transaction, and a final reply for each recipient
-    from a real LMTP server
-  - a mailbox that takes mail is delivered to; one unknown is refused at
-    RCPT; one full is refused after the data while the first is delivered
+  LMTP against a real server, over each transport the environment names.
+  Tests the following:
+  - LHLO, a pipelined transaction, and a final reply for each recipient from a
+    real LMTP server
+  - a mailbox that takes mail is delivered to; one unknown is refused at RCPT;
+    one full is refused after the data while the first is delivered
 */
-bool d_tests_lmtp_live(
+bool
+d_tests_lmtp_live(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_tests_lmtp_live     live;
-    struct dj_smtp_client_options options;
-    char                          path[256]   = { 0 };
-    char                          host[256]   = { 0 };
-    char                          port[16]    = { 0 };
-    bool                          ran         = false;
-    bool                          result      = true;
+    struct dj_tests_lmtp_live     live      = {0};
+    struct dj_smtp_client_options options   = {0};
+    char                          path[256] = { 0 };
+    char                          host[256] = { 0 };
+    char                          port[16]  = { 0 };
+    bool                          ran       = false;
+    bool                          result    = true;
 
     if (!d_tests_lmtp_live_names(&live))
     {
@@ -264,14 +268,18 @@ bool d_tests_lmtp_live(
 
 /*
 d_tests_lmtp_live_section
-  c_net_lmtp_live_tests' section: opens the lmtp module, then the test
-against the real server, in a test of its own. Returns whether it held.
+  c_net_lmtp_live_tests' section: opens the lmtp module, then the test against
+  the real server, in a test of its own. Returns whether it held.
+  Tests the following:
+  - d_tests_lmtp_live, against the server the environment names
 */
-bool d_tests_lmtp_live_section(
+bool
+d_tests_lmtp_live_section(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_module(_suite, "lmtp");
+    (void)d_test_suite_module(_suite,
+                              "lmtp");
     (void)d_test_suite_describe(_suite,
                                 "LMTP's client against a real LMTP server: "
                                 "the one the environment names");

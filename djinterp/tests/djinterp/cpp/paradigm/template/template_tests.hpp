@@ -46,7 +46,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/template/template.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -559,15 +559,15 @@ bool tests_concept_constrains_a_template();
 #ifdef DTEST_SPEC_MODE
 
 // template_spec
-//   function: assembles the module_spec - one block per section of the module's
+//   function: assembles the DModuleSpec - one block per section of the module's
 // table of contents, one test per tests_* predicate.  Compiled only in the
 // runner TU.
 inline
-::djinterp::test::module_spec template_spec()
+::djinterp::test::DModuleSpec template_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "template";
     m.descriptor =
@@ -576,11 +576,11 @@ inline
         "the parser sink (rho x tau) + E with its kleisli sequencing, and the "
         "C++20 concept parallels.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "I. transformation traits",
             "sink deduction and the shape predicates built on it.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "sink deduces sigma",
                   "sigma is read off F(tau, tau).",
                   &tests_transformation_sink_deduces_sigma },
@@ -635,11 +635,11 @@ inline
                 { "lambdas + fn pointers",
                   "the ordinary callables all qualify.",
                   &tests_traits_accept_lambdas_and_function_pointers } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "II. the algebra",
             "evaluate, instantiate, template_system - and the identity binding "
             "them.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "evaluate",
                   "ev applies an F_t to a source.",
                   &tests_evaluate_applies_transformer },
@@ -694,10 +694,10 @@ inline
                 { "constexpr",
                   "the whole algebra folds at compile time.",
                   &tests_algebra_is_constexpr } } },
-        dt::block_spec{ "III. stage pipelines",
+        dt::DBlockSpec{ "III. stage pipelines",
                         "stages (template consumed at stage 1) and "
                         "reader_stages (template ambient).",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "stages (binary only)",
                               "an empty unary tail is the identity.",
                               &tests_stages_binary_stage_only },
@@ -734,11 +734,11 @@ inline
                             { "constexpr",
                               "both chains fold at compile time.",
                               &tests_pipelines_are_constexpr } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "IV. the parser sink",
             "parse_outcome = (rho x tau) + E, its factories, its trait, and "
             "parser_system.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "parse_success",
                   "a result paired with the leftover.",
                   &tests_parse_success_construction },
@@ -785,10 +785,10 @@ inline
                 { "constexpr",
                   "the sink folds at compile time.",
                   &tests_parse_outcome_is_constexpr } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "IV. kleisli sequencing",
             "Q <> P (kleisli_then) and P >>= k (kleisli_bind).",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "then threads leftover",
                   "P's remaining source feeds Q.",
                   &tests_kleisli_then_threads_the_remaining_source },
@@ -825,10 +825,10 @@ inline
                 { "decay",
                   "P, Q and k are stored decayed.",
                   &tests_kleisli_decays_its_arguments } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "V. concepts (C++20)",
             "the concept parallels of the section-I and section-IV traits.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "transformation_for",
                   "the concept admits a transformation.",
                   &tests_concept_transformation_for },

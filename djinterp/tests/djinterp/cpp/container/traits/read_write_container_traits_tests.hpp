@@ -89,7 +89,7 @@ VII.  Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/read_write_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -794,15 +794,15 @@ bool tests_access_container_class_cv_ref();
 // read_write_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 read_write_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "read_write_container_traits",
         "the ACCESS axis (capability), container-side classifier - and the "
         "shared core of the...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "read_surface",
                 "I-a. Read surface",
                 {
@@ -835,7 +835,7 @@ read_write_container_traits_spec()
                       &tests_read_surface_std_types },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "write_surface",
                 "I-b. Write surface",
                 {
@@ -873,7 +873,7 @@ read_write_container_traits_spec()
                       &tests_write_surface_std_types },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "capability_bits",
                 "I-c. Capability tag and bits resolution",
                 {
@@ -906,7 +906,7 @@ read_write_container_traits_spec()
                       &tests_capability_bits_cv_ref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Capability classification",
                 {
@@ -942,7 +942,7 @@ read_write_container_traits_spec()
                       &tests_access_capability_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicate_and_tag",
                 "Predicate and tag re-emission",
                 {
@@ -979,7 +979,7 @@ read_write_container_traits_spec()
                       &tests_predicate_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "class",
                 "Aggregate snapshot",
                 {

@@ -53,7 +53,7 @@ IV.   GENERIC MONOID OPERATIONS
 #include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -176,15 +176,15 @@ bool test_parity_c_kernel();
 // monoid_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 monoid_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "monoid",
         "sum / product / all / any / min / max: construction, defaults, "
         "explicitness, constexpr",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "newtypes",
                 "MONOID NEWTYPES",
                 {
@@ -217,7 +217,7 @@ monoid_spec()
                       &tests_newtype_constexpr_construction },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "MONOID PROTOCOL",
                 {
@@ -251,7 +251,7 @@ monoid_spec()
                       &tests_monoid_implies_semigroup },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "instances",
                 "INSTANCES  (semigroup + monoid)",
                 {
@@ -290,7 +290,7 @@ monoid_spec()
                       &tests_instance_is_specialized },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "operations",
                 "GENERIC MONOID OPERATIONS",
                 {
@@ -333,7 +333,7 @@ monoid_spec()
                       &tests_fold_monoid_string_concat },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/monoid.h)",
                 {

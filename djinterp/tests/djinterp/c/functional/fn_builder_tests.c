@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./fn_builder_tests.h"  // corresponding header
 // djinterp
-#include "./fn_builder_tests.h"
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -21,13 +21,13 @@ d_tests_fn_builder_all
        combined, failure, ping-pong)
   iv.  builder cleanup (free)
 */
-bool d_tests_fn_builder_all(
+bool
+d_tests_fn_builder_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    all_passed = true;
+    bool all_passed = true;
 
     // i.   builder creation
     all_passed &= d_tests_fn_builder_creation_all(_suite);

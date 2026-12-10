@@ -25,12 +25,12 @@ tests_encode_medium_types
 bool tests_encode_medium_types()
 {
     // byte: one unsigned octet
-    D_EN_CHECK((std::is_same<byte, unsigned char>::value));
-    D_EN_CHECK(sizeof(byte) == 1);
-    D_EN_CHECK(!std::is_signed<byte>::value);
+    D_EN_CHECK((std::is_same<DByte, unsigned char>::value));
+    D_EN_CHECK(sizeof(DByte) == 1);
+    D_EN_CHECK(!std::is_signed<DByte>::value);
 
     // byte_string: the concrete B* - a growable run of bytes
-    D_EN_CHECK((std::is_same<DByteString, std::vector<byte>>::value));
+    D_EN_CHECK((std::is_same<DByteString, std::vector<DByte>>::value));
 
     // encode_length_type: the width-fixed unsigned leading count
     D_EN_CHECK((std::is_same<DEncodeLengthType, re_std::uint64_t>::value));
@@ -39,11 +39,11 @@ bool tests_encode_medium_types()
 
     // a byte_string carries byte values in order
     DByteString _b;
-    _b.push_back(static_cast<byte>(0x01));
-    _b.push_back(static_cast<byte>(0xFE));
+    _b.push_back(static_cast<DByte>(0x01));
+    _b.push_back(static_cast<DByte>(0xFE));
     D_EN_CHECK(_b.size() == 2);
-    D_EN_CHECK(_b[0] == static_cast<byte>(0x01));
-    D_EN_CHECK(_b[1] == static_cast<byte>(0xFE));
+    D_EN_CHECK(_b[0] == static_cast<DByte>(0x01));
+    D_EN_CHECK(_b[1] == static_cast<DByte>(0xFE));
 
     return true;
 }

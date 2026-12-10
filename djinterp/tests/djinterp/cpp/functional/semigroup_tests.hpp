@@ -65,7 +65,7 @@ II.   MAPPEND
 #include "../../../../inc/djinterp/cpp/functional/semigroup.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -299,14 +299,14 @@ bool test_parity_c_kernel();
 // semigroup_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 semigroup_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "semigroup",
         "semigroup_traits, is_semigroup, the _Enable hook, the concept",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Protocol",
                 {
@@ -338,7 +338,7 @@ semigroup_spec()
                       &tests_semigroup_concept },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mappend",
                 "Mappend",
                 {
@@ -394,7 +394,7 @@ semigroup_spec()
                       &tests_mappend_runtime_domain },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/semigroup.h)",
                 {

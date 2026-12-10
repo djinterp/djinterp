@@ -245,10 +245,10 @@ bool test_brace_constexpr()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec brace_block()
+dt::DBlockSpec brace_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "brace_scanner",
         "the {key} placeholder syntax, escapes, and edge cases",
         {
@@ -270,7 +270,7 @@ dt::block_spec brace_block()
         }
     };
 #else
-    return dt::block_spec{ "brace_scanner", "brace scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "brace_scanner", "brace scanner (requires C++17)", {} };
 #endif
 }
 

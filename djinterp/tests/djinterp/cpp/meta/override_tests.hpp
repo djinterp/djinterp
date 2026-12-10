@@ -84,7 +84,7 @@ VI.   test declarations
 #include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -323,7 +323,7 @@ template<typename _B,
          typename _D>
 struct ov_merge_payloads
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 // ov_merge_payloads (matching pair)
@@ -597,7 +597,7 @@ template<typename _Policy,
          typename _D>
 struct ov_lazy_delta_only<true, _Policy, _D>
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 
@@ -666,7 +666,7 @@ struct ov_append_kept<ov_list<_Kept...>, _Type>
 // ov_append_kept (drop case)
 //   trait: `dropped` leaves the accumulator untouched.
 template<typename... _Kept>
-struct ov_append_kept<ov_list<_Kept...>, dropped>
+struct ov_append_kept<ov_list<_Kept...>, DDropped>
 {
     using type = ov_list<_Kept...>;
 };
@@ -855,14 +855,14 @@ bool tests_override_engine_custom_policies();
 // override_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 override_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "override",
         "foundational, container-agnostic override-policy module",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dropped",
                 "Dropped sentinel",
                 {
@@ -881,7 +881,7 @@ override_spec()
                       &tests_override_is_dropped_hostile },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concept",
                 "OverridePolicy concept",
                 {
@@ -901,7 +901,7 @@ override_spec()
                       &tests_override_concept_as_constraint },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "primitives",
                 "Atomic primitives",
                 {
@@ -931,7 +931,7 @@ override_spec()
                       &tests_override_primitive_shapes },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "combinators",
                 "Combinators",
                 {
@@ -955,7 +955,7 @@ override_spec()
                       &tests_override_combinator_equivalences },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "helpers",
                 "Misc helpers",
                 {
@@ -977,7 +977,7 @@ override_spec()
                       &tests_override_always_keep_right },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "engine",
                 "Integration (policy-driven walk)",
                 {

@@ -54,10 +54,12 @@
 //   macro: how many entries a table has.
 #define D_TESTS_CLI_EDIT_COUNT(_table)  (sizeof(_table) / sizeof((_table)[0]))
 
-// D_TESTS_CLI_EDIT_NOTES / D_TESTS_CLI_EDIT_ADDED
-//   constants: what `notes.txt` holds before a case, and with `three`
-// added.
+// D_TESTS_CLI_EDIT_NOTES
+//   constant: what `notes.txt` holds before a case.
 #define D_TESTS_CLI_EDIT_NOTES  "one\ntwo\n"
+
+// D_TESTS_CLI_EDIT_ADDED
+//   constant: what `notes.txt` holds with `three` added.
 #define D_TESTS_CLI_EDIT_ADDED  "one\ntwo\nthree\n"
 
 /**
@@ -67,7 +69,8 @@
  * @return the words.
  */
 static
-const char* d_tests_cli_edit_place(
+const char*
+d_tests_cli_edit_place(
     int _place
 )
 {
@@ -85,16 +88,17 @@ const char* d_tests_cli_edit_place(
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_edit_work_where(
+int
+d_tests_cli_edit_work_where(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    const struct dj_cli_edit* const edit  = (const struct dj_cli_edit*)_context;
-    const int                      place = d_cli_edit_target(_program,
-                                                             edit);
-    char                           name[64];
+    const struct dj_cli_edit* const edit = (const struct dj_cli_edit*)_context;
+    const int                       place = d_cli_edit_target(_program,
+                                                              edit);
+    char                            name[64] = {0};
 
     (void)d_tests_cli_values(_command,
                              (place == (int)D_CLI_EDIT_OUT) ? "--out"
@@ -120,7 +124,8 @@ int d_tests_cli_edit_work_where(
  * @return the block, to be freed with free; NULL when there was no room.
  */
 static
-char* d_tests_cli_edit_added(
+char*
+d_tests_cli_edit_added(
     const char* _data,
     size_t      _length,
     const char* _line,
@@ -130,11 +135,13 @@ char* d_tests_cli_edit_added(
     const size_t line  = strlen(_line);
     char* const  added = (char*)malloc(_length + line + 1u);
 
+    // no memory
     if (!added)
     {
         return NULL;
     }
 
+    // the old text, where there is any
     if (_length != 0u)
     {
         memcpy(added,
@@ -161,13 +168,15 @@ char* d_tests_cli_edit_added(
  * @param[in] _status   the write's status.
  */
 static
-void d_tests_cli_edit_said(
+void
+d_tests_cli_edit_said(
     const struct dj_cli_program* _program,
     const struct dj_cli_edit*    _edit,
     const char*                  _line,
     int                          _status
 )
 {
+    // a dry run writes nothing, and says what it would have
     if (d_cli_edit_dry_run(_edit))
     {
         d_cli_report(_program,
@@ -197,44 +206,65 @@ void d_tests_cli_edit_said(
  *         not be read or the result made.
  */
 static
-int d_tests_cli_edit_work_add(
+int
+d_tests_cli_edit_work_add(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    const struct dj_cli_edit* const edit   = (const struct dj_cli_edit*)_context;
-    char                           file[64];
-    char                           line[64];
-    char*                          data   = NULL;
-    size_t                         length = 0u;
-    size_t                         size   = 0u;
+    char line[64] = {0};
 
-    (void)d_tests_cli_values(_command, "LINE", line, sizeof(line));
+    (void)d_tests_cli_values(_command,
+                             "LINE",
+                             line,
+                             sizeof(line));
 
-    const int failed = d_cli_read_file(d_tests_cli_values(_command,
-                                                          "FILE",
-                                                          file,
-                                                          sizeof(file)),
-                                       &data,
-                                       &length);
+    char      file[64] = {0};
+    char*     data     = NULL;
+    size_t    length   = 0u;
+    const int failed   = d_cli_read_file(d_tests_cli_values(_command,
+                                                            "FILE",
+                                                            file,
+                                                            sizeof(file)),
+                                         &data,
+                                         &length);
 
+    // a file that cannot be read
     if (failed != 0)
     {
-        return d_cli_file_error(_program, "read", file, failed);
+        return d_cli_file_error(_program,
+                                "read",
+                                file,
+                                failed);
     }
 
-    char* const added  = d_tests_cli_edit_added(data, length, line, &size);
-    const int   status = (added != NULL)
-                         ? d_cli_edit_write(_program, edit, added, size)
-                         : d_cli_file_error(_program, "read", file, ENOMEM);
+    size_t                          size = 0u;
+    char* const                     added = d_tests_cli_edit_added(data,
+                                                                   length,
+                                                                   line,
+                                                                   &size);
+    const struct dj_cli_edit* const edit = (const struct dj_cli_edit*)_context;
+    const int                       status = (added != NULL)
+                                             ? d_cli_edit_write(_program,
+                                                                edit,
+                                                                added,
+                                                                size)
+                                             : d_cli_file_error(_program,
+                                                                "read",
+                                                                file,
+                                                                ENOMEM);
 
     d_cli_free(data);
     free(added);
 
+    // the line added: said
     if (added != NULL)
     {
-        d_tests_cli_edit_said(_program, edit, line, status);
+        d_tests_cli_edit_said(_program,
+                              edit,
+                              line,
+                              status);
     }
 
     return status;
@@ -253,7 +283,8 @@ int d_tests_cli_edit_work_add(
  * @return whether everything was made.
  */
 static
-bool d_tests_cli_edit_command(
+bool
+d_tests_cli_edit_command(
     struct dj_cli_program* _program,
     const char*            _name,
     const char*            _description,
@@ -264,6 +295,7 @@ bool d_tests_cli_edit_command(
     static const struct dj_cli_edit none = D_CLI_EDIT_INIT;
     struct dj_cli_edit* const       edit = malloc(sizeof(*edit));
 
+    // no memory
     if (!edit)
     {
         return false;
@@ -272,16 +304,16 @@ bool d_tests_cli_edit_command(
     *edit = none;
 
     // the command keeps the record, and frees it, made or not
-    struct dj_arg_command* const command = d_cli_program_add_command(
-                                              _program,
-                                              NULL,
-                                              _name,
-                                              _description,
-                                              _run,
-                                              edit,
-                                              free);
-    struct dj_arg_option*        line    = NULL;
+    struct dj_arg_command* const command =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  _name,
+                                  _description,
+                                  _run,
+                                  edit,
+                                  free);
 
+    // no command, or no FILE operand
     if ( (!command) ||
          (!d_cli_edit_add_operand(_program,
                                   command,
@@ -292,6 +324,8 @@ bool d_tests_cli_edit_command(
         return false;
     }
 
+    struct dj_arg_option* line = NULL;
+
     // the line, read after the file
     if (_line)
     {
@@ -299,6 +333,7 @@ bool d_tests_cli_edit_command(
                                         "LINE",
                                         "the line to add");
 
+        // no LINE operand
         if (!line)
         {
             return false;
@@ -324,36 +359,42 @@ bool d_tests_cli_edit_command(
  * @return whether everything was made.
  */
 static
-bool d_tests_cli_edit_make_with(
+bool
+d_tests_cli_edit_make_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
 )
 {
-    return (d_cli_program_init(_program,
-                               _parser,
-                               "prog",
-                               "1.2",
-                               _flags | D_CLI_PROGRAM_COMMANDS) ==
-            D_ARG_OK)                                                      &&
-           (d_tests_cli_edit_command(_program,
-                                     "add",
-                                     "add a line to a file",
-                                     d_tests_cli_edit_work_add,
-                                     true))                                &&
-           (d_tests_cli_edit_command(_program,
-                                     "where",
-                                     "say where the file would be written",
-                                     d_tests_cli_edit_work_where,
-                                     false));
+    return ( (d_cli_program_init(_program,
+                                 _parser,
+                                 "prog",
+                                 "1.2",
+                                 _flags | D_CLI_PROGRAM_COMMANDS) ==
+             D_ARG_OK)                        &&
+             (d_tests_cli_edit_command(_program,
+                                       "add",
+                                       "add a line to a file",
+                                       d_tests_cli_edit_work_add,
+                                       true)) &&
+             (d_tests_cli_edit_command(_program,
+                                       "where",
+                                       "say where the file would be written",
+                                       d_tests_cli_edit_work_where,
+                                       false)) );
 }
 
-/*
-d_tests_cli_edit_make_back / d_tests_cli_edit_make_output
-  The fixtures: A, the default; B.
-*/
+/**
+ * @brief Makes fixture A: the two commands, `add` and `where`, writing the
+ *        file back by default.
+ *
+ * @param[out]    _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return whether it was made.
+ */
 static
-bool d_tests_cli_edit_make_back(
+bool
+d_tests_cli_edit_make_back(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -363,8 +404,17 @@ bool d_tests_cli_edit_make_back(
                                       0u);
 }
 
+/**
+ * @brief Makes fixture B: as A, writing to standard output by default
+ *        (D_CLI_PROGRAM_EDITS_TO_OUTPUT).
+ *
+ * @param[out]    _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return whether it was made.
+ */
 static
-bool d_tests_cli_edit_make_output(
+bool
+d_tests_cli_edit_make_output(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -373,7 +423,6 @@ bool d_tests_cli_edit_make_output(
                                       _parser,
                                       D_CLI_PROGRAM_EDITS_TO_OUTPUT);
 }
-
 
 //==============================================================================
 // 1.  HELP
@@ -514,18 +563,23 @@ static const struct dj_tests_cli_case HELP_OUTPUT[] =
 /*
 d_tests_cli_edit_help
   HELP_BACK on BACK; HELP_OUTPUT on OUTPUT.
+  Tests the following:
+  - HELP_BACK: `add`'s help, by each rule; the operand left out, and an option
+    the rule does not have, or two it has that exclude each other
+  - HELP_OUTPUT: the same help on OUTPUT, by its rule
 */
-bool d_tests_cli_edit_help(void)
+bool
+d_tests_cli_edit_help(void)
 {
     const bool held = d_tests_cli_cases_run(HELP_BACK,
                                             D_TESTS_CLI_EDIT_COUNT(HELP_BACK),
                                             d_tests_cli_edit_make_back);
 
-    return d_tests_cli_cases_run(HELP_OUTPUT,
-                                 D_TESTS_CLI_EDIT_COUNT(HELP_OUTPUT),
-                                 d_tests_cli_edit_make_output) && held;
+    return ( (d_tests_cli_cases_run(HELP_OUTPUT,
+                                    D_TESTS_CLI_EDIT_COUNT(HELP_OUTPUT),
+                                    d_tests_cli_edit_make_output)) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 2.  WHERE IT GOES
@@ -571,18 +625,25 @@ static const struct dj_tests_cli_case WHERE_OUTPUT[] =
 /*
 d_tests_cli_edit_where
   WHERE_BACK on BACK; WHERE_OUTPUT on OUTPUT.
+  Tests the following:
+  - WHERE_BACK: A's places: the file read; standard output for standard input;
+    `-o`'s file, or standard output for `-o -`, whatever was read, the last `-o`
+    taken; a dry run, which changes nothing of where, and one turned off
+  - WHERE_OUTPUT: B's: standard output; the file read with `-i`, or standard
+    output for standard input; `-o`'s file; `-i` turned off; a dry run
 */
-bool d_tests_cli_edit_where(void)
+bool
+d_tests_cli_edit_where(void)
 {
     const bool held = d_tests_cli_cases_run(WHERE_BACK,
                                             D_TESTS_CLI_EDIT_COUNT(WHERE_BACK),
                                             d_tests_cli_edit_make_back);
 
-    return d_tests_cli_cases_run(WHERE_OUTPUT,
-                                 D_TESTS_CLI_EDIT_COUNT(WHERE_OUTPUT),
-                                 d_tests_cli_edit_make_output) && held;
+    return ( (d_tests_cli_cases_run(WHERE_OUTPUT,
+                                    D_TESTS_CLI_EDIT_COUNT(WHERE_OUTPUT),
+                                    d_tests_cli_edit_make_output)) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 3.  WRITING
@@ -652,7 +713,8 @@ static const struct dj_tests_cli_edit_write WRITES[] =
  * @return whether it does.
  */
 static
-bool d_tests_cli_edit_left(
+bool
+d_tests_cli_edit_left(
     const char* _tag,
     const char* _name,
     const char* _want
@@ -686,51 +748,60 @@ bool d_tests_cli_edit_left(
  * @return whether it came to what it says.
  */
 static
-bool d_tests_cli_edit_write_run(
+bool
+d_tests_cli_edit_write_run(
     const struct dj_tests_cli_edit_write* _write
 )
 {
     (void)remove("copy.txt");
 
-    bool held = D_TESTS_CLI_CHECK(
-                    d_tests_cli_file_write("notes.txt",
-                                           D_TESTS_CLI_EDIT_NOTES,
-                                           strlen(D_TESTS_CLI_EDIT_NOTES)),
-                    _write->test.tag,
-                    "notes.txt could not be written");
+    bool      held = D_TESTS_CLI_CHECK(
+                         d_tests_cli_file_write("notes.txt",
+                                                D_TESTS_CLI_EDIT_NOTES,
+                                                strlen(D_TESTS_CLI_EDIT_NOTES)),
+                         _write->test.tag,
+                         "notes.txt could not be written");
     const int saved = (_write->input)
                       ? d_tests_cli_redirect(0,
                                              "notes.txt")
                       : -1;
 
-    held = (held) &&
-           (d_tests_cli_case_run(&_write->test,
-                                 _write->make));
+    held = ( (held) &&
+             (d_tests_cli_case_run(&_write->test,
+                                   _write->make)) );
     d_tests_cli_restore(0,
                         saved);
 
-    held = d_tests_cli_edit_left(_write->test.tag,
-                                 "notes.txt",
-                                 _write->notes) && held;
+    held = ( (d_tests_cli_edit_left(_write->test.tag,
+                                    "notes.txt",
+                                    _write->notes)) &&
+             (held) );
 
-    return d_tests_cli_edit_left(_write->test.tag,
-                                 "copy.txt",
-                                 _write->copy) && held;
+    return ( (d_tests_cli_edit_left(_write->test.tag,
+                                    "copy.txt",
+                                    _write->copy)) &&
+             (held) );
 }
 
 /*
 d_tests_cli_edit_writing
   WRITES in a scratch directory holding `folder`, a directory.
+  Tests the following:
+  - W01: the scratch directory could not be made
+  - runs a write's case: the files as they are before every case, standard input
+    in place if the case reads it, the case, then the files as it left them
 */
-bool d_tests_cli_edit_writing(void)
+bool
+d_tests_cli_edit_writing(void)
 {
-    struct dj_tests_arg_files files;
-    bool                     held = d_tests_arg_files_enter(&files);
+    struct dj_tests_arg_files files = {0};
+    bool                      held  = d_tests_arg_files_enter(&files);
 
-    held = (held) &&
-           (d_tests_arg_files_folder(&files,
-                                     "folder"));
+    held = ( (held) &&
+             (d_tests_arg_files_folder(&files,
+                                       "folder")) );
 
+    // no scratch folder
     if (!D_TESTS_CLI_CHECK(held,
                            "W01",
                            "the scratch directory could not be made"))
@@ -740,9 +811,11 @@ bool d_tests_cli_edit_writing(void)
         return false;
     }
 
+    // each write
     for (size_t index = 0u; index < D_TESTS_CLI_EDIT_COUNT(WRITES); ++index)
     {
-        held = d_tests_cli_edit_write_run(&WRITES[index]) && held;
+        held = ( (d_tests_cli_edit_write_run(&WRITES[index])) &&
+                 (held) );
     }
 
     (void)remove("notes.txt");
@@ -751,7 +824,6 @@ bool d_tests_cli_edit_writing(void)
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  NULLS
@@ -765,53 +837,90 @@ bool d_tests_cli_edit_writing(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_edit_nulls_defined(
+bool
+d_tests_cli_edit_nulls_defined(
     struct dj_cli_program* _program,
     struct dj_arg_command* _root
 )
 {
     struct dj_cli_edit edit = D_CLI_EDIT_INIT;
 
-    return D_TESTS_CLI_CHECK(
-               (!d_cli_edit_add_operand(NULL, _root, &edit, "F", "x"))      &&
-               (!d_cli_edit_add_operand(_program, NULL, &edit, "F", "x"))   &&
-               (!d_cli_edit_add_operand(_program, _root, NULL, "F", "x"))   &&
-               (!d_cli_edit_add_operand(_program, _root, &edit, NULL, "x")) &&
-               (!d_cli_edit_add_operand(_program, _root, &edit, "F", NULL)) &&
-               (d_cli_edit_add_options(NULL, _root, &edit, "x") ==
-                D_ARG_ERROR_BAD_ARGUMENT)                                   &&
-               (d_cli_edit_add_options(_program, NULL, &edit, "x") ==
-                D_ARG_ERROR_BAD_ARGUMENT)                                   &&
-               (d_cli_edit_add_options(_program, _root, NULL, "x") ==
-                D_ARG_ERROR_BAD_ARGUMENT)                                   &&
-               (d_cli_edit_add_options(_program, _root, &edit, NULL) ==
-                D_ARG_ERROR_BAD_ARGUMENT)                                   &&
-               (edit.operand == NULL)                                       &&
-               (edit.out == NULL)                                           &&
-               (edit.dry_run == NULL)                                       &&
-               (edit.in_place == NULL),
-               "N01",
-               "definitions given nothing add nothing");
+    return D_TESTS_CLI_CHECK(( (!d_cli_edit_add_operand(NULL,
+                                                        _root,
+                                                        &edit,
+                                                        "F",
+                                                        "x"))  &&
+                               (!d_cli_edit_add_operand(_program,
+                                                        NULL,
+                                                        &edit,
+                                                        "F",
+                                                        "x"))  &&
+                               (!d_cli_edit_add_operand(_program,
+                                                        _root,
+                                                        NULL,
+                                                        "F",
+                                                        "x"))  &&
+                               (!d_cli_edit_add_operand(_program,
+                                                        _root,
+                                                        &edit,
+                                                        NULL,
+                                                        "x"))  &&
+                               (!d_cli_edit_add_operand(_program,
+                                                        _root,
+                                                        &edit,
+                                                        "F",
+                                                        NULL)) &&
+                               (d_cli_edit_add_options(NULL,
+                                                       _root,
+                                                       &edit,
+                                                       "x") ==
+                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                               (d_cli_edit_add_options(_program,
+                                                       NULL,
+                                                       &edit,
+                                                       "x") ==
+                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                               (d_cli_edit_add_options(_program,
+                                                       _root,
+                                                       NULL,
+                                                       "x") ==
+                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                               (d_cli_edit_add_options(_program,
+                                                       _root,
+                                                       &edit,
+                                                       NULL) ==
+                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                               (edit.operand == NULL)          &&
+                               (edit.out == NULL)              &&
+                               (edit.dry_run == NULL)          &&
+                               (edit.in_place == NULL) ),
+                             "N01",
+                             "definitions given nothing add nothing");
 }
 
 /*
 d_tests_cli_edit_nulls
-  Every call given nothing: nothing added (N01); the place back, no dry
-run, and the write refused, unsaid (N02).
+  Every call given nothing: nothing added (N01); the place back, no dry run, and
+the write refused, unsaid (N02).
+  Tests the following:
+  - N01: the program could not be made
+  - N01: the definitions given nothing, each in turn: nothing added
+  - N02: queries and the write given nothing
 */
-bool d_tests_cli_edit_nulls(void)
+bool
+d_tests_cli_edit_nulls(void)
 {
-    struct dj_cli_program    program;
-    struct dj_arg_parser     parser;
-    struct dj_arg_buffer     out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer     err  = D_ARG_BUFFER_INIT;
-    const struct dj_cli_edit edit = D_CLI_EDIT_INIT;
-    bool                    held = d_tests_cli_start(&program,
-                                                     &parser,
-                                                     d_tests_cli_edit_make_back,
-                                                     &out,
-                                                     &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser = {0};
+    struct dj_arg_buffer  out = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err = D_ARG_BUFFER_INIT;
+    bool                  held = d_tests_cli_start(&program,
+                                                   &parser,
+                                                   d_tests_cli_edit_make_back,
+                                                   &out,
+                                                   &err);
 
+    // no program
     if (!D_TESTS_CLI_CHECK(held,
                            "N01",
                            "the program could not be made"))
@@ -821,23 +930,38 @@ bool d_tests_cli_edit_nulls(void)
 
     held = d_tests_cli_edit_nulls_defined(&program,
                                           &parser.command);
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_edit_target(NULL, &edit) == (int)D_CLI_EDIT_BACK)    &&
-               (d_cli_edit_target(&program, NULL) == (int)D_CLI_EDIT_BACK) &&
-               (d_cli_edit_target(&program, &edit) ==
-                (int)D_CLI_EDIT_BACK)                                      &&
-               (!d_cli_edit_dry_run(NULL))                                 &&
-               (!d_cli_edit_dry_run(&edit))                                &&
-               (d_cli_edit_write(NULL, &edit, "x", 1u) ==
-                D_CLI_EXIT_TROUBLE)                                        &&
-               (d_cli_edit_write(&program, NULL, "x", 1u) ==
-                D_CLI_EXIT_TROUBLE)                                        &&
-               (d_cli_edit_write(&program, &edit, NULL, 1u) ==
-                D_CLI_EXIT_TROUBLE)                                        &&
-               (out.length == 0u)                                          &&
-               (err.length == 0u),
-               "N02",
-               "queries and the write given nothing") && held;
+
+    const struct dj_cli_edit edit = D_CLI_EDIT_INIT;
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_edit_target(NULL,
+                                     &edit) == (int)D_CLI_EDIT_BACK) &&
+                  (d_cli_edit_target(&program,
+                                     NULL) == (int)D_CLI_EDIT_BACK)  &&
+                  (d_cli_edit_target(&program,
+                                     &edit) ==
+                   (int)D_CLI_EDIT_BACK)                             &&
+                  (!d_cli_edit_dry_run(NULL))                        &&
+                  (!d_cli_edit_dry_run(&edit))                       &&
+                  (d_cli_edit_write(NULL,
+                                    &edit,
+                                    "x",
+                                    1u) ==
+                   D_CLI_EXIT_TROUBLE)                               &&
+                  (d_cli_edit_write(&program,
+                                    NULL,
+                                    "x",
+                                    1u) ==
+                   D_CLI_EXIT_TROUBLE)                               &&
+                  (d_cli_edit_write(&program,
+                                    &edit,
+                                    NULL,
+                                    1u) ==
+                   D_CLI_EXIT_TROUBLE)                               &&
+                  (out.length == 0u)                                 &&
+                  (err.length == 0u) ),
+                "N02",
+                "queries and the write given nothing")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -846,7 +970,6 @@ bool d_tests_cli_edit_nulls(void)
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -883,4 +1006,3 @@ const struct dj_test_block_spec d_tests_cli_edit_block =
     NULL,
     NULL
 };
-

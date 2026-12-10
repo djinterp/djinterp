@@ -45,7 +45,7 @@
 #include <vector>
 // djinterp
 // djinterp - the header under test, plus the DTest authoring + runner surface
-//   (module_spec / block_spec / test_spec, the option set, and run_module).
+//   (DModuleSpec / DBlockSpec / DTestSpec, the option set, and run_module).
 //   NOTE: these two include paths are rooted at the djinterp include directory
 //   (e.g. -I.../inc); adjust them to match your build tree.
 #include "djinterp/cpp/functional/foldable.hpp"
@@ -128,13 +128,13 @@ struct has_traits_value_type<
 ///                III. SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec foldable_protocol_block();
-::djinterp::test::block_spec foldable_fold_left_block();
-::djinterp::test::block_spec foldable_fold_right_block();
-::djinterp::test::block_spec foldable_fold_map_block();
-::djinterp::test::block_spec foldable_collect_block();
-::djinterp::test::block_spec foldable_predicate_block();
-::djinterp::test::block_spec foldable_parity_block();
+::djinterp::test::DBlockSpec foldable_protocol_block();
+::djinterp::test::DBlockSpec foldable_fold_left_block();
+::djinterp::test::DBlockSpec foldable_fold_right_block();
+::djinterp::test::DBlockSpec foldable_fold_map_block();
+::djinterp::test::DBlockSpec foldable_collect_block();
+::djinterp::test::DBlockSpec foldable_predicate_block();
+::djinterp::test::DBlockSpec foldable_parity_block();
 
 
 NS_END  // testing

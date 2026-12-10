@@ -33,8 +33,9 @@ TABLE OF CONTENTS
 =================
 1.  THE VERSION
     -----------
-    1.  BITWISEDOM_VERSION
-    2.  BITWISEDOM_PROGRAM
+    1.  The version
+         1.  BITWISEDOM_VERSION
+         2.  BITWISEDOM_PROGRAM
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_VERSION_HPP
@@ -46,6 +47,8 @@ TABLE OF CONTENTS
 //==============================================================================
 
 
+// 1.1    The version
+//------------------------------------------------------------------------------
 // 1.1.1
 // BITWISEDOM_VERSION
 //   constant: the version, as `--version` prints it after the program's

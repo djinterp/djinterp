@@ -71,8 +71,8 @@ TABLE OF CONTENTS
 #include "../../cpp/djinterp.hpp"                         // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString, status,
                                                       // scratch
-#include "./c/cli_io.h"                               // d_cli_free
-#include "./c/cli_plugin.h"                           // the C calls,
+#include "./c/cli_io.h"      // d_cli_free
+#include "./c/cli_plugin.h"  // the C calls,
                                                       // dj_cli_module
 
 
@@ -105,7 +105,8 @@ using namespace ::djinterp::parse::cli;
  * @return 0 when found, or the C call's errno value; std::bad_alloc, as
  *         std::string throws it, when the string cannot hold the path.
  */
-int executable_path(
+int
+executable_path(
     DCString     _argv0,
     std::string& _path
 );
@@ -127,7 +128,8 @@ int executable_path(
  *         directory held it; std::bad_alloc, as std::string throws it,
  *         when a string cannot be made.
  */
-status find_plugin(
+status
+find_plugin(
     DCString     _program,
     DCString     _name,
     DCString     _executable,
@@ -152,7 +154,14 @@ status find_plugin(
 class DPluginModule
 {
 public:
+    /**
+     * @brief Makes a holder of no module.
+     */
     DPluginModule() D_NOEXCEPT;
+
+    /**
+     * @brief Unloads the module held, if any, as unload() does.
+     */
     ~DPluginModule();
 
     /**
@@ -181,13 +190,32 @@ public:
      */
     void unload() D_NOEXCEPT;
 
-    // what is held: whether a module is, its record - NULL for none - and
-    // the file it came from, "" for none
+    /**
+     * @brief Says whether a module is held.
+     *
+     * @return whether one is.
+     */
     bool loaded() const D_NOEXCEPT;
+
+    /**
+     * @brief The record of the module held.
+     *
+     * @return the record; NULL for none.
+     */
     const ::dj_cli_plugin* plugin() const D_NOEXCEPT;
+
+    /**
+     * @brief The file the module held came from.
+     *
+     * @return the file's name; "" for none.
+     */
     const char* path() const D_NOEXCEPT;
 
-    // the C record
+    /**
+     * @brief The C record.
+     *
+     * @return the record.
+     */
     const ::dj_cli_module& get() const D_NOEXCEPT;
 
 private:
@@ -205,11 +233,14 @@ private:
 
 // 3.1    Files
 //------------------------------------------------------------------------------
-// executable_path / find_plugin
-//   The C calls; what they allocate is freed before a string is touched,
-// so that a std::bad_alloc leaks nothing.
+/*
+executable_path
+  The C call, d_cli_executable_path; what it allocates is freed before the
+string is touched, so that a std::bad_alloc leaks nothing.
+*/
 inline
-int executable_path(
+int
+executable_path(
     DCString     _argv0,
     std::string& _path
 )
@@ -240,8 +271,14 @@ int executable_path(
     return 0;
 }
 
+/*
+find_plugin
+  The C call, d_cli_plugin_find; what it allocates is freed before a string is
+touched, so that a std::bad_alloc leaks nothing.
+*/
 inline
-status find_plugin(
+status
+find_plugin(
     DCString     _program,
     DCString     _name,
     DCString     _executable,
@@ -269,10 +306,10 @@ status find_plugin(
 
 // 3.2    DPluginModule
 //------------------------------------------------------------------------------
-// DPluginModule::DPluginModule / ~DPluginModule / load / unload / loaded /
-// plugin / path / get
-//   The C record and calls; load() keeps the reason in a scratch buffer
-// until it is copied out.
+/*
+DPluginModule
+  The C record, made empty.
+*/
 inline
 DPluginModule::DPluginModule() D_NOEXCEPT
 {
@@ -281,12 +318,21 @@ DPluginModule::DPluginModule() D_NOEXCEPT
     m_module = none;
 }
 
+/*
+DPluginModule::~DPluginModule
+  The C call: d_cli_module_unload.
+*/
 inline
 DPluginModule::~DPluginModule()
 {
     d_cli_module_unload(&m_module);
 }
 
+/*
+DPluginModule::load
+  The C call, d_cli_module_load; the reason is kept in a scratch buffer until it
+is copied out.
+*/
 inline
 status DPluginModule::load(
     DCString     _path,
@@ -310,6 +356,10 @@ status DPluginModule::load(
     return result;
 }
 
+/*
+DPluginModule::unload
+  The C call: d_cli_module_unload.
+*/
 inline
 void DPluginModule::unload() D_NOEXCEPT
 {
@@ -318,24 +368,40 @@ void DPluginModule::unload() D_NOEXCEPT
     return;
 }
 
+/*
+DPluginModule::loaded
+  A module is held while the record has its plugin.
+*/
 inline
 bool DPluginModule::loaded() const D_NOEXCEPT
 {
     return (m_module.plugin != D_NULLPTR);
 }
 
+/*
+DPluginModule::plugin
+  The record's plugin.
+*/
 inline
 const ::dj_cli_plugin* DPluginModule::plugin() const D_NOEXCEPT
 {
     return m_module.plugin;
 }
 
+/*
+DPluginModule::path
+  The record's path, or "" for none.
+*/
 inline
 const char* DPluginModule::path() const D_NOEXCEPT
 {
     return (m_module.path != D_NULLPTR) ? m_module.path : "";
 }
 
+/*
+DPluginModule::get
+  The record itself.
+*/
 inline
 const ::dj_cli_module& DPluginModule::get() const D_NOEXCEPT
 {

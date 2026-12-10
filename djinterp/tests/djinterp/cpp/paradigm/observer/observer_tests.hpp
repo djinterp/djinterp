@@ -42,7 +42,7 @@
 
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/observer/observer.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -146,14 +146,14 @@ bool tests_trait_observable_arity();
 #ifdef DTEST_SPEC_MODE
 
 // observer_spec
-//   function: assembles the module_spec - one block per semantic section of
+//   function: assembles the DModuleSpec - one block per semantic section of
 // observer.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::module_spec observer_spec()
+::djinterp::test::DModuleSpec observer_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "observer";
     m.descriptor =
@@ -161,11 +161,11 @@ inline
         "handles, the delegate / event / observer tiers, and the compile-time "
         "capability traits.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "signature decomposition",
             "sig_decompose extracts return type, fn-ptr type, and arity.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "return_type",
                   "return type is extracted.",
                   &tests_sig_decompose_return_type },
@@ -178,9 +178,9 @@ inline
                 { "void / multi",
                   "zero-arg and multi-arg signatures.",
                   &tests_sig_decompose_void_and_multi } } },
-        dt::block_spec{ "connection handles",
+        dt::DBlockSpec{ "connection handles",
                         "connection, scoped_connection, scoped_connections.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "connection default",
                               "default handle is disconnected.",
                               &tests_connection_default },
@@ -214,10 +214,10 @@ inline
                             { "scoped_connections RAII",
                               "disconnects all on destruction.",
                               &tests_scoped_connections_raii } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "tier 0: delegate",
             "single-slot observable, raw fn-ptr default.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "default state",
                   "unconnected on construction.",
                   &tests_delegate_default_state },
@@ -255,9 +255,9 @@ inline
                 { "observer_ptr alias",
                   "observer_ptr is a delegate.",
                   &tests_observer_ptr_alias } } },
-        dt::block_spec{ "tier 1: event",
+        dt::DBlockSpec{ "tier 1: event",
                         "fixed-capacity inline array, slot ids.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "default state",
                               "empty on construction.",
                               &tests_event_default_state },
@@ -295,9 +295,9 @@ inline
                             { "multi-arg",
                               "forwards multiple arguments.",
                               &tests_event_multi_arg } } },
-        dt::block_spec{ "tier 2: observer",
+        dt::DBlockSpec{ "tier 2: observer",
                         "dynamic, connection-tracked, unbounded.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "default state",
                               "empty on construction.",
                               &tests_observer_default_state },
@@ -337,10 +337,10 @@ inline
                             { "multi-arg",
                               "forwards multiple arguments.",
                               &tests_observer_multi_arg } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "capability traits",
             "SFINAE detectors and composite identity traits.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "has_connect",
                   "detects .connect(callable).",
                   &tests_trait_has_connect },

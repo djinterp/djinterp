@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_LOG_TESTS_H
@@ -20,11 +20,14 @@
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_log
-  section: the log, under its module, each test in the block of log.h.
-*/
-void d_tests_log(
+/**
+ * @brief Adds the log's section to a suite: the log, under its module, each
+ *        test in the block of log.h it tests.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_log(
     struct dj_test_suite* _suite
 );
 

@@ -10,235 +10,315 @@
 * path:      /tests/djinterp/c/functional/filter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILTER_STANDALONE_
 #define DJINTERP_TESTS_FILTER_STANDALONE_ 1
 
 // std
-#include <stddef.h>
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
+#include <stddef.h>  // NULL, size_t (the suite's)
+#include <stdlib.h>  // free, NULL, size_t (the suite's)
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"
-#include "../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../inc/djinterp/c/functional/filter.h"
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup (the suite's)
+#include "../../../../inc/djinterp/c/functional/filter.h"  // dj_filter_operation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 // d_tests_filter_op_release
 //   helper: frees an operation a test made and still owns, its contents and
 // then the operation; NULL is ignored. (An operation added to a chain is
 // freed with free alone: the chain holds its contents.)
-void d_tests_filter_op_release(
+void
+d_tests_filter_op_release(
     struct dj_filter_operation* _op
 );
 
+//==============================================================================
+// 1.  FILTER OPERATION TESTS
+//==============================================================================
 
-/******************************************************************************
- * I. FILTER OPERATION TESTS
- *****************************************************************************/
-bool d_tests_filter_op_take(
+bool
+d_tests_filter_op_take(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_skip(
+
+bool
+d_tests_filter_op_skip(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_range_slice(
+
+bool
+d_tests_filter_op_range_slice(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_where(
+
+bool
+d_tests_filter_op_where(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_indices(
+
+bool
+d_tests_filter_op_indices(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_distinct_reverse(
+
+bool
+d_tests_filter_op_distinct_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_op_free(
+
+bool
+d_tests_filter_op_free(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_filter_operations_all(
+bool
+d_tests_filter_operations_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  FILTER CHAIN MANAGEMENT TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. FILTER CHAIN MANAGEMENT TESTS
- *****************************************************************************/
-bool d_tests_filter_chain_create(
+bool
+d_tests_filter_chain_create(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_chain_add(
+
+bool
+d_tests_filter_chain_add(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_chain_convenience(
+
+bool
+d_tests_filter_chain_convenience(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_chain_combine(
+
+bool
+d_tests_filter_chain_combine(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_chain_manipulate(
+
+bool
+d_tests_filter_chain_manipulate(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_chain_properties(
+
+bool
+d_tests_filter_chain_properties(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_filter_chain_all(
+bool
+d_tests_filter_chain_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  FILTER COMBINATOR TESTS
+//==============================================================================
 
-/******************************************************************************
- * III. FILTER COMBINATOR TESTS
- *****************************************************************************/
-bool d_tests_filter_union(
+bool
+d_tests_filter_union(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_intersection(
+
+bool
+d_tests_filter_intersection(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_difference(
+
+bool
+d_tests_filter_difference(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_filter_combinators_all(
+bool
+d_tests_filter_combinators_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 4.  EXECUTION AND APPLICATION TESTS
+//==============================================================================
 
-/******************************************************************************
- * IV. EXECUTION AND APPLICATION TESTS
- *****************************************************************************/
-bool d_tests_filter_apply_operation(
+bool
+d_tests_filter_apply_operation(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_apply_chain(
+
+bool
+d_tests_filter_apply_chain(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_apply_combinators(
+
+bool
+d_tests_filter_apply_combinators(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_counting(
+
+bool
+d_tests_filter_counting(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_get_indices(
+
+bool
+d_tests_filter_get_indices(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_in_place(
+
+bool
+d_tests_filter_in_place(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_result_free(
+
+bool
+d_tests_filter_result_free(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_matches_element(
+
+bool
+d_tests_filter_matches_element(
     struct dj_test_suite* _suite
 );
 
 // IV.  aggregation function
-bool d_tests_filter_execution_all(
+bool
+d_tests_filter_execution_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 5.  UTILITY FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * V. UTILITY FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_filter_validation(
+bool
+d_tests_filter_validation(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_to_string(
+
+bool
+d_tests_filter_to_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_from_string(
+
+bool
+d_tests_filter_from_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_optimize(
+
+bool
+d_tests_filter_optimize(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_estimate(
+
+bool
+d_tests_filter_estimate(
     struct dj_test_suite* _suite
 );
 
 // V.   aggregation function
-bool d_tests_filter_utility_all(
+bool
+d_tests_filter_utility_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 6.  ITERATOR INTERFACE TESTS
+//==============================================================================
 
-/******************************************************************************
- * VI. ITERATOR INTERFACE TESTS
- *****************************************************************************/
-bool d_tests_filter_iterator_create(
+bool
+d_tests_filter_iterator_create(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_iterator_traverse(
+
+bool
+d_tests_filter_iterator_traverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_iterator_reset(
+
+bool
+d_tests_filter_iterator_reset(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_iterator_edge(
+
+bool
+d_tests_filter_iterator_edge(
     struct dj_test_suite* _suite
 );
 
 // VI.  aggregation function
-bool d_tests_filter_iterator_all(
+bool
+d_tests_filter_iterator_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 7.  FLUENT FILTER BUILDER TESTS
+//==============================================================================
 
-/******************************************************************************
- * VII. FLUENT FILTER BUILDER TESTS
- *****************************************************************************/
-bool d_tests_filter_builder_create(
+bool
+d_tests_filter_builder_create(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_builder_fluent(
+
+bool
+d_tests_filter_builder_fluent(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_builder_finalize(
+
+bool
+d_tests_filter_builder_finalize(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_builder_errors(
+
+bool
+d_tests_filter_builder_errors(
     struct dj_test_suite* _suite
 );
 
 // VII. aggregation function
-bool d_tests_filter_builder_all(
+bool
+d_tests_filter_builder_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 8.  CONVENIENCE MACRO TESTS
+//==============================================================================
 
-/******************************************************************************
- * VIII. CONVENIENCE MACRO TESTS
- *****************************************************************************/
-bool d_tests_filter_macros_single(
+bool
+d_tests_filter_macros_single(
     struct dj_test_suite* _suite
 );
-bool d_tests_filter_macros_fluent(
+
+bool
+d_tests_filter_macros_fluent(
     struct dj_test_suite* _suite
 );
 
 // VIII. aggregation function
-bool d_tests_filter_macros_all(
+bool
+d_tests_filter_macros_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 9.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_filter_run_all(
+bool
+d_tests_filter_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_FILTER_STANDALONE_

@@ -13,28 +13,27 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"
+#include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINTR, EIO, ENOMEM, ENOSYS
 #include <stdio.h>   // FILE, fwrite, fflush
 #include <stdlib.h>  // malloc, free
 // djinterp
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
-                                                // struct dj_ostream
-#include "../../../../../inc/djinterp/c/util/sink_common.h"
-                                                // struct dj_pack_sink
-#include "../../../../../inc/djinterp/c/filesys/file_open.h"
-                                // d_file_open_stream, d_file_close_stream
-#include "../../../../../inc/djinterp/c/filesys/file_desc.h"
-                                // d_file_open, d_file_close_fd, O_*
-#include "../../../../../inc/djinterp/c/filesys/file_io.h"
-                                // d_file_write_fd, ssize_t
-#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"
-                                // D_CFG_FILE_WRITE_CREATE_MODE
-#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"
-                                // D_CFG_FILE_HAS_WIN32
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream_info
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd, O_*
+#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_write_fd, ssize_t
+#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_WRITE_CREATE_MODE
+#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_POSIX
+#include "../../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+// platform
+#if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) ||                                  \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
+    #include <fcntl.h>  // O_WRONLY, O_CREAT, O_APPEND
+#endif
 
 
 // D_INTERNAL_OSTREAM_FILE_TRANSLATES
@@ -56,7 +55,6 @@
     #define D_INTERNAL_OSTREAM_FILE_APPENDS 0
 #endif
 
-
 /**
  * @brief The FILE* destination's write.
  *
@@ -66,14 +64,18 @@
  * @return how many fwrite took; fewer than _size is a failure, and on POSIX
  *         leaves errno saying why.
  */
-static size_t
+static
+size_t
 d_internal_ostream_file_write(
     void*       _context,
     const void* _data,
     size_t      _size
 )
 {
-    return fwrite(_data, (size_t)1u, _size, (FILE*)_context);
+    return fwrite(_data,
+                  (size_t)1u,
+                  _size,
+                  (FILE*)_context);
 }
 
 /**
@@ -82,7 +84,8 @@ d_internal_ostream_file_write(
  * @param[in] _context  a FILE*.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_file_flush(
     void* _context
 )
@@ -100,7 +103,8 @@ d_internal_ostream_file_flush(
  * Closing flushes too, so an owned file is only closed; a borrowed one is
  * only flushed.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_file_close(
     void*   _context,
     int32_t _release
@@ -124,7 +128,8 @@ d_internal_ostream_file_close(
  * Binary-safe only where no C library translates, since the caller chose the
  * mode and this unit cannot ask.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_file_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -144,7 +149,8 @@ d_internal_ostream_file_query(
  * @param[out] _out      the description; arrives zeroed.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_binary_file_query(
     void*                   _context,
     struct dj_ostream_info* _out
@@ -187,7 +193,8 @@ static const struct dj_ostream_ops d_internal_ostream_binary_file_ops =
  * @param[in]  _reason  the open's errno, kept with D_OSTREAM_FAILED.
  * @return 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_open_failed(
     struct dj_ostream* _os,
     const char*        _path,
@@ -199,7 +206,10 @@ d_internal_ostream_open_failed(
     none.write   = NULL;
     none.context = NULL;
 
-    (void)d_ostream_init(_os, none, NULL, 0);
+    (void)d_ostream_init(_os,
+                         none,
+                         NULL,
+                         0);
 
     if (_path != NULL)
     {
@@ -233,7 +243,8 @@ struct dj_internal_ostream_append
  * short write, which a full disk or a signal can cause, or for a call a signal
  * interrupted before it wrote anything; either can leave a record split.
  */
-static size_t
+static
+size_t
 d_internal_ostream_append_write(
     void*       _context,
     const void* _data,
@@ -281,7 +292,8 @@ d_internal_ostream_append_write(
  * @param[in] _context  unused.
  * @return 1.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_append_flush(
     void* _context
 )
@@ -298,7 +310,8 @@ d_internal_ostream_append_flush(
  * @param[in] _release  non-zero when the stream owns it; always, here.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_append_close(
     void*   _context,
     int32_t _release
@@ -339,7 +352,8 @@ static const struct dj_ostream_ops d_internal_ostream_append_ops =
  * it writes.  ENOSYS means the build's c/filesys has no descriptors, and the
  * caller falls back to stdio.
  */
-static int32_t
+static
+int32_t
 d_internal_ostream_open_append(
     struct dj_ostream* _os,
     const char*        _path
@@ -379,7 +393,6 @@ d_internal_ostream_open_append(
 
 #endif  // D_INTERNAL_OSTREAM_FILE_APPENDS == 1
 
-
 /*
 d_ostream_init_file
   A null FILE* reaches d_ostream_init as a null write, which refuses it.
@@ -396,7 +409,10 @@ d_ostream_init_file(
     sink.write   = (_file != NULL) ? &d_internal_ostream_file_write : NULL;
     sink.context = _file;
 
-    return d_ostream_init(_os, sink, &d_internal_ostream_file_ops, _flags);
+    return d_ostream_init(_os,
+                          sink,
+                          &d_internal_ostream_file_ops,
+                          _flags);
 }
 
 /*
@@ -424,7 +440,8 @@ d_ostream_open_file(
     if ( (_append != 0) &&
          (_path != NULL) )
     {
-        if (d_internal_ostream_open_append(_os, _path) != 0)
+        if (d_internal_ostream_open_append(_os,
+                                           _path) != 0)
         {
             return 1;
         }
@@ -432,7 +449,9 @@ d_ostream_open_file(
         // no descriptors in this build: stdio's append, below
         if (errno != ENOSYS)
         {
-            return d_internal_ostream_open_failed(_os, _path, errno);
+            return d_internal_ostream_open_failed(_os,
+                                                  _path,
+                                                  errno);
         }
     }
 #endif
@@ -444,7 +463,9 @@ d_ostream_open_file(
 
     if (file == NULL)
     {
-        return d_internal_ostream_open_failed(_os, _path, errno);
+        return d_internal_ostream_open_failed(_os,
+                                              _path,
+                                              errno);
     }
 
     struct dj_pack_sink sink;

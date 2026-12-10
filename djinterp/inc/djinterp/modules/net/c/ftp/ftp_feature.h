@@ -5,11 +5,26 @@
 *   Reads a FEAT reply into capability flags, including the parameters that
 * AUTH, REST, MODE, MLST, and LANG carry.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_feature.h"
+*     struct dj_ftp_features f;
+*     d_ftp_features_parse(reply.text.data, reply.text.length, &f);
+*   then test its flags before using an extension.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -25,15 +40,15 @@ TABLE OF CONTENTS
     1.  Parsing
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_FEATURE_H
-#define DJINTERP_C_NET_FTP_FTP_FEATURE_H 1
+#ifndef DJINTERP_C_NET_FTP_FEATURE_H
+#define DJINTERP_C_NET_FTP_FEATURE_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./ftp_common.h"              // dj_ftp_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./ftp_common.h"                    // dj_ftp_error
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -107,7 +122,8 @@ struct dj_ftp_features
  * @param[out] _out    the capabilities; its spans point into `_text`.
  * @return D_FTP_OK or D_FTP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_ftp_error d_ftp_features_parse(
+enum dj_ftp_error
+d_ftp_features_parse(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_features* _out
@@ -117,4 +133,4 @@ enum dj_ftp_error d_ftp_features_parse(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_FEATURE_H
+#endif  // DJINTERP_C_NET_FTP_FEATURE_H

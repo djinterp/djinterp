@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/option/option_conformance.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 // std
@@ -47,7 +47,8 @@ static int g_fail = 0;
  * @param[in] _claim  the claim, as the table states it.
  * @param[in] _held   whether it held.
  */
-static void
+static
+void
 check(
     const char* _id,
     const char* _claim,
@@ -108,7 +109,8 @@ struct dj_internal_option_fixture
  *
  * @param[out] _f  the fixture.
  */
-static void
+static
+void
 fx_init(
     struct dj_internal_option_fixture* _f
 )
@@ -131,7 +133,8 @@ fx_init(
  * @param[in]     _key    the key.
  * @param[in]     _value  the value.
  */
-static void
+static
+void
 fx_put(
     struct dj_internal_option_fixture* _f,
     uint64_t                           _key,
@@ -160,7 +163,8 @@ fx_put(
  * @param[out] _o2  O2.
  * @param[out] _o3  O3.
  */
-static void
+static
+void
 fx_counterexample(
     struct dj_internal_option_fixture* _o1,
     struct dj_internal_option_fixture* _o2,
@@ -190,7 +194,8 @@ fx_counterexample(
  * @param[in] _b  the other.
  * @return whether they are equal, values compared by their bytes.
  */
-static bool
+static
+bool
 same(
     const struct dj_option_set* _a,
     const struct dj_option_set* _b
@@ -210,7 +215,8 @@ same(
 /**
  * @brief The definitions: keys are unique, and identity is key and value.
  */
-static void
+static
+void
 d_internal_option_conformance_definitions(void)
 {
     struct dj_internal_option_fixture a = { 0 };
@@ -272,7 +278,8 @@ d_internal_option_conformance_definitions(void)
 /**
  * @brief Comparing sets: agreement, its non-transitivity, and conflict.
  */
-static void
+static
+void
 d_internal_option_conformance_comparing(void)
 {
     struct dj_internal_option_fixture o1 = { 0 };
@@ -375,7 +382,8 @@ d_internal_option_conformance_comparing(void)
 /**
  * @brief Union and intersection: partial union, identity-filtered intersection.
  */
-static void
+static
+void
 d_internal_option_conformance_union(void)
 {
     struct dj_internal_option_fixture c = { 0 };
@@ -467,7 +475,8 @@ d_internal_option_conformance_union(void)
 /**
  * @brief Precedence: (+) case-splits to the delta and does not commute.
  */
-static void
+static
+void
 d_internal_option_conformance_precedence(void)
 {
     struct dj_internal_option_fixture c = { 0 };
@@ -551,7 +560,8 @@ d_internal_option_conformance_precedence(void)
  * @brief Precedence, continued: the monoid's identity element and
  *        associativity.
  */
-static void
+static
+void
 d_internal_option_conformance_monoid(void)
 {
     struct dj_internal_option_fixture a = { 0 };
@@ -638,7 +648,8 @@ d_internal_option_conformance_monoid(void)
 /**
  * @brief Union against (+): on agreeing sets the two coincide.
  */
-static void
+static
+void
 d_internal_option_conformance_union_override(void)
 {
     struct dj_internal_option_fixture o1 = { 0 };
@@ -686,7 +697,8 @@ d_internal_option_conformance_union_override(void)
 /**
  * @brief Carriers: absent equals absent, and differs from every value.
  */
-static void
+static
+void
 d_internal_option_conformance_carriers(void)
 {
     printf("\nCarriers\n");
@@ -734,7 +746,8 @@ d_internal_option_conformance_carriers(void)
 /**
  * @brief A set is a set: order is representation, and canon fixes one.
  */
-static void
+static
+void
 d_internal_option_conformance_order(void)
 {
     printf("\nRepresentation vs object\n");

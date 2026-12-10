@@ -137,7 +137,7 @@
 * path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -175,7 +175,6 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"         // framework root
 #include "../config/c/cfg_test_event.h"  // D_CFG_TEST_EVENT_*
 #include "./test_common.h"               // dj_test_status, is_valid
-#include "./test_event_names.h"          // D_TEST_EVENT_NAME_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -276,7 +275,7 @@ struct dj_test_event
 //   `status` is int32_t rather than the enum, for the reason compress_common.h
 // gives at length: a struct member declared with an enum type has an
 // implementation-defined size, and C and C++ may resolve it differently for
-// one declaration. Assigning `test_status::passed` to it is an ordinary
+// one declaration. Assigning `DTestStatus::passed` to it is an ordinary
 // conversion, so no call site changes.
 //
 //   `context` is arbitrary, and its meaning comes from `event`. It carries

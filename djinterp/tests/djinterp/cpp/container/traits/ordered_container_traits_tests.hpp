@@ -80,7 +80,7 @@ V.    Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/ordered_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -501,15 +501,15 @@ bool tests_sequential_layout_companions();
 // ordered_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 ordered_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "ordered_container_traits",
         "the ORDER axis, container-side traits: is a container's iteration "
         "order a meaningful, stable...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "order_axis",
                 "Order-axis predicates",
                 {
@@ -541,7 +541,7 @@ ordered_container_traits_spec()
                       &tests_order_axis_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "ordering_kind",
                 "The ordering kind",
                 {
@@ -573,7 +573,7 @@ ordered_container_traits_spec()
                       &tests_ordering_kind_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "layout",
                 "The sequential layout",
                 {

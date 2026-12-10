@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/lang/c/lex_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // corresponding header
 // std
@@ -28,21 +28,24 @@
 //==============================================================================
 // 1.  TABLES
 //==============================================================================
-// Generated from the list files.  Nothing in this section is written out; a
+// generated from the list files.  Nothing in this section is written out; a
 // spelling added to a list file appears here without an edit.
-
 
 // 1.1    Keywords
 //------------------------------------------------------------------------------
 static const struct dj_lex_keyword d_internal_c_keywords[] =
 {
+// D_TOKEN_KEYWORD
+//   macro: each row of token_shared.def as a row of this table.
 #define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
     { _spelling, D_TOKEN_##_name, _c },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"  // the kinds both languages share
 #undef D_TOKEN_KEYWORD
+// D_TOKEN_KEYWORD
+//   macro: each row of token_c.def as a row of this table.
 #define D_TOKEN_KEYWORD(_name, _spelling, _c) \
     { _spelling, D_TOKEN_##_name, _c },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_c.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_c.def"  // the kinds only C has
 #undef D_TOKEN_KEYWORD
 };
 
@@ -50,9 +53,11 @@ static const struct dj_lex_keyword d_internal_c_keywords[] =
 //------------------------------------------------------------------------------
 static const struct dj_lex_operator d_internal_c_operators[] =
 {
+// D_TOKEN_PUNCT
+//   macro: each row of token_shared.def as a row of this table.
 #define D_TOKEN_PUNCT(_name, _spelling) \
     { _spelling, D_TOKEN_##_name, D_LEX_C89, D_LEX_ROW_NONE },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"  // the kinds both languages share
 #undef D_TOKEN_PUNCT
 
     // the digraphs, which are further spellings of kinds already above
@@ -83,15 +88,15 @@ static const struct dj_lex_prefix d_internal_c_prefixes[] =
     { "u8", D_LEX_C23, D_LEX_ROW_CHARACTER | D_LEX_ROW_STRING }
 };
 
-
 //==============================================================================
 // 2.  DESCRIPTORS
 //==============================================================================
-// One per standard level.  The masks are written out rather than derived,
+// one per standard level.  The masks are written out rather than derived,
 // because C23 removed trigraphs and a derivation that assumed each level
 // extends the one before it would silently keep them.
 
-
+// D_INTERNAL_C_COUNTS
+//   macro: the tables every C descriptor shares, each with its count.
 #define D_INTERNAL_C_COUNTS                                            \
     d_internal_c_keywords,                                             \
     sizeof(d_internal_c_keywords) / sizeof(d_internal_c_keywords[0]),  \
@@ -161,16 +166,15 @@ static const struct dj_lex_dialect d_internal_c23 =
     D_INTERNAL_C_COUNTS
 };
 
-
 /*
 d_lex_c_default_level
   Reports the level used when none is named.
 */
-unsigned d_lex_c_default_level(void)
+unsigned
+d_lex_c_default_level(void)
 {
     return D_LEX_C23;
 }
-
 
 /*
 d_lex_c_dialect
@@ -179,10 +183,12 @@ d_lex_c_dialect
 with NULL, because a scanner that refuses to start is a worse diagnostic
 than one that reports the keyword it actually found.
 */
-const struct dj_lex_dialect* d_lex_c_dialect(
+const struct dj_lex_dialect*
+d_lex_c_dialect(
     unsigned _level
 )
 {
+    // each standard's dialect; any later level reads as C23's
     switch (_level)
     {
         case D_LEX_C89: return &d_internal_c89;
@@ -193,12 +199,12 @@ const struct dj_lex_dialect* d_lex_c_dialect(
     }
 }
 
-
 /*
 d_lex_c_create
   Builds a scanner over a source using the C descriptor for a level.
 */
-struct dj_lexer* d_lex_c_create(
+struct dj_lexer*
+d_lex_c_create(
     const struct dj_source* _source,
     unsigned                _level,
     unsigned                _options
@@ -206,5 +212,7 @@ struct dj_lexer* d_lex_c_create(
 {
     const unsigned level = (_level == 0u) ? d_lex_c_default_level() : _level;
 
-    return d_lex_create(_source, d_lex_c_dialect(level), _options);
+    return d_lex_create(_source,
+                        d_lex_c_dialect(level),
+                        _options);
 }

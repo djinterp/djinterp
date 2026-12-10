@@ -14,9 +14,8 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
-
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
 // std
@@ -24,29 +23,23 @@
 #include <string.h>  // strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_macro.h"  // D_DESC_MACRO_BUILD
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed
-                                                               // streams
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO && D_CFG_DESC_AT_BUILD
     #pragma message(D_DESC_MACRO_BUILD)
 #endif
 
-
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-
-//==============================================================================
-// 1.  A RUN
-//==============================================================================
 
 // dj_internal_desc_run
 //   struct: one description's state, so each step is a short function.
 struct dj_internal_desc_run
 {
-    const struct dj_desc_type* type;          // the object's type
-    const void*                object;        // the object described
-    fn_desc_put                put;           // where the text goes
-    void*                      context;       // the put's own
+    const struct dj_desc_type* type;
+    const void*                object;
+    fn_desc_put                put;
+    void*                      context;
     uint32_t                   ring;          // the ring in force
     uint32_t                   layers;        // wanted and built
     uint32_t                   bits;          // the plan
@@ -60,17 +53,17 @@ struct dj_internal_desc_run
 };
 
 /**
- * @brief Appends text. A capital asked for changes the letter on its way out;
- *        no byte already written is touched.
+ * @brief Appends text to the run's output.
  *
- * @note Nothing is written once the put has asked to stop, and the run stops
- *       when the put answers other than 0.
+ * @note A capital asked for changes the letter on its way out; no byte already
+ *       written is touched.
  *
- * @param[in,out] _run   the run; its capital, written and stopped marks change.
- * @param[in]     _text  the text; `NULL` writes nothing.
- * @param[in]     _size  its length in bytes; 0 writes nothing.
+ * @param[in,out] _run   the run.
+ * @param[in]     _text  the text.
+ * @param[in]     _size  the text's length in bytes.
  */
-static void
+static
+void
 d_internal_desc_put(
     struct dj_internal_desc_run* _run,
     const char*                  _text,
@@ -117,26 +110,22 @@ d_internal_desc_put(
     return;
 }
 
-
-//==============================================================================
-// 2.  WHAT SHOWS
-//==============================================================================
-
 /**
  * @brief Whether a unit shows: its slot, its ring, its layer (the noun's
  *        always), and its plan bits.
  *
- * @param[in] _run   the run: its ring, its layers and its plan's bits.
+ * @param[in] _run   the run.
  * @param[in] _unit  the unit.
- * @return 1 when it shows, else 0.
+ * @return 1 when the unit shows; else 0.
  */
-static int
+static
+int
 d_internal_desc_active(
     const struct dj_internal_desc_run* _run,
     const struct dj_desc_unit*         _unit
 )
 {
-    if ( (_unit->slot == D_DESC_SLOT_NONE) ||
+    if ( (_unit->slot == D_DESC_SLOT_NONE)  ||
          (_unit->slot > D_DESC_SLOT_REMARK) ||
          ((uint32_t)_unit->ring > _run->ring) )
     {
@@ -160,9 +149,10 @@ d_internal_desc_active(
  *
  * @param[in] _run   the run.
  * @param[in] _slot  the slot, D_DESC_SLOT_*.
- * @return the count.
+ * @return the units that show.
  */
-static uint32_t
+static
+uint32_t
 d_internal_desc_count(
     const struct dj_internal_desc_run* _run,
     uint32_t                           _slot
@@ -184,15 +174,18 @@ d_internal_desc_count(
 }
 
 /**
- * @brief A field's value. The lead unit's first field is read once, for its
- *        article and its text both.
+ * @brief Reads the field an op names.
  *
- * @param[in,out] _run   the run; it keeps the lead's first value once read.
- * @param[in]     _unit  the unit the field is for.
- * @param[in]     _op    the op that names the field, a D_DESC_OP_FIELD.
- * @return the value; none when the type has no read hook.
+ * @note The lead unit's first field is read once, for its article and its text
+ *       both.
+ *
+ * @param[in,out] _run   the run.
+ * @param[in]     _unit  the op's unit.
+ * @param[in]     _op    the op, a field.
+ * @return the field's value; none where the type has no reader.
  */
-static struct dj_ostream_value
+static
+struct dj_ostream_value
 d_internal_desc_read(
     struct dj_internal_desc_run* _run,
     const struct dj_desc_unit*   _unit,
@@ -223,10 +216,11 @@ d_internal_desc_read(
 /**
  * @brief An integer value's magnitude, as 64 bits.
  *
- * @param[in] _value  the integer value: its high and low halves.
+ * @param[in] _value  the value, an integer.
  * @return the magnitude.
  */
-static uint64_t
+static
+uint64_t
 d_internal_desc_magnitude(
     const struct dj_ostream_value* _value
 )
@@ -234,23 +228,16 @@ d_internal_desc_magnitude(
     return ((uint64_t)_value->high << 32) | (uint64_t)_value->low;
 }
 
-
-//==============================================================================
-// 3.  THE ARTICLE
-//==============================================================================
-
 #if D_CFG_DESC_ARTICLES
 
 /**
  * @brief Whether a number is said with "an": 8, 11, 18, 80, 800, 8000, 11000.
  *
- * @note The number is cut to its leading group of three digits: 11 and 18 there
- *       take "an", and so does any group whose first digit is 8.
- *
  * @param[in] _number  the number.
- * @return 1 when it takes "an", else 0.
+ * @return 1 when it is; else 0.
  */
-static int
+static
+int
 d_internal_desc_an_number(
     uint64_t _number
 )
@@ -276,17 +263,16 @@ d_internal_desc_an_number(
 
 /**
  * @brief The article before a unit: its own, or the one its first letter or
- *        number takes. It reads the unit's first text or value, never what was
- *        written.
+ *        number takes.
  *
- * @note A whole number not below 0 takes what d_internal_desc_an_number says; a
- *       text, "an" when its first letter is a vowel.
+ * @note It reads the unit's first text or value, never what was written.
  *
- * @param[in,out] _run   the run; the lead's first value is read into it.
- * @param[in]     _unit  the unit; its first op is read.
- * @return "an" or "a".
+ * @param[in,out] _run   the run.
+ * @param[in]     _unit  the unit.
+ * @return "a" or "an", static.
  */
-static const char*
+static
+const char*
 d_internal_desc_article(
     struct dj_internal_desc_run* _run,
     const struct dj_desc_unit*   _unit
@@ -330,20 +316,22 @@ d_internal_desc_article(
 
     return ( (letter != 0) &&
              (strchr("aeiou",
-                     letter) != NULL) ) ? "an" : "a";
+                     letter) != NULL) ) ? "an"
+                                                                   : "a";
 }
 
 #endif  // D_CFG_DESC_ARTICLES
 
 /**
- * @brief The unit the article belongs to, from the line ring out: the first
- *        adjective's that shows, else the noun's. Known before anything is
- *        written.
+ * @brief Finds the unit the article belongs to, from the line ring out: the
+ *        first adjective's that shows, else the noun's.
  *
- * @param[in,out] _run  the run; its lead is set, or `NULL` when no unit from
- *                      the condition slot to the noun shows.
+ * @note Known before anything is written.
+ *
+ * @param[in,out] _run  the run.
  */
-static void
+static
+void
 d_internal_desc_find_lead(
     struct dj_internal_desc_run* _run
 )
@@ -351,8 +339,8 @@ d_internal_desc_find_lead(
     _run->lead = NULL;
 
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
-         (_run->lead == NULL) &&
-         (slot <= D_DESC_SLOT_NOUN);
+         ( (_run->lead == NULL) &&
+           (slot <= D_DESC_SLOT_NOUN) );
          ++slot)
     {
         for (size_t index = 0u; index < _run->type->unit_count; ++index)
@@ -374,15 +362,15 @@ d_internal_desc_find_lead(
 /**
  * @brief Writes the article, from the line ring out, when articles are built.
  *
- * @param[in,out] _run  the run; nothing is written without a lead.
+ * @param[in,out] _run  the run.
  */
-static void
+static
+void
 d_internal_desc_lead(
     struct dj_internal_desc_run* _run
 )
 {
 #if D_CFG_DESC_ARTICLES
-    const char* article;
 
     if ( (_run->ring < D_DESC_RING_LINE) ||
          (_run->lead == NULL) )
@@ -390,8 +378,8 @@ d_internal_desc_lead(
         return;
     }
 
-    article = d_internal_desc_article(_run,
-                                      _run->lead);
+    const char* article = d_internal_desc_article(_run,
+                                                  _run->lead);
     d_internal_desc_put(_run,
                         article,
                         strlen(article));
@@ -402,23 +390,15 @@ d_internal_desc_lead(
     return;
 }
 
-
-//==============================================================================
-// 4.  WRITING
-//==============================================================================
-
 /**
  * @brief Writes a value's text, and notes whether a number was 1, for the
  *        plural marks after it.
  *
- * @note A number is written by the stream's writer of values, so prose and a
- *       machine's output never differ in their digits. A value of no kind
- *       writes nothing.
- *
- * @param[in,out] _run    the run; a number sets its last_one.
+ * @param[in,out] _run    the run.
  * @param[in]     _value  the value.
  */
-static void
+static
+void
 d_internal_desc_value(
     struct dj_internal_desc_run*   _run,
     const struct dj_ostream_value* _value
@@ -474,26 +454,22 @@ d_internal_desc_value(
 /**
  * @brief Writes one unit's ops, in order.
  *
- * @note A text op is written as it is; a field's value through
- *       d_internal_desc_value; a plural op writes "s" unless the last number
- *       was 1; a words op its text after a 1, else its other. It stops when the
- *       put asks to.
- *
  * @param[in,out] _run   the run.
  * @param[in]     _unit  the unit.
  */
-static void
+static
+void
 d_internal_desc_unit(
     struct dj_internal_desc_run* _run,
     const struct dj_desc_unit*   _unit
 )
 {
-    struct dj_ostream_value  value = { 0 };
+    struct dj_ostream_value value = { 0 };
 
     for (const struct dj_desc_op* op = _unit->ops;
-         (op != NULL) &&
-         (op->kind != D_DESC_OP_END) &&
-         (_run->stopped == 0u);
+         ( (op != NULL) &&
+           (op->kind != D_DESC_OP_END) &&
+           (_run->stopped == 0u) );
          ++op)
     {
         const char* text = NULL;
@@ -532,18 +508,18 @@ d_internal_desc_unit(
 
 /**
  * @brief What goes before a slot's unit at its place: the place, the slot's
- *        count and the complements' count decide it, so nothing written changes
- *        later.
+ *        count and the complements' count decide it, so nothing written
+ *        changes later.
  *
- * @param[in] _run          the run: whether anything is written yet.
- * @param[in] _slot         the slot.
- * @param[in] _place        the unit's place among the slot's units that show,
- *                          from 0.
- * @param[in] _count        how many of the slot's units show.
- * @param[in] _complements  how many complements show.
- * @return the separator, or `NULL` for none.
+ * @param[in] _run          the run.
+ * @param[in] _slot         the slot, D_DESC_SLOT_*.
+ * @param[in] _place        the unit's place among the slot's units that show.
+ * @param[in] _count        the slot's units that show.
+ * @param[in] _complements  the complements that show.
+ * @return the separator, static; null for none.
  */
-static const char*
+static
+const char*
 d_internal_desc_separator(
     const struct dj_internal_desc_run* _run,
     uint32_t                           _slot,
@@ -582,33 +558,28 @@ d_internal_desc_separator(
     return (_place == 0u) ? ". " : " ";
 }
 
-
-//==============================================================================
-// 5.  THE UNITS ENGINE
-//==============================================================================
-
 /**
  * @brief Writes a slot's units that show, each after its separator.
  *
  * @param[in,out] _run          the run.
- * @param[in]     _slot         the slot.
- * @param[in]     _complements  how many complements show, for the with slot's
- *                              first separator.
+ * @param[in]     _slot         the slot, D_DESC_SLOT_*.
+ * @param[in]     _complements  the complements that show.
  */
-static void
+static
+void
 d_internal_desc_slot(
     struct dj_internal_desc_run* _run,
     uint32_t                     _slot,
     uint32_t                     _complements
 )
 {
-    uint32_t                   count = d_internal_desc_count(_run,
-                                                             _slot);
-    uint32_t                   place = 0u;
+    uint32_t count = d_internal_desc_count(_run,
+                                           _slot);
+    uint32_t place = 0u;
 
     for (size_t index = 0u;
-         (index < _run->type->unit_count) &&
-         (_run->stopped == 0u);
+         ( (index < _run->type->unit_count) &&
+           (_run->stopped == 0u) );
          ++index)
     {
         const struct dj_desc_unit* unit = &_run->type->units[index];
@@ -644,18 +615,13 @@ d_internal_desc_slot(
 /**
  * @brief Sets a run up: what is asked for, as the options and the build allow.
  *
- * @note D_DESC_RING_OPTION and D_DESC_LAYERS_OPTION take the options' values;
- *       the ring is held to D_CFG_DESC_RING_MAX and the layers to those built.
- *       The plan's bits and the lead are found here, before anything is
- *       written.
- *
- * @param[in,out] _run     the run, its type, object, put and context already
- *                         set.
+ * @param[in,out] _run     the run.
  * @param[in]     _ring    the ring asked for, or D_DESC_RING_OPTION.
  * @param[in]     _layers  the layers asked for, or D_DESC_LAYERS_OPTION.
- * @param[in]     _flags   D_DESC_CAPITAL, or 0.
+ * @param[in]     _flags   the flags, D_DESC_CAPITAL.
  */
-static void
+static
+void
 d_internal_desc_begin(
     struct dj_internal_desc_run* _run,
     uint32_t                     _ring,
@@ -690,11 +656,11 @@ d_internal_desc_begin(
 
 /*
 d_desc_units_say
-  Two steps. The first decides, from the object's values: d_internal_desc_begin
-sets the ring, the layers, the plan's bits and the lead, and the complements are
-counted; nothing is written yet. The second writes the article, then each slot
-from the condition to the remark, front to back, once, until the put asks to
-stop.
+  Decides first, from values alone: the ring and the layers, as asked or as the
+options say; the units that show; the complements' count; and the unit the
+article belongs to. Then writes once, front to back, in a sentence's order: the
+article, then each slot from the condition to the remark, until the put stops
+it.
 */
 int
 d_desc_units_say(
@@ -733,8 +699,8 @@ d_desc_units_say(
     d_internal_desc_lead(&run);
 
     for (uint32_t slot = D_DESC_SLOT_CONDITION;
-         (slot <= D_DESC_SLOT_REMARK) &&
-         (run.stopped == 0u);
+         ( (slot <= D_DESC_SLOT_REMARK) &&
+           (run.stopped == 0u) );
          ++slot)
     {
         d_internal_desc_slot(&run,
@@ -749,7 +715,7 @@ d_desc_units_say(
 
 /*
 d_desc_units_say
-  Without the units engine (desc off, or D_CFG_DESC_UNITS 0): -1.
+  Units are not built: nothing is written, and it says -1.
 */
 int
 d_desc_units_say(
@@ -775,17 +741,12 @@ d_desc_units_say(
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-
-//==============================================================================
-// 6.  FACTS
-//==============================================================================
-
 /*
 d_desc_facts
-  The type's noun goes first, as the "type" fact. Then each field the sink wants
-is read and emitted, a field nobody wants never read, and then the type's
-contents hook, when it has one. Without the facts style (desc off, or
-D_CFG_DESC_FACTS 0): -1.
+  Emits the type's noun as its type fact, then each field the sink wants, read
+only then, so a field nobody wants is never read; then the contents describer's
+facts, a level down. It stops at the first emit the sink refuses. Without facts
+built, it says -1.
 */
 int
 d_desc_facts(
@@ -795,8 +756,7 @@ d_desc_facts(
 )
 {
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-    const struct dj_desc_field* field;
-    size_t                      index;
+    const struct dj_desc_field* field = NULL;
 
     if ( (_type == NULL) ||
          (_object == NULL) ||
@@ -817,9 +777,9 @@ d_desc_facts(
         return 1;
     }
 
-    for (index = 0u;
-         (index < _type->field_count) &&
-         (_type->read != NULL);
+    for (size_t index = 0u;
+         ( (index < _type->field_count) &&
+           (_type->read != NULL) );
          ++index)
     {
         field = &_type->fields[index];
@@ -869,9 +829,9 @@ d_desc_facts(
 
 /*
 d_desc_run_facts
-  The sink's machine begins, the facts are emitted unless its begin stopped the
-sink, and the machine ends whatever happened. A sink with no machine writes
-nothing: 0.
+  Brackets d_desc_facts with the machine's begin and end: a begin that refuses
+stops the sink before any fact, and the end runs whatever happened. A sink
+without a machine has nothing to run.
 */
 int
 d_desc_run_facts(

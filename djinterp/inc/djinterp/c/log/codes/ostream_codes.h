@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/log/codes/ostream_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -45,9 +45,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_LOG_CODES_OSTREAM_CODES_H 1
 
 // djinterp
-#include "../../djinterp.h"                       // framework root
-#include "../log.h"                               // the tables' kit
-#include "../../util/ostream/ostream.h"           // the rows
+#include "../../djinterp.h"              // framework root
+#include "../log.h"                      // the tables' kit
+#include "../../util/ostream/ostream.h"  // the rows
 
 
 D_EXTERN_C_BEGIN
@@ -56,6 +56,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  THE TABLE
 //==============================================================================
+
 
 // d_log_module_ostream, and a code apiece, numbered as enum dj_ostream_status
 // numbers them: d_log_code_ostream_failed, ...

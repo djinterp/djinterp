@@ -10,19 +10,20 @@
 * path:      /src/djinterp/modules/net/c/net_url_encoding.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
-#include "./net_url_internal.h"                         // shared helpers
+#include "./net_url_internal.h"  // shared helpers
 
 
 /*
 d_net_url_part_class
   The characters a component keeps unencoded; '%' is always encoded.
 */
-static dj_net_url_allows
+static
+dj_net_url_allows
 d_net_url_part_class(
     enum dj_net_url_part _part
 )
@@ -56,9 +57,9 @@ enum dj_net_url_error
 d_net_url_encode(
     struct dj_pack_text  _text,
     enum dj_net_url_part _part,
-    char*               _buffer,
-    size_t              _capacity,
-    size_t*             _length
+    char*                _buffer,
+    size_t               _capacity,
+    size_t*              _length
 )
 {
     const dj_net_url_allows keeps = d_net_url_part_class(_part);
@@ -108,9 +109,9 @@ d_net_url_decode
 enum dj_net_url_error
 d_net_url_decode(
     struct dj_pack_text _text,
-    char*              _buffer,
-    size_t             _capacity,
-    size_t*            _length
+    char*               _buffer,
+    size_t              _capacity,
+    size_t*             _length
 )
 {
     // parameter validation

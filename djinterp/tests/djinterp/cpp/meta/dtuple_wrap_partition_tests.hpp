@@ -65,7 +65,7 @@
 #include "../../../../inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp"   // system under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -173,15 +173,15 @@ bool tests_pwp_integration_complex();
 // dtuple_wrap_partition_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 dtuple_wrap_partition_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "dtuple_wrap_partition",
         "RECONSTRUCTION NOTICE ===================== The original "
         "dtuple_wrap_partition.hpp is no longer...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cat",
                 "Cat",
                 {
@@ -193,7 +193,7 @@ dtuple_wrap_partition_spec()
                       &tests_pwp_cat_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "chunking",
                 "Chunking",
                 {
@@ -217,7 +217,7 @@ dtuple_wrap_partition_spec()
                       &tests_pwp_chunking_order },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "passthrough",
                 "Passthrough",
                 {
@@ -241,7 +241,7 @@ dtuple_wrap_partition_spec()
                       &tests_pwp_passthrough_n1 },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "schema",
                 "Schema",
                 {
@@ -262,7 +262,7 @@ dtuple_wrap_partition_spec()
                       &tests_pwp_schema_empty_pack },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "integration",
                 "Integration",
                 {

@@ -12,6 +12,10 @@
 *                                                            revised: 2026.11.23
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // D_NTS_FR_FLAGS_DEFAULT
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 
 /*
@@ -27,26 +31,26 @@ d_tests_number_to_string_fr_cardinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FR_FLAGS_DEFAULT, "zéro" },
-        { 1, NTS_FR_FLAGS_DEFAULT, "un" },
-        { 2, NTS_FR_FLAGS_DEFAULT, "deux" },
-        { 21, NTS_FR_FLAGS_DEFAULT, "vingt et un" },
-        { 31, NTS_FR_FLAGS_DEFAULT, "trente et un" },
-        { 71, NTS_FR_FLAGS_DEFAULT, "soixante et onze" },
-        { 80, NTS_FR_FLAGS_DEFAULT, "quatre-vingts" },
-        { 81, NTS_FR_FLAGS_DEFAULT, "quatre-vingt-un" },
-        { 91, NTS_FR_FLAGS_DEFAULT, "quatre-vingt-onze" },
-        { 100, NTS_FR_FLAGS_DEFAULT, "cent" },
-        { 200, NTS_FR_FLAGS_DEFAULT, "deux cents" },
-        { 201, NTS_FR_FLAGS_DEFAULT, "deux cent un" },
-        { 1000, NTS_FR_FLAGS_DEFAULT, "mille" },
-        { 1001, NTS_FR_FLAGS_DEFAULT, "mille un" },
-        { 1234, NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatre" },
-        { 2000, NTS_FR_FLAGS_DEFAULT, "deux mille" },
-        { 1000000, NTS_FR_FLAGS_DEFAULT, "un million" },
-        { 1000001, NTS_FR_FLAGS_DEFAULT, "un million un" },
-        { -1, NTS_FR_FLAGS_DEFAULT, "moins un" },
-        { INT64_MIN, NTS_FR_FLAGS_DEFAULT,
+        { 0, D_NTS_FR_FLAGS_DEFAULT, "zéro" },
+        { 1, D_NTS_FR_FLAGS_DEFAULT, "un" },
+        { 2, D_NTS_FR_FLAGS_DEFAULT, "deux" },
+        { 21, D_NTS_FR_FLAGS_DEFAULT, "vingt et un" },
+        { 31, D_NTS_FR_FLAGS_DEFAULT, "trente et un" },
+        { 71, D_NTS_FR_FLAGS_DEFAULT, "soixante et onze" },
+        { 80, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingts" },
+        { 81, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt-un" },
+        { 91, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt-onze" },
+        { 100, D_NTS_FR_FLAGS_DEFAULT, "cent" },
+        { 200, D_NTS_FR_FLAGS_DEFAULT, "deux cents" },
+        { 201, D_NTS_FR_FLAGS_DEFAULT, "deux cent un" },
+        { 1000, D_NTS_FR_FLAGS_DEFAULT, "mille" },
+        { 1001, D_NTS_FR_FLAGS_DEFAULT, "mille un" },
+        { 1234, D_NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatre" },
+        { 2000, D_NTS_FR_FLAGS_DEFAULT, "deux mille" },
+        { 1000000, D_NTS_FR_FLAGS_DEFAULT, "un million" },
+        { 1000001, D_NTS_FR_FLAGS_DEFAULT, "un million un" },
+        { -1, D_NTS_FR_FLAGS_DEFAULT, "moins un" },
+        { INT64_MIN, D_NTS_FR_FLAGS_DEFAULT,
           "moins neuf trillions deux cent vingt-trois billiards trois cent "
           "soixante-douze billions trente-six milliards huit cent "
           "cinquante-quatre millions sept cent soixante-quinze mille huit cent "
@@ -71,26 +75,26 @@ d_tests_number_to_string_fr_ordinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FR_FLAGS_DEFAULT, "zéroième" },
-        { 1, NTS_FR_FLAGS_DEFAULT, "premier" },
-        { 2, NTS_FR_FLAGS_DEFAULT, "deuxième" },
-        { 21, NTS_FR_FLAGS_DEFAULT, "vingt et unième" },
-        { 31, NTS_FR_FLAGS_DEFAULT, "trente et unième" },
-        { 71, NTS_FR_FLAGS_DEFAULT, "soixante et onzième" },
-        { 80, NTS_FR_FLAGS_DEFAULT, "quatre-vingtième" },
-        { 81, NTS_FR_FLAGS_DEFAULT, "quatre-vingt-unième" },
-        { 91, NTS_FR_FLAGS_DEFAULT, "quatre-vingt-onzième" },
-        { 100, NTS_FR_FLAGS_DEFAULT, "centième" },
-        { 200, NTS_FR_FLAGS_DEFAULT, "deux centième" },
-        { 201, NTS_FR_FLAGS_DEFAULT, "deux cent unième" },
-        { 1000, NTS_FR_FLAGS_DEFAULT, "millième" },
-        { 1001, NTS_FR_FLAGS_DEFAULT, "mille unième" },
-        { 1234, NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatrième" },
-        { 2000, NTS_FR_FLAGS_DEFAULT, "deux millième" },
-        { 1000000, NTS_FR_FLAGS_DEFAULT, "millionième" },
-        { 1000001, NTS_FR_FLAGS_DEFAULT, "un million unième" },
-        { -1, NTS_FR_FLAGS_DEFAULT, "moins premier" },
-        { INT64_MIN, NTS_FR_FLAGS_DEFAULT,
+        { 0, D_NTS_FR_FLAGS_DEFAULT, "zéroième" },
+        { 1, D_NTS_FR_FLAGS_DEFAULT, "premier" },
+        { 2, D_NTS_FR_FLAGS_DEFAULT, "deuxième" },
+        { 21, D_NTS_FR_FLAGS_DEFAULT, "vingt et unième" },
+        { 31, D_NTS_FR_FLAGS_DEFAULT, "trente et unième" },
+        { 71, D_NTS_FR_FLAGS_DEFAULT, "soixante et onzième" },
+        { 80, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingtième" },
+        { 81, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt-unième" },
+        { 91, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt-onzième" },
+        { 100, D_NTS_FR_FLAGS_DEFAULT, "centième" },
+        { 200, D_NTS_FR_FLAGS_DEFAULT, "deux centième" },
+        { 201, D_NTS_FR_FLAGS_DEFAULT, "deux cent unième" },
+        { 1000, D_NTS_FR_FLAGS_DEFAULT, "millième" },
+        { 1001, D_NTS_FR_FLAGS_DEFAULT, "mille unième" },
+        { 1234, D_NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatrième" },
+        { 2000, D_NTS_FR_FLAGS_DEFAULT, "deux millième" },
+        { 1000000, D_NTS_FR_FLAGS_DEFAULT, "millionième" },
+        { 1000001, D_NTS_FR_FLAGS_DEFAULT, "un million unième" },
+        { -1, D_NTS_FR_FLAGS_DEFAULT, "moins premier" },
+        { INT64_MIN, D_NTS_FR_FLAGS_DEFAULT,
           "moins neuf trillions deux cent vingt-trois billiards trois cent "
           "soixante-douze billions trente-six milliards huit cent "
           "cinquante-quatre millions sept cent soixante-quinze mille huit cent "
@@ -115,26 +119,26 @@ d_tests_number_to_string_fr_abbrev(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_FR_FLAGS_DEFAULT, "0e" },
-        { 1, NTS_FR_FLAGS_DEFAULT, "1er" },
-        { 2, NTS_FR_FLAGS_DEFAULT, "2e" },
-        { 21, NTS_FR_FLAGS_DEFAULT, "21e" },
-        { 31, NTS_FR_FLAGS_DEFAULT, "31e" },
-        { 71, NTS_FR_FLAGS_DEFAULT, "71e" },
-        { 80, NTS_FR_FLAGS_DEFAULT, "80e" },
-        { 81, NTS_FR_FLAGS_DEFAULT, "81e" },
-        { 91, NTS_FR_FLAGS_DEFAULT, "91e" },
-        { 100, NTS_FR_FLAGS_DEFAULT, "100e" },
-        { 200, NTS_FR_FLAGS_DEFAULT, "200e" },
-        { 201, NTS_FR_FLAGS_DEFAULT, "201e" },
-        { 1000, NTS_FR_FLAGS_DEFAULT, "1000e" },
-        { 1001, NTS_FR_FLAGS_DEFAULT, "1001e" },
-        { 1234, NTS_FR_FLAG_COMMAS, "1,234e" },
-        { 2000, NTS_FR_FLAGS_DEFAULT, "2000e" },
-        { 1000000, NTS_FR_FLAGS_DEFAULT, "1000000e" },
-        { 1000001, NTS_FR_FLAGS_DEFAULT, "1000001e" },
-        { -1, NTS_FR_FLAGS_DEFAULT, "-1er" },
-        { INT64_MIN, NTS_FR_FLAGS_DEFAULT, "-9223372036854775808e" }
+        { 0, D_NTS_FR_FLAGS_DEFAULT, "0e" },
+        { 1, D_NTS_FR_FLAGS_DEFAULT, "1er" },
+        { 2, D_NTS_FR_FLAGS_DEFAULT, "2e" },
+        { 21, D_NTS_FR_FLAGS_DEFAULT, "21e" },
+        { 31, D_NTS_FR_FLAGS_DEFAULT, "31e" },
+        { 71, D_NTS_FR_FLAGS_DEFAULT, "71e" },
+        { 80, D_NTS_FR_FLAGS_DEFAULT, "80e" },
+        { 81, D_NTS_FR_FLAGS_DEFAULT, "81e" },
+        { 91, D_NTS_FR_FLAGS_DEFAULT, "91e" },
+        { 100, D_NTS_FR_FLAGS_DEFAULT, "100e" },
+        { 200, D_NTS_FR_FLAGS_DEFAULT, "200e" },
+        { 201, D_NTS_FR_FLAGS_DEFAULT, "201e" },
+        { 1000, D_NTS_FR_FLAGS_DEFAULT, "1000e" },
+        { 1001, D_NTS_FR_FLAGS_DEFAULT, "1001e" },
+        { 1234, D_NTS_FR_FLAG_COMMAS, "1,234e" },
+        { 2000, D_NTS_FR_FLAGS_DEFAULT, "2000e" },
+        { 1000000, D_NTS_FR_FLAGS_DEFAULT, "1000000e" },
+        { 1000001, D_NTS_FR_FLAGS_DEFAULT, "1000001e" },
+        { -1, D_NTS_FR_FLAGS_DEFAULT, "-1er" },
+        { INT64_MIN, D_NTS_FR_FLAGS_DEFAULT, "-9223372036854775808e" }
     };
 
     return d_tests_number_to_string_rows(&nts_fr_ordinal_abbrev_i64,

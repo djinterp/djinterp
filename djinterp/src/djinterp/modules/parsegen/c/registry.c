@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // corresponding header
 // std
@@ -19,8 +19,9 @@
                                                        // growth policy
 #if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
 #include <stdlib.h>  // malloc, free
-#endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
 
+
+#endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
 
 // D_INTERNAL_REGISTRY_REASON
 //   macro: the size of the buffer a selection failure explains itself in.
@@ -32,13 +33,13 @@
 // is provably within bounds rather than merely usually so.
 #define D_INTERNAL_REGISTRY_CAUSE   160u
 
-
 /*
 d_parsegen_registry_init
   Zeroes the registry and keeps the table, which is zeroed too; a NULL table
 counts as capacity 0.
 */
-void d_parsegen_registry_init(
+void
+d_parsegen_registry_init(
     struct dj_parsegen_registry* _registry,
     struct dj_parsegen_stage*    _stages,
     uint32_t                     _capacity
@@ -49,7 +50,9 @@ void d_parsegen_registry_init(
         return;
     }
 
-    memset(_registry, 0, sizeof(*_registry));
+    memset(_registry,
+           0,
+           sizeof(*_registry));
 
     _registry->stages   = _stages;
     _registry->capacity = (_stages != NULL) ? _capacity : 0u;
@@ -58,12 +61,13 @@ void d_parsegen_registry_init(
     if ( (_stages != NULL) &&
          (_capacity > 0u) )
     {
-        memset(_stages, 0, (size_t)_capacity * sizeof(*_stages));
+        memset(_stages,
+               0,
+               (size_t)_capacity * sizeof(*_stages));
     }
 
     return;
 }
-
 
 #if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
 
@@ -72,7 +76,8 @@ d_parsegen_registry_init_heap
   Starts empty and owning. A capacity of 0 allocates nothing; any other is
 checked against size_t before the zeroed table is allocated.
 */
-int d_parsegen_registry_init_heap(
+int
+d_parsegen_registry_init_heap(
     struct dj_parsegen_registry* _registry,
     uint32_t                     _capacity
 )
@@ -82,7 +87,9 @@ int d_parsegen_registry_init_heap(
         return -1;
     }
 
-    d_parsegen_registry_init(_registry, NULL, 0u);
+    d_parsegen_registry_init(_registry,
+                             NULL,
+                             0u);
 
     _registry->flags = (uint8_t)D_PARSEGEN_REGISTRY_OWNS_STAGES;
 
@@ -111,7 +118,9 @@ int d_parsegen_registry_init_heap(
         return -1;
     }
 
-    memset(table, 0, table_bytes);
+    memset(table,
+           0,
+           table_bytes);
 
     _registry->stages   = table;
     _registry->capacity = _capacity;
@@ -121,13 +130,13 @@ int d_parsegen_registry_init_heap(
 
 #endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
 
-
 /*
 d_parsegen_registry_release
   On a heap build, frees the table when the registry owns it; the registry is
 then zeroed.
 */
-void d_parsegen_registry_release(
+void
+d_parsegen_registry_release(
     struct dj_parsegen_registry* _registry
 )
 {
@@ -145,18 +154,20 @@ void d_parsegen_registry_release(
     }
 #endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
 
-    memset(_registry, 0, sizeof(*_registry));
+    memset(_registry,
+           0,
+           sizeof(*_registry));
 
     return;
 }
-
 
 /*
 d_parsegen_registry_add
   Looks for the same kind and name first and overwrites that entry; otherwise
 appends, growing the table on a heap build and refusing on a fixed one.
 */
-int d_parsegen_registry_add(
+int
+d_parsegen_registry_add(
     struct dj_parsegen_registry*    _registry,
     const struct dj_parsegen_stage* _stage
 )
@@ -175,8 +186,10 @@ int d_parsegen_registry_add(
     // may override a framework stage simply by registering after it
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
+        // a stage of the same kind and name is a duplicate
         if ( (_registry->stages[index].kind == _stage->kind) &&
-             (strcmp(_registry->stages[index].name, _stage->name) == 0) )
+             (strcmp(_registry->stages[index].name,
+                     _stage->name) == 0) )
         {
             _registry->stages[index] = *_stage;
 
@@ -214,12 +227,12 @@ int d_parsegen_registry_add(
     return 0;
 }
 
-
 /*
 d_parsegen_registry_count_of
   A count over the table.
 */
-uint32_t d_parsegen_registry_count_of(
+uint32_t
+d_parsegen_registry_count_of(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind
 )
@@ -231,6 +244,7 @@ uint32_t d_parsegen_registry_count_of(
 
     uint32_t total = 0u;
 
+    // count the stages of the kind
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
         if (_registry->stages[index].kind == _kind)
@@ -242,32 +256,35 @@ uint32_t d_parsegen_registry_count_of(
     return total;
 }
 
-
 /*
 d_parsegen_registry_render
   snprintf over a moving cursor; once the buffer is full the cursor is dropped
 and the count goes on, so the return is the full length. A missing registry, or
 a kind with no stages, writes `none`.
 */
-size_t d_parsegen_registry_render(
+size_t
+d_parsegen_registry_render(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     char*                              _out,
     size_t                             _size
 )
 {
+    if (!_registry)
+    {
+        const int written = snprintf(_out,
+                                     _size,
+                                     "none");
+
+        return (written < 0) ? 0u : (size_t)written;
+    }
+
     size_t needed    = 0u;
     char*  cursor    = _out;
     size_t remaining = _size;
     int    first     = 1;
 
-    if (!_registry)
-    {
-        const int written = snprintf(_out, _size, "none");
-
-        return (written < 0) ? 0u : (size_t)written;
-    }
-
+    // each stage of the kind, listed
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
         const struct dj_parsegen_stage* const stage = &_registry->stages[index];
@@ -277,12 +294,12 @@ size_t d_parsegen_registry_render(
             continue;
         }
 
-        const int written = snprintf(cursor,
-                                     remaining,
-                                     "%s%s",
-                                     first ? "" : ", ",
-                                     stage->name);
-        const size_t grew = (written < 0) ? 0u : (size_t)written;
+        const int    written = snprintf(cursor,
+                                        remaining,
+                                        "%s%s",
+                                        first ? "" : ", ",
+                                        stage->name);
+        const size_t grew    = (written < 0) ? 0u : (size_t)written;
 
         first   = 0;
         needed += grew;
@@ -303,7 +320,9 @@ size_t d_parsegen_registry_render(
     // a kind with nothing registered has a name of its own
     if (first)
     {
-        const int written = snprintf(_out, _size, "none");
+        const int written = snprintf(_out,
+                                     _size,
+                                     "none");
 
         return (written < 0) ? 0u : (size_t)written;
     }
@@ -311,13 +330,13 @@ size_t d_parsegen_registry_render(
     return needed;
 }
 
-
 /*
 d_parsegen_registry_find
   A linear search; on a miss, the listing comes from d_parsegen_registry_render
 and goes into one error.
 */
-const struct dj_parsegen_stage* d_parsegen_registry_find(
+const struct dj_parsegen_stage*
+d_parsegen_registry_find(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     const char*                        _name,
@@ -330,25 +349,27 @@ const struct dj_parsegen_stage* d_parsegen_registry_find(
         return NULL;
     }
 
+    // the first stage of the kind with the name
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
         const struct dj_parsegen_stage* const stage = &_registry->stages[index];
 
         if ( (stage->kind == _kind) &&
-             (strcmp(stage->name, _name) == 0) )
+             (strcmp(stage->name,
+                     _name) == 0) )
         {
             return stage;
         }
     }
 
-    char available[D_INTERNAL_REGISTRY_CAUSE];
+    char available[D_INTERNAL_REGISTRY_CAUSE] = {0};
 
     (void)d_parsegen_registry_render(_registry,
                                      _kind,
                                      available,
                                      sizeof(available));
 
-    char message[D_INTERNAL_REGISTRY_REASON];
+    char message[D_INTERNAL_REGISTRY_REASON] = {0};
 
     (void)snprintf(message,
                    sizeof(message),
@@ -366,7 +387,6 @@ const struct dj_parsegen_stage* d_parsegen_registry_find(
     return NULL;
 }
 
-
 /**
  * @brief Reports, as a continuation note, the capability that ruled one
  *        candidate stage out.
@@ -378,35 +398,42 @@ const struct dj_parsegen_stage* d_parsegen_registry_find(
  * The note names what the stage rejects, else what it needs, else that it is
  * experimental, because the capability is what the caller has to act on.
  */
-static
-void d_parsegen_registry_internal_explain(
+static void
+d_parsegen_registry_internal_explain(
     const struct dj_parsegen_stage* _stage,
     dj_parsegen_features            _features,
     struct dj_parse_diag_sink*      _diag
 )
 {
-    char reason[D_INTERNAL_REGISTRY_CAUSE];
+    char reason[D_INTERNAL_REGISTRY_CAUSE] = {0};
 
     const dj_parsegen_features blocked = _features & _stage->rejects;
     const dj_parsegen_features absent  =
-        d_parsegen_features_missing(_features, _stage->needs);
+        d_parsegen_features_missing(_features,
+                                    _stage->needs);
 
     // name the specific capability that ruled this candidate out, since
     // that is what the caller has to act on
     if (blocked != D_PARSEGEN_FEATURE_NONE)
     {
-        (void)d_parsegen_features_render(blocked, reason, sizeof(reason));
+        (void)d_parsegen_features_render(blocked,
+                                         reason,
+                                         sizeof(reason));
     }
     else if (absent != D_PARSEGEN_FEATURE_NONE)
     {
-        (void)d_parsegen_features_render(absent, reason, sizeof(reason));
+        (void)d_parsegen_features_render(absent,
+                                         reason,
+                                         sizeof(reason));
     }
     else
     {
-        (void)snprintf(reason, sizeof(reason), "experimental");
+        (void)snprintf(reason,
+                       sizeof(reason),
+                       "experimental");
     }
 
-    char note[D_INTERNAL_REGISTRY_REASON];
+    char note[D_INTERNAL_REGISTRY_REASON] = {0};
 
     (void)snprintf(note,
                    sizeof(note),
@@ -421,18 +448,16 @@ void d_parsegen_registry_internal_explain(
 
     // a continuation, so a renderer shows it under the error it explains
     // rather than as a problem of its own
-    (void)d_parse_diag_emit_flagged(
-        _diag,
-        (int)D_PARSE_SEVERITY_NOTE,
-        (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-        (uint16_t)D_PARSEGEN_DIAG_REGISTRY_REJECTED,
-        (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION,
-        d_parse_span_unknown(),
-        note);
+    (void)d_parse_diag_emit_flagged(_diag,
+                                    (int)D_PARSE_SEVERITY_NOTE,
+                                    (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                                    (uint16_t)D_PARSEGEN_DIAG_REGISTRY_REJECTED,
+                                    (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION,
+                                    d_parse_span_unknown(),
+                                    note);
 
     return;
 }
-
 
 /*
 d_parsegen_registry_select
@@ -440,7 +465,8 @@ d_parsegen_registry_select
 first that accepts is kept. On failure an error names the features wanted, and
 each candidate of the kind gets a continuation note from the helper above.
 */
-const struct dj_parsegen_stage* d_parsegen_registry_select(
+const struct dj_parsegen_stage*
+d_parsegen_registry_select(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     dj_parsegen_features               _features,
@@ -454,6 +480,7 @@ const struct dj_parsegen_stage* d_parsegen_registry_select(
 
     const struct dj_parsegen_stage* chosen = NULL;
 
+    // each stage of the kind that is not experimental and accepts the grammar
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
         const struct dj_parsegen_stage* const stage = &_registry->stages[index];
@@ -464,7 +491,8 @@ const struct dj_parsegen_stage* d_parsegen_registry_select(
             continue;
         }
 
-        if (!d_parsegen_stage_accepts(stage, _features))
+        if (!d_parsegen_stage_accepts(stage,
+                                      _features))
         {
             continue;
         }
@@ -488,11 +516,13 @@ const struct dj_parsegen_stage* d_parsegen_registry_select(
     }
 
     // nothing accepted: say what was tried and what stopped each candidate
-    char wanted[D_INTERNAL_REGISTRY_CAUSE];
+    char wanted[D_INTERNAL_REGISTRY_CAUSE] = {0};
 
-    (void)d_parsegen_features_render(_features, wanted, sizeof(wanted));
+    (void)d_parsegen_features_render(_features,
+                                     wanted,
+                                     sizeof(wanted));
 
-    char message[D_INTERNAL_REGISTRY_REASON];
+    char message[D_INTERNAL_REGISTRY_REASON] = {0};
 
     (void)snprintf(message,
                    sizeof(message),
@@ -506,13 +536,16 @@ const struct dj_parsegen_stage* d_parsegen_registry_select(
                             d_parse_span_unknown(),
                             message);
 
+    // each stage of the kind, with what kept it out
     for (uint32_t index = 0u; index < _registry->count; index++)
     {
         const struct dj_parsegen_stage* const stage = &_registry->stages[index];
 
         if (stage->kind == _kind)
         {
-            d_parsegen_registry_internal_explain(stage, _features, _diag);
+            d_parsegen_registry_internal_explain(stage,
+                                                 _features,
+                                                 _diag);
         }
     }
 

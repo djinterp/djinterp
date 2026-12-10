@@ -54,10 +54,10 @@
 // uxoxo
 #include <uxoxo/element.hpp>  // option_set
 // bitwisedom
-#include <djinterp/tools/bitwisedom/settings.hpp>  // sheet_setting,
-                                                   // setting_kind,
+#include <djinterp/tools/bitwisedom/settings.hpp>  // DSheetSetting,
+                                                   // DSettingKind,
                                                    // NAMES_BY_VALUE
-#include <djinterp/tools/bitwisedom/sheet.hpp>     // sheet, rgba
+#include <djinterp/tools/bitwisedom/sheet.hpp>     // DSheet, DRgba
 #include "./shell.hpp"                             // shell_state
 
 
@@ -68,22 +68,22 @@ namespace gui
 
 // setting
 //   struct: one sheet-wide setting as the window edits it: the model's
-// (bitwisedom::sheet_setting), with `write` taking the payload an editing
+// (bitwisedom::DSheetSetting), with `write` taking the payload an editing
 // element posted. `read` gives a flag, integer or choice as a long, a real
 // as its value, a colour as its packed bits. The kind is the model's
-// setting_kind.
+// DSettingKind.
 struct setting
 {
     std::string                               path;
     std::string                               label;
-    setting_kind                              kind = setting_kind::flag;
+    DSettingKind                              kind = DSettingKind::flag;
     double                                    low  = 0.0;
     double                                    high = 1.0;
     std::vector<std::string>                  choices;
     std::string                               help;
-    std::function<double(const sheet&)>       read;
-    std::function<std::string(const sheet&)>  read_text;
-    std::function<void(sheet&,
+    std::function<double(const DSheet&)>      read;
+    std::function<std::string(const DSheet&)> read_text;
+    std::function<void(DSheet&,
                        const uxoxo::option_set&)> write;
 };
 
@@ -102,7 +102,7 @@ struct env_setting
 {
     std::string                                     path;
     std::string                                     label;
-    setting_kind                                    kind = setting_kind::flag;
+    DSettingKind                                    kind = DSettingKind::flag;
     double                                          low  = 0.0;
     double                                          high = 1.0;
     std::vector<std::string>                        choices;
@@ -124,7 +124,7 @@ const int ADD_KINDS = 7;
 
 // add_kind_name / add_kind_of
 //   a kind to add, by its place among ADD_KINDS: its name, and the kind
-// "edit.add" takes - a def_kind's number, or -1 for a group.
+// "edit.add" takes - a DDefKind's number, or -1 for a group.
 D_NODISCARD const char* add_kind_name(
     int _index
 );
@@ -177,7 +177,7 @@ struct setting_value
  */
 D_NODISCARD std::string write_settings(
     const shell_state& _shell,
-    const sheet&       _sheet
+    const DSheet&      _sheet
 );
 
 /**

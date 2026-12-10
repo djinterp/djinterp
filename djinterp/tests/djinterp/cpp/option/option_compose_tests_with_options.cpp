@@ -143,9 +143,9 @@ bool with_options_as_explicit_policy()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_compose_with_options_block()
+::djinterp::test::DBlockSpec option_compose_with_options_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "III. with_options / with_options_as";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "fold a pack of surfaces/sub-sets (as_delta_set, order, collisions, empty, policy)";

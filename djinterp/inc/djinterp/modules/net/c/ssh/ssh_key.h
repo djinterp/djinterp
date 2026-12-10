@@ -8,11 +8,26 @@
 * "SHA256:" form. The random source supplies the salts of hashed
 * known_hosts entries.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_key.h"
+*     char text[64];
+*     d_ssh_fingerprint(blob, size, text, sizeof(text));  // "SHA256:..."
+*   and d_ssh_key_type for the type a blob names, d_ssh_random for salts.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_key.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -29,14 +44,14 @@ TABLE OF CONTENTS
     2.  Randomness
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_KEY_H
-#define DJINTERP_C_NET_SSH_SSH_KEY_H 1
+#ifndef DJINTERP_C_NET_SSH_KEY_H
+#define DJINTERP_C_NET_SSH_KEY_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
 
 
 D_EXTERN_C_BEGIN
@@ -81,12 +96,15 @@ D_EXTERN_C_BEGIN
  *         `D_SSH_ERROR_INVALID_ARGUMENT` if a pointer is `NULL` or `_capacity`
  *         is too small.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_key_type(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_key_type(
     const unsigned char* _key,
     size_t               _size,
     char*                _type,
     size_t               _capacity
 );
+
 /**
  * @brief Formats a key blob's SHA-256 fingerprint as OpenSSH prints it:
  *        "SHA256:" and 43 unpadded Base64 characters.
@@ -99,7 +117,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_key_type(
  * @return `D_SSH_OK`; or `D_SSH_ERROR_INVALID_ARGUMENT` if a pointer is `NULL`,
  *         `_size` is 0, or `_capacity` is too small.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_fingerprint(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_fingerprint(
     const unsigned char* _key,
     size_t               _size,
     char*                _text,
@@ -118,7 +138,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_fingerprint(
  *         source; `D_SSH_ERROR_TRANSPORT` if the source failed; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_random(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_random(
     void*  _buffer,
     size_t _size
 );
@@ -127,4 +149,4 @@ D_NODISCARD enum dj_ssh_error d_ssh_random(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_KEY_H
+#endif  // DJINTERP_C_NET_SSH_KEY_H

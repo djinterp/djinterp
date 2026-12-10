@@ -19,9 +19,15 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 
-#ifndef DJINTERP_TESTS_C_TEXT_TEXT_TEMPLATE_OVERFLOW_TESTS_H
-#define DJINTERP_TESTS_C_TEXT_TEXT_TEMPLATE_OVERFLOW_TESTS_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  ENTRY POINT
+    -----------
+*/
 
+#ifndef DJINTERP_TESTS_C_TEXT_TEMPLATE_OVERFLOW_TESTS_H
+#define DJINTERP_TESTS_C_TEXT_TEMPLATE_OVERFLOW_TESTS_H 1
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
@@ -38,10 +44,13 @@ D_EXTERN_C_BEGIN
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_tt_overflow_all(struct dj_test_suite* _suite);
+void
+d_tests_tt_overflow_all(
+    struct dj_test_suite* _suite
+);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_TESTS_C_TEXT_TEXT_TEMPLATE_OVERFLOW_TESTS_H
+#endif  // DJINTERP_TESTS_C_TEXT_TEMPLATE_OVERFLOW_TESTS_H

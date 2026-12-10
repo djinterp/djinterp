@@ -29,11 +29,29 @@
 * D_ENV_NET_CAN_TCP, and cfg_env_tls.h, for the switches that decide which
 * libraries' headers it reads; it includes all three itself.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_TLS_AVAILABLE says
+* whether a TLS library is present, D_ENV_TLS_BACKEND which is preferred, and
+* each library's _AT_LEAST macro compares its version.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from the libraries'
+* headers, which D_CFG_ENV_TLS_PROBE_VERSION and D_CFG_ENV_TLS_PROBE_ALL
+* (cfg_env_tls.h) let it read.
+*
 *
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -125,10 +143,10 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_TLS_ENV_TLS_H 1
 
 // djinterp
-#include "../../../../env/env.h" // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS,
+#include "../../../../env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS,
                          // D_ENV_IS_OS_FLAG_IN_BLOCK, D_ENV_LANG_USING_CPP
 #include "../env_net.h"  // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
-#include "../../config/env/tls/cfg_env_tls.h"         // D_CFG_ENV_TLS_*
+#include "../../config/env/tls/cfg_env_tls.h"  // D_CFG_ENV_TLS_*
 
 
 //==============================================================================
@@ -920,8 +938,8 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  RUNTIME PROBES
 //==============================================================================
-// Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for what
-// the build cannot know about the system the program runs on.
+// Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for
+// what the build cannot know about the system the program runs on.
 
 
 // 5.1    Runtime probes
@@ -929,7 +947,8 @@ TABLE OF CONTENTS
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
 // D_EXTERN_C_BEGIN / D_EXTERN_C_END pair is not available here.
 #if D_ENV_LANG_USING_CPP
-    extern "C" {
+    extern "C"
+    {
 #endif
 
 /**
@@ -947,7 +966,8 @@ TABLE OF CONTENTS
  * @return `1` if the library negotiates TLS 1.3 here; `0` if it does not, if
  *         the build lacks it, or if `_backend` names no library.
  */
-int d_env_tls_backend_has_tls1_3(
+int
+d_env_tls_backend_has_tls1_3(
     int _backend
 );
 

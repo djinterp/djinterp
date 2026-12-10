@@ -76,11 +76,11 @@ NS_TESTING
 
 
 // tests_event_d_test_event_declares_a_node_tag
-//   the plain form: payload is exactly (const basic_test*).
+//   the plain form: payload is exactly (const DBasicTest*).
 bool tests_event_d_test_event_declares_a_node_tag()
 {
     D_TE_CHECK((std::is_same<payload_of<myproj::DOnFlakyRetry>,
-                             std::tuple<const dt::basic_test*> >::value));
+                             std::tuple<const dt::DBasicTest*> >::value));
     D_TE_CHECK(::djinterp::event_traits<myproj::DOnFlakyRetry>::arity == 1u);
 
     return true;
@@ -108,7 +108,7 @@ bool tests_event_d_test_event_msg_declares_a_node_plus_message_tag()
 {
     D_TE_CHECK((std::is_same<
                     payload_of<myproj::DOnSoftWarning>,
-                    std::tuple<const dt::basic_test*, const char*> >::value));
+                    std::tuple<const dt::DBasicTest*, const char*> >::value));
     D_TE_CHECK(::djinterp::event_traits<myproj::DOnSoftWarning>::arity == 2u);
 
     return true;
@@ -133,7 +133,7 @@ bool tests_event_d_test_event_x_appends_one_extra_domain()
 {
     D_TE_CHECK((std::is_same<
                     payload_of<myproj::DOnRetry>,
-                    std::tuple<const dt::basic_test*, int> >::value));
+                    std::tuple<const dt::DBasicTest*, int> >::value));
     D_TE_CHECK(::djinterp::event_traits<myproj::DOnRetry>::arity == 2u);
 
     // the node is element 0, the extra domain element 1
@@ -142,7 +142,7 @@ bool tests_event_d_test_event_x_appends_one_extra_domain()
     using p1 =
         typename std::tuple_element<1, payload_of<myproj::DOnRetry> >::type;
 
-    D_TE_CHECK((std::is_same<p0, const dt::basic_test*>::value));
+    D_TE_CHECK((std::is_same<p0, const dt::DBasicTest*>::value));
     D_TE_CHECK((std::is_same<p1, int>::value));
 
     return true;
@@ -155,7 +155,7 @@ bool tests_event_d_test_event_x_appends_several_extra_domains()
 {
     D_TE_CHECK((std::is_same<
                     payload_of<myproj::DOnBudget>,
-                    std::tuple<const dt::basic_test*, int, double> >::value));
+                    std::tuple<const dt::DBasicTest*, int, double> >::value));
     D_TE_CHECK(::djinterp::event_traits<myproj::DOnBudget>::arity == 3u);
 
     return true;
@@ -238,7 +238,7 @@ bool tests_event_custom_tags_are_distinct_from_each_other()
 // tests_event_macros_are_namespace_agnostic
 //   the claim made structurally: tags declared in a user namespace, at global
 // scope, and inside djinterp::test all resolve their node type correctly and
-// are all well-formed events.  (If the macros did not fully qualify basic_test,
+// are all well-formed events.  (If the macros did not fully qualify DBasicTest,
 // the global-scope and myproj declarations at the top of this file would not
 // have compiled at all - so reaching this line is already most of the proof.)
 bool tests_event_macros_are_namespace_agnostic()

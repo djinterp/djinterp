@@ -46,15 +46,15 @@
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./sheet.hpp"  // sheet
+#include "./sheet.hpp"  // DSheet
 
 
 namespace bitwisedom
 {
 
-// history
+// DHistory
 //   class: the undo and redo stacks of one sheet.
-class history
+class DHistory
 {
 public:
     // HISTORY_LIMIT
@@ -69,30 +69,70 @@ public:
      * @post   The redo stack is empty.
      */
     void record(
-        const sheet&       _before,
+        const DSheet&      _before,
         const std::string& _key
     );
 
-    // stepping - each returns false, leaving _current alone, when there is
-    // nothing to step to
+    /**
+     * @brief Steps back: the current sheet goes onto the redo stack, and the
+     *        last step comes back in its place.
+     *
+     * @param[in,out] _current  the current sheet.
+     * @return whether there was a step; false leaves `_current` alone.
+     */
     bool undo(
-        sheet& _current
-    );
-    bool redo(
-        sheet& _current
+        DSheet& _current
     );
 
+    /**
+     * @brief Steps forward: the current sheet goes onto the undo stack, and the
+     *        last step undone comes back.
+     *
+     * @param[in,out] _current  the current sheet.
+     * @return whether there was a step; false leaves `_current` alone.
+     */
+    bool redo(
+        DSheet& _current
+    );
+
+    /**
+     * @brief Forgets the key, so that the next edit is a step of its own.
+     */
     void seal();
+
+    /**
+     * @brief Forgets both stacks, and the key.
+     */
     void clear();
 
-    D_NODISCARD bool can_undo() const;
-    D_NODISCARD bool can_redo() const;
-    D_NODISCARD std::size_t depth() const;
+    /**
+     * @brief Says whether there is a step to undo.
+     *
+     * @return whether there is.
+     */
+    D_NODISCARD
+    bool can_undo() const;
+
+    /**
+     * @brief Says whether there is a step to redo.
+     *
+     * @return whether there is.
+     */
+    D_NODISCARD
+    bool can_redo() const;
+
+    /**
+     * @brief Says how many steps can be undone.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t depth() const;
 
 private:
-    std::vector<sheet> m_undo;
-    std::vector<sheet> m_redo;
-    std::string        m_key;
+    std::vector<DSheet> m_undo;
+    std::vector<DSheet> m_redo;
+    std::string         m_key;
 };
 
 }  // namespace bitwisedom

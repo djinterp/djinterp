@@ -214,65 +214,65 @@ bool tests_bimap_custom_type_change()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec bifunctor_bimap_block()
+dt::DBlockSpec bifunctor_bimap_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.1 bimap";
     block.descriptor =
         "map both parameters: routing, type changes, identity, forwarding";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: both sides",
         "bimap maps first and second",
         &tests_bimap_pair_both });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: f->first, g->second",
         "asymmetric functions confirm routing",
         &tests_bimap_pair_routing });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: type change both sides",
         "each side may change type independently",
         &tests_bimap_pair_type_change_both });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: identity both sides",
         "bimap(id, id) leaves the pair unchanged",
         &tests_bimap_pair_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: forwarding",
         "lvalue and rvalue bifunctor operands",
         &tests_bimap_pair_forwarding });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: result type",
         "std::pair<C, D> with mapped decayed types",
         &tests_bimap_pair_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: both sides",
         "key and value mapped (field-level check)",
         &tests_bimap_kv_both });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: type change",
         "key and value may change type",
         &tests_bimap_kv_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: result type",
         "kv_pair<mapped_key, mapped_value>",
         &tests_bimap_kv_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "custom two: both sides",
         "bimap is generic over a user bifunctor",
         &tests_bimap_custom_both });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "custom two: type change",
         "each side may change type",
         &tests_bimap_custom_type_change });

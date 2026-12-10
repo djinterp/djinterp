@@ -22,8 +22,8 @@ TABLE OF CONTENTS
     2.  The self-test
 */
 
-#ifndef DJINTERP_C_MATH_SELF_TEST_H
-#define DJINTERP_C_MATH_SELF_TEST_H 1
+#ifndef DJINTERP_C_MATH_REAL_SELF_TEST_H
+#define DJINTERP_C_MATH_REAL_SELF_TEST_H 1
 
 // djinterp
 #include "./dd.h"            // d_math_dd_two_product, d_math_dd_two_sum
@@ -155,7 +155,7 @@ d_math_self_test(void)
 """
 
 SELF_TEST_TAIL = r"""
-#endif  // DJINTERP_C_MATH_SELF_TEST_H
+#endif  // DJINTERP_C_MATH_REAL_SELF_TEST_H
 """
 
 SELF_TEST_PRODUCTS = [

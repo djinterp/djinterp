@@ -36,13 +36,13 @@
 *   D_CFG_LOG_CODES_BELOW (cfg_log.h): 1, the default, has the log register
 * them; 0 leaves them to the program, through d_log_codes_add.
 * D_CFG_LOG_MODULES_MAX counts them with every other table, and
-* D_CFG_<MODULE>_LOG_CODES builds a module's names and templates or not.
+* D_CFG_<module>_LOG_CODES builds a module's names and templates or not.
 *
 *
 * path:      /inc/djinterp/c/log/log_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -50,7 +50,6 @@ TABLE OF CONTENTS
 =================
 1.  THE TABLES BELOW THE LOG
     ------------------------
-    1.  d_log_codes_add
 */
 
 #ifndef DJINTERP_C_LOG_CODES_H
@@ -68,6 +67,7 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLES BELOW THE LOG
 //==============================================================================
 
+
 /**
  * @brief Registers the code table of every module below the log built into
  *        the program, as d_log_module_add does each: once, a second call
@@ -75,15 +75,15 @@ D_EXTERN_C_BEGIN
  *        Register before reading settings.
  *
  * @note The log calls it from d_log_register and d_log_init where
- *       D_CFG_LOG_CODES_BELOW is 1. c/container's is the first; the
- *       stream's, compress's and archive's come in the window their tables
- *       land.
+ *       D_CFG_LOG_CODES_BELOW is 1. The tables are c/container's, the
+ *       stream's, compress's and archive's.
  *
  * @return 0 when every table is registered; -1 when one was refused (a
  *         number twice, a name another module's, or no room under
  *         D_CFG_LOG_MODULES_MAX), after the rest were tried.
  */
-int d_log_codes_add(void);
+int
+d_log_codes_add(void);
 
 
 D_EXTERN_C_END

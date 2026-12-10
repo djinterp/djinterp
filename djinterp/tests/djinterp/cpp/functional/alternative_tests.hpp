@@ -195,10 +195,10 @@ struct has_alt_value_type<
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec alternative_protocol_block();
-::djinterp::test::block_spec alternative_aempty_block();
-::djinterp::test::block_spec alternative_alt_block();
-::djinterp::test::block_spec alternative_asum_block();
+::djinterp::test::DBlockSpec alternative_protocol_block();
+::djinterp::test::DBlockSpec alternative_aempty_block();
+::djinterp::test::DBlockSpec alternative_alt_block();
+::djinterp::test::DBlockSpec alternative_asum_block();
 
 
 NS_END  // testing

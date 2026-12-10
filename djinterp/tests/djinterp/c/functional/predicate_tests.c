@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/predicate_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./predicate_tests.h"  // corresponding header
 // djinterp
-#include "./predicate_tests.h"
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -21,18 +21,18 @@ d_tests_predicate_run_all
   - Utility predicates (is_null, is_not_null)
   - Compound literal macros (D_PREDICATE_* variants)
 */
-bool d_tests_predicate_run_all(
+bool
+d_tests_predicate_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // run all test categories
-    result = d_tests_predicate_constructor_all(_suite) && result;
-    result = d_tests_predicate_eval_all(_suite)        && result;
-    result = d_tests_predicate_macro_all(_suite)       && result;
+    result &= d_tests_predicate_constructor_all(_suite);
+    result &= d_tests_predicate_eval_all(_suite);
+    result &= d_tests_predicate_macro_all(_suite);
 
     return result;
 }

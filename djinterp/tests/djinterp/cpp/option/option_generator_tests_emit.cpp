@@ -23,9 +23,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec option_generator_emit_block()
+::djinterp::test::DBlockSpec option_generator_emit_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "III.  emitter";
     block.descriptor = "emit_set: specs -> option_set type + value-seeding make()";
 

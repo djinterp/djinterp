@@ -14,7 +14,7 @@
 * root is on every child's include path by construction.
 *
 *   A note on parity (framework_goals.md section 2): every knob here is read by
-* BOTH languages, because both compile this same header. A knob therefore
+* both languages, because both compile this same header. A knob therefore
 * cannot make C and C++ disagree - it can only move both together. Config
 * that lived in one face would be a parity hazard; config that lives here is
 * not.
@@ -28,11 +28,25 @@
 *             both faces -> D_CFG_EVENT_NAME_FROM_TYPE, D_EVENT_NAMESPACE
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
+* HOW TO USE
+* ----------
+*   event.h includes it, through the module's headers. A build sets a knob by
+* defining it before the first include, or on the command line; each knob left
+* undefined takes the default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Every knob the targets list, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/event/cfg_event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -40,8 +54,8 @@ TABLE OF CONTENTS
 =================
 1.  AGGREGATE AND PRESETS
     ---------------------
-2.  ERASURE POLICY (the kappa question)
-    -----------------------------------
+2.  ERASURE POLICY, THE KAPPA QUESTION
+    ----------------------------------
 3.  ITERATION TIER AND ARITY CEILING
     --------------------------------
 4.  ASSERTION LEVEL
@@ -90,6 +104,7 @@ TABLE OF CONTENTS
 // 1.  AGGREGATE AND PRESETS
 //==============================================================================
 
+
 // D_CFG_EVENT_ALL
 //   brief: aggregate fallback for every optional event feature. Not defined by
 // default - when the user defines it, each child knob whose own value is
@@ -104,7 +119,7 @@ TABLE OF CONTENTS
 // than as a forced block, so an explicit knob still wins over the preset.
 #ifndef D_CFG_EVENT_PRESET_MINIMAL
 #   define D_CFG_EVENT_PRESET_MINIMAL 0
-#endif
+#endif  // D_CFG_EVENT_PRESET_MINIMAL
 
 // D_CFG_EVENT_PRESET_FULL
 //   brief: 1 opts every optional event feature in, including the ones that
@@ -112,47 +127,67 @@ TABLE OF CONTENTS
 // also the widest test target.
 #ifndef D_CFG_EVENT_PRESET_FULL
 #   define D_CFG_EVENT_PRESET_FULL 0
-#endif
+#endif  // D_CFG_EVENT_PRESET_FULL
 
 #if D_CFG_IS_ON(D_CFG_EVENT_PRESET_MINIMAL)
+    // D_CFG_EVENT_TABLE_ALLOC
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_TABLE_ALLOC
 #       define D_CFG_EVENT_TABLE_ALLOC 0
-#   endif
+#   endif  // D_CFG_EVENT_TABLE_ALLOC
+    // D_CFG_EVENT_TABLE_STATS
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_TABLE_STATS
 #       define D_CFG_EVENT_TABLE_STATS 0
-#   endif
+#   endif  // D_CFG_EVENT_TABLE_STATS
+    // D_CFG_EVENT_TABLE_MERGE
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_TABLE_MERGE
 #       define D_CFG_EVENT_TABLE_MERGE 0
-#   endif
+#   endif  // D_CFG_EVENT_TABLE_MERGE
+    // D_CFG_EVENT_REGISTRY_STAGING
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_REGISTRY_STAGING
 #       define D_CFG_EVENT_REGISTRY_STAGING 0
-#   endif
+#   endif  // D_CFG_EVENT_REGISTRY_STAGING
+    // D_CFG_EVENT_REGISTRY_RUN
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_REGISTRY_RUN
 #       define D_CFG_EVENT_REGISTRY_RUN 0
-#   endif
+#   endif  // D_CFG_EVENT_REGISTRY_RUN
+    // D_CFG_EVENT_QUEUE
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_QUEUE
 #       define D_CFG_EVENT_QUEUE 0
-#   endif
+#   endif  // D_CFG_EVENT_QUEUE
+    // D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
+    //   preset: off under the minimal preset.
 #   ifndef D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
 #       define D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER 0
-#   endif
+#   endif  // D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
 #endif  // D_CFG_EVENT_PRESET_MINIMAL
 
 #if D_CFG_IS_ON(D_CFG_EVENT_PRESET_FULL)
+    // D_CFG_EVENT_ALL
+    //   preset: on under the full preset.
 #   ifndef D_CFG_EVENT_ALL
 #       define D_CFG_EVENT_ALL 1
-#   endif
+#   endif  // D_CFG_EVENT_ALL
+    // D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
+    //   preset: on under the full preset.
 #   ifndef D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
 #       define D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS 1
-#   endif
+#   endif  // D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
+    // D_CFG_EVENT_VALIDATE_PAYLOAD
+    //   preset: on under the full preset.
 #   ifndef D_CFG_EVENT_VALIDATE_PAYLOAD
 #       define D_CFG_EVENT_VALIDATE_PAYLOAD 1
-#   endif
+#   endif  // D_CFG_EVENT_VALIDATE_PAYLOAD
 #endif  // D_CFG_EVENT_PRESET_FULL
 
 
 //==============================================================================
-// 2.  ERASURE POLICY (the kappa question)
+// 2.  ERASURE POLICY, THE KAPPA QUESTION
 //==============================================================================
 //   framework_goals.md section 13 lists "serialization identity stability" as
 // an OPEN decision: whether interned handles are session-local (bytes on the
@@ -162,9 +197,13 @@ TABLE OF CONTENTS
 // with the content-derived form as the shipped default and the alternative
 // reachable without editing a header.
 
-// D_CFG_EVENT_KEY_NAME_HASH / D_CFG_EVENT_KEY_EXPLICIT
-//   brief: the two admissible values of D_CFG_EVENT_KEY_POLICY.
+
+// D_CFG_EVENT_KEY_NAME_HASH
+//   brief: D_CFG_EVENT_KEY_POLICY's value for a key hashed from the name.
 #define D_CFG_EVENT_KEY_NAME_HASH   0
+
+// D_CFG_EVENT_KEY_EXPLICIT
+//   brief: D_CFG_EVENT_KEY_POLICY's value for a key given explicitly.
 #define D_CFG_EVENT_KEY_EXPLICIT    1
 
 // D_CFG_EVENT_KEY_POLICY
@@ -177,7 +216,7 @@ TABLE OF CONTENTS
 // policies, so this selects a convention rather than a capability.
 #ifndef D_CFG_EVENT_KEY_POLICY
 #   define D_CFG_EVENT_KEY_POLICY   D_CFG_EVENT_KEY_NAME_HASH
-#endif
+#endif  // D_CFG_EVENT_KEY_POLICY
 
 #if !D_CFG_IS_INT_LITERAL(D_CFG_EVENT_KEY_POLICY)
     #error "D_CFG_EVENT_KEY_POLICY must name one of its values; a misspelled " \
@@ -191,7 +230,7 @@ TABLE OF CONTENTS
 // tree's own names whatever this says. 1 by default.
 #ifndef D_CFG_EVENT_KEY_CHECK
 #   define D_CFG_EVENT_KEY_CHECK    1
-#endif
+#endif  // D_CFG_EVENT_KEY_CHECK
 
 #if ( (D_CFG_EVENT_KEY_CHECK < 0) || (D_CFG_EVENT_KEY_CHECK > 2) )
     #error "D_CFG_EVENT_KEY_CHECK must be 0 (never), 1 (debug) or 2 (always)"
@@ -206,7 +245,7 @@ TABLE OF CONTENTS
 // its name only while its type does. 0 by default.
 #ifndef D_CFG_EVENT_NAME_FROM_TYPE
 #   define D_CFG_EVENT_NAME_FROM_TYPE   0
-#endif
+#endif  // D_CFG_EVENT_NAME_FROM_TYPE
 
 #if ( (D_CFG_EVENT_NAME_FROM_TYPE < 0) || (D_CFG_EVENT_NAME_FROM_TYPE > 1) )
     #error "D_CFG_EVENT_NAME_FROM_TYPE must be 0 or 1"
@@ -228,12 +267,13 @@ TABLE OF CONTENTS
 // "" by default: no prefix.
 #ifndef D_EVENT_NAMESPACE
 #   define D_EVENT_NAMESPACE   ""
-#endif
+#endif  // D_EVENT_NAMESPACE
 
 
 //==============================================================================
 // 3.  ITERATION TIER AND ARITY CEILING
 //==============================================================================
+
 
 // D_CFG_EVENT_ITERATION_DMACRO
 //   brief: 1 expands event payload blocks with dmacro.h's indexed iteration
@@ -258,7 +298,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_EVENT_ITERATION_DMACRO 0
 #   endif
-#endif
+#endif  // D_CFG_EVENT_ITERATION_DMACRO
 
 // D_CFG_EVENT_ARITY_MAX_FALLBACK
 //   brief: the arity ceiling of the built-in expander. Raising it requires
@@ -266,12 +306,13 @@ TABLE OF CONTENTS
 // for reading, not for setting; the dmacro tier is the way to go higher.
 #ifndef D_CFG_EVENT_ARITY_MAX_FALLBACK
 #   define D_CFG_EVENT_ARITY_MAX_FALLBACK 12
-#endif
+#endif  // D_CFG_EVENT_ARITY_MAX_FALLBACK
 
 
 //==============================================================================
 // 4.  ASSERTION LEVEL
 //==============================================================================
+
 
 // D_CFG_EVENT_ASSERT_LAYOUT
 //   brief: 1 emits the sizeof/offsetof assertions that make layout drift a
@@ -284,8 +325,8 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_ASSERT_LAYOUT D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_ASSERT_LAYOUT 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_ASSERT_LAYOUT
 
 // D_CFG_EVENT_ASSERT_SIZES_OFF_LP64
 //   brief: 1 asserts the exact struct sizes even where the data model is not
@@ -295,12 +336,13 @@ TABLE OF CONTENTS
 // model independent.
 #ifndef D_CFG_EVENT_ASSERT_SIZES_OFF_LP64
 #   define D_CFG_EVENT_ASSERT_SIZES_OFF_LP64 0
-#endif
+#endif  // D_CFG_EVENT_ASSERT_SIZES_OFF_LP64
 
 
 //==============================================================================
 // 5.  ARGUMENT AND PAYLOAD VALIDATION
 //==============================================================================
+
 
 // D_CFG_EVENT_STRICT_ARGS
 //   brief: 0 (default) makes the core tolerate a null argument and report it
@@ -310,7 +352,7 @@ TABLE OF CONTENTS
 // (event_common.h), in every branch that returns D_EVENT_ERR_NULL.
 #ifndef D_CFG_EVENT_STRICT_ARGS
 #   define D_CFG_EVENT_STRICT_ARGS 0
-#endif
+#endif  // D_CFG_EVENT_STRICT_ARGS
 
 // D_CFG_EVENT_VALIDATE_PAYLOAD
 //   brief: 1 checks a payload view's size and arity against the declaration
@@ -329,12 +371,13 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_EVENT_VALIDATE_PAYLOAD 0
 #   endif
-#endif
+#endif  // D_CFG_EVENT_VALIDATE_PAYLOAD
 
 
 //==============================================================================
 // 6.  C++ NOTATION TIER
 //==============================================================================
+
 
 // D_CFG_EVENT_USE_CONCEPTS
 //   brief: 1 compiles the event subframework's concept constraints. Left unset
@@ -350,7 +393,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_EVENT_USE_CONCEPTS 0
 #   endif
-#endif
+#endif  // D_CFG_EVENT_USE_CONCEPTS
 
 // D_CFG_EVENT_TRAIT_DETECTORS
 //   brief: 1 compiles the structural detection traits (event_table_traits,
@@ -362,13 +405,14 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_TRAIT_DETECTORS D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_TRAIT_DETECTORS 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_TRAIT_DETECTORS
 
 
 //==============================================================================
 // 7.  VALIDATION
 //==============================================================================
+
 
 #ifdef D_CFG_EVENT_ALL
 #   if !D_CFG_IS_ON(D_CFG_EVENT_ALL) && !D_CFG_IS_OFF(D_CFG_EVENT_ALL)
@@ -424,6 +468,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 8.  DERIVED VALUES
 //==============================================================================
+
 
 // D_INTERNAL_EVENT_ITERATION_DMACRO
 //   brief: 1 when event_common.h should expand payload blocks through

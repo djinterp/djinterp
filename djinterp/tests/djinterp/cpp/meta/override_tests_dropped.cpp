@@ -32,34 +32,34 @@ bool tests_override_dropped_shape()
     bool ok = true;
 
     // a complete, empty, one-byte class type
-    D_OV_CHECK(ok, std::is_class_v<dropped>);
-    D_OV_CHECK(ok, std::is_empty_v<dropped>);
-    D_OV_CHECK(ok, sizeof(dropped) == 1);
+    D_OV_CHECK(ok, std::is_class_v<DDropped>);
+    D_OV_CHECK(ok, std::is_empty_v<DDropped>);
+    D_OV_CHECK(ok, sizeof(DDropped) == 1);
 
     // trivial throughout - the sentinel costs nothing to carry
-    D_OV_CHECK(ok, std::is_trivially_default_constructible_v<dropped>);
-    D_OV_CHECK(ok, std::is_trivially_copy_constructible_v<dropped>);
-    D_OV_CHECK(ok, std::is_trivially_move_constructible_v<dropped>);
-    D_OV_CHECK(ok, std::is_trivially_copy_assignable_v<dropped>);
-    D_OV_CHECK(ok, std::is_trivially_destructible_v<dropped>);
-    D_OV_CHECK(ok, std::is_nothrow_default_constructible_v<dropped>);
+    D_OV_CHECK(ok, std::is_trivially_default_constructible_v<DDropped>);
+    D_OV_CHECK(ok, std::is_trivially_copy_constructible_v<DDropped>);
+    D_OV_CHECK(ok, std::is_trivially_move_constructible_v<DDropped>);
+    D_OV_CHECK(ok, std::is_trivially_copy_assignable_v<DDropped>);
+    D_OV_CHECK(ok, std::is_trivially_destructible_v<DDropped>);
+    D_OV_CHECK(ok, std::is_nothrow_default_constructible_v<DDropped>);
 
     // aggregate, standard layout, no polymorphism
-    D_OV_CHECK(ok, std::is_aggregate_v<dropped>);
-    D_OV_CHECK(ok, std::is_standard_layout_v<dropped>);
-    D_OV_CHECK(ok, !std::is_polymorphic_v<dropped>);
-    D_OV_CHECK(ok, !std::is_final_v<dropped>);
+    D_OV_CHECK(ok, std::is_aggregate_v<DDropped>);
+    D_OV_CHECK(ok, std::is_standard_layout_v<DDropped>);
+    D_OV_CHECK(ok, !std::is_polymorphic_v<DDropped>);
+    D_OV_CHECK(ok, !std::is_final_v<DDropped>);
 
     // distinct from every element a policy could hand back
-    D_OV_CHECK(ok, !std::is_same_v<dropped, ov_base>);
-    D_OV_CHECK(ok, !std::is_same_v<dropped, ov_delta>);
-    D_OV_CHECK(ok, !std::is_same_v<dropped, void>);
-    D_OV_CHECK(ok, std::is_same_v<dropped, dropped>);
+    D_OV_CHECK(ok, !std::is_same_v<DDropped, ov_base>);
+    D_OV_CHECK(ok, !std::is_same_v<DDropped, ov_delta>);
+    D_OV_CHECK(ok, !std::is_same_v<DDropped, void>);
+    D_OV_CHECK(ok, std::is_same_v<DDropped, dropped>);
 
     // no silent conversion to a truth value
-    D_OV_CHECK(ok, !std::is_convertible_v<dropped, bool>);
-    D_OV_CHECK(ok, !std::is_convertible_v<bool, dropped>);
-    D_OV_CHECK(ok, !std::is_constructible_v<dropped, int>);
+    D_OV_CHECK(ok, !std::is_convertible_v<DDropped, bool>);
+    D_OV_CHECK(ok, !std::is_convertible_v<bool, DDropped>);
+    D_OV_CHECK(ok, !std::is_constructible_v<DDropped, int>);
 
     return ok;
 }
@@ -80,16 +80,16 @@ bool tests_override_is_dropped_trait()
     bool ok = true;
 
     // the answers
-    D_OV_CHECK(ok, is_dropped<dropped>::value);
+    D_OV_CHECK(ok, is_dropped<DDropped>::value);
     D_OV_CHECK(ok, !is_dropped<ov_base>::value);
     D_OV_CHECK(ok, !is_dropped<ov_delta>::value);
     D_OV_CHECK(ok, !is_dropped<int>::value);
     D_OV_CHECK(ok, !is_dropped<void>::value);
 
     // documented implementation: it IS std::is_same against the sentinel
-    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<dropped, dropped>,
+    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<DDropped, dropped>,
                                      is_dropped<dropped>>);
-    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<int, dropped>,
+    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<int, DDropped>,
                                      is_dropped<int>>);
 
     // the bool-trait contract, both polarities
@@ -99,17 +99,17 @@ bool tests_override_is_dropped_trait()
                        is_dropped<int>>::value);
 
     // the members that contract names
-    D_OV_CHECK(ok, std::is_same_v<is_dropped<dropped>::value_type, bool>);
-    D_OV_CHECK(ok, std::is_same_v<is_dropped<dropped>::type,
+    D_OV_CHECK(ok, std::is_same_v<is_dropped<DDropped>::value_type, bool>);
+    D_OV_CHECK(ok, std::is_same_v<is_dropped<DDropped>::type,
                                   std::true_type>);
     D_OV_CHECK(ok, std::is_same_v<is_dropped<int>::type, std::false_type>);
-    D_OV_CHECK(ok, is_dropped<dropped>()());
-    D_OV_CHECK(ok, static_cast<bool>(is_dropped<dropped>()));
+    D_OV_CHECK(ok, is_dropped<DDropped>()());
+    D_OV_CHECK(ok, static_cast<bool>(is_dropped<DDropped>()));
 
     // the _v companion has not drifted from the trait
-    D_OV_CHECK(ok, is_dropped_v<dropped>);
+    D_OV_CHECK(ok, is_dropped_v<DDropped>);
     D_OV_CHECK(ok, !is_dropped_v<ov_base>);
-    D_OV_CHECK(ok, D_TEST_TRAIT_V_AGREES(is_dropped, dropped));
+    D_OV_CHECK(ok, D_TEST_TRAIT_V_AGREES(is_dropped, DDropped));
     D_OV_CHECK(ok, D_TEST_TRAIT_V_AGREES(is_dropped, int));
     D_OV_CHECK(ok, D_TEST_TRAIT_V_AGREES(is_dropped, ov_base));
 
@@ -132,24 +132,24 @@ bool tests_override_is_dropped_cvref()
     bool ok = true;
 
     // qualified forms are not the sentinel
-    D_OV_CHECK(ok, !is_dropped_v<const dropped>);
-    D_OV_CHECK(ok, !is_dropped_v<volatile dropped>);
-    D_OV_CHECK(ok, !is_dropped_v<const volatile dropped>);
-    D_OV_CHECK(ok, !is_dropped_v<dropped&>);
-    D_OV_CHECK(ok, !is_dropped_v<const dropped&>);
-    D_OV_CHECK(ok, !is_dropped_v<dropped&&>);
-    D_OV_CHECK(ok, !is_dropped_v<dropped*>);
-    D_OV_CHECK(ok, !is_dropped_v<dropped[2]>);
+    D_OV_CHECK(ok, !is_dropped_v<const DDropped>);
+    D_OV_CHECK(ok, !is_dropped_v<volatile DDropped>);
+    D_OV_CHECK(ok, !is_dropped_v<const volatile DDropped>);
+    D_OV_CHECK(ok, !is_dropped_v<DDropped&>);
+    D_OV_CHECK(ok, !is_dropped_v<const DDropped&>);
+    D_OV_CHECK(ok, !is_dropped_v<DDropped&&>);
+    D_OV_CHECK(ok, !is_dropped_v<DDropped*>);
+    D_OV_CHECK(ok, !is_dropped_v<DDropped[2]>);
 
     // stripping the qualifiers recovers the answer, which is the escape
     // hatch a caller has if it ever needs the loose reading
-    D_OV_CHECK(ok, is_dropped_v<std::remove_cvref_t<const dropped&>>);
-    D_OV_CHECK(ok, is_dropped_v<std::remove_pointer_t<dropped*>>);
+    D_OV_CHECK(ok, is_dropped_v<std::remove_cvref_t<const DDropped&>>);
+    D_OV_CHECK(ok, is_dropped_v<std::remove_pointer_t<DDropped*>>);
 
     // and every one of those answers is exactly std::is_same's
-    D_OV_CHECK(ok, is_dropped_v<const dropped> ==
+    D_OV_CHECK(ok, is_dropped_v<const DDropped> ==
                    (std::is_same_v<const dropped, dropped>));
-    D_OV_CHECK(ok, is_dropped_v<dropped&> ==
+    D_OV_CHECK(ok, is_dropped_v<DDropped&> ==
                    (std::is_same_v<dropped&, dropped>));
 
     return ok;

@@ -49,7 +49,7 @@ III.  MODULE ENTRY POINTS
 #include "../../../../inc/djinterp/cpp/functional/fn_builder.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -318,14 +318,14 @@ bool test_parity_c_kernel();
 // fn_builder_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 fn_builder_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "fn_builder",
         "template fluent builder for constructing function chains (C++11+)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "creation",
                 "Creation",
                 {
@@ -334,7 +334,7 @@ fn_builder_spec()
                       &test_creation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transform",
                 "Transform",
                 {
@@ -349,7 +349,7 @@ fn_builder_spec()
                       &test_flat_map },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "reorder",
                 "Reorder",
                 {
@@ -364,7 +364,7 @@ fn_builder_spec()
                       &test_reverse_sort },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "execute",
                 "Execute",
                 {
@@ -373,7 +373,7 @@ fn_builder_spec()
                       &test_execute },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "terminal",
                 "Terminal",
                 {
@@ -385,7 +385,7 @@ fn_builder_spec()
                       &test_count_any },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "boxed",
                 "Boxed",
                 {
@@ -394,7 +394,7 @@ fn_builder_spec()
                       &test_boxed },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -403,7 +403,7 @@ fn_builder_spec()
                       &test_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/fn_builder.h)",
                 {

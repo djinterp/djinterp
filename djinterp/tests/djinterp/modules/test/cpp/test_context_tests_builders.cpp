@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                           test_context_tests_builders.cpp
 *
-*   Section II of the test_context suite: the focus builders.  at_run,
+*   Section II of the DTestContext suite: the focus builders.  at_run,
 * at_module, at_unit and at_check each name a common focus shape by populating
 * a prefix of the four parts (and the indices that ride alongside them).  Each
 * builder is pinned on both call forms - with its trailing index arguments
@@ -46,7 +46,7 @@ bool tests_builder_at_run()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     DReportFixture f;
 
-    dt::test_context c = dt::at_run(&f.run);
+    dt::DTestContext c = dt::at_run(&f.run);
     ok = D_CTX_CHECK(c.run == &f.run)                                     && ok;
     ok = D_CTX_CHECK(c.module_ == nullptr && c.unit == nullptr &&
                      c.check == nullptr)                                  && ok;
@@ -70,7 +70,7 @@ bool tests_builder_at_module()
     DReportFixture f;
 
     // default index (omitted)
-    dt::test_context d = dt::at_module(&f.run, &f.module_);
+    dt::DTestContext d = dt::at_module(&f.run, &f.module_);
     ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_)          && ok;
     // default
     ok = D_CTX_CHECK(d.module_index == std::size_t(0))                    && ok;
@@ -79,7 +79,7 @@ bool tests_builder_at_module()
                      d.check_index == std::size_t(0))                     && ok;
 
     // explicit index
-    dt::test_context x = dt::at_module(&f.run, &f.module_, std::size_t(4));
+    dt::DTestContext x = dt::at_module(&f.run, &f.module_, std::size_t(4));
     ok = D_CTX_CHECK(x.module_index == std::size_t(4))                    && ok;
     ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_)          && ok;
     ok = D_CTX_CHECK(x.unit == nullptr && x.check == nullptr)             && ok;
@@ -101,7 +101,7 @@ bool tests_builder_at_unit()
     DReportFixture f;
 
     // default indices (omitted)
-    dt::test_context d = dt::at_unit(&f.run, &f.module_, &f.unit);
+    dt::DTestContext d = dt::at_unit(&f.run, &f.module_, &f.unit);
     ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_ &&
                      d.unit == &f.unit)                                   && ok;
     ok = D_CTX_CHECK(d.module_index == std::size_t(0) &&
@@ -111,7 +111,7 @@ bool tests_builder_at_unit()
     ok = D_CTX_CHECK(d.check_index == std::size_t(0))                     && ok;
 
     // explicit indices
-    dt::test_context x = dt::at_unit(&f.run, &f.module_, &f.unit,
+    dt::DTestContext x = dt::at_unit(&f.run, &f.module_, &f.unit,
                                      std::size_t(6), std::size_t(9));
     ok = D_CTX_CHECK(x.module_index == std::size_t(6) &&
                      x.unit_index == std::size_t(9))                      && ok;
@@ -135,7 +135,7 @@ bool tests_builder_at_check()
     DReportFixture f;
 
     // default indices (omitted)
-    dt::test_context d = dt::at_check(&f.run, &f.module_, &f.unit, &f.check);
+    dt::DTestContext d = dt::at_check(&f.run, &f.module_, &f.unit, &f.check);
     ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_ &&
                      d.unit == &f.unit && d.check == &f.check)            && ok;
     ok = D_CTX_CHECK(d.module_index == std::size_t(0) &&
@@ -143,7 +143,7 @@ bool tests_builder_at_check()
                      d.check_index == std::size_t(0))                     && ok;
 
     // explicit indices
-    dt::test_context x = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
+    dt::DTestContext x = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
                                       std::size_t(1), std::size_t(2),
                                       std::size_t(3));
     ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_ &&
@@ -165,22 +165,22 @@ bool tests_builder_nullptr_accepted()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    dt::test_context r = dt::at_run(nullptr);
+    dt::DTestContext r = dt::at_run(nullptr);
     ok = D_CTX_CHECK(r.run == nullptr)                                    && ok;
 
-    dt::test_context m = dt::at_module(nullptr, nullptr, std::size_t(5));
+    dt::DTestContext m = dt::at_module(nullptr, nullptr, std::size_t(5));
     ok = D_CTX_CHECK(m.run == nullptr && m.module_ == nullptr)            && ok;
     // index still recorded
     ok = D_CTX_CHECK(m.module_index == std::size_t(5))                    && ok;
 
-    dt::test_context u = dt::at_unit(nullptr, nullptr, nullptr,
+    dt::DTestContext u = dt::at_unit(nullptr, nullptr, nullptr,
                                      std::size_t(7), std::size_t(8));
     ok = D_CTX_CHECK(u.run == nullptr && u.module_ == nullptr &&
                      u.unit == nullptr)                                   && ok;
     ok = D_CTX_CHECK(u.module_index == std::size_t(7) &&
                      u.unit_index == std::size_t(8))                      && ok;
 
-    dt::test_context c = dt::at_check(nullptr, nullptr, nullptr, nullptr,
+    dt::DTestContext c = dt::at_check(nullptr, nullptr, nullptr, nullptr,
                                       std::size_t(1), std::size_t(2),
                                       std::size_t(3));
     ok = D_CTX_CHECK(c.run == nullptr && c.module_ == nullptr &&
@@ -204,7 +204,7 @@ bool tests_builder_pointer_distinctness()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     DReportFixture f;
 
-    dt::test_context c = dt::at_check(&f.run, &f.module_, &f.unit, &f.check);
+    dt::DTestContext c = dt::at_check(&f.run, &f.module_, &f.unit, &f.check);
 
     // each field holds its own node (no cross-wiring)
     ok = D_CTX_CHECK(c.run == &f.run)          && ok;
@@ -233,23 +233,23 @@ bool tests_builder_const_pointees()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    const dt::test_report   cr;
-    const dt::report_module cm;
-    const dt::report_unit   cu;
-    const dt::report_check  cc;
+    const dt::DTestReport   cr;
+    const dt::DReportModule cm;
+    const dt::DReportUnit   cu;
+    const dt::DReportCheck  cc;
 
-    dt::test_context c = dt::at_check(&cr, &cm, &cu, &cc,
+    dt::DTestContext c = dt::at_check(&cr, &cm, &cu, &cc,
                                       std::size_t(1), std::size_t(1),
                                       std::size_t(1));
     ok = D_CTX_CHECK(c.run == &cr && c.module_ == &cm &&
                      c.unit == &cu && c.check == &cc)                     && ok;
 
     // the narrower builders accept const pointees too
-    dt::test_context r = dt::at_run(&cr);
+    dt::DTestContext r = dt::at_run(&cr);
     ok = D_CTX_CHECK(r.run == &cr)                                        && ok;
-    dt::test_context m = dt::at_module(&cr, &cm);
+    dt::DTestContext m = dt::at_module(&cr, &cm);
     ok = D_CTX_CHECK(m.run == &cr && m.module_ == &cm)                    && ok;
-    dt::test_context u = dt::at_unit(&cr, &cm, &cu);
+    dt::DTestContext u = dt::at_unit(&cr, &cm, &cu);
     ok = D_CTX_CHECK(u.run == &cr && u.module_ == &cm && u.unit == &cu)   && ok;
 #endif
 
@@ -269,11 +269,11 @@ bool tests_builder_index_verbatim()
     DReportFixture f;
 
     // zero passes through as zero (no hidden offset)
-    dt::test_context z = dt::at_module(&f.run, &f.module_, std::size_t(0));
+    dt::DTestContext z = dt::at_module(&f.run, &f.module_, std::size_t(0));
     ok = D_CTX_CHECK(z.module_index == std::size_t(0))                    && ok;
 
     // an arbitrary triple round-trips unchanged
-    dt::test_context a = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
+    dt::DTestContext a = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
                                       std::size_t(41), std::size_t(42),
                                       std::size_t(43));
     ok = D_CTX_CHECK(a.module_index == std::size_t(41))                   && ok;
@@ -282,7 +282,7 @@ bool tests_builder_index_verbatim()
 
     // the maximum size_t survives (a phantom +1 would wrap it to zero)
     const std::size_t big = static_cast<std::size_t>(-1);
-    dt::test_context m = dt::at_unit(&f.run, &f.module_, &f.unit, big, big);
+    dt::DTestContext m = dt::at_unit(&f.run, &f.module_, &f.unit, big, big);
     ok = D_CTX_CHECK(m.module_index == big && m.unit_index == big)        && ok;
 #endif
 
@@ -303,7 +303,7 @@ bool tests_builder_focus_depth_invariant()
 
     // at_run: only run; everything deeper null, every index zero
     {
-        dt::test_context c = dt::at_run(&f.run);
+        dt::DTestContext c = dt::at_run(&f.run);
         ok = D_CTX_CHECK(c.module_ == nullptr && c.unit == nullptr &&
                          c.check == nullptr)                              && ok;
         ok = D_CTX_CHECK(c.module_index == std::size_t(0) &&
@@ -312,21 +312,21 @@ bool tests_builder_focus_depth_invariant()
     }
     // at_module (nonzero module_index): unit/check null, their indices zero
     {
-        dt::test_context c = dt::at_module(&f.run, &f.module_, std::size_t(5));
+        dt::DTestContext c = dt::at_module(&f.run, &f.module_, std::size_t(5));
         ok = D_CTX_CHECK(c.unit == nullptr && c.check == nullptr)         && ok;
         ok = D_CTX_CHECK(c.unit_index == std::size_t(0) &&
                          c.check_index == std::size_t(0))                 && ok;
     }
     // at_unit (nonzero module/unit indices): check null, check_index zero
     {
-        dt::test_context c = dt::at_unit(&f.run, &f.module_, &f.unit,
+        dt::DTestContext c = dt::at_unit(&f.run, &f.module_, &f.unit,
                                          std::size_t(5), std::size_t(6));
         ok = D_CTX_CHECK(c.check == nullptr)                              && ok;
         ok = D_CTX_CHECK(c.check_index == std::size_t(0))                 && ok;
     }
     // at_check: the invariant bottoms out - nothing deeper remains null
     {
-        dt::test_context c = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
+        dt::DTestContext c = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
                                           std::size_t(5), std::size_t(6),
                                           std::size_t(7));
         ok = D_CTX_CHECK(c.run != nullptr && c.module_ != nullptr &&

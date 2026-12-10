@@ -11,9 +11,9 @@
 * epoch; writers copy-modify-swap and retire the old copy, which is reclaimed
 * only once every reader from the retiring epoch has exited.  So the suite tests
 * both the small pieces in isolation and the reclamation protocol they combine
-* into: epoch_counter  - a monotonic global epoch (advance / current);
-* epoch_guard  - an RAII reader marker that records the epoch on construction
-* and clears it on destruction; epoch_registry  - a fixed pool of per-thread
+* into: DEpochCounter  - a monotonic global epoch (advance / current);
+* DEpochGuard  - an RAII reader marker that records the epoch on construction
+* and clears it on destruction; DEpochRegistry  - a fixed pool of per-thread
 * epoch slots, with a lock-free (CAS) claim and a min-active-epoch scan;
 * DDeferredReclaimer<T>  - counter + registry + a retired list, the engine that
 * decides when a retired node is safe to free; DRcuProtected<T>  - a complete
@@ -21,14 +21,14 @@
 *
 * THE SHARP EDGES THE SUITE PINS
 * ------------------------------
-*     - everything here is non-copyable and non-movable.  epoch_counter and the
-*       registry slots hold atomics (which do not move); epoch_guard and the
+*     - everything here is non-copyable and non-movable.  DEpochCounter and the
+*       registry slots hold atomics (which do not move); DEpochGuard and the
 *       registry own a reference / a raw array and declare their special members
 *       accordingly.  A retired-node engine that could be copied would double
 *       free, so this is correct - the suite checks the effect throughout.
 *     - DRcuReadGuard is the subtle one.  It declares its move constructor `=
 *       default`, which reads as movable - but the default is deleted, because
-*       its epoch_guard member is not movable (a reference member plus a
+*       its DEpochGuard member is not movable (a reference member plus a
 *       declared destructor plus a deleted copy).  So the guard is neither
 *       copyable nor movable.
 *     - and that has a version consequence, recorded rather than judged: because
@@ -80,9 +80,9 @@ I.    SHARED TEST HELPERS
 II.   TEST DECLARATIONS
       -----------------
       a. the header contract
-      b. II.  epoch_counter
-      c.    III. epoch_guard
-            d. IV.  epoch_registry
+      b. II.  DEpochCounter
+      c.    III. DEpochGuard
+            d. IV.  DEpochRegistry
             e. V.   DDeferredReclaimer
             f. VI.  DRcuProtected
             g. concurrency (the reclamation protocol under threads)
@@ -263,7 +263,7 @@ D_STATIC D_CONSTEXPR std::uint64_t k_node_magic =
 
 // rc_node
 //   type: the payload the concurrency safety test publishes and retires - a
-// magic stamp plus a value.  A reader dereferences it under an epoch_guard and
+// magic stamp plus a value.  A reader dereferences it under an DEpochGuard and
 // checks the stamp; if the node had been reclaimed early, the sanitizer catches
 // the freed read and the stamp check fails.
 struct rc_node
@@ -302,7 +302,7 @@ bool tests_std_rcu_delegation_is_off_on_this_build();
 
 bool tests_read_lock_is_available_from_cpp11();
 
-// b.   II.  epoch_counter
+// b.   II.  DEpochCounter
 //////////////////////////////////////////
 bool tests_epoch_counter_starts_at_zero();
 
@@ -320,7 +320,7 @@ bool tests_epoch_counter_is_not_movable();
 
 bool tests_epoch_counter_operations_are_noexcept();
 
-// c.   III. epoch_guard
+// c.   III. DEpochGuard
 //////////////////////////////////////////
 bool tests_epoch_guard_records_epoch_on_construction();
 
@@ -336,7 +336,7 @@ bool tests_epoch_guard_construction_is_noexcept();
 
 bool tests_epoch_guard_two_slots_are_independent();
 
-// d.   IV.  epoch_registry
+// d.   IV.  DEpochRegistry
 //////////////////////////////////////////
 bool tests_registry_default_capacity_is_64();
 

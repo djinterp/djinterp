@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/locale.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_LOCALE_H
@@ -39,6 +39,11 @@ struct lconv
     char* grouping;
 };
 
+/**
+ * @brief As C's: the C locale's conventions, always.
+ *
+ * @return the conventions, whose decimal point is ".".
+ */
 struct lconv*
 localeconv(void);
 

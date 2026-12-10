@@ -12,6 +12,15 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
+// std
+#include <math.h>   // fabs
+#include <float.h>  // FLT_EPSILON
+// djinterp
+#include "../../../../../inc/djinterp/c/util/color/color_lab.h"  // dj_color_lab
+#include "../../../../../inc/djinterp/c/util/color/color.h"  // d_color_delta_e
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note_current
+#include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // dj_color_rgb
+#include "../../../../../inc/djinterp/c/util/color/color_convert.h"  // d_color_convert_rgb_to_lab
 
 
 // d_tests_color_de_pair
@@ -141,7 +150,6 @@ static const struct d_tests_color_de_pair d_tests_color_de_pairs[] =
 #define D_TESTS_COLOR_DE_PAIR_COUNT                                           \
     (sizeof(d_tests_color_de_pairs) / sizeof(d_tests_color_de_pairs[0]))
 
-
 /*
 d_tests_color_delta_e_reference
   The published values.
@@ -161,9 +169,11 @@ d_tests_color_delta_e_reference(void)
     for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
         const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
-        const float got = d_color_delta_e(pair->first, pair->second);
+        const float got = d_color_delta_e(pair->first,
+                                          pair->second);
 
-        if (!D_TEST_EXPECT(d_tests_color_de_near(got, pair->delta_e)))
+        if (!D_TEST_EXPECT(d_tests_color_de_near(got,
+                                                 pair->delta_e)))
         {
             d_test_suite_note_current("pair %u: %.4f, not %.4f",
                                       (unsigned)(i + 1),
@@ -192,8 +202,10 @@ d_tests_color_delta_e_symmetric(void)
     for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
         const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
-        const float forward = d_color_delta_e(pair->first, pair->second);
-        const float back    = d_color_delta_e(pair->second, pair->first);
+        const float forward = d_color_delta_e(pair->first,
+                                              pair->second);
+        const float back    = d_color_delta_e(pair->second,
+                                              pair->first);
 
         if (!D_TEST_EXPECT(fabs((double)forward - (double)back) <=
                                4.0 * FLT_EPSILON * (double)forward))
@@ -231,13 +243,16 @@ d_tests_color_delta_e_identity(void)
     {
         const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
 
-        D_TEST_REQUIRE(d_color_delta_e(pair->first, pair->first) == 0.0f);
-        D_TEST_REQUIRE(d_color_delta_e(pair->second, pair->second) == 0.0f);
+        D_TEST_REQUIRE(d_color_delta_e(pair->first,
+                                       pair->first) == 0.0f);
+        D_TEST_REQUIRE(d_color_delta_e(pair->second,
+                                       pair->second) == 0.0f);
     }
 
     for (i = 0; i < 3; ++i)
     {
-        D_TEST_REQUIRE(d_color_delta_e(grays[i], grays[i]) == 0.0f);
+        D_TEST_REQUIRE(d_color_delta_e(grays[i],
+                                       grays[i]) == 0.0f);
     }
 
     return true;
@@ -262,10 +277,14 @@ d_tests_color_delta_e_lightness(void)
     const struct dj_color_lab light = { 60.0f,  0.0f, 0.0f };
     const struct dj_color_lab pale  = { 80.0f,  0.0f, 0.0f };
 
-    D_TEST_REQUIRE(d_color_delta_e(black, white) == 100.0f);
-    D_TEST_REQUIRE(d_color_delta_e(dark, light) == 20.0f);
-    D_TEST_REQUIRE(d_color_delta_e(light, pale) < 20.0f);
-    D_TEST_REQUIRE(d_color_delta_e(light, pale) > 0.0f);
+    D_TEST_REQUIRE(d_color_delta_e(black,
+                                   white) == 100.0f);
+    D_TEST_REQUIRE(d_color_delta_e(dark,
+                                   light) == 20.0f);
+    D_TEST_REQUIRE(d_color_delta_e(light,
+                                   pale) < 20.0f);
+    D_TEST_REQUIRE(d_color_delta_e(light,
+                                   pale) > 0.0f);
 
     return true;
 }
@@ -289,9 +308,11 @@ d_tests_color_delta_e_rotation(void)
     const struct dj_color_lab p27a = { 61.2901f,   3.7196f, -5.3901f };
     const struct dj_color_lab p27b = { 61.4292f,   2.2480f, -4.9620f };
 
-    D_TEST_REQUIRE(d_tests_color_de_near(d_color_delta_e(p19a, p19b),
+    D_TEST_REQUIRE(d_tests_color_de_near(d_color_delta_e(p19a,
+                                                         p19b),
                                          31.9030));
-    D_TEST_REQUIRE(d_tests_color_de_near(d_color_delta_e(p27a, p27b),
+    D_TEST_REQUIRE(d_tests_color_de_near(d_color_delta_e(p27a,
+                                                         p27b),
                                          1.8731));
 
     return true;
@@ -315,10 +336,13 @@ d_tests_color_rgb_delta_e(void)
         d_color_delta_e(d_color_convert_rgb_to_lab(red),
                         d_color_convert_rgb_to_lab(teal));
 
-    D_TEST_REQUIRE(fabs((double)d_color_rgb_delta_e(red, teal) -
+    D_TEST_REQUIRE(fabs((double)d_color_rgb_delta_e(red,
+                                                    teal) -
                         (double)via) <= 1e-5 * (double)via);
-    D_TEST_REQUIRE(d_color_rgb_delta_e(red, red) == 0.0f);
-    D_TEST_REQUIRE(d_tests_color_de_near(d_color_rgb_delta_e(black, white),
+    D_TEST_REQUIRE(d_color_rgb_delta_e(red,
+                                       red) == 0.0f);
+    D_TEST_REQUIRE(d_tests_color_de_near(d_color_rgb_delta_e(black,
+                                                             white),
                                          100.0));
 
     return true;

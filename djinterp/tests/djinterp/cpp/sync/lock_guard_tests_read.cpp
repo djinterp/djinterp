@@ -23,8 +23,8 @@
 // concurrent proof in the concurrency section.
 //
 //   The move edge lives here too: the guard declares `= default` move members,
-// which work for a real policy but are IMPLICITLY DELETED for null_lock_policy,
-// whose no_op_guard member is non-movable.
+// which work for a real policy but are IMPLICITLY DELETED for DNullLockPolicy,
+// whose DNoOpGuard member is non-movable.
 
 // std
 // std: the guards are constructed over real std mutexes in these tests, so this
@@ -50,16 +50,16 @@ tests_read_exposes_its_policy_aliases
 bool tests_read_exposes_its_policy_aliases()
 {
     D_CONSTEXPR bool exclusive_aliases =
-        ( std::is_same<DScopedReadLock<exclusive_lock_policy>::lock_type,
-                       exclusive_lock_policy::read_lock_type>::value &&
-          std::is_same<DScopedReadLock<exclusive_lock_policy>::mutex_type,
-                       exclusive_lock_policy::mutex_type>::value );
+        ( std::is_same<DScopedReadLock<DExclusiveLockPolicy>::lock_type,
+                       DExclusiveLockPolicy::read_lock_type>::value &&
+          std::is_same<DScopedReadLock<DExclusiveLockPolicy>::mutex_type,
+                       DExclusiveLockPolicy::mutex_type>::value );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool shared_aliases =
-        ( std::is_same<DScopedReadLock<shared_lock_policy>::lock_type,
-                       shared_lock_policy::read_lock_type>::value &&
-          std::is_same<DScopedReadLock<shared_lock_policy>::lock_type,
+        ( std::is_same<DScopedReadLock<DSharedLockPolicy>::lock_type,
+                       DSharedLockPolicy::read_lock_type>::value &&
+          std::is_same<DScopedReadLock<DSharedLockPolicy>::lock_type,
                        std::shared_lock<std::shared_mutex> >::value );
 #else
     D_CONSTEXPR bool shared_aliases = true;
@@ -75,7 +75,7 @@ bool tests_read_exposes_its_policy_aliases()
 tests_read_lock_acquires_on_construction
   building the guard takes the lock.
   Tests the following:
-  - while a DScopedReadLock<exclusive_lock_policy> is alive over a std::mutex,
+  - while a DScopedReadLock<DExclusiveLockPolicy> is alive over a std::mutex,
     a
     try_lock on that mutex from the same thread FAILS - the guard is holding it
   - (std::mutex is non-recursive, so a failed try_lock from the owning thread is
@@ -87,7 +87,7 @@ bool tests_read_lock_acquires_on_construction()
 {
     std::mutex mutex;
 
-    DScopedReadLock<exclusive_lock_policy> guard(mutex);
+    DScopedReadLock<DExclusiveLockPolicy> guard(mutex);
 
     // the guard holds the lock, so this must fail
     const bool held = (!mutex.try_lock());
@@ -107,7 +107,7 @@ bool tests_read_lock_releases_on_destruction()
     std::mutex mutex;
 
     {
-        DScopedReadLock<exclusive_lock_policy> guard(mutex);
+        DScopedReadLock<DExclusiveLockPolicy> guard(mutex);
 
         // check the guard really took it
         if (mutex.try_lock())
@@ -139,9 +139,9 @@ bool tests_read_lock_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DScopedReadLock<exclusive_lock_policy> >::value &&
+              DScopedReadLock<DExclusiveLockPolicy> >::value &&
           !std::is_copy_assignable<
-              DScopedReadLock<exclusive_lock_policy> >::value );
+              DScopedReadLock<DExclusiveLockPolicy> >::value );
 
     static_assert(no_copy, "scoped_read_lock must not be copyable");
 
@@ -152,7 +152,7 @@ bool tests_read_lock_is_not_copyable()
 tests_read_lock_is_movable_for_a_real_policy
   for a policy whose lock is movable, the guard is movable.
   Tests the following:
-  - DScopedReadLock<exclusive_lock_policy> is move-constructible and
+  - DScopedReadLock<DExclusiveLockPolicy> is move-constructible and
     move-assignable: its member is a std::unique_lock, which moves
   - so a guard over a real mutex can be returned from a function or stored by
     value
@@ -163,9 +163,9 @@ bool tests_read_lock_is_movable_for_a_real_policy()
 {
     D_CONSTEXPR bool movable =
         ( std::is_move_constructible<
-              DScopedReadLock<exclusive_lock_policy> >::value &&
+              DScopedReadLock<DExclusiveLockPolicy> >::value &&
           std::is_move_assignable<
-              DScopedReadLock<exclusive_lock_policy> >::value );
+              DScopedReadLock<DExclusiveLockPolicy> >::value );
 
     static_assert(movable,
                   "scoped_read_lock over a real policy must be movable");
@@ -175,11 +175,11 @@ bool tests_read_lock_is_movable_for_a_real_policy()
 
 /*
 tests_read_lock_is_not_movable_for_the_null_policy
-  the sharp edge: the SAME guard is NOT movable under null_lock_policy.
+  the sharp edge: the SAME guard is NOT movable under DNullLockPolicy.
   Tests the following:
-  - DScopedReadLock<null_lock_policy> is neither move-constructible nor
+  - DScopedReadLock<DNullLockPolicy> is neither move-constructible nor
     move-assignable
-  - because its member is a no_op_guard, and no_op_guard is non-movable: it
+  - because its member is a DNoOpGuard, and DNoOpGuard is non-movable: it
     deletes its copy operations AND declares a destructor, so no implicit move
     is
     generated, which in turn makes the guard's `= default` move IMPLICITLY
@@ -193,17 +193,17 @@ bool tests_read_lock_is_not_movable_for_the_null_policy()
 {
     D_CONSTEXPR bool not_movable =
         ( !std::is_move_constructible<
-              DScopedReadLock<null_lock_policy> >::value &&
+              DScopedReadLock<DNullLockPolicy> >::value &&
           !std::is_move_assignable<
-              DScopedReadLock<null_lock_policy> >::value );
+              DScopedReadLock<DNullLockPolicy> >::value );
 
     // and it is not copyable either, so it is a pin-in-place type
     D_CONSTEXPR bool not_copyable =
         !std::is_copy_constructible<
-            DScopedReadLock<null_lock_policy> >::value;
+            DScopedReadLock<DNullLockPolicy> >::value;
 
     static_assert(not_movable,
-                  "scoped_read_lock<null_lock_policy> must not be movable");
+                  "scoped_read_lock<DNullLockPolicy> must not be movable");
 
     return (not_movable && not_copyable);
 }
@@ -212,26 +212,26 @@ bool tests_read_lock_is_not_movable_for_the_null_policy()
 tests_read_lock_under_the_null_policy_is_a_no_op
   under the null policy the guard constructs and destructs, and locks nothing.
   Tests the following:
-  - a DScopedReadLock<null_lock_policy> over a no_op_mutex builds and tears
+  - a DScopedReadLock<DNullLockPolicy> over a DNoOpMutex builds and tears
     down
     without error
-  - no_op_mutex's operations are all no-ops, so nothing is actually locked - the
+  - DNoOpMutex's operations are all no-ops, so nothing is actually locked - the
     guard is pure scaffolding the optimizer can erase
   This is the single-threaded path: the same call site that locks under a real
   policy costs nothing under the null one.
 */
 bool tests_read_lock_under_the_null_policy_is_a_no_op()
 {
-    no_op_mutex mutex;
+    DNoOpMutex mutex;
 
     {
-        DScopedReadLock<null_lock_policy> guard(mutex);
+        DScopedReadLock<DNullLockPolicy> guard(mutex);
 
         // nothing to observe - the point is that this compiles and runs
         (void)guard;
     }
 
-    // a no_op_mutex try_lock is always true; there is no real state to check
+    // a DNoOpMutex try_lock is always true; there is no real state to check
     return mutex.try_lock();
 }
 
@@ -239,7 +239,7 @@ bool tests_read_lock_under_the_null_policy_is_a_no_op()
 tests_read_lock_is_shared_under_the_shared_policy
   under a shared policy the read lock is a SHARED lock, not an exclusive one.
   Tests the following:
-  - DScopedReadLock<shared_lock_policy>::lock_type is
+  - DScopedReadLock<DSharedLockPolicy>::lock_type is
     std::shared_lock<std::shared_mutex>
   - while such a guard is held, the underlying shared_mutex can STILL be
     shared-locked (try_lock_shared succeeds) - readers do not exclude readers
@@ -254,7 +254,7 @@ bool tests_read_lock_is_shared_under_the_shared_policy()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     std::shared_mutex mutex;
 
-    DScopedReadLock<shared_lock_policy> guard(mutex);
+    DScopedReadLock<DSharedLockPolicy> guard(mutex);
 
     // another reader may join: shared does not exclude shared
     const bool another_reader_ok = mutex.try_lock_shared();

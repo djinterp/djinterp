@@ -10,11 +10,33 @@
 *             D_INTERNAL_TLS_KEYLOG, D_INTERNAL_TLS_OPENSSL
 *   requires: cfg_common.h; env/net/ssl/env_ssl.h (engine defaults)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does tls.h. Set a
+* knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   None of its own: a dj_tls_config chooses within these bounds, its
+* min_version, pin_count and keylog among them.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TLS_IO_BUFFER: each session's staging buffer, and the most it reads
+* from its transport at once, 8192 bytes. D_CFG_TLS_PINS_MAX: the fingerprints
+* one configuration may pin, 4, from 1 to 64. D_CFG_TLS_ALLOW_LEGACY: 0, the
+* default, refuses TLS 1.0 and 1.1 as a minimum with D_TLS_ERROR_INSECURE.
+* D_CFG_TLS_KEYLOG: 0, the default, refuses a configuration that sets keylog
+* with D_TLS_ERROR_UNSUPPORTED. D_CFG_TLS_OPENSSL: build the OpenSSL-family
+* engine, by default wherever OpenSSL 1.1.0 or later, LibreSSL or BoringSSL is
+* installed (D_ENV_SSL_CAN_OPENSSL).
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/tls/cfg_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

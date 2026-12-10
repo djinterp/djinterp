@@ -157,9 +157,9 @@ bool concept_constrains_overloads()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20: there is no concept surface to test)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_concepts_block()
+::djinterp::test::DBlockSpec option_concepts_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "concepts";
     b.descriptor = "Option / UnaryOption / ArgsOption C++20 concept analogs";
 

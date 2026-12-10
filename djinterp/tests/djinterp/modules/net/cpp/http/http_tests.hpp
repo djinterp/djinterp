@@ -9,14 +9,15 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.09.28
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_HTTP_HTTP_TESTS_HPP
 #define DJINTERP_NET_HTTP_HTTP_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // the layer under test
 
 
@@ -24,13 +25,26 @@ NS_DJINTERP
 NS_TESTING
 
 // net/http/http.hpp tests - each returns true when every check held
-bool tests_http_vocabulary();
-bool tests_http_methods();
-bool tests_http_versions();
-bool tests_http_status();
-bool tests_http_syntax();
-bool tests_http_names();
-bool tests_http_run_all();
+bool
+tests_http_vocabulary();
+
+bool
+tests_http_methods();
+
+bool
+tests_http_versions();
+
+bool
+tests_http_status();
+
+bool
+tests_http_syntax();
+
+bool
+tests_http_names();
+
+const struct dj_test_module_spec*
+tests_http_spec();
 
 NS_END  // testing
 NS_END  // djinterp

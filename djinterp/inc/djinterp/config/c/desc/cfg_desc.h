@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 // and no macro layer. 1 by default.
 #ifndef D_CFG_DESC_ENABLED
     #define D_CFG_DESC_ENABLED 1
-#endif
+#endif  // D_CFG_DESC_ENABLED
 
 // 1.1.2
 // D_CFG_DESC_UNITS
@@ -111,7 +111,7 @@ TABLE OF CONTENTS
 // out, and a type's units with it (D_DESC_UNITS_TABLE). 1 by default.
 #ifndef D_CFG_DESC_UNITS
     #define D_CFG_DESC_UNITS 1
-#endif
+#endif  // D_CFG_DESC_UNITS
 
 // 1.1.3
 // D_CFG_DESC_FACTS
@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 // unused, so it stays. 1 by default.
 #ifndef D_CFG_DESC_FACTS
     #define D_CFG_DESC_FACTS 1
-#endif
+#endif  // D_CFG_DESC_FACTS
 
 
 // 1.2    Rings and layers
@@ -133,7 +133,7 @@ TABLE OF CONTENTS
 // binary. 3 by default.
 #ifndef D_CFG_DESC_RING_MAX
     #define D_CFG_DESC_RING_MAX 3
-#endif
+#endif  // D_CFG_DESC_RING_MAX
 
 // 1.2.2
 // D_CFG_DESC_RING
@@ -141,7 +141,7 @@ TABLE OF CONTENTS
 // desc.ring's default. 1, a line, by default.
 #ifndef D_CFG_DESC_RING
     #define D_CFG_DESC_RING 1
-#endif
+#endif  // D_CFG_DESC_RING
 
 // 1.2.3
 // D_CFG_DESC_LAYERS_BUILT
@@ -150,7 +150,7 @@ TABLE OF CONTENTS
 // layer, 0x1FF, by default.
 #ifndef D_CFG_DESC_LAYERS_BUILT
     #define D_CFG_DESC_LAYERS_BUILT 0x1FF
-#endif
+#endif  // D_CFG_DESC_LAYERS_BUILT
 
 // 1.2.4
 // D_CFG_DESC_LAYERS
@@ -158,7 +158,7 @@ TABLE OF CONTENTS
 // desc.layers's default. Every layer, 0x1FF, by default.
 #ifndef D_CFG_DESC_LAYERS
     #define D_CFG_DESC_LAYERS 0x1FF
-#endif
+#endif  // D_CFG_DESC_LAYERS
 
 
 // 1.3    Words
@@ -170,7 +170,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_ARTICLES
     #define D_CFG_DESC_ARTICLES 1
-#endif
+#endif  // D_CFG_DESC_ARTICLES
 
 
 // 1.4    Options
@@ -183,7 +183,7 @@ TABLE OF CONTENTS
 // alone. 1 by default; below the option core's 64-bit floor it builds as 0.
 #ifndef D_CFG_DESC_OPTIONS
     #define D_CFG_DESC_OPTIONS 1
-#endif
+#endif  // D_CFG_DESC_OPTIONS
 
 // 1.4.2
 // D_CFG_DESC_SCOPES
@@ -193,7 +193,7 @@ TABLE OF CONTENTS
 // alone are fifteen types, and the modules after them add more.
 #ifndef D_CFG_DESC_SCOPES
     #define D_CFG_DESC_SCOPES 64
-#endif
+#endif  // D_CFG_DESC_SCOPES
 
 // 1.4.3
 // D_CFG_DESC_BINDINGS
@@ -201,7 +201,7 @@ TABLE OF CONTENTS
 // scope per variable bound. 64 by default.
 #ifndef D_CFG_DESC_BINDINGS
     #define D_CFG_DESC_BINDINGS 64
-#endif
+#endif  // D_CFG_DESC_BINDINGS
 
 
 // 1.5    The macro layer
@@ -214,7 +214,7 @@ TABLE OF CONTENTS
 // built. 1 by default.
 #ifndef D_CFG_DESC_MACRO
     #define D_CFG_DESC_MACRO 1
-#endif
+#endif  // D_CFG_DESC_MACRO
 
 // 1.5.2
 // D_CFG_DESC_AT_BUILD
@@ -223,7 +223,7 @@ TABLE OF CONTENTS
 // warning. 0 by default.
 #ifndef D_CFG_DESC_AT_BUILD
     #define D_CFG_DESC_AT_BUILD 0
-#endif
+#endif  // D_CFG_DESC_AT_BUILD
 
 
 // 1.6    Machines and describing
@@ -237,7 +237,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_TEXT
     #define D_CFG_DESC_TEXT 1
-#endif
+#endif  // D_CFG_DESC_TEXT
 
 // 1.6.2
 // D_CFG_DESC_MACHINES
@@ -246,7 +246,7 @@ TABLE OF CONTENTS
 // left out is refused by name. Every one, 0x7, by default.
 #ifndef D_CFG_DESC_MACHINES
     #define D_CFG_DESC_MACHINES 0x7
-#endif
+#endif  // D_CFG_DESC_MACHINES
 
 // 1.6.3
 // D_CFG_DESC_STYLE
@@ -258,8 +258,8 @@ TABLE OF CONTENTS
         #define D_CFG_DESC_STYLE 0
     #else
         #define D_CFG_DESC_STYLE 1
-    #endif
-#endif
+    #endif  // D_CFG_DESC_UNITS
+#endif  // D_CFG_DESC_STYLE
 
 // 1.6.4
 // D_CFG_DESC_FORM
@@ -268,7 +268,7 @@ TABLE OF CONTENTS
 // describer. 0 by default.
 #ifndef D_CFG_DESC_FORM
     #define D_CFG_DESC_FORM 0
-#endif
+#endif  // D_CFG_DESC_FORM
 
 // 1.6.5
 // D_CFG_DESC_FORMAT
@@ -276,7 +276,7 @@ TABLE OF CONTENTS
 // desc.format's default: 0 text, 1 JSON. 0 by default.
 #ifndef D_CFG_DESC_FORMAT
     #define D_CFG_DESC_FORMAT 0
-#endif
+#endif  // D_CFG_DESC_FORMAT
 
 // 1.6.6
 // D_CFG_DESC_TEXT_PRESET
@@ -285,7 +285,7 @@ TABLE OF CONTENTS
 // pairs. 0 by default.
 #ifndef D_CFG_DESC_TEXT_PRESET
     #define D_CFG_DESC_TEXT_PRESET 0
-#endif
+#endif  // D_CFG_DESC_TEXT_PRESET
 
 // 1.6.7
 // D_CFG_DESC_JSON_INTEGERS
@@ -295,7 +295,7 @@ TABLE OF CONTENTS
 // log's own JSON has log.json_integers. 0 by default.
 #ifndef D_CFG_DESC_JSON_INTEGERS
     #define D_CFG_DESC_JSON_INTEGERS 0
-#endif
+#endif  // D_CFG_DESC_JSON_INTEGERS
 
 // 1.6.8
 // D_CFG_DESC_JSON_NONFINITE
@@ -304,7 +304,7 @@ TABLE OF CONTENTS
 // 0 by default.
 #ifndef D_CFG_DESC_JSON_NONFINITE
     #define D_CFG_DESC_JSON_NONFINITE 0
-#endif
+#endif  // D_CFG_DESC_JSON_NONFINITE
 
 // 1.6.9
 // D_CFG_DESC_JSON_UTF8
@@ -315,7 +315,7 @@ TABLE OF CONTENTS
 // refuse: the stream fails, and the description with it. 0 by default.
 #ifndef D_CFG_DESC_JSON_UTF8
     #define D_CFG_DESC_JSON_UTF8 0
-#endif
+#endif  // D_CFG_DESC_JSON_UTF8
 
 
 //==============================================================================
@@ -325,7 +325,6 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-
 #if ( (D_CFG_DESC_RING_MAX < 0) || (D_CFG_DESC_RING_MAX > 3) )
     #error "D_CFG_DESC_RING_MAX must be 0 (name) to 3 (detailed)"
 #endif

@@ -8,11 +8,35 @@
 * ever offered to an unverified server. ssh_auth.h then authenticates it,
 * and ssh_channel.h opens channels on it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_session.h"
+*     struct dj_ssh_options o = d_ssh_options_default();
+*     o.host = "example.com";
+*     d_ssh_init(&session, &o, socket, true);
+*     if (d_ssh_connect(&session) == D_SSH_OK)  // host key verified
+*         ...  // ssh_auth.h, then ssh_channel.h
+*     d_ssh_disconnect(&session, NULL);
+*     d_ssh_destroy(&session);
+*   over a stream socket the caller connected; `true` hands it to the session to
+* close.
+*
+* OPTIONS
+* -------
+*   Each session's dj_ssh_options: engine; host and port; host_key_policy
+* (D_SSH_HOST_KEY_STRICT, ACCEPT_NEW, CALLBACK with decide and its context, or
+* INSECURE_ACCEPT_ANY for tests); known_hosts, system_known_hosts and
+* hash_known_hosts; algorithms; timeout_ms.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's: the defaults d_ssh_options_default returns.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -38,18 +62,18 @@ TABLE OF CONTENTS
     2.  Names
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_SESSION_H
-#define DJINTERP_C_NET_SSH_SSH_SESSION_H 1
+#ifndef DJINTERP_C_NET_SSH_SESSION_H
+#define DJINTERP_C_NET_SSH_SESSION_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"       // dj_ssh_error, dj_ssh_socket
-#include "./ssh_engine.h"       // dj_ssh_engine_vtable
-#include "./ssh_key.h"          // D_SSH_*_SIZE
-#include "./ssh_known_hosts.h"  // dj_ssh_host_match
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error, dj_ssh_socket
+#include "./ssh_engine.h"            // dj_ssh_engine_vtable
+#include "./ssh_key.h"               // D_SSH_*_SIZE
+#include "./ssh_known_hosts.h"       // dj_ssh_host_match
 
 
 D_EXTERN_C_BEGIN
@@ -183,7 +207,9 @@ struct dj_ssh_session
  *
  * @return the options; `host` is `NULL` and must be set.
  */
-D_NODISCARD struct dj_ssh_options d_ssh_options_default(void);
+D_NODISCARD
+struct dj_ssh_options
+d_ssh_options_default(void);
 
 // 2.2    Lifecycle
 //------------------------------------------------------------------------------
@@ -204,12 +230,15 @@ D_NODISCARD struct dj_ssh_options d_ssh_options_default(void);
  *         `decide`. On failure the session is left closed and the socket
  *         untouched.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_init(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_init(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket,
     bool                         _owns
 );
+
 /**
  * @brief Runs the handshake and verifies the host key under the session's
  *        policy.
@@ -230,9 +259,12 @@ D_NODISCARD enum dj_ssh_error d_ssh_init(
  *         leaving it D_SSH_STATE_FAILED; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_connect(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_connect(
     struct dj_ssh_session* _session
 );
+
 /**
  * @brief Ends the session: sends SSH_MSG_DISCONNECT if the session is
  *        healthy, releases the engine's session, and closes an owned socket.
@@ -246,10 +278,13 @@ D_NODISCARD enum dj_ssh_error d_ssh_connect(
  *         the message, after which the session is closed all the same; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_disconnect(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_disconnect(
     struct dj_ssh_session* _session,
     const char*            _reason
 );
+
 /**
  * @brief Releases everything the session holds without sending anything,
  *        closing an owned socket; the storage can be reused.
@@ -259,7 +294,8 @@ D_NODISCARD enum dj_ssh_error d_ssh_disconnect(
  *
  * @param[in,out] _session  the session, or `NULL`.
  */
-void d_ssh_destroy(
+void
+d_ssh_destroy(
     struct dj_ssh_session* _session
 );
 
@@ -277,22 +313,39 @@ void d_ssh_destroy(
 // d_ssh_connect has received a key; D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY
 // leaves the verdict D_SSH_HOST_UNKNOWN because it consults no file.
 // d_ssh_detail describes the last failure or refusal, or is NULL.
-D_NODISCARD enum dj_ssh_state d_ssh_get_state(
+D_NODISCARD
+enum dj_ssh_state
+d_ssh_get_state(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD bool d_ssh_is_authenticated(
+
+D_NODISCARD
+bool
+d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_host_key_type(
+
+D_NODISCARD
+const char*
+d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_host_key_fingerprint(
+
+D_NODISCARD
+const char*
+d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD enum dj_ssh_host_match d_ssh_host_key_match(
+
+D_NODISCARD
+enum dj_ssh_host_match
+d_ssh_host_key_match(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_detail(
+
+D_NODISCARD
+const char*
+d_ssh_detail(
     const struct dj_ssh_session* _session
 );
 
@@ -301,10 +354,15 @@ D_NODISCARD const char* d_ssh_detail(
 // names
 //   Each returns a static, human-readable name, or "unknown" for a value
 // outside its enum.
-D_NODISCARD const char* d_ssh_state_string(
+D_NODISCARD
+const char*
+d_ssh_state_string(
     enum dj_ssh_state _state
 );
-D_NODISCARD const char* d_ssh_host_key_policy_string(
+
+D_NODISCARD
+const char*
+d_ssh_host_key_policy_string(
     enum dj_ssh_host_key_policy _policy
 );
 
@@ -312,4 +370,4 @@ D_NODISCARD const char* d_ssh_host_key_policy_string(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_SESSION_H
+#endif  // DJINTERP_C_NET_SSH_SESSION_H

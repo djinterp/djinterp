@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_threadsafe_tests_traits.cpp
+* djinterp [cpp][test.sync]                     test_threadsafe_tests_traits.cpp
 *
 *   Section TU: the folded threadsafe-testable trait and concept surface
 * arrives through the umbrella.
@@ -10,7 +10,7 @@
 * traits move namespace, or test_thread.hpp is dropped from the umbrella, this
 * TU stops compiling.
 *
-*   Behavioural coverage of the traits lives in the test_thread suite - here
+*   Behavioural coverage of the traits lives in the DTestThread suite - here
 * only reachability and a single positive/negative pair are asserted, so the
 * two suites do not duplicate each other.
 *

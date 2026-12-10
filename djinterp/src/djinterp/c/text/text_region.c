@@ -1,27 +1,25 @@
 /*******************************************************************************
 * djinterp [c][text]                                               text_region.c
 *
-*   Implementation of the text regions declared in text_region.h: the name
-* rule, the two markers, and a whole region. A marker is written by one
-* routine for both words, which measures before it writes, so a buffer too
-* small is never written at all.
+* Implementation of the text regions declared in text_region.h: the name rule,
+* the two markers, and a whole region.
+*   A marker is written by one routine for both words, which measures before it
+* writes, so a buffer too small is never written at all.
 *
 *
 * path:      /src/djinterp/c/text/text_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_region.h"  // corresponding
-                                                          // header
+#include "../../../../inc/djinterp/c/text/text_region.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <stdlib.h>   // malloc
 #include <string.h>   // memcpy, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/dckdint.h"   // d_ckd_add
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add
 
 
 //==============================================================================
@@ -75,17 +73,24 @@ d_text_region_name_ok(
     return true;
 }
 
-
 //==============================================================================
 // 2.  MARKERS
 //==============================================================================
 
-/*
-d_text_region_internal_marker
-  File-local: writes "<!-- WORD NAME -->\n" into `_out` when `_capacity`
-holds it and a terminator; gives its length either way, 0 for a bad name.
-*/
-static size_t
+/**
+ * @brief File-local: writes "<!-- WORD NAME -->\n" into `_out` when `_capacity`
+ *        holds it and a terminator; gives its length either way, 0 for a bad
+ *        name.
+ *
+ * @param[in]  _word      the marker's word, as "dawk:begin".
+ * @param[in]  _name      the region's name.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _out       the buffer; may be NULL.
+ * @param[in]  _capacity  its size in bytes.
+ * @return the marker's length; 0 for a bad name.
+ */
+static
+size_t
 d_text_region_internal_marker(
     const char* _word,
     const char* _name,
@@ -116,14 +121,22 @@ d_text_region_internal_marker(
         return total;
     }
 
-    memcpy(_out + at, OPEN, sizeof(OPEN) - 1u);
+    memcpy(_out + at,
+           OPEN,
+           sizeof(OPEN) - 1u);
     at += sizeof(OPEN) - 1u;
-    memcpy(_out + at, _word, word);
+    memcpy(_out + at,
+           _word,
+           word);
     at += word;
     _out[at++] = ' ';
-    memcpy(_out + at, _name, _length);
+    memcpy(_out + at,
+           _name,
+           _length);
     at += _length;
-    memcpy(_out + at, CLOSE, sizeof(CLOSE) - 1u);
+    memcpy(_out + at,
+           CLOSE,
+           sizeof(CLOSE) - 1u);
     at += sizeof(CLOSE) - 1u;
     _out[at] = '\0';
 
@@ -168,7 +181,6 @@ d_text_region_end(
                                          _capacity);
 }
 
-
 //==============================================================================
 // 3.  REGIONS
 //==============================================================================
@@ -189,8 +201,14 @@ d_text_region_write(
     size_t*     _out_length
 )
 {
-    const size_t begin = d_text_region_begin(_name, _name_length, NULL, 0u);
-    const size_t end   = d_text_region_end(_name, _name_length, NULL, 0u);
+    const size_t begin = d_text_region_begin(_name,
+                                             _name_length,
+                                             NULL,
+                                             0u);
+    const size_t end   = d_text_region_end(_name,
+                                           _name_length,
+                                           NULL,
+                                           0u);
     bool         eol   = false;
     size_t       total = 0u;
     size_t       size  = 0u;
@@ -216,10 +234,18 @@ d_text_region_write(
               (_text[_text_length - 1u] != '\n') );
 
     // the two markers, the text, its line ending and a terminator, checked
-    if ( (d_ckd_add(&total, begin, end)) ||
-         (d_ckd_add(&total, total, _text_length)) ||
-         (d_ckd_add(&total, total, (eol) ? 1u : 0u)) ||
-         (d_ckd_add(&size, total, 1u)) )
+    if ( (d_ckd_add(&total,
+                    begin,
+                    end))             ||
+         (d_ckd_add(&total,
+                    total,
+                    _text_length))    ||
+         (d_ckd_add(&total,
+                    total,
+                    (eol) ? 1u : 0u)) ||
+         (d_ckd_add(&size,
+                    total,
+                    1u)) )
     {
         return NULL;
     }
@@ -232,12 +258,17 @@ d_text_region_write(
         return NULL;
     }
 
-    at = d_text_region_begin(_name, _name_length, out, size);
+    at = d_text_region_begin(_name,
+                             _name_length,
+                             out,
+                             size);
 
     // the text as it is, and a line ending it lacks
     if (_text_length > 0u)
     {
-        memcpy(out + at, _text, _text_length);
+        memcpy(out + at,
+               _text,
+               _text_length);
         at += _text_length;
     }
 
@@ -246,7 +277,10 @@ d_text_region_write(
         out[at++] = '\n';
     }
 
-    (void)d_text_region_end(_name, _name_length, out + at, size - at);
+    (void)d_text_region_end(_name,
+                            _name_length,
+                            out + at,
+                            size - at);
 
     if (_out_length)
     {

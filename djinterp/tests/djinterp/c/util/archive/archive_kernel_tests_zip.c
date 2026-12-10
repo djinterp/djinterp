@@ -14,19 +14,26 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11
 *******************************************************************************/
-#include "archive_kernel_tests.h"  // the suite's helpers
+#include "./archive_kernel_tests.h"  // the suite's helpers
 // std
 #include <stdlib.h>  // calloc, free
 #include <string.h>  // memcmp, memset
+// djinterp
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
-/*
-d_tests_ak_zip_find
-  The offset of the first central directory record, or 0.
-*/
-static size_t
+/**
+ * @brief Finds a ZIP's first central directory record.
+ *
+ * @param[in] _zip   the ZIP's bytes.
+ * @param[in] _size  how many.
+ * @return the record's offset; 0 for none.
+ */
+static
+size_t
 d_tests_ak_zip_find(
     const unsigned char* _zip,
     size_t               _size
@@ -36,7 +43,9 @@ d_tests_ak_zip_find(
 
     for (i = 0; (i + 4u) <= _size; ++i)
     {
-        if (memcmp(_zip + i, "PK\001\002", 4) == 0)
+        if (memcmp(_zip + i,
+                   "PK\001\002",
+                   4) == 0)
         {
             return i;
         }
@@ -47,13 +56,15 @@ d_tests_ak_zip_find(
 
 /*
 d_tests_ak_zip_damage
+  Tests the ZIP reader on damaged archives.
   Tests the following:
   - a flipped byte in a stored member is D_PACK_STATUS_CORRUPT_INPUT, by
     extract and by extract_entry, though no codec ran
   - a central record whose local offset points past the input is
     D_PACK_STATUS_CORRUPT_INPUT, by measure and by extract_entry
 */
-static void
+static
+void
 d_tests_ak_zip_damage(void)
 {
     struct dj_archive_entry   e;
@@ -72,8 +83,15 @@ d_tests_ak_zip_damage(void)
 
     d_archive_options_init(&opt);
     opt.store_only = 1;
-    e   = d_tests_ak_file("stored.txt", "stored bytes", 12u);
-    zip = d_tests_ak_create(D_FORMAT_ID_ZIP, &e, 1u, &opt, &size, &status);
+    e   = d_tests_ak_file("stored.txt",
+                          "stored bytes",
+                          12u);
+    zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                            &e,
+                            1u,
+                            &opt,
+                            &size,
+                            &status);
     D_TESTS_AK_CHECK(zip != NULL);
 
     if (zip == NULL)
@@ -83,29 +101,51 @@ d_tests_ak_zip_damage(void)
 
     // the payload follows the 30-byte local header and the 10-byte name
     zip[30 + 10 + 3] ^= 0x01u;
-    D_TESTS_AK_CHECK( !d_tests_ak_read(D_FORMAT_ID_ZIP, zip, size, &got,
-                                       &layout, &status) &&
+    D_TESTS_AK_CHECK( (!d_tests_ak_read(D_FORMAT_ID_ZIP,
+                                        zip,
+                                        size,
+                                        &got,
+                                        &layout,
+                                        &status)) &&
                       (status == D_PACK_STATUS_CORRUPT_INPUT) );
-    D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP, zip, size,
-                                             e.name, NULL, one, sizeof(one),
+    D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP,
+                                             zip,
+                                             size,
+                                             e.name,
+                                             NULL,
+                                             one,
+                                             sizeof(one),
                                              &n) ==
                      D_PACK_STATUS_CORRUPT_INPUT);
     zip[30 + 10 + 3] ^= 0x01u;
-    D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_ZIP, zip, size, &got,
-                                     &layout, &status));
+    D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_ZIP,
+                                     zip,
+                                     size,
+                                     &got,
+                                     &layout,
+                                     &status));
     free(got);
 
     // the local header offset, 42 bytes into the central record
-    cd = d_tests_ak_zip_find(zip, size);
+    cd = d_tests_ak_zip_find(zip,
+                             size);
     D_TESTS_AK_CHECK(cd != 0u);
     zip[cd + 42] = 0xFFu;
     zip[cd + 43] = 0xFFu;
     zip[cd + 44] = 0xFFu;
-    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP, zip, size, NULL,
+    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP,
+                                       zip,
+                                       size,
+                                       NULL,
                                        &layout) ==
                      D_PACK_STATUS_CORRUPT_INPUT);
-    D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP, zip, size,
-                                             e.name, NULL, one, sizeof(one),
+    D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP,
+                                             zip,
+                                             size,
+                                             e.name,
+                                             NULL,
+                                             one,
+                                             sizeof(one),
                                              &n) ==
                      D_PACK_STATUS_CORRUPT_INPUT);
     free(zip);
@@ -115,6 +155,7 @@ d_tests_ak_zip_damage(void)
 
 /*
 d_tests_ak_zip_methods
+  Tests each ZIP method the build can write.
   Tests the following:
   - each method the build can compress with round-trips: deflate, bzip2,
     zstd, xz
@@ -122,7 +163,8 @@ d_tests_ak_zip_methods
     to read: ZIP's LZMA is raw LZMA1, which the codec set does not make
   - a number that is no ZIP method is D_PACK_STATUS_INVALID_ARGUMENT
 */
-static void
+static
+void
 d_tests_ak_zip_methods(void)
 {
     static const int32_t      methods[4] = { D_ZIP_METHOD_DEFLATE,
@@ -153,7 +195,9 @@ d_tests_ak_zip_methods(void)
         body[i] = "abcabcabd"[i % 9u];
     }
 
-    e = d_tests_ak_file("m.txt", body, sizeof(body));
+    e = d_tests_ak_file("m.txt",
+                        body,
+                        sizeof(body));
     d_archive_options_init(&opt);
 
     for (i = 0; i < 4u; ++i)
@@ -164,25 +208,41 @@ d_tests_ak_zip_methods(void)
         }
 
         opt.zip.method = methods[i];
-        zip = d_tests_ak_create(D_FORMAT_ID_ZIP, &e, 1u, &opt, &size,
+        zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                                &e,
+                                1u,
+                                &opt,
+                                &size,
                                 &status);
-        D_TESTS_AK_CHECK( (zip != NULL) &&
+        D_TESTS_AK_CHECK( (zip != NULL)                         &&
                           (zip[8] == (unsigned char)methods[i]) &&
-                          d_tests_ak_read(D_FORMAT_ID_ZIP, zip, size, &got,
-                                          &layout, &status) &&
-                          d_tests_ak_has(got, 1u, "m.txt", 5u, body,
-                                         sizeof(body)) );
+                          (d_tests_ak_read(D_FORMAT_ID_ZIP,
+                                           zip,
+                                           size,
+                                           &got,
+                                           &layout,
+                                           &status))            &&
+                          (d_tests_ak_has(got,
+                                          1u,
+                                          "m.txt",
+                                          5u,
+                                          body,
+                                          sizeof(body))) );
         free(got);
         got = NULL;
 
         // relabel the member lzma: the reader refuses it
         if ( (zip != NULL) &&
-             ((cd = d_tests_ak_zip_find(zip, size)) != 0u) )
+             ((cd = d_tests_ak_zip_find(zip,
+                                        size)) != 0u) )
         {
             zip[8]       = (unsigned char)D_ZIP_METHOD_LZMA;
             zip[cd + 10] = (unsigned char)D_ZIP_METHOD_LZMA;
-            D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP, zip, size,
-                                               NULL, &layout) ==
+            D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP,
+                                               zip,
+                                               size,
+                                               NULL,
+                                               &layout) ==
                              D_PACK_STATUS_UNSUPPORTED);
         }
 
@@ -190,16 +250,27 @@ d_tests_ak_zip_methods(void)
     }
 
     opt.zip.method = D_ZIP_METHOD_LZMA;
-    D_TESTS_AK_CHECK( (d_archive_options_validate(D_FORMAT_ID_ZIP, &opt,
-                                                  &offender) ==
-                       D_PACK_STATUS_UNSUPPORTED) &&
+    D_TESTS_AK_CHECK( (d_archive_options_validate(
+                           D_FORMAT_ID_ZIP,
+                           &opt,
+                           &offender) == D_PACK_STATUS_UNSUPPORTED) &&
                       (offender == D_ARCHIVE_KNOB_ZIP_METHOD) );
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, &e, 1u, &opt, NULL,
-                                      0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      &e,
+                                      1u,
+                                      &opt,
+                                      NULL,
+                                      0u,
+                                      &size) ==
                      D_PACK_STATUS_UNSUPPORTED);
     opt.zip.method = 7;
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, &e, 1u, &opt, NULL,
-                                      0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      &e,
+                                      1u,
+                                      &opt,
+                                      NULL,
+                                      0u,
+                                      &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
 
     return;
@@ -207,12 +278,14 @@ d_tests_ak_zip_methods(void)
 
 /*
 d_tests_ak_zip_limits
+  Tests the ZIP member count's limit.
   Tests the following:
   - 65536 members, one more than the classic record counts, is
     D_PACK_STATUS_UNSUPPORTED, from create and from stage_size
   - 65535 members, the most they count, measure
 */
-static void
+static
+void
 d_tests_ak_zip_limits(void)
 {
     struct dj_archive_entry* many;
@@ -222,7 +295,8 @@ d_tests_ak_zip_limits(void)
     d_tests_ak_open("zip_limits",
                     "what the classic records cannot hold is refused");
 
-    many = (struct dj_archive_entry*)calloc(65536u, sizeof(*many));
+    many = (struct dj_archive_entry*)calloc(65536u,
+                                            sizeof(*many));
 
     if (many == NULL)
     {
@@ -231,22 +305,36 @@ d_tests_ak_zip_limits(void)
 
     for (i = 0; i < 65536u; ++i)
     {
-        many[i] = d_tests_ak_file("m", NULL, 0u);
+        many[i] = d_tests_ak_file("m",
+                                  NULL,
+                                  0u);
     }
 
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, many, 65536u, NULL,
-                                      NULL, 0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      many,
+                                      65536u,
+                                      NULL,
+                                      NULL,
+                                      0u,
+                                      &size) ==
                      D_PACK_STATUS_UNSUPPORTED);
-    D_TESTS_AK_CHECK(d_archive_stage_size(D_FORMAT_ID_ZIP, many, 65536u,
-                                          NULL, &size) ==
+    D_TESTS_AK_CHECK(d_archive_stage_size(D_FORMAT_ID_ZIP,
+                                          many,
+                                          65536u,
+                                          NULL,
+                                          &size) ==
                      D_PACK_STATUS_UNSUPPORTED);
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, many, 65535u, NULL,
-                                      NULL, 0u, &size) == D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      many,
+                                      65535u,
+                                      NULL,
+                                      NULL,
+                                      0u,
+                                      &size) == D_PACK_STATUS_OK);
     free(many);
 
     return;
 }
-
 
 /*
 d_tests_ak_zip

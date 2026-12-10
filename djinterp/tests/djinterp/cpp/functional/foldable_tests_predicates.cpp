@@ -416,80 +416,80 @@ bool tests_all_predicate_short_circuits_after_failure()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_predicate_block()
+dt::DBlockSpec foldable_predicate_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.7 fold_any / fold_all";
     block.descriptor =
         "existential / universal reductions, empties, and visitation";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: one matches",
         "true when some element satisfies the predicate",
         &tests_any_true_when_one_matches });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: none match",
         "false when no element satisfies the predicate",
         &tests_any_false_when_none_match });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: empty",
         "false for an empty foldable",
         &tests_any_false_on_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: bool conversion",
         "non-bool (int) predicate result coerced via static_cast",
         &tests_any_bool_conversion });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: all match",
         "true when every element satisfies the predicate",
         &tests_all_true_when_all_match });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: one fails",
         "false when some element fails the predicate",
         &tests_all_false_when_one_fails });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: empty (vacuous)",
         "vacuously true for an empty foldable",
         &tests_all_true_on_empty_vacuous });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: bool conversion",
         "non-bool (int) predicate result coerced via static_cast",
         &tests_all_bool_conversion });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single-element edges",
         "any([5],>9) false; all([5],>0) true",
         &tests_any_all_single });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "over seq fixture",
         "any/all dispatch over seq<T>",
         &tests_any_all_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: visits all while undetermined",
         "no match -> predicate called on every element",
         &tests_any_visits_all_while_undetermined });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: visits all while undetermined",
         "all pass -> predicate called on every element",
         &tests_all_visits_all_while_undetermined });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "any: predicate guarded after match",
         "|| stops predicate calls once true (3 of 4)",
         &tests_any_predicate_short_circuits_after_match });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all: predicate guarded after failure",
         "&& stops predicate calls once false (3 of 4)",
         &tests_all_predicate_short_circuits_after_failure });

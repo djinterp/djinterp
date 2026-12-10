@@ -107,35 +107,35 @@ bool tests_pure_type_identity()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec applicative_pure_block()
+dt::DBlockSpec applicative_pure_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.1 pure";
     block.descriptor =
         "lift a bare value into an explicit applicative (bridge + direct)";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box (bridge) is engaged",
         "pure into box yields just(value)",
         &tests_pure_box_bridge });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident (direct)",
         "pure into ident wraps the value",
         &tests_pure_ident_direct });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "class element type",
         "pure lifts a std::string value",
         &tests_pure_box_string });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "delegates to unit",
         "pure<box>(v) equals monad_unit<box>(v)",
         &tests_pure_matches_unit_box });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type identity",
         "decltype(pure<F>(v)) is F",
         &tests_pure_type_identity });

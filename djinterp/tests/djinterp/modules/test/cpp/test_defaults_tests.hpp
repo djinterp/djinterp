@@ -9,8 +9,8 @@
 * name_of), the node-identity helpers (set_identity / node_name /
 * node_descriptor) and the object factories that route through them
 * (make_assert / make_test_fn / make_unit_test / make_test_block /
-* make_test_module / make_test_suite), the authoring aggregates (test_spec /
-* block_spec / module_spec), status_for, the DUnitTestTally roll-up, and
+* make_test_module / make_test_suite), the authoring aggregates (DTestSpec /
+* DBlockSpec / DModuleSpec), status_for, the DUnitTestTally roll-up, and
 * status_word.  Each free function exercises one facet and returns true iff
 * every check inside it passed.  Sections (one translation unit each):
 *
@@ -23,7 +23,7 @@
 *     build_enriched_tree
 *                                              / drive_report / run_module /
 *                                              run_suite, observed on the real
-*                                              test_tree and report_builder
+*                                              DTestTree and DReportBuilder
 *                                              (rb.report() model + exit codes)
 *
 *   Tests live, flat, in djinterp::testing; the authoring surface lives in
@@ -47,7 +47,7 @@
 // djinterp
 // djinterp  - framework header first, then the header under test.
 // test_defaults.hpp is BOTH the header under test (normal mode) AND the
-// authoring surface that supplies module_spec / run_module (spec mode), so it
+// authoring surface that supplies DModuleSpec / run_module (spec mode), so it
 // is included in both modes.
 #include <djinterp/cpp/djinterp.hpp>                    // framework root
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // the header under test
@@ -217,9 +217,9 @@ bool tests_life_parse();
 // =========================================================================
 
 inline
-dt::module_spec defaults_spec()
+dt::DModuleSpec defaults_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_defaults",
         "test_defaults.hpp - the top-level authoring surface: the sorted "
         "tag-metadata helpers, the six kind constants and default kind set "
@@ -228,7 +228,7 @@ dt::module_spec defaults_spec()
         "integration tier (build_enriched_tree / drive_report / run_module / "
         "run_suite).",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "metadata",
                 "The sorted tag-metadata helpers: insert / contains / remove.",
                 {
@@ -249,7 +249,7 @@ dt::module_spec defaults_spec()
                       &tests_metadata_interleaved_order },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "kinds",
                 "The six kind constants, the back-compat aliases, and "
                 "default_test_kinds with its resolved queries.",
@@ -277,7 +277,7 @@ dt::module_spec defaults_spec()
                       "set (all null)", &tests_kinds_default_options_null },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factories",
                 "The identity helpers (set_identity / node_name / "
                 "node_descriptor) and the object factories.",
@@ -307,14 +307,14 @@ dt::module_spec defaults_spec()
                       &tests_factory_leaf_verdicts },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "authoring",
                 "The authoring aggregates, status_for, the unit_test_tally "
                 "roll-up, and status_word.",
                 {
                     { "tests_authoring_spec_shape",
-                      "the authoring aggregates (test_spec / block_spec / "
-                      "module_spec) store their name / descriptor / children",
+                      "the authoring aggregates (DTestSpec / DBlockSpec / "
+                      "DModuleSpec) store their name / descriptor / children",
                       &tests_authoring_spec_shape },
                     { "tests_authoring_status_for",
                       "status_for maps a boolean to passed / failed",
@@ -331,7 +331,7 @@ dt::module_spec defaults_spec()
                       &tests_authoring_status_word },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "integration",
                 "The integration tier: the six-kind tree build, drive_report, "
                 "and the run_module / run_suite entry points.",
@@ -355,7 +355,7 @@ dt::module_spec defaults_spec()
                       "subtree per module",
                       &tests_integration_tree_multi_module },
                     { "tests_integration_drive_report",
-                      "drive_report projects a spec onto a report_builder, one "
+                      "drive_report projects a spec onto a DReportBuilder, one "
                       "check per test", &tests_integration_drive_report },
                     { "tests_integration_drive_report_events",
                       "drive_report projects module / unit / check into the "
@@ -384,7 +384,7 @@ dt::module_spec defaults_spec()
                       "fail roll-up", &tests_integration_describe_summary },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "settings",
                 "The run's settings, as the C face runs them: the knobs, the "
                 "command line, colour, timing, stopping, the filter and the "
@@ -419,7 +419,7 @@ dt::module_spec defaults_spec()
                       "the output", &tests_settings_argv },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lifecycle",
                 "What a run does around its tests, as the C face's suites "
                 "do: listeners, hooks, pausing, time limits, the "

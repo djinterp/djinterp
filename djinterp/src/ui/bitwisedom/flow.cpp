@@ -39,23 +39,23 @@ namespace
 
 // owner_colour
 //   the colour of the first target whose value, before, holds a bit.
-rgba owner_colour(
+DRgba owner_colour(
     const model& _model,
     int          _bit,
     bool&        _owned
 )
 {
-    for (const op_row& each : _model.preview.rows)
+    for (const DOpRow& each : _model.preview.rows)
     {
         if (each.before.test(_bit))
         {
-            const resolved_row* found = _model.res.find(each.id);
+            const DResolvedRow* found = _model.res.find(each.id);
 
             _owned = true;
 
             if (found != nullptr)
             {
-                const row* source = find_row(_model.doc, found->id);
+                const DRow* source = find_row(_model.doc, found->id);
 
                 if ((source != nullptr) && (source->transparent))
                 {
@@ -92,9 +92,9 @@ draw_flow(
     float                         _height
 )
 {
-    const sheet&           doc     = _model.doc;
-    const colour_settings& colours = _model.shown.colours;
-    const op_preview&      preview = _model.preview;
+    const DSheet&          doc     = _model.doc;
+    const DColourSettings& colours = _model.shown.colours;
+    const DOpPreview&      preview = _model.preview;
     ImDrawList*            list    = ImGui::GetWindowDrawList();
     const ImVec2           origin  = ImGui::GetCursorScreenPos();
     const float            avail   = ImGui::GetContentRegionAvail().x;
@@ -152,10 +152,10 @@ draw_flow(
     list->AddText(ImVec2(origin.x + 4.0f, top + 1.0f), muted, "before");
     list->AddText(ImVec2(origin.x + 4.0f, bottom + 1.0f), muted, "after");
 
-    wide before_bits = preview.probe ? preview.probe_before : wide();
-    wide after_bits  = preview.probe ? preview.probe_after : wide();
+    DWide before_bits = preview.probe ? preview.probe_before : DWide();
+    DWide after_bits  = preview.probe ? preview.probe_after : DWide();
 
-    for (const op_row& each : preview.rows)
+    for (const DOpRow& each : preview.rows)
     {
         before_bits |= each.before;
         after_bits  |= each.after;
@@ -177,7 +177,7 @@ draw_flow(
         const bool  moved  = before_bits.test(bit);
         const bool  lands  = after_bits.test(bit);
         bool        owned  = false;
-        const rgba  colour = owner_colour(_model, bit, owned);
+        const DRgba colour = owner_colour(_model, bit, owned);
 
         // a collision is two claims in an exclusive group, as the usage
         // row counts it: a register's range over its own flags, in groups
@@ -216,9 +216,9 @@ draw_flow(
             (bit < static_cast<int>(preview.flow.size()))
                 ? preview.flow[static_cast<std::size_t>(bit)]
                 : bit;
-        const rgba from       = (source >= 0)
+        const DRgba from      = (source >= 0)
                                     ? owner_colour(_model, source, from_owned)
-                                    : rgba(0);
+                                    : DRgba(0);
 
         list->AddRectFilled(ImVec2(x + 1.0f, bottom),
                             ImVec2(x + cell - 1.0f, bottom + strip),
@@ -259,8 +259,8 @@ draw_flow(
                 continue;
             }
 
-            const std::string label = format_dec(static_cast<u64>(
-                (doc.bits == numbering::lsb0) ? bit : doc.width - 1 - bit));
+            const std::string label = format_dec(static_cast<DU64>(
+                (doc.bits == DNumbering::lsb0) ? bit : doc.width - 1 - bit));
             const ImVec2      size  = ImGui::CalcTextSize(label.c_str());
 
             if ( ((bit % 4) == 0) ||
@@ -316,8 +316,8 @@ draw_flow(
             continue;
         }
 
-        bool       owned  = false;
-        const rgba colour = owner_colour(_model, source, owned);
+        bool        owned  = false;
+        const DRgba colour = owner_colour(_model, source, owned);
         const float sx    = x_of(source) + cell * 0.5f;
         const float dx    = x_of(bit) + cell * 0.5f;
         const float mid   = (from_y + to_y) * 0.5f;
@@ -336,7 +336,7 @@ draw_flow(
     }
 
     // bits that fell off the end
-    wide carried;
+    DWide carried;
 
     for (int source : preview.flow)
     {

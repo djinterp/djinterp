@@ -37,7 +37,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_rgb.hpp"  // tested
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // dt::module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // dt::DModuleSpec
 #endif
 
 
@@ -56,7 +56,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -212,9 +212,9 @@ bool tests_color_rgba_lerp_returns_rgba();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_rgb_spec()
+dt::DModuleSpec color_rgb_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color_rgb",
         "The RGB hub type and its alpha transport companion. `rgb` is the "
         "centre of the conversion graph and carries a model_tag; `rgba` "
@@ -223,7 +223,7 @@ dt::module_spec color_rgb_spec()
         "convertible color. Both are flat aggregates with exact channel "
         "equality and explicitly declared operator!=.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "The constructors of both types, including rgba's "
                 "composition from an rgb plus an alpha, and the flat "
@@ -274,7 +274,7 @@ dt::module_spec color_rgb_spec()
                       &tests_color_rgba_layout_is_flat },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "comparison",
                 "Exact channel equality on both types, the explicitly "
                 "declared operator!= (this header does not rely on the C++20 "
@@ -320,7 +320,7 @@ dt::module_spec color_rgb_spec()
                       &tests_color_rgb_equality_accepts_the_c_struct },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The type-level distinction between a conversion-graph "
                 "participant and a transport type. This is the section that "
@@ -360,7 +360,7 @@ dt::module_spec color_rgb_spec()
                       &tests_color_rgb_channel_type_is_the_common_scalar },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transport",
                 "rgba's one and only bridge back to the conversion graph: "
                 "to_rgb, which drops alpha explicitly rather than letting it "
@@ -390,7 +390,7 @@ dt::module_spec color_rgb_spec()
                       &tests_color_rgba_to_rgb_ignores_the_alpha_value },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "interpolation",
                 "lerp on rgb and on rgba: the C kernel's straight line from "
                 "one colour to another, per channel, alpha included, and "

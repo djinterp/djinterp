@@ -12,6 +12,7 @@
 #define DTEST_SPEC_MODE  // the suite header's provider face
 // djinterp
 #include "number_to_string_tests.h"  // d_tests_number_to_string_spec
+#include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 
 
 /*

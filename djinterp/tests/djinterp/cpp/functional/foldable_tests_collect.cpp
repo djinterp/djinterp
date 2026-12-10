@@ -344,75 +344,75 @@ bool tests_collect_invariants()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_collect_block()
+dt::DBlockSpec foldable_collect_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.4-6 collect / length / is_empty";
     block.descriptor =
         "fold_to_vector, fold_length, fold_is_empty and their invariants";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: basic order",
         "elements collected left-to-right",
         &tests_to_vector_basic });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: empty",
         "empty foldable -> empty vector",
         &tests_to_vector_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: single",
         "one element -> one-element vector",
         &tests_to_vector_single });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: duplicates & order",
         "[3,1,2,1] round-trips unchanged",
         &tests_to_vector_preserves_duplicates_and_order });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: class elements",
         "std::string elements collected correctly",
         &tests_to_vector_class_elements });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "to_vector: over seq",
         "seq<T> materializes in order",
         &tests_to_vector_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "length: 0 / 1 / 3",
         "empty, single, three-element counts",
         &tests_length_counts });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "length: large",
         "100-element count is exact",
         &tests_length_large });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "length: over seq",
         "seq<T> counted; empty seq is 0",
         &tests_length_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_empty: true on empty",
         "no elements -> true",
         &tests_is_empty_true_on_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_empty: false on non-empty",
         "one and many elements -> false",
         &tests_is_empty_false_on_nonempty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_empty: over seq",
         "empty seq true, non-empty seq false",
         &tests_is_empty_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "cross-invariants",
         "length == to_vector.size(); is_empty == (length==0)",
         &tests_collect_invariants });

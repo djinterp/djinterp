@@ -1,12 +1,12 @@
 /******************************************************************************
 * djinterp [test]                              test_builder_tests_runner.cpp
 *
-*   Standalone runner for the test_builder suite.  It includes the single suite
+*   Standalone runner for the DTestBuilder suite.  It includes the single suite
 * header with DTEST_SPEC_MODE defined - which drops the header's fixtures and
-* check helper and exposes its module_spec provider instead - collects that one
+* check helper and exposes its DModuleSpec provider instead - collects that one
 * spec, and hands it to run_module.  run_module lowers the spec into the
-* six-kind test_tree (view 1: structure + per-node metadata) and projects the
-* same spec onto a report_builder driving the console report and, here, one PDF
+* six-kind DTestTree (view 1: structure + per-node metadata) and projects the
+* same spec onto a DReportBuilder driving the console report and, here, one PDF
 * (view 2: the roll-up the document renders).  The six section translation
 * units (kinds_summary / structure / assertions / inline_ops / events / run),
 * compiled WITHOUT DTEST_SPEC_MODE, supply the bool() definitions the spec's
@@ -28,7 +28,7 @@
 * NOT the folder holding the .exe.  Set output_file to an absolute path to pin
 * it, or watch the console for the "wrote report: ..." line.
 *
-* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_builder/test_builder_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestBuilder/test_builder_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06
 ******************************************************************************/
@@ -46,9 +46,9 @@ int main()
     namespace tt = ::djinterp::testing;
 
     // configure the report through the option set: console plus one PDF.
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("test_builder_tests.pdf"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("test_builder_tests.pdf"));
 
     return dt::run_module(
         tt::builder_spec(),                               // the suite, as data

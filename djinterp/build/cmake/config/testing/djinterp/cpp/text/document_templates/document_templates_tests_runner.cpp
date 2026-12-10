@@ -2,7 +2,7 @@
 * djinterp [cpp][text]                       document_templates_tests_runner.cpp
 *
 *   The runner for the document-template suite: one module per header under
-* test, each predicate registered with report_builder, and the report written
+* test, each predicate registered with DReportBuilder, and the report written
 * to the console and to document_templates_tests_report.pdf.
 *
 *
@@ -20,7 +20,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- document templates");
     rb.set_subtitle("the dialect-agnostic document-template subframework");

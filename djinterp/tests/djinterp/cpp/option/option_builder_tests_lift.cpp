@@ -78,9 +78,9 @@ bool lift_with_passthrough()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_builder_lift_block()
+::djinterp::test::DBlockSpec option_builder_lift_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "II. tuple_to_option_set";
     b.descriptor = "lift a tuple of entries into an option_set (passthroughs flatten downstream)";
     b.tests = {

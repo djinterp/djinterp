@@ -99,16 +99,16 @@ bool tests_object_evaluate()
 {
     bool ok = true;
 
-    basic_test t;                 // pending, result false
+    DBasicTest t;                 // pending, result false
 
     t.evaluate(true);
     ok = D_TO_CHECK(t.result() == true)                      && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_passed) && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_passed) && ok;
     ok = D_TO_CHECK(t.passed())                              && ok;
 
     t.evaluate(false);
     ok = D_TO_CHECK(t.result() == false)                     && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_failed) && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_failed) && ok;
     ok = D_TO_CHECK(t.failed())                              && ok;
 
     // flips back
@@ -137,19 +137,19 @@ bool tests_object_skip()
 {
     bool ok = true;
 
-    basic_test t;
+    DBasicTest t;
     t.skip();
     ok = D_TO_CHECK(t.result() == false)                       && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_skipped)  && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_skipped)  && ok;
     ok = D_TO_CHECK(t.passed() == false)                       && ok;
     ok = D_TO_CHECK(t.failed() == false)                       && ok;
 
     // forces result false even when it was true
-    basic_test was_true(1, true);
+    DBasicTest was_true(1, true);
     ok = D_TO_CHECK(was_true.result() == true) && ok;
     was_true.skip();
     ok = D_TO_CHECK(was_true.result() == false)                      && ok;
-    ok = D_TO_CHECK(was_true.status() == basic_test::status_skipped) && ok;
+    ok = D_TO_CHECK(was_true.status() == DBasicTest::status_skipped) && ok;
 
     return ok;
 }
@@ -170,27 +170,27 @@ bool tests_object_set_status()
     bool ok = true;
 
     // the verdict follows the status rather than surviving it
-    basic_test t(1, true);          // status passed, so result() is true
-    t.set_status(basic_test::status_error);
-    ok = D_TO_CHECK(t.status() == basic_test::status_error) && ok;
+    DBasicTest t(1, true);          // status passed, so result() is true
+    t.set_status(DBasicTest::status_error);
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_error) && ok;
     ok = D_TO_CHECK(t.result() == false) && ok;
 
     // each code can be set, and the verdict tracks each one
-    basic_test s;
-    s.set_status(basic_test::status_passed);
-    ok = D_TO_CHECK(s.status() == basic_test::status_passed)  && ok;
+    DBasicTest s;
+    s.set_status(DBasicTest::status_passed);
+    ok = D_TO_CHECK(s.status() == DBasicTest::status_passed)  && ok;
     ok = D_TO_CHECK(s.result() == true)                       && ok;
-    s.set_status(basic_test::status_failed);
-    ok = D_TO_CHECK(s.status() == basic_test::status_failed)  && ok;
+    s.set_status(DBasicTest::status_failed);
+    ok = D_TO_CHECK(s.status() == DBasicTest::status_failed)  && ok;
     ok = D_TO_CHECK(s.result() == false)                      && ok;
-    s.set_status(basic_test::status_skipped);
-    ok = D_TO_CHECK(s.status() == basic_test::status_skipped) && ok;
+    s.set_status(DBasicTest::status_skipped);
+    ok = D_TO_CHECK(s.status() == DBasicTest::status_skipped) && ok;
     ok = D_TO_CHECK(s.result() == false)                      && ok;
-    s.set_status(basic_test::status_pending);
-    ok = D_TO_CHECK(s.status() == basic_test::status_pending) && ok;
+    s.set_status(DBasicTest::status_pending);
+    ok = D_TO_CHECK(s.status() == DBasicTest::status_pending) && ok;
     ok = D_TO_CHECK(s.result() == false)                      && ok;
-    s.set_status(basic_test::status_error);
-    ok = D_TO_CHECK(s.status() == basic_test::status_error)   && ok;
+    s.set_status(DBasicTest::status_error);
+    ok = D_TO_CHECK(s.status() == DBasicTest::status_error)   && ok;
     ok = D_TO_CHECK(s.result() == false)                      && ok;
 
     return ok;
@@ -209,14 +209,14 @@ bool tests_object_set_type_id()
 {
     bool ok = true;
 
-    basic_test t(7, true);
+    DBasicTest t(7, true);
     t.set_callable_id(3);
 
     t.set_type_id(123);
     ok = D_TO_CHECK(t.type_id() == 123) && ok;
     // orthogonality: other fields unchanged
     ok = D_TO_CHECK(t.result() == true)                       && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_passed)  && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_passed)  && ok;
     ok = D_TO_CHECK(t.callable_id() == 3u)                    && ok;
 
     // full range
@@ -243,14 +243,14 @@ bool tests_object_set_callable_id()
 {
     bool ok = true;
 
-    basic_test t(9, false);
+    DBasicTest t(9, false);
 
     t.set_callable_id(2);
     ok = D_TO_CHECK(t.callable_id() == 2u)  && ok;
     ok = D_TO_CHECK(t.has_callable())       && ok;
     // orthogonality
     ok = D_TO_CHECK(t.result() == false)                      && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_failed)  && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_failed)  && ok;
     ok = D_TO_CHECK(t.type_id() == 9)                         && ok;
 
     t.set_callable_id(UINT32_MAX);
@@ -277,7 +277,7 @@ bool tests_object_mutation_sequence()
 {
     bool ok = true;
 
-    basic_test t;  // pending / false / type 0 / no callable
+    DBasicTest t;  // pending / false / type 0 / no callable
 
     t.set_type_id(5);
     t.set_callable_id(3);
@@ -297,7 +297,7 @@ bool tests_object_mutation_sequence()
 
     // skip then re-evaluate
     t.skip();
-    ok = D_TO_CHECK(t.status() == basic_test::status_skipped) && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_skipped) && ok;
     ok = D_TO_CHECK(t.type_id() == 5)      && ok;   // still untouched
     t.evaluate(true);
     ok = D_TO_CHECK(t.passed())            && ok;

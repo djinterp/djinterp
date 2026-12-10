@@ -104,12 +104,12 @@ TABLE OF CONTENTS
 #include <vector>     // std::vector
 // djinterp
 // d_complex_matrix_eigensystem,
-#include "../../c/complex_matrix.h"
+#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
                                                     // _hermitian_eigen
 // d_decomp_lu, _lu_det, _eigenvalues, _sym_eigen, _eigen
-#include "../../c/decomp.h"
-#include "../../c/elementary.h"                     // d_math_sqrt
-#include "../../c/matrix.h"                            // d_matrix_solve
+#include "../../c/linear_algebra/decomp/decomp.h"
+#include "../../c/real/elementary.h"                // d_math_sqrt
+#include "../../c/linear_algebra/matrix/matrix.h"   // d_matrix_solve
 #include "../linear_algebra/linalg_common.hpp"      // linalg_kernel
 #include "../math_common.hpp"                       // NS_MATH
 #include "../value.hpp"                             // value

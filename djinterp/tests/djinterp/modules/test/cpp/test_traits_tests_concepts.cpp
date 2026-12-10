@@ -58,7 +58,7 @@ bool tests_trait_concept_agree()
                                           value_typed_c, void));
     D_TT_CHECK(D_TEST_TRAIT_CONCEPT_AGREE(has_member_value_type,
                                           value_typed_c,
-                                          fixtures::incomplete));
+                                          fixtures::DIncomplete));
 
     // DRIFTED: the concept has a clause the trait has not, and the macro says
     // so
@@ -175,8 +175,8 @@ bool tests_declare_subsumes_implies_only()
     D_TT_CHECK(sized_refined_c<sized> == sized_restated_c<sized>);
     D_TT_CHECK(sized_refined_c<plain> == sized_restated_c<plain>);
     D_TT_CHECK(sized_refined_c<int> == sized_restated_c<int>);
-    D_TT_CHECK(sized_refined_c<fixtures::empty> ==
-               sized_restated_c<fixtures::empty>);
+    D_TT_CHECK(sized_refined_c<fixtures::DEmpty> ==
+               sized_restated_c<fixtures::DEmpty>);
 
     // ...while the SUBSUMPTION traits disagree about them completely
     D_TT_CHECK(refines_correctly<sized>::value !=
@@ -211,9 +211,9 @@ bool tests_declare_subsumes_partial()
     bool ok = true;
 
     // a type with value_type and no size(): the WEAKER concept only
-    D_TT_CHECK(value_typed_c<fixtures::value_type_a>);
-    D_TT_CHECK(!sized_refined_c<fixtures::value_type_a>);
-    D_TT_CHECK(!refines_correctly<fixtures::value_type_a>::value);
+    D_TT_CHECK(value_typed_c<fixtures::DValueTypeA>);
+    D_TT_CHECK(!sized_refined_c<fixtures::DValueTypeA>);
+    D_TT_CHECK(!refines_correctly<fixtures::DValueTypeA>::value);
 
     // a type with size() and no value_type: for the unrelated pair, this
     // satisfies CONCEPT_MORE and not CONCEPT_LESS

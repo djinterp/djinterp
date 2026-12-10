@@ -18,11 +18,26 @@
 *
 *   Requires: c/djinterp.h (qualifier kit).
 *
+* HOW TO USE
+* ----------
+*   Clear a dj_parse_charset (d_parse_charset_clear) or read one from its
+* spelling (d_parse_charset_parse), then add, remove and combine bytes with the
+* set operations. Test membership with d_parse_charset_test, and write a set
+* back out with d_parse_charset_render.
+*
+* OPTIONS
+* -------
+*   None: a set is data, chosen by what is added to it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/charset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -50,7 +65,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>            // size_t
 // djinterp
-#include "../../../c/djinterp.h" // framework root
+#include "../../../c/djinterp.h"  // framework root
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
@@ -95,24 +110,21 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Membership
 //------------------------------------------------------------------------------
-/*
-d_parse_charset_test
-  Whether a byte value is in the set.
-NOTE:
-  This is the inner loop of every class-matching operator, so it is a shift
-and a mask over one loaded byte and nothing else. No bounds check is needed:
-an unsigned char cannot index outside the bitmap.
-
-Parameter(s):
-  _set:   the set to query; must not be NULL.
-  _value: the byte value to look for.
-Return:
-  A boolean value corresponding to either:
-  - 1, if the value is in the set, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether a byte value is in the set.
+ *
+ * @note This is the inner loop of every class-matching operator, so it is a
+ *       shift and a mask over one loaded byte and nothing else. No bounds
+ *       check is needed: an unsigned char cannot index outside the bitmap.
+ *
+ * @param[in] _set    the set to query; must not be NULL.
+ * @param[in] _value  the byte value to look for.
+ * @retval 1  when the value is in the set.
+ * @retval 0  otherwise.
+ */
 D_INLINE
-int d_parse_charset_test(
+int
+d_parse_charset_test(
     const struct dj_parse_charset* _set,
     unsigned char                  _value
 )
@@ -120,18 +132,15 @@ int d_parse_charset_test(
     return (_set->bits[_value >> 3] >> (_value & 7u)) & 1u;
 }
 
-/*
-d_parse_charset_add
-  Adds a byte value to the set.
-
-Parameter(s):
-  _set:   the set to modify; must not be NULL.
-  _value: the byte value to add.
-Return:
-  none.
-*/
+/**
+ * @brief Adds a byte value to the set.
+ *
+ * @param[in,out] _set    the set to modify; must not be NULL.
+ * @param[in]     _value  the byte value to add.
+ */
 D_INLINE
-void d_parse_charset_add(
+void
+d_parse_charset_add(
     struct dj_parse_charset* _set,
     unsigned char            _value
 )
@@ -141,18 +150,15 @@ void d_parse_charset_add(
     return;
 }
 
-/*
-d_parse_charset_remove
-  Removes a byte value from the set.
-
-Parameter(s):
-  _set:   the set to modify; must not be NULL.
-  _value: the byte value to remove.
-Return:
-  none.
-*/
+/**
+ * @brief Removes a byte value from the set.
+ *
+ * @param[in,out] _set    the set to modify; must not be NULL.
+ * @param[in]     _value  the byte value to remove.
+ */
 D_INLINE
-void d_parse_charset_remove(
+void
+d_parse_charset_remove(
     struct dj_parse_charset* _set,
     unsigned char            _value
 )
@@ -164,13 +170,35 @@ void d_parse_charset_remove(
 
 // 2.2    Construction
 //------------------------------------------------------------------------------
-void d_parse_charset_clear(
+/**
+ * @brief Empties a set.
+ *
+ * @param[in,out] _set  the set to empty; ignored if NULL.
+ */
+void
+d_parse_charset_clear(
     struct dj_parse_charset* _set
 );
-void d_parse_charset_fill(
+
+/**
+ * @brief Puts every byte value into a set.
+ *
+ * @param[out] _set  the set to fill; ignored if NULL.
+ */
+void
+d_parse_charset_fill(
     struct dj_parse_charset* _set
 );
-void d_parse_charset_add_range(
+
+/**
+ * @brief Adds an inclusive range of byte values to a set.
+ *
+ * @param[in,out] _set   the set to modify; ignored if NULL.
+ * @param[in]     _low   the first value of the range.
+ * @param[in]     _high  the last value of the range, inclusive.
+ */
+void
+d_parse_charset_add_range(
     struct dj_parse_charset* _set,
     unsigned char            _low,
     unsigned char            _high
@@ -178,37 +206,106 @@ void d_parse_charset_add_range(
 
 // 2.3    Set algebra
 //------------------------------------------------------------------------------
-void d_parse_charset_negate(
+/**
+ * @brief Replaces a set with its complement over all 256 byte values.
+ *
+ * @param[in,out] _set  the set to complement; ignored if NULL.
+ */
+void
+d_parse_charset_negate(
     struct dj_parse_charset* _set
 );
-void d_parse_charset_unite(
+
+/**
+ * @brief Adds every member of one set to another.
+ *
+ * @param[in,out] _set    the set to modify; ignored if NULL.
+ * @param[in]     _other  the set to add; ignored if NULL.
+ */
+void
+d_parse_charset_unite(
     struct dj_parse_charset*       _set,
     const struct dj_parse_charset* _other
 );
-void d_parse_charset_intersect(
+
+/**
+ * @brief Removes from a set every value not also in another.
+ *
+ * @param[in,out] _set    the set to modify; ignored if NULL.
+ * @param[in]     _other  the set to intersect with; ignored if NULL.
+ */
+void
+d_parse_charset_intersect(
     struct dj_parse_charset*       _set,
     const struct dj_parse_charset* _other
 );
-void d_parse_charset_subtract(
+
+/**
+ * @brief Removes from a set every value that is in another.
+ *
+ * @param[in,out] _set    the set to modify; ignored if NULL.
+ * @param[in]     _other  the set whose members to remove; ignored if NULL.
+ */
+void
+d_parse_charset_subtract(
     struct dj_parse_charset*       _set,
     const struct dj_parse_charset* _other
 );
-int d_parse_charset_equal(
+
+/**
+ * @brief Whether two sets have the same members.
+ *
+ * @param[in] _set    the first set; may be NULL.
+ * @param[in] _other  the second set; may be NULL.
+ * @retval 1  when both are the same set or both are NULL.
+ * @retval 0  otherwise.
+ */
+int
+d_parse_charset_equal(
     const struct dj_parse_charset* _set,
     const struct dj_parse_charset* _other
 );
-int d_parse_charset_disjoint(
+
+/**
+ * @brief Whether two sets share no member.
+ *
+ * @param[in] _set    the first set; may be NULL, which is disjoint with
+ *                    anything.
+ * @param[in] _other  the second set; may be NULL.
+ * @retval 1  when no value is in both sets.
+ * @retval 0  otherwise.
+ */
+int
+d_parse_charset_disjoint(
     const struct dj_parse_charset* _set,
     const struct dj_parse_charset* _other
 );
 
 // 2.4    Shape
 //------------------------------------------------------------------------------
-//   What an optimiser asks before choosing how to compile a class.
-uint32_t d_parse_charset_count(
+//   what an optimiser asks before choosing how to compile a class.
+/**
+ * @brief How many byte values are in a set.
+ *
+ * @param[in] _set  the set to measure; may be NULL.
+ * @return the number of members, from 0 to 256.
+ */
+uint32_t
+d_parse_charset_count(
     const struct dj_parse_charset* _set
 );
-int d_parse_charset_range(
+
+/**
+ * @brief Whether a set is exactly one contiguous run of values, and which.
+ *
+ * @param[in]  _set   the set to inspect; may be NULL.
+ * @param[out] _low   receives the first value of the run; optional.
+ * @param[out] _high  receives the last value of the run; optional.
+ * @retval 1  when the set is one non-empty contiguous run.
+ * @retval 0  otherwise.
+ */
+int
+d_parse_charset_range(
     const struct dj_parse_charset* _set,
     unsigned char*                 _low,
     unsigned char*                 _high
@@ -216,14 +313,28 @@ int d_parse_charset_range(
 
 // 2.5    Notation
 //------------------------------------------------------------------------------
-//   Text in and text out, for reading a grammar and for disassembling one.
+//   text in and text out, for reading a grammar and for disassembling one.
 // The rendering is canonical: it folds runs back into ranges, so two spellings
 // of one set render identically.
-D_NODISCARD int d_parse_charset_parse(
+/**
+ * @brief Builds a set from the body of a class notation - the text between the
+ *        brackets.
+ *
+ * @param[out] _set   the set to build into; must not be NULL. Cleared first.
+ * @param[in]  _spec  the class body, without the surrounding brackets; must not
+ *                    be NULL.
+ * @return 0 on success; -1 on a NULL argument or a trailing backslash with
+ *         nothing to escape.
+ */
+D_NODISCARD
+int
+d_parse_charset_parse(
     struct dj_parse_charset* _set,
     const char*              _spec
 );
-size_t d_parse_charset_render(
+
+size_t
+d_parse_charset_render(
     const struct dj_parse_charset* _set,
     char*                          _out,
     size_t                         _size

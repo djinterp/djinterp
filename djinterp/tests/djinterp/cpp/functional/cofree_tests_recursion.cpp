@@ -445,9 +445,9 @@ bool tests_recursive_concept_cofree()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_recursion_block()
+dt::DBlockSpec cofree_recursion_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "IV-VI. env_layer / recursion / annotated_cata";
     block.descriptor =
@@ -455,114 +455,114 @@ dt::block_spec cofree_recursion_block()
 
     // - IV. DEnvLayer and its Functor -
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_functor: env_layer",
         "the annotated layer is a registered functor",
         &tests_env_layer_is_functor });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "env_layer instance markers",
         "is_specialized / value_type is the hole / rebind",
         &tests_env_layer_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map: holes mapped, annotation kept",
         "*2 over {7, just 4} -> {7, just 8}",
         &tests_env_layer_map_holes });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map: empty layer preserved",
         "the leaf case, annotation still passes through",
         &tests_env_layer_map_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map: hole type change",
         "int->string holes, annotation type fixed",
         &tests_env_layer_map_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map result type",
         "env_layer<B, F, mapped hole>",
         &tests_env_layer_map_result_type });
 
     // - V. recursion registration -
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_recursive: cofree (from cofree.hpp alone)",
         "regression: registration must not be split out again",
         &tests_is_recursive_cofree });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "recursive instance markers",
         "is_specialized",
         &tests_recursive_traits_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "base functor is env_layer",
         "cofree<F,B> peels to B x F<X>, not bare F<X>",
         &tests_recursive_base_is_env_layer });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "project: head and children",
         "[3,2,1] -> ann 3, child head 2",
         &tests_project_reads_head_and_children });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "project: children dereferenced",
         "holes are bare cofree, not shared_ptr",
         &tests_project_derefs_children });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "project: leaf",
         "annotation plus an empty layer",
         &tests_project_leaf });
 
     // - VI. annotated fold -
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "annotated_cata: sum of heads",
         "[3,2,1] -> 6",
         &tests_annotated_cata_sum });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "children arrive already folded",
         "algebra sees F<Result>: 5-node chain counts to 5",
         &tests_annotated_cata_children_pre_folded });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "annotated_cata: leaf",
         "a leaf folds to its own annotation",
         &tests_annotated_cata_leaf });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type independent of annotation",
         "cofree<opt,int> folded to \"3,2,1\"",
         &tests_annotated_cata_result_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "one fold, many algebras",
         "sum / count / max over one tree",
         &tests_annotated_cata_many_algebras });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "annotated_cata == raw cata",
         "binary face agrees with an env_layer algebra",
         &tests_annotated_cata_matches_raw_cata });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "annotated_cata result type",
         "the explicitly supplied Result",
         &tests_annotated_cata_result_type });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_recursive_v",
         "shorthand agrees with the trait (C++14+)",
         &tests_is_recursive_v_cofree });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Recursive concept",
         "cofree satisfies it, int does not (C++20)",
         &tests_recursive_concept_cofree });

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/wasm/c/host.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_HOST_H
@@ -59,11 +59,17 @@ D_EXTERN_C_BEGIN
 #define D_WASM_HOST_IMPORT(_name)                                              \
     __attribute__((import_module("env"), import_name(#_name)))
 
-// d_host_write
-//   Writes _size bytes to the stream _stream: 1 standard output, 2 standard
-// error. Returns _size when the host took every byte; 0 to _size - 1 when it
-// had nowhere to put the rest (the library reports ENOSPC); -1 for no such
-// stream (EBADF). It never blocks, and passes the bytes as given.
+/**
+ * @brief Writes bytes to one of the host's streams. It never blocks, and
+ *        passes the bytes as given.
+ *
+ * @param[in] _stream  1 for standard output, 2 for standard error.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _size    their count.
+ * @return `_size` when the host took every byte; 0 to `_size` - 1 when it had
+ *         nowhere to put the rest (the library reports ENOSPC); -1 for no
+ *         such stream (EBADF).
+ */
 D_WASM_HOST_IMPORT(d_host_write)
 int32_t
 d_host_write(
@@ -72,11 +78,17 @@ d_host_write(
     uint32_t    _size
 );
 
-// d_host_getenv
-//   Copies the value of the environment variable _name into _value: at most
-// _size - 1 bytes and a NUL, when _size > 0. Returns -1 when it is unset;
-// otherwise its whole length without the NUL, which is _size or more when
-// the copy was cut short (ask again with that length and one).
+/**
+ * @brief Copies the value of an environment variable: at most `_size` - 1
+ *        bytes and a NUL, when `_size` > 0.
+ *
+ * @param[in]  _name   the variable's name.
+ * @param[out] _value  receives the value and its NUL.
+ * @param[in]  _size   `_value`'s size in bytes.
+ * @return -1 when the variable is unset; otherwise its whole length without
+ *         the NUL, which is `_size` or more when the copy was cut short (ask
+ *         again with that length and one).
+ */
 D_WASM_HOST_IMPORT(d_host_getenv)
 int32_t
 d_host_getenv(
@@ -85,11 +97,16 @@ d_host_getenv(
     uint32_t    _size
 );
 
-// d_host_read
-//   Copies up to _size bytes of the file the host holds under _name, from
-// byte _offset. Returns the count copied, 0 at its end; -1 when the host has
-// no such file (ENOENT), -2 when it holds no files at all (ENOSYS). A module
-// writes no files.
+/**
+ * @brief Copies bytes of a file the host holds. A module writes no files.
+ *
+ * @param[in]  _name    the file's name, as the host holds it.
+ * @param[in]  _offset  the byte to start from.
+ * @param[out] _bytes   receives the bytes.
+ * @param[in]  _size    the most bytes to copy.
+ * @return the count copied, 0 at the file's end; -1 when the host has no such
+ *         file (ENOENT), -2 when it holds no files at all (ENOSYS).
+ */
 D_WASM_HOST_IMPORT(d_host_read)
 int32_t
 d_host_read(
@@ -99,19 +116,27 @@ d_host_read(
     uint32_t    _size
 );
 
-// d_host_clock
-//   0: the real time, in nanoseconds since 1970-01-01 00:00 UTC; 1: a
-// monotonic count of nanoseconds from an unspecified start. -1 when the host
-// has no such clock (ENOSYS). Never fed to a hash.
+/**
+ * @brief Reads one of the host's clocks. Never fed to a hash.
+ *
+ * @param[in] _which  0 for the real time, 1 for the monotonic count.
+ * @return for 0, nanoseconds since 1970-01-01 00:00 UTC; for 1, nanoseconds
+ *         from an unspecified start; -1 when the host has no such clock
+ *         (ENOSYS).
+ */
 D_WASM_HOST_IMPORT(d_host_clock)
 int64_t
 d_host_clock(
     int32_t _which
 );
 
-// d_host_abort
-//   Says why the module stops, as _size bytes of text, just before it traps.
-// It returns, and the caller then traps.
+/**
+ * @brief Says why the module stops, just before it traps. It returns, and the
+ *        caller then traps.
+ *
+ * @param[in] _why   the reason, as text not ended by a NUL.
+ * @param[in] _size  its length in bytes.
+ */
 D_WASM_HOST_IMPORT(d_host_abort)
 void
 d_host_abort(

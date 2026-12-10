@@ -29,11 +29,36 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/pop/pop.h"
+*     struct dj_pop_reader r;
+*     struct dj_pack_text  line;
+*     d_pop_reader_init(&r);
+*     d_pop_send_command(connection, &command);
+*     d_pop_reader_read_line(&r, connection, &line);
+*     d_pop_response_parse(line, &response);
+*   over any net.h connection the caller supplies and owns;
+* d_pop_reader_read_body and the body codecs carry multi-line replies.
+*
+* OPTIONS
+* -------
+*   Each reader's and body decoder's `strict`, which D_CFG_POP_STRICT only
+* defaults.
+*
+* CONFIGURATION
+* -------------
+*   cfg_pop.h's: D_CFG_POP_LINE_MAX sizes a reader's line, D_CFG_POP_STRICT
+* defaults its strictness, and D_CFG_POP_APOP compiles in APOP. Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -121,18 +146,18 @@ TABLE OF CONTENTS
     1.  Digest operations
 */
 
-#ifndef DJINTERP_C_NET_POP_POP_H
-#define DJINTERP_C_NET_POP_POP_H 1
+#ifndef DJINTERP_C_NET_POP_H
+#define DJINTERP_C_NET_POP_H 1
 
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../c/djinterp.h"           // framework root
-#include "../../../../c/util/sink_common.h"   // dj_pack_text, dj_pack_sink
-#include "../../config/c/pop/cfg_pop.h"                      // D_INTERNAL_POP_*
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "../../config/c/pop/cfg_pop.h"      // D_INTERNAL_POP_*
 #include "../codec/codec_line.h"             // dj_net_line_buffer
 #include "../net_common.h"                   // dj_net_connection, dj_net_error
-#include "../../config/c/cfg_net.h"                          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t, uint32_t,
                                               // uint64_t
@@ -144,7 +169,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-//   Every declaration below carries C linkage, so the one compiled pop.c
+//   every declaration below carries C linkage, so the one compiled pop.c
 // serves both the C modules and any C++ face built over this kernel. Say so
 // plainly rather than failing as a cascade of syntax errors further down.
 #if !defined(D_EXTERN_C_BEGIN)
@@ -305,19 +330,28 @@ enum dj_pop_error
 // INVALID_ARGUMENT are their namesakes; a stream that ended or was lost -
 // CLOSED, CONNECTION_RESET, CONNECTION_ABORTED - is CLOSED; anything else,
 // an unknown value included, is TRANSPORT.
-const char* d_pop_error_string(
+const char*
+d_pop_error_string(
     enum dj_pop_error _error
 );
-bool d_pop_error_is_formal(
+
+bool
+d_pop_error_is_formal(
     enum dj_pop_error _error
 );
-bool d_pop_error_is_mechanical(
+
+bool
+d_pop_error_is_mechanical(
     enum dj_pop_error _error
 );
-enum dj_net_error d_pop_error_to_net(
+
+enum dj_net_error
+d_pop_error_to_net(
     enum dj_pop_error _error
 );
-enum dj_pop_error d_pop_error_from_net(
+
+enum dj_pop_error
+d_pop_error_from_net(
     enum dj_net_error _error
 );
 
@@ -439,24 +473,35 @@ struct dj_pop_command_info
 // d_pop_command_info_of returns NULL only for D_POP_COMMAND_UNKNOWN and values
 // outside the enumeration; d_pop_command_from_keyword matches case-
 // insensitively and returns D_POP_COMMAND_UNKNOWN when nothing matches.
-const struct dj_pop_command_info* d_pop_command_info_of(
+const struct dj_pop_command_info*
+d_pop_command_info_of(
     enum dj_pop_command _command
 );
-const char* d_pop_command_keyword(
+
+const char*
+d_pop_command_keyword(
     enum dj_pop_command _command
 );
-enum dj_pop_command d_pop_command_from_keyword(
+
+enum dj_pop_command
+d_pop_command_from_keyword(
     struct dj_pack_text _keyword
 );
-bool d_pop_command_is_allowed(
+
+bool
+d_pop_command_is_allowed(
     enum dj_pop_command _command,
     enum dj_pop_state   _state
 );
-bool d_pop_command_expects_body(
+
+bool
+d_pop_command_expects_body(
     enum dj_pop_command _command,
     size_t              _arg_count
 );
-const char* d_pop_state_name(
+
+const char*
+d_pop_state_name(
     enum dj_pop_state _state
 );
 
@@ -475,7 +520,8 @@ const char* d_pop_state_name(
  *         TRANSACTION to UPDATE; anything issued in UPDATE or CLOSED yields
  *         CLOSED. Every other exchange leaves the state unchanged.
  */
-enum dj_pop_state d_pop_state_next(
+enum dj_pop_state
+d_pop_state_next(
     enum dj_pop_state     _state,
     enum dj_pop_command   _command,
     enum dj_pop_indicator _indicator
@@ -560,14 +606,19 @@ struct dj_pop_capabilities
 //------------------------------------------------------------------------------
 // capability queries - never fail, never allocate. d_pop_capability_keyword
 // returns NULL for a value that is not exactly one dj_pop_capability bit.
-void d_pop_capabilities_init(
+void
+d_pop_capabilities_init(
     struct dj_pop_capabilities* _caps
 );
-bool d_pop_capabilities_has(
+
+bool
+d_pop_capabilities_has(
     const struct dj_pop_capabilities* _caps,
     enum dj_pop_capability            _cap
 );
-const char* d_pop_capability_keyword(
+
+const char*
+d_pop_capability_keyword(
     enum dj_pop_capability _cap
 );
 
@@ -585,7 +636,8 @@ const char* d_pop_capability_keyword(
  *         parameters, or D_POP_ERROR_BUFFER_TOO_SMALL when a text value does
  *         not fit its member (the flag is still set).
  */
-enum dj_pop_error d_pop_capabilities_parse_line(
+enum dj_pop_error
+d_pop_capabilities_parse_line(
     struct dj_pop_capabilities* _caps,
     struct dj_pack_text         _line
 );
@@ -607,7 +659,8 @@ enum dj_pop_feature
 };
 
 // build query - a constant mask of dj_pop_feature bits
-uint32_t d_pop_build_features(void);
+uint32_t
+d_pop_build_features(void);
 
 
 //==============================================================================
@@ -693,7 +746,8 @@ struct dj_pop_uid_listing
  *         bad keyword or the wrong number of arguments; or
  *         D_POP_ERROR_INVALID_ARGUMENT for a NULL `_out`.
  */
-enum dj_pop_error d_pop_command_parse(
+enum dj_pop_error
+d_pop_command_parse(
     struct dj_pack_text         _line,
     struct dj_pop_command_line* _out
 );
@@ -711,7 +765,8 @@ enum dj_pop_error d_pop_command_parse(
  *         SP; D_POP_ERROR_LINE_TOO_LONG past D_POP_COMMAND_MAX;
  *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_command_format(
+enum dj_pop_error
+d_pop_command_format(
     const struct dj_pop_command_line* _command,
     char*                             _out,
     size_t                            _capacity,
@@ -730,7 +785,8 @@ enum dj_pop_error d_pop_command_format(
  *         D_POP_ERROR_MALFORMED when no indicator leads the line, or
  *         D_POP_ERROR_INVALID_ARGUMENT for a NULL `_out`.
  */
-enum dj_pop_error d_pop_response_parse(
+enum dj_pop_error
+d_pop_response_parse(
     struct dj_pack_text     _line,
     struct dj_pop_response* _out
 );
@@ -750,7 +806,8 @@ enum dj_pop_error d_pop_response_parse(
  *         D_POP_ERROR_LINE_TOO_LONG past D_POP_RESPONSE_MAX;
  *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_response_format(
+enum dj_pop_error
+d_pop_response_format(
     const struct dj_pop_response* _response,
     char*                         _out,
     size_t                        _capacity,
@@ -760,10 +817,13 @@ enum dj_pop_error d_pop_response_format(
 // response-code names - total, never fail. _name returns NULL for NONE and
 // UNKNOWN; _from_text matches case-insensitively and yields UNKNOWN for an
 // unrecognized non-empty code and NONE for empty text.
-const char* d_pop_resp_code_name(
+const char*
+d_pop_resp_code_name(
     enum dj_pop_resp_code _code
 );
-enum dj_pop_resp_code d_pop_resp_code_from_text(
+
+enum dj_pop_resp_code
+d_pop_resp_code_from_text(
     struct dj_pack_text _text
 );
 
@@ -779,7 +839,8 @@ enum dj_pop_resp_code d_pop_resp_code_from_text(
  *         non-digit, or a value above `_maximum`, or
  *         D_POP_ERROR_INVALID_ARGUMENT for a NULL `_out`.
  */
-enum dj_pop_error d_pop_parse_decimal(
+enum dj_pop_error
+d_pop_parse_decimal(
     struct dj_pack_text _text,
     uint64_t            _maximum,
     uint64_t*           _out
@@ -790,15 +851,53 @@ enum dj_pop_error d_pop_parse_decimal(
 // D_POP_ERROR_INVALID_ARGUMENT for a NULL `_out`. A message number must be at
 // least 1. Trailing text after the required fields is permitted and ignored,
 // as RFC 1939 allows servers to append information.
-enum dj_pop_error d_pop_maildrop_parse(
+/**
+ * @brief Parses STAT's maildrop listing: the count and the size.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ".
+ * @param[out] _out   the listing.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
+enum dj_pop_error
+d_pop_maildrop_parse(
     struct dj_pack_text     _text,
     struct dj_pop_maildrop* _out
 );
-enum dj_pop_error d_pop_scan_listing_parse(
+
+/**
+ * @brief Parses a scan listing: a message's number and size.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ", or one body line of LIST.
+ * @param[out] _out   the listing.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
+enum dj_pop_error
+d_pop_scan_listing_parse(
     struct dj_pack_text         _text,
     struct dj_pop_scan_listing* _out
 );
-enum dj_pop_error d_pop_uid_listing_parse(
+
+/**
+ * @brief Parses a unique-id listing: a message's number and uid.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ", or one body line of UIDL.
+ * @param[out] _out   the listing; its uid borrows `_text`.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
+enum dj_pop_error
+d_pop_uid_listing_parse(
     struct dj_pack_text        _text,
     struct dj_pop_uid_listing* _out
 );
@@ -807,19 +906,61 @@ enum dj_pop_error d_pop_uid_listing_parse(
 // as a body line, under the two-call protocol. They fail with
 // D_POP_ERROR_MALFORMED for a message number of 0 or an invalid uid,
 // D_POP_ERROR_BUFFER_TOO_SMALL, or D_POP_ERROR_INVALID_ARGUMENT.
-enum dj_pop_error d_pop_maildrop_format(
+/**
+ * @brief Writes a maildrop listing, without CRLF.
+ *
+ * @param[in]  _maildrop  the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0;
+ *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
+ */
+enum dj_pop_error
+d_pop_maildrop_format(
     const struct dj_pop_maildrop* _maildrop,
     char*                         _out,
     size_t                        _capacity,
     size_t*                       _out_size
 );
-enum dj_pop_error d_pop_scan_listing_format(
+
+/**
+ * @brief Writes a scan listing, without CRLF.
+ *
+ * @param[in]  _listing   the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0;
+ *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
+ */
+enum dj_pop_error
+d_pop_scan_listing_format(
     const struct dj_pop_scan_listing* _listing,
     char*                             _out,
     size_t                            _capacity,
     size_t*                           _out_size
 );
-enum dj_pop_error d_pop_uid_listing_format(
+
+/**
+ * @brief Writes a unique-id listing, without CRLF.
+ *
+ * @param[in]  _listing   the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0 or an
+ *         invalid uid; D_POP_ERROR_BUFFER_TOO_SMALL; or
+ *         D_POP_ERROR_INVALID_ARGUMENT.
+ */
+enum dj_pop_error
+d_pop_uid_listing_format(
     const struct dj_pop_uid_listing* _listing,
     char*                            _out,
     size_t                           _capacity,
@@ -827,7 +968,8 @@ enum dj_pop_error d_pop_uid_listing_format(
 );
 
 // uid validation - 1 to D_POP_UID_MAX characters, each 0x21 to 0x7E
-bool d_pop_uid_is_valid(
+bool
+d_pop_uid_is_valid(
     struct dj_pack_text _uid
 );
 
@@ -853,11 +995,38 @@ bool d_pop_uid_is_valid(
 // NULL connection, CLOSED for one that takes nothing. On WOULD_BLOCK the line
 // may be partly sent; a non-blocking caller formats and writes itself
 // instead, as does one that wants the connection's own error.
-enum dj_pop_error d_pop_send_command(
+/**
+ * @brief Formats a command line and writes it all.
+ *
+ * @note On WOULD_BLOCK the line may be partly sent; a non-blocking caller
+ *       formats and writes itself instead.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _command     the command.
+ * @return D_POP_OK; the formatter's error; or the connection's, through
+ *         d_pop_error_from_net: D_POP_ERROR_INVALID_ARGUMENT for a NULL
+ *         connection, D_POP_ERROR_CLOSED for one that takes nothing.
+ */
+enum dj_pop_error
+d_pop_send_command(
     struct dj_net_connection*         _connection,
     const struct dj_pop_command_line* _command
 );
-enum dj_pop_error d_pop_send_response(
+
+/**
+ * @brief Formats a response line and writes it all.
+ *
+ * @note On WOULD_BLOCK the line may be partly sent; a non-blocking caller
+ *       formats and writes itself instead.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _response    the response.
+ * @return D_POP_OK; the formatter's error; or the connection's, through
+ *         d_pop_error_from_net: D_POP_ERROR_INVALID_ARGUMENT for a NULL
+ *         connection, D_POP_ERROR_CLOSED for one that takes nothing.
+ */
+enum dj_pop_error
+d_pop_send_response(
     struct dj_net_connection*     _connection,
     const struct dj_pop_response* _response
 );
@@ -908,13 +1077,18 @@ struct dj_pop_body_encoder
 // 7.3    Body operations
 //------------------------------------------------------------------------------
 // initialization - never fail
-void d_pop_body_decoder_init(
+void
+d_pop_body_decoder_init(
     struct dj_pop_body_decoder* _decoder
 );
-bool d_pop_body_decoder_is_done(
+
+bool
+d_pop_body_decoder_is_done(
     const struct dj_pop_body_decoder* _decoder
 );
-void d_pop_body_encoder_init(
+
+void
+d_pop_body_encoder_init(
     struct dj_pop_body_encoder* _encoder
 );
 
@@ -933,7 +1107,8 @@ void d_pop_body_encoder_init(
  *         D_POP_ERROR_SINK if the sink refused bytes, or
  *         D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_body_decode(
+enum dj_pop_error
+d_pop_body_decode(
     struct dj_pop_body_decoder* _decoder,
     const void*                 _data,
     size_t                      _size,
@@ -952,7 +1127,8 @@ enum dj_pop_error d_pop_body_decode(
  * @return D_POP_OK, D_POP_ERROR_SINK, or
  *         D_POP_ERROR_INVALID_ARGUMENT (including after finish).
  */
-enum dj_pop_error d_pop_body_encode(
+enum dj_pop_error
+d_pop_body_encode(
     struct dj_pop_body_encoder* _encoder,
     const void*                 _data,
     size_t                      _size,
@@ -969,7 +1145,8 @@ enum dj_pop_error d_pop_body_encode(
  * @return D_POP_OK, D_POP_ERROR_SINK, or
  *         D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_body_encode_finish(
+enum dj_pop_error
+d_pop_body_encode_finish(
     struct dj_pop_body_encoder* _encoder,
     struct dj_pack_sink         _sink
 );
@@ -1008,10 +1185,13 @@ struct dj_pop_reader
 // 8.2    Reader operations
 //------------------------------------------------------------------------------
 // initialization and inspection - never fail
-void d_pop_reader_init(
+void
+d_pop_reader_init(
     struct dj_pop_reader* _reader
 );
-size_t d_pop_reader_buffered(
+
+size_t
+d_pop_reader_buffered(
     const struct dj_pop_reader* _reader
 );
 
@@ -1035,7 +1215,8 @@ size_t d_pop_reader_buffered(
  *         in `net_error`, after which the call may be repeated; or
  *         D_POP_ERROR_INVALID_ARGUMENT for a NULL argument.
  */
-enum dj_pop_error d_pop_reader_read_line(
+enum dj_pop_error
+d_pop_reader_read_line(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _connection,
     struct dj_pack_text*      _out_line
@@ -1056,7 +1237,8 @@ enum dj_pop_error d_pop_reader_read_line(
  *         D_POP_ERROR_INVALID_ARGUMENT for a NULL reader, connection, or
  *         decoder.
  */
-enum dj_pop_error d_pop_reader_read_body(
+enum dj_pop_error
+d_pop_reader_read_body(
     struct dj_pop_reader*       _reader,
     struct dj_net_connection*   _connection,
     struct dj_pop_body_decoder* _decoder,
@@ -1088,7 +1270,8 @@ enum dj_pop_error d_pop_reader_read_body(
  *         no `<...@...>` timestamp (the server does not offer APOP), or
  *         D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_apop_timestamp(
+enum dj_pop_error
+d_pop_apop_timestamp(
     struct dj_pack_text  _greeting,
     struct dj_pack_text* _out_timestamp
 );
@@ -1103,7 +1286,8 @@ enum dj_pop_error d_pop_apop_timestamp(
  * @return D_POP_OK, D_POP_ERROR_UNSUPPORTED when D_CFG_POP_APOP is
  *         0, or D_POP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_pop_error d_pop_apop_digest(
+enum dj_pop_error
+d_pop_apop_digest(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
     char                _out[D_POP_APOP_DIGEST_LENGTH + 1]
@@ -1121,7 +1305,8 @@ enum dj_pop_error d_pop_apop_digest(
  * @return `true` when `_digest` matches; `false` on mismatch, on malformed
  *         input, or when APOP is compiled out.
  */
-bool d_pop_apop_verify(
+bool
+d_pop_apop_verify(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
     struct dj_pack_text _digest
@@ -1135,4 +1320,4 @@ D_EXTERN_C_END
     #error "pop.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_POP_POP_H
+#endif  // DJINTERP_C_NET_POP_H

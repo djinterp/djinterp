@@ -197,9 +197,9 @@ bool policy_arg_union_delta_engine()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_override_policies_block()
+::djinterp::test::DBlockSpec option_override_policies_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "V. ready-made policies";
     b.descriptor = "replace / keep / subset / strict / filter / arg_union_delta via engine (+ arg_union hooks)";
 

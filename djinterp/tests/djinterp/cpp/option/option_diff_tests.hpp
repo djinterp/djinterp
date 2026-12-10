@@ -302,30 +302,30 @@ struct DTestOptionMap
 
 // ===========================================================================
 //
-//   Each returns the section's block_spec; the runner assembles them into a
-// single module_spec.  Names mirror the header's own section numbering.
+//   Each returns the section's DBlockSpec; the runner assembles them into a
+// single DModuleSpec.  Names mirror the header's own section numbering.
 
 // --- PART A - compile-time -------------------------------------------------
 
 // A.II  key-level diff traits (+ the A.I key-list set primitives)
-::djinterp::test::block_spec option_diff_ct_keys_block();
+::djinterp::test::DBlockSpec option_diff_ct_keys_block();
 
 // A.III + A.IV  value-level diff traits + diff summary
-::djinterp::test::block_spec option_diff_ct_values_block();
+::djinterp::test::DBlockSpec option_diff_ct_values_block();
 
 // A.V  merge bridge (DMergeMode -> policy, diff_merge_t)
-::djinterp::test::block_spec option_diff_ct_merge_block();
+::djinterp::test::DBlockSpec option_diff_ct_merge_block();
 
 // --- PART B - runtime ------------------------------------------------------
 
 // B.I  key-level diff (keys_in, added, removed, common)
-::djinterp::test::block_spec option_diff_rt_keys_block();
+::djinterp::test::DBlockSpec option_diff_rt_keys_block();
 
 // B.II  value-level diff (changed, unchanged, diff_count, sets_equal)
-::djinterp::test::block_spec option_diff_rt_values_block();
+::djinterp::test::DBlockSpec option_diff_rt_values_block();
 
 // B.III  merge (option_merge, all modes)
-::djinterp::test::block_spec option_diff_rt_merge_block();
+::djinterp::test::DBlockSpec option_diff_rt_merge_block();
 
 
 // ===========================================================================
@@ -333,12 +333,12 @@ struct DTestOptionMap
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_diff_spec()
+::djinterp::test::DModuleSpec option_diff_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_diff.hpp";
     mod.descriptor =
         "compile-time + runtime key / value diff, diff summary, and merge";

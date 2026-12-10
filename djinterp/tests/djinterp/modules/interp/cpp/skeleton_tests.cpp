@@ -36,41 +36,51 @@
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
 #include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
 
-using djinterp::interp::commands;
-using djinterp::interp::outcome;
-using djinterp::interp::script;
-using djinterp::interp::value;
 
+using djinterp::interp::DCommands;
+using djinterp::interp::DOutcome;
+using djinterp::interp::DScript;
+using djinterp::interp::DValue;
+using djinterp::interp::evaluate;
+using djinterp::interp::parse_line;
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// read_case
+// DReadCase
 //   struct: a text, and the term it reads as.
-struct read_case
+struct DReadCase
 {
     const char* text;
     const char* term;
 };
 
-/*
-reads_as
-  Whether each case reads, without an error, as its term: the term checked
-as text, named by the case's text; an error said with its message.
-*/
-static bool
+/**
+ * @brief Whether each case reads, without an error, as its term.
+ *
+ * @param[in] _cases  the cases: a text, and the term it reads as.
+ * @param[in] _count  how many cases.
+ * @return `true` if every case held.
+ *
+ * The term is checked as text, named by the case's text; an error is said with
+ * its message.
+ */
+static
+bool
 reads_as(
-    const read_case* _cases,
+    const DReadCase* _cases,
     std::size_t      _count
 )
 {
     bool held = true;
 
+    // each case
     for (std::size_t i = 0u; i < _count; ++i)
     {
-        const script read = djinterp::interp::parse_line(_cases[i].text);
+        const DScript read = parse_line(_cases[i].text);
 
+        // an error: said with its message
         if ( (!read.ok()) &&
              (!read.errors().empty()) )
         {
@@ -78,10 +88,12 @@ reads_as(
                         read.errors().front().message.c_str());
         }
 
-        held = (D_TEST_EXPECT(read.ok())) && (held);
-        held = (djinterp::test::check_text(_cases[i].text,
-                                           read.sexpr(),
-                                           _cases[i].term)) && (held);
+        held = ( (D_TEST_EXPECT(read.ok())) &&
+                 (held) );
+        held = ( (djinterp::test::check_text(_cases[i].text,
+                                             read.sexpr(),
+                                             _cases[i].term)) &&
+                 (held) );
     }
 
     return held;
@@ -91,112 +103,181 @@ reads_as(
 //   variable: the stages `seen` ran, in order, each by its first word.
 static std::string seen;
 
-/*
-table
-  The running cases' commands.
-*/
-static commands
+/**
+ * @brief Makes the running cases' commands.
+ *
+ * @return the commands.
+ *
+ * The running cases' commands.
+ */
+static
+DCommands
 table()
 {
-    commands out;
+    DCommands out;
 
-    out.add("echo", [](const std::vector<std::string>& _argv, const value&) {
-        std::string words;
+    out.add("echo",
+            [](const std::vector<std::string>& _argv,
+               const DValue&)
+            {
+                std::string words;
 
-        for (std::size_t i = 1u; i < _argv.size(); ++i)
-        {
-            words += ( (i > 1u) ? " " : "" ) + _argv[i];
-        }
+                // the words after the verb, a space between each
+                for (std::size_t i = 1u; i < _argv.size(); ++i)
+                {
+                    words += ( (i > 1u) ? " " : "" ) + _argv[i];
+                }
 
-        return outcome{ value::of_text(words), 0, "", 0u, 0u };
-    });
-    out.add("upper", [](const std::vector<std::string>&, const value& _in) {
-        std::string text = _in.as_text();
+                return DOutcome{ DValue::of_text(words), 0, "", 0u, 0u };
+            });
 
-        for (char& c : text)
-        {
-            c = (char)std::toupper((unsigned char)c);
-        }
+    out.add("upper",
+            [](const std::vector<std::string>&,
+               const DValue& _in)
+            {
+                std::string text = _in.as_text();
 
-        return outcome{ value::of_text(text), 0, "", 0u, 0u };
-    });
-    out.add("count", [](const std::vector<std::string>&, const value& _in) {
-        return outcome{ value::of_integer((re_std::int64_t)
-                                          _in.as_text().size()),
-                        0, "", 0u, 0u };
-    });
-    out.add("no", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value::of_text("n"), 1, "", 0u, 0u };
-    });
-    out.add("fail", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value(), 2, "fail: failed", 0u, 0u };
-    });
-    out.add("throws", [](const std::vector<std::string>&,
-                         const value&) -> outcome {
-        throw std::runtime_error("boom");
-    });
-    out.add("quiet", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value(), 0, "", 0u, 0u };
-    });
-    out.add("nope", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value(), 1, "", 0u, 0u };
-    });
-    out.add("pair", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value::of_list({ value::of_integer(1),
-                                         value::of_integer(2) }),
-                        0, "", 0u, 0u };
-    });
-    out.add("reals", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value::of_list({ value::of_real(1.0),
-                                         value::of_real(2.0) }),
-                        0, "", 0u, 0u };
-    });
-    out.add("rec", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value::of_record({ { "a", value::of_integer(1) },
-                                           { "b", value::of_text("x") } }),
-                        0, "", 0u, 0u };
-    });
-    out.add("cer", [](const std::vector<std::string>&, const value&) {
-        return outcome{ value::of_record({ { "b", value::of_text("x") },
-                                           { "a", value::of_real(1.0) } }),
-                        0, "", 0u, 0u };
-    });
-    out.add("seen", [](const std::vector<std::string>& _argv,
-                       const value& _in) {
-        seen += ( (seen.empty()) ? "" : "," ) +
-                ( (_argv.size() > 1u) ? _argv[1] : std::string("?") );
+                // each letter, upper-cased
+                for (char& c : text)
+                {
+                    c = (char)std::toupper((unsigned char)c);
+                }
 
-        return outcome{ _in, 0, "", 0u, 0u };
-    });
+                return DOutcome{ DValue::of_text(text), 0, "", 0u, 0u };
+            });
+
+    out.add("count",
+            [](const std::vector<std::string>&,
+               const DValue& _in)
+            {
+                return DOutcome{ DValue::of_integer((re_std::int64_t)
+                                                  _in.as_text().size()),
+                                 0, "", 0u, 0u };
+            });
+
+    out.add("no",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue::of_text("n"), 1, "", 0u, 0u };
+            });
+
+    out.add("fail",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue(), 2, "fail: failed", 0u, 0u };
+            });
+
+    out.add("throws",
+            [](const std::vector<std::string>&,
+               const DValue&) -> DOutcome
+            {
+                throw std::runtime_error("boom");
+            });
+
+    out.add("quiet",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue(), 0, "", 0u, 0u };
+            });
+
+    out.add("nope",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue(), 1, "", 0u, 0u };
+            });
+
+    out.add("pair",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue::of_list({ DValue::of_integer(1),
+                                                   DValue::of_integer(2) }),
+                                 0, "", 0u, 0u };
+            });
+
+    out.add("reals",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                return DOutcome{ DValue::of_list({ DValue::of_real(1.0),
+                                                   DValue::of_real(2.0) }),
+                                 0, "", 0u, 0u };
+            });
+
+    out.add("rec",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                const DValue a = DValue::of_integer(1);
+                const DValue b = DValue::of_text("x");
+
+                return DOutcome{ DValue::of_record({ { "a", a },
+                                                     { "b", b } }),
+                                 0, "", 0u, 0u };
+            });
+
+    out.add("cer",
+            [](const std::vector<std::string>&,
+               const DValue&)
+            {
+                const DValue b = DValue::of_text("x");
+                const DValue a = DValue::of_real(1.0);
+
+                return DOutcome{ DValue::of_record({ { "b", b },
+                                                     { "a", a } }),
+                                 0, "", 0u, 0u };
+            });
+
+    out.add("seen",
+            [](const std::vector<std::string>& _argv,
+               const DValue&                   _in)
+            {
+                seen += ( (seen.empty()) ? "" : "," ) +
+                        ( (_argv.size() > 1u) ? _argv[1] : std::string("?") );
+
+                return DOutcome{ _in, 0, "", 0u, 0u };
+            });
 
     return out;
 }
 
-/*
-runs_as
-  Whether a line comes to a value and a status, `seen` cleared first and
-then holding `_seen`.
-*/
-static bool
+/**
+ * @brief Whether a line comes to a value and a status.
+ *
+ * @param[in] _text    the line.
+ * @param[in] _input   the value the line runs on.
+ * @param[in] _value   the value it should come to.
+ * @param[in] _status  the status it should come to.
+ * @param[in] _seen    what `seen` should hold afterwards; it is cleared first.
+ * @return `true` if the value, the status and `seen` are as given.
+ */
+static
+bool
 runs_as(
-    const char*  _text,
-    const value& _input,
-    const value& _value,
-    int          _status,
-    const char*  _seen
+    const char*   _text,
+    const DValue& _input,
+    const DValue& _value,
+    int           _status,
+    const char*   _seen
 )
 {
-    const commands table_of = table();
-    outcome        out;
+    const DCommands table_of = table();
+    DOutcome        out;
 
     seen = "";
-    out  = djinterp::interp::evaluate(djinterp::interp::parse_line(_text),
-                                      table_of, _input);
+    out  = evaluate(parse_line(_text),
+                    table_of,
+                    _input);
 
-    const bool held = ( (out.result == _value) &&
+    const bool held = ( (out.result == _value)  &&
                         (out.status == _status) &&
                         (seen == _seen) );
 
+    // it came to something else: said
     if (!held)
     {
         D_TEST_NOTE("'%s' came to %s, status %d, seen '%s' (%s)", _text,
@@ -206,7 +287,6 @@ runs_as(
 
     return D_TEST_EXPECT(held);
 }
-
 
 //==============================================================================
 // 1.  READING A LINE
@@ -222,9 +302,10 @@ d_tests_interp_read_terms
   - a `;` may end a sequence, inside brackets too
   - brackets group, and leave no node
 */
-bool d_tests_interp_read_terms()
+bool
+d_tests_interp_read_terms()
 {
-    static const read_case CASES[] =
+    static const DReadCase CASES[] =
     {
         { "ls -l | grep x ; echo done",
           "seq(pipe(cmd(ls, -l), cmd(grep, x)), cmd(echo, done))" },
@@ -242,7 +323,8 @@ bool d_tests_interp_read_terms()
         { "(\n a\n)",           "cmd(a)" }
     };
 
-    return reads_as(CASES, sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(CASES,
+                    sizeof(CASES) / sizeof(CASES[0]));
 }
 
 /*
@@ -254,9 +336,10 @@ d_tests_interp_read_words
   - `#` begins a comment only where a token could
   - `=`, `-1`, `-ofile`, a dotted option and a path are words as written
 */
-bool d_tests_interp_read_words()
+bool
+d_tests_interp_read_words()
 {
-    static const read_case CASES[] =
+    static const DReadCase CASES[] =
     {
         { "echo 'a b' \"c \\\"d\\\" \\\\\" e'f'g",
           "cmd(echo, a b, c \"d\" \\, efg)" },
@@ -270,7 +353,8 @@ bool d_tests_interp_read_words()
         { "echo a\r\nb",                "seq(cmd(echo, a), cmd(b))" }
     };
 
-    return reads_as(CASES, sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(CASES,
+                    sizeof(CASES) / sizeof(CASES[0]));
 }
 
 /*
@@ -285,7 +369,8 @@ d_tests_interp_read_refused
   - nothing to read
   - each with its first error's place, and no root
 */
-bool d_tests_interp_read_refused()
+bool
+d_tests_interp_read_refused()
 {
     static const struct
     {
@@ -313,14 +398,16 @@ bool d_tests_interp_read_refused()
     };
     bool held = true;
 
+    // each line the reader refuses
     for (const auto& each : CASES)
     {
-        const script read = djinterp::interp::parse_line(each.text);
-        const bool   refused = ( (!read.ok()) &&
-                                 (!read.errors().empty()) &&
-                                 (read.term() == nullptr) &&
-                                 (read.sexpr().empty()) );
+        const DScript read    = parse_line(each.text);
+        const bool    refused = ( (!read.ok())             &&
+                                  (!read.errors().empty()) &&
+                                  (read.term() == nullptr) &&
+                                  (read.sexpr().empty()) );
 
+        // read, or refused at another offset
         if ( (!refused) ||
              (read.errors().front().offset != each.offset) )
         {
@@ -331,15 +418,14 @@ bool d_tests_interp_read_refused()
                                   : 0u);
         }
 
-        held = (D_TEST_EXPECT( (refused) &&
-                               (read.errors().front().offset ==
-                                each.offset) )) &&
-               (held);
+        held = ( (D_TEST_EXPECT( (refused) &&
+                                 (read.errors().front().offset ==
+                                  each.offset) )) &&
+                 (held) );
     }
 
     return held;
 }
-
 
 /*
 d_tests_interp_read_logic
@@ -352,9 +438,10 @@ d_tests_interp_read_logic
   - a predicate continued on the next line after its operator
   - a command line reads as its line
 */
-bool d_tests_interp_read_logic()
+bool
+d_tests_interp_read_logic()
 {
-    static const read_case CASES[] =
+    static const DReadCase CASES[] =
     {
         { "a and b",                "and(cmd(a), cmd(b))" },
         { "a and b and c",          "and(cmd(a), cmd(b), cmd(c))" },
@@ -380,22 +467,23 @@ bool d_tests_interp_read_logic()
         { "a ==\n b",               "==(cmd(a), cmd(b))" },
         { "not\n a",                "not(cmd(a))" }
     };
-    const script words = djinterp::interp::parse_argv(
+    const DScript          words   = djinterp::interp::parse_argv(
         { "size", ">", "100", "and", "not", "x", "==", "-2" });
-    const script line  = djinterp::interp::parse_line(
+    const DScript          line    = parse_line(
         "size > 100 and not x == -2");
-    bool         held  = reads_as(CASES, sizeof(CASES) / sizeof(CASES[0]));
+    bool                   held    = reads_as(CASES,
+                                              sizeof(CASES) / sizeof(CASES[0]));
 
-    held = (D_TEST_EXPECT( (words.ok()) &&
-                           (words.sexpr() == line.sexpr()) &&
-                           (words.sexpr() ==
-                            "and(>(cmd(size), 100), not(==(cmd(x), -2)))") &&
-                           (words.tokens()[2].cls ==
-                            djinterp::interp::token_number) )) && (held);
+    held = ( (D_TEST_EXPECT( (words.ok())                                    &&
+                             (words.sexpr() == line.sexpr())                 &&
+                             (words.sexpr() ==
+                              "and(>(cmd(size), 100), not(==(cmd(x), -2)))") &&
+                             (words.tokens()[2].cls ==
+                              djinterp::interp::token_number) )) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  READING A COMMAND LINE
@@ -410,39 +498,44 @@ d_tests_interp_read_argv
     word's in it
   - a line and its words read as the same term
 */
-bool d_tests_interp_read_argv()
+bool
+d_tests_interp_read_argv()
 {
-    const script words = djinterp::interp::parse_argv(
+    const DScript words = djinterp::interp::parse_argv(
         { "ls", "-l", "|", "grep", "x", ";", "echo", "done" });
-    const script line  = djinterp::interp::parse_line(
+    const DScript line  = parse_line(
         "ls -l | grep x ; echo done");
-    const script whole = djinterp::interp::parse_argv(
+    const DScript whole = djinterp::interp::parse_argv(
         { "echo", "a;b", "|x", "a b", "(" });
-    const script split = djinterp::interp::parse_argv(
+    const DScript split = djinterp::interp::parse_argv(
         { "echo", "a;b", "|x", "a b" });
-    bool         held  = true;
+    bool          held  = true;
 
-    held = (D_TEST_EXPECT( (words.ok()) &&
-                           (words.tokens().size() == 8u) &&
-                           (words.tokens()[3].offset == 8u) &&
-                           (words.tokens()[3].length == 4u) )) && (held);
-    held = (djinterp::test::check_text("words: the line's term",
-                                       words.sexpr(),
-                                       line.sexpr())) && (held);
-    held = (djinterp::test::check_text("words: the text",
-                                       words.text(),
-                                       "ls -l | grep x ; echo done")) &&
-           (held);
-    held = (D_TEST_EXPECT(split.ok())) && (held);
-    held = (djinterp::test::check_text("words: each one token",
-                                       split.sexpr(),
-                                       "cmd(echo, a;b, |x, a b)")) && (held);
-    held = (D_TEST_EXPECT( (!whole.ok()) &&
-                           (!whole.errors().empty()) )) && (held);
+    held = ( (D_TEST_EXPECT( (words.ok())                     &&
+                             (words.tokens().size() == 8u)    &&
+                             (words.tokens()[3].offset == 8u) &&
+                             (words.tokens()[3].length == 4u) )) &&
+             (held) );
+    held = ( (djinterp::test::check_text("words: the line's term",
+                                         words.sexpr(),
+                                         line.sexpr())) &&
+             (held) );
+    held = ( (djinterp::test::check_text("words: the text",
+                                         words.text(),
+                                         "ls -l | grep x ; echo done")) &&
+             (held) );
+    held = ( (D_TEST_EXPECT(split.ok())) &&
+             (held) );
+    held = ( (djinterp::test::check_text("words: each one token",
+                                         split.sexpr(),
+                                         "cmd(echo, a;b, |x, a b)")) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (!whole.ok()) &&
+                             (!whole.errors().empty()) )) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  VALUES
@@ -458,72 +551,86 @@ d_tests_interp_values
   - a copy is deep, a value moved from is nothing, and the tagged value it
     holds reads back as the same value
 */
-bool d_tests_interp_values()
+bool
+d_tests_interp_values()
 {
-    const value list   = value::of_list({ value::of_integer(1),
-                                          value::of_text("a") });
-    const value fields = value::of_record({ { "k", value::of_truth(true) },
-                                            { "n", value() } });
-    bool        held   = true;
+    const DValue list   = DValue::of_list({ DValue::of_integer(1),
+                                            DValue::of_text("a") });
+    const DValue fields = DValue::of_record({ { "k", DValue::of_truth(true) },
+                                              { "n", DValue() } });
+    bool         held   = true;
 
-    held = (D_TEST_EXPECT(value().kind() == value::nothing)) && (held);
-    held = (djinterp::test::check_text("shown: nothing",
-                                       value().show(),
-                                       "nothing")) && (held);
-    held = (djinterp::test::check_text("shown: a truth",
-                                       value::of_truth(false).show(),
-                                       "false")) && (held);
-    held = (djinterp::test::check_text("shown: an integer",
-                                       value::of_integer(-3).show(),
-                                       "-3")) && (held);
-    held = (djinterp::test::check_text("shown: a real",
-                                       value::of_real(2.5).show(),
-                                       "2.5")) && (held);
-    held = (djinterp::test::check_text("shown: a text",
-                                       value::of_text("t").show(),
-                                       "\"t\"")) && (held);
-    held = (djinterp::test::check_text("shown: bytes",
-                                       value::of_bytes("abc").show(),
-                                       "bytes(3)")) && (held);
-    held = (djinterp::test::check_text("shown: a list",
-                                       list.show(),
-                                       "[1, \"a\"]")) && (held);
-    held = (djinterp::test::check_text("shown: a record",
-                                       fields.show(),
-                                       "{k: true, n: nothing}")) && (held);
-    held = (D_TEST_EXPECT( (value::of_integer(1) == value::of_integer(1)) &&
-                           (value::of_integer(1) != value::of_real(1.0)) &&
-                           (value::of_integer(1) != value::of_text("1")) &&
-                           (value::of_text("x") != value::of_bytes("x")) &&
-                           (list == value::of_list(list.items())) &&
-                           (list.items().size() == 2u) &&
-                           (fields.fields()[0].first == "k") )) && (held);
-    held = (D_TEST_EXPECT(value::of_text(std::string("\xff", 1)).kind() ==
-                          value::bytes)) && (held);
-    held = (djinterp::test::check_text("shown: a key put again",
-                                       value::of_record(
-                                           { { "a", value::of_integer(1) },
-                                             { "b", value::of_integer(2) },
-                                             { "a", value::of_integer(3) } })
-                                           .show(),
-                                       "{a: 3, b: 2}")) && (held);
+    held = ( (D_TEST_EXPECT(DValue().kind() == DValue::nothing)) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: nothing",
+                                         DValue().show(),
+                                         "nothing")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a truth",
+                                         DValue::of_truth(false).show(),
+                                         "false")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: an integer",
+                                         DValue::of_integer(-3).show(),
+                                         "-3")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a real",
+                                         DValue::of_real(2.5).show(),
+                                         "2.5")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a text",
+                                         DValue::of_text("t").show(),
+                                         "\"t\"")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: bytes",
+                                         DValue::of_bytes("abc").show(),
+                                         "bytes(3)")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a list",
+                                         list.show(),
+                                         "[1, \"a\"]")) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a record",
+                                         fields.show(),
+                                         "{k: true, n: nothing}")) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (DValue::of_integer(1) == DValue::of_integer(1)) &&
+                             (DValue::of_integer(1) != DValue::of_real(1.0))  &&
+                             (DValue::of_integer(1) != DValue::of_text("1"))  &&
+                             (DValue::of_text("x") != DValue::of_bytes("x"))  &&
+                             (list == DValue::of_list(list.items()))          &&
+                             (list.items().size() == 2u)                      &&
+                             (fields.fields()[0].first == "k") )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT(DValue::of_text(std::string("\xff",
+                                                        1)).kind() ==
+                           DValue::bytes)) &&
+             (held) );
+    held = ( (djinterp::test::check_text("shown: a key put again",
+                                         DValue::of_record(
+                                            { { "a", DValue::of_integer(1) },
+                                              { "b", DValue::of_integer(2) },
+                                              { "a", DValue::of_integer(3) } })
+                                            .show(),
+                                         "{a: 3, b: 2}")) &&
+             (held) );
 
-    value copy  = list;
-    value moved = std::move(copy);
+    DValue copy  = list;
+    DValue moved = std::move(copy);
 
-    held = (D_TEST_EXPECT( (copy.kind() == value::nothing) &&
-                           (moved == list) &&
-                           (moved.get() != list.get()) &&
-                           (d_value_tag(list.get()) == D_VALUE_LIST) &&
-                           (value::of(list.get()) == list) &&
-                           (value::of(nullptr).kind() == value::nothing) &&
-                           (list.size() == 2u) &&
-                           (fields.size() == 2u) &&
-                           (value::of_integer(1).size() == 0u) )) && (held);
+    held = ( (D_TEST_EXPECT( (copy.kind() == DValue::nothing)                &&
+                             (moved == list)                                 &&
+                             (moved.get() != list.get())                     &&
+                             (d_value_tag(list.get()) == D_VALUE_LIST)       &&
+                             (DValue::of(list.get()) == list)                &&
+                             (DValue::of(nullptr).kind() == DValue::nothing) &&
+                             (list.size() == 2u)                             &&
+                             (fields.size() == 2u)                           &&
+                             (DValue::of_integer(1).size() == 0u) )) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  RUNNING
@@ -537,20 +644,47 @@ d_tests_interp_run_sequences
   - a newline runs as `;` does
   - a group's value goes on down a pipeline
 */
-bool d_tests_interp_run_sequences()
+bool
+d_tests_interp_run_sequences()
 {
     bool held = true;
 
-    held = (runs_as("echo a ; echo b", value(), value::of_text("b"), 0, ""))
-           && (held);
-    held = (runs_as("fail ; seen x", value(), value(), 0, "x")) && (held);
-    held = (runs_as("seen x ; no", value(), value::of_text("n"), 1, "x")) &&
-           (held);
-    held = (runs_as("upper ; seen a ; upper", value::of_text("in"),
-                    value::of_text("IN"), 0, "a")) && (held);
-    held = (runs_as("seen a\nseen b", value(), value(), 0, "a,b")) && (held);
-    held = (runs_as("(echo a ; echo b) | upper", value(),
-                    value::of_text("B"), 0, "")) && (held);
+    held = ( (runs_as("echo a ; echo b",
+                      DValue(),
+                      DValue::of_text("b"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("fail ; seen x",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "x")) &&
+             (held) );
+    held = ( (runs_as("seen x ; no",
+                      DValue(),
+                      DValue::of_text("n"),
+                      1,
+                      "x")) &&
+             (held) );
+    held = ( (runs_as("upper ; seen a ; upper",
+                      DValue::of_text("in"),
+                      DValue::of_text("IN"),
+                      0,
+                      "a")) &&
+             (held) );
+    held = ( (runs_as("seen a\nseen b",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "a,b")) &&
+             (held) );
+    held = ( (runs_as("(echo a ; echo b) | upper",
+                      DValue(),
+                      DValue::of_text("B"),
+                      0,
+                      "")) &&
+             (held) );
 
     return held;
 }
@@ -562,20 +696,41 @@ d_tests_interp_run_pipelines
   - a stage that comes to no (1) does not end the pipeline
   - a pipeline in a group, and a group in a pipeline
 */
-bool d_tests_interp_run_pipelines()
+bool
+d_tests_interp_run_pipelines()
 {
     bool held = true;
 
-    held = (runs_as("echo hi | upper", value(), value::of_text("HI"), 0, ""))
-           && (held);
-    held = (runs_as("upper | count", value::of_text("four"),
-                    value::of_integer(4), 0, "")) && (held);
-    held = (runs_as("no | upper", value(), value::of_text("N"), 0, "")) &&
-           (held);
-    held = (runs_as("echo x | seen a | seen b | upper", value(),
-                    value::of_text("X"), 0, "a,b")) && (held);
-    held = (runs_as("echo ab | (seen a | count)", value(),
-                    value::of_integer(2), 0, "a")) && (held);
+    held = ( (runs_as("echo hi | upper",
+                      DValue(),
+                      DValue::of_text("HI"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("upper | count",
+                      DValue::of_text("four"),
+                      DValue::of_integer(4),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("no | upper",
+                      DValue(),
+                      DValue::of_text("N"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo x | seen a | seen b | upper",
+                      DValue(),
+                      DValue::of_text("X"),
+                      0,
+                      "a,b")) &&
+             (held) );
+    held = ( (runs_as("echo ab | (seen a | count)",
+                      DValue(),
+                      DValue::of_integer(2),
+                      0,
+                      "a")) &&
+             (held) );
 
     return held;
 }
@@ -589,52 +744,69 @@ d_tests_interp_run_trouble
   - a verb no command has, and a command that throws, are trouble
   - a script read with errors is trouble, its first error the message
 */
-bool d_tests_interp_run_trouble()
+bool
+d_tests_interp_run_trouble()
 {
-    const commands table_of = table();
-    outcome        out;
-    bool           held     = true;
+    const DCommands table_of = table();
+    DOutcome        out;
+    bool            held     = true;
 
-    held = (runs_as("echo x | fail | seen z", value(), value(), 2, "")) &&
-           (held);
-    held = (runs_as("fail | seen x ; seen y", value(), value(), 0, "y")) &&
-           (held);
-    held = (runs_as("seen a | (fail ; seen b) | seen c", value(), value(), 0,
-                    "a,b,c")) && (held);
+    held = ( (runs_as("echo x | fail | seen z",
+                      DValue(),
+                      DValue(),
+                      2,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("fail | seen x ; seen y",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "y")) &&
+             (held) );
+    held = ( (runs_as("seen a | (fail ; seen b) | seen c",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "a,b,c")) &&
+             (held) );
 
-    out  = djinterp::interp::evaluate(
-               djinterp::interp::parse_line("echo x | fail | seen z"),
-               table_of);
-    held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (out.offset == 9u) &&
-                           (out.length == 4u) )) && (held);
-    held = (djinterp::test::check_text("trouble: a stage's",
-                                       out.message,
-                                       "fail: failed")) && (held);
-    out  = djinterp::interp::evaluate(
-               djinterp::interp::parse_line("echo | nosuch a"), table_of);
-    held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (out.offset == 7u) &&
-                           (out.length == 8u) )) && (held);
-    held = (djinterp::test::check_text("trouble: no such command",
-                                       out.message,
-                                       "no command is named 'nosuch'")) &&
-           (held);
-    out  = djinterp::interp::evaluate(
-               djinterp::interp::parse_line("throws now"), table_of);
-    held = (D_TEST_EXPECT(out.status == 2)) && (held);
-    held = (djinterp::test::check_text("trouble: a command that throws",
-                                       out.message,
-                                       "throws: boom")) && (held);
-    out  = djinterp::interp::evaluate(djinterp::interp::parse_line("a |"),
-                                      table_of);
-    held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (!out.message.empty()) &&
-                           (out.offset == 3u) )) && (held);
+    out  = evaluate(parse_line("echo x | fail | seen z"),
+                    table_of);
+    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
+                             (out.offset == 9u) &&
+                             (out.length == 4u) )) &&
+             (held) );
+    held = ( (djinterp::test::check_text("trouble: a stage's",
+                                         out.message,
+                                         "fail: failed")) &&
+             (held) );
+    out  = evaluate(parse_line("echo | nosuch a"),
+                    table_of);
+    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
+                             (out.offset == 7u) &&
+                             (out.length == 8u) )) &&
+             (held) );
+    held = ( (djinterp::test::check_text("trouble: no such command",
+                                         out.message,
+                                         "no command is named 'nosuch'")) &&
+             (held) );
+    out  = evaluate(parse_line("throws now"),
+                    table_of);
+    held = ( (D_TEST_EXPECT(out.status == 2)) &&
+             (held) );
+    held = ( (djinterp::test::check_text("trouble: a command that throws",
+                                         out.message,
+                                         "throws: boom")) &&
+             (held) );
+    out  = evaluate(parse_line("a |"),
+                    table_of);
+    held = ( (D_TEST_EXPECT( (out.status == 2)      &&
+                             (!out.message.empty()) &&
+                             (out.offset == 3u) )) &&
+             (held) );
 
     return held;
 }
-
 
 /*
 d_tests_interp_run_logic
@@ -648,34 +820,101 @@ d_tests_interp_run_logic
   - an operand in trouble is the whole's trouble, the rest not run
   - each operand given the construct's input
 */
-bool d_tests_interp_run_logic()
+bool
+d_tests_interp_run_logic()
 {
     bool held = true;
 
-    held = (runs_as("echo x and echo y", value(), value::of_text("y"), 0,
-                    "")) && (held);
-    held = (runs_as("echo and seen z", value(), value::of_text(""), 1,
-                    "")) && (held);
-    held = (runs_as("echo or seen z", value(), value(), 0, "z")) && (held);
-    held = (runs_as("echo x or seen z", value(), value::of_text("x"), 0,
-                    "")) && (held);
-    held = (runs_as("nope or quiet", value(), value(), 0, "")) && (held);
-    held = (runs_as("quiet and nope", value(), value(), 1, "")) && (held);
-    held = (runs_as("0 or 2", value(), value::of_integer(2), 0, "")) &&
-           (held);
-    held = (runs_as("1 and 0.0", value(), value::of_real(0.0), 1, "")) &&
-           (held);
-    held = (runs_as("not echo", value(), value::of_truth(true), 0, "")) &&
-           (held);
-    held = (runs_as("not echo x", value(), value::of_truth(false), 1,
-                    "")) && (held);
-    held = (runs_as("fail and seen z", value(), value(), 2, "")) && (held);
-    held = (runs_as("fail or seen z", value(), value(), 2, "")) && (held);
-    held = (runs_as("not fail", value(), value(), 2, "")) && (held);
-    held = (runs_as("seen a and seen b or seen c", value::of_text("in"),
-                    value::of_text("in"), 0, "a,b")) && (held);
-    held = (runs_as("upper | count == 2 and seen z", value::of_text("ab"),
-                    value::of_text("AB"), 0, "z")) && (held);
+    held = ( (runs_as("echo x and echo y",
+                      DValue(),
+                      DValue::of_text("y"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo and seen z",
+                      DValue(),
+                      DValue::of_text(""),
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo or seen z",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "z")) &&
+             (held) );
+    held = ( (runs_as("echo x or seen z",
+                      DValue(),
+                      DValue::of_text("x"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("nope or quiet",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("quiet and nope",
+                      DValue(),
+                      DValue(),
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("0 or 2",
+                      DValue(),
+                      DValue::of_integer(2),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("1 and 0.0",
+                      DValue(),
+                      DValue::of_real(0.0),
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("not echo",
+                      DValue(),
+                      DValue::of_truth(true),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("not echo x",
+                      DValue(),
+                      DValue::of_truth(false),
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("fail and seen z",
+                      DValue(),
+                      DValue(),
+                      2,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("fail or seen z",
+                      DValue(),
+                      DValue(),
+                      2,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("not fail",
+                      DValue(),
+                      DValue(),
+                      2,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("seen a and seen b or seen c",
+                      DValue::of_text("in"),
+                      DValue::of_text("in"),
+                      0,
+                      "a,b")) &&
+             (held) );
+    held = ( (runs_as("upper | count == 2 and seen z",
+                      DValue::of_text("ab"),
+                      DValue::of_text("AB"),
+                      0,
+                      "z")) &&
+             (held) );
 
     return held;
 }
@@ -695,55 +934,118 @@ d_tests_interp_run_compare
     compile is trouble
   - a comparison comes to a truth value, status 0 for true and 1 for false
 */
-bool d_tests_interp_run_compare()
+bool
+d_tests_interp_run_compare()
 {
-    const value yes  = value::of_truth(true);
-    const value no   = value::of_truth(false);
-    bool        held = true;
+    const DValue yes  = DValue::of_truth(true);
+    const DValue no   = DValue::of_truth(false);
+    bool         held = true;
 
-    held = (runs_as("3 < 10", value(), yes, 0, "")) && (held);
-    held = (runs_as("'3' < '10'", value(), no, 1, "")) && (held);
-    held = (runs_as("echo 3 < 10", value(), yes, 0, "")) && (held);
-    held = (runs_as("1 == 1.0 and 2 != 2.5", value(), yes, 0, "")) &&
-           (held);
-    held = (runs_as("'1' == '1.0'", value(), no, 1, "")) && (held);
-    held = (runs_as("'\xc3\xa9' > 'z' and 'b' >= 'b'", value(), yes, 0,
-                    "")) && (held);
-    held = (runs_as("count >= 2", value::of_text("ab"), yes, 0, "")) &&
-           (held);
-    held = (runs_as("pair == reals and rec == cer", value(), yes, 0, "")) &&
-           (held);
-    held = (runs_as("pair != rec", value(), yes, 0, "")) && (held);
-    held = (runs_as("quiet == quiet", value(), yes, 0, "")) && (held);
-    held = (runs_as("echo abc =~ 'b+c$'", value(), yes, 0, "")) && (held);
-    held = (runs_as("echo abc =~ '^b'", value(), no, 1, "")) && (held);
-    held = (runs_as("not 1 == 2", value(), yes, 0, "")) && (held);
+    held = ( (runs_as("3 < 10",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("'3' < '10'",
+                      DValue(),
+                      no,
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo 3 < 10",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("1 == 1.0 and 2 != 2.5",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("'1' == '1.0'",
+                      DValue(),
+                      no,
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("'\xc3\xa9' > 'z' and 'b' >= 'b'",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("count >= 2",
+                      DValue::of_text("ab"),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("pair == reals and rec == cer",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("pair != rec",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("quiet == quiet",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo abc =~ 'b+c$'",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo abc =~ '^b'",
+                      DValue(),
+                      no,
+                      1,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("not 1 == 2",
+                      DValue(),
+                      yes,
+                      0,
+                      "")) &&
+             (held) );
 
     // trouble: at the comparison, with why
-    const commands table_of = table();
-    const outcome  order    = djinterp::interp::evaluate(
-        djinterp::interp::parse_line("echo x ; 'x' < 3"), table_of);
-    const outcome  lists    = djinterp::interp::evaluate(
-        djinterp::interp::parse_line("pair < reals"), table_of);
-    const outcome  pattern  = djinterp::interp::evaluate(
-        djinterp::interp::parse_line("echo x =~ '('"), table_of);
+    const DCommands table_of = table();
+    const DOutcome  order    = evaluate(parse_line("echo x ; 'x' < 3"),
+                                        table_of);
+    const DOutcome  lists    = evaluate(parse_line("pair < reals"),
+                                        table_of);
+    const DOutcome  pattern  = evaluate(parse_line("echo x =~ '('"),
+                                        table_of);
 
-    held = (D_TEST_EXPECT( (order.status == 2) &&
-                           (order.message ==
-                            "'<' does not order \"x\" and 3") &&
-                           (order.offset == 9u) &&
-                           (order.length == 7u) )) && (held);
-    held = (D_TEST_EXPECT( (lists.status == 2) &&
-                           (lists.message ==
-                            "'<' does not order [1, 2] and [1, 2]") )) &&
-           (held);
-    held = (D_TEST_EXPECT( (pattern.status == 2) &&
-                           (pattern.message.find("'(' is not a pattern") ==
-                            0u) )) && (held);
+    held = ( (D_TEST_EXPECT( (order.status == 2)                &&
+                             (order.message ==
+                              "'<' does not order \"x\" and 3") &&
+                             (order.offset == 9u)               &&
+                             (order.length == 7u) )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (lists.status == 2) &&
+                             (lists.message ==
+                              "'<' does not order [1, 2] and [1, 2]") )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (pattern.status == 2) &&
+                             (pattern.message.find("'(' is not a pattern") ==
+                              0u) )) &&
+             (held) );
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE

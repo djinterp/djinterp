@@ -10,7 +10,7 @@
 * path:      /src/djinterp/env/util/archive/env_archive.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // corresponding header
@@ -132,13 +132,12 @@ internal_tool_exists_at(
     const char* _suffix
 )
 {
-    char        path[2048];
-    size_t      tool_len = strlen(_tool);
-    size_t      suf_len  = _suffix ? strlen(_suffix) : 0u;
-    size_t      need     = 0u;
-
+    const size_t tool_len = strlen(_tool);
+    const size_t suf_len  = _suffix ? strlen(_suffix) : 0u;
     // dir + separator + tool + suffix + NUL
-    need = _dir_len + 1u + tool_len + suf_len + 1u;
+    const size_t need     = _dir_len + 1u + tool_len + suf_len + 1u;
+    char         path[2048];  // filled before it is read
+
     if (need > sizeof(path))
     {
         return 0;
@@ -151,6 +150,7 @@ internal_tool_exists_at(
     memcpy(path + _dir_len + 1u,
            _tool,
            tool_len);
+
     if (suf_len > 0u)
     {
         memcpy(path + _dir_len + 1u + tool_len,

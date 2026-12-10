@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // corresponding header
 // std
@@ -17,12 +17,12 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_*
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
+#include "./ftp_internal.h"  // shared helpers
 
 
 //==============================================================================
@@ -116,7 +116,8 @@ d_ftp_internal_is_verb
 then letters or digits, D_FTP_VERB_MAX at most.
 */
 D_STATIC
-bool d_ftp_internal_is_verb(
+bool
+d_ftp_internal_is_verb(
     const char* _text,
     size_t      _length
 )
@@ -147,7 +148,8 @@ d_ftp_internal_command_index
   File-local: the table row of a command, or 0 (UNKNOWN) for a value outside
 the enumeration. Comparing as unsigned also catches negative values.
 */
-D_STATIC size_t
+D_STATIC
+size_t
 d_ftp_internal_command_index(
     enum dj_ftp_command _command
 )
@@ -242,7 +244,7 @@ d_ftp_command_format
 enum dj_ftp_error
 d_ftp_command_format(
     enum dj_ftp_command   _command,
-    const char*          _argument,
+    const char*           _argument,
     struct dj_ftp_buffer* _out
 )
 {
@@ -266,8 +268,8 @@ lands whole or not at all.
 */
 enum dj_ftp_error
 d_ftp_command_format_raw(
-    const char*          _verb,
-    const char*          _argument,
+    const char*           _verb,
+    const char*           _argument,
     struct dj_ftp_buffer* _out
 )
 {
@@ -332,8 +334,8 @@ of spaces - a file name, say - survives intact after that one separator.
 */
 enum dj_ftp_error
 d_ftp_command_parse(
-    const char*                _line,
-    size_t                     _length,
+    const char*                 _line,
+    size_t                      _length,
     struct dj_ftp_command_line* _out
 )
 {
@@ -400,7 +402,8 @@ d_ftp_telnet_strip
   Runs the same filter the reply parser uses, compacting surviving bytes over
 the removed sequences. A sequence cut off by the end of the line is dropped.
 */
-size_t d_ftp_telnet_strip(
+size_t
+d_ftp_telnet_strip(
     char*  _line,
     size_t _length
 )

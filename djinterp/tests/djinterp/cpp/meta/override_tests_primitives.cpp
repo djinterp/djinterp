@@ -36,7 +36,7 @@ bool tests_override_keep_base()
     using h = ov_hooks<DKeepBase, ov_base, ov_delta>;
 
     D_OV_CHECK(ok, std::is_same_v<h::base_only,  ov_base>);
-    D_OV_CHECK(ok, std::is_same_v<h::delta_only, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::delta_only, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<h::both,       ov_base>);
 
     // positional, not type-matched: swap the operands and on_both must
@@ -144,7 +144,7 @@ bool tests_override_drop_extras()
     using h = ov_hooks<DDropExtras, ov_base, ov_delta>;
 
     D_OV_CHECK(ok, std::is_same_v<h::base_only,  ov_base>);
-    D_OV_CHECK(ok, std::is_same_v<h::delta_only, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::delta_only, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<h::both,       ov_delta>);
 
     // positional under a swap
@@ -270,14 +270,14 @@ bool tests_override_drop_unmatched_base()
 
     using h = ov_hooks<DDropUnmatchedBase, ov_base, ov_delta>;
 
-    D_OV_CHECK(ok, std::is_same_v<h::base_only,  dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::base_only,  DDropped>);
     D_OV_CHECK(ok, std::is_same_v<h::delta_only, ov_delta>);
     D_OV_CHECK(ok, std::is_same_v<h::both,       ov_delta>);
 
     // positional under a swap
     using s = ov_hooks<DDropUnmatchedBase, ov_delta, ov_base>;
 
-    D_OV_CHECK(ok, std::is_same_v<s::base_only,  dropped>);
+    D_OV_CHECK(ok, std::is_same_v<s::base_only,  DDropped>);
     D_OV_CHECK(ok, std::is_same_v<s::delta_only, ov_base>);
     D_OV_CHECK(ok, std::is_same_v<s::both,       ov_base>);
 

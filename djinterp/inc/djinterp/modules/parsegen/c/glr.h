@@ -57,11 +57,38 @@
 *
 *   Requires: parsegen/c/lr.h, memory/arena.h.
 *
+* HOW TO USE
+* ----------
+*   Parse a lattice with d_parsegen_parse, or bytes with d_parsegen_parse_bytes,
+* given tables from lr.h and an arena the parse lives in. Read the forest with
+* d_parsegen_forest_value, d_parsegen_forest_child and d_parsegen_forest_handle;
+* evaluate it with d_parsegen_forest_recognized, d_parsegen_forest_count or a
+* semiring of the caller's (d_parsegen_forest_evaluate), checking
+* d_parsegen_forest_cyclic first; walk its best derivations with
+* d_parsegen_kbest_init, d_parsegen_kbest_get, d_parsegen_kbest_family and
+* d_parsegen_kbest_child. On a failure, read the stacks alive where the parse
+* stopped from the forest's `stacks`, following their edges back with
+* d_parsegen_forest_stack_edge.
+*
+* OPTIONS
+* -------
+*   dj_parsegen_parse_options: the reduce hook and its context, the size of a
+* value (at least 8 with a hook), and caps on stack nodes, forest nodes and
+* empty values, 0 for the default. A NULL options parses with no hook and the
+* default caps.
+*
+* CONFIGURATION
+* -------------
+*   D_PARSEGEN_PARSE_DEFAULT_NODES, D_PARSEGEN_PARSE_DEFAULT_FOREST and
+* D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES are the caps a zero selects, each
+* overridable before this header is included; the arena's max_bytes caps bytes.
+* The header declares only where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -70,12 +97,32 @@ TABLE OF CONTENTS
 1.  INPUT
     -----
     1.  dj_parsegen_edge, dj_parsegen_lattice
+         1.  D_PARSEGEN_SKIP
+         2.  D_PARSEGEN_NO_POSITION
+         3.  dj_parsegen_edge
+         4.  dj_parsegen_lattice
     2.  The reduce hook
+         1.  dj_parsegen_reduce_fn
     3.  dj_parsegen_parse_options
+         1.  dj_parsegen_parse_options
+         2.  Default caps
+              1.  D_PARSEGEN_PARSE_DEFAULT_NODES
+              2.  D_PARSEGEN_PARSE_DEFAULT_FOREST
+              3.  D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 2.  THE FOREST
     ----------
     1.  Nodes and families
+         1.  dj_parsegen_parse_status
+         2.  Node flags
+              1.  D_PARSEGEN_FOREST_LEAF
+              2.  D_PARSEGEN_FOREST_EMPTY
+              3.  D_PARSEGEN_FOREST_TOP
+         3.  dj_parsegen_forest_node
+         4.  dj_parsegen_forest_family
     2.  dj_parsegen_stacks
+         1.  dj_parsegen_stack_node
+         2.  dj_parsegen_stack_edge
+         3.  dj_parsegen_stacks
     3.  dj_parsegen_forest
 3.  EVALUATION
     ----------
@@ -94,12 +141,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>               // size_t
 // djinterp
-#include "../../parse/c/diagnostic.h" // the channel a parse reports through
+#include "../../parse/c/diagnostic.h"  // the channel a parse reports through
 #include "./lr.h"                 // the tables a parse runs
 #include "./termset.h"            // the expected set
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                  // uint32_t, uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
@@ -117,15 +163,18 @@ struct dj_arena;
 
 // 1.1    dj_parsegen_edge, dj_parsegen_lattice
 //------------------------------------------------------------------------------
+// 1.1.1
 // D_PARSEGEN_SKIP
 //   constant: the terminal of a skip edge, which reads nothing.
 #define D_PARSEGEN_SKIP                 0xFFFFFFFEu
 
+// 1.1.2
 // D_PARSEGEN_NO_POSITION
 //   constant: the span of an empty derivation, which is shared by every
 // position it occurs at: its position is its parent's.
 #define D_PARSEGEN_NO_POSITION          0xFFFFFFFFu
 
+// 1.1.3
 // dj_parsegen_edge
 //   struct: one edge of a lattice. `terminal` is a table terminal (lr.h's
 // numbering), or D_PARSEGEN_SKIP. `value` points to the leaf's attribute
@@ -142,6 +191,7 @@ struct dj_parsegen_edge
     const void* value;
 };
 
+// 1.1.4
 // dj_parsegen_lattice
 //   struct: the edges, in any order, over `positions` positions.
 struct dj_parsegen_lattice
@@ -154,6 +204,7 @@ struct dj_parsegen_lattice
 
 // 1.2    The reduce hook
 //------------------------------------------------------------------------------
+// 1.2.1
 // dj_parsegen_reduce_fn
 //   type: called at each reduction: the production, its handle,
 // its children's values in order, and the span; writes the new node's value
@@ -172,6 +223,8 @@ typedef int (*dj_parsegen_reduce_fn)(void*              _ctx,
 
 // 1.3    dj_parsegen_parse_options
 //------------------------------------------------------------------------------
+// 1.3.1
+// dj_parsegen_parse_options
 //   struct: what a parse may be given; a zeroed struct parses with no hook
 // and the default caps. `value_size` is 0 with no hook, at least 8 with one.
 // Each cap is a parameter; the arena's own max_bytes caps bytes.
@@ -185,17 +238,31 @@ struct dj_parsegen_parse_options
     void*                 reduce_ctx;
 };
 
-// D_PARSEGEN_PARSE_DEFAULT_NODES, _FOREST, _EMPTY_VALUES
-//   constant: the caps a zero selects.
+// 1.3.2
+// Default caps
+//   constant: the caps a zero selects, each overridable before this header is
+// included.
+
+// 1.3.2.1
+// D_PARSEGEN_PARSE_DEFAULT_NODES
+//   constant: the most stack nodes a parse may make.
 #ifndef D_PARSEGEN_PARSE_DEFAULT_NODES
 #   define D_PARSEGEN_PARSE_DEFAULT_NODES       4000000u
-#endif
+#endif  // D_PARSEGEN_PARSE_DEFAULT_NODES
+
+// 1.3.2.2
+// D_PARSEGEN_PARSE_DEFAULT_FOREST
+//   constant: the most forest nodes and families a parse may make, together.
 #ifndef D_PARSEGEN_PARSE_DEFAULT_FOREST
 #   define D_PARSEGEN_PARSE_DEFAULT_FOREST      8000000u
-#endif
+#endif  // D_PARSEGEN_PARSE_DEFAULT_FOREST
+
+// 1.3.2.3
+// D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
+//   constant: the most values one symbol's empty derivation may take.
 #ifndef D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 #   define D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES 64u
-#endif
+#endif  // D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 
 
 //==============================================================================
@@ -205,6 +272,7 @@ struct dj_parsegen_parse_options
 
 // 2.1    Nodes and families
 //------------------------------------------------------------------------------
+// 2.1.1
 // dj_parsegen_parse_status
 //   enum: how a parse ended.
 enum dj_parsegen_parse_status
@@ -214,13 +282,26 @@ enum dj_parsegen_parse_status
     D_PARSEGEN_PARSE_LIMIT  = 2
 };
 
-// D_PARSEGEN_FOREST_LEAF, _EMPTY, _TOP
-//   flag: a node is a terminal's leaf (with `edge`), an empty derivation
-// shared by every position, or the forest's top node.
+// 2.1.2
+// Node flags
+//   flag: what a forest node's flags say.
+
+// 2.1.2.1
+// D_PARSEGEN_FOREST_LEAF
+//   flag: the node is a terminal's leaf, and `edge` is its lattice edge.
 #define D_PARSEGEN_FOREST_LEAF          0x01u
+
+// 2.1.2.2
+// D_PARSEGEN_FOREST_EMPTY
+//   flag: the node is an empty derivation, shared by every position.
 #define D_PARSEGEN_FOREST_EMPTY         0x02u
+
+// 2.1.2.3
+// D_PARSEGEN_FOREST_TOP
+//   flag: the node is the forest's top node.
 #define D_PARSEGEN_FOREST_TOP           0x04u
 
+// 2.1.3
 // dj_parsegen_forest_node
 //   struct: a symbol over a span with a value. A leaf's `edge` is its
 // lattice edge and `cost` the edge's with any skip before it; an inner
@@ -240,6 +321,7 @@ struct dj_parsegen_forest_node
     uint64_t cost;
 };
 
+// 2.1.4
 // dj_parsegen_forest_family
 //   struct: one way a node was derived: a production, its children in
 // `children` from `first_child`, and the cost its reduction added. The top
@@ -256,6 +338,7 @@ struct dj_parsegen_forest_family
 
 // 2.2    dj_parsegen_stacks
 //------------------------------------------------------------------------------
+// 2.2.1
 // dj_parsegen_stack_node
 //   struct: a node of the stacks a failed parse left: an LR state at a
 // position, and its edges back, `edge_count` of the stacks' edges from
@@ -268,6 +351,7 @@ struct dj_parsegen_stack_node
     uint32_t edge_count;
 };
 
+// 2.2.2
 // dj_parsegen_stack_edge
 //   struct: an edge back from a stack node: the forest node it is labelled
 // with - what was read between the two nodes, with its value - and the older
@@ -278,6 +362,7 @@ struct dj_parsegen_stack_edge
     uint32_t target;
 };
 
+// 2.2.3
 // dj_parsegen_stacks
 //   struct: the stacks alive where a failed parse stopped, after the
 // reductions its expected set runs. The first `top_count` nodes are those at
@@ -299,36 +384,36 @@ struct dj_parsegen_stacks
 
 // 2.3    dj_parsegen_forest
 //------------------------------------------------------------------------------
+// dj_parsegen_forest
 //   struct: a parse's result. `top` is the top node when the status is OK.
 // On failure `furthest` is the furthest position the parse was alive at,
 // `expected` the terminals that could have come there, `$end` included
 // where the input could have stopped, and `stacks` the stacks alive there,
 // whose edges are labelled with this forest's nodes. `steps` counts the
-// parse's work,
-// for the linear-time check. `cyclic` is 1 when a derivation from the top
-// reaches a node again - a grammar where a symbol derives itself - and the
-// input has infinitely many parses.
+// parse's work, for the linear-time check. `cyclic` is 1 when a derivation
+// from the top reaches a node again - a grammar where a symbol derives
+// itself - and the input has infinitely many parses.
 struct dj_parsegen_forest
 {
-    const struct dj_parsegen_tables*       tables;
-    const struct dj_parsegen_lattice*      lattice;
-    const struct dj_parsegen_forest_node*  nodes;
-    uint32_t                               node_count;
-    uint32_t                               family_count;
+    const struct dj_parsegen_tables*        tables;
+    const struct dj_parsegen_lattice*       lattice;
+    const struct dj_parsegen_forest_node*   nodes;
+    uint32_t                                node_count;
+    uint32_t                                family_count;
     const struct dj_parsegen_forest_family* families;
-    const uint32_t*                        children;
-    const unsigned char*                   values;
-    uint32_t                               value_size;
-    uint32_t                               status;
-    uint32_t                               top;
-    uint32_t                               furthest;
-    struct dj_parsegen_termset             expected;
-    struct dj_parsegen_stacks              stacks;
-    uint64_t                               steps;
-    uint32_t                               stack_nodes;
-    uint32_t                               stack_edges;
-    uint32_t                               cyclic;
-    uint32_t                               reserved;
+    const uint32_t*                         children;
+    const unsigned char*                    values;
+    uint32_t                                value_size;
+    uint32_t                                status;
+    uint32_t                                top;
+    uint32_t                                furthest;
+    struct dj_parsegen_termset              expected;
+    struct dj_parsegen_stacks               stacks;
+    uint64_t                                steps;
+    uint32_t                                stack_nodes;
+    uint32_t                                stack_edges;
+    uint32_t                                cyclic;
+    uint32_t                                reserved;
 };
 
 
@@ -339,6 +424,7 @@ struct dj_parsegen_forest
 
 // 3.1    dj_parsegen_semiring
 //------------------------------------------------------------------------------
+// dj_parsegen_semiring
 //   struct: a caller's semiring: values of `size` bytes, its zero and
 // one, sum and product, and the weight of a leaf and of a family (each may
 // be NULL for one). Evaluation is over an acyclic forest.
@@ -354,12 +440,13 @@ struct dj_parsegen_semiring
                       uint32_t _node, void* _out);
     void      (*family)(void* _ctx, const struct dj_parsegen_forest* _forest,
                         uint32_t _family, void* _out);
-    void*       ctx;
+    void* ctx;
 };
 
 
 // 3.2    dj_parsegen_kbest
 //------------------------------------------------------------------------------
+// dj_parsegen_kbest
 //   struct: lazy k-best over a forest (Huang and Chiang's third algorithm):
 // derivations are found in order of cost, ties broken by priority and then
 // by production order, only as far as they are asked for. A derivation of
@@ -384,7 +471,7 @@ D_EXTERN_C_BEGIN
 
 // 4.1    Parsing
 //------------------------------------------------------------------------------
-//   Both return 0 with the forest filled - its status says whether anything
+//   both return 0 with the forest filled - its status says whether anything
 // parsed - or -1 on an invalid argument or input, reported.
 /**
  * @brief Parses a lattice with tables: RNGLR, with the extensions glr.c's
@@ -404,7 +491,9 @@ D_EXTERN_C_BEGIN
  * @return 0 with the forest filled - its status says whether anything parsed -
  *         or -1 on an invalid argument or input.
  */
-D_NODISCARD int d_parsegen_parse(
+D_NODISCARD
+int
+d_parsegen_parse(
     const struct dj_parsegen_tables*        _tables,
     const struct dj_parsegen_lattice*       _lattice,
     const struct dj_parsegen_parse_options* _options,
@@ -412,6 +501,7 @@ D_NODISCARD int d_parsegen_parse(
     struct dj_parsegen_forest*              _forest,
     struct dj_parse_diag_sink*              _diag
 );
+
 /**
  * @brief Parses bytes with tables made from a byte grammar: the lattice of the
  *        bytes' terminals, one edge per byte, positions 0 to `_length`.
@@ -428,7 +518,9 @@ D_NODISCARD int d_parsegen_parse(
  * @param[in,out] _diag     as d_parsegen_parse's.
  * @return As d_parsegen_parse.
  */
-D_NODISCARD int d_parsegen_parse_bytes(
+D_NODISCARD
+int
+d_parsegen_parse_bytes(
     const struct dj_parsegen_tables*        _tables,
     const void*                             _bytes,
     size_t                                  _length,
@@ -448,10 +540,12 @@ D_NODISCARD int d_parsegen_parse_bytes(
  * @return Its value's bytes, or NULL when the parse had no values or the node
  *         is not the forest's.
  */
-const void* d_parsegen_forest_value(
+const void*
+d_parsegen_forest_value(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _node
 );
+
 /**
  * @brief One child of a family.
  *
@@ -460,11 +554,13 @@ const void* d_parsegen_forest_value(
  * @param[in] _index   which child.
  * @return The child node, or D_PARSEGEN_LR_NONE when there is no such child.
  */
-uint32_t d_parsegen_forest_child(
+uint32_t
+d_parsegen_forest_child(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _family,
     uint32_t                         _index
 );
+
 /**
  * @brief The handle of a family's production: what the grammar's author tagged
  *        the alternative with.
@@ -474,10 +570,12 @@ uint32_t d_parsegen_forest_child(
  * @return The handle, or D_PARSEGEN_NO_HANDLE when the production has none or
  *         the family is the top node's.
  */
-uint32_t d_parsegen_forest_handle(
+uint32_t
+d_parsegen_forest_handle(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _family
 );
+
 /**
  * @brief An edge back from a node of a failed parse's stacks: the node it
  *        leads to, and what it is labelled with.
@@ -490,12 +588,14 @@ uint32_t d_parsegen_forest_handle(
  * @return The stack node it leads to, or D_PARSEGEN_LR_NONE when there is no
  *         such edge.
  */
-uint32_t d_parsegen_forest_stack_edge(
+uint32_t
+d_parsegen_forest_stack_edge(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _node,
     uint32_t                         _index,
     uint32_t*                        _label
 );
+
 /**
  * @brief Whether the forest has infinitely many parses: a derivation from the
  *        top reaches a node again.
@@ -503,7 +603,8 @@ uint32_t d_parsegen_forest_stack_edge(
  * @param[in] _forest  the forest; may be NULL.
  * @return 1 if it does; 0 otherwise.
  */
-int d_parsegen_forest_cyclic(
+int
+d_parsegen_forest_cyclic(
     const struct dj_parsegen_forest* _forest
 );
 
@@ -515,9 +616,11 @@ int d_parsegen_forest_cyclic(
  * @param[in] _forest  the forest; may be NULL.
  * @return 1 if it parsed; 0 otherwise.
  */
-int d_parsegen_forest_recognized(
+int
+d_parsegen_forest_recognized(
     const struct dj_parsegen_forest* _forest
 );
+
 /**
  * @brief The counting semiring: how many parses the forest holds, so that
  *        ambiguity is a number.
@@ -530,12 +633,15 @@ int d_parsegen_forest_recognized(
  *                           NULL.
  * @return 0 on success; -1 on a bad argument or when the arena refused.
  */
-D_NODISCARD int d_parsegen_forest_count(
+D_NODISCARD
+int
+d_parsegen_forest_count(
     const struct dj_parsegen_forest* _forest,
     struct dj_arena*                 _arena,
     uint64_t*                        _count,
     int*                             _infinite
 );
+
 /**
  * @brief A caller's semiring over the forest: a leaf's weight, a family's
  *        weight times its children's values, and a node's value the sum over
@@ -550,12 +656,15 @@ D_NODISCARD int d_parsegen_forest_count(
  * @return 0 on success; -1 on a bad argument, a cyclic forest, or when the
  *         arena refused.
  */
-D_NODISCARD int d_parsegen_forest_evaluate(
+D_NODISCARD
+int
+d_parsegen_forest_evaluate(
     const struct dj_parsegen_forest*   _forest,
     const struct dj_parsegen_semiring* _semiring,
     struct dj_arena*                   _arena,
     void*                              _out
 );
+
 /**
  * @brief Sets up lazy k-best over a forest that parsed and is acyclic, finding
  *        each node's best derivation, children first.
@@ -567,11 +676,14 @@ D_NODISCARD int d_parsegen_forest_evaluate(
  * @return 0 on success; -1 on a bad argument, a forest that did not parse or is
  *         cyclic, or when the arena refused.
  */
-D_NODISCARD int d_parsegen_kbest_init(
+D_NODISCARD
+int
+d_parsegen_kbest_init(
     struct dj_parsegen_kbest*        _kbest,
     const struct dj_parsegen_forest* _forest,
     struct dj_arena*                 _arena
 );
+
 /**
  * @brief A node's derivation of a rank: the best is rank 0.
  *
@@ -584,12 +696,15 @@ D_NODISCARD int d_parsegen_kbest_init(
  * @return 1 if the node has a derivation of that rank; 0 if it has fewer; -1 on
  *         a bad argument or when the arena refused.
  */
-D_NODISCARD int d_parsegen_kbest_get(
+D_NODISCARD
+int
+d_parsegen_kbest_get(
     struct dj_parsegen_kbest* _kbest,
     uint32_t                  _node,
     uint32_t                  _rank,
     uint64_t*                 _cost
 );
+
 /**
  * @brief The family of a node's derivation of a rank, found already.
  *
@@ -598,11 +713,13 @@ D_NODISCARD int d_parsegen_kbest_get(
  * @param[in]     _rank   the rank.
  * @return The family, or D_PARSEGEN_LR_NONE for a leaf or a rank not found.
  */
-uint32_t d_parsegen_kbest_family(
+uint32_t
+d_parsegen_kbest_family(
     struct dj_parsegen_kbest* _kbest,
     uint32_t                  _node,
     uint32_t                  _rank
 );
+
 /**
  * @brief The rank of a child in a node's derivation of a rank, found already:
  *        with d_parsegen_forest_child for the child itself, it walks the
@@ -614,7 +731,8 @@ uint32_t d_parsegen_kbest_family(
  * @param[in]     _index  which child.
  * @return The child's rank, or D_PARSEGEN_LR_NONE when there is no such child.
  */
-uint32_t d_parsegen_kbest_child(
+uint32_t
+d_parsegen_kbest_child(
     struct dj_parsegen_kbest* _kbest,
     uint32_t                  _node,
     uint32_t                  _rank,

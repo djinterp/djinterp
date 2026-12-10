@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -18,9 +18,10 @@ TABLE OF CONTENTS
 =================
 1.  THE FAKE
     --------
-    1.  dj_tests_ftp_fake
-    2.  g_ftp_fake
-    3.  d_tests_ftp_fake_on
+    1.  Its parts
+         1.  dj_tests_ftp_fake
+         2.  g_ftp_fake
+         3.  d_tests_ftp_fake_on
 */
 
 #ifndef DJINTERP_NET_FTP_FTP_TESTS_FAKE_H
@@ -30,9 +31,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"                       // framework root
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"   // dj_ftp_connection
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_error
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // dj_ftp_connection
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
 
 
 D_EXTERN_C_BEGIN
@@ -42,7 +43,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE FAKE
 //==============================================================================
 
-// 1.1
+
+// 1.1    Its parts
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_tests_ftp_fake
 //   struct: the script, and what the fake was sent.
 struct dj_tests_ftp_fake
@@ -56,18 +60,19 @@ struct dj_tests_ftp_fake
     bool             stalls;
 };
 
-// 1.2
+// 1.1.2
 // g_ftp_fake
 //   variable: the one script, which a test may adjust after
 // d_tests_ftp_fake_on and read back.
 extern struct dj_tests_ftp_fake g_ftp_fake;
 
-// 1.3
+// 1.1.3
 // d_tests_ftp_fake_on
 //   function: scripts the fake afresh - `_in` to read, then `_read_error`;
 // writes of at most `_limit` bytes, or failing with `_write_error` - and
 // puts `_connection`, zeroed, over it.
-void d_tests_ftp_fake_on(
+void
+d_tests_ftp_fake_on(
     struct dj_ftp_connection* _connection,
     const char*               _in,
     enum dj_net_error         _read_error,

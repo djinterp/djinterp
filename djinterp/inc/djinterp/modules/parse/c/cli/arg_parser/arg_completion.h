@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -82,9 +82,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMPLETION_H 1
 
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
-#include "./arg_common.h"                    // knobs, statuses, records
+#include "../../../../../c/djinterp.h"          // framework root
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "./arg_common.h"                       // knobs, statuses, records
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
 
@@ -115,14 +115,28 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.2.1
 // d_arg_shell_from_name / d_arg_shell_name
-//   lookups: from_name reads "bash", "zsh", "fish", "powershell" or "pwsh",
-// without regard to ASCII case, as a dj_arg_shell value, and anything else as
-// -1; name gives a shell's name as from_name reads it ("powershell" for
-// PowerShell), and "" for anything else. Neither allocates nor fails.
-D_ARG_PARSER_API int d_arg_shell_from_name(
+/**
+ * @brief The shell a name names: "bash", "zsh", "fish", "powershell" or "pwsh",
+ *        without regard to ASCII case.
+ *
+ * @param[in] _name  the name.
+ * @return a dj_arg_shell value, or -1 for anything else.
+ */
+D_ARG_PARSER_API
+int
+d_arg_shell_from_name(
     struct dj_pack_text _name
 );
-D_ARG_PARSER_API const char* d_arg_shell_name(
+
+/**
+ * @brief A shell's name, as d_arg_shell_from_name reads it.
+ *
+ * @param[in] _shell  a dj_arg_shell value.
+ * @return the name, "powershell" for PowerShell, or "" for anything else.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_shell_name(
     int _shell
 );
 
@@ -149,9 +163,9 @@ D_ARG_PARSER_API const char* d_arg_shell_name(
  *
  * @param[in] _command  the command, usually a parser's root.
  * @param[in] _shell    a dj_arg_shell value.
- * @param[in] _program  the name the shell runs the program by; empty for
- *                      the last component of the command's name - after
- *                      its last `/` or `\` - less any ".exe".
+ * @param[in] _program  the name the shell runs the program by; empty for the
+ *                      last component of the command's name - after its last
+ *                      `/` or `\` - less any ".exe".
  * @param[in] _sink     where the script goes, written at once.
  * @return D_ARG_OK when written; D_ARG_ERROR_FILE when the sink refused the
  *         text; D_ARG_ERROR_OUT_OF_MEMORY when it could not be built; the
@@ -159,7 +173,9 @@ D_ARG_PARSER_API const char* d_arg_shell_name(
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL command, an unknown shell, or
  *         no name to complete.
  */
-D_ARG_PARSER_API int d_arg_completion_script(
+D_ARG_PARSER_API
+int
+d_arg_completion_script(
     const struct dj_arg_command* _command,
     int                          _shell,
     struct dj_pack_text          _program,
@@ -189,16 +205,17 @@ D_ARG_PARSER_API int d_arg_completion_script(
  *       moved.
  *
  * @param[in,out] _parser       the parser.
- * @param[in]     _names        the option's names, as
- *                              d_arg_command_add_option takes them; NULL or
- *                              "" removes the option.
+ * @param[in]     _names        the option's names, as d_arg_command_add_option
+ *                              takes them; NULL or "" removes the option.
  * @param[in]     _description  the help text, copied; NULL for "Print a
- *                              completion script for a shell (bash, zsh,
- *                              fish or powershell) and exit".
+ *                              completion script for a shell (bash, zsh, fish
+ *                              or powershell) and exit".
  * @return the option, owned by the root; NULL when removed, or on failure,
  *         as d_arg_command_add_option.
  */
-D_ARG_PARSER_API struct dj_arg_option* d_arg_parser_set_completion_flag(
+D_ARG_PARSER_API
+struct dj_arg_option*
+d_arg_parser_set_completion_flag(
     struct dj_arg_parser* _parser,
     const char*           _names,
     const char*           _description

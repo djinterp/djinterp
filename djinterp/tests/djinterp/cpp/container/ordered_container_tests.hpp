@@ -51,7 +51,7 @@
 #include "../../../../inc/djinterp/cpp/container/ordered_container.hpp"                    // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
 #endif
 
 
@@ -63,7 +63,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the spec provider needs
-// dt::module_spec even in spec mode, so the alias is unconditional.
+// dt::DModuleSpec even in spec mode, so the alias is unconditional.
 namespace dt = ::djinterp::test;
 
 
@@ -307,15 +307,15 @@ bool tests_ordered_algorithms_gating();
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec ordered_container_spec()
+dt::DModuleSpec ordered_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "ordered_container",
         "The ORDER axis (positional identity): the re-exported order verdict, "
         "the ordered_base CRTP order operations, and the free order "
         "algorithms.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classifiers",
                 "the re-exported order verdict - the headline correction that "
                 "positional identity excludes every associative container.",
@@ -337,7 +337,7 @@ dt::module_spec ordered_container_spec()
                       &tests_ordered_unordered_predicate },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "base",
                 "the ordered_base CRTP order operations, read and mutating, "
                 "over a vector- and an array-backed derived container.",
@@ -392,7 +392,7 @@ dt::module_spec ordered_container_spec()
                       &tests_ordered_storage_agnostic },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "algorithms",
                 "the free order algorithms and the enable_if guard that "
                 "admits "

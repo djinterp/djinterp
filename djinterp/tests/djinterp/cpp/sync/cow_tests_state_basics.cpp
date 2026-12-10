@@ -22,7 +22,7 @@
 // the
 // policy; `concurrency_strategy_tag` is the fast path that
 // concurrency_strategy_traits.hpp reads to classify the type as copy-on-write.
-// That tag is cow_strategy_tag, from concurrency_strategy_tags.hpp - so this is
+// That tag is DCowStrategyTag, from concurrency_strategy_tags.hpp - so this is
 // the seam where the two headers meet, and the test that holds it shut.
 
 // djinterp
@@ -139,7 +139,7 @@ tests_state_is_not_movable
   - is_move_constructible and is_move_assignable are both false
   - for two independent reasons, either of which alone would settle it:
     declaring the deleted copy suppressed the implicit moves, AND the members
-    (a mutex, and an atomic_version whose copy is deleted) are not movable
+    (a mutex, and an DAtomicVersion whose copy is deleted) are not movable
     anyway
   So a DCowState cannot be returned from a factory, stored by value in a vector,
   or held in a type that wants to be movable.  It must be constructed where it
@@ -153,7 +153,7 @@ bool tests_state_is_not_movable()
 
     // the version stamp alone would have been enough
     D_CONSTEXPR bool the_version_is_pinned_too =
-        !std::is_copy_constructible<atomic_version>::value;
+        !std::is_copy_constructible<DAtomicVersion>::value;
 
     static_assert(no_move, "a cow_state must not be movable");
 
@@ -172,16 +172,16 @@ tests_state_exposes_its_policy_aliases
 bool tests_state_exposes_its_policy_aliases()
 {
     D_CONSTEXPR bool policy_is_remembered =
-        ( std::is_same<DCowState<int, exclusive_lock_policy>::lock_policy_type,
-                       exclusive_lock_policy>::value &&
-          std::is_same<DCowState<int, null_lock_policy>::lock_policy_type,
-                       null_lock_policy>::value );
+        ( std::is_same<DCowState<int, DExclusiveLockPolicy>::lock_policy_type,
+                       DExclusiveLockPolicy>::value &&
+          std::is_same<DCowState<int, DNullLockPolicy>::lock_policy_type,
+                       DNullLockPolicy>::value );
 
     D_CONSTEXPR bool mutex_is_forwarded =
-        ( std::is_same<DCowState<int, exclusive_lock_policy>::mutex_type,
-                       exclusive_lock_policy::mutex_type>::value &&
-          std::is_same<DCowState<int, null_lock_policy>::mutex_type,
-                       no_op_mutex>::value );
+        ( std::is_same<DCowState<int, DExclusiveLockPolicy>::mutex_type,
+                       DExclusiveLockPolicy::mutex_type>::value &&
+          std::is_same<DCowState<int, DNullLockPolicy>::mutex_type,
+                       DNoOpMutex>::value );
 
     static_assert(policy_is_remembered && mutex_is_forwarded,
                   "cow_state must publish its policy and its mutex type");
@@ -205,13 +205,13 @@ bool tests_state_marks_itself_with_cow_state_type()
         ( std::is_same<DCowState<int>::cow_state_type,
                        DCowState<int> >::value &&
           std::is_same<DCowState<tracked,
-          exclusive_lock_policy>::cow_state_type,
-                       DCowState<tracked, exclusive_lock_policy> >::value );
+          DExclusiveLockPolicy>::cow_state_type,
+                       DCowState<tracked, DExclusiveLockPolicy> >::value );
 
     // and two different instantiations are two different markers
     D_CONSTEXPR bool the_marker_is_specific =
-        !std::is_same<DCowState<int, null_lock_policy>::cow_state_type,
-                      DCowState<int, exclusive_lock_policy> >::value;
+        !std::is_same<DCowState<int, DNullLockPolicy>::cow_state_type,
+                      DCowState<int, DExclusiveLockPolicy> >::value;
 
     static_assert(names_itself,
                   "cow_state's self-marker must name cow_state");
@@ -223,7 +223,7 @@ bool tests_state_marks_itself_with_cow_state_type()
 tests_state_declares_the_cow_strategy_tag
   the seam between this header and concurrency_strategy_tags.hpp.
   Tests the following:
-  - DCowState::concurrency_strategy_tag IS cow_strategy_tag - not rcu, not
+  - DCowState::concurrency_strategy_tag IS DCowStrategyTag - not rcu, not
     locked, not a tag of its own invention
   - the alias is PUBLIC, which it must be: the trait layer's fast path reads it
     by name, and a private alias would be invisible to it
@@ -236,22 +236,22 @@ bool tests_state_declares_the_cow_strategy_tag()
 {
     D_CONSTEXPR bool tagged_cow =
         ( std::is_same<DCowState<int>::concurrency_strategy_tag,
-                       cow_strategy_tag>::value &&
+                       DCowStrategyTag>::value &&
           std::is_same<
-              DCowState<int, null_lock_policy>::concurrency_strategy_tag,
-              cow_strategy_tag>::value          &&
+              DCowState<int, DNullLockPolicy>::concurrency_strategy_tag,
+              DCowStrategyTag>::value          &&
           std::is_same<
               DCowState<tracked,
-              exclusive_lock_policy>::concurrency_strategy_tag,
-              cow_strategy_tag>::value );
+              DExclusiveLockPolicy>::concurrency_strategy_tag,
+              DCowStrategyTag>::value );
 
     D_CONSTEXPR bool not_some_other_tag =
         ( !std::is_same<DCowState<int>::concurrency_strategy_tag,
-                        locked_strategy_tag>::value &&
+                        DLockedStrategyTag>::value &&
           !std::is_same<DCowState<int>::concurrency_strategy_tag,
-                        rcu_strategy_tag>::value    &&
+                        DRcuStrategyTag>::value    &&
           !std::is_same<DCowState<int>::concurrency_strategy_tag,
-                        none_strategy_tag>::value );
+                        DNoneStrategyTag>::value );
 
     static_assert(tagged_cow,
                   "cow_state must declare the cow strategy tag");
@@ -336,7 +336,7 @@ tests_state_exposes_its_mutex
 */
 bool tests_state_exposes_its_mutex()
 {
-    typedef DCowState<int, exclusive_lock_policy> state_type;
+    typedef DCowState<int, DExclusiveLockPolicy> state_type;
 
     const state_type state(1);
 
@@ -366,9 +366,9 @@ bool tests_state_exposes_its_mutex()
 
 /*
 tests_state_defaults_to_the_default_policy
-  DCowState<T> is DCowState<T, default_lock_policy>.
+  DCowState<T> is DCowState<T, DDefaultLockPolicy>.
   Tests the following:
-  - the second template parameter defaults to default_lock_policy
+  - the second template parameter defaults to DDefaultLockPolicy
   - so an unqualified DCowState<T> gets the most capable policy the standard
     allows: shared at C++17 and above, exclusive below
 */
@@ -376,10 +376,10 @@ bool tests_state_defaults_to_the_default_policy()
 {
     D_CONSTEXPR bool defaulted =
         std::is_same<DCowState<int>,
-                     DCowState<int, default_lock_policy> >::value;
+                     DCowState<int, DDefaultLockPolicy> >::value;
 
     static_assert(defaulted,
-                  "cow_state must default to default_lock_policy");
+                  "cow_state must default to DDefaultLockPolicy");
 
     return defaulted;
 }

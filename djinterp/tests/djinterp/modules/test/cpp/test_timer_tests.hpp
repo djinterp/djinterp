@@ -46,7 +46,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -77,7 +77,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -232,15 +232,15 @@ bool tests_test_timer_event_unbind();
 // =========================================================================
 
 inline
-dt::module_spec timer_spec()
+dt::DModuleSpec timer_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_timer",
         "test_timer.hpp - the generic timer as DTest's, with elapsed_ms() for "
         "reports, and test_timer_event.hpp's handlers timing the span between "
         "two events, driven over a deterministic fake clock.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "The generic timer's constructors, as the test timer's.",
                 {
@@ -252,7 +252,7 @@ dt::module_spec timer_spec()
                       &tests_test_timer_max_ctor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "operations",
                 "start / stop / reset / reset_all.",
                 {
@@ -277,7 +277,7 @@ dt::module_spec timer_spec()
                       &tests_test_timer_reset_all_recurses },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "accessors",
                 "elapsed / max / has_max / running / expired / remaining.",
                 {
@@ -301,7 +301,7 @@ dt::module_spec timer_spec()
                       "clamped at zero", &tests_test_timer_remaining },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "reports",
                 "DTest's addition: milliseconds for reports.",
                 {
@@ -310,7 +310,7 @@ dt::module_spec timer_spec()
                       &tests_test_timer_elapsed_ms },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "event",
                 "test_timer_event.hpp: start and stop handlers timing a span "
                 "between two events.",

@@ -72,7 +72,7 @@
 #include "../../../../inc/djinterp/cpp/meta/passthrough.hpp"                      // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -244,9 +244,9 @@ bool tests_concept_constrains_overload_resolution();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::module_spec passthrough_spec()
+dt::DModuleSpec passthrough_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "passthrough",
         "The passthrough opt-in: an empty inheritable base passthrough_marker, "
         "the unary trait is_passthrough<T> = std::is_base_of<passthrough_marker, "
@@ -260,7 +260,7 @@ dt::module_spec passthrough_spec()
         "requires a complete derived type, so incomplete types are documented "
         "as a hard-error precondition rather than probed.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "marker",
                 "passthrough_marker and the core of is_passthrough: the marker "
                 "is an empty, inheritable base; a direct public inheritor is a "
@@ -291,7 +291,7 @@ dt::module_spec passthrough_spec()
                       &tests_marker_variable_companion_agrees },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "semantics",
                 "The behaviour is_passthrough inherits from clean_t and "
                 "std::is_base_of: cv-ref stripping, transitive inheritance, "
@@ -332,7 +332,7 @@ dt::module_spec passthrough_spec()
                 }
             },
 #if defined(__cpp_concepts)
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concept",
                 "The C++20 Passthrough concept: the capital-letter face of "
                 "is_passthrough_v, its agreement with the trait, and its "

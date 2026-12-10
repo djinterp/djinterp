@@ -18,16 +18,16 @@ using namespace djinterp::test;
 
 int main()
 {
-    test_report rep;
+    DTestReport rep;
     rep.title = "Nightly"; rep.subtitle = "build 4412"; rep.author = "teer";
     rep.description = "Regression sweep over <core> & util.";
-    report_module m; m.name = "meta"; m.description = "type traits";
-    report_unit u; u.name = "trait_detect"; u.description = "detection idiom";
-    u.checks.push_back({"detects member", test_status::passed,
+    DReportModule m; m.name = "meta"; m.description = "type traits";
+    DReportUnit u; u.name = "trait_detect"; u.description = "detection idiom";
+    u.checks.push_back({"detects member", DTestStatus::passed,
                         "has_member<T>::value", "true", "true"});
-    u.checks.push_back({"rejects absent", test_status::failed,
+    u.checks.push_back({"rejects absent", DTestStatus::failed,
                         "has_member<U>::value", "false", "true"});
-    u.checks.push_back({"bare leaf", test_status::skipped, "", "", ""});
+    u.checks.push_back({"bare leaf", DTestStatus::skipped, "", "", ""});
     m.units.push_back(u);
     rep.modules.push_back(m);
 

@@ -62,11 +62,34 @@
 *   Requires: parsegen/c/feature.h, parse/c/charset.h, parse/c/pool.h,
 *             parse/c/diagnostic.h.
 *
+* HOW TO USE
+* ----------
+*   Initialise a grammar empty (d_parsegen_grammar_init) or over storage it owns
+* (d_parsegen_grammar_init_heap), build expressions with d_parsegen_empty
+* through d_parsegen_action, and declare rules with d_parsegen_rule_add, or with
+* d_parsegen_rule_define and d_parsegen_rule_extend under a source from
+* d_parsegen_grammar_source. Then d_parsegen_grammar_resolve binds the
+* references and d_parsegen_grammar_verify checks the whole;
+* d_parsegen_grammar_hash and d_parsegen_grammar_render give its identity and
+* its text. Release a heap grammar with d_parsegen_grammar_release.
+*
+* OPTIONS
+* -------
+*   None at run time: what a grammar holds is what was built into it.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSEGEN_GRAMMAR_HEAP, with parse's pool heap, compiles the heap
+* grammar, sized from D_PARSEGEN_GRAMMAR_DEFAULT_NODES and
+* D_PARSEGEN_GRAMMAR_DEFAULT_RULES (cfg_parsegen.h). D_PARSEGEN_MAX_DEPTH bounds
+* how deeply expressions nest. The header declares only where the build has a
+* 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/grammar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -91,12 +114,25 @@ TABLE OF CONTENTS
     1.  The rule
          1.  dj_parsegen_rule
          2.  Rule flags
+              1.  D_PARSEGEN_RULE_EXPORTED
+              2.  D_PARSEGEN_RULE_INLINE
+              3.  D_PARSEGEN_RULE_OPEN
+              4.  D_PARSEGEN_RULE_SEALED
+              5.  D_PARSEGEN_RULE_GENERATED
+              6.  D_PARSEGEN_RULE_PENDING
+              7.  D_PARSEGEN_RULE_CAPTURE
     2.  Sources and declarations
          1.  dj_parsegen_source
          2.  dj_parsegen_expect
     3.  The container
          1.  dj_parsegen_grammar
          2.  Grammar flags
+              1.  D_PARSEGEN_GRAMMAR_OWNS_NODES
+              2.  D_PARSEGEN_GRAMMAR_OWNS_RULES
+              3.  D_PARSEGEN_GRAMMAR_RESOLVED
+              4.  D_PARSEGEN_GRAMMAR_VERIFIED
+              5.  D_PARSEGEN_GRAMMAR_OWNS_TABLES
+              6.  D_PARSEGEN_GRAMMAR_LOWERED
     4.  Diagnostic codes
          1.  dj_parsegen_grammar_diag
 3.  OPERATIONS
@@ -118,8 +154,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                    // size_t, NULL
 // djinterp
-#include "../../parse/c/charset.h" // dj_parse_charset, the class terminal
-#include "../../parse/c/diagnostic.h" // the channel resolution and
+#include "../../parse/c/charset.h"  // dj_parse_charset, the class terminal
+#include "../../parse/c/diagnostic.h"  // the channel resolution and
                                        // verification report through
 #include "../../parse/c/pool.h"   // dj_parse_pool, names and literals
 #include "./feature.h"                 // dj_parsegen_features, and the
@@ -171,7 +207,7 @@ TABLE OF CONTENTS
 // deeper rather than letting a walker exhaust the stack.
 #ifndef D_PARSEGEN_MAX_DEPTH
 #   define D_PARSEGEN_MAX_DEPTH     256u
-#endif
+#endif  // D_PARSEGEN_MAX_DEPTH
 
 
 // 1.2    Node kinds
@@ -254,10 +290,10 @@ enum dj_parsegen_arity
 // makes one level down.
 struct dj_parsegen_node_info
 {
-    const char*         name;
-    uint8_t             arity;
-    uint8_t             precedence;
-    uint8_t             reserved[2];
+    const char*          name;
+    uint8_t              arity;
+    uint8_t              precedence;
+    uint8_t              reserved[2];
     dj_parsegen_features implies;
 };
 
@@ -285,29 +321,44 @@ struct dj_parsegen_rule
 };
 
 // 2.1.2
+// Rule flags
+
+// 2.1.2.1
 // D_PARSEGEN_RULE_EXPORTED
 //   constant: this rule is part of the grammar's public surface and must
 // survive a pass that would otherwise inline or drop it.
 #define D_PARSEGEN_RULE_EXPORTED    0x0001u
+
+// 2.1.2.2
 // D_PARSEGEN_RULE_INLINE
 //   constant: a hint that this rule exists for readability and may be expanded
 // at its use sites. A hint, never an obligation.
 #define D_PARSEGEN_RULE_INLINE      0x0002u
+
+// 2.1.2.3
 // D_PARSEGEN_RULE_OPEN
 //   constant: another source may add alternatives to this rule.
 #define D_PARSEGEN_RULE_OPEN        0x0004u
+
+// 2.1.2.4
 // D_PARSEGEN_RULE_SEALED
 //   constant: no source may add alternatives to this rule, its own included.
 // Neither bit: only the source that defined it may.
 #define D_PARSEGEN_RULE_SEALED      0x0008u
+
+// 2.1.2.5
 // D_PARSEGEN_RULE_GENERATED
 //   constant: a pass made this rule for itself - a lowering's helper - so it
 // has no counterpart in any source.
 #define D_PARSEGEN_RULE_GENERATED   0x0010u
+
+// 2.1.2.6
 // D_PARSEGEN_RULE_PENDING
 //   constant: alternatives were added to this rule before any source defined
 // it. A composed grammar with a pending rule left is refused.
 #define D_PARSEGEN_RULE_PENDING     0x0020u
+
+// 2.1.2.7
 // D_PARSEGEN_RULE_CAPTURE
 //   constant: a lowering made this rule for a capture; the capture's tag and
 // name ride on the rule's one production's handle node.
@@ -361,50 +412,63 @@ struct dj_parsegen_expect
 // D_PARSE_POOL_NONE.
 struct dj_parsegen_grammar
 {
-    struct dj_parsegen_node* nodes;
-    uint32_t                node_count;
-    uint32_t                node_capacity;
-    struct dj_parsegen_rule* rules;
-    uint32_t                rule_count;
-    uint32_t                rule_capacity;
-    struct dj_parse_pool     pool;
-    dj_parsegen_features     features;
-    uint32_t                start;
-    uint32_t                notation;
-    uint32_t                origin_offset;
-    uint32_t                origin_length;
-    uint8_t                 flags;
-    uint8_t                 reserved[3];
-    uint32_t*               terminals;
-    uint32_t                terminal_count;
-    uint32_t                terminal_capacity;
+    struct dj_parsegen_node*   nodes;
+    uint32_t                   node_count;
+    uint32_t                   node_capacity;
+    struct dj_parsegen_rule*   rules;
+    uint32_t                   rule_count;
+    uint32_t                   rule_capacity;
+    struct dj_parse_pool       pool;
+    dj_parsegen_features       features;
+    uint32_t                   start;
+    uint32_t                   notation;
+    uint32_t                   origin_offset;
+    uint32_t                   origin_length;
+    uint8_t                    flags;
+    uint8_t                    reserved[3];
+    uint32_t*                  terminals;
+    uint32_t                   terminal_count;
+    uint32_t                   terminal_capacity;
     struct dj_parsegen_source* sources;
-    uint32_t                source_count;
-    uint32_t                source_capacity;
-    uint32_t                source;
+    uint32_t                   source_count;
+    uint32_t                   source_capacity;
+    uint32_t                   source;
     struct dj_parsegen_expect* expects;
-    uint32_t                expect_count;
-    uint32_t                expect_capacity;
-    uint32_t                bytemap;
+    uint32_t                   expect_count;
+    uint32_t                   expect_capacity;
+    uint32_t                   bytemap;
 };
 
 // 2.3.2
+// Grammar flags
+
+// 2.3.2.1
 // D_PARSEGEN_GRAMMAR_OWNS_NODES
 //   constant: the node array was allocated by the grammar.
 #define D_PARSEGEN_GRAMMAR_OWNS_NODES   0x01u
+
+// 2.3.2.2
 // D_PARSEGEN_GRAMMAR_OWNS_RULES
 //   constant: the rule array was allocated by the grammar.
 #define D_PARSEGEN_GRAMMAR_OWNS_RULES   0x02u
+
+// 2.3.2.3
 // D_PARSEGEN_GRAMMAR_RESOLVED
 //   constant: every reference has been bound to a rule since the last edit.
 // Cleared by any construction.
 #define D_PARSEGEN_GRAMMAR_RESOLVED     0x04u
+
+// 2.3.2.4
 // D_PARSEGEN_GRAMMAR_VERIFIED
 //   constant: structure has been checked since the last edit.
 #define D_PARSEGEN_GRAMMAR_VERIFIED     0x08u
+
+// 2.3.2.5
 // D_PARSEGEN_GRAMMAR_OWNS_TABLES
 //   constant: the side tables were allocated by the grammar.
 #define D_PARSEGEN_GRAMMAR_OWNS_TABLES  0x10u
+
+// 2.3.2.6
 // D_PARSEGEN_GRAMMAR_LOWERED
 //   constant: the grammar is in BNF normal form, as the lowering pass leaves
 // it. Cleared by any construction.
@@ -455,7 +519,8 @@ D_EXTERN_C_BEGIN
  *
  * @param[out] _grammar  the grammar to initialise; ignored if NULL.
  */
-void d_parsegen_grammar_init(
+void
+d_parsegen_grammar_init(
     struct dj_parsegen_grammar* _grammar
 );
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
@@ -469,7 +534,9 @@ void d_parsegen_grammar_init(
  * @param[in]  _rules    rules to reserve; 0 selects a default.
  * @return 0 on success; -1 if _grammar is NULL or an allocation was refused.
  */
-D_NODISCARD int d_parsegen_grammar_init_heap(
+D_NODISCARD
+int
+d_parsegen_grammar_init_heap(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _nodes,
     uint32_t                    _rules
@@ -480,18 +547,22 @@ D_NODISCARD int d_parsegen_grammar_init_heap(
  *
  * @param[in,out] _grammar  the grammar to empty; ignored if NULL.
  */
-void d_parsegen_grammar_reset(
+void
+d_parsegen_grammar_reset(
     struct dj_parsegen_grammar* _grammar
 );
+
 /**
  * @brief Releases any storage the grammar owns, its pool included, and leaves
  *        it empty.
  *
  * @param[in,out] _grammar  the grammar to release; ignored if NULL.
  */
-void d_parsegen_grammar_release(
+void
+d_parsegen_grammar_release(
     struct dj_parsegen_grammar* _grammar
 );
+
 /**
  * @brief Sets the source range every node built afterwards is attributed to.
  *
@@ -503,11 +574,13 @@ void d_parsegen_grammar_release(
  * @param[in]     _offset   byte offset in the grammar's source text.
  * @param[in]     _length   byte length of the range.
  */
-void d_parsegen_grammar_at(
+void
+d_parsegen_grammar_at(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _offset,
     uint32_t                    _length
 );
+
 /**
  * @brief Records which notation this grammar was read from.
  *
@@ -518,14 +591,15 @@ void d_parsegen_grammar_at(
  * @param[in,out] _grammar  the grammar to label; ignored if NULL.
  * @param[in]     _name     the notation's name; may be NULL to clear.
  */
-void d_parsegen_grammar_notation(
+void
+d_parsegen_grammar_notation(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name
 );
 
 // 3.2    Expression construction
 //------------------------------------------------------------------------------
-//   Every builder returns a node index, or D_PARSEGEN_NO_NODE on failure, and
+//   every builder returns a node index, or D_PARSEGEN_NO_NODE on failure, and
 // accumulates the capabilities its kind implies. Note that there is no neutral
 // `choice`: a frontend must say which it means, which is the one place this
 // level refuses to be convenient.
@@ -535,18 +609,22 @@ void d_parsegen_grammar_notation(
  * @param[in,out] _grammar  the grammar to build into; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_empty(
+int32_t
+d_parsegen_empty(
     struct dj_parsegen_grammar* _grammar
 );
+
 /**
  * @brief The expression matching any one symbol.
  *
  * @param[in,out] _grammar  the grammar to build into; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_any(
+int32_t
+d_parsegen_any(
     struct dj_parsegen_grammar* _grammar
 );
+
 /**
  * @brief The expression matching one symbol from a set.
  *
@@ -554,10 +632,12 @@ int32_t d_parsegen_any(
  * @param[in]     _set      the set of acceptable symbols; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_class(
+int32_t
+d_parsegen_class(
     struct dj_parsegen_grammar*    _grammar,
     const struct dj_parse_charset* _set
 );
+
 /**
  * @brief The expression matching an exact sequence of symbols.
  *
@@ -569,10 +649,12 @@ int32_t d_parsegen_class(
  * @param[in]     _text     the text to match; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_literal(
+int32_t
+d_parsegen_literal(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _text
 );
+
 /**
  * @brief A reference to a rule by name.
  *
@@ -585,10 +667,12 @@ int32_t d_parsegen_literal(
  * @param[in]     _name     the rule's name; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_ref(
+int32_t
+d_parsegen_ref(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name
 );
+
 /**
  * @brief The expression matching each of its children in order.
  *
@@ -597,11 +681,13 @@ int32_t d_parsegen_ref(
  * @param[in]     _count     how many; 1 returns that child unwrapped.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_sequence(
+int32_t
+d_parsegen_sequence(
     struct dj_parsegen_grammar* _grammar,
     const int32_t*              _children,
     uint32_t                    _count
 );
+
 /**
  * @brief The expression matching the FIRST of its children that matches,
  *        committing to it.
@@ -616,11 +702,13 @@ int32_t d_parsegen_sequence(
  * @param[in]     _count     how many; 1 returns that child unwrapped.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_ordered(
+int32_t
+d_parsegen_ordered(
     struct dj_parsegen_grammar* _grammar,
     const int32_t*              _children,
     uint32_t                    _count
 );
+
 /**
  * @brief The expression matching ANY of its children, with no priority between
  *        them.
@@ -635,11 +723,13 @@ int32_t d_parsegen_ordered(
  * @param[in]     _count     how many; 1 returns that child unwrapped.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_unordered(
+int32_t
+d_parsegen_unordered(
     struct dj_parsegen_grammar* _grammar,
     const int32_t*              _children,
     uint32_t                    _count
 );
+
 /**
  * @brief The expression matching its child between a minimum and a maximum
  *        number of times.
@@ -656,12 +746,14 @@ int32_t d_parsegen_unordered(
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure, including when
  *         the bounds are reversed.
  */
-int32_t d_parsegen_repeat(
+int32_t
+d_parsegen_repeat(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _child,
     uint32_t                    _minimum,
     uint32_t                    _maximum
 );
+
 /**
  * @brief Tags a subexpression so what it matched can be recovered.
  *
@@ -672,12 +764,14 @@ int32_t d_parsegen_repeat(
  * @param[in]     _name     an optional readable name; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_capture(
+int32_t
+d_parsegen_capture(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _child,
     int32_t                     _tag,
     const char*                 _name
 );
+
 /**
  * @brief Asserts that its child does or does not match here, consuming nothing
  *        either way.
@@ -687,11 +781,13 @@ int32_t d_parsegen_capture(
  * @param[in]     _negated  non-zero for `!`, zero for `&`.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_predicate(
+int32_t
+d_parsegen_predicate(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _child,
     int                         _negated
 );
+
 /**
  * @brief Attaches host-language code to a subexpression.
  *
@@ -705,7 +801,8 @@ int32_t d_parsegen_predicate(
  * @param[in]     _code     the host code; may be NULL.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_action(
+int32_t
+d_parsegen_action(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _child,
     const char*                 _code
@@ -726,12 +823,15 @@ int32_t d_parsegen_action(
  * @return 0 on success; -1 on an invalid argument, a duplicate name, or when
  *         the rule array could not grow.
  */
-D_NODISCARD int d_parsegen_rule_add(
+D_NODISCARD
+int
+d_parsegen_rule_add(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     int32_t                     _body,
     uint16_t                    _flags
 );
+
 /**
  * @brief The index of a rule by name.
  *
@@ -739,7 +839,8 @@ D_NODISCARD int d_parsegen_rule_add(
  * @param[in] _name     the name to match exactly; may be NULL.
  * @return The rule's index, or -1 when there is no such rule.
  */
-int32_t d_parsegen_rule_index(
+int32_t
+d_parsegen_rule_index(
     const struct dj_parsegen_grammar* _grammar,
     const char*                       _name
 );
@@ -753,7 +854,8 @@ int32_t d_parsegen_rule_index(
  * @return A pointer to the descriptor, or NULL for a kind this level does not
  *         name - including the range reserved for out-of-tree kinds.
  */
-const struct dj_parsegen_node_info* d_parsegen_kind_info(
+const struct dj_parsegen_node_info*
+d_parsegen_kind_info(
     int _kind
 );
 
@@ -765,7 +867,8 @@ const struct dj_parsegen_node_info* d_parsegen_kind_info(
  * @return A pointer to the node, or NULL when the index names none.
  */
 D_INLINE
-const struct dj_parsegen_node* d_parsegen_node_at(
+const struct dj_parsegen_node*
+d_parsegen_node_at(
     const struct dj_parsegen_grammar* _grammar,
     int32_t                           _index
 )
@@ -790,11 +893,13 @@ const struct dj_parsegen_node* d_parsegen_node_at(
  * @return A pointer to the rule, or NULL when the index names none.
  */
 D_INLINE
-const struct dj_parsegen_rule* d_parsegen_rule_at(
+const struct dj_parsegen_rule*
+d_parsegen_rule_at(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _index
 )
 {
+    // an index past the rules names no rule
     if ( (!_grammar)                            ||
          (!_grammar->rules)                     ||
          (_index >= _grammar->rule_count)       )
@@ -813,20 +918,23 @@ const struct dj_parsegen_rule* d_parsegen_rule_at(
  * @return The name, or "" when the index names no rule. Never NULL.
  */
 D_INLINE
-const char* d_parsegen_rule_name(
+const char*
+d_parsegen_rule_name(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _index
 )
 {
     const struct dj_parsegen_rule* const rule =
-        d_parsegen_rule_at(_grammar, _index);
+        d_parsegen_rule_at(_grammar,
+                           _index);
 
     if (!rule)
     {
         return "";
     }
 
-    return d_parse_pool_string(&_grammar->pool, rule->name);
+    return d_parse_pool_string(&_grammar->pool,
+                               rule->name);
 }
 
 // 3.5    Resolution and verification
@@ -852,10 +960,13 @@ const char* d_parsegen_rule_name(
  * @return 0 if every reference bound; -1 otherwise, with every unbound
  *         reference reported rather than only the first.
  */
-D_NODISCARD int d_parsegen_grammar_resolve(
+D_NODISCARD
+int
+d_parsegen_grammar_resolve(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*  _diag
 );
+
 /**
  * @brief Checks that the arena is well formed.
  *
@@ -871,7 +982,9 @@ D_NODISCARD int d_parsegen_grammar_resolve(
  * @return 0 if the grammar is well formed; -1 otherwise, with every problem
  *         reported.
  */
-D_NODISCARD int d_parsegen_grammar_verify(
+D_NODISCARD
+int
+d_parsegen_grammar_verify(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*  _diag
 );
@@ -890,13 +1003,14 @@ D_NODISCARD int d_parsegen_grammar_verify(
  * @param[in] _grammar  the grammar; may be NULL.
  * @return The digest.
  */
-uint64_t d_parsegen_grammar_hash(
+uint64_t
+d_parsegen_grammar_hash(
     const struct dj_parsegen_grammar* _grammar
 );
 
 // 3.7    Rendering
 //------------------------------------------------------------------------------
-//   Canonical notation: `/` for ordered choice and `|` for unordered, so the
+//   canonical notation: `/` for ordered choice and `|` for unordered, so the
 // distinction the model refuses to blur is visible in the text too. Renders
 // what the grammar MEANS, not the spelling it arrived in, so a round trip
 // through any frontend produces the same output.
@@ -910,12 +1024,14 @@ uint64_t d_parsegen_grammar_hash(
  * @return The number of characters the full rendering would occupy, excluding
  *         the terminator.
  */
-size_t d_parsegen_expr_render(
+size_t
+d_parsegen_expr_render(
     const struct dj_parsegen_grammar* _grammar,
     int32_t                           _node,
     char*                             _out,
     size_t                            _size
 );
+
 /**
  * @brief Writes a whole grammar in the canonical notation, one rule per line.
  *
@@ -930,7 +1046,8 @@ size_t d_parsegen_expr_render(
  * @return The number of characters the full rendering would occupy, excluding
  *         the terminator.
  */
-size_t d_parsegen_grammar_render(
+size_t
+d_parsegen_grammar_render(
     const struct dj_parsegen_grammar* _grammar,
     char*                             _out,
     size_t                            _size
@@ -957,7 +1074,8 @@ size_t d_parsegen_grammar_render(
  *                                    NULL.
  * @param[in]     _expect_capacity    how many it holds.
  */
-void d_parsegen_grammar_bind_tables(
+void
+d_parsegen_grammar_bind_tables(
     struct dj_parsegen_grammar* _grammar,
     uint32_t*                   _terminals,
     uint32_t                    _terminal_capacity,
@@ -966,6 +1084,7 @@ void d_parsegen_grammar_bind_tables(
     struct dj_parsegen_expect*  _expects,
     uint32_t                    _expect_capacity
 );
+
 /**
  * @brief Declares a terminal by name, or finds the one already declared with
  *        it.
@@ -979,10 +1098,12 @@ void d_parsegen_grammar_bind_tables(
  * @return The terminal's id, or -1 on an invalid argument or when the table
  *         cannot grow.
  */
-int32_t d_parsegen_terminal_declare(
+int32_t
+d_parsegen_terminal_declare(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name
 );
+
 /**
  * @brief The id of the terminal with a name.
  *
@@ -990,10 +1111,12 @@ int32_t d_parsegen_terminal_declare(
  * @param[in] _name     the name to match exactly; may be NULL.
  * @return The id, or -1 when no terminal has the name.
  */
-int32_t d_parsegen_terminal_find(
+int32_t
+d_parsegen_terminal_find(
     const struct dj_parsegen_grammar* _grammar,
     const char*                       _name
 );
+
 /**
  * @brief The expression matching one token of a declared terminal.
  *
@@ -1003,10 +1126,12 @@ int32_t d_parsegen_terminal_find(
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure, including when
  *         the id names no declared terminal.
  */
-int32_t d_parsegen_token(
+int32_t
+d_parsegen_token(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _terminal
 );
+
 /**
  * @brief The expression matching one token of the terminal with a name,
  *        declaring the terminal if the table does not yet have it.
@@ -1018,10 +1143,12 @@ int32_t d_parsegen_token(
  * @param[in]     _name     the terminal's name; may be NULL, which is refused.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_token_named(
+int32_t
+d_parsegen_token_named(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name
 );
+
 /**
  * @brief Gives an alternative an opaque handle into its frontend's side
  *        table.
@@ -1037,7 +1164,8 @@ int32_t d_parsegen_token_named(
  *                          with none.
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
-int32_t d_parsegen_handle(
+int32_t
+d_parsegen_handle(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _child,
     uint32_t                    _handle
@@ -1051,7 +1179,8 @@ int32_t d_parsegen_handle(
  * @return The name, or "" when the id names no terminal. Never NULL.
  */
 D_INLINE
-const char* d_parsegen_terminal_name(
+const char*
+d_parsegen_terminal_name(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _id
 )
@@ -1063,12 +1192,13 @@ const char* d_parsegen_terminal_name(
         return "";
     }
 
-    return d_parse_pool_string(&_grammar->pool, _grammar->terminals[_id]);
+    return d_parse_pool_string(&_grammar->pool,
+                               _grammar->terminals[_id]);
 }
 
 // 3.9    Composition
 //------------------------------------------------------------------------------
-//   One grammar from several sources. A source is selected as the
+//   one grammar from several sources. A source is selected as the
 // cursor every node and rule built afterwards records; define and extend are
 // rule_add with composition's rules, reported through the sink. A caller
 // rebuilds the grammar from whichever sources it wants, so there is no API to
@@ -1088,11 +1218,13 @@ const char* d_parsegen_terminal_name(
  * @return The source's id, or -1 on an invalid argument or when the table is
  *         full.
  */
-int32_t d_parsegen_grammar_source(
+int32_t
+d_parsegen_grammar_source(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     int32_t                     _priority
 );
+
 /**
  * @brief Makes an already declared source the current one.
  *
@@ -1100,10 +1232,13 @@ int32_t d_parsegen_grammar_source(
  * @param[in]     _source   the source's id; 0 is the default.
  * @return 0 on success; -1 when the id names no source.
  */
-D_NODISCARD int d_parsegen_grammar_use_source(
+D_NODISCARD
+int
+d_parsegen_grammar_use_source(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _source
 );
+
 /**
  * @brief The name of a source.
  *
@@ -1111,10 +1246,12 @@ D_NODISCARD int d_parsegen_grammar_use_source(
  * @param[in] _source   the source's id.
  * @return The name; "" for the default and for an id that names no source.
  */
-const char* d_parsegen_source_name(
+const char*
+d_parsegen_source_name(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _source
 );
+
 /**
  * @brief The tie-break priority of a source.
  *
@@ -1122,10 +1259,12 @@ const char* d_parsegen_source_name(
  * @param[in] _source   the source's id.
  * @return The priority; 0 for the default and for an id that names no source.
  */
-int32_t d_parsegen_source_priority(
+int32_t
+d_parsegen_source_priority(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _source
 );
+
 /**
  * @brief Defines a rule as a source of a composed grammar does.
  *
@@ -1142,13 +1281,16 @@ int32_t d_parsegen_source_priority(
  * @param[in,out] _diag     the sink to report through; may be NULL.
  * @return 0 on success; -1 otherwise, with the reason reported.
  */
-D_NODISCARD int d_parsegen_rule_define(
+D_NODISCARD
+int
+d_parsegen_rule_define(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     int32_t                     _body,
     uint16_t                    _flags,
     struct dj_parse_diag_sink*  _diag
 );
+
 /**
  * @brief Adds an alternative to a rule, as ABNF's `=/` does.
  *
@@ -1163,12 +1305,15 @@ D_NODISCARD int d_parsegen_rule_define(
  * @param[in,out] _diag         the sink to report through; may be NULL.
  * @return 0 on success; -1 otherwise, with the reason reported.
  */
-D_NODISCARD int d_parsegen_rule_extend(
+D_NODISCARD
+int
+d_parsegen_rule_extend(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     int32_t                     _alternative,
     struct dj_parse_diag_sink*  _diag
 );
+
 /**
  * @brief Checks what composition can only check once every source has been
  *        read.
@@ -1178,10 +1323,13 @@ D_NODISCARD int d_parsegen_rule_extend(
  * @return 0 if every extended rule was defined by some source; -1 otherwise,
  *         with each one reported.
  */
-D_NODISCARD int d_parsegen_grammar_compose_check(
+D_NODISCARD
+int
+d_parsegen_grammar_compose_check(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag
 );
+
 /**
  * @brief Makes a rule the grammar's start symbol.
  *
@@ -1189,10 +1337,13 @@ D_NODISCARD int d_parsegen_grammar_compose_check(
  * @param[in]     _name     the rule's name.
  * @return 0 on success; -1 when no rule has the name.
  */
-D_NODISCARD int d_parsegen_grammar_set_start(
+D_NODISCARD
+int
+d_parsegen_grammar_set_start(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name
 );
+
 /**
  * @brief Declares a conflict the current source expects.
  *
@@ -1207,12 +1358,15 @@ D_NODISCARD int d_parsegen_grammar_set_start(
  * @return 0 on success; -1 on an invalid argument or when the table cannot
  *         grow.
  */
-D_NODISCARD int d_parsegen_grammar_expect(
+D_NODISCARD
+int
+d_parsegen_grammar_expect(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _first,
     const char*                 _second,
     const char*                 _terminal
 );
+
 /**
  * @brief The digest of one expression, by what it means and without provenance.
  *
@@ -1224,7 +1378,8 @@ D_NODISCARD int d_parsegen_grammar_expect(
  * @param[in] _node     the expression.
  * @return The digest.
  */
-uint64_t d_parsegen_expr_hash(
+uint64_t
+d_parsegen_expr_hash(
     const struct dj_parsegen_grammar* _grammar,
     int32_t                           _node
 );

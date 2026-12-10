@@ -10,7 +10,7 @@
 *   - a directory's walk, walk and remove_all, over entries whose inode
 *     numbers need more than 32 bits where t_file_shim.c runs beneath -
 *     none of them asks for one;
-*   - file_status, file_size, file's position and space_info, at the width:
+*   - DFileStatus, file_size, file's position and DSpaceInfo, at the width:
 *     at 64 they read past 4 GiB and 2038, and at 32 they fail with
 *     EOVERFLOW where the C layer does. Where the level has had to narrow
 *     the width (D_FILE_WIDTH_IS_NARROWED) they are absent, and unchecked.
@@ -262,7 +262,7 @@ bool d_tests_file_cpp_tree(
 d_tests_file_cpp_status
   What carries a width, at the width, for what fits either.
   Tests the following:
-  - file_status's size_type and time_type, and dj_off_t, have D_FILE_WIDTH
+  - DFileStatus's size_type and time_type, and dj_off_t, have D_FILE_WIDTH
     bits
   - status and file_size read 3 GiB, which fits either
   - symlink_status sees a link as a link
@@ -273,15 +273,15 @@ bool d_tests_file_cpp_status(
     const djinterp::path& _root
 )
 {
-    typedef djinterp::file_status::size_type size_type;
-    typedef djinterp::file_status::time_type time_type;
+    typedef djinterp::DFileStatus::size_type size_type;
+    typedef djinterp::DFileStatus::time_type time_type;
 
     const int             before = g_failures;
     const djinterp::path  big3   = _root / djinterp::path("big3g");
     djinterp::error       ec;
     djinterp::file        f(_root / djinterp::path("big5g"),
                             "rb");
-    djinterp::file_status st     = djinterp::status(big3,
+    djinterp::DFileStatus st     = djinterp::status(big3,
                                                     ec);
 
     d_tests_file_cpp_expect( ((int)(sizeof(size_type) * 8) == D_FILE_WIDTH) &&
@@ -335,15 +335,15 @@ d_tests_file_cpp_large
   Tests the following:
   - status and file_size read 5 GiB + 1, and a 2040 time
   - a stream tells a position past 4 GiB, and its status reads the size
-  - space_info counts bytes
+  - DSpaceInfo counts bytes
 */
 static
 bool d_tests_file_cpp_large(
     const djinterp::path& _root
 )
 {
-    typedef djinterp::file_status::size_type size_type;
-    typedef djinterp::file_status::time_type time_type;
+    typedef djinterp::DFileStatus::size_type size_type;
+    typedef djinterp::DFileStatus::time_type time_type;
 
     const int             before = g_failures;
     const size_type       five   = (size_type)5 * 1024 * 1024 * 1024 + 1;
@@ -351,7 +351,7 @@ bool d_tests_file_cpp_large(
     djinterp::error       ec;
     djinterp::file        f(big5,
                             "rb");
-    djinterp::file_status st     = djinterp::status(big5,
+    djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
 
     d_tests_file_cpp_expect( (!ec.failed()) &&
@@ -372,13 +372,13 @@ bool d_tests_file_cpp_large(
                              (!ec.failed()),
                              "a stream tells 5 GiB + 1, and its size" );
 
-    const djinterp::space_info sp = djinterp::space(_root,
+    const djinterp::DSpaceInfo sp = djinterp::space(_root,
                                                     ec);
 
     d_tests_file_cpp_expect( (!ec.failed()) &&
                              (sp.capacity > 0) &&
                              (sp.available <= sp.capacity),
-                             "space_info counts bytes" );
+                             "DSpaceInfo counts bytes" );
 
     return (g_failures == before);
 }
@@ -391,7 +391,7 @@ d_tests_file_cpp_large
     file_size with it
   - a stream fails to tell a position past 2 GiB, and its status to hold
     5 GiB, with EOVERFLOW
-  - space_info counts KiB
+  - DSpaceInfo counts KiB
 */
 static
 bool d_tests_file_cpp_large(
@@ -403,7 +403,7 @@ bool d_tests_file_cpp_large(
     djinterp::error       ec;
     djinterp::file        f(big5,
                             "rb");
-    djinterp::file_status st     = djinterp::status(big5,
+    djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
 
     d_tests_file_cpp_expect( (ec.value() == EOVERFLOW) &&
@@ -425,13 +425,13 @@ bool d_tests_file_cpp_large(
                              (ec.value() == EOVERFLOW),
                              "a stream refuses to tell or size 5 GiB + 1" );
 
-    const djinterp::space_info sp = djinterp::space(_root,
+    const djinterp::DSpaceInfo sp = djinterp::space(_root,
                                                     ec);
 
     d_tests_file_cpp_expect( (!ec.failed()) &&
                              (sp.capacity_kib > 0) &&
                              (sp.available_kib <= sp.capacity_kib),
-                             "space_info counts KiB" );
+                             "DSpaceInfo counts KiB" );
 
     return (g_failures == before);
 }

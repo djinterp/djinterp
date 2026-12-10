@@ -9,50 +9,74 @@
 * author(s): TBA                                             created: 2026.08.10
 *                                                            revised: 2026.09.20
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/sort/merge_sort_common.h"
+#include "../../../../../inc/djinterp/c/util/sort/merge_sort_common.h"  // corresponding header
 
 // std
-#include <string.h>
+#include <string.h>  // memcpy
+// djinterp
+#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // dj_sort_comparator
 
+
+/**
+ * @brief Copies `_count` elements from `_src` at `_from` to `_dst` at `_to`.
+ *
+ * @param[out] _dst        the destination range.
+ * @param[in]  _to         the first index written in `_dst`.
+ * @param[in]  _src        the source range.
+ * @param[in]  _from       the first index read in `_src`.
+ * @param[in]  _count      how many elements.
+ * @param[in]  _elem_size  element width in bytes.
+ *
+ * The merge's one way of moving elements: one at a time while two runs
+ * interleave, and a whole run at once when the rest is already in order.
+ */
+static
+void
+d_internal_merge_copy(
+    void*       _dst,
+    size_t      _to,
+    const void* _src,
+    size_t      _from,
+    size_t      _count,
+    size_t      _elem_size
+)
+{
+    memcpy(d_sort_at(_dst,
+                     _to,
+                     _elem_size),
+           d_sort_at_const(_src,
+                           _from,
+                           _elem_size),
+           _count * _elem_size);
+
+    return;
+}
 
 /*
 d_merge_runs
-  Merges the ordered runs [`_begin`, `_mid`) and [`_mid`, `_end`) of `_src`
-into [`_begin`, `_end`) of `_dst`.
   The two runs must each already be ordered; the caller guarantees that, since
 in a bottom-up sweep they are the output of the previous pass.
-  Taking from the right run only on a STRICT precedence is the whole of this
-family's stability: on equivalence the left element goes first, and the left
-run holds the earlier elements.
-  Nothing is compared when one run is empty, and nothing is compared at all
-when the pair is already in order - one test settles that, and the span
-becomes a single block copy. That test is why a range arriving ordered costs
-O(n) comparisons rather than O(n log n), which matters most here, where each
-comparison is an indirect call.
-  `_src` and `_dst` must not overlap over [`_begin`, `_end`).
 
-Parameter(s):
-  _src:        the range being read; never NULL.
-  _dst:        the range being written; never NULL, and distinct from `_src`.
-  _begin:      first index of the left run.
-  _mid:        one past the left run, and the first index of the right run;
-               must lie in [`_begin`, `_end`].
-  _end:        one past the right run.
-  _elem_size:  element width in bytes; must be non-zero.
-  _comparator: the ordering; must be non-NULL with a non-NULL compare.
-  _order:      the direction; NONE behaves as ascending.
-Return:
-  none.
+  Taking from the right run only on a STRICT precedence is the whole of this
+family's stability: on equivalence the left element goes first, and the left run
+holds the earlier elements.
+
+  Nothing is compared when one run is empty, and nothing is compared at all when
+the pair is already in order - one test settles that, and the span becomes a
+single block copy. That test is why a range arriving ordered costs O(n)
+comparisons rather than O(n log n), which matters most here, where each
+comparison is an indirect call.
+
+  `_src` and `_dst` must not overlap over [`_begin`, `_end`).
 */
 void
-d_merge_runs
-(
-    const void*                     _src,
-    void*                           _dst,
-    size_t                          _begin,
-    size_t                          _mid,
-    size_t                          _end,
-    size_t                          _elem_size,
+d_merge_runs(
+    const void*                      _src,
+    void*                            _dst,
+    size_t                           _begin,
+    size_t                           _mid,
+    size_t                           _end,
+    size_t                           _elem_size,
     const struct dj_sort_comparator* _comparator,
     enum dj_sort_order               _order
 )
@@ -74,12 +98,19 @@ d_merge_runs
          (_mid >= _end)   ||
          (!d_sort_precedes(_comparator,
                            _order,
-                           d_sort_at_const(_src, _mid,     _elem_size),
-                           d_sort_at_const(_src, _mid - 1, _elem_size))) )
+                           d_sort_at_const(_src,
+                                           _mid,
+                                           _elem_size),
+                           d_sort_at_const(_src,
+                                           _mid - 1,
+                                           _elem_size))) )
     {
-        memcpy(d_sort_at(_dst, _begin, _elem_size),
-               d_sort_at_const(_src, _begin, _elem_size),
-               (_end - _begin) * _elem_size);
+        d_internal_merge_copy(_dst,
+                              _begin,
+                              _src,
+                              _begin,
+                              _end - _begin,
+                              _elem_size);
 
         return;
     }
@@ -96,20 +127,30 @@ d_merge_runs
         // elements are taken from the left first and stability holds
         if (d_sort_precedes(_comparator,
                             _order,
-                            d_sort_at_const(_src, right, _elem_size),
-                            d_sort_at_const(_src, left,  _elem_size)))
+                            d_sort_at_const(_src,
+                                            right,
+                                            _elem_size),
+                            d_sort_at_const(_src,
+                                            left,
+                                            _elem_size)))
         {
-            memcpy(d_sort_at(_dst, out, _elem_size),
-                   d_sort_at_const(_src, right, _elem_size),
-                   _elem_size);
+            d_internal_merge_copy(_dst,
+                                  out,
+                                  _src,
+                                  right,
+                                  1u,
+                                  _elem_size);
 
             ++right;
         }
         else
         {
-            memcpy(d_sort_at(_dst, out, _elem_size),
-                   d_sort_at_const(_src, left, _elem_size),
-                   _elem_size);
+            d_internal_merge_copy(_dst,
+                                  out,
+                                  _src,
+                                  left,
+                                  1u,
+                                  _elem_size);
 
             ++left;
         }
@@ -120,55 +161,48 @@ d_merge_runs
     // whichever run still has elements is already ordered: copy it whole
     if (left < _mid)
     {
-        memcpy(d_sort_at(_dst, out, _elem_size),
-               d_sort_at_const(_src, left, _elem_size),
-               (_mid - left) * _elem_size);
+        d_internal_merge_copy(_dst,
+                              out,
+                              _src,
+                              left,
+                              _mid - left,
+                              _elem_size);
     }
 
     if (right < _end)
     {
-        memcpy(d_sort_at(_dst, out, _elem_size),
-               d_sort_at_const(_src, right, _elem_size),
-               (_end - right) * _elem_size);
+        d_internal_merge_copy(_dst,
+                              out,
+                              _src,
+                              right,
+                              _end - right,
+                              _elem_size);
     }
 
     return;
 }
 
-
 /*
 d_merge_pass
-  Merges every adjacent pair of `_width`-element runs from `_src` into `_dst`,
-covering all `_count` elements.
-  A range whose length is not a multiple of twice the width ends in a short
-run, or in a lone run with no partner. Both fall out of clamping `_mid` and
-`_end` to the count: a lone run has an empty right side, which d_merge_runs
-copies through untouched.
+  A range whose length is not a multiple of twice the width ends in a short run,
+or in a lone run with no partner. Both fall out of clamping `_mid` and `_end` to
+the count: a lone run has an empty right side, which d_merge_runs copies through
+untouched.
+
   The run pairs are DISJOINT, which is the property a concurrent driver
 exploits: any subset of the iterations below may be run in parallel with any
 other, because no two of them read or write the same element.
+
   The caller owns the ranges. A pass does not verify them, because it is called
 once per width by a driver that verified once per sort.
-
-Parameter(s):
-  _src:        the range being read; never NULL.
-  _dst:        the range being written; never NULL, and distinct from `_src`.
-  _count:      element count of both ranges.
-  _width:      run width for this pass; must be non-zero.
-  _elem_size:  element width in bytes; must be non-zero.
-  _comparator: the ordering; must be non-NULL with a non-NULL compare.
-  _order:      the direction; NONE behaves as ascending.
-Return:
-  none.
 */
 void
-d_merge_pass
-(
-    const void*                     _src,
-    void*                           _dst,
-    size_t                          _count,
-    size_t                          _width,
-    size_t                          _elem_size,
+d_merge_pass(
+    const void*                      _src,
+    void*                            _dst,
+    size_t                           _count,
+    size_t                           _width,
+    size_t                           _elem_size,
     const struct dj_sort_comparator* _comparator,
     enum dj_sort_order               _order
 )

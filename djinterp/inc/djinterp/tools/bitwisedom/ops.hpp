@@ -19,9 +19,9 @@
 *
 * HOW TO USE
 * ----------
-*   Name the operation (op_kind), its operand and its targets: preview_op gives
+*   Name the operation (DOpKind), its operand and its targets: preview_op gives
 * each target before and after, the bits lost and the distribution before and
-* after (op_preview); apply_op_to makes it the sheet's; bit_flow gives the flow
+* after (DOpPreview); apply_op_to makes it the sheet's; bit_flow gives the flow
 * a moving operation draws.
 *
 * OPTIONS
@@ -46,11 +46,16 @@ TABLE OF CONTENTS
 =================
 1.  OPERATIONS
     ----------
-    1.  op_kind
+    1.  DOpKind
+         1.  DOpKind
+         2.  OP_COUNT
+         3.  DOpInfo
     2.  Applying to a value
 2.  PREVIEW AND APPLY
     -----------------
-    1.  op_preview
+    1.  DOpPreview
+         1.  DOpRow
+         2.  DOpPreview
     2.  preview_op, apply_op_to
 */
 
@@ -67,8 +72,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./resolve.hpp"  // resolution
-#include "./sheet.hpp"    // sheet
+#include "./resolve.hpp"  // DResolution
+#include "./sheet.hpp"    // DSheet
 
 
 namespace bitwisedom
@@ -80,12 +85,12 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    op_kind
+// 1.1    DOpKind
 //------------------------------------------------------------------------------
 // 1.1.1
-// op_kind
+// DOpKind
 //   enum: the operations, in the order the operations panel lists them.
-enum class op_kind : int
+enum class DOpKind : int
 {
     shift_left = 0,
     shift_right,
@@ -114,11 +119,11 @@ enum class op_kind : int
 const int OP_COUNT = 19;
 
 // 1.1.3
-// op_info
+// DOpInfo
 //   struct: an operation's name, its C spelling where it has one, whether it
 // takes an operand - a count, a value or a bit - and whether it only
 // moves bits.
-struct op_info
+struct DOpInfo
 {
     const char* name     = "";
     const char* spelling = "";
@@ -128,23 +133,56 @@ struct op_info
 
 // 1.2    Applying to a value
 //------------------------------------------------------------------------------
-// operations on one value - pure; _value and the result in _width bits.
-// A count - of a shift, a rotation, a bit - is the operand's integer;
-// the bitwise operations, addition and subtraction take the operand whole;
-// a product takes its integer.
-D_NODISCARD op_info describe(
-    op_kind _op
+/**
+ * @brief Describes an operation: its name, its C spelling, what its operand is
+ *        called, and whether it moves bits rather than changing them.
+ *
+ * @param[in] _op  the operation.
+ * @return the description.
+ */
+D_NODISCARD
+DOpInfo
+describe(
+    DOpKind _op
 );
-D_NODISCARD wide apply_op(
-    op_kind     _op,
-    const wide& _value,
-    const wide& _operand,
-    int         _width
+
+/**
+ * @brief Applies an operation to one value, within a width.
+ *
+ * @param[in] _op       the operation.
+ * @param[in] _value    the value, in `_width` bits.
+ * @param[in] _operand  the operand: a count's or a product's integer, or a
+ *                      bitwise operation's, an addition's or a subtraction's
+ *                      whole value.
+ * @param[in] _width    the width.
+ * @return the result, in `_width` bits; over 64 bits or fewer, exactly what C's
+ *         unsigned arithmetic gives masked to the width.
+ */
+D_NODISCARD
+DWide
+apply_op(
+    DOpKind      _op,
+    const DWide& _value,
+    const DWide& _operand,
+    int          _width
 );
-D_NODISCARD u64 apply_op(
-    op_kind _op,
-    u64     _value,
-    u64     _operand,
+
+/**
+ * @brief Applies an operation to one value of an integer's width, as the wide
+ *        form does.
+ *
+ * @param[in] _op       the operation.
+ * @param[in] _value    the value, in `_width` bits.
+ * @param[in] _operand  the operand.
+ * @param[in] _width    the width, up to 64.
+ * @return the result, in `_width` bits.
+ */
+D_NODISCARD
+DU64
+apply_op(
+    DOpKind _op,
+    DU64    _value,
+    DU64    _operand,
     int     _width
 );
 
@@ -157,9 +195,11 @@ D_NODISCARD u64 apply_op(
  * @return for each result bit, the operand bit it copies, or -1 where a
  *         zero fills in. Empty for an operation that does more than move.
  */
-D_NODISCARD std::vector<int> bit_flow(
-    op_kind _op,
-    u64     _operand,
+D_NODISCARD
+std::vector<int>
+bit_flow(
+    DOpKind _op,
+    DU64    _operand,
     int     _width
 );
 
@@ -169,36 +209,36 @@ D_NODISCARD std::vector<int> bit_flow(
 //==============================================================================
 
 
-// 2.1    op_preview
+// 2.1    DOpPreview
 //------------------------------------------------------------------------------
 // 2.1.1
-// op_row
+// DOpRow
 //   struct: one target's part of a preview.
-struct op_row
+struct DOpRow
 {
-    int         id      = 0;
-    wide        before;
-    wide        after;
-    int         lost    = 0;   // set bits that fell off the end, or cleared
-    int         gained  = 0;   // set bits that were not set before
-    std::string rewrite;       // how applying rewrites its definition
+    int         id     = 0;
+    DWide       before;
+    DWide       after;
+    int         lost   = 0;  // set bits that fell off the end, or cleared
+    int         gained = 0;  // set bits that were not set before
+    std::string rewrite;     // how applying rewrites its definition
 };
 
 // 2.1.2
-// op_preview
+// DOpPreview
 //   struct: what an operation would do, before it does it.
-struct op_preview
+struct DOpPreview
 {
-    op_kind             op       = op_kind::shift_left;
-    wide                operand;
-    std::vector<op_row> rows;
-    bool                probe    = false;
-    wide                probe_before;
-    wide                probe_after;
+    DOpKind             op    = DOpKind::shift_left;
+    DWide               operand;
+    std::vector<DOpRow> rows;
+    bool                probe = false;
+    DWide               probe_before;
+    DWide               probe_after;
     std::vector<int>    usage_before;
     std::vector<int>    usage_after;
-    wide                collisions_before;
-    wide                collisions_after;
+    DWide               collisions_before;
+    DWide               collisions_after;
     std::vector<int>    flow;
 };
 
@@ -217,12 +257,14 @@ struct op_preview
  * @return each target before and after, and the distribution before and
  *         after.
  */
-D_NODISCARD op_preview preview_op(
-    const sheet&            _sheet,
-    const resolution&       _resolution,
+D_NODISCARD
+DOpPreview
+preview_op(
+    const DSheet&           _sheet,
+    const DResolution&      _resolution,
     const std::vector<int>& _targets,
-    op_kind                 _op,
-    const wide&             _operand,
+    DOpKind                 _op,
+    const DWide&            _operand,
     bool                    _probe
 );
 
@@ -238,12 +280,13 @@ D_NODISCARD op_preview preview_op(
  * @post   _resolution no longer describes _sheet.
  * @return how many rows, and the probe, were changed.
  */
-int apply_op_to(
-    sheet&                  _sheet,
-    const resolution&       _resolution,
+int
+apply_op_to(
+    DSheet&                 _sheet,
+    const DResolution&      _resolution,
     const std::vector<int>& _targets,
-    op_kind                 _op,
-    const wide&             _operand,
+    DOpKind                 _op,
+    const DWide&            _operand,
     bool                    _probe
 );
 

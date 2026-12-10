@@ -23,9 +23,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec option_factory_carrier_block()
+::djinterp::test::DBlockSpec option_factory_carrier_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "I.  key_carrier";
     block.descriptor = "NTTP-to-type bridge: ::value / ::value_type, round-trip, identity";
 

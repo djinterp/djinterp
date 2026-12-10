@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -18,10 +18,10 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // strcpy
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"                // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"            // d_ftp_*
-#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"          // d_ftps_*
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the OpenSSL engine
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"    // d_ftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the OpenSSL engine
 #include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
 #include "../ftp/ftp_tests_fake.h"  // the scripted transport
 
@@ -41,7 +41,8 @@ d_tests_ftps_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_held(
+bool
+d_tests_ftps_held(
     bool _held
 )
 {
@@ -64,7 +65,6 @@ bool d_tests_ftps_held(
                                          __FILE__,                             \
                                          __LINE__))
 
-
 static struct dj_ftps_client g_fc;
 
 /*
@@ -72,7 +72,8 @@ fc_tls
   g_fc's kernel status, as d_ftps_client_tls_status gives it.
 */
 static
-enum dj_tls_error fc_tls(void)
+enum dj_tls_error
+fc_tls(void)
 {
     return d_ftps_client_tls_status(&g_fc);
 }
@@ -82,7 +83,8 @@ d_tests_ftps_session_of
   The session of g_fc's that runs over `_k`.
 */
 static
-struct dj_tls_session* d_tests_ftps_session_of(
+struct dj_tls_session*
+d_tests_ftps_session_of(
     const struct dj_ftp_connection* _k
 )
 {
@@ -90,10 +92,15 @@ struct dj_tls_session* d_tests_ftps_session_of(
                                      : &g_fc.data_tls;
 }
 
-// a session in force over the scripted transport, as the layer's secure
-// leaves one
+/*
+secured
+  Starts a TLS session for ftp.example over the connection's scripted transport,
+as the layer's secure leaves one; the connection is secured when the session
+starts.
+*/
 static
-int secured(
+int
+secured(
     struct dj_ftp_connection*    _k,
     const struct dj_tls_context* _ctx
 )
@@ -108,8 +115,13 @@ int secured(
     return _k->secured;
 }
 
+/*
+unsecured
+  Destroys the connection's TLS session, and marks it unsecured.
+*/
 static
-void unsecured(
+void
+unsecured(
     struct dj_ftp_connection* _k
 )
 {
@@ -121,30 +133,35 @@ void unsecured(
 
 /*
 t_adapter_tls
-  Checks d_ftps_client_init, d_ftps_client_tls_config,
-d_ftp_internal_client_failure, d_ftp_internal_client_read,
-d_ftp_internal_client_secure, d_ftp_internal_client_write,
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  The TLS adapter: securing a connection, and judging failures under TLS.
+  Tests the following:
+  - skipped without the TLS engine
+  - a handshake whose transport times out: TIMED_OUT, no session, the TLS status
+    TRANSPORT, and the net error kept
+  - a handshake whose peer hangs up: TLS, its status TRUNCATED
+  - under TLS, a read's transport failure judged TIMED_OUT, with its net error
+  - under TLS, a write cut short by a reset judged CLOSED, the net error
+    CONNECTION_RESET
 */
 static
-void t_adapter_tls(void)
+void
+t_adapter_tls(void)
 {
-    struct dj_ftp_options o = { 0 };
-    struct dj_tls_config  c = { 0 };
+    struct dj_ftp_options o   = { 0 };
+    struct dj_tls_config  c   = { 0 };
     struct dj_tls_context ctx = { 0 };
     char                 buf[8];  // filled before it is read
-    size_t               n = 0;
-    enum dj_ftp_io        st = D_FTP_IO_OK;
+    size_t               n    = 0;
+    enum dj_ftp_io        st  = D_FTP_IO_OK;
     d_ftp_options_init(&o);
     o.verify_peer = false;
     o.verify_host = false;
     d_ftps_client_tls_config(&o,
                              &c);
-    if (!d_tls_engine_openssl() ||
-        d_tls_context_init(&ctx,
-                           d_tls_engine_openssl(),
-                           &c) != D_TLS_OK)
+    if ( (!d_tls_engine_openssl())            ||
+         (d_tls_context_init(&ctx,
+                             d_tls_engine_openssl(),
+                             &c) != D_TLS_OK) )
     {
         (void)d_test_suite_skip(g_suite,
                                 "no TLS engine for the adapter's TLS half");
@@ -165,7 +182,7 @@ void t_adapter_tls(void)
                         0,
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
-                                                       &g_fc.ftp.control) ==
+                                                      &g_fc.ftp.control) ==
                          D_FTP_ERROR_TIMED_OUT)     &&
                         (!g_fc.ftp.control.secured) &&
                         (g_ftp_fake.out_len > 0) );
@@ -178,7 +195,7 @@ void t_adapter_tls(void)
                         0,
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
-                                                       &g_fc.ftp.control) ==
+                                                      &g_fc.ftp.control) ==
                          D_FTP_ERROR_TLS)                   &&
                         (!g_fc.ftp.control.secured)         &&
                         (fc_tls() == D_TLS_ERROR_TRUNCATED) &&
@@ -230,11 +247,17 @@ void t_adapter_tls(void)
 
 /*
 d_tests_ftps
-  The suite's section: opens module ftps, then block adapter's one test,
-then the blocks loopback and interop, which open their own. True if every
-check of the three passed.
+  The suite's section: opens module ftps, then the block adapter's one test,
+  then the blocks loopback and interop, which open their own. True if every
+  check of the three passed.
+  Tests the following:
+  - the TLS adapter
+  - the loopback block (d_tests_ftps_loopback)
+  - the interop block, against a real server where one is named
+    (d_tests_ftps_interop)
 */
-bool d_tests_ftps(
+bool
+d_tests_ftps(
     struct dj_test_suite* _suite
 )
 {
@@ -243,18 +266,23 @@ bool d_tests_ftps(
     bool         interop  = true;
 
     g_suite = _suite;
-    (void)d_test_suite_module(_suite, "ftps");
+    (void)d_test_suite_module(_suite,
+                              "ftps");
     (void)d_test_suite_describe(_suite,
                                 "FTPS: the TLS layer over the FTP client, "
                                 "over a scripted transport, over loopback "
                                 "against a threaded server, and against a "
                                 "real server where one is named");
-    (void)d_test_suite_block(_suite, "adapter");
-    (void)d_test_suite_test(_suite, "TLS adapter");
+    (void)d_test_suite_block(_suite,
+                             "adapter");
+    (void)d_test_suite_test(_suite,
+                            "TLS adapter");
     t_adapter_tls();
 
     loopback = d_tests_ftps_loopback(_suite);
     interop  = d_tests_ftps_interop(_suite);
 
-    return (g_failed == before) && loopback && interop;
+    return ( (g_failed == before) &&
+             (loopback)           &&
+             (interop) );
 }

@@ -109,9 +109,9 @@ namespace
 #include <vector>   // std::vector
 // djinterp
 // the test's K
-#include "../../../../../../inc/djinterp/modules/math/c/decomp.h"
+#include "../../../../../../inc/djinterp/modules/math/c/linear_algebra/decomp/decomp.h"
 // d_math_sqrt
-#include "../../../../../../inc/djinterp/modules/math/c/elementary.h"
+#include "../../../../../../inc/djinterp/modules/math/c/real/elementary.h"
 // the tables
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
 // det, inv, eig, solve

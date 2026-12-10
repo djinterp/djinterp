@@ -34,7 +34,7 @@
 * path:      /src/djinterp/env/env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../inc/djinterp/env/env_printer.h"  // corresponding header
 // std
@@ -463,7 +463,8 @@ d_env_printer_register(
  * @param[in] _env  the printer's frame.
  * @return the id, or D_OPTION_ENV_NONE when no frame declares them.
  */
-static uint32_t
+static
+uint32_t
 d_internal_env_printer_find_schema(
     const struct dj_option_env* _env
 )
@@ -494,7 +495,8 @@ d_internal_env_printer_find_schema(
  * each of its ancestors is, cannot be given another parent, so the same
  * parent means the same chain, the same depths and the same ids.
  */
-static uint32_t
+static
+uint32_t
 d_internal_env_printer_base(
     const struct dj_env_printer* _printer
 )
@@ -515,7 +517,8 @@ d_internal_env_printer_base(
  * those it declared are its frame's, at the depth it now has. The fields a
  * template gave out are dropped, to be given again as it compiles.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_rebase(
     struct dj_env_printer* _printer
 )
@@ -557,7 +560,8 @@ d_internal_env_printer_rebase(
  * @param[in]     _var      the variable.
  * @return the field, or -1 when every field is taken.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_field(
     struct dj_env_printer* _printer,
     uint32_t               _var
@@ -589,7 +593,8 @@ d_internal_env_printer_field(
  * @param[in] _size     its length.
  * @return the field, or -1.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_lookup(
     void*       _context,
     const char* _name,
@@ -630,7 +635,8 @@ d_internal_env_printer_lookup(
  * the variable is null; all nine share the printer's one pool of operations,
  * in order.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_compile(
     struct dj_env_printer* _printer
 )
@@ -719,7 +725,8 @@ d_internal_env_printer_compile(
  * @param[in]     _result   the change's own result.
  * @return _result, or INVALID_ARGUMENT for a template that does not compile.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_env_printer_after(
     struct dj_env_printer*  _printer,
     struct dj_option_result _result
@@ -953,7 +960,8 @@ d_env_printer_set_field(
  * @param[in] _name     the name, or null.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_taken(
     const struct dj_env_printer* _printer,
     const char*                  _name
@@ -1251,7 +1259,8 @@ struct dj_internal_env_print
  * The usual linear matcher: on a mismatch after a '*', the '*' takes one more
  * character and matching resumes after it.
  */
-static int
+static
+int
 d_internal_env_printer_glob(
     const char* _glob,
     size_t      _size,
@@ -1311,7 +1320,8 @@ d_internal_env_printer_glob(
  * A rule is [+|-]glob or [+|-]glob.glob, separated from the next by ',' or
  * space; a glob with no '.' is a section's and matches all its items.
  */
-static int
+static
+int
 d_internal_env_printer_selected(
     const char* _rules,
     const char* _slug,
@@ -1402,7 +1412,8 @@ d_internal_env_printer_selected(
  * @param[in] _feature  a feature, or null.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_env_printer_shows(
     const struct dj_internal_env_print* _print,
     int32_t                             _kind,
@@ -1461,7 +1472,8 @@ d_internal_env_printer_shows(
  * @param[in] _text  the text; null counts 0.
  * @return the count.
  */
-static size_t
+static
+size_t
 d_internal_env_printer_width(
     const char* _text
 )
@@ -1492,7 +1504,8 @@ d_internal_env_printer_width(
  * table is the global one's: the table is read again only when the scope it
  * holds differs, and most sections never cause a read.
  */
-static void
+static
+void
 d_internal_env_printer_load(
     struct dj_internal_env_print* _print,
     uint32_t                      _scope
@@ -1567,7 +1580,8 @@ d_internal_env_printer_load(
  * @param[in] _section  the section.
  * @return the scope.
  */
-static uint32_t
+static
+uint32_t
 d_internal_env_printer_scope(
     const struct dj_internal_env_print* _print,
     const struct dj_env_section*        _section
@@ -1590,7 +1604,8 @@ d_internal_env_printer_scope(
  * @param[in,out] _print    the print; its section set, its widths written.
  * @return the count.
  */
-static size_t
+static
+size_t
 d_internal_env_printer_count(
     struct dj_internal_env_print* _print
 )
@@ -1665,7 +1680,8 @@ d_internal_env_printer_count(
  * @param[in] _entry  the entry.
  * @return the value.
  */
-static struct dj_ostream_value
+static
+struct dj_ostream_value
 d_internal_env_printer_entry_value(
     const struct dj_env_entry* _entry
 )
@@ -1688,7 +1704,8 @@ d_internal_env_printer_entry_value(
  * @param[in] _standard  the standard, or null.
  * @return the value.
  */
-static struct dj_ostream_value
+static
+struct dj_ostream_value
 d_internal_env_printer_standard(
     const char* _standard
 )
@@ -1712,7 +1729,8 @@ d_internal_env_printer_standard(
  * @param[in] _item  the item.
  * @return the name, or null.
  */
-static const char*
+static
+const char*
 d_internal_env_printer_name(
     const struct dj_env_item* _item
 )
@@ -1738,7 +1756,8 @@ d_internal_env_printer_name(
  * @param[out]    _value  the value.
  * @return 1 when the field is one of these, 0 when it is not.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_place(
     struct dj_internal_env_print* _print,
     uint32_t                      _field,
@@ -1844,7 +1863,8 @@ d_internal_env_printer_place(
  * @param[in]  _field  the field.
  * @param[out] _value  the value; left NONE for a field the item lacks.
  */
-static void
+static
+void
 d_internal_env_printer_what(
     const struct dj_internal_env_print* _print,
     uint32_t                            _field,
@@ -1944,7 +1964,8 @@ d_internal_env_printer_what(
  * @param[out] _value    the value.
  * @return 1, or 0 when the hook stopped the print.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_resolve(
     void*                    _context,
     uint32_t                 _field,
@@ -1996,7 +2017,8 @@ d_internal_env_printer_resolve(
  * @param[in]     _part   the part.
  * @return 1 while the stream is good.
  */
-static int32_t
+static
+int32_t
 d_internal_env_printer_render(
     struct dj_internal_env_print* _print,
     int32_t                       _part
@@ -2017,7 +2039,8 @@ d_internal_env_printer_render(
  * @param[in]     _feature  a feature, or null.
  * @param[in,out] _index    the items shown so far; counted.
  */
-static void
+static
+void
 d_internal_env_printer_item(
     struct dj_internal_env_print* _print,
     int32_t                       _kind,
@@ -2056,7 +2079,8 @@ d_internal_env_printer_item(
  *
  * @param[in,out] _print  the print, at the section.
  */
-static void
+static
+void
 d_internal_env_printer_items(
     struct dj_internal_env_print* _print
 )
@@ -2121,7 +2145,8 @@ d_internal_env_printer_items(
  * @param[in]     _mask     `sections`.
  * @return the items it shows; 0 for a section `sections` leaves out.
  */
-static size_t
+static
+size_t
 d_internal_env_printer_enter(
     struct dj_internal_env_print* _print,
     const struct dj_env_section*  _section,
@@ -2155,7 +2180,8 @@ d_internal_env_printer_enter(
  *
  * @param[in,out] _print  the print.
  */
-static void
+static
+void
 d_internal_env_printer_whole(
     struct dj_internal_env_print* _print
 )
@@ -2293,7 +2319,8 @@ d_env_printer_print(
  * @param[in,out] _os    the stream.
  * @param[in]     _text  the text.
  */
-static void
+static
+void
 d_internal_env_printer_quote(
     struct dj_ostream* _os,
     const char*        _text
@@ -2364,7 +2391,8 @@ d_internal_env_printer_quote(
  * @param[in]     _var      the variable.
  * @param[in]     _comment  1 to write it commented out.
  */
-static void
+static
+void
 d_internal_env_printer_line(
     const struct dj_env_printer* _printer,
     struct dj_ostream*           _os,
@@ -2455,7 +2483,8 @@ d_internal_env_printer_line(
  * @param[in] _var    the variable.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_env_printer_bound(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
@@ -2485,7 +2514,8 @@ d_internal_env_printer_bound(
  * @param[in]     _var       the variable.
  * @param[in]     _defaults  non-zero to write it unbound, commented out.
  */
-static void
+static
+void
 d_internal_env_printer_dump_var(
     const struct dj_env_printer* _printer,
     struct dj_ostream*           _os,

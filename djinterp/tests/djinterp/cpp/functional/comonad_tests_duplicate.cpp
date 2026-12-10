@@ -164,50 +164,50 @@ bool tests_duplicate_result_type_kv()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec comonad_duplicate_block()
+dt::DBlockSpec comonad_duplicate_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3 duplicate";
     block.descriptor =
         "nest one level (= extend with identity): structure, law, result types";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: nests",
         "(\"ctx\",10) -> (\"ctx\", (\"ctx\",10))",
         &tests_duplicate_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: extract . duplicate == id",
         "duplicate's focus is the original context",
         &tests_duplicate_pair_extract_law });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: nests",
         "key carried on both levels (field-level)",
         &tests_duplicate_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: nests",
         "duplicate(ident(5)) == ident(ident(5))",
         &tests_duplicate_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extract . duplicate == id (kv, ident)",
         "the law over the other instances",
         &tests_duplicate_extract_law_kv_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "duplicate == extend(id)",
         "definition equivalence",
         &tests_duplicate_equals_extend_id });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type: pair",
         "pair<Env, pair<Env, A>>",
         &tests_duplicate_result_type_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type: kv",
         "kv_pair<Key, kv_pair<Key, V>>",
         &tests_duplicate_result_type_kv });

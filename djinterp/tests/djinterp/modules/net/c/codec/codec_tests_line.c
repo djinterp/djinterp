@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -46,7 +46,8 @@ d_tests_codec_line_text
   A span over a NUL-terminated string.
 */
 static
-struct dj_pack_text d_tests_codec_line_text(
+struct dj_pack_text
+d_tests_codec_line_text(
     const char* _text
 )
 {
@@ -62,7 +63,8 @@ d_tests_codec_line_is
 ended by CR LF when `_crlf`.
 */
 static
-bool d_tests_codec_line_is(
+bool
+d_tests_codec_line_is(
     const struct dj_net_line* _line,
     const char*               _expected,
     size_t                    _size,
@@ -83,7 +85,8 @@ d_tests_codec_found
 `_from`.
 */
 static
-bool d_tests_codec_found(
+bool
+d_tests_codec_found(
     const char* _text,
     size_t      _from,
     const char* _expected,
@@ -104,15 +107,15 @@ bool d_tests_codec_found(
 
 /*
 d_tests_codec_line_find
+  Line finding.
   Tests the following:
   - an LF ends a line, and a CR just before it belongs to the terminator
   - the CR counts though it lies before where the search starts
   - no LF, or nothing left to search, finds nothing and leaves the line alone
   - a missing argument, or a span NULL but not empty, finds nothing
-  It runs past 75 lines because its checks share one line and its broken
-spans.
 */
-bool d_tests_codec_line_find(
+bool
+d_tests_codec_line_find(
     struct dj_test_suite* _suite
 )
 {
@@ -200,7 +203,8 @@ d_tests_codec_splits_to
 `_count` lines `_lines` lists, then finds no more.
 */
 static
-bool d_tests_codec_splits_to(
+bool
+d_tests_codec_splits_to(
     const char*        _text,
     size_t             _length,
     const char* const* _lines,
@@ -234,13 +238,15 @@ bool d_tests_codec_splits_to(
 
 /*
 d_tests_codec_line_next
+  Line splitting.
   Tests the following:
   - CR LF and bare LF split alike, and the last line needs no LF
   - a CR that ends the last line goes with it; one before a CR LF stays
   - a trailing LF starts no line; two LFs make an empty line between
   - an empty or broken cursor, or a missing argument, gives no line
 */
-bool d_tests_codec_line_next(
+bool
+d_tests_codec_line_next(
     struct dj_test_suite* _suite
 )
 {
@@ -310,7 +316,8 @@ d_tests_codec_chomps_to
   Whether d_net_line_chomp narrows `_text` to its first `_length` bytes.
 */
 static
-bool d_tests_codec_chomps_to(
+bool
+d_tests_codec_chomps_to(
     const char* _text,
     size_t      _length
 )
@@ -324,12 +331,14 @@ bool d_tests_codec_chomps_to(
 
 /*
 d_tests_codec_line_checks
+  Line safety.
   Tests the following:
   - chomping drops every CR and LF at the end and nothing else
   - a break is a CR or an LF; clean text holds no CR, LF, or NUL
   - an empty span is clean and breakless; a broken one is neither
 */
-bool d_tests_codec_line_checks(
+bool
+d_tests_codec_line_checks(
     struct dj_test_suite* _suite
 )
 {
@@ -384,7 +393,8 @@ d_tests_codec_line_put
   Copies `_text` into a buffer's room, reporting whether it all fit.
 */
 static
-bool d_tests_codec_line_put(
+bool
+d_tests_codec_line_put(
     struct dj_net_line_buffer* _buffer,
     char*                      _storage,
     const char*                _text
@@ -413,15 +423,15 @@ bool d_tests_codec_line_put(
 
 /*
 d_tests_codec_line_buffer
+  Line buffer.
   Tests the following:
   - a line arrives in pieces, its CR in one read and its LF in the next
   - a buffer full of one line says so, and spilling empties it
   - a CR at the end stays through a spill, to meet its LF
   - bytes held move to the front when they reach the end, searched or not
-  It runs past 75 lines because one line buffer carries its state from each
-check to the next.
 */
-bool d_tests_codec_line_buffer(
+bool
+d_tests_codec_line_buffer(
     struct dj_test_suite* _suite
 )
 {
@@ -516,13 +526,15 @@ bool d_tests_codec_line_buffer(
 
 /*
 d_tests_codec_line_room
+  Line buffer room.
   Tests the following:
   - bytes held move to the front once they reach the storage's end, and the
     search goes on from where it stopped
   - a commit past the room, or a consume past what is held, stops at it
   - a missing buffer or storage holds nothing and has no room
 */
-bool d_tests_codec_line_room(
+bool
+d_tests_codec_line_room(
     struct dj_test_suite* _suite
 )
 {
@@ -601,6 +613,7 @@ bool d_tests_codec_line_room(
 
 /*
 d_tests_codec_line_edges
+  Line edges.
   Tests the following:
   - the answers a search gives keep their values: FOUND 0, MORE 1, FULL 2
   - a break or a NUL that is the text's first byte counts
@@ -608,9 +621,9 @@ d_tests_codec_line_edges
   - an empty line is found first after init, and first after the buffer
     emptied
   - a buffer given no storage, or nowhere to put the line, reports itself full
-  It runs past 75 lines because its edge cases share one set of spans.
 */
-bool d_tests_codec_line_edges(
+bool
+d_tests_codec_line_edges(
     struct dj_test_suite* _suite
 )
 {
@@ -694,13 +707,15 @@ bool d_tests_codec_line_edges(
 
 /*
 d_tests_codec_line_held
+  Line buffer held.
   Tests the following:
   - after a line is consumed, the bytes held are what followed it, in place
   - room moves nothing that has not reached the storage's end
   - no storage, or nowhere to put the count, gives no room and no count
   - a consume past what is held, after a line, empties the buffer
 */
-bool d_tests_codec_line_held(
+bool
+d_tests_codec_line_held(
     struct dj_test_suite* _suite
 )
 {
@@ -758,13 +773,15 @@ bool d_tests_codec_line_held(
 
 /*
 d_tests_codec_line_spill
+  Line spills.
   Tests the following:
   - a spill after a line was consumed takes what follows it, in place
   - a spill of nothing, or of a lone CR, takes nothing
   - a search after a spill that kept a CR, more bytes read first, finds the
     CR LF it was waiting for
 */
-bool d_tests_codec_line_spill(
+bool
+d_tests_codec_line_spill(
     struct dj_test_suite* _suite
 )
 {
@@ -842,7 +859,8 @@ d_tests_codec_line_random
   The next number of a fixed sequence, 0 to `_bound` - 1.
 */
 static
-size_t d_tests_codec_line_random(
+size_t
+d_tests_codec_line_random(
     unsigned long* _state,
     size_t         _bound
 )
@@ -859,7 +877,8 @@ each ended by CR LF or a bare LF. A line ended by a bare LF never ends in
 CR, since that CR would read as the terminator's.
 */
 static
-void d_tests_codec_line_generate(
+void
+d_tests_codec_line_generate(
     struct dj_tests_codec_line_stream* _stream,
     unsigned long*                     _state
 )
@@ -928,7 +947,8 @@ d_tests_codec_line_append
   Adds a piece to the line being assembled.
 */
 static
-void d_tests_codec_line_append(
+void
+d_tests_codec_line_append(
     struct dj_tests_codec_line_reader* _reader,
     struct dj_pack_text                _piece
 )
@@ -947,7 +967,8 @@ d_tests_codec_line_take
 the next line the stream was made of.
 */
 static
-bool d_tests_codec_line_take(
+bool
+d_tests_codec_line_take(
     struct dj_tests_codec_line_reader* _reader,
     const struct dj_net_line*          _found
 )
@@ -979,7 +1000,8 @@ d_tests_codec_line_feed
 room, at random, and no further than the stream goes.
 */
 static
-void d_tests_codec_line_feed(
+void
+d_tests_codec_line_feed(
     struct dj_tests_codec_line_reader* _reader
 )
 {
@@ -1010,7 +1032,8 @@ from its spills and its end, and reports whether every line came back as it
 was made, with nothing left over.
 */
 static
-bool d_tests_codec_line_read(
+bool
+d_tests_codec_line_read(
     const struct dj_tests_codec_line_stream* _stream,
     size_t                                   _capacity,
     unsigned long*                           _state
@@ -1060,13 +1083,15 @@ bool d_tests_codec_line_read(
 
 /*
 d_tests_codec_line_stream
+  Lines in pieces.
   Tests the following:
   - generated streams of lines, CR LF and bare LF mixed and every byte but
     LF inside them, come back line for line through buffers of 2, 3, 5, 8,
     21 and 64 bytes, read in pieces of random sizes; a line longer than the
     buffer comes back through spills
 */
-bool d_tests_codec_line_stream(
+bool
+d_tests_codec_line_stream(
     struct dj_test_suite* _suite
 )
 {

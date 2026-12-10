@@ -123,9 +123,9 @@ bool concept_option_set_non_empty()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_concepts_block()
+::djinterp::test::DBlockSpec option_set_concepts_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "VII. concepts (C++20)";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "Keyed / OptionSet / OptionSetContains / OptionSetFindable / OptionSetNonEmpty";

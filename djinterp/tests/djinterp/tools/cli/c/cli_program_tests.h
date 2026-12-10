@@ -36,59 +36,203 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  MAKING
-bool d_tests_cli_program_making(void);
+/**
+ * @brief Tests making a program.
+ *
+ * @note The fields and options, the standard commands, a program of one
+ *       command, and the contexts.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_making(void);
 
-// 2.  ENDINGS
-bool d_tests_cli_program_endings(void);
+/**
+ * @brief Tests how a program's run ends.
+ *
+ * @note ENDINGS on COMMANDS; then what was asked for, to an output that refuses
+ *       it.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_endings(void);
 
-// 3.  COMMANDS
-bool d_tests_cli_program_commands(void);
+/**
+ * @brief Tests the commands.
+ *
+ * @note COMMANDS on COMMANDS.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_commands(void);
 
-// 4.  STANDARD COMMANDS
-bool d_tests_cli_program_standard(void);
+/**
+ * @brief Tests the standard commands.
+ *
+ * @note STANDARD on COMMANDS, then a script for each shell.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_standard(void);
 
-// 5.  STANDARD OPTIONS
-bool d_tests_cli_program_options(void);
+/**
+ * @brief Tests the standard options.
+ *
+ * @note OPTIONS on COMMANDS.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_options(void);
 
-// 6.  FAILURES
-bool d_tests_cli_program_failures(void);
+/**
+ * @brief Tests a program's failures.
+ *
+ * @note FAILURES on COMMANDS.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_failures(void);
 
-// 7.  REPORTS
-bool d_tests_cli_program_reports(void);
+/**
+ * @brief Tests the reports.
+ *
+ * @note Every report at the default verbosity, quiet, at -vv, and in colour;
+ *       then the ending reports.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_reports(void);
 
-// 8.  ONE COMMAND
-bool d_tests_cli_program_single(void);
+/**
+ * @brief Tests a program of one command.
+ *
+ * @note SINGLE on SINGLE.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_single(void);
 
-// 9.  SLASH
-bool d_tests_cli_program_slash(void);
+/**
+ * @brief Tests `/?`.
+ *
+ * @note SLASH on COMMANDS: help where `/?` asks for it, a path elsewhere.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_slash(void);
 
-// 10. ARGUMENTS
-bool d_tests_cli_program_arguments(void);
+/**
+ * @brief Tests which arguments a program parses.
+ *
+ * @note Which arguments a program parses: those it is given, unless they are
+ *       main's own - as many as the C runtime gave main, each the same text -
+ *       which on Windows are taken again from the wide command line, in UTF-8.
+ *       A module's arguments, or a test's, are never main's: on Windows a list
+ *       as long as the runtime's, its first word another, is parsed as given,
+ *       and the runtime's own list is taken again, where the build takes the
+ *       wide line (D_CFG_ARG_PARSER_WIDE_ARGV); elsewhere nothing is. The
+ *       parser is asked alone too, so that a failure says whose part failed:
+ *       the parser's taking the line again, or the kit's telling main's
+ *       arguments from others; the counts are written to standard error when
+ *       either fails.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_arguments(void);
 
-// 11. THE VERSION
-bool d_tests_cli_program_version(void);
+/**
+ * @brief Tests the version.
+ *
+ * @note VERSIONS, each on its fixture; the kit's own build; and the lines a
+ *       program adds, refused and kept.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_version(void);
 
-// 12. REPEATS
-bool d_tests_cli_program_repeats(void);
+/**
+ * @brief Tests repeated options.
+ *
+ * @note REPEATS on REPEATED.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_repeats(void);
 
-// 13. DIGITS
-bool d_tests_cli_program_digits(void);
+/**
+ * @brief Tests a digit for a short option.
+ *
+ * @note DIGITS on DIGITS.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_digits(void);
 
-// 14. PLAIN ERRORS
-bool d_tests_cli_program_plain(void);
+/**
+ * @brief Tests plain errors.
+ *
+ * @note PLAIN on PLAIN; every report on it at -vv, and in colour; the reports
+ *       that end a command; and a program not made, saying why without the
+ *       word.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_plain(void);
 
-// 15. THE PARSER'S HELP
-bool d_tests_cli_program_layout(void);
+/**
+ * @brief Tests the parser's help.
+ *
+ * @note LAYOUT on LAYOUT.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_layout(void);
 
-// 16. ABBREVIATIONS
-bool d_tests_cli_program_abbreviations(void);
+/**
+ * @brief Tests abbreviations.
+ *
+ * @note ABBREVIATED on ABBREVIATED.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_abbreviations(void);
 
-// 17. NULLS
-bool d_tests_cli_program_nulls(void);
+/**
+ * @brief Tests every call given nothing.
+ *
+ * @note Every call given NULL where it takes a pointer: a status, NULL, false
+ *       or nothing at all, and nothing written.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_nulls(void);
 
-// 18. RESPONSE FILES
-bool d_tests_cli_program_responses(void);
+/**
+ * @brief Tests response files.
+ *
+ * @note RESPONDING on RESPONDING; and, where response files are read,
+ *       RESPONDING_LAYOUT on RESPONDING with the parser's own help.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_program_responses(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_program[];

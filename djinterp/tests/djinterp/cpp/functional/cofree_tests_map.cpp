@@ -202,55 +202,55 @@ bool tests_map_result_type()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_map_block()
+dt::DBlockSpec cofree_map_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3a cofree_map / functor_map";
     block.descriptor =
         "map every head; structure preserved; functor laws; type change";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "maps all heads",
         "*2 over [3,2,1] -> [6,4,2]",
         &tests_map_doubles_all_heads });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "preserves structure",
         "mapped chain has the same length",
         &tests_map_preserves_structure });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "head type change",
         "int->string over the whole chain",
         &tests_map_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor identity law",
         "map(id) leaves heads unchanged",
         &tests_map_identity_law });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor composition law",
         "map(g).map(f) == map(g.f)",
         &tests_map_composition_law });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor_map via registration",
         "generic functor_map reaches cofree_map",
         &tests_functor_map_via_registration });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor_map == cofree_map",
         "generic and direct agree",
         &tests_functor_map_matches_cofree_map });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "leaf",
         "mapping a single-node chain",
         &tests_map_leaf });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type",
         "cofree<F, mapped head type>",
         &tests_map_result_type });

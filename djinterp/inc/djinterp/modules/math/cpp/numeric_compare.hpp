@@ -91,7 +91,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"          // framework root
 // d_math_literal_length, and dj_math_value_order through value.h
-#include "../c/literal.h"
+#include "../c/number/literal.h"
 #include "./math_common.hpp"                  // NS_MATH
 // std, from C++17 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

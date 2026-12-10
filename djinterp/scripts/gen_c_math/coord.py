@@ -546,8 +546,8 @@ TABLE OF CONTENTS
     --------------------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_COORD_H
-#define DJINTERP_C_MATH_COORD_H 1
+#ifndef DJINTERP_C_MATH_GEOMETRY_COORD_H
+#define DJINTERP_C_MATH_GEOMETRY_COORD_H 1
 
 // djinterp
 #include "./circular.h"      // d_math_sin_dbl, _cos_dbl and ours, double's
@@ -559,7 +559,7 @@ TABLE OF CONTENTS
 
 COORD_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_COORD_H
+#endif  // DJINTERP_C_MATH_GEOMETRY_COORD_H
 """
 
 _CO = ("@T@*", "_out")

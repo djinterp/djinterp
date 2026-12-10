@@ -333,65 +333,65 @@ bool tests_fold_right_matches_left_commutative()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_fold_right_block()
+dt::DBlockSpec foldable_fold_right_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.2 fold_right";
     block.descriptor =
         "right fold via materialize + reverse: association, order, rvalue init";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sum over vector",
         "commutative reducer sums to 10",
         &tests_fold_right_sum });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty returns init",
         "no elements: initial accumulator returned",
         &tests_fold_right_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single element",
         "reducer applied once as f(x, init)",
         &tests_fold_right_single });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "right-associative order",
         "subtraction gives 1-(2-(3-0)) == 2",
         &tests_fold_right_right_associative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "prepend preserves order",
         "reversed walk + prepend reconstructs \"123\"",
         &tests_fold_right_prepend_preserves_order });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "append reverses order",
         "reversed walk + append yields \"321\"",
         &tests_fold_right_append_reverses_order });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "accumulator type differs",
         "prepend ints into a vector, rebuild [1,2,3]",
         &tests_fold_right_acc_type_differs });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "rvalue init forwarded",
         "temporary seed \"!\" yields \"123!\"",
         &tests_fold_right_rvalue_init });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "over seq fixture",
         "materialize + fold seq<T> sums to 12",
         &tests_fold_right_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty seq returns init",
         "no elements over seq<T>",
         &tests_fold_right_over_seq_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "agrees with left (commutative)",
         "fold_left == fold_right for (+) over [5,5,5]",
         &tests_fold_right_matches_left_commutative });

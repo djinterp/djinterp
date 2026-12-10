@@ -54,7 +54,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -170,9 +170,9 @@ bool tests_insertion_sort_entry_pointer_iterators();
 // insertion_sort_primitives_block
 //   provider: the "primitives" block of insertion_sort_spec.
 inline
-dt::block_spec insertion_sort_primitives_block()
+dt::DBlockSpec insertion_sort_primitives_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "primitives",
         "insertion_place / insertion_pass",
@@ -199,9 +199,9 @@ dt::block_spec insertion_sort_primitives_block()
 // insertion_sort_apply_block
 //   provider: the "apply" block of insertion_sort_spec.
 inline
-dt::block_spec insertion_sort_apply_block()
+dt::DBlockSpec insertion_sort_apply_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "apply",
         "internal::insertion_sort_apply",
@@ -238,9 +238,9 @@ dt::block_spec insertion_sort_apply_block()
 // insertion_sort_entry_block
 //   provider: the "entry" block of insertion_sort_spec.
 inline
-dt::block_spec insertion_sort_entry_block()
+dt::DBlockSpec insertion_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "insertion_sort / insertion_sort_ordered",
@@ -278,9 +278,9 @@ dt::block_spec insertion_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // insertion_sort_tests_runner.cpp.
 inline
-dt::module_spec insertion_sort_spec()
+dt::DModuleSpec insertion_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "insertion_sort.hpp",
         "insertion sort: the placement and pass primitives, the shift-based "

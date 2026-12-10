@@ -759,7 +759,7 @@ bool tests_view_non_container()
     D_CVT_TIER(DConversionTier::none, nc_runtime, nc_runtime2);
     D_CVT_TIER(DConversionTier::none, int, nc_runtime);
     D_CVT_TIER(DConversionTier::none, void, int);
-    D_CVT_TIER(DConversionTier::none, fixtures::empty, int);
+    D_CVT_TIER(DConversionTier::none, fixtures::DEmpty, int);
 
     D_CVT_CHECK((!view_of<int, nc_runtime>::value));
     D_CVT_CHECK((!is_view_conversion<int, nc_runtime>::value));

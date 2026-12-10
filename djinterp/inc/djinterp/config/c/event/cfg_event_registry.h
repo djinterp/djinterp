@@ -5,7 +5,7 @@
 * compile, and whether the staging path is available.
 *
 *   Dispatch itself has no knob. It is the inner fold of seq over the masked
-* word and it IS the event system; a build without it is not a smaller event
+* word and it is the event system; a build without it is not a smaller event
 * subframework, it is not one.
 *
 *   targets:  c/event/event_registry_common.h, cpp/event/event_registry.hpp
@@ -13,11 +13,25 @@
 *                 _MERGE
 *   requires: cfg_common.h; cfg_event_common.h; cfg_event_table.h
 *
+* HOW TO USE
+* ----------
+*   event.h includes it, through the module's headers. A build sets a knob by
+* defining it before the first include, or on the command line; each knob left
+* undefined takes the default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Every knob the targets list, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/event/cfg_event_registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -35,15 +49,16 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_EVENT_CFG_EVENT_REGISTRY_H 1
 
 // djinterp
-#include "../../cfg_common.h"
-#include "cfg_event_common.h"
+#include "../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF, D_CFG_NORM
+#include "cfg_event_common.h"  // the knobs, resolved
 // the registry's storage is the table, so its config is a dependency.
-#include "cfg_event_table.h"
+#include "cfg_event_table.h"  // the table's knobs
 
 
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
+
 
 // D_CFG_EVENT_REGISTRY_RUN
 //   brief: 1 compiles run - the outer fold of dispatch over a homogeneous
@@ -54,8 +69,8 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_REGISTRY_RUN D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_REGISTRY_RUN 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_REGISTRY_RUN
 
 // D_CFG_EVENT_REGISTRY_STAGING
 //   brief: 1 compiles the staging path - compile() into a fused word, and
@@ -67,13 +82,14 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_REGISTRY_STAGING D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_REGISTRY_STAGING 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_REGISTRY_STAGING
 
 
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
+
 
 #if !D_CFG_IS_ON(D_CFG_EVENT_REGISTRY_RUN) &&                                 \
     !D_CFG_IS_OFF(D_CFG_EVENT_REGISTRY_RUN)
@@ -89,10 +105,14 @@ TABLE OF CONTENTS
 // 3.  DERIVED VALUES
 //==============================================================================
 
-// D_INTERNAL_EVENT_REGISTRY_RUN / _STAGING
-//   brief: 1 when the corresponding fold should be declared.
+
+// D_INTERNAL_EVENT_REGISTRY_RUN
+//   brief: 1 when the outer fold, run, should be declared.
 #define D_INTERNAL_EVENT_REGISTRY_RUN                                         \
     D_CFG_NORM(D_CFG_EVENT_REGISTRY_RUN)
+
+// D_INTERNAL_EVENT_REGISTRY_STAGING
+//   brief: 1 when the fused word's staging should be declared.
 #define D_INTERNAL_EVENT_REGISTRY_STAGING                                     \
     D_CFG_NORM(D_CFG_EVENT_REGISTRY_STAGING)
 

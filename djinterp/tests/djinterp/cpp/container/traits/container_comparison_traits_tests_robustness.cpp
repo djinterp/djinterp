@@ -284,9 +284,9 @@ bool tests_hostile_types()
     D_CCM_REL(DOrderRelation::equivalent,
               (refinement_of<fn_type, arr_type>::value));
     D_CCM_REL(DOrderRelation::equivalent,
-              (refinement_of<fixtures::evil, fixtures::greedy>::value));
+              (refinement_of<fixtures::DEvil, fixtures::DGreedy>::value));
     D_CCM_REL(DOrderRelation::incomparable,
-              (refinement_of<fixtures::abstract, DRuntimeSeq>::value));
+              (refinement_of<fixtures::DAbstract, DRuntimeSeq>::value));
 
     // two non-containers "agree" on every axis, so they are realization-equal.
     // Correct, and worth pinning: the trait says nothing about whether either of
@@ -333,7 +333,7 @@ bool tests_incomplete_type()
 {
     bool ok = true;
 
-    using incomplete = fixtures::incomplete;
+    using incomplete = fixtures::DIncomplete;
 
     // the three that tolerate it
     D_CCM_LEVEL(DContentLevel::none,

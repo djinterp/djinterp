@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -211,7 +211,8 @@ d_tests_codec_hex
   A table lookup per nibble, written out here rather than taken from the codec,
 so a fault in the codec cannot hide itself.
 */
-void d_tests_codec_hex(
+void
+d_tests_codec_hex(
     const uint8_t* _bytes,
     size_t         _size,
     char*          _out
@@ -235,7 +236,8 @@ void d_tests_codec_hex(
 d_tests_codec_span_fill
   Text is copied; a fill repeats its octet; a run counts up from 1.
 */
-size_t d_tests_codec_span_fill(
+size_t
+d_tests_codec_span_fill(
     const struct dj_tests_codec_span* _span,
     uint8_t*                          _out
 )
@@ -267,11 +269,12 @@ d_tests_codec_digest_matches
   Whether `_kind`'s digest of `_data` renders as `_expected`; prints what it
 got when it does not.
 */
-static bool
+static
+bool
 d_tests_codec_digest_matches(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _data,
-    const char*            _expected
+    const char*             _expected
 )
 {
     uint8_t    digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
@@ -304,7 +307,8 @@ d_tests_codec_known
   Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its digests
 under `_kind`.
 */
-static bool
+static
+bool
 d_tests_codec_known(
     enum dj_net_digest_kind _kind,
     const char* const*      _expected,
@@ -336,12 +340,14 @@ d_tests_codec_known(
 
 /*
 d_tests_codec_digest_sizes
+  Digest sizes.
   Tests the following:
   - d_net_digest_size gives 16, 20 and 32 octets for MD5, SHA-1 and SHA-256
   - it gives 0 for D_NET_DIGEST_NONE and for a value that names no function
   - D_NET_DIGEST_MAX_SIZE is the largest of the three
 */
-bool d_tests_codec_digest_sizes(
+bool
+d_tests_codec_digest_sizes(
     struct dj_test_suite* _suite
 )
 {
@@ -372,11 +378,13 @@ bool d_tests_codec_digest_sizes(
 
 /*
 d_tests_codec_md5_known
+  MD5 known answers.
   Tests the following:
   - MD5 of RFC 1321's seven messages, of FIPS 180's two, and of messages
     either side of a block's end, is as known
 */
-bool d_tests_codec_md5_known(
+bool
+d_tests_codec_md5_known(
     struct dj_test_suite* _suite
 )
 {
@@ -388,10 +396,12 @@ bool d_tests_codec_md5_known(
 
 /*
 d_tests_codec_sha1_known
+  SHA-1 known answers.
   Tests the following:
   - SHA-1 of the twelve messages, FIPS 180's among them, is as known
 */
-bool d_tests_codec_sha1_known(
+bool
+d_tests_codec_sha1_known(
     struct dj_test_suite* _suite
 )
 {
@@ -403,10 +413,12 @@ bool d_tests_codec_sha1_known(
 
 /*
 d_tests_codec_sha256_known
+  SHA-256 known answers.
   Tests the following:
   - SHA-256 of the twelve messages, FIPS 180's among them, is as known
 */
-bool d_tests_codec_sha256_known(
+bool
+d_tests_codec_sha256_known(
     struct dj_test_suite* _suite
 )
 {
@@ -418,12 +430,14 @@ bool d_tests_codec_sha256_known(
 
 /*
 d_tests_codec_digest_million
+  A million octets.
   Tests the following:
   - a million 'a's, given a thousand at a time, digest under each function to
     the answer FIPS 180 gives for SHA-1 and SHA-256, and to MD5's known one:
     many blocks, and a length past 2^20 octets
 */
-bool d_tests_codec_digest_million(
+bool
+d_tests_codec_digest_million(
     struct dj_test_suite* _suite
 )
 {
@@ -481,11 +495,12 @@ d_tests_codec_pieces_match
   Whether `_length` octets of `_data`, fed to `_kind` in pieces whose sizes
 cycle through SIZES, digest as they do in one piece.
 */
-static bool
+static
+bool
 d_tests_codec_pieces_match(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _data,
-    size_t                 _length
+    const uint8_t*          _data,
+    size_t                  _length
 )
 {
     static const size_t       SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
@@ -524,12 +539,14 @@ d_tests_codec_pieces_match(
 
 /*
 d_tests_codec_digest_pieces
+  Digests in pieces.
   Tests the following:
   - for every length from 0 to 300 octets, under each function, data given in
     pieces of 0, 1, 3, 7, 13, 56, 63, 64, 65 and 128 octets digests as it does
     whole: every way the buffering can meet a block's end
 */
-bool d_tests_codec_digest_pieces(
+bool
+d_tests_codec_digest_pieces(
     struct dj_test_suite* _suite
 )
 {
@@ -571,7 +588,8 @@ d_tests_codec_refused
   Whether d_net_digest_final refuses `_digest` and leaves `_out` as it was.
 */
 static
-bool d_tests_codec_refused(
+bool
+d_tests_codec_refused(
     struct dj_net_digest* _digest
 )
 {
@@ -594,6 +612,7 @@ bool d_tests_codec_refused(
 
 /*
 d_tests_codec_digest_refusals
+  Digest refusals.
   Tests the following:
   - a digest started with no function, or with a value that names none, is
     refused at final, which writes nothing
@@ -602,7 +621,8 @@ d_tests_codec_digest_refusals
   - an update after final is ignored, and final still refuses
   - NULL states are ignored by init and update and refused by final
 */
-bool d_tests_codec_digest_refusals(
+bool
+d_tests_codec_digest_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -675,7 +695,8 @@ d_tests_codec_macs
   Every case of `_cases` under `_kind`, comparing as much of the MAC as the
 case's expected hex gives.
 */
-static bool
+static
+bool
 d_tests_codec_macs(
     enum dj_net_digest_kind          _kind,
     const struct dj_tests_codec_mac* _cases,
@@ -728,10 +749,12 @@ d_tests_codec_macs(
 
 /*
 d_tests_codec_hmac_md5_known
+  HMAC-MD5 known answers.
   Tests the following:
   - HMAC-MD5 of RFC 2202's seven cases, keys longer than a block among them
 */
-bool d_tests_codec_hmac_md5_known(
+bool
+d_tests_codec_hmac_md5_known(
     struct dj_test_suite* _suite
 )
 {
@@ -745,10 +768,12 @@ bool d_tests_codec_hmac_md5_known(
 
 /*
 d_tests_codec_hmac_sha1_known
+  HMAC-SHA1 known answers.
   Tests the following:
   - HMAC-SHA1 of RFC 2202's seven cases, keys longer than a block among them
 */
-bool d_tests_codec_hmac_sha1_known(
+bool
+d_tests_codec_hmac_sha1_known(
     struct dj_test_suite* _suite
 )
 {
@@ -762,10 +787,12 @@ bool d_tests_codec_hmac_sha1_known(
 
 /*
 d_tests_codec_hmac_sha256_known
+  HMAC-SHA-256 answers.
   Tests the following:
   - HMAC-SHA-256 of RFC 4231's seven cases, the truncated fifth by its prefix
 */
-bool d_tests_codec_hmac_sha256_known(
+bool
+d_tests_codec_hmac_sha256_known(
     struct dj_test_suite* _suite
 )
 {
@@ -782,12 +809,13 @@ d_tests_codec_mac_of
   The MAC of a fixed message under `_kind`, keyed with `_size` octets of
 `_key`, into `_mac`; false if refused.
 */
-static bool
+static
+bool
 d_tests_codec_mac_of(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key,
-    size_t                 _size,
-    uint8_t*               _mac
+    const uint8_t*          _key,
+    size_t                  _size,
+    uint8_t*                _mac
 )
 {
     const struct dj_pack_bytes key     = { _key,
@@ -807,11 +835,12 @@ d_tests_codec_key_digested
 does with their digest: what RFC 2104 requires of a key longer than a block,
 and what cannot happen with one that fits.
 */
-static bool
+static
+bool
 d_tests_codec_key_digested(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key,
-    size_t                 _length
+    const uint8_t*          _key,
+    size_t                  _length
 )
 {
     const size_t              size                          =
@@ -844,10 +873,11 @@ d_tests_codec_key_padded
 same octets followed by zeros to a block's length, as RFC 2104's padding of
 the key makes it.
 */
-static bool
+static
+bool
 d_tests_codec_key_padded(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key
+    const uint8_t*          _key
 )
 {
     const size_t size                            = d_net_digest_size(_kind);
@@ -874,13 +904,15 @@ d_tests_codec_key_padded(
 
 /*
 d_tests_codec_hmac_keys
+  HMAC keys.
   Tests the following:
   - under each function, keys one octet and 37 octets longer than a block
     authenticate as their digests do, and a key of exactly a block does not
   - zeros after a key, up to a block, change nothing
   - the empty key authenticates as a block of zeros does
 */
-bool d_tests_codec_hmac_keys(
+bool
+d_tests_codec_hmac_keys(
     struct dj_test_suite* _suite
 )
 {
@@ -942,12 +974,14 @@ bool d_tests_codec_hmac_keys(
 
 /*
 d_tests_codec_hmac_refusals
+  HMAC refusals.
   Tests the following:
   - d_net_hmac refuses no function, a NULL output, and a key or message
     missing its octets, writing nothing
   - d_net_digest_compute refuses the same, and an empty message is no fault
 */
-bool d_tests_codec_hmac_refusals(
+bool
+d_tests_codec_hmac_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -1011,11 +1045,13 @@ bool d_tests_codec_hmac_refusals(
 
 /*
 d_tests_codec_digest_overlap
+  Outputs over inputs.
   Tests the following:
   - d_net_digest_compute may write its digest over its own input
   - d_net_hmac may write its MAC over its key, or over its message
 */
-bool d_tests_codec_digest_overlap(
+bool
+d_tests_codec_digest_overlap(
     struct dj_test_suite* _suite
 )
 {
@@ -1088,12 +1124,14 @@ bool d_tests_codec_digest_overlap(
 
 /*
 d_tests_codec_digest_equal
+  Constant-time comparison.
   Tests the following:
   - equal strings compare equal, and so do two empty ones
   - a difference in the first, a middle, or the last octet is found
   - a NULL string is never equal to anything
 */
-bool d_tests_codec_digest_equal(
+bool
+d_tests_codec_digest_equal(
     struct dj_test_suite* _suite
 )
 {
@@ -1140,11 +1178,13 @@ bool d_tests_codec_digest_equal(
 
 /*
 d_tests_codec_wipe
+  Wiping.
   Tests the following:
   - d_net_wipe zeroes every octet it is given, and nothing past them
   - NULL, and a size of 0, are ignored
 */
-bool d_tests_codec_wipe(
+bool
+d_tests_codec_wipe(
     struct dj_test_suite* _suite
 )
 {

@@ -235,24 +235,24 @@ bool tests_hostile_types()
     D_CVT_TIER(DConversionTier::view, void, void);
     D_CVT_TIER(DConversionTier::view, fn_type, fn_type);
     D_CVT_TIER(DConversionTier::view, raw_array, raw_array);
-    D_CVT_TIER(DConversionTier::view, fixtures::evil, fixtures::evil);
-    D_CVT_TIER(DConversionTier::view, fixtures::greedy, fixtures::greedy);
+    D_CVT_TIER(DConversionTier::view, fixtures::DEvil, fixtures::DEvil);
+    D_CVT_TIER(DConversionTier::view, fixtures::DGreedy, fixtures::DGreedy);
 
     D_CVT_CHECK((!has_constructive_path<void, std_vector>::value));
     D_CVT_CHECK((!has_constructive_path<fn_type, std_vector>::value));
-    D_CVT_CHECK((!elements_compatible<std_vector, fixtures::abstract>::value));
+    D_CVT_CHECK((!elements_compatible<std_vector, fixtures::DAbstract>::value));
 
     // *** the fixed finding, as a battery: a PAIR of different non-containers
     // is no conversion at all ***
     D_CVT_TIER(DConversionTier::none, void, fn_type);
-    D_CVT_TIER(DConversionTier::none, fixtures::empty, fixtures::final_type);
-    D_CVT_TIER(DConversionTier::none, fixtures::plain_enum, void);
+    D_CVT_TIER(DConversionTier::none, fixtures::DEmpty, fixtures::DFinalType);
+    D_CVT_TIER(DConversionTier::none, fixtures::DPlainEnum, void);
     D_CVT_TIER(DConversionTier::none, raw_array, int);
 
     // ...and a real container against a hostile type is still rejected, at rung 2
     D_CVT_TIER(DConversionTier::none, std_vector, void);
     D_CVT_TIER(DConversionTier::none, void, std_vector);
-    D_CVT_TIER(DConversionTier::none, std_vector, fixtures::empty);
+    D_CVT_TIER(DConversionTier::none, std_vector, fixtures::DEmpty);
 
     return ok;
 }
@@ -288,7 +288,7 @@ bool tests_incomplete_type()
 {
     bool ok = true;
 
-    using incomplete = fixtures::incomplete;
+    using incomplete = fixtures::DIncomplete;
 
     // the PATH traits tolerate it - on both operands
     D_CVT_CHECK((!is_range_constructible<incomplete, std_vector>::value));

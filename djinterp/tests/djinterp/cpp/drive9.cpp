@@ -19,14 +19,14 @@ using namespace djinterp::test;
 
 int main()
 {
-    test_report rep;
+    DTestReport rep;
     rep.title = "Nightly";
-    report_module m; m.name = "meta";
-    report_unit u; u.name = "trait_detect";
+    DReportModule m; m.name = "meta";
+    DReportUnit u; u.name = "trait_detect";
     const char* names[] = {"alpha","beta","gamma","delta","epsilon"};
-    test_status st[] = { test_status::passed, test_status::failed,
-                         test_status::passed, test_status::skipped,
-                         test_status::error };
+    DTestStatus st[] = { DTestStatus::passed, DTestStatus::failed,
+                         DTestStatus::passed, DTestStatus::skipped,
+                         DTestStatus::error };
     for (int i = 0; i < 5; ++i)
         u.checks.push_back({names[i], st[i], std::string("check_") + names[i],
                             "true", (i==1?"false":"true")});

@@ -3,7 +3,7 @@
 *
 *   Entry point for the applicative.hpp unit suite.  Assembles the five section
 * blocks - each contributed by its own translation unit through the block-
-* providers declared in applicative_tests.hpp - into a single module_spec and
+* providers declared in applicative_tests.hpp - into a single DModuleSpec and
 * hands it to the framework runner.
 *
 *   Sections:
@@ -37,7 +37,7 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "applicative.hpp";
     mod.descriptor =
         "Applicative protocol + generic operations (pure / ap / lift_a2)";
@@ -50,11 +50,11 @@ int main()
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("applicative_tests_report.pdf"));
-    opts.set<dt::test_option::split>(dt::DTestOutputSplit::whole_run);
-    opts.set<dt::test_option::pack>(dt::DTestOutputPack::none);
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("applicative_tests_report.pdf"));
+    opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
+    opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 
     return dt::run_module(
         mod,

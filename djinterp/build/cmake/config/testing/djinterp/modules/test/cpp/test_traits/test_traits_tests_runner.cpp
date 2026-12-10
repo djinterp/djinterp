@@ -1,6 +1,6 @@
 // djinterp
 #include "test_traits_tests.hpp"
-// report_builder
+// DReportBuilder
 #include "djinterp/modules/test/cpp/output/test_report_runner.hpp"
 
 
@@ -12,7 +12,7 @@
 
 int main()
 {
-    ::djinterp::test::report_builder rb;
+    ::djinterp::test::DReportBuilder rb;
 
     rb.set_title("test_traits.hpp unit tests");
 

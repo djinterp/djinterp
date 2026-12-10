@@ -23,12 +23,12 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::test_option_set opts = dt::default_test_options();
+    dt::DTestOptionSet opts = dt::default_test_options();
 
     // console (txt) by default so the runner builds without the PDF pipeline.
     // To emit a PDF as well, uncomment the two lines below:
-    //   opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    //   opts.set<dt::test_option::output_file>(
+    //   opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    //   opts.set<dt::DTestOption::output_file>(
     //       std::string("ordered_container_tests.pdf"));
 
     return dt::run_module(

@@ -123,7 +123,7 @@ bool tests_test_type_id()
         ok = D_TC_CHECK(zero <  pos)        && ok;
     }
 
-    // rank ordering used when no test_kind registry is attached:
+    // rank ordering used when no DTestKind registry is attached:
     // a child's id must be <= its parent's id.
     {
         DTestTypeId child  = -1;

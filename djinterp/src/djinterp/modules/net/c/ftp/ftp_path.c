@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
@@ -17,11 +17,11 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_has_break
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_error
-#include "./ftp_internal.h"                                 // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "./ftp_internal.h"  // shared helpers
 
 
 //==============================================================================
@@ -34,7 +34,7 @@ d_ftp_pathname_quote
 */
 enum dj_ftp_error
 d_ftp_pathname_quote(
-    const char*          _path,
+    const char*           _path,
     struct dj_ftp_buffer* _out
 )
 {
@@ -101,8 +101,8 @@ inside is one literal quote.
 */
 enum dj_ftp_error
 d_ftp_pathname_unquote(
-    const char*          _text,
-    size_t               _length,
+    const char*           _text,
+    size_t                _length,
     struct dj_ftp_buffer* _out
 )
 {
@@ -168,7 +168,8 @@ other segment is appended after a '/'. `_root` is the offset just past the
 leading '/'.
 */
 D_STATIC
-bool d_ftp_internal_path_push(
+bool
+d_ftp_internal_path_push(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _segment,
@@ -236,7 +237,8 @@ d_ftp_internal_path_walk
   File-local: pushes every '/'-separated segment of a NUL-terminated path.
 */
 D_STATIC
-bool d_ftp_internal_path_walk(
+bool
+d_ftp_internal_path_walk(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _path
@@ -282,8 +284,8 @@ skips the base. Clamping ".." at the root is the whole security property.
 */
 enum dj_ftp_error
 d_ftp_path_resolve(
-    const char*          _base,
-    const char*          _path,
+    const char*           _base,
+    const char*           _path,
     struct dj_ftp_buffer* _out
 )
 {

@@ -160,9 +160,9 @@ bool pipeline_empty_schema()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_builder_pipeline_block()
+::djinterp::test::DBlockSpec option_builder_pipeline_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "III. option_set_from_flat_t";
     b.descriptor = "end-to-end: partition + wrap + lift, with passthroughs and tuple/pack input";
     b.tests = {

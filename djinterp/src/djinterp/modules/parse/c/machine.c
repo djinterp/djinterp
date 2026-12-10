@@ -7,15 +7,14 @@
 * path:      /src/djinterp/modules/parse/c/machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/machine.h"  // corresponding header
 // std
 #include <string.h>  // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
-#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared
-                                                       // growth policy
+#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 #endif  // D_INTERNAL_PARSE_OP_SET_HEAP
@@ -23,22 +22,12 @@
 
 /*
 d_parse_machine_fail
-  Halts a run as failed and reports why.
-NOTE:
   This is the only way a family should stop on an error. The machine carries no
 message field of its own: the reason belongs in the shared diagnostic channel,
 where every other stage's findings already are, in order.
-
-Parameter(s):
-  _machine: the machine to halt; ignored if NULL.
-  _domain:  the emitting family's diagnostic domain.
-  _code:    the condition, in that domain's private code space.
-  _span:    where in the subject the failure occurred.
-  _message: human-readable text; may be NULL.
-Return:
-  none.
 */
-void d_parse_machine_fail(
+void
+d_parse_machine_fail(
     struct dj_parse_machine* _machine,
     uint16_t                 _domain,
     uint16_t                 _code,
@@ -51,7 +40,8 @@ void d_parse_machine_fail(
         return;
     }
 
-    d_parse_machine_halt(_machine, 0);
+    d_parse_machine_halt(_machine,
+                         0);
 
     // a machine with no sink still halts; it just reports nothing
     if (_machine->diag)
@@ -67,23 +57,13 @@ void d_parse_machine_fail(
     return;
 }
 
-
 /*
 d_parse_op_set_init
-  Initialises a registry over a caller-supplied table.
-NOTE:
   The table must be zeroed or the registry cannot tell a hole from a handler;
 this zeroes it.
-
-Parameter(s):
-  _set:      the registry to initialise; ignored if NULL.
-  _family:   which private opcode space this registry reads.
-  _ops:      storage for the opcode table; may be NULL for an empty registry.
-  _capacity: how many opcodes _ops holds, which caps the opcode space.
-Return:
-  none.
 */
-void d_parse_op_set_init(
+void
+d_parse_op_set_init(
     struct dj_parse_op_set* _set,
     uint16_t                _family,
     struct dj_parse_op*     _ops,
@@ -95,7 +75,9 @@ void d_parse_op_set_init(
         return;
     }
 
-    memset(_set, 0, sizeof(*_set));
+    memset(_set,
+           0,
+           sizeof(*_set));
 
     _set->ops      = _ops;
     _set->capacity = (_ops != NULL) ? _capacity : 0u;
@@ -105,31 +87,23 @@ void d_parse_op_set_init(
     if ( (_ops != NULL) &&
          (_capacity > 0u) )
     {
-        memset(_ops, 0, (size_t)_capacity * sizeof(*_ops));
+        memset(_ops,
+               0,
+               (size_t)_capacity * sizeof(*_ops));
     }
 
     return;
 }
 
-
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
 
 /*
 d_parse_op_set_init_heap
-  Initialises a registry over a table it allocates and owns.
-NOTE:
   The capacity is a starting point, not a cap: defining an opcode beyond it
 grows the table.
-
-Parameter(s):
-  _set:      the registry to initialise; ignored if NULL.
-  _family:   which private opcode space this registry reads.
-  _capacity: opcodes to reserve room for; 0 reserves nothing and defers the
-             first allocation to the first definition.
-Return:
-  0 on success; -1 if _set is NULL or the allocation was refused.
 */
-int d_parse_op_set_init_heap(
+int
+d_parse_op_set_init_heap(
     struct dj_parse_op_set* _set,
     uint16_t                _family,
     uint32_t                _capacity
@@ -140,7 +114,10 @@ int d_parse_op_set_init_heap(
         return -1;
     }
 
-    d_parse_op_set_init(_set, _family, NULL, 0u);
+    d_parse_op_set_init(_set,
+                        _family,
+                        NULL,
+                        0u);
 
     // an empty reservation is valid; the first def will allocate
     if (_capacity == 0u)
@@ -168,7 +145,9 @@ int d_parse_op_set_init_heap(
         return -1;
     }
 
-    memset(table, 0, table_bytes);
+    memset(table,
+           0,
+           table_bytes);
 
     _set->ops      = table;
     _set->capacity = _capacity;
@@ -177,23 +156,19 @@ int d_parse_op_set_init_heap(
     return 0;
 }
 
-
-/*
-d_parse_op_set_internal_grow
-  Grows an owned table to hold at least one more opcode.
-NOTE:
-  The shared policy zeroes what it adds, which is what keeps an undefined
-opcode reading as a hole rather than as whatever the allocator returned.
-
-Parameter(s):
-  _set:      the registry to grow.
-  _required: the number of slots the table must hold afterwards.
-Return:
-  0 on success; -1 if the registry does not own its table or the reallocation
-was refused.
-*/
-static
-int d_parse_op_set_internal_grow(
+/**
+ * @brief Grows an owned table to hold at least one more opcode.
+ *
+ * @param[in,out] _set       the registry to grow.
+ * @param[in]     _required  the number of slots the table must hold afterwards.
+ * @return 0 on success; -1 if the registry does not own its table or the
+ *         reallocation was refused.
+ *
+ * The shared policy zeroes what it adds, which is what keeps an undefined
+ * opcode reading as a hole rather than as whatever the allocator returned.
+ */
+static int
+d_parse_op_set_internal_grow(
     struct dj_parse_op_set* _set,
     uint32_t                _required
 )
@@ -218,17 +193,12 @@ int d_parse_op_set_internal_grow(
 
 #endif  // D_INTERNAL_PARSE_OP_SET_HEAP
 
-
 /*
 d_parse_op_set_release
-  Releases any table the registry owns and leaves it empty.
-
-Parameter(s):
-  _set: the registry to release; ignored if NULL.
-Return:
-  none.
+  Frees the table only under D_PARSE_OP_SET_OWNS_OPS, then zeroes the struct.
 */
-void d_parse_op_set_release(
+void
+d_parse_op_set_release(
     struct dj_parse_op_set* _set
 )
 {
@@ -246,31 +216,21 @@ void d_parse_op_set_release(
     }
 #endif  // D_INTERNAL_PARSE_OP_SET_HEAP
 
-    memset(_set, 0, sizeof(*_set));
+    memset(_set,
+           0,
+           sizeof(*_set));
 
     return;
 }
 
-
 /*
 d_parse_op_set_def
-  Registers an operator under an opcode.
-NOTE:
   Redefining an opcode replaces it rather than failing, which is what lets a
-family layer an instrumented or specialised handler over a base registry
-without rebuilding it.
-
-Parameter(s):
-  _set:  the registry to define into; may be NULL.
-  _code: the opcode, in this family's private space; must not be negative.
-  _name: display name for traces and disassembly; may be NULL.
-  _fn:   the operator to call; must not be NULL.
-  _ctx:  passed to the operator unchanged; may be NULL.
-Return:
-  0 on success; -1 on an invalid argument, or when the opcode lies beyond a
-fixed table that cannot grow.
+family layer an instrumented or specialised handler over a base registry without
+rebuilding it.
 */
-int d_parse_op_set_def(
+int
+d_parse_op_set_def(
     struct dj_parse_op_set* _set,
     int                     _code,
     const char*             _name,
@@ -292,7 +252,8 @@ int d_parse_op_set_def(
     if (slot >= _set->capacity)
     {
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
-        if (d_parse_op_set_internal_grow(_set, slot + 1u) != 0)
+        if (d_parse_op_set_internal_grow(_set,
+                                         slot + 1u) != 0)
         {
             return -1;
         }
@@ -314,26 +275,15 @@ int d_parse_op_set_def(
     return 0;
 }
 
-
 /*
 d_parse_op_set_covers
-  Whether a registry implements every opcode another one defines.
-NOTE:
   This is the gate that keeps a second reading of one opcode space honest. A
-family that grows an opcode and teaches only its interpreter about it fails
-this check against its other backends, which turns a silent loss of coverage
-into a test failure.
-
-Parameter(s):
-  _set:       the registry under test; may be NULL.
-  _reference: the registry whose opcodes must all be present; may be NULL.
-  _missing:   receives the lowest uncovered opcode, or -1 when none; optional.
-Return:
-  A boolean value corresponding to either:
-  - 1, if every opcode defined in _reference is defined in _set, or
-  - 0, otherwise.
+family that grows an opcode and teaches only its interpreter about it fails this
+check against its other backends, which turns a silent loss of coverage into a
+test failure.
 */
-int d_parse_op_set_covers(
+int
+d_parse_op_set_covers(
     const struct dj_parse_op_set* _set,
     const struct dj_parse_op_set* _reference,
     int*                          _missing
@@ -362,7 +312,8 @@ int d_parse_op_set_covers(
             continue;
         }
 
-        if (!d_parse_op_set_find(_set, (int)code))
+        if (!d_parse_op_set_find(_set,
+                                 (int)code))
         {
             if (_missing)
             {

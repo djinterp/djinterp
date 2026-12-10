@@ -102,11 +102,11 @@ namespace
 #include <vector>   // std::vector
 // djinterp
 // d_complex_matrix_*
-#include "../../../../../../inc/djinterp/modules/math/c/complex_matrix.h"
+#include "../../../../../../inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix.h"
 // d_decomp_eigensystem
-#include "../../../../../../inc/djinterp/modules/math/c/decomp.h"
+#include "../../../../../../inc/djinterp/modules/math/c/linear_algebra/decomp/decomp.h"
 // d_vector_dot
-#include "../../../../../../inc/djinterp/modules/math/c/vector.h"
+#include "../../../../../../inc/djinterp/modules/math/c/linear_algebra/vector/vector.h"
 // det, inv, eig, solve
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_function.hpp"
 // the kind

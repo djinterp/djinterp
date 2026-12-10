@@ -9,17 +9,17 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_fact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error
-#include "./ftp_internal.h"                               // shared helpers
+#include "./ftp_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
                                                      // uint16_t, uint64_t,
@@ -43,7 +43,8 @@ d_ftp_internal_is_leap_year
   File-local: the proleptic Gregorian leap-year rule.
 */
 D_STATIC
-bool d_ftp_internal_is_leap_year(
+bool
+d_ftp_internal_is_leap_year(
     unsigned _year
 )
 {
@@ -57,7 +58,8 @@ d_ftp_internal_days_in_month
   File-local: the length of a month; `_month` must already be 1 through 12.
 */
 D_STATIC
-unsigned d_ftp_internal_days_in_month(
+unsigned
+d_ftp_internal_days_in_month(
     unsigned _year,
     unsigned _month
 )
@@ -81,7 +83,8 @@ unsigned d_ftp_internal_days_in_month(
 d_ftp_time_is_valid
   The month is checked before the day, whose range depends on it.
 */
-bool d_ftp_time_is_valid(
+bool
+d_ftp_time_is_valid(
     const struct dj_ftp_time* _time
 )
 {
@@ -111,7 +114,8 @@ d_ftp_internal_time_stamp
   File-local: reads the fourteen digits "YYYYMMDDHHMMSS" into `_time`.
 */
 D_STATIC
-void d_ftp_internal_time_stamp(
+void
+d_ftp_internal_time_stamp(
     const char*         _digits,
     struct dj_ftp_time* _time
 )
@@ -139,7 +143,8 @@ and at least one digit, read to three digits and scaled, so ".5" is 500
 milliseconds and ".123456" is 123.
 */
 D_STATIC
-bool d_ftp_internal_time_fraction(
+bool
+d_ftp_internal_time_fraction(
     struct dj_pack_text _text,
     struct dj_ftp_time* _time
 )
@@ -182,8 +187,8 @@ the calendar's verdict on the whole.
 */
 enum dj_ftp_error
 d_ftp_time_parse(
-    const char*        _text,
-    size_t             _length,
+    const char*         _text,
+    size_t              _length,
     struct dj_ftp_time* _out
 )
 {
@@ -195,7 +200,7 @@ d_ftp_time_parse(
     }
 
     const struct dj_pack_text text  = d_ftp_internal_trim(_text,
-                                                         _length);
+                                                          _length);
     const struct dj_pack_text stamp = { text.data, 14u };
     struct dj_ftp_time        time  = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
 
@@ -229,7 +234,7 @@ d_ftp_time_format
 enum dj_ftp_error
 d_ftp_time_format(
     const struct dj_ftp_time* _time,
-    bool                     _with_millisecond,
+    bool                      _with_millisecond,
     struct dj_ftp_buffer*     _out
 )
 {
@@ -283,7 +288,7 @@ second counts as the first second of the next minute.
 enum dj_ftp_error
 d_ftp_time_to_unix(
     const struct dj_ftp_time* _time,
-    int64_t*                 _out_seconds
+    int64_t*                  _out_seconds
 )
 {
     // parameter validation
@@ -313,7 +318,7 @@ non-negative time of day.
 */
 enum dj_ftp_error
 d_ftp_time_from_unix(
-    int64_t            _seconds,
+    int64_t             _seconds,
     struct dj_ftp_time* _out
 )
 {
@@ -379,7 +384,7 @@ d_ftp_parse_size(
     }
 
     const struct dj_pack_text text   = d_ftp_internal_trim(_text,
-                                                          _length);
+                                                           _length);
     uint64_t                 value  = 0;
     const bool               parsed = d_ftp_internal_parse_uint(text.data,
                                                                 text.length,

@@ -349,7 +349,7 @@ bool tests_concept_derived_false_on_non_table();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required, which is what lets the
 //  aggregate runner include every suite header in one TU.
 // =========================================================================
@@ -357,14 +357,14 @@ bool tests_concept_derived_false_on_non_table();
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec event_table_spec()
+dt::DModuleSpec event_table_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "event_table",
         "Type-erased handler storage: keys, entries, mask, iteration, "
         "merge, statistics, structural traits, and concepts.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "storage",
                 "The type key and the handler_entry record.",
                 {
@@ -376,7 +376,7 @@ dt::module_spec event_table_spec()
                       &tests_handler_entry_fields },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "core",
                 "The mutating core: insert, remove, enable/disable, ids.",
                 {
@@ -412,7 +412,7 @@ dt::module_spec event_table_spec()
                       &tests_contains_states },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "buckets",
                 "Per-type buckets: lookup, counts, and iteration.",
                 {
@@ -439,7 +439,7 @@ dt::module_spec event_table_spec()
                       &tests_for_each_entry_for },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "merge_clear",
                 "Merging tables and clearing all or one type.",
                 {
@@ -469,7 +469,7 @@ dt::module_spec event_table_spec()
                       &tests_clear_for_mixed_enabled },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stats",
                 "The aggregate statistics snapshot.",
                 {
@@ -487,7 +487,7 @@ dt::module_spec event_table_spec()
                       &tests_stats_after_clear },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Capability detection and the event_table_traits facade.",
                 {
@@ -514,7 +514,7 @@ dt::module_spec event_table_spec()
                       &tests_traits_facade_cvref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 event_table concept layer.",
                 {

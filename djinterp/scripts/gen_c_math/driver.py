@@ -9,6 +9,8 @@ from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
 from .circular import (circular)
+from .big_float import (big_float)
+from .stumpff import (stumpff)
 from .tangent import (tangent)
 from .hyperbolic import (hyperbolic)
 from .power import (power)
@@ -27,6 +29,11 @@ from .complex_matrix import (complex_matrix)
 from .dd import (dd)
 from .self_test import (self_test)
 from .split import (SPLITS, split_header)
+from .layout import (UMBRELLAS, includes, path_of, umbrella)
+from .common import (banner)
+
+# the umbrellas' date (decision 169)
+UMBRELLA_DATE = "2026.12.05"
 
 
 OUTPUTS = {
@@ -36,7 +43,9 @@ OUTPUTS = {
     "interval_float.h": interval_float,
     "elementary.h": elementary,
     "exponential.h": exponential,
+    "big_float.h": big_float,
     "circular.h": circular,
+    "stumpff.h": stumpff,
     "tangent.h": tangent,
     "hyperbolic.h": hyperbolic,
     "power.h": power,
@@ -71,6 +80,14 @@ def outputs():
             files.update(split_header(name, text, SPLITS[name]))
         else:
             files[name] = text
+    # each include as a path from the header's own folder (decisions 163,
+    # 165); then the umbrellas
+    files = dict((name, includes(name, text)) for name, text in files.items())
+    for name in UMBRELLAS:
+        files[name] = umbrella(
+            name, lambda n, lines, sections: banner(
+                n, lines, created_on=UMBRELLA_DATE, revised_on=UMBRELLA_DATE,
+                sections=sections))
     return dict((name, fold_text(text)) for name, text in files.items())
 
 
@@ -78,7 +95,7 @@ def main(argv):
     check = "--check" in argv
     status = 0
     for name, text in outputs().items():
-        rel = CORE + "/" + name
+        rel = path_of(name)
         path = os.path.join(ROOT, rel)
         if check:
             try:
@@ -90,6 +107,7 @@ def main(argv):
                 print("differs: " + rel)
                 status = 1
         else:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w") as f:
                 f.write(text)
             print("wrote " + rel)

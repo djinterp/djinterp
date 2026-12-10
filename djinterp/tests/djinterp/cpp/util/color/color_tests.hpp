@@ -37,7 +37,7 @@
 #include <djinterp/cpp/util/color/color.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -56,7 +56,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -131,16 +131,16 @@ bool tests_color_umbrella_sits_beside_the_pdf_and_css();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_spec()
+dt::DModuleSpec color_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color",
         "The color module's umbrella, color.hpp. It defines nothing of its "
         "own: it gathers every model, the conversion facade and the C "
         "kernel's operations across models, and it sits beside each header "
         "it gathers, before or after it.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "include",
                 "One include gives the whole module: every model, the "
                 "conversion facade, the C operations across models, and the "
@@ -168,7 +168,7 @@ dt::module_spec color_spec()
                       &tests_color_umbrella_exposes_the_foundation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "beside",
                 "The umbrella included before and after the headers it "
                 "gathers, in one translation unit, leaves one of each type; "

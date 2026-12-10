@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [c][text]                                text_template_tests_runner.c
 *
-* The runner for c/text/text_template unit tests: options, then the module, which
-* the suite's entry point fills with its blocks (test_suite.h 3.2).
+* The runner for c/text/text_template unit tests: options, then the module,
+* which the suite's entry point fills with its blocks (test_suite.h 3.2).
 *
 *
 * path:      /build/cmake/config/testing/djinterp/c/text/text_template/text_template_tests_runner.c
@@ -15,6 +15,7 @@
 #include <stdio.h>  // fprintf, printf, stderr
 // djinterp
 #include "text_template_tests.h"  // d_tests_text_template_run_all
+#include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 
 
 /*
@@ -33,7 +34,9 @@ main(
 
     d_test_suite_options_init(&options);
 
-    rc = d_test_suite_options_parse(&options, _argc, _argv);
+    rc = d_test_suite_options_parse(&options,
+                                    _argc,
+                                    _argv);
 
     if (rc != 0)
     {
@@ -44,18 +47,22 @@ main(
 
     if (!suite)
     {
-        fprintf(stderr, "fatal: could not create the test suite\n");
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(suite, &options);
+    d_test_suite_set_options(suite,
+                             &options);
     printf("== c/text/text_template unit tests ==\n");
 
-    (void)d_test_suite_module(suite, "text_template");
+    (void)d_test_suite_module(suite,
+                              "text_template");
     (void)d_tests_text_template_run_all(suite);
 
-    rc = d_test_suite_run(suite, NULL);
+    rc = d_test_suite_run(suite,
+                          NULL);
     d_test_suite_free(suite);
 
     return rc;

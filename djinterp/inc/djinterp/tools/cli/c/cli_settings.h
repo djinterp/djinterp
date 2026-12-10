@@ -152,10 +152,18 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // d_cli_settings_djin
-//   query: the kit's djin, `cli`, its variables declared; registered in the
-// program's registry by the first d_cli_settings_start. NULL where the
-// option core is not built, as without a 64-bit integer.
-D_CLI_API struct dj_option_env* d_cli_settings_djin(void);
+/**
+ * @brief Gives the kit's djin, `cli`, its variables declared.
+ *
+ * @note It is registered in the program's registry by the first
+ *       d_cli_settings_start.
+ *
+ * @return the djin's frame; NULL where the option core is not built, as
+ *         without a 64-bit integer.
+ */
+D_CLI_API
+struct dj_option_env*
+d_cli_settings_djin(void);
 
 // 1.1.2
 // d_cli_settings_privileged
@@ -171,7 +179,9 @@ D_CLI_API struct dj_option_env* d_cli_settings_djin(void);
  *                  build's.
  * @return true when the say will be followed; false otherwise.
  */
-D_CLI_API bool d_cli_settings_privileged(
+D_CLI_API
+bool
+d_cli_settings_privileged(
     int _say
 );
 
@@ -196,7 +206,9 @@ D_CLI_API bool d_cli_settings_privileged(
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said, when there was no
  *         memory to read the file with.
  */
-D_CLI_API int d_cli_settings_start(
+D_CLI_API
+int
+d_cli_settings_start(
     const struct dj_cli_program* _program
 );
 
@@ -231,7 +243,9 @@ D_CLI_API int d_cli_settings_start(
  * @return how many arguments it took, the offered one first; 0 for an
  *         argument not the kit's; negative for a refusal.
  */
-D_CLI_API int d_cli_settings_hook(
+D_CLI_API
+int
+d_cli_settings_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -257,7 +271,9 @@ D_CLI_API int d_cli_settings_hook(
  * @return D_CLI_EXIT_TROUBLE, said, for the kit's refusal; D_CLI_EXIT_OK,
  *         saying nothing, when the parse did not end with one.
  */
-D_CLI_API int d_cli_settings_refused(
+D_CLI_API
+int
+d_cli_settings_refused(
     const struct dj_cli_program* _program
 );
 
@@ -273,7 +289,9 @@ D_CLI_API int d_cli_settings_refused(
  * @return the path's length; 0 when the system names no home to put it in.
  *         A length not less than `_capacity` did not fit.
  */
-D_CLI_API size_t d_cli_settings_file(
+D_CLI_API
+size_t
+d_cli_settings_file(
     char*  _buffer,
     size_t _capacity
 );
@@ -293,7 +311,9 @@ D_CLI_API size_t d_cli_settings_file(
  * @param[out] _buffer    receives the text, cut short to fit.
  * @param[in]  _capacity  the buffer's size.
  */
-D_CLI_API void d_cli_settings_why(
+D_CLI_API
+void
+d_cli_settings_why(
     int32_t     _status,
     const char* _name,
     size_t      _size,
@@ -321,7 +341,9 @@ D_CLI_API void d_cli_settings_why(
  * @return D_CLI_EXIT_OK; D_CLI_EXIT_TROUBLE when a setting made one an
  *         error.
  */
-D_CLI_API int d_cli_settings_report(
+D_CLI_API
+int
+d_cli_settings_report(
     const struct dj_cli_program* _program
 );
 
@@ -344,7 +366,9 @@ D_CLI_API int d_cli_settings_report(
  * @return true for another program's name; false for a name without a
  *         `.`, and for one this program could check.
  */
-D_CLI_API bool d_cli_settings_foreign(
+D_CLI_API
+bool
+d_cli_settings_foreign(
     const char* _name,
     size_t      _size,
     const char* _value
@@ -354,17 +378,29 @@ D_CLI_API bool d_cli_settings_foreign(
 //------------------------------------------------------------------------------
 // 1.3.1
 // d_cli_settings_plugin_search
-//   query: the directories a module is looked for in after the run's own
-// and `plugin_path`'s: `cli.plugin_search`, or D_CFG_CLI_PLUGIN_SEARCH
-// before the settings are started or where the variable is not declared.
-D_CLI_API const char* d_cli_settings_plugin_search(void);
+/**
+ * @brief Says which directories a module is looked for in after the run's own
+ *        and `plugin_path`'s.
+ *
+ * @return `cli.plugin_search`, or D_CFG_CLI_PLUGIN_SEARCH before the settings
+ *         are started or where the variable is not declared.
+ */
+D_CLI_API
+const char*
+d_cli_settings_plugin_search(void);
 
 // 1.3.2
 // d_cli_settings_plugin_path
-//   query: the program's `plugin_path`, read from PROGRAM_PLUGIN_PATH, the
-// file or the command line; where D_CFG_CLI_PLUGIN_VARIABLE is 0, from the
-// program and an override alone. NULL when unset.
-D_CLI_API const char* d_cli_settings_plugin_path(void);
+/**
+ * @brief Says the program's `plugin_path`, read from PROGRAM_PLUGIN_PATH, the
+ *        file or the command line; where D_CFG_CLI_PLUGIN_VARIABLE is 0, from
+ *        the program and an override alone.
+ *
+ * @return the path, or NULL when unset.
+ */
+D_CLI_API
+const char*
+d_cli_settings_plugin_path(void);
 
 // 1.3.3
 // d_cli_settings_plugin_strict_version
@@ -378,17 +414,27 @@ D_CLI_API const char* d_cli_settings_plugin_path(void);
  *         where one was given, since each stands above the program's own
  *         say; else the program's; else D_CFG_CLI_PLUGIN_STRICT_VERSION.
  */
-D_CLI_API bool d_cli_settings_plugin_strict_version(
+D_CLI_API
+bool
+d_cli_settings_plugin_strict_version(
     int _program_says
 );
 
 
 // 1.3.4
 // d_cli_settings_closed
-//   query: whether the plugin settings refuse the caller's sources in this
-// run: the build's D_CFG_CLI_PLUGIN_VARIABLE 0, or a privileged run that
-// refuses them (cfg_cli.h, 1.6). Makes the djin, if it is not made.
-D_CLI_API bool d_cli_settings_closed(void);
+/**
+ * @brief Says whether the plugin settings refuse the caller's sources in this
+ *        run: the build's D_CFG_CLI_PLUGIN_VARIABLE 0, or a privileged run that
+ *        refuses them (cfg_cli.h, 1.6).
+ *
+ * @note Makes the djin, if it is not made.
+ *
+ * @return `true` if they do.
+ */
+D_CLI_API
+bool
+d_cli_settings_closed(void);
 
 
 // 1.4    The file's sections
@@ -423,7 +469,9 @@ struct dj_cli_settings_header
  *                      `end` are the text's end and `size` is 0.
  * @return whether a header was found; false for a NULL argument.
  */
-D_CLI_API bool d_cli_settings_next_header(
+D_CLI_API
+bool
+d_cli_settings_next_header(
     const char*                    _text,
     size_t                         _from,
     struct dj_cli_settings_header* _header
@@ -431,10 +479,19 @@ D_CLI_API bool d_cli_settings_next_header(
 
 // 1.4.3
 // d_cli_settings_section_reads
-//   query: whether a section of the name its header holds is read by the
-// program named `_program`: `*` always; NAME where it is the program's,
-// letters' case aside. False for a NULL program and another name.
-D_CLI_API bool d_cli_settings_section_reads(
+/**
+ * @brief Says whether a section of the name its header holds is read by a
+ *        program.
+ *
+ * @param[in] _name     the header's name.
+ * @param[in] _size     its length in bytes.
+ * @param[in] _program  the program's name.
+ * @return `true` for `*` always, and for the program's own name, letters' case
+ *         aside; `false` for a NULL program and another name.
+ */
+D_CLI_API
+bool
+d_cli_settings_section_reads(
     const char* _name,
     size_t      _size,
     const char* _program
@@ -442,10 +499,15 @@ D_CLI_API bool d_cli_settings_section_reads(
 
 // 1.4.4
 // d_cli_settings_sectioned
-//   query: whether this run reads the user's file in sections:
-// `cli.settings_sections`, or D_CFG_CLI_SETTINGS_SECTIONS before the
-// settings are started. False in a build without the option core.
-D_CLI_API bool d_cli_settings_sectioned(void);
+/**
+ * @brief Says whether this run reads the user's file in sections.
+ *
+ * @return `cli.settings_sections`, or D_CFG_CLI_SETTINGS_SECTIONS before the
+ *         settings are started; `false` in a build without the option core.
+ */
+D_CLI_API
+bool
+d_cli_settings_sectioned(void);
 
 
 // 1.5    Testing
@@ -455,18 +517,31 @@ D_CLI_API bool d_cli_settings_sectioned(void);
 
 // 1.5.1
 // d_cli_settings_reset
-//   testing: lets go of the run's settings - the kit's djin taken out of
-// the program's registry, its bindings and the root's gone - so that the
-// next d_cli_settings_start starts them again, as a new run would.
-D_CLI_API void d_cli_settings_reset(void);
+/**
+ * @brief Lets go of the run's settings, so that the next d_cli_settings_start
+ *        starts them again, as a new run would.
+ *
+ * @note The kit's djin is taken out of the program's registry, and its bindings
+ *       and the root's are gone. Testing builds only.
+ */
+D_CLI_API
+void
+d_cli_settings_reset(void);
 
 // 1.5.2
 // d_cli_settings_pretend_privileged
-//   function, testing builds: makes the kit take the run as privileged, 1,
-// or not, 0, until it is given -1, the system's answer again; read when
-// the djin is made, so given before the first parse, after
-// d_cli_settings_reset.
-D_CLI_API void d_cli_settings_pretend_privileged(
+/**
+ * @brief Makes the kit take the run as privileged, or not, until it is given
+ *        -1.
+ *
+ * @note Read when the djin is made: given before the first parse, after
+ *       d_cli_settings_reset. Testing builds only.
+ *
+ * @param[in] _answer  1, 0, or -1 for the system's own answer again.
+ */
+D_CLI_API
+void
+d_cli_settings_pretend_privileged(
     int _answer
 );
 

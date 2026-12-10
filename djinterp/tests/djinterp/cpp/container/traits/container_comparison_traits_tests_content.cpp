@@ -272,7 +272,7 @@ bool tests_native_content_level_rungs()
     D_CCM_LEVEL(DContentLevel::none, native_content_level_of<int>::value);
     D_CCM_LEVEL(DContentLevel::none, native_content_level_of<void>::value);
     D_CCM_LEVEL(DContentLevel::none,
-                native_content_level_of<fixtures::empty>::value);
+                native_content_level_of<fixtures::DEmpty>::value);
 
     // a countable but NON-traversable type is still a container on this axis -
     // the content rung is about the discipline, not about the interface

@@ -49,7 +49,7 @@ III.  MODULE ENTRY POINTS
 #include "../../../../inc/djinterp/cpp/functional/pipeline.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -379,14 +379,14 @@ bool test_parity_c_kernel();
 // pipeline_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 pipeline_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "pipeline",
         "template function pipeline for chaining operations (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "creation",
                 "Creation",
                 {
@@ -395,7 +395,7 @@ pipeline_spec()
                       &test_creation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transform",
                 "Transform",
                 {
@@ -413,7 +413,7 @@ pipeline_spec()
                       &test_flat_map },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "slicing",
                 "Slicing",
                 {
@@ -431,7 +431,7 @@ pipeline_spec()
                       &test_reorder },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate",
                 {
@@ -452,7 +452,7 @@ pipeline_spec()
                       &test_zip_with },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "query",
                 "Query",
                 {
@@ -464,7 +464,7 @@ pipeline_spec()
                       &test_for_each },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "accessors",
                 "Accessors",
                 {
@@ -476,7 +476,7 @@ pipeline_spec()
                       &test_iteration },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "errors",
                 "Errors",
                 {
@@ -485,7 +485,7 @@ pipeline_spec()
                       &test_error_propagation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -494,7 +494,7 @@ pipeline_spec()
                       &test_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "Factory",
                 {
@@ -503,7 +503,7 @@ pipeline_spec()
                       &test_factory },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/pipeline.h)",
                 {

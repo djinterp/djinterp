@@ -1038,14 +1038,14 @@ imgui_blueprint render_tape(
 
 // ui_rgba
 //   a design token as a djinterp::ui colour.
-ui::rgba ui_rgba(
+ui::DRgba ui_rgba(
     unsigned _hex,
     float    _alpha = 1.0f
 )
 {
     const ImVec4 v = vec(_hex, _alpha);
 
-    return ui::rgba(v.x, v.y, v.z, v.w);
+    return ui::DRgba(v.x, v.y, v.z, v.w);
 }
 
 // heat_click
@@ -1075,12 +1075,12 @@ heat_click draw_heat(
         static_cast<std::size_t>(std::max(0L, _step)),
         (count > 0) ? (count - 1) : 0);
 
-    ui::field_scale scale;
+    ui::DFieldScale scale;
     scale.colors = heat_colors();
     scale.low    = 1.0;
     scale.high   = std::max(1.0, _high);
 
-    ui::field_style style;
+    ui::DFieldStyle style;
     style.backdrop    = ui_rgba(0xFFFFFF);
     style.text        = ui_rgba(INK);
     style.grid        = ui_rgba(RULE, 0.35f);
@@ -1101,7 +1101,7 @@ heat_click draw_heat(
         return heat_click();
     }
 
-    const ui::field_cell           cell = hit.hovered.value();
+    const ui::DFieldCell           cell = hit.hovered.value();
     const std::vector<std::size_t> at   = { cell.col, cell.row };
     const std::size_t from = static_cast<std::size_t>(cell.col) * space.bucket;
     std::string       place;

@@ -346,9 +346,9 @@ bool core_type_identity_distinct()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_core_block()
+::djinterp::test::DBlockSpec option_core_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "core option<>";
     b.descriptor = "the option<_Key, _Args...> aggregate: unary + args specializations";
     b.tests      = {

@@ -16,11 +16,30 @@
 * takes the place of EHLO and HELO, its DATA draws one final reply for each
 * recipient accepted, and DATA with no recipient accepted fails with 503.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_common.h"
+*     struct dj_smtp_reply r;
+*     d_smtp_reply_clear(&r);
+*     d_smtp_reply_feed(&r, line, length);  // once per line
+*   and d_smtp_capabilities_parse over an EHLO reply. Nothing here performs I/O
+* or allocates; every function works on the caller's memory.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -70,16 +89,16 @@ TABLE OF CONTENTS
          1.  dj_smtp_data_encoder
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_COMMON_H
-#define DJINTERP_C_NET_SMTP_SMTP_COMMON_H 1
+#ifndef DJINTERP_C_NET_SMTP_COMMON_H
+#define DJINTERP_C_NET_SMTP_COMMON_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_error
-#include "../tls/tls.h"        // dj_tls_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_error
+#include "../tls/tls.h"              // dj_tls_error
 
 
 D_EXTERN_C_BEGIN
@@ -198,10 +217,13 @@ enum dj_smtp_error
 // d_smtp_error_string - a short label for an error; O(1), never NULL.
 // d_smtp_error_to_net - the dj_net_error an error maps to, by the rules
 // net.h gives with it; D_NET_ERROR_UNKNOWN for a value outside the enum
-const char* d_smtp_error_string(
+const char*
+d_smtp_error_string(
     enum dj_smtp_error _error
 );
-enum dj_net_error d_smtp_error_to_net(
+
+enum dj_net_error
+d_smtp_error_to_net(
     enum dj_smtp_error _error
 );
 
@@ -220,7 +242,8 @@ enum dj_net_error d_smtp_error_to_net(
  * @return the SMTP error; D_SMTP_ERROR_TRANSPORT for a value outside the
  *         enumeration.
  */
-enum dj_smtp_error d_smtp_error_from_net(
+enum dj_smtp_error
+d_smtp_error_from_net(
     enum dj_net_error _error
 );
 
@@ -246,7 +269,8 @@ enum dj_smtp_error d_smtp_error_from_net(
  *                     d_tls_session_transport_error gives it.
  * @return the SMTP error; D_SMTP_OK for D_TLS_OK.
  */
-enum dj_smtp_error d_smtp_error_from_tls(
+enum dj_smtp_error
+d_smtp_error_from_tls(
     enum dj_tls_error _status,
     enum dj_net_error _cause
 );
@@ -268,7 +292,8 @@ enum dj_smtp_error d_smtp_error_from_tls(
  * @return the SMTP error; `_result` when it is D_SMTP_OK, or `_tls` is
  *         NULL or has not failed.
  */
-enum dj_smtp_error d_smtp_error_from_tls_session(
+enum dj_smtp_error
+d_smtp_error_from_tls_session(
     const struct dj_tls_session* _tls,
     enum dj_smtp_error           _result,
     enum dj_tls_error*           _status,
@@ -293,7 +318,8 @@ struct dj_smtp_buffer
 
 // d_smtp_buffer_init - points a buffer at `_capacity` bytes of `_data` and
 // empties it; a NULL buffer is ignored and NULL data gives a 0-byte buffer
-void d_smtp_buffer_init(
+void
+d_smtp_buffer_init(
     struct dj_smtp_buffer* _buffer,
     char*                  _data,
     size_t                 _capacity
@@ -309,7 +335,8 @@ void d_smtp_buffer_init(
  *         or D_SMTP_ERROR_LINE_TOO_LONG when the bytes do not fit, in which
  *         case the buffer is unchanged.
  */
-enum dj_smtp_error d_smtp_buffer_append(
+enum dj_smtp_error
+d_smtp_buffer_append(
     struct dj_smtp_buffer* _buffer,
     const void*            _data,
     size_t                 _length
@@ -322,7 +349,8 @@ enum dj_smtp_error d_smtp_buffer_append(
  * @param[in]     _text    the string to append.
  * @return as d_smtp_buffer_append().
  */
-enum dj_smtp_error d_smtp_buffer_append_text(
+enum dj_smtp_error
+d_smtp_buffer_append_text(
     struct dj_smtp_buffer* _buffer,
     const char*            _text
 );
@@ -334,7 +362,8 @@ enum dj_smtp_error d_smtp_buffer_append_text(
  * @param[in]     _value   the number.
  * @return as d_smtp_buffer_append().
  */
-enum dj_smtp_error d_smtp_buffer_append_number(
+enum dj_smtp_error
+d_smtp_buffer_append_number(
     struct dj_smtp_buffer* _buffer,
     size_t                 _value
 );
@@ -380,7 +409,13 @@ struct dj_smtp_reply
 // 3.2    Reply parsing
 //------------------------------------------------------------------------------
 // d_smtp_reply_clear - empties a reply for reuse; a NULL reply is ignored
-void d_smtp_reply_clear(
+/**
+ * @brief Empties a reply for reuse.
+ *
+ * @param[in,out] _reply  the reply; NULL is ignored.
+ */
+void
+d_smtp_reply_clear(
     struct dj_smtp_reply* _reply
 );
 
@@ -396,7 +431,8 @@ void d_smtp_reply_clear(
  *         complete reply; D_SMTP_ERROR_PROTOCOL when the line is not a reply
  *         line, or carries a different code from the reply's first line.
  */
-enum dj_smtp_error d_smtp_reply_feed(
+enum dj_smtp_error
+d_smtp_reply_feed(
     struct dj_smtp_reply* _reply,
     const char*           _line,
     size_t                _length
@@ -404,7 +440,8 @@ enum dj_smtp_error d_smtp_reply_feed(
 
 // d_smtp_reply_line - line `_index` of the stored text (not NUL-terminated)
 // and its length; NULL past the last line kept. O(text), never fails.
-const char* d_smtp_reply_line(
+const char*
+d_smtp_reply_line(
     const struct dj_smtp_reply* _reply,
     size_t                      _index,
     size_t*                     _length
@@ -413,16 +450,23 @@ const char* d_smtp_reply_line(
 // 3.3    Reply codes
 //------------------------------------------------------------------------------
 // classification by first digit - all O(1), none fail
-bool d_smtp_code_is_positive(
+bool
+d_smtp_code_is_positive(
     unsigned int _code
 );
-bool d_smtp_code_is_intermediate(
+
+bool
+d_smtp_code_is_intermediate(
     unsigned int _code
 );
-bool d_smtp_code_is_transient(
+
+bool
+d_smtp_code_is_transient(
     unsigned int _code
 );
-bool d_smtp_code_is_permanent(
+
+bool
+d_smtp_code_is_permanent(
     unsigned int _code
 );
 
@@ -440,7 +484,8 @@ bool d_smtp_code_is_permanent(
  *         out of range, or text containing CR; D_SMTP_ERROR_LINE_TOO_LONG when
  *         the buffer is too small, in which case it is unchanged.
  */
-enum dj_smtp_error d_smtp_reply_format(
+enum dj_smtp_error
+d_smtp_reply_format(
     struct dj_smtp_buffer*       _buffer,
     unsigned int                 _code,
     const struct dj_smtp_status* _status,
@@ -500,7 +545,13 @@ struct dj_smtp_capabilities
 // 4.2    Capability discovery
 //------------------------------------------------------------------------------
 // d_smtp_capabilities_clear - forgets every capability; NULL is ignored
-void d_smtp_capabilities_clear(
+/**
+ * @brief Forgets every capability.
+ *
+ * @param[in,out] _capabilities  the capabilities; NULL is ignored.
+ */
+void
+d_smtp_capabilities_clear(
     struct dj_smtp_capabilities* _capabilities
 );
 
@@ -512,17 +563,21 @@ void d_smtp_capabilities_clear(
  * @return D_SMTP_OK, or D_SMTP_ERROR_INVALID_ARGUMENT for a NULL argument or a
  *         reply that is not a complete 250.
  */
-enum dj_smtp_error d_smtp_capabilities_parse(
+enum dj_smtp_error
+d_smtp_capabilities_parse(
     struct dj_smtp_capabilities* _capabilities,
     const struct dj_smtp_reply*  _reply
 );
 
 // name lookups for SASL mechanisms - O(1), none fail; an unknown mechanism
 // has no name (NULL) and an unknown name maps to D_SMTP_AUTH_NONE
-const char* d_smtp_auth_name(
+const char*
+d_smtp_auth_name(
     enum dj_smtp_auth _mechanism
 );
-enum dj_smtp_auth d_smtp_auth_from_name(
+
+enum dj_smtp_auth
+d_smtp_auth_from_name(
     const char* _name,
     size_t      _length
 );
@@ -545,12 +600,15 @@ enum dj_smtp_auth d_smtp_auth_from_name(
 // `_allow_utf8` admits UTF-8 in local-parts and domain labels (RFC 6531).
 // Whether free text may join a command line - no CR, LF or NUL - is
 // codec_line.h's d_net_line_is_clean.
-bool d_smtp_address_is_valid(
+bool
+d_smtp_address_is_valid(
     const char* _address,
     size_t      _length,
     bool        _allow_utf8
 );
-bool d_smtp_domain_is_valid(
+
+bool
+d_smtp_domain_is_valid(
     const char* _domain,
     size_t      _length,
     bool        _allow_utf8
@@ -626,7 +684,8 @@ struct dj_smtp_parameter
  *                       recognized) and the trimmed argument.
  * @return D_SMTP_OK, or D_SMTP_ERROR_INVALID_ARGUMENT for a NULL argument.
  */
-enum dj_smtp_error d_smtp_command_parse(
+enum dj_smtp_error
+d_smtp_command_parse(
     const char*             _line,
     size_t                  _length,
     struct dj_smtp_command* _command
@@ -645,7 +704,8 @@ enum dj_smtp_error d_smtp_command_parse(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT for a NULL argument; or
  *         D_SMTP_ERROR_PROTOCOL when the argument is malformed.
  */
-enum dj_smtp_error d_smtp_path_parse(
+enum dj_smtp_error
+d_smtp_path_parse(
     const char*          _argument,
     size_t               _length,
     const char*          _keyword,
@@ -654,7 +714,8 @@ enum dj_smtp_error d_smtp_path_parse(
 
 // d_smtp_parameter_next - reads the parameter at *_cursor and advances past
 // it; false once [*_cursor, _end) holds no further parameter. Never fails.
-bool d_smtp_parameter_next(
+bool
+d_smtp_parameter_next(
     const char**              _cursor,
     const char*               _end,
     struct dj_smtp_parameter* _parameter
@@ -683,7 +744,8 @@ bool d_smtp_parameter_next(
  *         D_SMTP_ERROR_LINE_TOO_LONG when the encoding does not fit, in which
  *         case the buffer is unchanged.
  */
-enum dj_smtp_error d_smtp_buffer_append_base64(
+enum dj_smtp_error
+d_smtp_buffer_append_base64(
     struct dj_smtp_buffer* _buffer,
     const void*            _data,
     size_t                 _length
@@ -703,7 +765,8 @@ enum dj_smtp_error d_smtp_buffer_append_base64(
  *         D_SMTP_ERROR_LINE_TOO_LONG when the result does not fit. The buffer
  *         is unchanged unless the call succeeds.
  */
-enum dj_smtp_error d_smtp_buffer_append_from_base64(
+enum dj_smtp_error
+d_smtp_buffer_append_from_base64(
     struct dj_smtp_buffer* _buffer,
     const char*            _text,
     size_t                 _length
@@ -722,14 +785,16 @@ struct dj_smtp_data_encoder
 };
 
 // d_smtp_data_encoder_init - resets an encoder to the start of a message
-void d_smtp_data_encoder_init(
+void
+d_smtp_data_encoder_init(
     struct dj_smtp_data_encoder* _encoder
 );
 
 // d_smtp_data_encode - encodes as much of the input as fits in the buffer
 // (every input byte needs at most two output bytes) and returns how many
 // input bytes it consumed; 0 for a NULL argument
-size_t d_smtp_data_encode(
+size_t
+d_smtp_data_encode(
     struct dj_smtp_data_encoder* _encoder,
     const char*                  _input,
     size_t                       _length,
@@ -744,7 +809,8 @@ size_t d_smtp_data_encode(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT for a NULL argument; or
  *         D_SMTP_ERROR_LINE_TOO_LONG when the marker does not fit.
  */
-enum dj_smtp_error d_smtp_data_finish(
+enum dj_smtp_error
+d_smtp_data_finish(
     struct dj_smtp_data_encoder* _encoder,
     struct dj_smtp_buffer*       _buffer
 );
@@ -752,7 +818,8 @@ enum dj_smtp_error d_smtp_data_finish(
 // d_smtp_data_unstuff - for a server reading DATA: true when the line is the
 // end-of-data marker; otherwise the line's payload, a leading transparency
 // dot removed. Every pointer is required.
-bool d_smtp_data_unstuff(
+bool
+d_smtp_data_unstuff(
     const char*  _line,
     size_t       _length,
     const char** _payload,
@@ -763,4 +830,4 @@ bool d_smtp_data_unstuff(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_COMMON_H
+#endif  // DJINTERP_C_NET_SMTP_COMMON_H

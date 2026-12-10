@@ -25,11 +25,31 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_digest.h"
+*     uint8_t out[D_NET_DIGEST_SHA256_SIZE];
+*     d_net_digest_compute(D_NET_DIGEST_SHA256,
+*                          d_pack_bytes_from_span(data, size), out);
+*   or d_net_digest_init, _update and _final for a running digest, and
+* d_net_hmac for HMAC. Compare digests of secrets with d_net_digest_equal and
+* clear secrets with d_net_wipe.
+*
+* OPTIONS
+* -------
+*   Each call's digest function: D_NET_DIGEST_MD5, _SHA1 or _SHA256.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -59,16 +79,16 @@ TABLE OF CONTENTS
     2.  Wiping
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_DIGEST_H
-#define DJINTERP_C_NET_CODEC_CODEC_DIGEST_H 1
+#ifndef DJINTERP_C_NET_CODEC_DIGEST_H
+#define DJINTERP_C_NET_CODEC_DIGEST_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_bytes
-#include "../net_common.h"              // D_INTERNAL_NET_HAS_INT64
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_bytes
+#include "../net_common.h"                   // D_INTERNAL_NET_HAS_INT64
+#include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 
@@ -164,7 +184,9 @@ struct dj_net_digest
  * @return the size in octets: 16, 20 or 32; or 0 for D_NET_DIGEST_NONE, or a
  *         value that names no function.
  */
-D_NODISCARD size_t d_net_digest_size(
+D_NODISCARD
+size_t
+d_net_digest_size(
     enum dj_net_digest_kind _kind
 );
 
@@ -182,10 +204,12 @@ D_NODISCARD size_t d_net_digest_size(
  * @post `_digest` is ready for d_net_digest_update; or, if `_kind` names no
  *       function, unusable, which d_net_digest_final reports.
  */
-void d_net_digest_init(
+void
+d_net_digest_init(
     struct dj_net_digest*   _digest,
     enum dj_net_digest_kind _kind
 );
+
 /**
  * @brief Adds data to a digest.
  *
@@ -196,11 +220,13 @@ void d_net_digest_init(
  * @post `_digest` covers the data; or, if `_data` is `NULL` and `_size` is not
  *       0, `_digest` is unusable, which d_net_digest_final reports.
  */
-void d_net_digest_update(
+void
+d_net_digest_update(
     struct dj_net_digest* _digest,
     const void*           _data,
     size_t                _size
 );
+
 /**
  * @brief Finishes a digest and writes its value.
  *
@@ -211,7 +237,9 @@ void d_net_digest_update(
  * @return `true` once the value is written; `false`, with nothing written, if
  *         an argument is `NULL` or `_digest` was not usable.
  */
-D_NODISCARD bool d_net_digest_final(
+D_NODISCARD
+bool
+d_net_digest_final(
     struct dj_net_digest* _digest,
     uint8_t*              _out
 );
@@ -229,7 +257,9 @@ D_NODISCARD bool d_net_digest_final(
  *         `_kind` names no function, `_out` is `NULL`, or `_data` is `NULL`
  *         with a nonzero size.
  */
-D_NODISCARD bool d_net_digest_compute(
+D_NODISCARD
+bool
+d_net_digest_compute(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _data,
     uint8_t*                _out
@@ -254,7 +284,9 @@ D_NODISCARD bool d_net_digest_compute(
  *         `_kind` names no function, `_out` is `NULL`, or a span is `NULL`
  *         with a nonzero size.
  */
-D_NODISCARD bool d_net_hmac(
+D_NODISCARD
+bool
+d_net_hmac(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _key,
     struct dj_pack_bytes    _data,
@@ -284,7 +316,9 @@ D_NODISCARD bool d_net_hmac(
  * @return `true` if they are equal; `false` if they differ, or if either is
  *         `NULL`.
  */
-D_NODISCARD bool d_net_digest_equal(
+D_NODISCARD
+bool
+d_net_digest_equal(
     const void* _a,
     const void* _b,
     size_t      _size
@@ -299,7 +333,8 @@ D_NODISCARD bool d_net_digest_equal(
  * @param[out] _data  the memory; `NULL` is ignored.
  * @param[in]  _size  its length in octets.
  */
-void d_net_wipe(
+void
+d_net_wipe(
     void*  _data,
     size_t _size
 );
@@ -312,4 +347,4 @@ D_EXTERN_C_END
     #error "codec_digest.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_DIGEST_H
+#endif  // DJINTERP_C_NET_CODEC_DIGEST_H

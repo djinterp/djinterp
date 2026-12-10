@@ -7,10 +7,14 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
+#include <stdlib.h>  // free
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_wrap_keys
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
 
 
 /******************************************************************************
@@ -33,7 +37,10 @@ d_tests_text_template_wrap_keys
   - returns ERROR_NULL_PARAM for NULL buffer
   - returns ERROR_BUFFER_TOO_SMALL when buffer insufficient
 */
-bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_wrap_keys(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -56,14 +63,17 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_single = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "name", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "name",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "Hello name",
                                         buf,
                                         sizeof(buf));
         test_single = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                         (d_strequals(buf,
-                                     d_strnlen(buf, sizeof(buf)),
+                                     d_strnlen(buf,
+                                               sizeof(buf)),
                                      "Hello %name%",
                                      12)) );
         d_text_template_free(tmpl);
@@ -75,15 +85,20 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_multiple = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "first", "unused");
-        d_text_template_bind_string(tmpl, "last", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "first",
+                                    "unused");
+        d_text_template_bind_string(tmpl,
+                                    "last",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "first and last",
                                         buf,
                                         sizeof(buf));
         test_multiple = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "%first% and %last%",
                                        18)) );
         d_text_template_free(tmpl);
@@ -94,14 +109,17 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_passthrough = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "KEY", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "KEY",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "nothing to wrap",
                                         buf,
                                         sizeof(buf));
         test_passthrough = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                              (d_strequals(buf,
-                                          d_strnlen(buf, sizeof(buf)),
+                                          d_strnlen(buf,
+                                                    sizeof(buf)),
                                           "nothing to wrap",
                                           15)) );
         d_text_template_free(tmpl);
@@ -118,7 +136,8 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
                                         sizeof(buf));
         test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "some text",
                                        9)) );
         d_text_template_free(tmpl);
@@ -129,7 +148,9 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_empty = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "X", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "X",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "",
                                         buf,
@@ -146,40 +167,52 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_longest = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "var", "unused");
-        d_text_template_bind_string(tmpl, "variable", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "var",
+                                    "unused");
+        d_text_template_bind_string(tmpl,
+                                    "variable",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "variable",
                                         buf,
                                         sizeof(buf));
         test_longest = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                          (d_strequals(buf,
-                                      d_strnlen(buf, sizeof(buf)),
+                                      d_strnlen(buf,
+                                                sizeof(buf)),
                                       "%variable%",
                                       10)) );
         d_text_template_free(tmpl);
     }
 
     /* --- custom markers ({{ / }}) --- */
-    tmpl = d_text_template_new_with_markers("{{", "}}");
+    tmpl = d_text_template_new_with_markers("{{",
+                                            "}}");
     test_custom = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "item", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "item",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "buy item",
                                         buf,
                                         sizeof(buf));
         test_custom = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                         (d_strequals(buf,
-                                     d_strnlen(buf, sizeof(buf)),
+                                     d_strnlen(buf,
+                                               sizeof(buf)),
                                      "buy {{item}}",
                                      12)) );
         d_text_template_free(tmpl);
     }
 
     /* --- NULL template --- */
-    err = d_text_template_wrap_keys(NULL, "test", buf, sizeof(buf));
+    err = d_text_template_wrap_keys(NULL,
+                                    "test",
+                                    buf,
+                                    sizeof(buf));
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL input --- */
@@ -187,7 +220,10 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_null_input = false;
     if (tmpl)
     {
-        err = d_text_template_wrap_keys(tmpl, NULL, buf, sizeof(buf));
+        err = d_text_template_wrap_keys(tmpl,
+                                        NULL,
+                                        buf,
+                                        sizeof(buf));
         test_null_input = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -197,7 +233,10 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_null_buf = false;
     if (tmpl)
     {
-        err = d_text_template_wrap_keys(tmpl, "test", NULL, 100);
+        err = d_text_template_wrap_keys(tmpl,
+                                        "test",
+                                        NULL,
+                                        100);
         test_null_buf = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -207,7 +246,9 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     test_buf_small = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "key", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "key",
+                                    "unused");
         err = d_text_template_wrap_keys(tmpl,
                                         "key",
                                         buf,
@@ -217,10 +258,17 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_text_template_wrap_keys");
+    d_test_suite_test(_suite,
+                      "d_text_template_wrap_keys");
 
-    D_TEST_CHECK_MSG(_suite, "single", test_single, "wraps single key");
-    D_TEST_CHECK_MSG(_suite, "multiple", test_multiple, "wraps multiple keys");
+    D_TEST_CHECK_MSG(_suite,
+                     "single",
+                     test_single,
+                     "wraps single key");
+    D_TEST_CHECK_MSG(_suite,
+                     "multiple",
+                     test_multiple,
+                     "wraps multiple keys");
     D_TEST_CHECK_MSG(_suite,
                      "passthrough",
                      test_passthrough,
@@ -229,8 +277,14 @@ bool d_tests_text_template_wrap_keys(struct dj_test_suite* _suite)
                      "no_match",
                      test_no_match,
                      "no bindings passes through");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty input");
-    D_TEST_CHECK_MSG(_suite, "longest", test_longest, "longest match wins");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty input");
+    D_TEST_CHECK_MSG(_suite,
+                     "longest",
+                     test_longest,
+                     "longest match wins");
     D_TEST_CHECK_MSG(_suite,
                      "custom",
                      test_custom,
@@ -266,7 +320,10 @@ d_tests_text_template_wrap_keys_alloc
   - returns ERROR_NULL_PARAM for NULL inputs
   - handles empty input
 */
-bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_wrap_keys_alloc(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -286,14 +343,17 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "city", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "city",
+                                    "unused");
         err = d_text_template_wrap_keys_alloc(tmpl,
                                               "visit city soon",
                                               &result);
         test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                         (result != NULL) &&
+                         (result != NULL)                 &&
                          (d_strequals(result,
-                                      d_strnlen(result, 256),
+                                      d_strnlen(result,
+                                                256),
                                       "visit %city% soon",
                                       17)) );
 
@@ -320,14 +380,17 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "ZZZ", "unused");
+        d_text_template_bind_string(tmpl,
+                                    "ZZZ",
+                                    "unused");
         err = d_text_template_wrap_keys_alloc(tmpl,
                                               "no match",
                                               &result);
         test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (result != NULL) &&
+                          (result != NULL)                 &&
                           (d_strequals(result,
-                                       d_strnlen(result, 256),
+                                       d_strnlen(result,
+                                                 256),
                                        "no match",
                                        8)) );
         if (result)
@@ -339,7 +402,9 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- NULL params --- */
-    err = d_text_template_wrap_keys_alloc(NULL, "test", &result);
+    err = d_text_template_wrap_keys_alloc(NULL,
+                                          "test",
+                                          &result);
     test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- empty input --- */
@@ -348,9 +413,11 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        err = d_text_template_wrap_keys_alloc(tmpl, "", &result);
+        err = d_text_template_wrap_keys_alloc(tmpl,
+                                              "",
+                                              &result);
         test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                       (result != NULL) &&
+                       (result != NULL)                 &&
                        (result[0] == '\0') );
         if (result)
         {
@@ -361,7 +428,8 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_text_template_wrap_keys_alloc");
+    d_test_suite_test(_suite,
+                      "d_text_template_wrap_keys_alloc");
 
     D_TEST_CHECK_MSG(_suite,
                      "correct",
@@ -371,7 +439,10 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
                      "null_term",
                      test_null_term,
                      "result is null-terminated");
-    D_TEST_CHECK_MSG(_suite, "freeable", test_freeable, "result can be freed");
+    D_TEST_CHECK_MSG(_suite,
+                     "freeable",
+                     test_freeable,
+                     "result can be freed");
     D_TEST_CHECK_MSG(_suite,
                      "no_match",
                      test_no_match,
@@ -380,7 +451,10 @@ bool d_tests_text_template_wrap_keys_alloc(struct dj_test_suite* _suite)
                      "null_param",
                      test_null_param,
                      "ERROR_NULL_PARAM for NULL inputs");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty input");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty input");
 
     return true;
 }
@@ -392,9 +466,13 @@ d_tests_text_template_wrap_all
   - d_text_template_wrap_keys
   - d_text_template_wrap_keys_alloc
 */
-bool d_tests_text_template_wrap_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_wrap_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Key Wrapping");
+    d_test_suite_block(_suite,
+                       "Key Wrapping");
 
     d_tests_text_template_wrap_keys(_suite);
     d_tests_text_template_wrap_keys_alloc(_suite);

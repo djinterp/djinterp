@@ -9,22 +9,18 @@
 * by how much. d_counter_event_step hands it off as the event core's
 * (function, state) step, as shown below.
 *
-* ONE BINDING FOR EVERY COUNTER
-* -----------------------------
-*   The binding acts through the reference's table, so it works the same on a
-* counter of any type and kind - plain or bounded, atomic or locked - and on
-* any other kind that provides a struct dj_counter_ops. Nothing here includes
-* a counter kind, and no counter includes this file.
+*   One binding for every counter. The binding acts through the reference's
+* table, so it works the same on a counter of any type and kind - plain or
+* bounded, atomic or locked - and on any other kind that provides a struct
+* dj_counter_ops. Nothing here includes a counter kind, and no counter includes
+* this file.
 *
-* WHAT IS COUNTED IS THE CALLER'S CHOICE
-* --------------------------------------
-*   One event may move several counters (several handlers on its key) and one
-* counter may be moved by several events (one handler on several keys).
+*   What is counted is the caller's choice. One event may move several counters
+* (several handlers on its key) and one counter may be moved by several events
+* (one handler on several keys).
 *
-* THE CALLER OWNS THE BINDING
-* ---------------------------
-*   The step keeps a pointer to it, so a binding must outlive every place its
-* step is bound, or be unbound first.
+*   The caller owns the binding. The step keeps a pointer to it, so a binding
+* must outlive every place its step is bound, or be unbound first.
 *
 * HOW TO USE
 * ----------
@@ -57,7 +53,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*

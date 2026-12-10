@@ -15,17 +15,27 @@
 // std
 #include <math.h>    // NAN
 #include <string.h>  // memcmp, strlen
+// djinterp
+#include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 // the depth of the deep tests: far past what recursion on C's stack takes
 #define D_TESTS_DVALUE_DEEP  200000u
 
-/*
-d_tests_dvalue_record
-  Makes `_value` the record { "name": "ada", "tags": [1, 2.5, true],
-"meta": { "x": nothing } }.
-*/
-static bool
+/**
+ * @brief Makes a value a small record.
+ *
+ * @param[in,out] _value  the value.
+ * @return true when it is made; false when an allocation fails.
+ *
+ * The record is { "name": "ada", "tags": [1, 2.5, true], "meta": { "x": nothing
+ * } }.
+ */
+static
+bool
 d_tests_dvalue_record(
     struct dj_value* _value
 )
@@ -35,10 +45,16 @@ d_tests_dvalue_record(
     struct dj_value* meta = NULL;
     struct dj_value* item = NULL;
 
-    if ( (!d_value_set_table(_value)) ||
-         ((name = d_value_table_insert(_value, "name", 4u)) == NULL) ||
-         (!d_value_set_text(name, "ada", 3u)) ||
-         ((tags = d_value_table_insert(_value, "tags", 4u)) == NULL) ||
+    if ( (!d_value_set_table(_value))                ||
+         ((name = d_value_table_insert(_value,
+                                       "name",
+                                       4u)) == NULL) ||
+         (!d_value_set_text(name,
+                            "ada",
+                            3u))                     ||
+         ((tags = d_value_table_insert(_value,
+                                       "tags",
+                                       4u)) == NULL) ||
          (!d_value_set_list(tags)) )
     {
         return false;
@@ -49,33 +65,45 @@ d_tests_dvalue_record(
         return false;
     }
 
-    d_value_set_integer(item, 1);
+    d_value_set_integer(item,
+                        1);
 
     if ((item = d_value_list_push(tags)) == NULL)
     {
         return false;
     }
 
-    d_value_set_real(item, 2.5);
+    d_value_set_real(item,
+                     2.5);
 
     if ((item = d_value_list_push(tags)) == NULL)
     {
         return false;
     }
 
-    d_value_set_boolean(item, true);
+    d_value_set_boolean(item,
+                        true);
 
-    return ( ((meta = d_value_table_insert(_value, "meta", 4u)) != NULL) &&
-             (d_value_set_table(meta)) &&
-             (d_value_table_insert(meta, "x", 1u) != NULL) );
+    return ( ((meta = d_value_table_insert(_value,
+                                           "meta",
+                                           4u)) != NULL) &&
+             (d_value_set_table(meta))                   &&
+             (d_value_table_insert(meta,
+                                   "x",
+                                   1u) != NULL) );
 }
 
-/*
-d_tests_dvalue_nest
-  Makes `_value` `_depth` lists, each the only value of the one above, with
-`_leaf` at the bottom as an integer.
-*/
-static bool
+/**
+ * @brief Makes `_value` `_depth` lists, each the only value of the one above,
+ *        with `_leaf` at the bottom as an integer.
+ *
+ * @param[in,out] _value  the value.
+ * @param[in]     _depth  how many lists.
+ * @param[in]     _leaf   the integer at the bottom.
+ * @return true when it is made; false when an allocation fails.
+ */
+static
+bool
 d_tests_dvalue_nest(
     struct dj_value* _value,
     size_t           _depth,
@@ -93,18 +121,27 @@ d_tests_dvalue_nest(
         }
     }
 
-    d_value_set_integer(at, _leaf);
+    d_value_set_integer(at,
+                        _leaf);
 
     return true;
 }
 
-/*
-d_tests_dvalue_numeric
-  A language's rule, as the interpreter's: two numbers by number, so 1 equals
-1.0; two texts by their bytes; a truth value against a truth value; any other
-pair, a list against a number among them, cannot be compared.
-*/
-static int
+/**
+ * @brief A language's rule for comparing values, as the interpreter's.
+ *
+ * @param[in]     _a        one value.
+ * @param[in]     _b        the other.
+ * @param[in,out] _context  a size_t, counting the calls; NULL for none.
+ * @return 1 when they are equal, 0 when not; -1 when they cannot be compared.
+ *
+ * Two numbers compare by number, so 1 equals 1.0; two texts by their bytes; a
+ * truth value against a truth value; nothing against nothing. Any other pair, a
+ * list against a number among them, cannot be compared. It counts its calls in
+ * its context, when there is one.
+ */
+static
+int
 d_tests_dvalue_numeric(
     const struct dj_value* _a,
     const struct dj_value* _b,
@@ -124,12 +161,16 @@ d_tests_dvalue_numeric(
         ++*(size_t*)_context;
     }
 
-    a_num = (d_value_get_real(_a, &x)) ||
-            ( (d_value_get_integer(_a, &whole)) &&
-              ((x = (double)whole), true) );
-    b_num = (d_value_get_real(_b, &y)) ||
-            ( (d_value_get_integer(_b, &whole)) &&
-              ((y = (double)whole), true) );
+    a_num = ( (d_value_get_real(_a,
+                                &x)) ||
+              ( (d_value_get_integer(_a,
+                                     &whole)) &&
+                ((x = (double)whole), true) ) );
+    b_num = ( (d_value_get_real(_b,
+                                &y)) ||
+              ( (d_value_get_integer(_b,
+                                     &whole)) &&
+                ((y = (double)whole), true) ) );
 
     if ( (a_num) &&
          (b_num) )
@@ -137,8 +178,10 @@ d_tests_dvalue_numeric(
         return (x == y) ? 1 : 0;
     }
 
-    if ( (d_value_get_boolean(_a, &p)) &&
-         (d_value_get_boolean(_b, &q)) )
+    if ( (d_value_get_boolean(_a,
+                              &p)) &&
+         (d_value_get_boolean(_b,
+                              &q)) )
     {
         return (p == q) ? 1 : 0;
     }
@@ -148,11 +191,15 @@ d_tests_dvalue_numeric(
     {
         size_t      la = 0u;
         size_t      lb = 0u;
-        const char* ta = d_value_text(_a, &la);
-        const char* tb = d_value_text(_b, &lb);
+        const char* ta = d_value_text(_a,
+                                      &la);
+        const char* tb = d_value_text(_b,
+                                      &lb);
 
         return ( (la == lb) &&
-                 (memcmp(ta, tb, la) == 0) ) ? 1 : 0;
+                 (memcmp(ta,
+                         tb,
+                         la) == 0) ) ? 1 : 0;
     }
 
     if ( (d_value_tag(_a) == D_VALUE_NONE) &&
@@ -164,11 +211,16 @@ d_tests_dvalue_numeric(
     return -1;
 }
 
-/*
-d_tests_dvalue_answers
-  A rule that answers what its context holds.
-*/
-static int
+/**
+ * @brief A rule that answers what its context holds.
+ *
+ * @param[in] _a        unused.
+ * @param[in] _b        unused.
+ * @param[in] _context  the int it answers.
+ * @return that int.
+ */
+static
+int
 d_tests_dvalue_answers(
     const struct dj_value* _a,
     const struct dj_value* _b,
@@ -203,30 +255,46 @@ d_tests_dvalue_copy(void)
     d_value_init(&source);
     d_value_init(&copy);
     D_TEST_REQUIRE(d_tests_dvalue_record(&source));
-    D_TEST_REQUIRE(d_value_set_text(&copy, "freed first", 11u));
+    D_TEST_REQUIRE(d_value_set_text(&copy,
+                                    "freed first",
+                                    11u));
 
-    D_TEST_REQUIRE(d_value_copy(&copy, &source));
-    D_TEST_EXPECT(d_value_equal(&copy, &source));
+    D_TEST_REQUIRE(d_value_copy(&copy,
+                                &source));
+    D_TEST_EXPECT(d_value_equal(&copy,
+                                &source));
     D_TEST_EXPECT(d_value_table_count(&copy) == 3u);
 
-    tags = d_value_table_find(&copy, "tags", 4u);
+    tags = d_value_table_find(&copy,
+                              "tags",
+                              4u);
     D_TEST_REQUIRE(tags != NULL);
-    d_value_set_integer(d_value_list_at(tags, 0u), 9);
-    D_TEST_EXPECT(!d_value_equal(&copy, &source));
-    D_TEST_EXPECT( (d_value_get_integer(
-                        d_value_list_get(d_value_table_get(&source, "tags", 4u),
-                                         0u),
-                        &whole)) &&
+    d_value_set_integer(d_value_list_at(tags,
+                                        0u),
+                        9);
+    D_TEST_EXPECT(!d_value_equal(&copy,
+                                 &source));
+    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(d_value_table_get(
+                                                             &source,
+                                                             "tags",
+                                                             4u),
+                                                         0u),
+                                        &whole)) &&
                    (whole == 1) );
 
-    d_value_set_extern(&source, &host);
-    D_TEST_REQUIRE(d_value_copy(&copy, &source));
+    d_value_set_extern(&source,
+                       &host);
+    D_TEST_REQUIRE(d_value_copy(&copy,
+                                &source));
     D_TEST_EXPECT( (d_value_tag(&copy) == D_VALUE_EXTERN) &&
                    (copy.as.host.object == node) );
-    D_TEST_EXPECT(d_value_equal(&copy, &source));
+    D_TEST_EXPECT(d_value_equal(&copy,
+                                &source));
 
-    D_TEST_EXPECT(!d_value_copy(NULL, &source));
-    D_TEST_EXPECT(!d_value_copy(&copy, NULL));
+    D_TEST_EXPECT(!d_value_copy(NULL,
+                                &source));
+    D_TEST_EXPECT(!d_value_copy(&copy,
+                                NULL));
 
     d_value_clear(&copy);
     d_value_clear(&source);
@@ -251,15 +319,23 @@ d_tests_dvalue_copy_self(void)
     d_value_init(&record);
     d_value_init(&before);
     D_TEST_REQUIRE(d_tests_dvalue_record(&record));
-    D_TEST_REQUIRE(d_value_copy(&before, &record));
+    D_TEST_REQUIRE(d_value_copy(&before,
+                                &record));
 
-    D_TEST_REQUIRE(d_value_copy(&record, &record));
-    D_TEST_EXPECT(d_value_equal(&record, &before));
+    D_TEST_REQUIRE(d_value_copy(&record,
+                                &record));
+    D_TEST_EXPECT(d_value_equal(&record,
+                                &before));
 
-    meta = d_value_table_find(&record, "meta", 4u);
+    meta = d_value_table_find(&record,
+                              "meta",
+                              4u);
     D_TEST_REQUIRE(meta != NULL);
-    D_TEST_REQUIRE(d_value_copy(meta, &record));
-    D_TEST_EXPECT(d_value_equal(d_value_table_get(&record, "meta", 4u),
+    D_TEST_REQUIRE(d_value_copy(meta,
+                                &record));
+    D_TEST_EXPECT(d_value_equal(d_value_table_get(&record,
+                                                  "meta",
+                                                  4u),
                                 &before));
 
     d_value_clear(&before);
@@ -289,22 +365,38 @@ d_tests_dvalue_move(void)
     d_value_init(&target);
     d_value_init(&list);
 
-    D_TEST_REQUIRE(d_value_set_text(&source, "moved", 5u));
-    D_TEST_REQUIRE(d_value_set_text(&target, "freed", 5u));
-    d_value_move(&target, &source);
+    D_TEST_REQUIRE(d_value_set_text(&source,
+                                    "moved",
+                                    5u));
+    D_TEST_REQUIRE(d_value_set_text(&target,
+                                    "freed",
+                                    5u));
+    d_value_move(&target,
+                 &source);
     D_TEST_EXPECT(d_value_tag(&source) == D_VALUE_NONE);
-    D_TEST_EXPECT( (d_value_text(&target, &length) != NULL) &&
-                   (length == 5u) &&
-                   (memcmp(d_value_text(&target, NULL), "moved", 5u) == 0) );
+    D_TEST_EXPECT( (d_value_text(&target,
+                                 &length) != NULL) &&
+                   (length == 5u)                  &&
+                   (memcmp(d_value_text(&target,
+                                        NULL),
+                           "moved",
+                           5u) == 0) );
 
     // [[7]] becomes [7]: the inner list moved over the outer
-    D_TEST_REQUIRE(d_tests_dvalue_nest(&list, 2u, 7));
-    d_value_move(&list, d_value_list_at(&list, 0u));
+    D_TEST_REQUIRE(d_tests_dvalue_nest(&list,
+                                       2u,
+                                       7));
+    d_value_move(&list,
+                 d_value_list_at(&list,
+                                 0u));
     D_TEST_EXPECT(d_value_list_count(&list) == 1u);
-    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list, 0u), &whole)) &&
+    D_TEST_EXPECT( (d_value_get_integer(d_value_list_get(&list,
+                                                         0u),
+                                        &whole)) &&
                    (whole == 7) );
 
-    d_value_move(&list, &list);
+    d_value_move(&list,
+                 &list);
     D_TEST_EXPECT(d_value_list_count(&list) == 1u);
 
     d_value_clear(&list);
@@ -332,16 +424,31 @@ d_tests_dvalue_deep(void)
     d_value_init(&a);
     d_value_init(&b);
 
-    D_TEST_REQUIRE(d_tests_dvalue_nest(&a, D_TESTS_DVALUE_DEEP, 1));
-    D_TEST_REQUIRE(d_value_copy(&b, &a));
-    D_TEST_EXPECT(d_value_equal(&a, &b));
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, NULL, 0u)
+    D_TEST_REQUIRE(d_tests_dvalue_nest(&a,
+                                       D_TESTS_DVALUE_DEEP,
+                                       1));
+    D_TEST_REQUIRE(d_value_copy(&b,
+                                &a));
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     NULL,
+                                     0u)
                   == 1);
 
     d_value_clear(&b);
-    D_TEST_REQUIRE(d_tests_dvalue_nest(&b, D_TESTS_DVALUE_DEEP, 2));
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, NULL, 0u)
+    D_TEST_REQUIRE(d_tests_dvalue_nest(&b,
+                                       D_TESTS_DVALUE_DEEP,
+                                       2));
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     NULL,
+                                     0u)
                   == 0);
 
     d_value_clear(&a);
@@ -350,16 +457,25 @@ d_tests_dvalue_deep(void)
     // tables, each holding the next under "k"
     at = &a;
 
-    for (size_t i = 0u; ( (at) && (i < D_TESTS_DVALUE_DEEP) ); ++i)
+    for (size_t i = 0u;
+         ( (at) &&
+           (i < D_TESTS_DVALUE_DEEP) );
+         ++i)
     {
-        at = (d_value_set_table(at)) ? d_value_table_insert(at, "k", 1u)
+        at = (d_value_set_table(at)) ? d_value_table_insert(at,
+                                                            "k",
+                                                            1u)
                                      : NULL;
     }
 
     D_TEST_REQUIRE(at != NULL);
-    D_TEST_REQUIRE(d_value_set_text(at, "bottom", 6u));
-    D_TEST_REQUIRE(d_value_copy(&b, &a));
-    D_TEST_EXPECT(d_value_equal(&a, &b));
+    D_TEST_REQUIRE(d_value_set_text(at,
+                                    "bottom",
+                                    6u));
+    D_TEST_REQUIRE(d_value_copy(&b,
+                                &a));
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
 
     d_value_clear(&a);
     d_value_clear(&b);
@@ -390,45 +506,85 @@ d_tests_dvalue_equal(void)
 
     d_value_init(&a);
     d_value_init(&b);
-    D_TEST_EXPECT(d_value_equal(&a, &b));
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
 
-    d_value_set_integer(&a, 1);
-    d_value_set_integer(&b, 1);
-    D_TEST_EXPECT(d_value_equal(&a, &b));
-    d_value_set_real(&b, 1.0);
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
+    d_value_set_integer(&a,
+                        1);
+    d_value_set_integer(&b,
+                        1);
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
+    d_value_set_real(&b,
+                     1.0);
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
 
-    d_value_set_real(&a, NAN);
-    d_value_set_real(&b, NAN);
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
-    D_TEST_EXPECT(!d_value_equal(&a, &a));
+    d_value_set_real(&a,
+                     NAN);
+    d_value_set_real(&b,
+                     NAN);
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &a));
 
-    D_TEST_REQUIRE(d_value_set_text(&a, "ab", 2u));
-    D_TEST_REQUIRE(d_value_set_bytes(&b, (const uint8_t*)"ab", 2u));
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
-    D_TEST_REQUIRE(d_value_set_text(&b, "ab", 2u));
-    D_TEST_EXPECT(d_value_equal(&a, &b));
-    D_TEST_REQUIRE(d_value_set_text(&b, "ab\0", 3u));
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
+    D_TEST_REQUIRE(d_value_set_text(&a,
+                                    "ab",
+                                    2u));
+    D_TEST_REQUIRE(d_value_set_bytes(&b,
+                                     (const uint8_t*)"ab",
+                                     2u));
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
+    D_TEST_REQUIRE(d_value_set_text(&b,
+                                    "ab",
+                                    2u));
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
+    D_TEST_REQUIRE(d_value_set_text(&b,
+                                    "ab\0",
+                                    3u));
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
 
-    D_TEST_REQUIRE(d_tests_dvalue_nest(&a, 1u, 5));
-    D_TEST_REQUIRE(d_tests_dvalue_nest(&b, 1u, 5));
-    D_TEST_EXPECT(d_value_equal(&a, &b));
+    D_TEST_REQUIRE(d_tests_dvalue_nest(&a,
+                                       1u,
+                                       5));
+    D_TEST_REQUIRE(d_tests_dvalue_nest(&b,
+                                       1u,
+                                       5));
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
     D_TEST_REQUIRE(d_value_list_push(&b) != NULL);
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
     D_TEST_REQUIRE(d_value_list_push(&a) != NULL);
-    d_value_set_integer(d_value_list_at(&a, 1u), 5);
-    d_value_set_integer(d_value_list_at(&a, 0u), 0);
-    d_value_set_integer(d_value_list_at(&b, 1u), 0);
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
+    d_value_set_integer(d_value_list_at(&a,
+                                        1u),
+                        5);
+    d_value_set_integer(d_value_list_at(&a,
+                                        0u),
+                        0);
+    d_value_set_integer(d_value_list_at(&b,
+                                        1u),
+                        0);
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
 
-    d_value_set_extern(&a, &host_a);
-    d_value_set_extern(&b, &host_a);
-    D_TEST_EXPECT(d_value_equal(&a, &b));
-    d_value_set_extern(&b, &host_b);
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
+    d_value_set_extern(&a,
+                       &host_a);
+    d_value_set_extern(&b,
+                       &host_a);
+    D_TEST_EXPECT(d_value_equal(&a,
+                                &b));
+    d_value_set_extern(&b,
+                       &host_b);
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
 
-    D_TEST_EXPECT(!d_value_equal(NULL, &b));
+    D_TEST_EXPECT(!d_value_equal(NULL,
+                                 &b));
 
     d_value_clear(&a);
     d_value_clear(&b);
@@ -456,26 +612,76 @@ d_tests_dvalue_equal_records(void)
     D_TEST_REQUIRE(d_value_set_table(&a));
     D_TEST_REQUIRE(d_value_set_table(&b));
 
-    d_value_set_integer(d_value_table_insert(&a, "x", 1u), 1);
-    d_value_set_integer(d_value_table_insert(&a, "y", 1u), 2);
-    d_value_set_integer(d_value_table_insert(&b, "y", 1u), 2);
-    d_value_set_integer(d_value_table_insert(&b, "x", 1u), 1);
+    d_value_set_integer(d_value_table_insert(&a,
+                                             "x",
+                                             1u),
+                        1);
+    d_value_set_integer(d_value_table_insert(&a,
+                                             "y",
+                                             1u),
+                        2);
+    d_value_set_integer(d_value_table_insert(&b,
+                                             "y",
+                                             1u),
+                        2);
+    d_value_set_integer(d_value_table_insert(&b,
+                                             "x",
+                                             1u),
+                        1);
 
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL, 0u) == 1);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL,
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == 1);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
                                      D_VALUE_EQUAL_RECORD_ORDERED) == 0);
 
-    d_value_set_integer(d_value_table_insert(&b, "z", 1u), 3);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL, 0u) == 0);
-    d_value_set_integer(d_value_table_insert(&a, "w", 1u), 3);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL, 0u) == 0);
+    d_value_set_integer(d_value_table_insert(&b,
+                                             "z",
+                                             1u),
+                        3);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == 0);
+    d_value_set_integer(d_value_table_insert(&a,
+                                             "w",
+                                             1u),
+                        3);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == 0);
 
-    D_TEST_EXPECT(d_value_table_delete(&a, "w", 1u));
-    d_value_set_integer(d_value_table_insert(&a, "z", 1u), 4);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL, 0u) == 0);
-    d_value_set_integer(d_value_table_find(&a, "z", 1u), 3);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, NULL, NULL, 0u) == 1);
+    D_TEST_EXPECT(d_value_table_delete(&a,
+                                       "w",
+                                       1u));
+    d_value_set_integer(d_value_table_insert(&a,
+                                             "z",
+                                             1u),
+                        4);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == 0);
+    d_value_set_integer(d_value_table_find(&a,
+                                           "z",
+                                           1u),
+                        3);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == 1);
 
     d_value_clear(&a);
     d_value_clear(&b);
@@ -503,50 +709,95 @@ d_tests_dvalue_equal_with_rule(void)
 
     d_value_init(&a);
     d_value_init(&b);
-    D_TEST_REQUIRE( (d_value_set_list(&a)) && (d_value_set_list(&b)) );
+    D_TEST_REQUIRE( (d_value_set_list(&a)) &&
+                    (d_value_set_list(&b)) );
 
-    d_value_set_integer(d_value_list_push(&a), 1);
+    d_value_set_integer(d_value_list_push(&a),
+                        1);
     D_TEST_REQUIRE( ((inner = d_value_list_push(&a)) != NULL) &&
-                    (d_tests_dvalue_nest(inner, 1u, 2)) );
+                    (d_tests_dvalue_nest(inner,
+                                         1u,
+                                         2)) );
     D_TEST_REQUIRE( ((inner = d_value_list_push(&a)) != NULL) &&
                     (d_value_set_table(inner)) );
-    d_value_set_boolean(d_value_table_insert(inner, "k", 1u), true);
+    d_value_set_boolean(d_value_table_insert(inner,
+                                             "k",
+                                             1u),
+                        true);
 
-    d_value_set_real(d_value_list_push(&b), 1.0);
+    d_value_set_real(d_value_list_push(&b),
+                     1.0);
     D_TEST_REQUIRE( ((inner = d_value_list_push(&b)) != NULL) &&
                     (d_value_set_list(inner)) );
-    d_value_set_real(d_value_list_push(inner), 2.0);
+    d_value_set_real(d_value_list_push(inner),
+                     2.0);
     D_TEST_REQUIRE( ((inner = d_value_list_push(&b)) != NULL) &&
                     (d_value_set_table(inner)) );
-    d_value_set_boolean(d_value_table_insert(inner, "k", 1u), true);
+    d_value_set_boolean(d_value_table_insert(inner,
+                                             "k",
+                                             1u),
+                        true);
 
-    D_TEST_EXPECT(!d_value_equal(&a, &b));
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, &asked,
+    D_TEST_EXPECT(!d_value_equal(&a,
+                                 &b));
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     &asked,
                                      D_VALUE_EQUAL_RECORD_ORDERED) == 1);
     D_TEST_EXPECT(asked == 3u);
 
     // lengths differ: no pair is asked
     asked = 0u;
-    d_value_set_integer(d_value_list_push(&b), 4);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, &asked,
+    d_value_set_integer(d_value_list_push(&b),
+                        4);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     &asked,
                                      0u) == 0);
     D_TEST_EXPECT(asked == 0u);
 
     // a list against a number
-    d_value_set_integer(d_value_list_push(&a), 4);
-    d_value_set_integer(d_value_list_at(&a, 1u), 2);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, NULL,
+    d_value_set_integer(d_value_list_push(&a),
+                        4);
+    d_value_set_integer(d_value_list_at(&a,
+                                        1u),
+                        2);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     NULL,
                                      0u) == -1);
 
     // records: another order, equal by number
-    D_TEST_REQUIRE( (d_value_set_table(&a)) && (d_value_set_table(&b)) );
-    d_value_set_integer(d_value_table_insert(&a, "p", 1u), 1);
-    d_value_set_real(d_value_table_insert(&a, "q", 1u), 0.5);
-    d_value_set_real(d_value_table_insert(&b, "q", 1u), 0.5);
-    d_value_set_real(d_value_table_insert(&b, "p", 1u), 1.0);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, NULL,
+    D_TEST_REQUIRE( (d_value_set_table(&a)) &&
+                    (d_value_set_table(&b)) );
+    d_value_set_integer(d_value_table_insert(&a,
+                                             "p",
+                                             1u),
+                        1);
+    d_value_set_real(d_value_table_insert(&a,
+                                          "q",
+                                          1u),
+                     0.5);
+    d_value_set_real(d_value_table_insert(&b,
+                                          "q",
+                                          1u),
+                     0.5);
+    d_value_set_real(d_value_table_insert(&b,
+                                          "p",
+                                          1u),
+                     1.0);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     NULL,
                                      0u) == 1);
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_numeric, NULL,
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_numeric,
+                                     NULL,
                                      D_VALUE_EQUAL_RECORD_ORDERED) == 0);
 
     d_value_clear(&a);
@@ -572,23 +823,45 @@ d_tests_dvalue_equal_with_refused(void)
 
     d_value_init(&a);
     d_value_init(&b);
-    d_value_set_integer(&a, 1);
-    d_value_set_integer(&b, 1);
+    d_value_set_integer(&a,
+                        1);
+    d_value_set_integer(&b,
+                        1);
 
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_answers, &answer,
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_answers,
+                                     &answer,
                                      0u) == -1);
     answer = -3;
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_answers, &answer,
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_answers,
+                                     &answer,
                                      0u) == -1);
     answer = 0;
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_answers, &answer,
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_answers,
+                                     &answer,
                                      0u) == 0);
     answer = 1;
-    D_TEST_EXPECT(d_value_equal_with(&a, &b, d_tests_dvalue_answers, &answer,
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     &b,
+                                     d_tests_dvalue_answers,
+                                     &answer,
                                      0u) == 1);
 
-    D_TEST_EXPECT(d_value_equal_with(NULL, &b, NULL, NULL, 0u) == -1);
-    D_TEST_EXPECT(d_value_equal_with(&a, NULL, NULL, NULL, 0u) == -1);
+    D_TEST_EXPECT(d_value_equal_with(NULL,
+                                     &b,
+                                     NULL,
+                                     NULL,
+                                     0u) == -1);
+    D_TEST_EXPECT(d_value_equal_with(&a,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     0u) == -1);
 
     d_value_clear(&a);
     d_value_clear(&b);

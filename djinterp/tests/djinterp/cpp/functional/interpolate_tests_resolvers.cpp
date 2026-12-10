@@ -139,10 +139,10 @@ bool test_resolver_value_types()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec resolvers_block()
+dt::DBlockSpec resolvers_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "resolvers",
         "empty / map / lookup leaf resolvers and their factories",
         {
@@ -158,7 +158,7 @@ dt::block_spec resolvers_block()
         }
     };
 #else
-    return dt::block_spec{ "resolvers", "leaf resolvers (requires C++17)", {} };
+    return dt::DBlockSpec{ "resolvers", "leaf resolvers (requires C++17)", {} };
 #endif
 }
 

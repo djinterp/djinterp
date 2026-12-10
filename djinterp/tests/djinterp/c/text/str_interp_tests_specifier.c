@@ -7,10 +7,14 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./str_interp_tests.h"                                  // d_tests_str_interp_add_specifier
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_context
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
+#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
 
 
 /******************************************************************************
@@ -29,9 +33,13 @@ d_tests_str_interp_add_specifier
   - returns ERROR_NULL_PARAM for NULL context
   - returns ERROR_NULL_PARAM for NULL name
   - returns ERROR_NULL_PARAM for NULL value
-  - returns ERROR_TOO_MANY_SPECIFIERS at capacity
+  - adds names past the table's first size and the old limit of 32: the
+    table grows, and the first name and the last are both found
 */
-bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_add_specifier(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -43,7 +51,7 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
     bool                         test_null_ctx;
     bool                         test_null_name;
     bool                         test_null_value;
-    bool                         test_too_many;
+    bool                         test_grows;
     size_t                       i;
     char                         name_buf[32];
 
@@ -54,12 +62,14 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
     test_name_match       = false;
     test_value_match      = false;
     test_duplicate_updates = false;
-    test_too_many         = false;
+    test_grows            = false;
 
     if (ctx)
     {
         // test 1: add succeeds
-        err = d_str_interp_add_specifier(ctx, "greeting", "Hello");
+        err = d_str_interp_add_specifier(ctx,
+                                         "greeting",
+                                         "Hello");
         test_success = (err == D_STR_INTERP_SUCCESS);
 
         // test 2: count incremented
@@ -78,7 +88,9 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
                                         5));
 
         // test 5: duplicate name updates value, count stays at 1
-        err = d_str_interp_add_specifier(ctx, "greeting", "Hola");
+        err = d_str_interp_add_specifier(ctx,
+                                         "greeting",
+                                         "Hola");
         test_duplicate_updates = ( (err == D_STR_INTERP_SUCCESS) &&
                                    (ctx->specifier_count == 1)   &&
                                    (d_strequals(ctx->specifiers[0].value,
@@ -86,27 +98,45 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
                                                 "Hola",
                                                 4)) );
 
-        // test 9: fill to capacity, then try one more
+        // test 9: 40 names, past the first size and the old limit of 32,
+        // then one more
         d_str_interp_context_clear(ctx);
-        for (i = 0; i < D_STR_INTERP_MAX_SPECIFIERS; i++)
+        for (i = 0; i < 40u; i++)
         {
-            d_memset(name_buf, 0, sizeof(name_buf));
+            d_memset(name_buf,
+                     0,
+                     sizeof(name_buf));
             name_buf[0] = 's';
             name_buf[1] = (char)('0' + (i / 10));
             name_buf[2] = (char)('0' + (i % 10));
             name_buf[3] = '\0';
 
-            d_str_interp_add_specifier(ctx, name_buf, "v");
+            d_str_interp_add_specifier(ctx,
+                                       name_buf,
+                                       "v");
         }
 
-        err = d_str_interp_add_specifier(ctx, "overflow", "boom");
-        test_too_many = (err == D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS);
+        err = d_str_interp_add_specifier(ctx,
+                                         "overflow",
+                                         "boom");
+        test_grows = ( (err == D_STR_INTERP_SUCCESS)                    &&
+                       (ctx->specifier_count == 41u)                    &&
+                       (ctx->specifier_capacity >= 41u)                 &&
+                       (d_str_interp_has_specifier(ctx,
+                                                   "s00"))              &&
+                       (d_strequals(d_str_interp_get_specifier(ctx,
+                                                               "overflow"),
+                                    4,
+                                    "boom",
+                                    4)) );
 
         d_str_interp_context_free(ctx);
     }
 
     // test 6: NULL context
-    err = d_str_interp_add_specifier(NULL, "name", "val");
+    err = d_str_interp_add_specifier(NULL,
+                                     "name",
+                                     "val");
     test_null_ctx = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     // test 7: NULL name
@@ -114,7 +144,9 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
     test_null_name = false;
     if (ctx)
     {
-        err = d_str_interp_add_specifier(ctx, NULL, "val");
+        err = d_str_interp_add_specifier(ctx,
+                                         NULL,
+                                         "val");
         test_null_name = (err == D_STR_INTERP_ERROR_NULL_PARAM);
         d_str_interp_context_free(ctx);
     }
@@ -124,15 +156,21 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
     test_null_value = false;
     if (ctx)
     {
-        err = d_str_interp_add_specifier(ctx, "name", NULL);
+        err = d_str_interp_add_specifier(ctx,
+                                         "name",
+                                         NULL);
         test_null_value = (err == D_STR_INTERP_ERROR_NULL_PARAM);
         d_str_interp_context_free(ctx);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_add_specifier");
+    d_test_suite_test(_suite,
+                      "d_str_interp_add_specifier");
 
-    D_TEST_CHECK_MSG(_suite, "success", test_success, "add returns SUCCESS");
+    D_TEST_CHECK_MSG(_suite,
+                     "success",
+                     test_success,
+                     "add returns SUCCESS");
     D_TEST_CHECK_MSG(_suite,
                      "count",
                      test_count,
@@ -162,9 +200,9 @@ bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite)
                      test_null_value,
                      "ERROR_NULL_PARAM for NULL value");
     D_TEST_CHECK_MSG(_suite,
-                     "too_many",
-                     test_too_many,
-                     "ERROR_TOO_MANY_SPECIFIERS at capacity");
+                     "grows",
+                     test_grows,
+                     "41 names: the table grows past its first size");
 
     return true;
 }
@@ -180,7 +218,10 @@ d_tests_str_interp_add_specifier_n
   - handles zero-length value
   - returns ERROR_NULL_PARAM for NULL inputs
 */
-bool d_tests_str_interp_add_specifier_n(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_add_specifier_n(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -222,7 +263,7 @@ bool d_tests_str_interp_add_specifier_n(struct dj_test_suite* _suite)
                                            8,
                                            "Bob",
                                            3);
-        test_substring = ( (err == D_STR_INTERP_SUCCESS) &&
+        test_substring = ( (err == D_STR_INTERP_SUCCESS)         &&
                            (ctx->specifiers[1].name_length == 8) &&
                            (d_strequals(ctx->specifiers[1].name,
                                         8,
@@ -242,13 +283,21 @@ bool d_tests_str_interp_add_specifier_n(struct dj_test_suite* _suite)
     }
 
     // test 6: NULL inputs
-    err = d_str_interp_add_specifier_n(NULL, "a", 1, "b", 1);
+    err = d_str_interp_add_specifier_n(NULL,
+                                       "a",
+                                       1,
+                                       "b",
+                                       1);
     test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_add_specifier_n");
+    d_test_suite_test(_suite,
+                      "d_str_interp_add_specifier_n");
 
-    D_TEST_CHECK_MSG(_suite, "success", test_success, "add_n returns SUCCESS");
+    D_TEST_CHECK_MSG(_suite,
+                     "success",
+                     test_success,
+                     "add_n returns SUCCESS");
     D_TEST_CHECK_MSG(_suite,
                      "name_len",
                      test_name_len,
@@ -286,7 +335,10 @@ d_tests_str_interp_remove_specifier
   - returns ERROR_NULL_PARAM for NULL name
   - handles removing last specifier
 */
-bool d_tests_str_interp_remove_specifier(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_remove_specifier(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -310,31 +362,44 @@ bool d_tests_str_interp_remove_specifier(struct dj_test_suite* _suite)
 
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "first", "1");
-        d_str_interp_add_specifier(ctx, "second", "2");
-        d_str_interp_add_specifier(ctx, "third", "3");
+        d_str_interp_add_specifier(ctx,
+                                   "first",
+                                   "1");
+        d_str_interp_add_specifier(ctx,
+                                   "second",
+                                   "2");
+        d_str_interp_add_specifier(ctx,
+                                   "third",
+                                   "3");
 
         // test 1: remove succeeds
-        err = d_str_interp_remove_specifier(ctx, "second");
+        err = d_str_interp_remove_specifier(ctx,
+                                            "second");
         test_remove = (err == D_STR_INTERP_SUCCESS);
 
         // test 2: count decremented
         test_count = (ctx->specifier_count == 2);
 
         // test 3: removed specifier no longer found
-        test_not_found_after = (!d_str_interp_has_specifier(ctx, "second"));
+        test_not_found_after = (!d_str_interp_has_specifier(ctx,
+                                                            "second"));
 
         // test 4: remaining specifiers preserved
-        test_shift = ( (d_str_interp_has_specifier(ctx, "first")) &&
-                       (d_str_interp_has_specifier(ctx, "third")) );
+        test_shift = ( (d_str_interp_has_specifier(ctx,
+                                                   "first")) &&
+                       (d_str_interp_has_specifier(ctx,
+                                                   "third")) );
 
         // test 5: unknown name
-        err = d_str_interp_remove_specifier(ctx, "nonexistent");
+        err = d_str_interp_remove_specifier(ctx,
+                                            "nonexistent");
         test_unknown = (err == D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND);
 
         // test 8: remove until empty
-        d_str_interp_remove_specifier(ctx, "first");
-        err = d_str_interp_remove_specifier(ctx, "third");
+        d_str_interp_remove_specifier(ctx,
+                                      "first");
+        err = d_str_interp_remove_specifier(ctx,
+                                            "third");
         test_remove_last = ( (err == D_STR_INTERP_SUCCESS) &&
                              (ctx->specifier_count == 0) );
 
@@ -342,7 +407,8 @@ bool d_tests_str_interp_remove_specifier(struct dj_test_suite* _suite)
     }
 
     // test 6: NULL context
-    err = d_str_interp_remove_specifier(NULL, "name");
+    err = d_str_interp_remove_specifier(NULL,
+                                        "name");
     test_null_ctx = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     // test 7: NULL name
@@ -350,13 +416,15 @@ bool d_tests_str_interp_remove_specifier(struct dj_test_suite* _suite)
     test_null_name = false;
     if (ctx)
     {
-        err = d_str_interp_remove_specifier(ctx, NULL);
+        err = d_str_interp_remove_specifier(ctx,
+                                            NULL);
         test_null_name = (err == D_STR_INTERP_ERROR_NULL_PARAM);
         d_str_interp_context_free(ctx);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_remove_specifier");
+    d_test_suite_test(_suite,
+                      "d_str_interp_remove_specifier");
 
     D_TEST_CHECK_MSG(_suite,
                      "remove",
@@ -405,7 +473,10 @@ d_tests_str_interp_update_specifier
   - returns ERROR_SPECIFIER_NOT_FOUND for unknown name
   - returns ERROR_NULL_PARAM for NULL inputs
 */
-bool d_tests_str_interp_update_specifier(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_update_specifier(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -427,14 +498,19 @@ bool d_tests_str_interp_update_specifier(struct dj_test_suite* _suite)
 
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "color", "red");
+        d_str_interp_add_specifier(ctx,
+                                   "color",
+                                   "red");
 
         // test 1: update succeeds
-        err = d_str_interp_update_specifier(ctx, "color", "blue");
+        err = d_str_interp_update_specifier(ctx,
+                                            "color",
+                                            "blue");
         test_update = (err == D_STR_INTERP_SUCCESS);
 
         // test 2: value changed
-        val = d_str_interp_get_specifier(ctx, "color");
+        val = d_str_interp_get_specifier(ctx,
+                                         "color");
         test_name_unchanged = ( (val != NULL) &&
                                 (d_strequals(val,
                                              4,
@@ -448,20 +524,28 @@ bool d_tests_str_interp_update_specifier(struct dj_test_suite* _suite)
         test_count_same = (ctx->specifier_count == 1);
 
         // test 5: unknown name
-        err = d_str_interp_update_specifier(ctx, "missing", "nope");
+        err = d_str_interp_update_specifier(ctx,
+                                            "missing",
+                                            "nope");
         test_not_found = (err == D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND);
 
         d_str_interp_context_free(ctx);
     }
 
     // test 6: NULL inputs
-    err = d_str_interp_update_specifier(NULL, "k", "v");
+    err = d_str_interp_update_specifier(NULL,
+                                        "k",
+                                        "v");
     test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_update_specifier");
+    d_test_suite_test(_suite,
+                      "d_str_interp_update_specifier");
 
-    D_TEST_CHECK_MSG(_suite, "update", test_update, "update returns SUCCESS");
+    D_TEST_CHECK_MSG(_suite,
+                     "update",
+                     test_update,
+                     "update returns SUCCESS");
     D_TEST_CHECK_MSG(_suite,
                      "name_unchanged",
                      test_name_unchanged,
@@ -497,7 +581,10 @@ d_tests_str_interp_get_specifier
   - returns updated value after update
   - returns NULL after specifier is removed
 */
-bool d_tests_str_interp_get_specifier(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_get_specifier(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     const char*                  val;
@@ -517,33 +604,49 @@ bool d_tests_str_interp_get_specifier(struct dj_test_suite* _suite)
 
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "animal", "cat");
+        d_str_interp_add_specifier(ctx,
+                                   "animal",
+                                   "cat");
 
         // test 1: found
-        val = d_str_interp_get_specifier(ctx, "animal");
+        val = d_str_interp_get_specifier(ctx,
+                                         "animal");
         test_found = ( (val != NULL) &&
-                       (d_strequals(val, 3, "cat", 3)) );
+                       (d_strequals(val,
+                                    3,
+                                    "cat",
+                                    3)) );
 
         // test 2: unknown
-        val = d_str_interp_get_specifier(ctx, "plant");
+        val = d_str_interp_get_specifier(ctx,
+                                         "plant");
         test_unknown = (val == NULL);
 
         // test 5: after update
-        d_str_interp_update_specifier(ctx, "animal", "dog");
-        val = d_str_interp_get_specifier(ctx, "animal");
+        d_str_interp_update_specifier(ctx,
+                                      "animal",
+                                      "dog");
+        val = d_str_interp_get_specifier(ctx,
+                                         "animal");
         test_after_update = ( (val != NULL) &&
-                              (d_strequals(val, 3, "dog", 3)) );
+                              (d_strequals(val,
+                                           3,
+                                           "dog",
+                                           3)) );
 
         // test 6: after remove
-        d_str_interp_remove_specifier(ctx, "animal");
-        val = d_str_interp_get_specifier(ctx, "animal");
+        d_str_interp_remove_specifier(ctx,
+                                      "animal");
+        val = d_str_interp_get_specifier(ctx,
+                                         "animal");
         test_after_remove = (val == NULL);
 
         d_str_interp_context_free(ctx);
     }
 
     // test 3: NULL context
-    val = d_str_interp_get_specifier(NULL, "anything");
+    val = d_str_interp_get_specifier(NULL,
+                                     "anything");
     test_null_ctx = (val == NULL);
 
     // test 4: NULL name
@@ -551,13 +654,15 @@ bool d_tests_str_interp_get_specifier(struct dj_test_suite* _suite)
     test_null_name = false;
     if (ctx)
     {
-        val = d_str_interp_get_specifier(ctx, NULL);
+        val = d_str_interp_get_specifier(ctx,
+                                         NULL);
         test_null_name = (val == NULL);
         d_str_interp_context_free(ctx);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_get_specifier");
+    d_test_suite_test(_suite,
+                      "d_str_interp_get_specifier");
 
     D_TEST_CHECK_MSG(_suite,
                      "found",
@@ -598,7 +703,10 @@ d_tests_str_interp_has_specifier
   - returns false after removal
   - returns true after re-add
 */
-bool d_tests_str_interp_has_specifier(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_has_specifier(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     bool                         test_exists;
@@ -617,39 +725,51 @@ bool d_tests_str_interp_has_specifier(struct dj_test_suite* _suite)
 
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "fruit", "apple");
+        d_str_interp_add_specifier(ctx,
+                                   "fruit",
+                                   "apple");
 
         // test 1: exists
-        test_exists = d_str_interp_has_specifier(ctx, "fruit");
+        test_exists = d_str_interp_has_specifier(ctx,
+                                                 "fruit");
 
         // test 2: unknown
-        test_unknown = (!d_str_interp_has_specifier(ctx, "veggie"));
+        test_unknown = (!d_str_interp_has_specifier(ctx,
+                                                    "veggie"));
 
         // test 5: after removal
-        d_str_interp_remove_specifier(ctx, "fruit");
-        test_after_remove = (!d_str_interp_has_specifier(ctx, "fruit"));
+        d_str_interp_remove_specifier(ctx,
+                                      "fruit");
+        test_after_remove = (!d_str_interp_has_specifier(ctx,
+                                                         "fruit"));
 
         // test 6: re-add
-        d_str_interp_add_specifier(ctx, "fruit", "banana");
-        test_re_add = d_str_interp_has_specifier(ctx, "fruit");
+        d_str_interp_add_specifier(ctx,
+                                   "fruit",
+                                   "banana");
+        test_re_add = d_str_interp_has_specifier(ctx,
+                                                 "fruit");
 
         d_str_interp_context_free(ctx);
     }
 
     // test 3: NULL context
-    test_null_ctx = (!d_str_interp_has_specifier(NULL, "key"));
+    test_null_ctx = (!d_str_interp_has_specifier(NULL,
+                                                 "key"));
 
     // test 4: NULL name
     ctx = d_str_interp_context_new();
     test_null_name = false;
     if (ctx)
     {
-        test_null_name = (!d_str_interp_has_specifier(ctx, NULL));
+        test_null_name = (!d_str_interp_has_specifier(ctx,
+                                                      NULL));
         d_str_interp_context_free(ctx);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_has_specifier");
+    d_test_suite_test(_suite,
+                      "d_str_interp_has_specifier");
 
     D_TEST_CHECK_MSG(_suite,
                      "exists",
@@ -690,9 +810,13 @@ d_tests_str_interp_specifier_all
   - d_str_interp_get_specifier
   - d_str_interp_has_specifier
 */
-bool d_tests_str_interp_specifier_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_specifier_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Specifier Management");
+    d_test_suite_block(_suite,
+                       "Specifier Management");
 
     d_tests_str_interp_add_specifier(_suite);
     d_tests_str_interp_add_specifier_n(_suite);

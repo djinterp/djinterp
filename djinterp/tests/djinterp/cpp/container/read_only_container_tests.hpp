@@ -434,15 +434,15 @@ bool tests_read_only_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec read_only_container_spec()
+dt::DModuleSpec read_only_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "read_only_container",
         "The read_only access overlay: a handle that holds its container "
         "privately and forwards only the const observation surface, so there "
         "is no path through it by which the held container can change.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Populating the handle: the default, wrapping and emplacing "
                 "constructors, the guard that keeps the variadic form from "
@@ -478,7 +478,7 @@ dt::module_spec read_only_container_spec()
                       &tests_read_only_holds_an_independent_copy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The three published typedefs and the capability tag that "
                 "identifies this overlay to generic code.",
@@ -504,7 +504,7 @@ dt::module_spec read_only_container_spec()
                       &tests_read_only_typedefs_track_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "observation",
                 "The const surface that is the whole point of the overlay: "
                 "size, element access, storage address and iteration, each "
@@ -547,7 +547,7 @@ dt::module_spec read_only_container_spec()
                       &tests_read_only_forwards_element_values_faithfully },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "seal",
                 "The negative claim, tested in both of its halves: the "
                 "mutating members are absent outright, and the observers that "
@@ -591,7 +591,7 @@ dt::module_spec read_only_container_spec()
                       &tests_read_only_value_type_is_not_itself_const },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adaptivity",
                 "The SFINAE-guarded forwarders: a member materialises only "
                 "when the held container really has it, so the handle neither "

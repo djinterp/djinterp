@@ -1,9 +1,9 @@
 /******************************************************************************
 * djinterp [test]                          test_handler_tests_runner.cpp
 *
-*   Standalone runner for the test_handler suite.  It includes the single suite
+*   Standalone runner for the DTestHandler suite.  It includes the single suite
 * header with DTEST_SPEC_MODE defined - which drops the header's fixtures and
-* check helper and exposes its module_spec provider instead - collects that one
+* check helper and exposes its DModuleSpec provider instead - collects that one
 * spec, and hands it to run_module.  run_module lowers the spec into the test
 * tree (structure + per-node metadata) and projects it onto a report driving
 * the console report and, here, one PDF.  The five section translation units
@@ -25,7 +25,7 @@
 * NOT the folder holding the .exe.  Set output_file to an absolute path to pin
 * it, or watch the console for the "wrote report: ..." line.
 *
-* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_handler/test_handler_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestHandler/test_handler_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06
 ******************************************************************************/
@@ -43,9 +43,9 @@ int main()
     namespace tt = ::djinterp::testing;
 
     // configure the report through the option set: console plus one PDF.
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("test_handler_tests.pdf"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("test_handler_tests.pdf"));
 
     return dt::run_module(
         tt::handler_spec(),                               // the suite, as data

@@ -137,10 +137,10 @@ bool test_resolution_constexpr()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec resolution_block()
+dt::DBlockSpec resolution_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "resolution",
         "the found/value answer and its lazy or_else combinator",
         {
@@ -154,7 +154,7 @@ dt::block_spec resolution_block()
         }
     };
 #else
-    return dt::block_spec{ "resolution", "resolution (requires C++17)", {} };
+    return dt::DBlockSpec{ "resolution", "resolution (requires C++17)", {} };
 #endif
 }
 

@@ -183,9 +183,9 @@ bool helper_option_swap_arg()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_override_helpers_block()
+::djinterp::test::DBlockSpec option_override_helpers_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "I. (re)construction helpers";
     b.descriptor = "internal option<->tuple helpers: args_as_tuple, rebuild, replace/append, swap";
 

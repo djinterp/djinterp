@@ -17,7 +17,7 @@
 * of the suites; ...), so pulling them all into one translation unit would be a
 * redefinition storm.  This runner therefore includes NONE of the suite headers
 * - it needs only each suite's block-providers, whose signatures are stable
-* (`::djinterp::test::block_spec name()`), so they are forward-declared here and
+* (`::djinterp::test::DBlockSpec name()`), so they are forward-declared here and
 * resolved at link against the section translation units.  Each section TU still
 * includes exactly one suite header, so no fixture is ever multiply-defined in a
 * single TU; identical cross-suite type/inline-variable definitions satisfy the
@@ -65,7 +65,7 @@
 #include <string>
 #include <vector>
 // djinterp - the framework only (NOT the suite headers; see the note above)
-#include <djinterp/modules/test/cpp/test_defaults.hpp>   // module_spec / block_spec, run_suite, test_option_set, archive + zip-store
+#include <djinterp/modules/test/cpp/test_defaults.hpp>   // DModuleSpec / DBlockSpec, run_suite, DTestOptionSet, archive + zip-store
 
 
 // ---------------------------------------------------------------------------
@@ -75,68 +75,68 @@ NS_DJINTERP
 NS_TESTING
 
     // option.hpp
-    ::djinterp::test::block_spec option_sentinels_block();
-    ::djinterp::test::block_spec option_core_block();
-    ::djinterp::test::block_spec option_is_option_block();
-    ::djinterp::test::block_spec option_concepts_block();
+    ::djinterp::test::DBlockSpec option_sentinels_block();
+    ::djinterp::test::DBlockSpec option_core_block();
+    ::djinterp::test::DBlockSpec option_is_option_block();
+    ::djinterp::test::DBlockSpec option_concepts_block();
 
     // option_set.hpp
-    ::djinterp::test::block_spec option_set_expand_block();
-    ::djinterp::test::block_spec option_set_checks_block();
-    ::djinterp::test::block_spec option_set_core_block();
-    ::djinterp::test::block_spec option_set_values_block();
-    ::djinterp::test::block_spec option_set_queries_block();
-    ::djinterp::test::block_spec option_set_concepts_block();
+    ::djinterp::test::DBlockSpec option_set_expand_block();
+    ::djinterp::test::DBlockSpec option_set_checks_block();
+    ::djinterp::test::DBlockSpec option_set_core_block();
+    ::djinterp::test::DBlockSpec option_set_values_block();
+    ::djinterp::test::DBlockSpec option_set_queries_block();
+    ::djinterp::test::DBlockSpec option_set_concepts_block();
 
     // option_set_compare.hpp
-    ::djinterp::test::block_spec option_set_compare_keylist_block();
-    ::djinterp::test::block_spec option_set_compare_congruity_block();
-    ::djinterp::test::block_spec option_set_compare_carriers_block();
-    ::djinterp::test::block_spec option_set_compare_value_eq_block();
+    ::djinterp::test::DBlockSpec option_set_compare_keylist_block();
+    ::djinterp::test::DBlockSpec option_set_compare_congruity_block();
+    ::djinterp::test::DBlockSpec option_set_compare_carriers_block();
+    ::djinterp::test::DBlockSpec option_set_compare_value_eq_block();
 
     // option_override.hpp
-    ::djinterp::test::block_spec option_override_helpers_block();
-    ::djinterp::test::block_spec option_override_merge_block();
-    ::djinterp::test::block_spec option_override_lazy_block();
-    ::djinterp::test::block_spec option_override_engine_block();
-    ::djinterp::test::block_spec option_override_policies_block();
+    ::djinterp::test::DBlockSpec option_override_helpers_block();
+    ::djinterp::test::DBlockSpec option_override_merge_block();
+    ::djinterp::test::DBlockSpec option_override_lazy_block();
+    ::djinterp::test::DBlockSpec option_override_engine_block();
+    ::djinterp::test::DBlockSpec option_override_policies_block();
 
     // option_compose.hpp
-    ::djinterp::test::block_spec option_compose_defopt_block();
-    ::djinterp::test::block_spec option_compose_with_option_block();
-    ::djinterp::test::block_spec option_compose_with_options_block();
-    ::djinterp::test::block_spec option_compose_compose_block();
+    ::djinterp::test::DBlockSpec option_compose_defopt_block();
+    ::djinterp::test::DBlockSpec option_compose_with_option_block();
+    ::djinterp::test::DBlockSpec option_compose_with_options_block();
+    ::djinterp::test::DBlockSpec option_compose_compose_block();
 
     // option_builder.hpp
-    ::djinterp::test::block_spec option_builder_wrap_block();
-    ::djinterp::test::block_spec option_builder_lift_block();
-    ::djinterp::test::block_spec option_builder_pipeline_block();
+    ::djinterp::test::DBlockSpec option_builder_wrap_block();
+    ::djinterp::test::DBlockSpec option_builder_lift_block();
+    ::djinterp::test::DBlockSpec option_builder_pipeline_block();
 
     // option_factory.hpp
-    ::djinterp::test::block_spec option_factory_carrier_block();
-    ::djinterp::test::block_spec option_factory_make_type_block();
-    ::djinterp::test::block_spec option_factory_make_value_block();
+    ::djinterp::test::DBlockSpec option_factory_carrier_block();
+    ::djinterp::test::DBlockSpec option_factory_make_type_block();
+    ::djinterp::test::DBlockSpec option_factory_make_value_block();
 
     // option_generator.hpp
-    ::djinterp::test::block_spec option_generator_specs_block();
-    ::djinterp::test::block_spec option_generator_parse_block();
-    ::djinterp::test::block_spec option_generator_emit_block();
-    ::djinterp::test::block_spec option_generator_frontend_block();
+    ::djinterp::test::DBlockSpec option_generator_specs_block();
+    ::djinterp::test::DBlockSpec option_generator_parse_block();
+    ::djinterp::test::DBlockSpec option_generator_emit_block();
+    ::djinterp::test::DBlockSpec option_generator_frontend_block();
 
     // option_diff.hpp
-    ::djinterp::test::block_spec option_diff_ct_keys_block();
-    ::djinterp::test::block_spec option_diff_ct_values_block();
-    ::djinterp::test::block_spec option_diff_ct_merge_block();
-    ::djinterp::test::block_spec option_diff_rt_keys_block();
-    ::djinterp::test::block_spec option_diff_rt_values_block();
-    ::djinterp::test::block_spec option_diff_rt_merge_block();
+    ::djinterp::test::DBlockSpec option_diff_ct_keys_block();
+    ::djinterp::test::DBlockSpec option_diff_ct_values_block();
+    ::djinterp::test::DBlockSpec option_diff_ct_merge_block();
+    ::djinterp::test::DBlockSpec option_diff_rt_keys_block();
+    ::djinterp::test::DBlockSpec option_diff_rt_values_block();
+    ::djinterp::test::DBlockSpec option_diff_rt_merge_block();
 
     // optionator.hpp
-    ::djinterp::test::block_spec optionator_configures_block();
-    ::djinterp::test::block_spec optionator_descriptors_block();
-    ::djinterp::test::block_spec optionator_internals_block();
-    ::djinterp::test::block_spec optionator_pipeline_block();
-    ::djinterp::test::block_spec optionator_traits_block();
+    ::djinterp::test::DBlockSpec optionator_configures_block();
+    ::djinterp::test::DBlockSpec optionator_descriptors_block();
+    ::djinterp::test::DBlockSpec optionator_internals_block();
+    ::djinterp::test::DBlockSpec optionator_pipeline_block();
+    ::djinterp::test::DBlockSpec optionator_traits_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -144,18 +144,18 @@ NS_END  // djinterp
 
 namespace
 {
-    using DBlockProvider = ::djinterp::test::block_spec (*)();
+    using DBlockProvider = ::djinterp::test::DBlockSpec (*)();
 
     // make_module
-    //   fold a suite's block-providers into one module_spec (mirrors what each
+    //   fold a suite's block-providers into one DModuleSpec (mirrors what each
     // suite's own runner does in its main()).
-    ::djinterp::test::module_spec make_module(
+    ::djinterp::test::DModuleSpec make_module(
         const char*                           _name,
         const char*                           _descriptor,
         std::initializer_list<DBlockProvider> _blocks
     )
     {
-        ::djinterp::test::module_spec mod;
+        ::djinterp::test::DModuleSpec mod;
         mod.name       = _name;
         mod.descriptor = _descriptor;
         for (DBlockProvider _bp : _blocks)
@@ -172,7 +172,7 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    std::vector<dt::module_spec> specs;
+    std::vector<dt::DModuleSpec> specs;
 
     specs.push_back(make_module(
         "option.hpp",
@@ -262,12 +262,12 @@ int main()
 
     // configure the report through the option set: one PDF per suite, all ten
     // bundled into a single .zip (stored fallback needs no external library).
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::split>(dt::DTestOutputSplit::per_module);
-    opts.set<dt::test_option::pack>(dt::DTestOutputPack::archive);
-    opts.set<dt::test_option::archive_format>(dt::test_archive_format::zip);
-    opts.set<dt::test_option::output_file>(std::string("option_tests.zip"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::per_module);
+    opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::archive);
+    opts.set<dt::DTestOption::archive_format>(dt::DTestArchiveFormat::zip);
+    opts.set<dt::DTestOption::output_file>(std::string("option_tests.zip"));
 
     return dt::run_suite(
         "djinterp option layer",

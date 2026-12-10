@@ -51,20 +51,17 @@ TABLE OF CONTENTS
 =================
 1.  DESCRIPTIONS
     ------------
-    1.  Arenas
-    2.  Pools
-    3.  Sources
-    4.  Blocks
-    5.  Statistics
+    1.  Allocators
+         1.  dj_desc_type_dj_arena
+         2.  dj_desc_type_dj_pool
+    2.  Sources, blocks and statistics
+         1.  dj_desc_type_dj_mem_source
+         2.  dj_desc_type_dj_mem_block
+         3.  dj_desc_type_dj_mem_stats
 2.  RECORDS
     -------
-    1.  Function pointers
-    2.  The records
 3.  LAYOUT
     ------
-    1.  Rows here
-    2.  Rows as built
-    3.  Agreeing
 */
 
 #ifndef DJINTERP_C_DESC_OF_MEM_DESC_H
@@ -86,49 +83,51 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  DESCRIPTIONS
 //==============================================================================
-//   Each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
+// Each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
 // &dj_desc_type_dj_arena. Each type's name is the scope of its options:
 // desc.arena.ring, once d_desc_declare has declared it.
 
-// 1.1    Arenas
+
+// 1.1    Allocators
 //------------------------------------------------------------------------------
+// 1.1.1
 // dj_desc_type_dj_arena
-//   constant: an arena: "an arena with 4096 of 65536 bytes used". Its facts:
-// used, capacity, region_count, max_bytes, align, next_bytes, fixed,
-// caller_buffer, growth and source; its contents, where memory keeps them, the
-// arena's tally, under "stats".
+//   constant: an arena: "an arena with 4096 of 65536 bytes used". Its
+// facts: used, capacity, region_count, max_bytes, align, next_bytes, fixed,
+// caller_buffer, growth and source; its contents, where memory keeps them,
+// the arena's tally, under "stats".
 extern const struct dj_desc_type dj_desc_type_dj_arena;
 
-// 1.2    Pools
-//------------------------------------------------------------------------------
+// 1.1.2
 // dj_desc_type_dj_pool
-//   constant: a pool: "a pool of 32-byte slots, with 3 of 64 slots in use". Its
-// facts: live, capacity, slot_size, policy, max_slots, free_count, block_count,
-// slots_per_block, stride, align and source; its contents, as the arena's.
+//   constant: a pool: "a pool of 32-byte slots, with 3 of 64 slots in use".
+// Its facts: live, capacity, slot_size, policy, max_slots, free_count,
+// block_count, slots_per_block, stride, align and source; its contents, as
+// the arena's.
 extern const struct dj_desc_type dj_desc_type_dj_pool;
 
-// 1.3    Sources
+
+// 1.2    Sources, blocks and statistics
 //------------------------------------------------------------------------------
+// 1.2.1
 // dj_desc_type_dj_mem_source
 //   constant: a memory source: "a memory source named malloc", or "an unset
-// memory source", for which the configured default stands in. Its facts: set,
-// name and reallocates.
+// memory source", for which the configured default stands in. Its facts:
+// set, name and reallocates.
 extern const struct dj_desc_type dj_desc_type_dj_mem_source;
 
-// 1.4    Blocks
-//------------------------------------------------------------------------------
+// 1.2.2
 // dj_desc_type_dj_mem_block
-//   constant: a memory block, a view of bytes: "a memory block with 64 bytes".
-// Its fact: size.
+//   constant: a memory block, a view of bytes: "a memory block with 64
+// bytes". Its fact: size.
 extern const struct dj_desc_type dj_desc_type_dj_mem_block;
 
-// 1.5    Statistics
-//------------------------------------------------------------------------------
+// 1.2.3
 // dj_desc_type_dj_mem_stats
-//   constant: an allocation tally: "an allocation tally with 4096 live bytes in
-// 12 allocations". Its facts: bytes_live, live_count, bytes_reserved,
-// bytes_committed, acquire_count, release_count and upstream_count, and, where
-// memory keeps peaks, peak_bytes_live and peak_live_count.
+//   constant: an allocation tally: "an allocation tally with 4096 live bytes
+// in 12 allocations". Its facts: bytes_live, live_count, bytes_reserved,
+// bytes_committed, acquire_count, release_count and upstream_count, and,
+// where memory keeps peaks, peak_bytes_live and peak_live_count.
 extern const struct dj_desc_type dj_desc_type_dj_mem_stats;
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
@@ -139,7 +138,7 @@ extern const struct dj_desc_type dj_desc_type_dj_mem_stats;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-//   Each described type as its describer knows it: the type's fields, in
+// Each described type as its describer knows it: the type's fields, in
 // its order, under the same knobs. A pointer the describer does not follow
 // is a void*, and a function pointer any one, since only its place and
 // width are recorded. When a type changes, its record changes with the
@@ -147,16 +146,14 @@ extern const struct dj_desc_type dj_desc_type_dj_mem_stats;
 // describer has not followed defeats the check. They are here, not in the
 // unit, so that a program compiles them with its own knobs (section 3).
 
-// 2.1    Function pointers
-//------------------------------------------------------------------------------
+
 // fn_mem_desc_any
 //   function pointer: a function pointer's place in a record.
 typedef void (*fn_mem_desc_any)(void);
 
-// 2.2    The records
-//------------------------------------------------------------------------------
 // dj_mem_desc_stats_record
-//   struct: memory statistics, as their describer knows them.
+//   struct: struct dj_mem_stats as its describer knows it, the fields it reads,
+// in its order.
 struct dj_mem_desc_stats_record
 {
     dj_mem_size bytes_reserved;
@@ -172,7 +169,8 @@ struct dj_mem_desc_stats_record
 };
 
 // dj_mem_desc_block_record
-//   struct: a block, as its describer knows it.
+//   struct: struct dj_mem_block as its describer knows it, the fields it reads,
+// in its order.
 struct dj_mem_desc_block_record
 {
     void*       ptr;
@@ -180,7 +178,8 @@ struct dj_mem_desc_block_record
 };
 
 // dj_mem_desc_vtable_record
-//   struct: a source's operations, as its describer knows them.
+//   struct: a memory source's vtable as its describer knows it, the fields it
+// reads, in its order.
 struct dj_mem_desc_vtable_record
 {
     fn_mem_desc_any allocate;
@@ -197,7 +196,8 @@ struct dj_mem_desc_vtable_record
 };
 
 // dj_mem_desc_source_record
-//   struct: a source, as its describer knows it.
+//   struct: struct dj_mem_source as its describer knows it, the fields it
+// reads, in its order.
 struct dj_mem_desc_source_record
 {
     const void* vtable;
@@ -205,7 +205,8 @@ struct dj_mem_desc_source_record
 };
 
 // dj_mem_desc_region_record
-//   struct: an arena's region, as its describer knows it.
+//   struct: an arena's region as its describer knows it, the fields it reads,
+// in its order.
 struct dj_mem_desc_region_record
 {
 #if (D_INTERNAL_ARENA_CHAIN == 1)
@@ -216,7 +217,8 @@ struct dj_mem_desc_region_record
 };
 
 // dj_mem_desc_arena_record
-//   struct: an arena, as its describer knows it.
+//   struct: struct dj_arena as its describer knows it, the fields it reads, in
+// its order.
 struct dj_mem_desc_arena_record
 {
     struct dj_mem_desc_source_record source;
@@ -244,7 +246,8 @@ struct dj_mem_desc_arena_record
 };
 
 // dj_mem_desc_pool_record
-//   struct: a pool, as its describer knows it.
+//   struct: struct dj_pool as its describer knows it, the fields it reads, in
+// its order.
 struct dj_mem_desc_pool_record
 {
     struct dj_mem_desc_source_record source;
@@ -283,8 +286,16 @@ struct dj_mem_desc_pool_record
 // 3.  LAYOUT
 //==============================================================================
 
-// 3.1    Rows here
-//------------------------------------------------------------------------------
+
+// D_INTERNAL_MEM_DESC_ROW
+//   macro: the layout row of one field of a memory type and its describer's
+// record, the record named by its middle word: stats, block, vtable, source,
+// region, arena or pool.
+#define D_INTERNAL_MEM_DESC_ROW(type_, record_, field_)                        \
+    D_DESC_OF_LAYOUT_FIELD(type_,                                              \
+                           dj_mem_desc_##record_##_record,                     \
+                           field_)
+
 /**
  * @brief Memory's layout rows as the caller is built: each described type's
  *        size, and the offset and width of each field its describer reads,
@@ -294,7 +305,8 @@ struct dj_mem_desc_pool_record
  *                    are not built. May be null.
  * @return the rows' count; 0 when memory's describers are not built.
  */
-D_INLINE size_t
+D_INLINE
+size_t
 d_desc_of_mem_layout_here(
     const struct dj_desc_of_layout** _rows
 )
@@ -304,82 +316,67 @@ d_desc_of_mem_layout_here(
     static const struct dj_desc_of_layout rows[] =
     {
         D_DESC_OF_LAYOUT_SIZE(dj_mem_stats, dj_mem_desc_stats_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               bytes_reserved),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               bytes_committed),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               bytes_live),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               acquire_count),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               release_count),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               upstream_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, bytes_reserved),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, bytes_committed),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, bytes_live),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, acquire_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, release_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, upstream_count),
 #if (D_INTERNAL_MEM_STATS_PEAK == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               peak_bytes_live),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_stats, dj_mem_desc_stats_record,
-                               peak_live_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, peak_bytes_live),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_stats, stats, peak_live_count),
 #endif
         D_DESC_OF_LAYOUT_SIZE(dj_mem_block, dj_mem_desc_block_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_block, dj_mem_desc_block_record, ptr),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_block, dj_mem_desc_block_record, size),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_block, block, ptr),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_block, block, size),
         D_DESC_OF_LAYOUT_SIZE(dj_mem_source_vtable, dj_mem_desc_vtable_record),
 #if (D_INTERNAL_MEM_SOURCE_REALLOC == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_source_vtable, dj_mem_desc_vtable_record,
-                               reallocate),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_source_vtable, vtable, reallocate),
 #endif
 #if (D_INTERNAL_MEM_SOURCE_NAMED == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_source_vtable, dj_mem_desc_vtable_record,
-                               name),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_source_vtable, vtable, name),
 #endif
         D_DESC_OF_LAYOUT_SIZE(dj_mem_source, dj_mem_desc_source_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_mem_source, dj_mem_desc_source_record,
-                               vtable),
+        D_INTERNAL_MEM_DESC_ROW(dj_mem_source, source, vtable),
         D_DESC_OF_LAYOUT_SIZE(dj_arena_region, dj_mem_desc_region_record),
 #if (D_INTERNAL_ARENA_CHAIN == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_arena_region, dj_mem_desc_region_record,
-                               next),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena_region, region, next),
 #endif
-        D_DESC_OF_LAYOUT_FIELD(dj_arena_region, dj_mem_desc_region_record,
-                               used),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena_region, region, used),
         D_DESC_OF_LAYOUT_SIZE(dj_arena, dj_mem_desc_arena_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, source),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, head),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, next_bytes),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, source),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, head),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, next_bytes),
 #if (D_INTERNAL_ARENA_CHAIN == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record,
-                               region_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, region_count),
 #endif
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, capacity),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, max_bytes),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, align),
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, flags),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, capacity),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, max_bytes),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, align),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, flags),
 #if (D_INTERNAL_ARENA_GROWTH_RUNTIME == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, growth),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, growth),
 #endif
 #if (D_INTERNAL_MEM_STATS == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_arena, dj_mem_desc_arena_record, stats),
+        D_INTERNAL_MEM_DESC_ROW(dj_arena, arena, stats),
 #endif
         D_DESC_OF_LAYOUT_SIZE(dj_pool, dj_mem_desc_pool_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, source),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, stride),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, payload),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, align),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record,
-                               slots_per_block),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, capacity),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, live),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, max_slots),
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, block_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, source),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, stride),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, payload),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, align),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, slots_per_block),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, capacity),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, live),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, max_slots),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, block_count),
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, free_count),
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, free_count),
 #endif
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, policy)
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, policy)
 #if (D_INTERNAL_MEM_STATS == 1)
         ,
-        D_DESC_OF_LAYOUT_FIELD(dj_pool, dj_mem_desc_pool_record, stats)
+        D_INTERNAL_MEM_DESC_ROW(dj_pool, pool, stats)
 #endif
     };
 
@@ -399,8 +396,6 @@ d_desc_of_mem_layout_here(
 #endif
 }
 
-// 3.2    Rows as built
-//------------------------------------------------------------------------------
 /**
  * @brief Memory's layout rows as the library was built: the same table,
  *        under the library's knobs. Where they are the caller's, its rows
@@ -414,8 +409,6 @@ d_desc_of_mem_layout(
     const struct dj_desc_of_layout** _rows
 );
 
-// 3.3    Agreeing
-//------------------------------------------------------------------------------
 /**
  * @brief Whether the library lays memory's described types out as the
  *        caller does: built with the same memory knobs, as far as its
@@ -425,7 +418,8 @@ d_desc_of_mem_layout(
  * @param[out] _index  set to the first row the two differ in; may be null.
  * @return 1 when they agree, or neither has memory's describers; else 0.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_of_mem_agrees(
     size_t* _index
 )
@@ -436,7 +430,11 @@ d_desc_of_mem_agrees(
     size_t                          here_count  =
         d_desc_of_mem_layout_here(&here);
 
-    return d_desc_of_agree(built, built_count, here, here_count, _index);
+    return d_desc_of_agree(built,
+                           built_count,
+                           here,
+                           here_count,
+                           _index);
 }
 
 

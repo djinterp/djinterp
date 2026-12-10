@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  reclamation_common_tests_runner.cpp
 //   Entry point for the reclamation_common.hpp suite: registers every
-//   section's tests with report_builder, one module per section.
+//   section's tests with DReportBuilder, one module per section.
 
 // djinterp
 #include "reclamation_common_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- reclamation_common.hpp Test Suite");
     rb.set_subtitle("sync : the shared retired-node engine -- one store, two "

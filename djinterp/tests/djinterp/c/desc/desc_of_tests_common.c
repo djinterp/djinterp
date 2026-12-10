@@ -9,9 +9,8 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
-
 #include "./desc_of_tests.h"  // corresponding header
 
 // std
@@ -20,14 +19,18 @@
 
 
 //==============================================================================
-// THE KEEPER
+// 1.  THE KEEPER
 //==============================================================================
 
-/*
-d_tests_of_keep_fact
-  Keeps one fact, while there is room.
-*/
-static int
+/**
+ * @brief The keeper's fact: kept, while there is room.
+ *
+ * @param[in,out] _context  the keeper, a dj_tests_of_keep.
+ * @param[in]     _fact     the fact.
+ * @return 0, always.
+ */
+static
+int
 d_tests_of_keep_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
@@ -44,11 +47,17 @@ d_tests_of_keep_fact(
     return 0;
 }
 
-/*
-d_tests_of_keep_enter
-  Counts the levels opened.
-*/
-static int
+/**
+ * @brief The keeper's enter: counts the levels opened.
+ *
+ * @param[in,out] _context  the keeper, a dj_tests_of_keep.
+ * @param[in]     _key      the level's key.
+ * @param[in]     _label    the level's label, or null.
+ * @param[in]     _depth    the level's depth.
+ * @return 0, always.
+ */
+static
+int
 d_tests_of_keep_enter(
     void*       _context,
     const char* _key,
@@ -134,9 +143,9 @@ d_tests_of_is(
                                                       _key,
                                                       _depth);
 
-    return ( (fact != NULL) &&
+    return ( (fact != NULL)                                        &&
              (fact->value.kind == (int32_t)D_OSTREAM_VALUE_INTEGER) &&
-             (fact->value.negative == 0) &&
+             (fact->value.negative == 0)                           &&
              ( ( ((unsigned long long)fact->value.high << 32) |
                  (unsigned long long)fact->value.low ) == _value ) );
 }
@@ -156,7 +165,7 @@ d_tests_of_flag(
                                                       _key,
                                                       0u);
 
-    return ( (fact != NULL) &&
+    return ( (fact != NULL)                                        &&
              (fact->value.kind == (int32_t)D_OSTREAM_VALUE_BOOLEAN) &&
              (fact->value.low == _value) );
 }
@@ -188,7 +197,7 @@ d_tests_of_text(
     }
 
     return ( (fact->value.kind == (int32_t)D_OSTREAM_VALUE_TEXT) &&
-             (fact->value.text != NULL) &&
+             (fact->value.text != NULL)                         &&
              (strcmp(fact->value.text,
                      _value) == 0) );
 }
@@ -213,17 +222,16 @@ d_tests_of_say(
                        _capacity);
 
     return d_desc_units_say(_type,
-                            _object,
-                            _ring,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            d_desc_put_buffer,
-                            &buffer);
+                      _object,
+                      _ring,
+                      D_DESC_LAYERS_ALL,
+                      0u,
+                      d_desc_put_buffer,
+                      &buffer);
 }
 
-
 //==============================================================================
-// THE LAYOUT
+// 2.  THE LAYOUT
 //==============================================================================
 
 /*
@@ -231,8 +239,6 @@ d_tests_of_layout
   A module's layout check: its rows exist where its describers are built
 and none elsewhere; each row holds, a check each, named for the type and
 the field; and the describers' build agrees with this program's.
-  Tests the following:
-  - each described type against its record
 */
 void
 d_tests_of_layout(
@@ -245,32 +251,33 @@ d_tests_of_layout(
     size_t                          _index
 )
 {
-    char   name[96] = { 0 };
-    char   message[192] = { 0 };
+    char name[96] = { 0 };
+    char message[192] = { 0 };
 
     (void)d_test_suite_test(_suite,
                             "each described type against its record");
     if (!_built)
     {
         D_TEST_CHECK(_suite,
-                     (_count == 0u) &&
-                     (_rows == NULL));
+                     ( (_count == 0u) &&
+                       (_rows == NULL) ));
     }
     else
     {
         D_TEST_CHECK(_suite,
-                     (_count > 0u) &&
-                     (_rows != NULL));
+                     ( (_count > 0u) &&
+                       (_rows != NULL) ));
     }
 
     for (size_t index = 0u;
-         (_rows != NULL) &&
-         (index < _count);
+         ( (_rows != NULL) &&
+           (index < _count) );
          ++index)
     {
         const int holds = ( (_rows[index].recorded == _rows[index].actual) &&
                             (_rows[index].recorded_width ==
                              _rows[index].actual_width) ) ? 1 : 0;
+
         (void)snprintf(name,
                        sizeof(name),
                        "%s%s%s",

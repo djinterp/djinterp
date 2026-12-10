@@ -193,10 +193,10 @@ struct to_code { int operator()(char _c) const { return static_cast<int>(_c); } 
 ///                V.   SECTION BLOCK-PROVIDERS                             ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec free_monad_block();
-::djinterp::test::block_spec free_applicative_block();
-::djinterp::test::block_spec free_selective_block();
-::djinterp::test::block_spec free_crossstratum_block();
+::djinterp::test::DBlockSpec free_monad_block();
+::djinterp::test::DBlockSpec free_applicative_block();
+::djinterp::test::DBlockSpec free_selective_block();
+::djinterp::test::DBlockSpec free_crossstratum_block();
 
 
 NS_END  // testing

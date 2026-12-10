@@ -19,23 +19,23 @@ using namespace djinterp;
 using namespace djinterp::test;
 
 static
-test_report make_report()
+DTestReport make_report()
 {
-    test_report rep;
+    DTestReport rep;
     rep.title = "Nightly Regression"; rep.subtitle = "build 4412";
     rep.author = "teer";
     rep.description = "Sweep over <core> & util.";
     const char* mods[] = { "meta", "container" };
     for (int mi = 0; mi < 2; ++mi)
     {
-        report_module m; m.name = mods[mi]; m.description = "subsystem";
+        DReportModule m; m.name = mods[mi]; m.description = "subsystem";
         for (int ui = 0; ui < 2; ++ui)
         {
-            report_unit u;
+            DReportUnit u;
             u.name = std::string(mods[mi]) + "_unit_" + std::to_string(ui);
             u.description = "detection idiom";
-            test_status st[] = { test_status::passed, test_status::failed,
-                                 test_status::skipped };
+            DTestStatus st[] = { DTestStatus::passed, DTestStatus::failed,
+                                 DTestStatus::skipped };
             for (int i = 0; i < 3; ++i)
                 u.checks.push_back({"c", st[i],
                                     std::string("check_") + std::to_string(i),
@@ -49,7 +49,7 @@ test_report make_report()
 
 int main()
 {
-    const test_report rep = make_report();
+    const DTestReport rep = make_report();
     DReportDocumentOptions opts;
     opts.page_break_per_module = true;
 

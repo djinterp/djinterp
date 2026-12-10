@@ -7,19 +7,19 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_next
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_next
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "./ftp_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -68,7 +68,8 @@ with `_word`, case-insensitively. Tokens split at ';', ',', and blanks,
 covering "TLS;SSL", "TLS SSL", and "TLS-C, TLS-P" alike.
 */
 D_STATIC
-bool d_ftp_internal_has_token(
+bool
+d_ftp_internal_has_token(
     struct dj_pack_text _list,
     const char*         _word
 )
@@ -114,7 +115,8 @@ mechanisms - "TLS", "SSL", or variants such as "TLS-C" - "REST STREAM",
 and "MODE Z". Reports whether `_name` was one of them.
 */
 D_STATIC
-bool d_ftp_internal_feature_tokens(
+bool
+d_ftp_internal_feature_tokens(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -165,7 +167,8 @@ d_ftp_internal_feature_lists
 caller: MLST's facts and LANG's languages.
 */
 D_STATIC
-void d_ftp_internal_feature_lists(
+void
+d_ftp_internal_feature_lists(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -194,7 +197,8 @@ d_ftp_internal_feature
 table; the five that carry parameters are read by the helpers above.
 */
 D_STATIC
-void d_ftp_internal_feature(
+void
+d_ftp_internal_feature(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -234,8 +238,8 @@ parameters; the reply's own "Features:" and "End" lines match no name.
 */
 enum dj_ftp_error
 d_ftp_features_parse(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_features* _out
 )
 {
@@ -260,7 +264,7 @@ d_ftp_features_parse(
                            &line))
     {
         const struct dj_pack_text entry = d_ftp_internal_trim(line.data,
-                                                             line.length);
+                                                              line.length);
         size_t                   name_length = 0;
 
         // the name runs to the first blank

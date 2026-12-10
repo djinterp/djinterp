@@ -82,10 +82,10 @@ bool test_concepts_sink_for()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
-dt::block_spec concepts_block()
+dt::DBlockSpec concepts_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "concepts",
         "the scanner_for / resolver_for / sink_for contract concepts",
         {
@@ -95,7 +95,7 @@ dt::block_spec concepts_block()
         }
     };
 #else
-    return dt::block_spec{ "concepts", "contract concepts (requires C++20)", {} };
+    return dt::DBlockSpec{ "concepts", "contract concepts (requires C++20)", {} };
 #endif
 }
 

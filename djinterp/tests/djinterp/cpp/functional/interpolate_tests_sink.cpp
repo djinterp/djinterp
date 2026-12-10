@@ -99,10 +99,10 @@ bool test_sink_empty()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec sink_block()
+dt::DBlockSpec sink_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "sink",
         "interp_string_sink literal / value assembly",
         {
@@ -114,7 +114,7 @@ dt::block_spec sink_block()
         }
     };
 #else
-    return dt::block_spec{ "sink", "string sink (requires C++17)", {} };
+    return dt::DBlockSpec{ "sink", "string sink (requires C++17)", {} };
 #endif
 }
 

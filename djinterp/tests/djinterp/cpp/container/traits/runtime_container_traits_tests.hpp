@@ -87,7 +87,7 @@ VI.   Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/runtime_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -508,14 +508,14 @@ bool tests_runtime_container_class_cv_ref();
 // runtime_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 runtime_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "runtime_container_traits",
         "structural traits for the RUNTIME end of a container's Lifetime axis",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Structural signals",
                 {
@@ -548,7 +548,7 @@ runtime_container_traits_spec()
                       &tests_signals_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification umbrellas",
                 {
@@ -588,7 +588,7 @@ runtime_container_traits_spec()
                       &tests_classification_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "class",
                 "Aggregate snapshot",
                 {

@@ -46,13 +46,18 @@ TABLE OF CONTENTS
 =================
 1.  TOKENS
     ------
-    1.  c_class
+    1.  DCClass
+         1.  DCClass
     2.  Token flags
-    3.  c_token
+         1.  C_*
+    3.  DCToken
+         1.  DCToken
 2.  OPERATIONS
     ----------
     1.  Scanning
+         1.  DCLexed
     2.  Literals
+         1.  DCLiteral
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_CLEX_HPP
@@ -70,8 +75,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./bits.hpp"   // u64
-#include "./sheet.hpp"  // standard, data_model
+#include "./bits.hpp"   // DU64
+#include "./sheet.hpp"  // DStandard, DDataModel
 
 
 namespace bitwisedom
@@ -83,14 +88,14 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    c_class
+// 1.1    DCClass
 //------------------------------------------------------------------------------
 // 1.1.1
-// c_class
+// DCClass
 //   enum: what a token is, as the expander and the evaluator see it. A
 // placemarker is the expander's own, standing for an empty argument beside
 // `##`; the scanner never makes one.
-enum class c_class : int
+enum class DCClass : int
 {
     identifier = 0,
     number,
@@ -122,18 +127,18 @@ const unsigned C_MACRO_NAME     = 0x0800u;
 const unsigned C_COMMENT_LINE   = 0x1000u;
 const unsigned C_COMMENT_DOC    = 0x2000u;
 
-// 1.3    c_token
+// 1.3    DCToken
 //------------------------------------------------------------------------------
 // 1.3.1
-// c_token
+// DCToken
 //   struct: one token. `text` is its spelling with splices removed - a
 // punctuator's primary spelling, whichever way it was written. `offset` and
 // `length` are the bytes it covers in the text it was read from, splices
 // included; `line` and `column` (one-based, columns counting code points)
 // where it starts, `end_line` and `end_column` just past where it ends.
-struct c_token
+struct DCToken
 {
-    c_class     kind       = c_class::other;
+    DCClass     kind       = DCClass::other;
     std::string text;
     unsigned    flags      = 0;
     std::size_t offset     = 0;
@@ -143,27 +148,44 @@ struct c_token
     int         end_line   = 0;
     int         end_column = 0;
 
-    // is
-    //   whether the token is the punctuator spelled _spelling.
-    D_NODISCARD bool is(
+    /**
+     * @brief Whether the token is a punctuator.
+     *
+     * @param[in] _spelling  the punctuator's spelling.
+     * @return `true` if the token is the punctuator spelled so.
+     */
+    D_NODISCARD
+    bool is(
         const char* _spelling
     ) const
     {
-        return ( (kind == c_class::punctuator) &&
+        return ( (kind == DCClass::punctuator) &&
                  (text == _spelling) );
     }
 
-    // named
-    //   whether the token is the identifier _name.
-    D_NODISCARD bool named(
+    /**
+     * @brief Whether the token is an identifier.
+     *
+     * @param[in] _name  the identifier.
+     * @return `true` if the token is the identifier so named.
+     */
+    D_NODISCARD
+    bool named(
         const char* _name
     ) const
     {
-        return ( (kind == c_class::identifier) &&
+        return ( (kind == DCClass::identifier) &&
                  (text == _name) );
     }
 
-    D_NODISCARD bool has(
+    /**
+     * @brief Says whether the token has a flag.
+     *
+     * @param[in] _flag  one of the C_* flags.
+     * @return whether it does.
+     */
+    D_NODISCARD
+    bool has(
         unsigned _flag
     ) const
     {
@@ -180,12 +202,12 @@ struct c_token
 // 2.1    Scanning
 //------------------------------------------------------------------------------
 // 2.1.1
-// c_lexed
+// DCLexed
 //   struct: a text's tokens, and the scanner's complaints about it, each as
 // "line:column: message".
-struct c_lexed
+struct DCLexed
 {
-    std::vector<c_token>     tokens;
+    std::vector<DCToken>     tokens;
     std::vector<std::string> errors;
 };
 
@@ -200,47 +222,55 @@ struct c_lexed
  * @return every token, in order, and the errors the scanner raised. An
  *         ill-formed construct is a token of class other.
  */
-D_NODISCARD c_lexed lex_c(
+D_NODISCARD
+DCLexed
+lex_c(
     std::string_view _text,
-    standard         _level,
+    DStandard        _level,
     bool             _comments
 );
 
-// spelled
-//   tokens written back as text: one space where the source had whitespace
-// before a token, none elsewhere - the spelling `#` gives an argument.
-D_NODISCARD std::string spelled(
-    const std::vector<c_token>& _tokens
+/**
+ * @brief Tokens written back as text.
+ *
+ * @param[in] _tokens  the tokens.
+ * @return the text: one space where the source had whitespace before a token,
+ *         none elsewhere; the spelling `#` gives an argument.
+ */
+D_NODISCARD
+std::string
+spelled(
+    const std::vector<DCToken>& _tokens
 );
 
 // 2.2    Literals
 //------------------------------------------------------------------------------
 // 2.2.1
-// c_literal
+// DCLiteral
 //   struct: a decoded integer, floating or character literal. `value` is an
 // integer's value, or a character literal's code unit or point (a
 // multicharacter literal's, as gcc and clang compute it). `longs` is 1 for
 // an `l` suffix and 2 for `ll`; `encoding` a character literal's prefix: 0
 // none, 1 L, 2 u8, 3 u, 4 U.
-struct c_literal
+struct DCLiteral
 {
-    bool        ok          = false;
-    bool        integer     = false;
-    bool        floating    = false;
-    bool        character   = false;
-    u64         value       = 0;
-    unsigned    base        = 10;
-    bool        is_unsigned = false;
-    int         longs       = 0;
-    bool        size        = false;   // z
-    bool        bit_precise = false;   // wb
-    bool        overflow    = false;   // more than 64 bits
-    bool        user_suffix = false;   // C++'s user-defined literals
-    bool        multichar   = false;
-    int         encoding    = 0;
-    int         digits      = 0;       // an integer's digits, prefix aside
-    bool        upper_hex   = false;   // its hex digits include A-F
-    bool        lower_hex   = false;   // ...or a-f
+    bool        ok           = false;
+    bool        integer      = false;
+    bool        floating     = false;
+    bool        character    = false;
+    DU64        value        = 0;
+    unsigned    base         = 10;
+    bool        is_unsigned  = false;
+    int         longs        = 0;
+    bool        size         = false;  // z
+    bool        bit_precise  = false;  // wb
+    bool        overflow     = false;  // more than 64 bits
+    bool        user_suffix  = false;  // C++'s user-defined literals
+    bool        multichar    = false;
+    int         encoding     = 0;
+    int         digits       = 0;      // an integer's digits, prefix aside
+    bool        upper_hex    = false;  // its hex digits include A-F
+    bool        lower_hex    = false;  // ...or a-f
     bool        upper_suffix = false;  // its suffix has U or L
     std::string error;
     std::string warning;
@@ -255,18 +285,36 @@ struct c_literal
  * @param[in] _model  the target, for the width of `wchar_t`.
  * @return the literal, or `ok == false` and the decoder's error.
  */
-D_NODISCARD c_literal decode_literal(
-    const c_token& _token,
-    standard       _level,
-    data_model     _model
+D_NODISCARD
+DCLiteral
+decode_literal(
+    const DCToken& _token,
+    DStandard      _level,
+    DDataModel     _model
 );
 
-// levels - a standard's djinterp level (its year), and whether it is C++
-D_NODISCARD unsigned lex_level(
-    standard _level
+/**
+ * @brief Says a standard's djinterp level: the lexer's year for it.
+ *
+ * @param[in] _level  the standard.
+ * @return the year.
+ */
+D_NODISCARD
+unsigned
+lex_level(
+    DStandard _level
 );
-D_NODISCARD bool cpp_level(
-    standard _level
+
+/**
+ * @brief Says whether a standard is C++'s.
+ *
+ * @param[in] _level  the standard.
+ * @return whether it is.
+ */
+D_NODISCARD
+bool
+cpp_level(
+    DStandard _level
 );
 
 

@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -42,8 +42,8 @@
 
 
 // g_suite
-//   variable: the suite d_tests_ftps_interop records into; the tests' checks reach it
-// through D_TESTS_FTP_INTEROP_CHECK.
+//   variable: the suite d_tests_ftps_interop records into; the tests' checks
+// reach it through D_TESTS_FTP_INTEROP_CHECK.
 static struct dj_test_suite* g_suite = NULL;
 
 // g_failed
@@ -62,7 +62,8 @@ d_tests_ftps_interop_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_interop_held(
+bool
+d_tests_ftps_interop_held(
     bool _held
 )
 {
@@ -79,11 +80,12 @@ bool d_tests_ftps_interop_held(
 //   macro: one check of the open test, recorded with its condition's text,
 // file and line.
 #define D_TESTS_FTP_INTEROP_CHECK(c)                                           \
-    d_tests_ftps_interop_held(d_test_suite_check(g_suite,                       \
-                                                ((c) ? true : false),          \
-                                                #c,                            \
-                                                __FILE__,                      \
-                                                __LINE__))
+    d_tests_ftps_interop_held(                                                 \
+        d_test_suite_check(g_suite,                                            \
+                           ((c) ? true : false),                               \
+                           #c,                                                 \
+                           __FILE__,                                           \
+                           __LINE__))
 
 static char g_body[300000];
 static char g_back[400000];
@@ -107,7 +109,13 @@ struct dj_tests_ftp_interop_source
     size_t      position;
 };
 
-static enum dj_ftp_error
+/*
+sink_mem
+  Appends what a transfer delivers to the buffer `_context` names; what would
+not fit is refused as BUFFER_TOO_SMALL.
+*/
+static
+enum dj_ftp_error
 sink_mem(
     void*       _context,
     const void* _data,
@@ -128,7 +136,13 @@ sink_mem(
     return D_FTP_OK;
 }
 
-static enum dj_ftp_error
+/*
+source_mem
+  Hands a transfer the next part of the source `_context` names, at most
+`_capacity` bytes, and none at its end.
+*/
+static
+enum dj_ftp_error
 source_mem(
     void*   _context,
     void*   _buffer,
@@ -158,7 +172,8 @@ env
 set, is empty, or does not fit.
 */
 static
-const char* env(
+const char*
+env(
     const char* _name,
     char*       _buffer,
     size_t      _size,
@@ -177,9 +192,15 @@ const char* env(
                : _fallback;
 }
 
-static void
+/*
+report
+  Notes a failure under `_label` in the suite: the error, the last reply's code,
+and the TLS and net errors behind it.
+*/
+static
+void
 report(
-    const char*                _label,
+    const char*                 _label,
     const struct dj_ftp_client* _c,
     enum dj_ftp_error           _e
 )
@@ -204,7 +225,8 @@ compared, found in a listing, and deleted; then QUIT, and a line saying how
 it went.
 */
 static
-void session_file(
+void
+session_file(
     struct dj_ftp_client* _c,
     const char*           _label,
     const char*           _name,
@@ -282,8 +304,16 @@ void session_file(
     return;
 }
 
+/*
+session
+  One session with the server under `_label`: connect and log in, a failure of
+either reported and ending it; the control connection secured exactly when the
+options ask; then session_file's transfers, and close. A secured session runs
+ftps's client, a plain one ftp's.
+*/
 static
-void session(
+void
+session(
     const char*                  _label,
     const struct dj_ftp_options* _o,
     const struct dj_tls_context* _tls,
@@ -353,7 +383,14 @@ void session(
     return;
 }
 
-static void
+/*
+options
+  Options for the server: the user and password the environment names, or
+ftpuser and none; `_security` and `_mode`; ten seconds to connect. A secured
+session protects its data, and requires security.
+*/
+static
+void
 options(
     struct dj_ftp_options* _o,
     enum dj_ftp_security   _security,
@@ -381,9 +418,15 @@ options(
     return;
 }
 
-// a context trusting the test CA alone, or the system store alone
+/*
+context
+  A context for the client from the options' TLS configuration, trusting the
+test CA alone when `_ca` names it, or else the system store alone; says whether
+it was made.
+*/
 static
-int context(
+int
+context(
     struct dj_tls_context*       _ctx,
     const struct dj_ftp_options* _o,
     const char*                  _ca
@@ -406,14 +449,16 @@ run_plain
   Plain FTP, passive and active.
 */
 static
-void run_plain(
+void
+run_plain(
     const char* _address,
     uint16_t    _port
 )
 {
     struct dj_ftp_options o = { 0 };
 
-    (void)d_test_suite_test(g_suite, "plain FTP");
+    (void)d_test_suite_test(g_suite,
+                            "plain FTP");
     options(&o,
             D_FTP_SECURITY_NONE,
             D_FTP_DATA_PASSIVE_AUTO);
@@ -440,7 +485,8 @@ run_ftps
 implicit FTPS, where the server offers it on `_implicit`.
 */
 static
-void run_ftps(
+void
+run_ftps(
     const char* _ca,
     const char* _tls_host,
     uint16_t    _port,
@@ -450,7 +496,8 @@ void run_ftps(
     struct dj_ftp_options o   = { 0 };
     struct dj_tls_context ctx = { 0 };
 
-    (void)d_test_suite_test(g_suite, "explicit FTPS");
+    (void)d_test_suite_test(g_suite,
+                            "explicit FTPS");
     (void)d_test_suite_describe(g_suite,
                                 "AUTH TLS and PROT P, over the OpenSSL "
                                 "engine");
@@ -473,7 +520,8 @@ void run_ftps(
             _port);
     d_tls_context_destroy(&ctx);
 
-    (void)d_test_suite_test(g_suite, "implicit FTPS");
+    (void)d_test_suite_test(g_suite,
+                            "implicit FTPS");
 
     // no port for it: nothing to run against
     if (!_implicit)
@@ -505,7 +553,8 @@ run_untrusted
   A certificate the context does not trust ends the session in TLS.
 */
 static
-void run_untrusted(
+void
+run_untrusted(
     const char* _tls_host,
     uint16_t    _port
 )
@@ -513,7 +562,8 @@ void run_untrusted(
     struct dj_ftp_options o   = { 0 };
     struct dj_tls_context ctx = { 0 };
     static struct dj_ftps_client c = { 0 };
-    (void)d_test_suite_test(g_suite, "untrusted certificate");
+    (void)d_test_suite_test(g_suite,
+                            "untrusted certificate");
     options(&o,
             D_FTP_SECURITY_EXPLICIT,
             D_FTP_DATA_PASSIVE_AUTO);
@@ -524,8 +574,8 @@ void run_untrusted(
                        &o,
                        &ctx);
     const enum dj_ftp_error e = d_ftp_client_connect(&c.ftp,
-                                                    _tls_host,
-                                                    _port);
+                                                     _tls_host,
+                                                     _port);
     D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_ERROR_TLS) &&
                                (!c.ftp.connected) );
     report("refused",
@@ -545,7 +595,8 @@ connection's session (d_tls_session_resume). A failure is still reported
 cleanly, and so is the next command after it, to say why.
 */
 static
-void run_reuse(
+void
+run_reuse(
     const char* _ca,
     const char* _tls_host,
     uint16_t    _reuse
@@ -555,7 +606,8 @@ void run_reuse(
     struct dj_tls_context ctx = { 0 };
     static struct dj_ftps_client c = { 0 };
     struct dj_tests_ftp_interop_buffer back = { g_back, 0, sizeof g_back };
-    (void)d_test_suite_test(g_suite, "session reuse");
+    (void)d_test_suite_test(g_suite,
+                            "session reuse");
     (void)d_test_suite_describe(g_suite,
                                 "a server requiring TLS session reuse on "
                                 "data connections");
@@ -613,12 +665,17 @@ void run_reuse(
 
 /*
 d_tests_ftps_interop
-  Block interop: reads the server from the environment, a skipped test
-without one; runs plain FTP, then FTPS where a CA is named and the OpenSSL
-engine is built, each a skipped test where it is not. True if every check
-passed.
+  Block interop, against the server the environment names. True if every check
+  passed.
+  Tests the following:
+  - plain FTP against it, a skipped test where FTP_TEST_PORT is not set
+  - FTPS where FTP_TEST_CA names a CA and the OpenSSL engine is built, a skipped
+    test where either is missing
+  - session reuse where FTP_TEST_REUSE_PORT names a port, a skipped test
+    otherwise
 */
-bool d_tests_ftps_interop(
+bool
+d_tests_ftps_interop(
     struct dj_test_suite* _suite
 )
 {
@@ -630,7 +687,8 @@ bool d_tests_ftps_interop(
     const size_t before    = g_failed;
 
     g_suite = _suite;
-    (void)d_test_suite_block(_suite, "interop");
+    (void)d_test_suite_block(_suite,
+                             "interop");
     (void)d_test_suite_describe(_suite,
                                 "the client against a real server, plain and "
                                 "over TLS, where FTP_TEST_PORT names one");
@@ -638,7 +696,8 @@ bool d_tests_ftps_interop(
     // no server named: nothing to run against
     if (!port_text)
     {
-        (void)d_test_suite_test(_suite, "a real server");
+        (void)d_test_suite_test(_suite,
+                                "a real server");
         (void)d_test_suite_skip(_suite,
                                 "FTP_TEST_PORT not set");
 
@@ -683,13 +742,15 @@ bool d_tests_ftps_interop(
 
     if (!ca)
     {
-        (void)d_test_suite_test(_suite, "FTPS");
+        (void)d_test_suite_test(_suite,
+                                "FTPS");
         (void)d_test_suite_skip(_suite,
                                 "FTP_TEST_CA not set");
     }
     else if (!d_tls_engine_openssl())
     {
-        (void)d_test_suite_test(_suite, "FTPS");
+        (void)d_test_suite_test(_suite,
+                                "FTPS");
         (void)d_test_suite_skip(_suite,
                                 "the OpenSSL engine is not built");
     }
@@ -711,7 +772,8 @@ bool d_tests_ftps_interop(
         }
         else
         {
-            (void)d_test_suite_test(_suite, "session reuse");
+            (void)d_test_suite_test(_suite,
+                                    "session reuse");
             (void)d_test_suite_skip(_suite,
                                     "FTP_TEST_REUSE_PORT not set");
         }

@@ -21,7 +21,10 @@
 
 // d_tests_djin_room
 //   struct: the room one test frame needs.
-D_OPTION_ENV_DECLARE(d_tests_djin_room, 16, 8, 256);
+D_OPTION_ENV_DECLARE(d_tests_djin_room,
+                     16,
+                     8,
+                     256);
 
 // the rows of the djin "awk" (four) and of the frame "printer" (one)
 extern const struct dj_option_env_var d_tests_djin_awk_rows[4];
@@ -36,9 +39,15 @@ extern const struct dj_djin_command d_tests_djin_awk_commands[2];
 /**
  * @brief Makes a frame named `_name` in `_room`, declaring `_rows`.
  *
+ * @param[out] _frame  the frame.
+ * @param[out] _room   the storage the frame's variables live in.
+ * @param[in]  _name   the frame's name.
+ * @param[in]  _rows   the rows it declares.
+ * @param[in]  _count  how many rows there are.
  * @return true when the frame was made.
  */
-bool d_tests_djin_frame_make(
+bool
+d_tests_djin_frame_make(
     struct dj_option_env*           _frame,
     struct d_tests_djin_room*       _room,
     const char*                     _name,

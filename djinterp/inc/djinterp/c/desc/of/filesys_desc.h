@@ -24,8 +24,7 @@
 * HOW TO USE
 * ----------
 *   d_desc_units_say(D_DESC_OF(dj_stat_t), &status, ring, layers, 0, put,
-*                    context)
-* writes a file's status in prose: "a regular file with 1234 bytes";
+* context) writes a file's status in prose: "a regular file with 1234 bytes";
 * d_desc_facts(D_DESC_OF(dj_file_notice), &notice, sink) gives a notice's
 * facts, as a log record's might.
 *
@@ -53,18 +52,17 @@ TABLE OF CONTENTS
 =================
 1.  DESCRIPTIONS
     ------------
-    1.  Statuses
-    2.  Directory entries
-    3.  At the default width
-    4.  Notices
+    1.  Status and entries
+         1.  dj_desc_type_dj_stat64_t, dj_desc_type_dj_stat32_t
+         2.  dj_desc_type_dj_dirent64_t, dj_desc_type_dj_dirent32_t
+         3.  dj_desc_type_dj_stat_t
+         4.  dj_desc_type_dj_dirent_t
+    2.  Notices
+         1.  dj_desc_type_dj_file_notice
 2.  RECORDS
     -------
-    1.  The records
 3.  LAYOUT
     ------
-    1.  Rows here
-    2.  Rows as built
-    3.  Agreeing
 */
 
 #ifndef DJINTERP_C_DESC_OF_FILESYS_DESC_H
@@ -84,67 +82,58 @@ D_EXTERN_C_BEGIN
 // 1.  DESCRIPTIONS
 //==============================================================================
 
-// 1.1    Statuses
-//------------------------------------------------------------------------------
-//   a file's status: "a regular file with 1234 bytes", "an empty regular file",
-// "a directory". Its facts: kind, size, mode, owner, group, other, links, uid,
-// gid, modified, accessed, changed, created, modified_nsec, accessed_nsec,
-// changed_nsec, device and inode. owner, group and other are permission
-// triplets, "rwx" to "---".
 
-// dj_desc_type_dj_stat64_t
-//   constant: a 64-bit status's description, where filesys has 64-bit files.
+// 1.1    Status and entries
+//------------------------------------------------------------------------------
+// 1.1.1
+// dj_desc_type_dj_stat64_t, dj_desc_type_dj_stat32_t
+//   constants: a file's status: "a regular file with 1234 bytes", "an
+// empty regular file", "a directory". Its facts: kind, size, mode, owner,
+// group, other, links, uid, gid, modified, accessed, changed, created,
+// modified_nsec, accessed_nsec, changed_nsec, device and inode. owner,
+// group and other are permission triplets, "rwx" to "---".
 #if D_FILE_64_IS_AVAILABLE
 extern const struct dj_desc_type dj_desc_type_dj_stat64_t;
 #endif
-
-// dj_desc_type_dj_stat32_t
-//   constant: a 32-bit status's description.
 extern const struct dj_desc_type dj_desc_type_dj_stat32_t;
 
-// 1.2    Directory entries
-//------------------------------------------------------------------------------
-//   a directory entry: "a directory entry named src". Its facts: name, kind and
-// inode.
-
-// dj_desc_type_dj_dirent64_t
-//   constant: a 64-bit directory entry's description, where filesys has 64-bit
-// files.
+// 1.1.2
+// dj_desc_type_dj_dirent64_t, dj_desc_type_dj_dirent32_t
+//   constants: a directory entry: "a directory entry named src". Its facts:
+// name, kind and inode.
 #if D_FILE_64_IS_AVAILABLE
 extern const struct dj_desc_type dj_desc_type_dj_dirent64_t;
 #endif
-
-// dj_desc_type_dj_dirent32_t
-//   constant: a 32-bit directory entry's description.
 extern const struct dj_desc_type dj_desc_type_dj_dirent32_t;
 
-// 1.3    At the default width
-//------------------------------------------------------------------------------
-//   the descriptions of the width filesys builds by default, as dj_stat_t and
-// dj_dirent_t name its records.
-
+// 1.1.3
 // dj_desc_type_dj_stat_t
-//   macro: a status's description, at the default width.
+//   alias: the status's description at the width filesys builds by default,
+// as dj_stat_t names its record.
 #if (D_FILE_WIDTH == 64)
-    #define dj_desc_type_dj_stat_t    dj_desc_type_dj_stat64_t
+    #define dj_desc_type_dj_stat_t  dj_desc_type_dj_stat64_t
 #else
-    #define dj_desc_type_dj_stat_t    dj_desc_type_dj_stat32_t
+    #define dj_desc_type_dj_stat_t  dj_desc_type_dj_stat32_t
 #endif
 
+// 1.1.4
 // dj_desc_type_dj_dirent_t
-//   macro: a directory entry's description, at the default width.
+//   alias: the directory entry's description at the width filesys builds by
+// default, as dj_dirent_t names its record.
 #if (D_FILE_WIDTH == 64)
     #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent64_t
 #else
     #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent32_t
 #endif
 
-// 1.4    Notices
+
+// 1.2    Notices
 //------------------------------------------------------------------------------
+// 1.2.1
 // dj_desc_type_dj_file_notice
-//   constant: a filesys notice: "a filesys error from d_file_open_stream", with
-// its message, path and error code in the sentence. Its facts: level, function,
-// path, message and error.
+//   constant: a filesys notice: "a filesys error from d_file_open_stream",
+// with its message, path and error code in the sentence. Its facts: level,
+// function, path, message and error.
 extern const struct dj_desc_type dj_desc_type_dj_file_notice;
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
@@ -155,15 +144,15 @@ extern const struct dj_desc_type dj_desc_type_dj_file_notice;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-//   Each described type as its describer knows it, as memory's are
+// Each described type as its describer knows it, as memory's are
 // (mem_desc.h): the type's fields, in its order, under the same knobs.
 // Every field of each is read.
 
-// 2.1    The records
-//------------------------------------------------------------------------------
+
 #if D_FILE_64_IS_AVAILABLE
 // dj_fs_desc_stat64_record
-//   struct: a 64-bit status, as its describer knows it.
+//   struct: dj_stat64_t as its describer knows it, the fields it reads, in its
+// order.
 struct dj_fs_desc_stat64_record
 {
     uint64_t st_size;
@@ -183,7 +172,8 @@ struct dj_fs_desc_stat64_record
 };
 
 // dj_fs_desc_dirent64_record
-//   struct: a 64-bit directory entry, as its describer knows it.
+//   struct: dj_dirent64_t as its describer knows it, the fields it reads, in
+// its order.
 struct dj_fs_desc_dirent64_record
 {
     char     d_name[D_INTERNAL_FILE_NAME_MAX + 1];
@@ -193,7 +183,8 @@ struct dj_fs_desc_dirent64_record
 #endif  // D_FILE_64_IS_AVAILABLE
 
 // dj_fs_desc_stat32_record
-//   struct: a 32-bit status, as its describer knows it.
+//   struct: dj_stat32_t as its describer knows it, the fields it reads, in its
+// order.
 struct dj_fs_desc_stat32_record
 {
     uint32_t st_size;
@@ -213,7 +204,8 @@ struct dj_fs_desc_stat32_record
 };
 
 // dj_fs_desc_dirent32_record
-//   struct: a 32-bit directory entry, as its describer knows it.
+//   struct: dj_dirent32_t as its describer knows it, the fields it reads, in
+// its order.
 struct dj_fs_desc_dirent32_record
 {
     char     d_name[D_INTERNAL_FILE_NAME_MAX + 1];
@@ -222,7 +214,8 @@ struct dj_fs_desc_dirent32_record
 };
 
 // dj_fs_desc_notice_record
-//   struct: a notice, as its describer knows it.
+//   struct: struct dj_file_notice as its describer knows it, the fields it
+// reads, in its order.
 struct dj_fs_desc_notice_record
 {
     int         level;
@@ -239,16 +232,17 @@ struct dj_fs_desc_notice_record
 // 3.  LAYOUT
 //==============================================================================
 
-// 3.1    Rows here
-//------------------------------------------------------------------------------
+
 // D_FS_DESC_STAT
-//   macro: a status's field's layout row, at a width.
+//   macro: the layout row of one field of a status at a width, 64 or 32.
 #define D_FS_DESC_STAT(width_, field_)                                         \
     D_DESC_OF_LAYOUT_FIELD(dj_stat##width_##_t,                                \
-                           dj_fs_desc_stat##width_##_record, field_)
+                           dj_fs_desc_stat##width_##_record,                   \
+                           field_)
 
 // D_FS_DESC_STAT_ROWS
-//   macro: a status's layout rows, at a width: its size, then each field.
+//   macro: the layout rows of a status at a width: its size, then each field it
+// reads.
 #define D_FS_DESC_STAT_ROWS(width_)                                            \
     D_DESC_OF_LAYOUT_SIZE(dj_stat##width_##_t,                                 \
                           dj_fs_desc_stat##width_##_record),                   \
@@ -268,17 +262,20 @@ struct dj_fs_desc_notice_record
     D_FS_DESC_STAT(width_, st_ino)
 
 // D_FS_DESC_DIRENT_ROWS
-//   macro: a directory entry's layout rows, at a width: its size, then each
-// field.
+//   macro: the layout rows of a directory entry at a width: its size, then each
+// field it reads.
 #define D_FS_DESC_DIRENT_ROWS(width_)                                          \
     D_DESC_OF_LAYOUT_SIZE(dj_dirent##width_##_t,                               \
                           dj_fs_desc_dirent##width_##_record),                 \
     D_DESC_OF_LAYOUT_FIELD(dj_dirent##width_##_t,                              \
-                           dj_fs_desc_dirent##width_##_record, d_name),        \
+                           dj_fs_desc_dirent##width_##_record,                 \
+                           d_name),                                            \
     D_DESC_OF_LAYOUT_FIELD(dj_dirent##width_##_t,                              \
-                           dj_fs_desc_dirent##width_##_record, d_ino),         \
+                           dj_fs_desc_dirent##width_##_record,                 \
+                           d_ino),                                             \
     D_DESC_OF_LAYOUT_FIELD(dj_dirent##width_##_t,                              \
-                           dj_fs_desc_dirent##width_##_record, d_type)
+                           dj_fs_desc_dirent##width_##_record,                 \
+                           d_type)
 
 /**
  * @brief filesys's layout rows as the caller is built: each described
@@ -289,7 +286,8 @@ struct dj_fs_desc_notice_record
  *                    describers are not built. May be null.
  * @return the rows' count; 0 when filesys's describers are not built.
  */
-D_INLINE size_t
+D_INLINE
+size_t
 d_desc_of_filesys_layout_here(
     const struct dj_desc_of_layout** _rows
 )
@@ -304,15 +302,20 @@ d_desc_of_filesys_layout_here(
         D_FS_DESC_STAT_ROWS(32),
         D_FS_DESC_DIRENT_ROWS(32),
         D_DESC_OF_LAYOUT_SIZE(dj_file_notice, dj_fs_desc_notice_record),
-        D_DESC_OF_LAYOUT_FIELD(dj_file_notice, dj_fs_desc_notice_record,
+        D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
+                               dj_fs_desc_notice_record,
                                level),
-        D_DESC_OF_LAYOUT_FIELD(dj_file_notice, dj_fs_desc_notice_record,
+        D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
+                               dj_fs_desc_notice_record,
                                error),
-        D_DESC_OF_LAYOUT_FIELD(dj_file_notice, dj_fs_desc_notice_record,
+        D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
+                               dj_fs_desc_notice_record,
                                function),
-        D_DESC_OF_LAYOUT_FIELD(dj_file_notice, dj_fs_desc_notice_record,
+        D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
+                               dj_fs_desc_notice_record,
                                path),
-        D_DESC_OF_LAYOUT_FIELD(dj_file_notice, dj_fs_desc_notice_record,
+        D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
+                               dj_fs_desc_notice_record,
                                message)
     };
 
@@ -336,8 +339,6 @@ d_desc_of_filesys_layout_here(
 #undef D_FS_DESC_STAT_ROWS
 #undef D_FS_DESC_DIRENT_ROWS
 
-// 3.2    Rows as built
-//------------------------------------------------------------------------------
 /**
  * @brief filesys's layout rows as the library was built.
  *
@@ -349,8 +350,6 @@ d_desc_of_filesys_layout(
     const struct dj_desc_of_layout** _rows
 );
 
-// 3.3    Agreeing
-//------------------------------------------------------------------------------
 /**
  * @brief Whether the library lays filesys's described types out as the
  *        caller does: built with the same filesys knobs, as far as its
@@ -359,7 +358,8 @@ d_desc_of_filesys_layout(
  * @param[out] _index  set to the first row the two differ in; may be null.
  * @return 1 when they agree, or neither has filesys's describers; else 0.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_of_filesys_agrees(
     size_t* _index
 )
@@ -369,7 +369,11 @@ d_desc_of_filesys_agrees(
     size_t built_count = d_desc_of_filesys_layout(&built);
     size_t here_count  = d_desc_of_filesys_layout_here(&here);
 
-    return d_desc_of_agree(built, built_count, here, here_count, _index);
+    return d_desc_of_agree(built,
+                           built_count,
+                           here,
+                           here_count,
+                           _index);
 }
 
 

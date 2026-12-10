@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/sync_common_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                sync_common_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE - the include
@@ -30,14 +30,14 @@ tests_header_include_guard
   the header's include guard is present, and carries the value the file gives
   it.
   Tests the following:
-  - DJINTERP_CORE_SYNC_COMMON_ is defined after inclusion
+  - DJINTERP_SYNC_COMMON_HPP is defined after inclusion
   - it is defined to 1
 */
 bool tests_header_include_guard()
 {
-#if defined(DJINTERP_CORE_SYNC_COMMON_)
+#if defined(DJINTERP_SYNC_COMMON_HPP)
     const bool is_defined = true;
-    const bool is_one     = (DJINTERP_CORE_SYNC_COMMON_ == 1);
+    const bool is_one     = (DJINTERP_SYNC_COMMON_HPP == 1);
 #else
     const bool is_defined = false;
     const bool is_one     = false;
@@ -57,7 +57,7 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(backoff) > 0) &&
+        ( (sizeof(DBackoff) > 0) &&
           (sizeof(derived_noncopyable) > 0) );
 
     return intact;
@@ -67,7 +67,7 @@ bool tests_header_is_idempotent()
 tests_header_can_stand_first
   sync_common.hpp does NOT need another djinterp header ahead of it.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined by the time the suite's own header has
+  - DJINTERP_ENV_H is defined by the time the suite's own header has
     been processed, and the ONLY djinterp include in sync_common_tests.hpp is
     sync_common.hpp itself - so the core arrived through sync_common.hpp's own
     `#include "../djinterp.hpp"`
@@ -78,7 +78,7 @@ tests_header_can_stand_first
 */
 bool tests_header_can_stand_first()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     return true;
 #else
     return false;
@@ -89,19 +89,19 @@ bool tests_header_can_stand_first()
 tests_entities_live_in_the_djinterp_namespace
   the utilities sit directly in djinterp.
   Tests the following:
-  - noncopyable, nonmovable and backoff, found by unqualified lookup from
+  - DNoncopyable, DNonmovable and DBackoff, found by unqualified lookup from
     djinterp::testing, ARE ::djinterp's
   These are the names dependent modules will inherit from and hold by value.
 */
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     const bool public_surface =
-        ( std::is_same<noncopyable, ::djinterp::noncopyable>::value &&
-          std::is_same<nonmovable, ::djinterp::nonmovable>::value   &&
-          std::is_same<backoff, ::djinterp::backoff>::value );
+        ( std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value &&
+          std::is_same<DNonmovable, ::djinterp::DNonmovable>::value   &&
+          std::is_same<DBackoff, ::djinterp::DBackoff>::value );
 
     static_assert(
-        std::is_same<noncopyable, ::djinterp::noncopyable>::value,
+        std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value,
         "the sync_common utilities must live directly in djinterp");
 
     return public_surface;
@@ -111,7 +111,7 @@ bool tests_entities_live_in_the_djinterp_namespace()
 tests_header_defines_no_stray_type_macros
   the header's TYPE vocabulary is types, not macros.
   Tests the following:
-  - none of noncopyable / nonmovable / backoff / DScopeGuard / cpu_relax is a
+  - none of DNoncopyable / DNonmovable / DBackoff / DScopeGuard / cpu_relax is a
     macro
   A macro here would leak into every dependent TU and collide with member or
   variable names; the ownership macros are the deliberate exception, checked
@@ -119,10 +119,10 @@ tests_header_defines_no_stray_type_macros
 */
 bool tests_header_defines_no_stray_type_macros()
 {
-#if ( defined(noncopyable)  || \
-      defined(nonmovable)   || \
-      defined(backoff)      || \
-      defined(scope_guard)  || \
+#if ( defined(DNoncopyable)  || \
+      defined(DNonmovable)   || \
+      defined(DBackoff)      || \
+      defined(scope_guard)   || \
       defined(cpu_relax) )
     const bool names_are_types = false;
 #else
@@ -164,7 +164,7 @@ bool tests_header_is_gated_to_cpp11()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     const bool present =
-        ( (sizeof(backoff) > 0)              &&
+        ( (sizeof(DBackoff) > 0)             &&
           (sizeof(derived_noncopyable) > 0)  &&
           (sizeof(derived_nonmovable) > 0) );
 

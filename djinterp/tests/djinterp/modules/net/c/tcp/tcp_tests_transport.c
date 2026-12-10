@@ -10,9 +10,10 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_transport.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>   // fopen, fclose
@@ -26,7 +27,8 @@ options come out as the defaults, and a connection and a listener closed,
 with nothing recorded.
 */
 static
-bool d_tests_tcp_init_forgets(void)
+bool
+d_tests_tcp_init_forgets(void)
 {
     struct dj_tcp_options    options    = { .connect_timeout_ms = 5,
                                            .io_timeout_ms      = 7,
@@ -88,13 +90,15 @@ bool d_tests_tcp_init_forgets(void)
 
 /*
 d_tests_tcp_options
+  Options.
   Tests the following:
   - d_tcp_options_init gives tcp.hpp's defaults, the backlog from cfg_tcp.h
   - a NULL argument is ignored
   - each init overwrites whatever its record held
   - the BSD backend is built and available
 */
-bool d_tests_tcp_options(
+bool
+d_tests_tcp_options(
     struct dj_test_suite* _suite
 )
 {
@@ -130,13 +134,15 @@ bool d_tests_tcp_options(
 
 /*
 d_tests_tcp_closed
+  Closed connections.
   Tests the following:
   - a fresh connection is closed: no socket, no endpoints; reads, writes,
     and shutdowns report D_NET_ERROR_CLOSED; release yields nothing
   - a fresh listener is closed, and accepting on it reports closed
   - closing either twice is harmless
 */
-bool d_tests_tcp_closed(
+bool
+d_tests_tcp_closed(
     struct dj_test_suite* _suite
 )
 {
@@ -151,11 +157,11 @@ bool d_tests_tcp_closed(
     d_tcp_listener_init(&listener);
 
     const struct dj_net_io_result got = d_tcp_connection_read(&connection,
-                                                             &byte,
-                                                             1u);
-    const struct dj_net_io_result put = d_tcp_connection_write(&connection,
                                                               &byte,
                                                               1u);
+    const struct dj_net_io_result put = d_tcp_connection_write(&connection,
+                                                               &byte,
+                                                               1u);
     const bool closed = ( (!d_tcp_connection_is_open(&connection))       &&
                           (d_tcp_connection_native(&connection) ==
                            D_TCP_SOCKET_INVALID)                         &&
@@ -202,7 +208,8 @@ d_tests_tcp_refuses_udp
 refuses no socket, leaving the connection closed.
 */
 static
-bool d_tests_tcp_refuses_udp(
+bool
+d_tests_tcp_refuses_udp(
     struct dj_tcp_connection* _connection,
     struct dj_tcp_listener*   _listener,
     struct dj_net_endpoint*   _endpoint
@@ -225,12 +232,14 @@ bool d_tests_tcp_refuses_udp(
 
 /*
 d_tests_tcp_refusals
+  Argument refusals.
   Tests the following:
   - NULL connections, listeners, endpoints, and buffers are refused
   - a UDP endpoint is refused by connect and listen alike
   - adopting no socket is refused
 */
-bool d_tests_tcp_refusals(
+bool
+d_tests_tcp_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -293,12 +302,14 @@ bool d_tests_tcp_refusals(
 
 /*
 d_tests_tcp_loopback
+  Loopback.
   Tests the following:
   - a listener on port 0 records its ephemeral port
   - each end records both endpoints, and they agree across the connection
   - bytes cross in both directions
 */
-bool d_tests_tcp_loopback(
+bool
+d_tests_tcp_loopback(
     struct dj_test_suite* _suite
 )
 {
@@ -353,12 +364,14 @@ bool d_tests_tcp_loopback(
 
 /*
 d_tests_tcp_half_close
+  Half close.
   Tests the following:
   - after a write shutdown the peer reads the end of the stream as (0, OK)
   - the other direction still carries bytes
   - writing after one's own shutdown reports a reset, not SIGPIPE
 */
-bool d_tests_tcp_half_close(
+bool
+d_tests_tcp_half_close(
     struct dj_test_suite* _suite
 )
 {
@@ -374,11 +387,11 @@ bool d_tests_tcp_half_close(
                            D_NET_OK) );
 
     const struct dj_net_io_result end = d_tcp_connection_read(&pair.server,
-                                                             &byte,
-                                                             1u);
-    const struct dj_net_io_result put = d_tcp_connection_write(&pair.client,
                                                               &byte,
                                                               1u);
+    const struct dj_net_io_result put = d_tcp_connection_write(&pair.client,
+                                                               &byte,
+                                                               1u);
 
     result = D_TESTS_NET_ASSERT( (opened)          &&
                                  (end.count == 0u) &&
@@ -404,12 +417,14 @@ bool d_tests_tcp_half_close(
 
 /*
 d_tests_tcp_net_view
+  The net.h view.
   Tests the following:
   - &connection->base is a dj_net_connection that answers for the socket
   - net.h's dispatch reaches the endpoints, shutdown, and close
   - closing through the view releases the descriptor
 */
-bool d_tests_tcp_net_view(
+bool
+d_tests_tcp_net_view(
     struct dj_test_suite* _suite
 )
 {
@@ -457,6 +472,7 @@ bool d_tests_tcp_net_view(
 
 /*
 d_tests_tcp_refused
+  Refused connections.
   Tests the following:
   - connecting to a port nothing listens on reports a refusal, blocking or
     with a timeout, and leaves the connection closed
@@ -464,7 +480,8 @@ d_tests_tcp_refused
 connect again for about two seconds, even on loopback, before reporting
 it, and the test is of the refusal, not its speed.
 */
-bool d_tests_tcp_refused(
+bool
+d_tests_tcp_refused(
     struct dj_test_suite* _suite
 )
 {
@@ -518,6 +535,7 @@ bool d_tests_tcp_refused(
 
 /*
 d_tests_tcp_names
+  Resolved names.
   Tests the following:
   - a listener on the empty host serves every local address
   - "localhost" resolves, trying each address until one connects
@@ -527,7 +545,8 @@ d_tests_tcp_names
     decision 50; where the resolver can't answer at all, the failure is
     UNKNOWN, and a note says the code went unchecked
 */
-bool d_tests_tcp_names(
+bool
+d_tests_tcp_names(
     struct dj_test_suite* _suite
 )
 {
@@ -613,13 +632,15 @@ bool d_tests_tcp_names(
 
 /*
 d_tests_tcp_adopt
+  Adopt and release.
   Tests the following:
   - release hands the socket over open, leaving the connection closed
   - adopt makes a working connection of it, recording its endpoints
   - adopting as UDP records UDP endpoints, as tcp.hpp's constructor did
   - a refused adoption closes the socket rather than leaking it
 */
-bool d_tests_tcp_adopt(
+bool
+d_tests_tcp_adopt(
     struct dj_test_suite* _suite
 )
 {
@@ -679,11 +700,13 @@ bool d_tests_tcp_adopt(
 
 /*
 d_tests_tcp_adopt_udp
+  Adopting as UDP.
   Tests the following:
   - a connected socket adopted as UDP opens, its IP endpoints recorded as
     UDP, as tcp.hpp's socket_connection recorded the protocol it was given
 */
-bool d_tests_tcp_adopt_udp(
+bool
+d_tests_tcp_adopt_udp(
     struct dj_test_suite* _suite
 )
 {
@@ -717,13 +740,15 @@ bool d_tests_tcp_adopt_udp(
 
 /*
 d_tests_tcp_would_block
+  Non-blocking reads.
   Tests the following:
   - a non-blocking socket with nothing to read reports WOULD_BLOCK, the
     mapping reactor.hpp relies on
   - under a limit as well: the socket's own mode decides, not the limit
   - once a byte arrives, the same read returns it
 */
-bool d_tests_tcp_would_block(
+bool
+d_tests_tcp_would_block(
     struct dj_test_suite* _suite
 )
 {
@@ -739,24 +764,24 @@ bool d_tests_tcp_would_block(
                             d_tcp_connection_native(&pair.server))) );
 
     const struct dj_net_io_result empty = d_tcp_connection_read(&pair.server,
-                                                               &byte,
-                                                               1u);
+                                                                &byte,
+                                                                1u);
     const bool                   limit = ( (set) &&
                                            (d_tcp_connection_set_timeout(
                                                 &pair.server,
                                                 100) == D_NET_OK) );
     const struct dj_net_io_result still = d_tcp_connection_read(&pair.server,
-                                                               &byte,
-                                                               1u);
-    const struct dj_net_io_result sent  = d_tcp_connection_write(&pair.client,
-                                                                "y",
+                                                                &byte,
                                                                 1u);
+    const struct dj_net_io_result sent  = d_tcp_connection_write(&pair.client,
+                                                                 "y",
+                                                                 1u);
 
     d_tests_tcp_pause_ms(50L);
 
     const struct dj_net_io_result full = d_tcp_connection_read(&pair.server,
-                                                              &byte,
-                                                              1u);
+                                                               &byte,
+                                                               1u);
 
     result = D_TESTS_NET_ASSERT( (set)               &&
                                  (empty.count == 0u) &&
@@ -788,7 +813,8 @@ algorithm off exactly when it was asked: the client's by connect, the
 server's by accept.
 */
 static
-bool d_tests_tcp_nagle_at(
+bool
+d_tests_tcp_nagle_at(
     bool _no_delay
 )
 {
@@ -817,11 +843,13 @@ bool d_tests_tcp_nagle_at(
 
 /*
 d_tests_tcp_nagle
+  Nagle at both ends.
   Tests the following:
   - with no_delay, both ends of a connection have Nagle's algorithm off,
     the accepted one included; without it, both have it on
 */
-bool d_tests_tcp_nagle(
+bool
+d_tests_tcp_nagle(
     struct dj_test_suite* _suite
 )
 {
@@ -834,6 +862,7 @@ bool d_tests_tcp_nagle(
 
 /*
 d_tests_tcp_native
+  Native helpers.
   Tests the following:
   - d_tcp_error_from_native maps the platform's native codes as the
     transport does
@@ -841,7 +870,8 @@ d_tests_tcp_native
     a BSD dup(), or a Winsock socket marked inheritable
   - neither preparation minds an invalid socket
 */
-bool d_tests_tcp_native(
+bool
+d_tests_tcp_native(
     struct dj_test_suite* _suite
 )
 {
@@ -892,6 +922,7 @@ bool d_tests_tcp_native(
 
 /*
 d_tests_tcp_listener_errors
+  Listener errors.
   Tests the following:
   - binding a port another listener holds reports ADDRESS_IN_USE, with or
     without SO_REUSEADDR, and leaves the second listener closed
@@ -899,7 +930,8 @@ d_tests_tcp_listener_errors
   - listening on a well-formed address this host doesn't have reports
     ADDRESS_UNAVAILABLE (net's decision 50), and leaves the listener closed
 */
-bool d_tests_tcp_listener_errors(
+bool
+d_tests_tcp_listener_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -982,9 +1014,10 @@ d_tests_tcp_unix_refused
 endpoint as UNSUPPORTED, as tcp.h says, leaving no path behind.
 */
 static
-bool d_tests_tcp_unix_refused(
-    const char*             _test,
-    struct dj_test_suite*   _suite
+bool
+d_tests_tcp_unix_refused(
+    const char*           _test,
+    struct dj_test_suite* _suite
 )
 {
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
@@ -1026,6 +1059,7 @@ bool d_tests_tcp_unix_refused(
 
 /*
 d_tests_tcp_unix
+  Unix-domain.
   Tests the following:
   - a unix-domain listener creates its path and records it
   - a client connects by path; bytes cross both ways
@@ -1033,7 +1067,8 @@ d_tests_tcp_unix
     its unnamed client has no endpoint
   - closing the listener removes the path
 */
-bool d_tests_tcp_unix(
+bool
+d_tests_tcp_unix(
     struct dj_test_suite* _suite
 )
 {
@@ -1111,7 +1146,8 @@ d_tests_tcp_make_stale
 socket file.
 */
 static
-bool d_tests_tcp_make_stale(
+bool
+d_tests_tcp_make_stale(
     const char* _path
 )
 {
@@ -1133,7 +1169,8 @@ d_tests_tcp_refuses_path
 problems rather than system errors.
 */
 static
-bool d_tests_tcp_refuses_path(
+bool
+d_tests_tcp_refuses_path(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
     const char*               _path
@@ -1155,12 +1192,14 @@ bool d_tests_tcp_refuses_path(
 
 /*
 d_tests_tcp_unix_paths
+  Unix-domain paths.
   Tests the following:
   - a file already at the path is replaced, as tcp.hpp replaced it
   - a path too long for sun_path is refused by listen and connect
   - connecting to a path nothing listens on fails
 */
-bool d_tests_tcp_unix_paths(
+bool
+d_tests_tcp_unix_paths(
     struct dj_test_suite* _suite
 )
 {

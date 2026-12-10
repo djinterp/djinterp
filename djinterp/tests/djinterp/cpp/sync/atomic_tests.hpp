@@ -2,13 +2,13 @@
 * djinterp [cpp][sync]                                          atomic_tests.hpp
 *
 *   Unit-test declarations for core/sync/atomic.hpp.  Every test is a niladic
-* predicate returning true on pass (the report_builder::run signature); all
+* predicate returning true on pass (the DReportBuilder::run signature); all
 * live flat in namespace djinterp::testing.  The definitions are split across
 * section translation units, one per like-group semantic section of the
 * header under test:
 *
-*     atomic_tests_size.cpp        - I.   atomic_size
-*     atomic_tests_version.cpp     - II.  atomic_version
+*     atomic_tests_size.cpp        - I.   DAtomicSize
+*     atomic_tests_version.cpp     - II.  DAtomicVersion
 *     atomic_tests_flag_guard.cpp  - III. DAtomicFlagGuard
 *     atomic_tests_stamped_ptr.cpp - IV.  DAtomicStampedPtr<T>
 *     atomic_tests_traits.cpp      -      the compile-time type/trait surface

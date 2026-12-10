@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/cow_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                              cow_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -76,7 +76,7 @@ tests_header_cannot_be_included_first
   cow.hpp is not self-sufficient: it must not be the first djinterp header in a
   translation unit.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - it has to be, or lock_policy.hpp's
+  - DJINTERP_ENV_H is defined here - it has to be, or lock_policy.hpp's
     live #error would have fired and this TU would not exist
   - and it was NOT cow.hpp that defined it.  cow.hpp's include list opens with
     ./lock_policy.hpp, which demands env.h and does not include it; cow.hpp
@@ -95,7 +95,7 @@ bool tests_header_cannot_be_included_first()
 {
     // lock_policy.hpp errors out without this; that the TU built at all is the
     // proof that SOMETHING defined it before cow.hpp was reached
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_is_in = true;
 #else
     const bool environment_is_in = false;
@@ -115,11 +115,10 @@ bool tests_header_cannot_be_included_first()
 tests_header_pulls_its_dependencies
   the four djinterp headers cow.hpp names.
   Tests the following:
-  - lock_policy.hpp, lock_guard.hpp, atomic.hpp and
-    concurrency_strategy_tags.hpp
-    are all present, by their guards
+  - lock_policy.hpp, atomic.hpp and concurrency_strategy_tags.hpp are all
+    present, by their guards
   - and the types they carry are nameable from here: a policy, an
-    atomic_version, a strategy tag
+    DAtomicVersion, a strategy tag
   - so a consumer of cow.hpp needs no further djinterp include to name a policy
     or to read DCowState's strategy tag
 */
@@ -131,7 +130,7 @@ bool tests_header_pulls_its_dependencies()
     const bool has_lock_policy = false;
 #endif
 
-#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_)
+#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP)
     const bool has_tags = true;
 #else
     const bool has_tags = false;
@@ -139,10 +138,10 @@ bool tests_header_pulls_its_dependencies()
 
     // the types those headers carry, named through cow.hpp alone
     const bool types_are_nameable =
-        ( (sizeof(null_lock_policy) > 0)      &&
-          (sizeof(exclusive_lock_policy) > 0) &&
-          (sizeof(atomic_version) > 0)        &&
-          (sizeof(cow_strategy_tag) > 0) );
+        ( (sizeof(DNullLockPolicy) > 0)      &&
+          (sizeof(DExclusiveLockPolicy) > 0) &&
+          (sizeof(DAtomicVersion) > 0)       &&
+          (sizeof(DCowStrategyTag) > 0) );
 
     return ( has_lock_policy    &&
              has_tags           &&
@@ -150,19 +149,17 @@ bool tests_header_pulls_its_dependencies()
 }
 
 /*
-tests_header_takes_lock_guard_but_never_uses_it
-  cow.hpp includes lock_guard.hpp, and then names nothing from it.
+tests_header_leaves_lock_guard_out
+  cow.hpp does not include lock_guard.hpp: it names nothing from it.
   Tests the following:
-  - lock_guard.hpp's types (DScopedReadLock, DScopedWriteLock) arrive through
-    cow.hpp, so the include really did happen
-  - but cow.hpp locks with `typename _Policy::read_lock_type guard(m_mutex);` -
-    the policy's OWN lock type, straight from lock_policy.hpp - and never
-    mentions a scoped_*_lock anywhere
-  An unused include, pinned.  It costs a consumer of cow.hpp a header it did not
-  ask for, and it is the kind of thing that quietly becomes load-bearing when
-  somebody removes it.
+  - lock_guard.hpp's guard is not defined here, so it did not arrive through
+    cow.hpp (nor through this suite's own header)
+  - cow.hpp locks with `typename _Policy::read_lock_type guard(m_mutex);` -
+    the policy's OWN lock type, straight from lock_policy.hpp - so a consumer
+    that wants DScopedReadLock or DScopedWriteLock includes lock_guard.hpp
+    itself
 */
-bool tests_header_takes_lock_guard_but_never_uses_it()
+bool tests_header_leaves_lock_guard_out()
 {
 #if defined(DJINTERP_SYNC_LOCK_GUARD_HPP)
     const bool lock_guard_is_in = true;
@@ -170,12 +167,7 @@ bool tests_header_takes_lock_guard_but_never_uses_it()
     const bool lock_guard_is_in = false;
 #endif
 
-    // the guards it carries are nameable here - the include is real
-    const bool guards_are_nameable =
-        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
-          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) );
-
-    return (lock_guard_is_in && guards_are_nameable);
+    return !lock_guard_is_in;
 }
 
 /*
@@ -183,7 +175,7 @@ tests_header_gates_are_commented_out
   the banner says C++98/03 is "unavailable"; nothing in the file enforces it.
   Tests the following:
   - the C++11 gate at the top of cow.hpp (#if D_ENV_LANG_IS_CPP11_OR_HIGHER) is
-    COMMENTED OUT, as are the __cplusplus and DJINTERP_ENV_ENV_H guards
+    COMMENTED OUT, as are the __cplusplus and DJINTERP_ENV_H guards
   - so a C++98 compile of cow.hpp does not stop at a clean #error.  It fails
     somewhere inside std::atomic, or on the first `= delete`, or on a variadic
     template - a cascade rather than a diagnosis

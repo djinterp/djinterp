@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests_sites.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./overflow_tests.h"  // corresponding header
 
@@ -29,24 +29,37 @@ recognizer is compiled only there.
 bool
 d_tests_overflow_syntax(void)
 {
-    struct dj_token         token;
-    struct dj_syntax_groups groups;
+    struct dj_token         token = {0};
+    struct dj_syntax_groups groups = {0};
 
-    memset(&token, 0, sizeof(token));
-    memset(&groups, 0, sizeof(groups));
+    memset(&token,
+           0,
+           sizeof(token));
+    memset(&groups,
+           0,
+           sizeof(groups));
 
-    D_TEST_REQUIRE(!d_syntax_group(&token, D_TESTS_OVERFLOW_HALF, &groups));
-    D_TEST_REQUIRE( (!groups.parent) && (!groups.match) );
+    D_TEST_REQUIRE(!d_syntax_group(&token,
+                                   D_TESTS_OVERFLOW_HALF,
+                                   &groups));
+    D_TEST_REQUIRE( (!groups.parent) &&
+                    (!groups.match) );
 
 #if (D_INTERNAL_PARSE_HEAP == 1)
     {
-        struct dj_syntax_items items;
+        struct dj_syntax_items items = {0};
 
-        memset(&items, 0, sizeof(items));
+        memset(&items,
+               0,
+               sizeof(items));
 
-        D_TEST_REQUIRE(!d_syntax_items_build(&token, D_TESTS_OVERFLOW_HALF,
-                                             &groups, "", &items));
-        D_TEST_REQUIRE( (!items.item_of) && (!items.level_of) &&
+        D_TEST_REQUIRE(!d_syntax_items_build(&token,
+                                             D_TESTS_OVERFLOW_HALF,
+                                             &groups,
+                                             "",
+                                             &items));
+        D_TEST_REQUIRE( (!items.item_of)  &&
+                        (!items.level_of) &&
                         (!items.pp_of) );
     }
 #endif  // D_INTERNAL_PARSE_HEAP
@@ -66,12 +79,18 @@ bool
 d_tests_overflow_arg_grow(void)
 {
     size_t     capacity = 0u;
-    void*      refused  = d_arg_internal_grow(NULL, 0u, 3u,
+    void*      refused  = d_arg_internal_grow(NULL,
+                                              0u,
+                                              3u,
                                               D_TESTS_OVERFLOW_HALF,
                                               &capacity);
-    void*      grown    = d_arg_internal_grow(NULL, 0u, 3u, sizeof(int),
+    void*      grown    = d_arg_internal_grow(NULL,
+                                              0u,
+                                              3u,
+                                              sizeof(int),
                                               &capacity);
-    const bool sound    = ( (grown) && (capacity == 4u) );
+    const bool sound    = ( (grown) &&
+                            (capacity == 4u) );
 
     free(grown);
     free(refused);
@@ -105,11 +124,12 @@ d_tests_overflow_arg_grow(void)
 
 #if (D_TESTS_OVERFLOW_ANY_HEAP == 1)
 
-/*
-d_tests_overflow_wide
-  Whether size_t is wider than 32 bits, so that a 32-bit count times a
-record's size cannot overflow it.
-*/
+/**
+ * @brief Whether size_t is wider than 32 bits, so that a 32-bit count times a
+ *        record's size cannot overflow it.
+ *
+ * @return true when it is wider, false otherwise.
+ */
 static bool
 d_tests_overflow_wide(void)
 {
@@ -135,6 +155,7 @@ d_tests_overflow_heap_refused(void)
 #if (D_TESTS_OVERFLOW_ANY_HEAP == 1)
     const uint32_t most = 0xFFFFFFFFu;
 
+    // a 64-bit size_t holds any 32-bit count's product
     if (d_tests_overflow_wide())
     {
         D_TEST_SKIP("a 32-bit count cannot overflow a 64-bit size_t: the "
@@ -143,44 +164,55 @@ d_tests_overflow_heap_refused(void)
 
 #if (D_INTERNAL_PARSE_DIAG_HEAP == 1)
     {
-        struct dj_parse_diag_sink sink;
+        struct dj_parse_diag_sink sink = {0};
 
-        D_TEST_REQUIRE(d_parse_diag_sink_init_heap(&sink, most, 16u) != 0);
+        D_TEST_REQUIRE(d_parse_diag_sink_init_heap(&sink,
+                                                   most,
+                                                   16u) != 0);
     }
 #endif
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
     {
-        struct dj_parse_op_set set;
+        struct dj_parse_op_set set = {0};
 
-        D_TEST_REQUIRE(d_parse_op_set_init_heap(&set, 1u, most) != 0);
+        D_TEST_REQUIRE(d_parse_op_set_init_heap(&set,
+                                                1u,
+                                                most) != 0);
     }
 #endif
 #if (D_INTERNAL_PARSE_POOL_HEAP == 1)
     {
-        struct dj_parse_pool pool;
+        struct dj_parse_pool pool = {0};
 
-        D_TEST_REQUIRE(d_parse_pool_init_heap(&pool, 16u, most) != 0);
+        D_TEST_REQUIRE(d_parse_pool_init_heap(&pool,
+                                              16u,
+                                              most) != 0);
     }
 #endif
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
     {
-        struct dj_parse_program program;
+        struct dj_parse_program program = {0};
 
-        D_TEST_REQUIRE(d_parse_program_init_heap(&program, 1u, most) != 0);
+        D_TEST_REQUIRE(d_parse_program_init_heap(&program,
+                                                 1u,
+                                                 most) != 0);
     }
 #endif
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     {
-        struct dj_parsegen_grammar grammar;
+        struct dj_parsegen_grammar grammar = {0};
 
-        D_TEST_REQUIRE(d_parsegen_grammar_init_heap(&grammar, most, 4u) != 0);
+        D_TEST_REQUIRE(d_parsegen_grammar_init_heap(&grammar,
+                                                    most,
+                                                    4u) != 0);
     }
 #endif
 #if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
     {
-        struct dj_parsegen_registry registry;
+        struct dj_parsegen_registry registry = {0};
 
-        D_TEST_REQUIRE(d_parsegen_registry_init_heap(&registry, most) != 0);
+        D_TEST_REQUIRE(d_parsegen_registry_init_heap(&registry,
+                                                     most) != 0);
     }
 #endif
 
@@ -202,7 +234,7 @@ d_tests_overflow_heap_sound(void)
 #if (D_TESTS_OVERFLOW_ANY_HEAP == 1)
 #if (D_INTERNAL_PARSE_DIAG_HEAP == 1)
     {
-        struct dj_parse_diag_sink sink;
+        struct dj_parse_diag_sink sink = {0};
         const bool                made = (d_parse_diag_sink_init_heap(&sink,
                                                                       8u,
                                                                       64u)
@@ -214,8 +246,9 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
     {
-        struct dj_parse_op_set set;
-        const bool             made = (d_parse_op_set_init_heap(&set, 1u,
+        struct dj_parse_op_set set = {0};
+        const bool             made = (d_parse_op_set_init_heap(&set,
+                                                                1u,
                                                                 8u) == 0);
 
         d_parse_op_set_release(&set);
@@ -224,8 +257,9 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSE_POOL_HEAP == 1)
     {
-        struct dj_parse_pool pool;
-        const bool           made = (d_parse_pool_init_heap(&pool, 64u,
+        struct dj_parse_pool pool = {0};
+        const bool           made = (d_parse_pool_init_heap(&pool,
+                                                            64u,
                                                             8u) == 0);
 
         d_parse_pool_release(&pool);
@@ -234,7 +268,7 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
     {
-        struct dj_parse_program program;
+        struct dj_parse_program program = {0};
         const bool              made = (d_parse_program_init_heap(&program,
                                                                   1u,
                                                                   8u) == 0);
@@ -245,9 +279,11 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     {
-        struct dj_parsegen_grammar grammar;
+        struct dj_parsegen_grammar grammar = {0};
         const bool                 made = (d_parsegen_grammar_init_heap(
-                                               &grammar, 8u, 4u) == 0);
+                                               &grammar,
+                                               8u,
+                                               4u) == 0);
 
         d_parsegen_grammar_release(&grammar);
         D_TEST_REQUIRE(made);
@@ -255,9 +291,10 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
     {
-        struct dj_parsegen_registry registry;
+        struct dj_parsegen_registry registry = {0};
         const bool                  made = (d_parsegen_registry_init_heap(
-                                                &registry, 8u) == 0);
+                                                &registry,
+                                                8u) == 0);
 
         d_parsegen_registry_release(&registry);
         D_TEST_REQUIRE(made);

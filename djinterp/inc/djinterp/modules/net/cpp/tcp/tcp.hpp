@@ -17,11 +17,32 @@
 * connection and the acceptor move from C++11 and copy at no level. Link
 * tcp.c and net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/tcp/tcp.hpp"
+*     net::tcp_connector  c;
+*     net::open_result    r = c.connect(endpoint);
+*     net::tcp_acceptor   a;
+*     a.bind(endpoint);
+*     a.accept(r);  // close() from another thread wakes it
+*   Each connection is a net::connection over tcp.h. Nothing throws; a failed
+* allocation is io_error::out_of_memory.
+*
+* OPTIONS
+* -------
+*   Each connector's and acceptor's socket_options: no_delay, reuse_address and
+* reuse_port, connect_timeout_ms and io_timeout_ms, and listen_backlog.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tcp.h's, through tcp.h: D_CFG_TCP 0, or no socket backend, and every
+* connect and accept fails as unsupported.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -51,16 +72,16 @@ TABLE OF CONTENTS
          3.  suppress_sigpipe
 */
 
-#ifndef DJINTERP_NET_TCP_TCP_HPP
-#define DJINTERP_NET_TCP_TCP_HPP 1
+#ifndef DJINTERP_NET_TCP_HPP
+#define DJINTERP_NET_TCP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <new>      // std::nothrow
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // connection, endpoint, open_result, to_c
-#include "../../c/tcp/tcp.h"                               // the C transport
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"  // connection, endpoint, open_result, to_c
+#include "../../c/tcp/tcp.h"             // the C transport
 
 
 NS_DJINTERP
@@ -102,7 +123,10 @@ NS_INTERNAL
 
     // to_c_options
     //   function: the dj_tcp_options equal to a socket_options.
-    D_NODISCARD inline ::dj_tcp_options to_c_options(
+    D_NODISCARD
+    inline
+    ::dj_tcp_options
+    to_c_options(
         const socket_options& _options
     ) D_NOEXCEPT
     {
@@ -161,7 +185,8 @@ public:
 
     // adopts a connected socket; ownership passes even when it is refused,
     // as an invalid handle is, leaving the connection closed
-    explicit socket_connection(
+    explicit
+    socket_connection(
         native_handle_type _fd,
         protocol::value    _proto = protocol::tcp
     ) D_NOEXCEPT
@@ -188,8 +213,7 @@ public:
         (void)::d_tcp_connection_release(&_other.m_connection);
     }
 
-    socket_connection&
-    operator=(
+    socket_connection& operator=(
         socket_connection&& _other
     ) D_NOEXCEPT
     {
@@ -206,7 +230,16 @@ public:
 #endif  // D_MOVE_ENABLED
 
     // the connection's operations, each forwarded to tcp.h
-    D_NODISCARD io_result read(
+    /**
+     * @brief Reads what has arrived: tcp.h's d_tcp_connection_read.
+     *
+     * @param[out] _buffer  where the bytes go.
+     * @param[in]  _size    the most to read.
+     * @return the count read and io_error::none; none and io_error::none at the
+     *         stream's end; or the error, as d_tcp_connection_read's.
+     */
+    D_NODISCARD
+    io_result read(
         void*       _buffer,
         std::size_t _size
     ) D_OVERRIDE
@@ -216,7 +249,16 @@ public:
                                               _size));
     }
 
-    D_NODISCARD io_result write(
+    /**
+     * @brief Writes what the socket takes: tcp.h's d_tcp_connection_write.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return the count taken and io_error::none, or the error, as
+     *         d_tcp_connection_write's.
+     */
+    D_NODISCARD
+    io_result write(
         const void* _data,
         std::size_t _size
     ) D_OVERRIDE
@@ -226,7 +268,8 @@ public:
                                                _size));
     }
 
-    D_NODISCARD bool is_open() const D_OVERRIDE
+    D_NODISCARD
+    bool is_open() const D_OVERRIDE
     {
         return ::d_tcp_connection_is_open(&m_connection);
     }
@@ -238,7 +281,14 @@ public:
         return;
     }
 
-    D_NODISCARD io_error::value shutdown(
+    /**
+     * @brief Shuts down a direction: tcp.h's d_tcp_connection_shutdown.
+     *
+     * @param[in] _mode  the direction or directions.
+     * @return io_error::none, or the error, as d_tcp_connection_shutdown's.
+     */
+    D_NODISCARD
+    io_error::value shutdown(
         shutdown_mode::value _mode
     ) D_OVERRIDE
     {
@@ -248,7 +298,8 @@ public:
 
     // the endpoints recorded at opening; an unknown one is a default
     // endpoint, as it was
-    D_NODISCARD endpoint remote_endpoint() const D_OVERRIDE
+    D_NODISCARD
+    endpoint remote_endpoint() const D_OVERRIDE
     {
         ::dj_net_endpoint recorded = ::dj_net_endpoint();
 
@@ -258,7 +309,8 @@ public:
                    : endpoint();
     }
 
-    D_NODISCARD endpoint local_endpoint() const D_OVERRIDE
+    D_NODISCARD
+    endpoint local_endpoint() const D_OVERRIDE
     {
         ::dj_net_endpoint recorded = ::dj_net_endpoint();
 
@@ -269,7 +321,8 @@ public:
     }
 
     // native_handle - the socket, or -1 (INVALID_SOCKET) once closed
-    D_NODISCARD native_handle_type native_handle() const D_NOEXCEPT
+    D_NODISCARD
+    native_handle_type native_handle() const D_NOEXCEPT
     {
         return static_cast<native_handle_type>(
                    ::d_tcp_connection_native(&m_connection));
@@ -277,12 +330,14 @@ public:
 
     // c_view - the C connection beneath, still owned here, for tcp.h and
     // net.h's C algorithms
-    D_NODISCARD ::dj_tcp_connection& c_view() D_NOEXCEPT
+    D_NODISCARD
+    ::dj_tcp_connection& c_view() D_NOEXCEPT
     {
         return m_connection;
     }
 
-    D_NODISCARD const ::dj_tcp_connection& c_view() const D_NOEXCEPT
+    D_NODISCARD
+    const ::dj_tcp_connection& c_view() const D_NOEXCEPT
     {
         return m_connection;
     }
@@ -315,14 +370,16 @@ public:
         : m_options()
     {}
 
-    explicit tcp_connector(
+    explicit
+    tcp_connector(
         const socket_options& _options
     )
         : m_options(_options)
     {}
 
     // options - the tunables the next connect uses
-    D_NODISCARD socket_options& options()
+    D_NODISCARD
+    socket_options& options()
     {
         return m_options;
     }
@@ -385,8 +442,14 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // connect - the same, returning the result, which C++11 can move
-    D_NODISCARD open_result connect(
+    /**
+     * @brief Connects, returning the result, which C++11 can move.
+     *
+     * @param[in] _endpoint  the host and port.
+     * @return the open connection, or the error that stopped it.
+     */
+    D_NODISCARD
+    open_result connect(
         const endpoint& _endpoint
     )
     {
@@ -422,7 +485,8 @@ public:
         ::d_tcp_listener_init(&m_listener);
     }
 
-    explicit tcp_acceptor(
+    explicit
+    tcp_acceptor(
         const socket_options& _options
     )
         : m_listener(),
@@ -446,8 +510,7 @@ public:
         ::d_tcp_listener_init(&_other.m_listener);
     }
 
-    tcp_acceptor&
-    operator=(
+    tcp_acceptor& operator=(
         tcp_acceptor&& _other
     ) D_NOEXCEPT
     {
@@ -464,9 +527,15 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // bind - binds and listens, closing any earlier binding first; port 0
-    // takes an ephemeral port, which local_endpoint then reports
-    D_NODISCARD io_error::value bind(
+    /**
+     * @brief Binds and listens, closing any earlier binding first.
+     *
+     * @param[in] _endpoint  the address and port; port 0 takes an ephemeral
+     *                       one, which local_endpoint then reports.
+     * @return io_error::none, or the error that stopped it.
+     */
+    D_NODISCARD
+    io_error::value bind(
         const endpoint& _endpoint
     )
     {
@@ -531,8 +600,14 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // accept - the same, returning the result, which C++11 can move
-    D_NODISCARD open_result accept()
+    /**
+     * @brief Accepts the next connection, returning the result, which C++11 can
+     *        move.
+     *
+     * @return the accepted connection, or the error, as accept(open_result&)'s.
+     */
+    D_NODISCARD
+    open_result accept()
     {
         open_result result;
 
@@ -542,7 +617,8 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    D_NODISCARD bool is_open() const
+    D_NODISCARD
+    bool is_open() const
     {
         return ::d_tcp_listener_is_open(&m_listener);
     }
@@ -557,7 +633,8 @@ public:
     }
 
     // local_endpoint - the address bound, or a default endpoint
-    D_NODISCARD endpoint local_endpoint() const
+    D_NODISCARD
+    endpoint local_endpoint() const
     {
         ::dj_net_endpoint recorded = ::dj_net_endpoint();
 
@@ -568,7 +645,8 @@ public:
     }
 
     // native_handle - the listening socket, or -1 (INVALID_SOCKET)
-    D_NODISCARD native_handle_type native_handle() const D_NOEXCEPT
+    D_NODISCARD
+    native_handle_type native_handle() const D_NOEXCEPT
     {
         return static_cast<native_handle_type>(
                    ::d_tcp_listener_native(&m_listener));
@@ -600,7 +678,10 @@ NS_INTERNAL
     // from_errno
     //   function: a native socket error as an io_error, mapped as tcp.h
     // maps its own.
-    D_NODISCARD inline io_error::value from_errno(
+    D_NODISCARD
+    inline
+    io_error::value
+    from_errno(
         int _errnum
     ) D_NOEXCEPT
     {
@@ -611,7 +692,8 @@ NS_INTERNAL
     // set_cloexec
     //   function: marks a socket close-on-exec.
     inline
-    void set_cloexec(
+    void
+    set_cloexec(
         socket_native_handle _fd
     ) D_NOEXCEPT
     {
@@ -625,7 +707,8 @@ NS_INTERNAL
     //   function: stops a socket raising SIGPIPE, where the socket itself
     // can say so; elsewhere tcp.h's sends pass MSG_NOSIGNAL.
     inline
-    void suppress_sigpipe(
+    void
+    suppress_sigpipe(
         socket_native_handle _fd
     ) D_NOEXCEPT
     {
@@ -641,4 +724,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_TCP_TCP_HPP
+#endif  // DJINTERP_NET_TCP_HPP

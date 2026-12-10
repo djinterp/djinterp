@@ -18,11 +18,26 @@
 * requires: cfg_common.h; parse/cfg_parse.h (the pool and heap gates these
 *           derive from)
 *
+* HOW TO USE
+* ----------
+*   Define a knob before including any parsegen header, on the compiler's
+* command line or in a project's configuration, to change what parsegen
+* builds or how it sizes. Leave it undefined for its default.
+*
+* OPTIONS
+* -------
+*   None at run time: these are compile-time knobs.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSEGEN_ALL sets every gate left unset. Each knob is validated here,
+* and a value out of range stops the build with an error that names it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.09.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -51,10 +66,9 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONFIG_C_PARSEGEN_CFG_PARSEGEN_H
 #define DJINTERP_CONFIG_C_PARSEGEN_CFG_PARSEGEN_H 1
 
-// (0) root first: helpers, user overrides, testing flag/preset.
-#include "../../../../config/cfg_common.h"
-// (0b) the dependency whose gates these derive from.
-#include "../../../parse/config/c/cfg_parse.h"
+// djinterp
+#include "../../../../config/cfg_common.h"      // the root: helpers, overrides
+#include "../../../parse/config/c/cfg_parse.h"  // the gates these derive from
 
 
 //==============================================================================
@@ -82,7 +96,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSEGEN_GRAMMAR_HEAP      1
 #   endif
-#endif
+#endif  // D_CFG_PARSEGEN_GRAMMAR_HEAP
 
 // 1.2.2
 // D_CFG_PARSEGEN_REGISTRY_HEAP
@@ -95,7 +109,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSEGEN_REGISTRY_HEAP     1
 #   endif
-#endif
+#endif  // D_CFG_PARSEGEN_REGISTRY_HEAP
 
 // 1.3    Validation
 //------------------------------------------------------------------------------
@@ -120,14 +134,14 @@ TABLE OF CONTENTS
 // does not say. Grows on demand; this only sets where it starts.
 #ifndef D_PARSEGEN_GRAMMAR_DEFAULT_NODES
 #   define D_PARSEGEN_GRAMMAR_DEFAULT_NODES     64
-#endif
+#endif  // D_PARSEGEN_GRAMMAR_DEFAULT_NODES
 
 // 2.1.2
 // D_PARSEGEN_GRAMMAR_DEFAULT_RULES
 //   brief: rules a heap-backed grammar reserves room for by default.
 #ifndef D_PARSEGEN_GRAMMAR_DEFAULT_RULES
 #   define D_PARSEGEN_GRAMMAR_DEFAULT_RULES     16
-#endif
+#endif  // D_PARSEGEN_GRAMMAR_DEFAULT_RULES
 
 
 //==============================================================================

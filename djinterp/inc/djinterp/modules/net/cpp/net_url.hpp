@@ -17,11 +17,29 @@
 * on the stack, and copied out once; only text longer than that buffer costs
 * a second call, at the exact length the first one reported.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/net_url.hpp"
+*     net::url_result r = net::url::parse("https://example.com/a?b");
+*     if (r.ok())
+*         host = r.value.host();  // a view into the url's own text
+*   and resolve, the normalizer, the encoders and the endpoint conversion, each
+* a thin call into net_url.h.
+*
+* OPTIONS
+* -------
+*   Each call's: the base resolve works against, and the part an encoder encodes
+* for.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -69,8 +87,8 @@ TABLE OF CONTENTS
          3.  split_url
 */
 
-#ifndef DJINTERP_NET_NET_URL_HPP
-#define DJINTERP_NET_NET_URL_HPP 1
+#ifndef DJINTERP_NET_URL_HPP
+#define DJINTERP_NET_URL_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -78,9 +96,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./net_common.hpp"  // endpoint, io_error
-#include "../c/net_url.h"                        // the C URL API
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./net_common.hpp"           // endpoint, io_error
+#include "../c/net_url.h"             // the C URL API
 // re_std
 #include "../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
@@ -160,42 +178,60 @@ struct url_part
 //------------------------------------------------------------------------------
 // to_c / from_c - the same values under the other language's names; the
 // enumerators are defined as each other, so these are casts
-D_NODISCARD inline dj_net_url_error to_c(
+D_NODISCARD
+inline
+dj_net_url_error
+to_c(
     url_error::value _error
 ) D_NOEXCEPT
 {
     return static_cast<dj_net_url_error>(_error);
 }
 
-D_NODISCARD inline url_error::value from_c(
+D_NODISCARD
+inline
+url_error::value
+from_c(
     dj_net_url_error _error
 ) D_NOEXCEPT
 {
     return static_cast<url_error::value>(_error);
 }
 
-D_NODISCARD inline dj_net_url_host to_c(
+D_NODISCARD
+inline
+dj_net_url_host
+to_c(
     url_host::value _host
 ) D_NOEXCEPT
 {
     return static_cast<dj_net_url_host>(_host);
 }
 
-D_NODISCARD inline url_host::value from_c(
+D_NODISCARD
+inline
+url_host::value
+from_c(
     dj_net_url_host _host
 ) D_NOEXCEPT
 {
     return static_cast<url_host::value>(_host);
 }
 
-D_NODISCARD inline dj_net_url_part to_c(
+D_NODISCARD
+inline
+dj_net_url_part
+to_c(
     url_part::value _part
 ) D_NOEXCEPT
 {
     return static_cast<dj_net_url_part>(_part);
 }
 
-D_NODISCARD inline url_part::value from_c(
+D_NODISCARD
+inline
+url_part::value
+from_c(
     dj_net_url_part _part
 ) D_NOEXCEPT
 {
@@ -203,7 +239,10 @@ D_NODISCARD inline url_part::value from_c(
 }
 
 // url_error_name - a short phrase for an error, for messages
-D_NODISCARD inline const char* url_error_name(
+D_NODISCARD
+inline
+const char*
+url_error_name(
     url_error::value _error
 ) D_NOEXCEPT
 {
@@ -212,7 +251,10 @@ D_NODISCARD inline const char* url_error_name(
 
 // url_error_to_net - the io_error an error maps to, by the rules net.h
 // gives with dj_net_error
-D_NODISCARD inline io_error::value url_error_to_net(
+D_NODISCARD
+inline
+io_error::value
+url_error_to_net(
     url_error::value _error
 ) D_NOEXCEPT
 {
@@ -223,7 +265,10 @@ NS_INTERNAL
 
     // url_pack
     //   function: a C view of a string's characters.
-    D_NODISCARD inline ::dj_pack_text url_pack(
+    D_NODISCARD
+    inline
+    ::dj_pack_text
+    url_pack(
         const std::string& _text
     ) D_NOEXCEPT
     {
@@ -235,7 +280,10 @@ NS_INTERNAL
 
     // url_view
     //   function: a C++ view of a C view; an absent part is an empty view.
-    D_NODISCARD inline ::re_std::string_view url_view(
+    D_NODISCARD
+    inline
+    ::re_std::string_view
+    url_view(
         ::dj_pack_text _text
     ) D_NOEXCEPT
     {
@@ -247,7 +295,10 @@ NS_INTERNAL
     // url_rebased
     //   function: a view moved from one copy of a text to another, at the
     // same offset; an absent part points nowhere in either.
-    D_NODISCARD inline ::dj_pack_text url_rebased(
+    D_NODISCARD
+    inline
+    ::dj_pack_text
+    url_rebased(
         ::dj_pack_text _view,
         const char*    _from,
         const char*    _to
@@ -260,12 +311,19 @@ NS_INTERNAL
         return moved;
     }
 
-    // url_produce
-    //   function: runs one of the C text producers, whose signature is
-    // (buffer, capacity, length) -> dj_net_url_error, into a string: a stack
-    // buffer first, then, if that was too small, the length it reported.
+    /**
+     * @brief Runs one of the C text producers into a string: a stack buffer
+     *        first, then one of the length it reported.
+     *
+     * @param[out] _out      takes the text.
+     * @param[in]  _produce  the producer: (buffer, capacity, length) to a
+     *                       dj_net_url_error.
+     * @return url_error::none, or the producer's error.
+     */
     template<typename Producer>
-    D_NODISCARD url_error::value url_produce(
+    D_NODISCARD
+    url_error::value
+    url_produce(
         std::string& _out,
         Producer     _produce
     )
@@ -273,11 +331,11 @@ NS_INTERNAL
         std::size_t length = 0u;
 
         // most URLs fit here, costing one copy and no second call
-        char local[256];
+        char local[256] = {};
 
         dj_net_url_error found = _produce(local,
-                                         sizeof(local),
-                                         &length);
+                                          sizeof(local),
+                                          &length);
 
         // it fit
         if (found == D_NET_URL_OK)
@@ -311,9 +369,9 @@ NS_INTERNAL
         return from_c(found);
     }
 
-    // url_resolver, url_normalizer, url_encoder, url_decoder
-    //   struct: url_produce's producers, each the C call it is named for
-    // over the arguments it was made with.
+    // url_resolver
+    //   struct: url_produce's producer for d_net_url_resolve, over a base and a
+    // reference.
     struct url_resolver
     {
         url_resolver(
@@ -341,9 +399,13 @@ NS_INTERNAL
         const ::dj_net_url* reference;
     };
 
+    // url_normalizer
+    //   struct: url_produce's producer for d_net_url_normalize, over a URL's
+    // parts.
     struct url_normalizer
     {
-        explicit url_normalizer(
+        explicit
+        url_normalizer(
             const ::dj_net_url* _parts
         )
             : parts(_parts)
@@ -364,6 +426,9 @@ NS_INTERNAL
         const ::dj_net_url* parts;
     };
 
+    // url_encoder
+    //   struct: url_produce's producer for d_net_url_encode, over raw text and
+    // the part it is for.
     struct url_encoder
     {
         url_encoder(
@@ -391,9 +456,12 @@ NS_INTERNAL
         dj_net_url_part part;
     };
 
+    // url_decoder
+    //   struct: url_produce's producer for d_net_url_decode, over encoded text.
     struct url_decoder
     {
-        explicit url_decoder(
+        explicit
+        url_decoder(
             ::dj_pack_text _text
         )
             : text(_text)
@@ -468,8 +536,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    url&
-    operator=(
+    url& operator=(
         const url& _other
     )
     {
@@ -482,8 +549,7 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    url&
-    operator=(
+    url& operator=(
         url&& _other
     ) D_NOEXCEPT
     {
@@ -502,7 +568,8 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    ~url() {}
+    ~url()
+    {}
 
     /**
      * @brief Exchanges two urls' texts and parts.
@@ -513,7 +580,7 @@ public:
      */
     void swap(
         url& _other
-    )
+    ) D_NOEXCEPT
     {
         const char* const mine   = m_text.data();
         const char* const theirs = _other.m_text.data();
@@ -532,90 +599,107 @@ public:
 
     // the text, whole and by component; absent components are empty views,
     // told from empty present ones by the has_ accessors
-    D_NODISCARD const std::string& str() const D_NOEXCEPT
+    D_NODISCARD
+    const std::string& str() const D_NOEXCEPT
     {
         return m_text;
     }
 
-    D_NODISCARD view_type scheme() const D_NOEXCEPT
+    D_NODISCARD
+    view_type scheme() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.scheme);
     }
 
-    D_NODISCARD view_type userinfo() const D_NOEXCEPT
+    D_NODISCARD
+    view_type userinfo() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.userinfo);
     }
 
-    D_NODISCARD view_type host() const D_NOEXCEPT
+    D_NODISCARD
+    view_type host() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.host);
     }
 
-    D_NODISCARD view_type port_text() const D_NOEXCEPT
+    D_NODISCARD
+    view_type port_text() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.port_text);
     }
 
-    D_NODISCARD view_type path() const D_NOEXCEPT
+    D_NODISCARD
+    view_type path() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.path);
     }
 
-    D_NODISCARD view_type query() const D_NOEXCEPT
+    D_NODISCARD
+    view_type query() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.query);
     }
 
-    D_NODISCARD view_type fragment() const D_NOEXCEPT
+    D_NODISCARD
+    view_type fragment() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.fragment);
     }
 
     // presence, kind, and port
-    D_NODISCARD bool has_authority() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_authority() const D_NOEXCEPT
     {
         return m_parts.has_authority;
     }
 
-    D_NODISCARD bool has_userinfo() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_userinfo() const D_NOEXCEPT
     {
         return m_parts.has_userinfo;
     }
 
-    D_NODISCARD bool has_port() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_port() const D_NOEXCEPT
     {
         return m_parts.has_port;
     }
 
-    D_NODISCARD bool has_query() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_query() const D_NOEXCEPT
     {
         return m_parts.has_query;
     }
 
-    D_NODISCARD bool has_fragment() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_fragment() const D_NOEXCEPT
     {
         return m_parts.has_fragment;
     }
 
-    D_NODISCARD bool is_absolute() const D_NOEXCEPT
+    D_NODISCARD
+    bool is_absolute() const D_NOEXCEPT
     {
         return ::d_net_url_is_absolute(&m_parts);
     }
 
-    D_NODISCARD url_host::value host_kind() const D_NOEXCEPT
+    D_NODISCARD
+    url_host::value host_kind() const D_NOEXCEPT
     {
         return from_c(m_parts.host_kind);
     }
 
     // port - the explicit port, or 0; effective_port - that, or else the
     // scheme's default; is_tls - whether the scheme begins with TLS
-    D_NODISCARD port_type port() const D_NOEXCEPT
+    D_NODISCARD
+    port_type port() const D_NOEXCEPT
     {
         return m_parts.port;
     }
 
-    D_NODISCARD port_type effective_port() const D_NOEXCEPT
+    D_NODISCARD
+    port_type effective_port() const D_NOEXCEPT
     {
         return ( (m_parts.has_port) &&
                  (m_parts.port_text.length > 0u) )
@@ -623,13 +707,15 @@ public:
                    : ::d_net_url_default_port(m_parts.scheme);
     }
 
-    D_NODISCARD bool is_tls() const D_NOEXCEPT
+    D_NODISCARD
+    bool is_tls() const D_NOEXCEPT
     {
         return ::d_net_url_scheme_is_tls(m_parts.scheme);
     }
 
     // the C parse, for calls into the C foundation
-    D_NODISCARD const ::dj_net_url& c_url() const D_NOEXCEPT
+    D_NODISCARD
+    const ::dj_net_url& c_url() const D_NOEXCEPT
     {
         return m_parts;
     }
@@ -641,7 +727,9 @@ public:
      * @return the url; or the error and the offset of the first character
      *         refused, with the empty reference as the url.
      */
-    D_NODISCARD static url_result parse(
+    D_NODISCARD
+    static
+    url_result parse(
         std::string _text
     );
 
@@ -651,7 +739,8 @@ public:
      * @param[in] _reference  the reference to resolve.
      * @return the target; or url_error::base when this url is relative.
      */
-    D_NODISCARD url_result resolve(
+    D_NODISCARD
+    url_result resolve(
         const url& _reference
     ) const;
 
@@ -660,7 +749,8 @@ public:
      *
      * @return the normalized url.
      */
-    D_NODISCARD url_result normalized() const;
+    D_NODISCARD
+    url_result normalized() const;
 
 private:
     std::string  m_text;
@@ -740,7 +830,8 @@ struct url_result
           position(0u)
     {}
 
-    D_NODISCARD bool ok() const D_NOEXCEPT
+    D_NODISCARD
+    bool ok() const D_NOEXCEPT
     {
         return (error == url_error::none);
     }
@@ -759,7 +850,8 @@ struct url_text_result
           error(url_error::none)
     {}
 
-    D_NODISCARD bool ok() const D_NOEXCEPT
+    D_NODISCARD
+    bool ok() const D_NOEXCEPT
     {
         return (error == url_error::none);
     }
@@ -775,6 +867,12 @@ struct url_text_result
 // 3.1    Parsing
 //------------------------------------------------------------------------------
 // url::parse - the text moved into the url, and parsed where it now lives
+/**
+ * @brief Moves the text into a url, and parses it where it now lives.
+ *
+ * @param[in] _text  the text.
+ * @return the url, or the error that refused the text.
+ */
 inline
 url_result url::parse(
     std::string _text
@@ -805,6 +903,13 @@ url_result url::parse(
 //------------------------------------------------------------------------------
 // url::resolve - the target's text produced by the C resolver, then parsed
 // as a url of its own
+/**
+ * @brief Resolves a reference against this url, as the C resolver does, and
+ *        parses the target.
+ *
+ * @param[in] _reference  the reference.
+ * @return the target, or the error that stopped the resolution.
+ */
 inline
 url_result url::resolve(
     const url& _reference
@@ -852,7 +957,10 @@ url_result url::normalized() const
 //------------------------------------------------------------------------------
 // url_encode - raw bytes encoded for a component; a url_part is always a
 // valid part, so only the buffer's size can intervene, and never fatally
-D_NODISCARD inline std::string url_encode(
+D_NODISCARD
+inline
+std::string
+url_encode(
     const std::string& _raw,
     url_part::value    _part
 )
@@ -875,7 +983,10 @@ D_NODISCARD inline std::string url_encode(
  * @return the decoded bytes, which may hold NULs; or url_error::percent
  *         for a malformed escape, with no text.
  */
-D_NODISCARD inline url_text_result url_decode(
+D_NODISCARD
+inline
+url_text_result
+url_decode(
     const std::string& _text
 )
 {
@@ -891,14 +1002,20 @@ D_NODISCARD inline url_text_result url_decode(
 // 3.4    Schemes and endpoints
 //------------------------------------------------------------------------------
 // url_default_port, url_scheme_is_tls - net_url.h's, for a scheme string
-D_NODISCARD inline port_type url_default_port(
+D_NODISCARD
+inline
+port_type
+url_default_port(
     const std::string& _scheme
 ) D_NOEXCEPT
 {
     return ::d_net_url_default_port(internal::url_pack(_scheme));
 }
 
-D_NODISCARD inline bool url_scheme_is_tls(
+D_NODISCARD
+inline
+bool
+url_scheme_is_tls(
     const std::string& _scheme
 ) D_NOEXCEPT
 {
@@ -915,7 +1032,10 @@ D_NODISCARD inline bool url_scheme_is_tls(
  *         no reachable host: no authority or host, an IPvFuture address, a
  *         non-ASCII name, or no port.
  */
-D_NODISCARD inline io_error::value url_endpoint(
+D_NODISCARD
+inline
+io_error::value
+url_endpoint(
     const url& _url,
     endpoint&  _out
 )
@@ -967,7 +1087,11 @@ struct url_scheme
 // 4.1.2
 // to_string(url_scheme)
 //   function: the lowercase scheme token (e.g. "https"); "" when unknown.
-D_NODISCARD inline D_CONSTEXPR_CPP14 const char* to_string(
+D_NODISCARD
+inline
+D_CONSTEXPR_CPP14
+const char*
+to_string(
     url_scheme::value _scheme
 )
 {
@@ -991,7 +1115,10 @@ D_NODISCARD inline D_CONSTEXPR_CPP14 const char* to_string(
 // scheme_from_string
 //   function: maps a (case-insensitive) scheme token to a url_scheme, or
 // url_scheme::unknown when unrecognized.
-D_NODISCARD inline url_scheme::value scheme_from_string(
+D_NODISCARD
+inline
+url_scheme::value
+scheme_from_string(
     const std::string& _scheme
 )
 {
@@ -1029,7 +1156,11 @@ D_NODISCARD inline url_scheme::value scheme_from_string(
 // 4.1.4
 // is_secure
 //   function: whether a scheme implies transport security (TLS).
-D_NODISCARD inline D_CONSTEXPR_CPP14 bool is_secure(
+D_NODISCARD
+inline
+D_CONSTEXPR_CPP14
+bool
+is_secure(
     url_scheme::value _scheme
 )
 {
@@ -1042,7 +1173,11 @@ D_NODISCARD inline D_CONSTEXPR_CPP14 bool is_secure(
 // default_port
 //   function: the well-known default port for a scheme, or 0 when the scheme
 // has no network port (e.g. file/data) or is unknown.
-D_NODISCARD inline D_CONSTEXPR_CPP14 port_type default_port(
+D_NODISCARD
+inline
+D_CONSTEXPR_CPP14
+port_type
+default_port(
     url_scheme::value _scheme
 )
 {
@@ -1068,15 +1203,24 @@ D_NODISCARD inline D_CONSTEXPR_CPP14 port_type default_port(
 // is_unreserved
 //   function: whether a byte is an RFC 3986 "unreserved" character
 // (ALPHA / DIGIT / '-' / '.' / '_' / '~') and thus never percent-encoded.
-D_NODISCARD inline D_CONSTEXPR bool is_unreserved(
+D_NODISCARD
+inline
+D_CONSTEXPR
+bool
+is_unreserved(
     char _c
 )
 {
-    return ( ( (_c >= 'A') && (_c <= 'Z') ) ||
-             ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= '0') && (_c <= '9') ) ||
-             (_c == '-') || (_c == '.')     ||
-             (_c == '_') || (_c == '~') );
+    return ( ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) ||
+             (_c == '-')     ||
+             (_c == '.')     ||
+             (_c == '_')     ||
+             (_c == '~') );
 }
 
 // 4.2.2
@@ -1085,7 +1229,10 @@ D_NODISCARD inline D_CONSTEXPR bool is_unreserved(
 // is not "unreserved" as %XX (uppercase): net_url.hpp's url_encode for a
 // component. Suitable for a single URL component (path segment, query
 // key/value).
-D_NODISCARD inline std::string percent_encode(
+D_NODISCARD
+inline
+std::string
+percent_encode(
     const std::string& _input
 )
 {
@@ -1099,7 +1246,10 @@ D_NODISCARD inline std::string percent_encode(
 // A '+' becomes a space only when `_plus_as_space` is true (the
 // application/x-www-form-urlencoded convention). Malformed escapes are copied
 // through verbatim.
-D_NODISCARD inline std::string percent_decode(
+D_NODISCARD
+inline
+std::string
+percent_decode(
     const std::string& _input,
     bool               _plus_as_space = false
 )
@@ -1114,12 +1264,14 @@ D_NODISCARD inline std::string percent_decode(
     {
         const char c = _input[i];
 
-        if ( (c == '%') && ((i + 2) < _input.size()) )
+        if ( (c == '%')                &&
+             ((i + 2) < _input.size()) )
         {
             const int hi = ::d_net_hex_value(_input[i + 1]);
             const int lo = ::d_net_hex_value(_input[i + 2]);
 
-            if ( (hi >= 0) && (lo >= 0) )
+            if ( (hi >= 0) &&
+                 (lo >= 0) )
             {
                 result.push_back(static_cast<char>((hi << 4) | lo));
                 i += 3;
@@ -1128,7 +1280,8 @@ D_NODISCARD inline std::string percent_decode(
             }
         }
 
-        if (_plus_as_space && (c == '+'))
+        if ( (_plus_as_space) &&
+             (c == '+') )
         {
             result.push_back(' ');
         }
@@ -1158,7 +1311,10 @@ typedef std::vector<query_param> query_list;
 // encode_query
 //   function: serializes query parameters into an encoded query string
 // ("k1=v1&k2=v2"), percent-encoding each key and value. No leading '?'.
-D_NODISCARD inline std::string encode_query(
+D_NODISCARD
+inline
+std::string
+encode_query(
     const query_list& _params
 )
 {
@@ -1185,7 +1341,10 @@ D_NODISCARD inline std::string encode_query(
 //   function: splits an encoded query string (with or without a leading '?')
 // into decoded key/value pairs. A parameter with no '=' yields an empty value;
 // '+' is decoded as space (form convention).
-D_NODISCARD inline query_list parse_query(
+D_NODISCARD
+inline
+query_list
+parse_query(
     const std::string& _query
 )
 {
@@ -1194,7 +1353,8 @@ D_NODISCARD inline query_list parse_query(
     std::size_t start = 0;
 
     // skip an optional leading '?'
-    if ( (!_query.empty()) && (_query[0] == '?') )
+    if ( (!_query.empty())  &&
+         (_query[0] == '?') )
     {
         start = 1;
     }
@@ -1266,8 +1426,7 @@ struct url_parts
           path(),
           query(),
           fragment()
-    {
-    }
+    {}
 };
 
 NS_INTERNAL
@@ -1275,7 +1434,10 @@ NS_INTERNAL
     // 4.3.2
     // internal::url_text
     //   function: a parsed URL's view as a string; an absent part is empty.
-    D_NODISCARD inline std::string url_text(
+    D_NODISCARD
+    inline
+    std::string
+    url_text(
         ::dj_pack_text _view
     )
     {
@@ -1294,7 +1456,10 @@ NS_END  // internal
 // userinfo and ports read as the RFC has them. False, with `_out`
 // unchanged, for a text that does not parse, a relative reference, or a
 // URL without an authority.
-D_NODISCARD inline bool split_url(
+D_NODISCARD
+inline
+bool
+split_url(
     const std::string& _url,
     url_parts&         _out
 )
@@ -1328,4 +1493,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_NET_URL_HPP
+#endif  // DJINTERP_NET_URL_HPP

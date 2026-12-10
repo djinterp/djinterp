@@ -31,7 +31,7 @@ namespace dt = ::djinterp::test;
 static
 int run_free_suite()
 {
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "parser_free";
     mod.descriptor = "parser/free.hpp";
 
@@ -40,11 +40,11 @@ int run_free_suite()
     mod.blocks.push_back(free_selective_block());
     mod.blocks.push_back(free_crossstratum_block());
 
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("free_tests_report.pdf"));
-    opts.set<dt::test_option::split>(dt::DTestOutputSplit::whole_run);
-    opts.set<dt::test_option::pack>(dt::DTestOutputPack::none);
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("free_tests_report.pdf"));
+    opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
+    opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 
     return dt::run_module(
         mod,

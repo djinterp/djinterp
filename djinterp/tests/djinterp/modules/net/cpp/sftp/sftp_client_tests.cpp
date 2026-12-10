@@ -15,11 +15,10 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <cstdlib>  // std::exit
 #include <cstring>  // std::memcmp, std::memset
 #include <string>   // std::string
@@ -33,14 +32,16 @@
 #include <unistd.h>      // fork, dup2, execl, close
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // net::connection
-#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"   // sftp::client
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"     // socket_connection
+#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"  // sftp::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // socket_connection
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
 // they compile to nothing, and the tests with them
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+// std
 #include <type_traits>  // std::is_same
 #endif
 
@@ -48,37 +49,18 @@
 namespace net  = djinterp::net;
 namespace sftp = djinterp::net::sftp;
 
-static int g_fail   = 0;
-static int g_checks = 0;
-
-/*
-tests_sftp_client_check
-  Counts one check, and names it when it fails.
-*/
-static
-void tests_sftp_client_check(
-    bool        _ok,
-    const char* _text
-)
-{
-    g_checks++;
-
-    // a failed check says which
-    if (!_ok)
-    {
-        g_fail++;
-        std::printf("FAIL: %s\n",
-                    _text);
-    }
-
-    return;
-}
-
 // D_TESTS_SFTP_CLIENT_CHECK
-//   macro: one check, its condition's text naming it when it fails.
-#define D_TESTS_SFTP_CLIENT_CHECK(c) tests_sftp_client_check((c), #c)
+//   macro: one check, recorded in the test DTest is running; its
+// condition's text names it when it fails.
+#define D_TESTS_SFTP_CLIENT_CHECK(c)                                           \
+    (void)d_test_suite_require(((c) ? true : false),                           \
+                               #c,                                             \
+                               __FILE__,                                       \
+                               __LINE__)
 
-// the child server, and our end of the socket pair its stdin and stdout are
+// child
+//   struct: the child server, and our end of the socket pair its stdin and
+// stdout are.
 struct child
 {
     pid_t pid;
@@ -93,11 +75,12 @@ spawn
 of a socket pair; false where it is not installed.
 */
 static
-bool spawn(
+bool
+spawn(
     child& _child
 )
 {
-    int pair[2];
+    int pair[2] = {};
     if (::socketpair(AF_UNIX,
                      SOCK_STREAM,
                      0,
@@ -132,7 +115,8 @@ reap
   The server exits at the end of its input, once our end is closed.
 */
 static
-void reap(
+void
+reap(
     child& _child
 )
 {
@@ -144,29 +128,39 @@ void reap(
     return;
 }
 
-// a connection whose reads fail as told - io_error::none ends the stream -
-// and whose writes all succeed; it counts its closes
+// failing
+//   class: a connection whose reads fail as told - io_error::none ends the
+// stream - and whose writes all succeed; it counts its closes.
 class failing : public net::connection
 {
-  public:
-    explicit failing(net::io_error::value _error) : m_error(_error), m_closes(0)
-    {
-    }
+public:
+    explicit
+    failing(
+        net::io_error::value _error
+    )
+        : m_error(_error),
+          m_closes(0)
+    {}
 
     net::io_result read(
-        void*,
-        std::size_t
+        void*       _buffer,
+        std::size_t _capacity
     ) D_OVERRIDE
     {
+        (void)_buffer;
+        (void)_capacity;
+
         return net::io_result(0u,
                               m_error);
     }
 
     net::io_result write(
-        const void*,
+        const void* _data,
         std::size_t _size
     ) D_OVERRIDE
     {
+        (void)_data;
+
         return net::io_result(_size,
                               net::io_error::none);
     }
@@ -179,6 +173,8 @@ class failing : public net::connection
     void close() D_OVERRIDE
     {
         m_closes++;
+
+        return;
     }
 
     int closes() const
@@ -186,18 +182,25 @@ class failing : public net::connection
         return m_closes;
     }
 
-  private:
+private:
     net::io_error::value m_error;
     int                  m_closes;
 };
 
 /*
-t_failing
-  A stream that fails beneath the client: the error, net_error() behind it, no
-SSH status without a channel, and the connection left to its owner.
+tests_sftp_client_failing
+  A failing stream: the client over a stream that fails beneath it.
+  Tests the following:
+  - a stream timing out: TRANSPORT, net_error() TIMED_OUT, no SSH status without
+    a channel, and the client closed
+  - a stream ended CONNECTION_LOST with CLOSED, and one reset CONNECTION_LOST
+    with CONNECTION_RESET
+  - no connection refused as an argument
+  - each connection left to its owner, never closed
 */
 static
-void t_failing(void)
+bool
+tests_sftp_client_failing(void)
 {
     failing                   timed(net::io_error::timed_out);
     failing                   ended(net::io_error::none);
@@ -224,57 +227,70 @@ void t_failing(void)
                                (ended.closes() == 0) &&
                                (reset.closes() == 0) );
 
-    return;
+    return true;
 }
 
-// a functor sink: counts and compares against the expected bytes
+// compare
+//   struct: a sink, as a function object: counts the bytes, and compares them
+// with the expected ones.
 struct compare
 {
     const std::string* expected;
     std::size_t        at;
     bool               same;
 
-    explicit compare(const std::string& _expected)
-        : expected(&_expected), at(0u), same(true)
-    {
-    }
+    explicit
+    compare(
+        const std::string& _expected
+    )
+        : expected(&_expected),
+          at(0u),
+          same(true)
+    {}
 
     sftp::error::value operator()(
         const char* _data,
         std::size_t _size
     )
     {
-        same = same && (at + _size <= expected->size()) &&
-               std::memcmp(expected->data() + at,
-                           _data,
-                           _size) == 0;
+        same = ( (same)                           &&
+                 (at + _size <= expected->size()) &&
+                 (std::memcmp(expected->data() + at,
+                              _data,
+                              _size) == 0) );
         at += _size;
 
         return sftp::error::none;
     }
 };
 
-// a directory walker that looks for one name
+// finder
+//   struct: a directory walker that looks for one name, and counts the entries.
 struct finder
 {
     const char* wanted;
     bool        found;
     int         entries;
 
-    explicit finder(const char* _wanted)
-        : wanted(_wanted), found(false), entries(0)
-    {
-    }
+    explicit
+    finder(
+        const char* _wanted
+    )
+        : wanted(_wanted),
+          found(false),
+          entries(0)
+    {}
 
     sftp::error::value operator()(
         const sftp::name& _entry
     )
     {
         entries++;
-        found = found || (_entry.filename.length == std::strlen(wanted) &&
-                          std::memcmp(_entry.filename.data,
-                                      wanted,
-                                      _entry.filename.length) == 0);
+        found = ( (found)                                        ||
+                  ( (_entry.filename.length == std::strlen(wanted)) &&
+                    (std::memcmp(_entry.filename.data,
+                                 wanted,
+                                 _entry.filename.length) == 0) ) );
 
         return sftp::error::none;
     }
@@ -282,13 +298,13 @@ struct finder
 
 /*
 t_session
-  A whole session against the real server: a file opened, written, read back
-and stat'ed; realpath, a symlink and readlink; a rename, a listing, get, and
-the removals. It runs past 75 lines because the one session runs through
-every check.
+  A whole session against the real server: a file opened, written, read back and
+stat'ed; realpath, a symlink and readlink; a rename, a listing, get, and the
+removals.
 */
 static
-void t_session(
+void
+t_session(
     sftp::client&      _c,
     const std::string& _dir
 )
@@ -345,8 +361,8 @@ void t_session(
                      NULL,
                      h) ==
         sftp::error::none);
-    char        buffer[32];
-    std::size_t got = 0u;
+    char        buffer[32] = {};
+    std::size_t got        = 0u;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.read(h,
                                         7u,
                                         buffer,
@@ -499,32 +515,29 @@ void t_session(
 }
 
 /*
-main
-  Runs every test, then prints the count; the exit status is whether any check
-failed.
+tests_sftp_client_server
+  OpenSSH's sftp-server, a child over a socket pair.
+  Tests the following:
+  - skipped where sftp-server is not installed
+  - the client opening over the adapter, version 3
+  - t_session's whole session in a fresh directory
+  - close leaving the connection to its owner, still open
 */
-int main(void)
+static
+bool
+tests_sftp_client_server(void)
 {
-    ::signal(SIGPIPE,
-             SIG_IGN);
-    t_failing();
+    // with no server there is nothing to open
     if (::access(SERVER,
                  X_OK) != 0)
     {
-        std::printf("server skipped: %s not found\n",
-                    SERVER);
-        std::printf("%d checks, %d failures (%s)\n",
-                    g_checks,
-                    g_fail,
-                    D_ENV_LANG_CPP_STANDARD_NAME);
-
-        return g_fail != 0;
+        D_TEST_SKIP("sftp-server is not installed");
     }
 
     char        pattern[] = "/tmp/sftp_cpp_XXXXXX";
     const char* made      = ::mkdtemp(pattern);
     D_TESTS_SFTP_CLIENT_CHECK(made != NULL);
-    char              resolved[4096];
+    char              resolved[4096] = {};
     const std::string dir =
         (made && ::realpath(made,
                             resolved)) ? resolved : "";
@@ -542,7 +555,8 @@ int main(void)
         D_TESTS_SFTP_CLIENT_CHECK(c.open(adapter.get()) == sftp::error::none);
         D_TESTS_SFTP_CLIENT_CHECK( (c.is_open()) &&
                                    (c.version() == 3u) );
-        if (c.is_open() && !dir.empty())
+        if ( (c.is_open())  &&
+             (!dir.empty()) )
         {
             t_session(c,
                       dir);
@@ -555,25 +569,102 @@ int main(void)
     reap(server);
     ::rmdir(dir.c_str());
 
-    std::printf("%d checks, %d failures (%s)\n",
-                g_checks,
-                g_fail,
-                D_ENV_LANG_CPP_STANDARD_NAME);
+    return true;
+}
 
-    return g_fail != 0;
+/*
+main
+  Ignores SIGPIPE for the socket pair, then runs the tests through DTest,
+which reports each test and the tally; the title names the C++ standard.
+*/
+int
+main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    static const struct dj_test_case_spec   ROWS[]     =
+    {
+        D_TEST_CASE(tests_sftp_client_failing,
+                    "a failing stream"),
+        D_TEST_CASE(tests_sftp_client_server,
+                    "OpenSSH's sftp-server")
+    };
+    static const struct dj_test_block_spec  BLOCKS[]   =
+    {
+        { "sftp_client",
+          "net/sftp/sftp.hpp over a failing stream and the real server",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE     =
+    {
+        "cpp_net_sftp",
+        "the SFTP C++ client",
+        BLOCKS,
+        1u
+    };
+    const struct dj_test_module_spec*       modules[1] = { &MODULE };
+
+    ::signal(SIGPIPE,
+             SIG_IGN);
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] sftp C++ client tests, "
+                              D_ENV_LANG_CPP_STANDARD_NAME,
+                              modules,
+                              1u);
 }
 
 #else
 
 /*
-main
+tests_sftp_client_without_int64
   Below the 64-bit floor the clients compile to nothing, and so do the tests.
+  Tests the following:
+  - one test, skipped, saying why
 */
-int main(void)
+static
+bool
+tests_sftp_client_without_int64(void)
 {
-    std::printf("no 64-bit integer type: nothing to test\n");
+    D_TEST_SKIP("no 64-bit integer type: nothing to test");
+}
 
-    return 0;
+/*
+main
+  Runs that one test through DTest.
+*/
+int
+main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    static const struct dj_test_case_spec   ROWS[]     =
+    {
+        D_TEST_CASE(tests_sftp_client_without_int64,
+                    "int64")
+    };
+    static const struct dj_test_block_spec  BLOCKS[]   =
+    {
+        { "sftp_client", "the SFTP C++ client", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE     =
+    {
+        "cpp_net_sftp",
+        "the SFTP C++ client, without a 64-bit integer type",
+        BLOCKS,
+        1u
+    };
+    const struct dj_test_module_spec*       modules[1] = { &MODULE };
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] sftp C++ client tests",
+                              modules,
+                              1u);
 }
 
 #endif  // D_INTERNAL_NET_HAS_INT64

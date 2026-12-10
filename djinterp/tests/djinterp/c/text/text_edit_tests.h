@@ -39,23 +39,98 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Lifecycle
 //------------------------------------------------------------------------------
-bool d_tests_text_edit_new(void);
-bool d_tests_text_edit_clear(void);
+/**
+ * @brief Tests a new set.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_new(void);
+
+/**
+ * @brief Tests clearing.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_clear(void);
 
 // 1.2    Changes
 //------------------------------------------------------------------------------
-bool d_tests_text_edit_overlaps(void);
-bool d_tests_text_edit_touching(void);
-bool d_tests_text_edit_bad_arguments(void);
+/**
+ * @brief Tests overlapping changes.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_overlaps(void);
+
+/**
+ * @brief Tests changes that touch without overlapping.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_touching(void);
+
+/**
+ * @brief Tests changes no caller should make: refused as D_TEXT_EDIT_INVALID,
+ *        never as an overlap, and nothing kept.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_bad_arguments(void);
 
 // 1.3    Applying
 //------------------------------------------------------------------------------
-bool d_tests_text_edit_apply_none(void);
-bool d_tests_text_edit_apply_kinds(void);
-bool d_tests_text_edit_apply_order(void);
-bool d_tests_text_edit_apply_between(void);
-bool d_tests_text_edit_apply_past_end(void);
-bool d_tests_text_edit_apply_again(void);
+/**
+ * @brief Tests nothing to apply.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_none(void);
+
+/**
+ * @brief Tests the three kinds of change.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_kinds(void);
+
+/**
+ * @brief Tests the order changes apply in.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_order(void);
+
+/**
+ * @brief Tests the hook between a change's text and the text beside it.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_between(void);
+
+/**
+ * @brief Tests a change past the text.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_past_end(void);
+
+/**
+ * @brief Tests the changes outlive an apply.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_edit_apply_again(void);
 
 
 //==============================================================================
@@ -138,8 +213,11 @@ static const struct dj_test_module_spec d_tests_text_edit_module =
     sizeof(d_tests_text_edit_blocks) / sizeof(d_tests_text_edit_blocks[0])
 };
 
-// d_tests_text_edit_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_edit_spec(void)

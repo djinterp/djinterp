@@ -39,24 +39,30 @@ namespace
 
 // BASES
 //   constant: the names a new symbol takes, by its definition, in
-// def_kind's order.
+// DDefKind's order.
 const char* const BASES[DEF_KIND_COUNT] = {
     "FLAG", "FIELD", "VALUE", "VALUE", "COMBINED", "MACRO" };
 
-/*
-judge
-  The row judged in the copy, resolved: nowhere to be found is nowhere to
-put it; a symbol's macro name must be a C identifier and no other symbol's.
-The issues the copy finds with the row go with it.
-*/
-void judge(
-    trial& _trial
+/**
+ * @brief Judges the row tried in the copy, resolved.
+ *
+ * @param[in,out] _trial  the trial.
+ *
+ * The row judged in the copy, resolved: nowhere to be found is nowhere to put
+ * it; a symbol's macro name must be a C identifier and no other symbol's. The
+ * issues the copy finds with the row go with it.
+ */
+void
+judge(
+    DTrial& _trial
 )
 {
-    const resolved_row* found = _trial.named.find(_trial.added);
+    const DResolvedRow* found = _trial.named.find(_trial.added);
 
-    for (const issue& each : _trial.named.issues)
+    // each issue the resolution found
+    for (const DIssue& each : _trial.named.issues)
     {
+        // an issue of the new row's
         if (each.row == _trial.added)
         {
             _trial.issues.push_back(each);
@@ -73,11 +79,12 @@ void judge(
     }
 
     // a group's name is in no macro name
-    if (found->kind != row_kind::symbol)
+    if (found->kind != DRowKind::symbol)
     {
         return;
     }
 
+    // its full name is not a C identifier
     if (!is_identifier(found->full))
     {
         _trial.refused = "'" + found->full + "' is not a C identifier";
@@ -85,10 +92,12 @@ void judge(
         return;
     }
 
-    for (const resolved_row& each : _trial.named.rows)
+    // each symbol, for one of the same name
+    for (const DResolvedRow& each : _trial.named.rows)
     {
-        if ( (each.id != _trial.added)        &&
-             (each.kind == row_kind::symbol)  &&
+        // another symbol already has the name
+        if ( (each.id != _trial.added)       &&
+             (each.kind == DRowKind::symbol) &&
              (each.full == found->full) )
         {
             _trial.refused = found->full + " is already another symbol's "
@@ -101,27 +110,36 @@ void judge(
     return;
 }
 
-/*
-shown_places
-  Where each row is shown, by its id, with the grid sorting by a key: the
-sheet copied, its sort set, and display_order's places read off.
-*/
-std::map<int, std::size_t> shown_places(
-    const sheet& _sheet,
-    sort_key     _key,
-    bool         _descending
+/**
+ * @brief Says where each row is shown, by its id, with the grid sorting by a
+ *        key.
+ *
+ * @param[in] _sheet       the sheet.
+ * @param[in] _key         the key.
+ * @param[in] _descending  whether the sort is descending.
+ * @return each row's place, by its id.
+ *
+ * Where each row is shown, by its id, with the grid sorting by a key: the sheet
+ * copied, its sort set, and display_order's places read off.
+ */
+std::map<int, std::size_t>
+shown_places(
+    const DSheet& _sheet,
+    DSortKey      _key,
+    bool          _descending
 )
 {
-    sheet shown = _sheet;
+    DSheet shown = _sheet;
 
     shown.grid.sort_by         = _key;
     shown.grid.sort_descending = _descending;
 
-    const resolution               named = resolve(shown);
+    const DResolution              named = resolve(shown);
     const std::vector<std::size_t> order = display_order(shown,
                                                          named);
     std::map<int, std::size_t>     place;
 
+    // each row's place in the order shown
     for (std::size_t i = 0; i < order.size(); ++i)
     {
         place[named.rows[order[i]].id] = i;
@@ -130,37 +148,42 @@ std::map<int, std::size_t> shown_places(
     return place;
 }
 
-/*
-holds_rows
-  Whether a parent can take a row: the sheet's own rows, a group or a range,
-or a symbol, beside which insert_row puts it.
-*/
-bool holds_rows(
-    const sheet& _sheet,
-    int          _parent
+/**
+ * @brief Whether a row can be inserted under a parent.
+ *
+ * @param[in] _sheet   the sheet.
+ * @param[in] _parent  the parent's id; 0 for the sheet's own rows.
+ * @return `true` for the sheet itself, or for any row it has: a group or a
+ *         range takes the row, and insert_row puts it beside a symbol.
+ */
+bool
+holds_rows(
+    const DSheet& _sheet,
+    int           _parent
 )
 {
     return ( (_parent == 0) ||
-             (find_row(_sheet, _parent) != nullptr) );
+             (find_row(_sheet,
+                       _parent) != nullptr) );
 }
 
 }  // anonymous namespace
-
 
 /*
 unique_name
   Every row's own name gathered once, then the first of _base, _base_2,
 _base_3 that none has.
 */
-std::string unique_name(
-    const sheet&       _sheet,
+std::string
+unique_name(
+    const DSheet&      _sheet,
     const std::string& _base
 )
 {
     std::vector<std::string> taken;
 
     walk(_sheet,
-         [&taken](const row& _row, const row&, int)
+         [&taken](const DRow& _row, const DRow&, int)
          {
              taken.push_back(_row.name);
          });
@@ -168,9 +191,12 @@ std::string unique_name(
     std::string name  = _base;
     int         count = 1;
 
-    while (std::find(taken.begin(), taken.end(), name) != taken.end())
+    // taken: the next number
+    while (std::find(taken.begin(),
+                     taken.end(),
+                     name) != taken.end())
     {
-        name = _base + "_" + format_dec(static_cast<u64>(++count));
+        name = _base + "_" + format_dec(static_cast<DU64>(++count));
     }
 
     return name;
@@ -180,10 +206,11 @@ std::string unique_name(
 fresh_name
   The kind's base, made unique.
 */
-std::string fresh_name(
-    const sheet& _sheet,
-    row_kind     _kind,
-    def_kind     _def
+std::string
+fresh_name(
+    const DSheet& _sheet,
+    DRowKind      _kind,
+    DDefKind      _def
 )
 {
     const int index = std::clamp(static_cast<int>(_def),
@@ -191,7 +218,7 @@ std::string fresh_name(
                                  DEF_KIND_COUNT - 1);
 
     return unique_name(_sheet,
-                       (_kind == row_kind::group)
+                       (_kind == DRowKind::group)
                            ? std::string("Group")
                            : std::string(BASES[index]));
 }
@@ -200,17 +227,19 @@ std::string fresh_name(
 range_choices
   The ranges, in the tree's order.
 */
-std::vector<int> range_choices(
-    const sheet& _sheet
+std::vector<int>
+range_choices(
+    const DSheet& _sheet
 )
 {
     std::vector<int> ids;
 
     walk(_sheet,
-         [&ids](const row& _row, const row&, int)
+         [&ids](const DRow& _row, const DRow&, int)
          {
-             if ( (_row.kind == row_kind::symbol) &&
-                  (_row.def == def_kind::range) )
+             // a range
+             if ( (_row.kind == DRowKind::symbol) &&
+                  (_row.def == DDefKind::range) )
              {
                  ids.push_back(_row.id);
              }
@@ -223,15 +252,17 @@ std::vector<int> range_choices(
 container_choices
   The sheet's own rows, then each row that can contain others.
 */
-std::vector<int> container_choices(
-    const sheet& _sheet
+std::vector<int>
+container_choices(
+    const DSheet& _sheet
 )
 {
     std::vector<int> ids = { 0 };
 
     walk(_sheet,
-         [&ids](const row& _row, const row&, int)
+         [&ids](const DRow& _row, const DRow&, int)
          {
+             // a row that can hold others
              if (can_contain(_row))
              {
                  ids.push_back(_row.id);
@@ -245,15 +276,16 @@ std::vector<int> container_choices(
 place_bit
   next_free_bit, and where it finds none, the range's own lowest bit.
 */
-int place_bit(
-    const sheet& _sheet,
-    int          _parent
+int
+place_bit(
+    const DSheet& _sheet,
+    int           _parent
 )
 {
-    const int  free   = next_free_bit(_sheet,
-                                      _parent);
-    const row* holder = find_row(_sheet,
-                                 _parent);
+    const int   free   = next_free_bit(_sheet,
+                                       _parent);
+    const DRow* holder = find_row(_sheet,
+                                  _parent);
 
     // a bit free
     if (free >= 0)
@@ -262,7 +294,7 @@ int place_bit(
     }
 
     return ( (holder != nullptr) &&
-             (holder->kind == row_kind::symbol) )
+             (holder->kind == DRowKind::symbol) )
            ? holder->lsb
            : 0;
 }
@@ -271,14 +303,15 @@ int place_bit(
 try_insert
   The copy, the row in it, the copy resolved and the row judged.
 */
-trial try_insert(
-    const sheet& _sheet,
-    int          _parent,
-    int          _index,
-    const row&   _row
+DTrial
+try_insert(
+    const DSheet& _sheet,
+    int           _parent,
+    int           _index,
+    const DRow&   _row
 )
 {
-    trial made;
+    DTrial made;
 
     made.result = _sheet;
     made.added  = holds_rows(_sheet,
@@ -294,15 +327,21 @@ trial try_insert(
     return made;
 }
 
-trial try_insert(
-    const sheet&           _sheet,
+/*
+try_insert
+  The copy, the row inserted in it where the parent can take one, the copy
+resolved and the row judged.
+*/
+DTrial
+try_insert(
+    const DSheet&          _sheet,
     int                    _parent,
     int                    _index,
-    const row&             _row,
-    const colour_settings& _look
+    const DRow&            _row,
+    const DColourSettings& _look
 )
 {
-    trial made;
+    DTrial made;
 
     made.result = _sheet;
     made.added  = holds_rows(_sheet,
@@ -324,18 +363,19 @@ try_change
   The copy, the row's fields replaced in it - its id and its rows kept -
 the copy resolved and the row judged.
 */
-trial try_change(
-    const sheet& _sheet,
-    int          _id,
-    const row&   _row
+DTrial
+try_change(
+    const DSheet& _sheet,
+    int           _id,
+    const DRow&   _row
 )
 {
-    trial made;
+    DTrial made;
 
     made.result = _sheet;
 
-    row* const target = (_id != 0) ? find_row(made.result,
-                                              _id)
+    DRow* const target = (_id != 0) ? find_row(made.result,
+                                               _id)
                                    : nullptr;
 
     // no such row: the sheet's own rows are not one
@@ -354,7 +394,7 @@ trial try_change(
     {
         made.named   = resolve(made.result);
         made.refused = name + " is a " +
-                       ( (target->kind == row_kind::group) ? "group"
+                       ( (target->kind == DRowKind::group) ? "group"
                                                            : "symbol" ) +
                        ", and stays one";
 
@@ -372,7 +412,7 @@ trial try_change(
         return made;
     }
 
-    std::vector<row> held = std::move(target->children);
+    std::vector<DRow> held = std::move(target->children);
 
     *target          = _row;
     target->id       = _id;
@@ -390,17 +430,19 @@ duplicate_rows
 symbol's id just after it, and a group's at the end of it, as the window's
 Duplicate always has.
 */
-std::vector<int> duplicate_rows(
-    sheet&                  _sheet,
+std::vector<int>
+duplicate_rows(
+    DSheet&                 _sheet,
     const std::vector<int>& _ids
 )
 {
     std::vector<int> copies;
 
+    // each row, its copy just after it
     for (int id : _ids)
     {
-        const row* found = find_row(_sheet,
-                                    id);
+        const DRow* found = find_row(_sheet,
+                                     id);
 
         // gone, or never there
         if (found == nullptr)
@@ -408,7 +450,7 @@ std::vector<int> duplicate_rows(
             continue;
         }
 
-        row copy = *found;
+        DRow copy = *found;
 
         copy.name = unique_name(_sheet,
                                 found->name + "_COPY");
@@ -425,13 +467,15 @@ std::vector<int> duplicate_rows(
 remove_rows
   Each row, then the rules over them alone, then the special rows settled.
 */
-int remove_rows(
-    sheet&                  _sheet,
+int
+remove_rows(
+    DSheet&                 _sheet,
     const std::vector<int>& _ids
 )
 {
     int removed = 0;
 
+    // each row
     for (int id : _ids)
     {
         removed += remove_row(_sheet,
@@ -450,14 +494,15 @@ int remove_rows(
 move_by
   A swap with the sibling `_step` away, when there is one.
 */
-bool move_by(
-    sheet& _sheet,
-    int    _id,
-    int    _step
+bool
+move_by(
+    DSheet& _sheet,
+    int     _id,
+    int     _step
 )
 {
-    row* const parent = parent_of(_sheet,
-                                  _id);
+    DRow* const parent = parent_of(_sheet,
+                                   _id);
 
     // no such row, or the root
     if (parent == nullptr)
@@ -465,8 +510,10 @@ bool move_by(
         return false;
     }
 
+    // the row, among its parent's
     for (std::size_t i = 0; i < parent->children.size(); ++i)
     {
+        // not the row
         if (parent->children[i].id != _id)
         {
             continue;
@@ -475,7 +522,7 @@ bool move_by(
         const long target = static_cast<long>(i) + _step;
 
         // past either end
-        if ( (target < 0) ||
+        if ( (target < 0)                                           ||
              (target >= static_cast<long>(parent->children.size())) ||
              (_step == 0) )
         {
@@ -497,24 +544,25 @@ sort_rows
 there by its id, and every group's rows - the sheet's own among them -
 stably put in those places.
 */
-int sort_rows(
-    sheet&   _sheet,
-    sort_key _key,
+int
+sort_rows(
+    DSheet&  _sheet,
+    DSortKey _key,
     bool     _descending
 )
 {
     // the sheet's own order is the order already
-    if (_key == sort_key::sheet)
+    if (_key == DSortKey::sheet)
     {
         return 0;
     }
 
-    const std::map<int, std::size_t> place = shown_places(_sheet, _key,
+    const std::map<int, std::size_t> place = shown_places(_sheet,
+                                                          _key,
                                                           _descending);
 
-    // at
-    //   where a row is shown; a row the resolution does not have, last.
-    auto at = [&place](const row& _row) -> std::size_t
+    // at: where a row is shown; a row the resolution does not have, last
+    auto at = [&place](const DRow& _row) -> std::size_t
     {
         const auto found = place.find(_row.id);
 
@@ -522,26 +570,29 @@ int sort_rows(
                                       : found->second;
     };
 
-    int                       changed  = 0;
-    std::function<void(row&)> in_order = [&](row& _row)
+    int                        changed  = 0;
+    std::function<void(DRow&)> in_order = [&](DRow& _row)
     {
         std::vector<int> before;
 
-        for (const row& child : _row.children)
+        // the order before
+        for (const DRow& child : _row.children)
         {
             before.push_back(child.id);
         }
 
         std::stable_sort(_row.children.begin(),
                          _row.children.end(),
-                         [&at](const row& _a,
-                               const row& _b)
+                         [&at](const DRow& _a,
+                               const DRow& _b)
                          {
                              return (at(_a) < at(_b));
                          });
 
+        // the order after, against it
         for (std::size_t i = 0; i < _row.children.size(); ++i)
         {
+            // a row moved
             if (_row.children[i].id != before[i])
             {
                 ++changed;
@@ -550,19 +601,19 @@ int sort_rows(
             }
         }
 
-        for (row& child : _row.children)
+        // each child's rows, in turn
+        for (DRow& child : _row.children)
         {
             in_order(child);
         }
     };
 
     in_order(_sheet.root);
-    _sheet.grid.sort_by = sort_key::sheet;
+    _sheet.grid.sort_by = DSortKey::sheet;
 
     return changed;
 }
 
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

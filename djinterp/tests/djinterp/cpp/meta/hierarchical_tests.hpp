@@ -57,7 +57,7 @@
 #include "../../../../inc/djinterp/cpp/meta/hierarchical.hpp"                     // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -142,9 +142,9 @@ bool tests_tag_hierarchical_members_are_constant_expressions();
 // hierarchical_spec
 //   function: the authoritative description of this suite.
 inline
-dt::module_spec hierarchical_spec()
+dt::DModuleSpec hierarchical_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "hierarchical",
         "The HIERARCHICAL structural-kind tag: the opt-in marker for a type"
         "that nests (depth >= 2, a node summand present). Its whole "
@@ -155,7 +155,7 @@ dt::module_spec hierarchical_spec()
         "consult it to assert hierarchy that structural detection cannot see. "
         "The tag is the exact complement of flat.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tag",
                 "The hierarchical tag's three members and its shape: nests is "
                 "true, min_depth is 2, name() is \"hierarchical\", the tag is "

@@ -2,7 +2,7 @@
 * djinterp [testing]                container_memory_strategy_tests_runner.cpp
 *
 * Thin runner for the DContainerMemoryStrategy suite.  Defines DTEST_SPEC_MODE so the suite
-* header presents its spec-provider face, seeds a test_option_set for a PDF
+* header presents its spec-provider face, seeds a DTestOptionSet for a PDF
 * report, and hands the module spec to run_module.  All per-test logic and
 * formatting live in test_defaults.hpp.
 *
@@ -26,9 +26,9 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(
         std::string("container_memory_strategy_tests.pdf"));
 
     return dt::run_module(

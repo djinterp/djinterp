@@ -64,7 +64,7 @@
 #include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"                          // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -190,9 +190,9 @@ bool tests_contract_members_are_the_contracts();
 // kv_pair_spec
 //   function: the authoritative description of this suite.
 inline
-dt::module_spec kv_pair_spec()
+dt::DModuleSpec kv_pair_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "kv_pair",
         "The minimal key-value pair kv_pair<K, V>: two public members, the "
         "key_type / value_type typedefs, four constructors (default, const-ref, "
@@ -205,7 +205,7 @@ dt::module_spec kv_pair_spec()
         "of the rvalue constructor, and - centrally - the key-only comparison "
         "across value and key variation.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Building a kv_pair and its type surface: the nested typedefs, "
                 "the value and default constructors, the moving rvalue "
@@ -239,7 +239,7 @@ dt::module_spec kv_pair_spec()
                       &tests_construction_is_constexpr_constructible },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "comparison",
                 "The key-only comparison semantics: equality, inequality and "
                 "ordering all consult the key alone, the value is ignored "
@@ -273,7 +273,7 @@ dt::module_spec kv_pair_spec()
                       &tests_comparison_with_string_keys },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "contract",
                 "DKvPair against the key/value structural contract meta/kv.hpp "
                 "detects: its members are named key and value, so is_kv_pair "

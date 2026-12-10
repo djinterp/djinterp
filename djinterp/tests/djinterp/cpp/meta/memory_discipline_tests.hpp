@@ -44,7 +44,7 @@
 #include <djinterp/cpp/meta/memory_discipline.hpp>  // the module under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #endif
 
 
@@ -325,16 +325,16 @@ bool tests_memory_discipline_classify_aliases_and_v();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::module_spec memory_discipline_spec()
+dt::DModuleSpec memory_discipline_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "memory_discipline",
         "meta/memory_discipline.hpp: the five-value discipline taxonomy, its "
         "predicates and names, the type-level carrier, the bridge to storage "
         "siting, the strategy-contract signals and readers, and the "
         "discipline_of classifier.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "taxonomy",
                 "The enum, its algebra of predicates, and its names.",
                 {
@@ -354,7 +354,7 @@ dt::module_spec memory_discipline_spec()
                       &tests_memory_discipline_name },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "carrier",
                 "memory_discipline_constant and its five aliases.",
                 {
@@ -364,7 +364,7 @@ dt::module_spec memory_discipline_spec()
                       &tests_memory_discipline_carrier },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bridge",
                 "The cross-axis bridge to storage siting.",
                 {
@@ -378,7 +378,7 @@ dt::module_spec memory_discipline_spec()
                       &tests_memory_discipline_siting_consistent },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The strategy-contract signals and the two constant readers.",
                 {
@@ -396,7 +396,7 @@ dt::module_spec memory_discipline_spec()
                       &tests_memory_discipline_read_constants },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classifier",
                 "discipline_of, with its _t and _v forms.",
                 {

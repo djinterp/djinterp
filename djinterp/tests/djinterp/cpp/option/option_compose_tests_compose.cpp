@@ -108,9 +108,9 @@ bool compose_doc_example()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_compose_compose_block()
+::djinterp::test::DBlockSpec option_compose_compose_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "IV. compose_options / compose_options_as";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "build a set from empty (build, empty, collision, explicit policy, doc example)";

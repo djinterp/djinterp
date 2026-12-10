@@ -52,7 +52,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -168,9 +168,9 @@ bool tests_selection_sort_entry_pointer_iterators();
 // selection_sort_primitives_block
 //   provider: the "primitives" block of selection_sort_spec.
 inline
-dt::block_spec selection_sort_primitives_block()
+dt::DBlockSpec selection_sort_primitives_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "primitives",
         "selection_min_index / selection_pass",
@@ -192,9 +192,9 @@ dt::block_spec selection_sort_primitives_block()
 // selection_sort_apply_block
 //   provider: the "apply" block of selection_sort_spec.
 inline
-dt::block_spec selection_sort_apply_block()
+dt::DBlockSpec selection_sort_apply_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "apply",
         "internal::selection_sort_apply",
@@ -231,9 +231,9 @@ dt::block_spec selection_sort_apply_block()
 // selection_sort_entry_block
 //   provider: the "entry" block of selection_sort_spec.
 inline
-dt::block_spec selection_sort_entry_block()
+dt::DBlockSpec selection_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "selection_sort / selection_sort_ordered",
@@ -271,9 +271,9 @@ dt::block_spec selection_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // selection_sort_tests_runner.cpp.
 inline
-dt::module_spec selection_sort_spec()
+dt::DModuleSpec selection_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "selection_sort.hpp",
         "selection sort: the minimum-scan and pass primitives, the internal "

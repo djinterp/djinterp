@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [c][net]                                        ftps_tests_loopback.c
 *
-* FTPS tests: the net/ftps/ client over real loopback sockets, secured
-* through the TLS kernel with a deterministic test engine, against a threaded server
+* FTPS tests: the net/ftps/ client over real loopback sockets, secured through
+* the TLS kernel with a deterministic test engine, against a threaded server
 * that the same kernel secures in the server role. Both live in
 * ftps_tests_support.c, which the C++ suite shares.
 *   The engine ("toy") frames every message as a TLS record, so the kernel's
@@ -17,23 +17,24 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"          // the suite
+// djinterp
 #include "./ftps_tests_support.h"  // the server, the toy engine
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
 #include <string.h>   // memcpy, memcmp
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"    // d_ftp_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_client_*
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_client_*
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // d_tls_session_info
 
 
 // g_suite
-//   variable: the suite d_tests_ftps_loopback records into; the tests' checks reach it
-// through D_TESTS_FTPS_CHECK.
+//   variable: the suite d_tests_ftps_loopback records into; the tests' checks
+// reach it through D_TESTS_FTPS_CHECK.
 static struct dj_test_suite* g_suite = NULL;
 
 // g_failed
@@ -46,7 +47,8 @@ d_tests_ftps_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_held(
+bool
+d_tests_ftps_held(
     bool _held
 )
 {
@@ -80,7 +82,13 @@ static struct
 static struct dj_ftps_client g_client;
 static struct dj_tls_context g_ctx;
 
-static enum dj_ftp_error
+/*
+sink_mem
+  Appends what a transfer delivers to g_sink; what would not fit is refused as
+BUFFER_TOO_SMALL.
+*/
+static
+enum dj_ftp_error
 sink_mem(
     void*       _c,
     const void* _d,
@@ -109,7 +117,13 @@ struct dj_tests_ftps_source
     size_t      len, pos;
 };
 
-static enum dj_ftp_error
+/*
+source_mem
+  Hands a transfer the next part of the source `_c` names, at most `_cap` bytes,
+and none at its end.
+*/
+static
+enum dj_ftp_error
 source_mem(
     void*   _c,
     void*   _b,
@@ -133,7 +147,13 @@ source_mem(
     return D_FTP_OK;
 }
 
-static void
+/*
+options
+  The scenarios' options: alice's login, five seconds for each timeout, and
+`_security`.
+*/
+static
+void
 options(
     struct dj_ftp_options* _o,
     enum dj_ftp_security   _security
@@ -150,8 +170,15 @@ options(
     return;
 }
 
+/*
+setup
+  Makes the client's context over the toy engine from the options' TLS
+configuration, starts the server with `_cfg`, and initializes the client; a
+failed context is noted, and either failure undoes what was made and answers 0.
+*/
 static
-int setup(
+int
+setup(
     struct dj_tests_ftps_server*       _s,
     struct dj_tests_ftps_server_config _cfg,
     const struct dj_ftp_options*       _o
@@ -160,9 +187,9 @@ int setup(
     struct dj_tls_config c = { 0 };
     d_ftps_client_tls_config(_o,
                              &c);
-    enum dj_tls_error st = d_tls_context_init(&g_ctx,
-                                             &TOY,
-                                             &c);
+    const enum dj_tls_error st = d_tls_context_init(&g_ctx,
+                                                    &TOY,
+                                                    &c);
     if (st != D_TLS_OK)
     {
         (void)d_test_suite_note(g_suite,
@@ -187,8 +214,13 @@ int setup(
     return 1;
 }
 
+/*
+teardown
+  Closes the client, stops the server, and destroys the client's context.
+*/
 static
-void teardown(
+void
+teardown(
     struct dj_tests_ftps_server* _s
 )
 {
@@ -199,19 +231,26 @@ void teardown(
     return;
 }
 
+/*
+fetch_hello
+  Fetches hello.txt into g_sink, and says whether it came back as HELLO's 24
+bytes.
+*/
 static
-int fetch_hello(void)
+int
+fetch_hello(void)
 {
     g_sink.len = 0;
 
-    return d_ftp_client_retrieve(&g_client.ftp,
-                                 "hello.txt",
-                                 sink_mem,
-                                 NULL) ==
-               D_FTP_OK &&
-           g_sink.len == 24 && !memcmp(g_sink.data,
-                                       HELLO,
-                                       24);
+    return ( (d_ftp_client_retrieve(&g_client.ftp,
+                                    "hello.txt",
+                                    sink_mem,
+                                    NULL) ==
+                  D_FTP_OK)     &&
+             (g_sink.len == 24) &&
+             (!memcmp(g_sink.data,
+                      HELLO,
+                      24)) );
 }
 
 /*
@@ -221,7 +260,8 @@ one file and one directory, then SIZE, and the refusals of a transfer or a
 CCC sent as a plain command.
 */
 static
-void t_explicit_listing(void)
+void
+t_explicit_listing(void)
 {
     enum dj_ftp_listing_format fmt = D_FTP_LISTING_UNIX;
 
@@ -272,8 +312,24 @@ void t_explicit_listing(void)
     return;
 }
 
+/*
+t_explicit
+  Explicit FTPS.
+  Tests the following:
+  - connect secures the control connection, and FEAT offers EPSV, MLST and UTF8
+  - the control session is TLS 1.3, fresh, with the server's certificate
+  - login sets protection P
+  - hello.txt and big.bin come back whole, up.txt is stored, and
+    t_explicit_listing's listings are read
+  - QUIT disconnects, and the control connection is no longer secured
+  - the server saw one login, TYPE I, and no user in the clear
+  - all four data connections were TLS, each resuming the control session
+  - the upload arrived clean and whole, and the client waited for the server's
+    close_notify
+*/
 static
-void t_explicit(void)
+void
+t_explicit(void)
 {
     struct dj_tests_ftps_server        s    = { 0 };
     struct dj_tests_ftps_server_config cfg  = { 0 };
@@ -344,8 +400,18 @@ void t_explicit(void)
     return;
 }
 
+/*
+t_implicit
+  Implicit FTPS.
+  Tests the following:
+  - the control connection is secured on connect
+  - login, and hello.txt comes back whole
+  - the one data connection was TLS, resuming the control session, and the user
+    never went in the clear
+*/
 static
-void t_implicit(void)
+void
+t_implicit(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -377,8 +443,18 @@ void t_implicit(void)
     return;
 }
 
+/*
+t_downgrade
+  A server that refuses AUTH.
+  Tests the following:
+  - a client requiring security fails with SECURITY, unconnected, with no login
+    and no user in the clear
+  - a client accepting plaintext connects unsecured, logs in under protection C,
+    and fetches hello.txt over a plain data connection
+*/
 static
-void t_downgrade(void)
+void
+t_downgrade(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -430,8 +506,17 @@ void t_downgrade(void)
     return;
 }
 
+/*
+t_injection
+  A reply injected before the TLS handshake.
+  Tests the following:
+  - connect fails with SECURITY, or with TLS and the status NOT_TLS, and the
+    client is not connected
+  - no login, and no user in the clear
+*/
 static
-void t_injection(void)
+void
+t_injection(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -453,7 +538,8 @@ void t_injection(void)
                                "localhost",
                                s.port);
     D_TESTS_FTPS_CHECK( (err == D_FTP_ERROR_SECURITY) ||
-                        (err == D_FTP_ERROR_TLS && d_ftps_client_tls_status(&g_client) ==
+                        (err == D_FTP_ERROR_TLS &&
+                         d_ftps_client_tls_status(&g_client) ==
                          D_TLS_ERROR_NOT_TLS) );
     D_TESTS_FTPS_CHECK(!g_client.ftp.connected);
     teardown(&s);
@@ -463,8 +549,17 @@ void t_injection(void)
     return;
 }
 
+/*
+t_reuse_required
+  A server requiring session reuse, and a client engine without it.
+  Tests the following:
+  - a retrieval fails with TLS, on the server's 522
+  - the control connection carries on: SIZE answers 213
+  - the one data connection was fresh, and never became TLS
+*/
 static
-void t_reuse_required(void)
+void
+t_reuse_required(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -506,8 +601,17 @@ void t_reuse_required(void)
     return;
 }
 
+/*
+t_truncation
+  A data connection cut without close_notify.
+  Tests the following:
+  - the retrieval fails with TLS, its status TRUNCATED, though the server's 226
+    came and all 24 bytes arrived
+  - the control connection carries on, and QUIT succeeds
+*/
 static
-void t_truncation(void)
+void
+t_truncation(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -535,8 +639,9 @@ void t_truncation(void)
                               sink_mem,
                               NULL) ==
         D_FTP_ERROR_TLS);
-    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_TRUNCATED) &&
-                        (g_client.ftp.reply.code == 226)                               &&
+    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_TRUNCATED)           &&
+                        (g_client.ftp.reply.code == 226) &&
                         (g_sink.len == 24) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
@@ -544,8 +649,17 @@ void t_truncation(void)
     return;
 }
 
+/*
+t_pasv_fallback
+  A server that refuses EPSV, and puts a bogus address in its PASV reply.
+  Tests the following:
+  - two fetches succeed over PASV, and the client keeps the refusal: EPSV is
+    tried once
+  - both data connections were TLS
+*/
 static
-void t_pasv_fallback(void)
+void
+t_pasv_fallback(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -578,8 +692,17 @@ void t_pasv_fallback(void)
     return;
 }
 
+/*
+t_active
+  Active mode.
+  Tests the following:
+  - a fetch and an upload, over data connections the server opens
+  - both were TLS and resumed the session, and the upload arrived clean and
+    whole
+*/
 static
-void t_active(void)
+void
+t_active(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -616,8 +739,17 @@ void t_active(void)
     return;
 }
 
+/*
+t_ccc
+  CCC after login.
+  Tests the following:
+  - the control connection returns to the clear, the data protection stays P,
+    and a fetch works
+  - the server saw CCC, and the one data connection was TLS
+*/
 static
-void t_ccc(void)
+void
+t_ccc(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -649,8 +781,19 @@ void t_ccc(void)
     return;
 }
 
+/*
+t_verify
+  Certificate verification.
+  Tests the following:
+  - a certificate for another host fails connect with TLS, the status VERIFY,
+    before any login or user
+  - a chain that does not validate fails it the same way
+  - a context that checks less than the options ask, or none at all, is refused
+    as INVALID_ARGUMENT
+*/
 static
-void t_verify(void)
+void
+t_verify(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -672,7 +815,8 @@ void t_verify(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_VERIFY) );
+                        (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.cert_name = "localhost";
     D_TESTS_FTPS_CHECK( (s.logins == 0) &&
@@ -693,7 +837,8 @@ void t_verify(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_VERIFY) );
+                        (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.chain_verdict = 0;
 
@@ -722,8 +867,16 @@ void t_verify(void)
     return;
 }
 
+/*
+t_ascii
+  TYPE A transfers.
+  Tests the following:
+  - the server's CRLF line ends come back as LF
+  - LF line ends go up as CRLF, and the server saw TYPE A
+*/
 static
-void t_ascii(void)
+void
+t_ascii(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -771,8 +924,19 @@ void t_ascii(void)
     return;
 }
 
+/*
+t_plain_and_login
+  Plain FTP, and logins.
+  Tests the following:
+  - a retrieval before login is BAD_SEQUENCE
+  - login, and hello.txt comes back over a plain data connection
+  - a second login, and a second QUIT, are BAD_SEQUENCE
+  - a wrong password is LOGIN_DENIED, on the server's 530, and leaves the client
+    logged out
+*/
 static
-void t_plain_and_login(void)
+void
+t_plain_and_login(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -861,10 +1025,13 @@ static const struct dj_tests_ftps_case D_TESTS_FTPS_CASES[] =
 
 /*
 d_tests_ftps_loopback
-  Block loopback: fills the big file's pattern, then runs each scenario as a test
-of its own. True if every check passed.
+  Block loopback: fills the big file's pattern, then runs each scenario as a
+  test of its own. True if every check passed.
+  Tests the following:
+  - every scenario, over the toy engine, against a threaded server
 */
-bool d_tests_ftps_loopback(
+bool
+d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 )
 {
@@ -873,7 +1040,8 @@ bool d_tests_ftps_loopback(
     const size_t before = g_failed;
 
     g_suite = _suite;
-    (void)d_test_suite_block(_suite, "loopback");
+    (void)d_test_suite_block(_suite,
+                             "loopback");
     (void)d_test_suite_describe(_suite,
                                 "the client over loopback, secured by the "
                                 "toy engine, against a threaded server");

@@ -74,9 +74,9 @@ bool defopt_multi_arg()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_compose_defopt_block()
+::djinterp::test::DBlockSpec option_compose_defopt_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "I. defopt";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "surface alias: defopt<K, Args...> == option<K, Args...>";

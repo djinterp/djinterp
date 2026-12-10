@@ -39,12 +39,44 @@
 *              foundation (link http/http.c and
 *              the codec's sources, under codec/). C++98 and later.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/server.hpp"
+*     net::http::server<> srv;  // over a tcp_acceptor
+*     srv.options().max_connections = 128;
+*     srv.bind(endpoint);
+*     srv.run(handler);  // response handler(const request&)
+*   For https, a server<net::tls_acceptor<> > with its certificate and key
+* loaded on acceptor().context().
+*
+* OPTIONS
+* -------
+*   Each server's server_options: keep_alive, max_header_bytes, max_body_bytes,
+* max_requests_per_connection, max_connections and server_name.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SERVER OPTIONS
+    --------------
+2.  INTERNAL HELPERS
+    ----------------
+3.  SERVE CONNECTION
+    ----------------
+4.  SERVER
+    ------
+*/
 
 #ifndef DJINTERP_NET_SERVER_HPP
 #define DJINTERP_NET_SERVER_HPP 1
@@ -56,13 +88,13 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../c/sync/dmutex.h"     // d_thread_create, dj_mutex_t, dj_cond_t
-#include "../c/net_common.h"                    // d_net_ascii_lower
-#include "../c/codec/codec_hex.h"                      // d_net_hex_value
-#include "../c/codec/codec_line.h"                     // d_net_line_find
-#include "./http/http.hpp"        // request, response, headers
-#include "./net_common.hpp"       // connection, open_result, write_all
-#include "./tcp/tcp.hpp"          // tcp_acceptor, the default transport
+#include "../../../c/sync/dmutex.h"  // d_thread_create, dj_mutex_t, dj_cond_t
+#include "../c/net_common.h"         // d_net_ascii_lower
+#include "../c/codec/codec_hex.h"    // d_net_hex_value
+#include "../c/codec/codec_line.h"   // d_net_line_find
+#include "./http/http.hpp"           // request, response, headers
+#include "./net_common.hpp"          // connection, open_result, write_all
+#include "./tcp/tcp.hpp"             // tcp_acceptor, the default transport
 // re_std
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
@@ -72,9 +104,10 @@ NS_NET
 D_NAMESPACE(http)
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                          SERVER OPTIONS                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  SERVER OPTIONS
+//==============================================================================
+
 
 // server_options
 //   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
@@ -96,8 +129,7 @@ struct server_options
           max_requests_per_connection(100),
           max_connections(64u),
           server_name("djinterp-http/1.0")
-    {
-    }
+    {}
 };
 
 // request_handler
@@ -106,9 +138,10 @@ struct server_options
 typedef re_std::function<response(const request&)> request_handler;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                        INTERNAL HELPERS                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  INTERNAL HELPERS
+//==============================================================================
+
 
 NS_INTERNAL
 
@@ -127,7 +160,10 @@ NS_INTERNAL
 
     // icontains
     //   function: case-insensitive (ASCII) substring test.
-    D_NODISCARD inline bool icontains(
+    D_NODISCARD
+    inline
+    bool
+    icontains(
         const std::string& _haystack,
         const std::string& _needle
     )
@@ -172,7 +208,10 @@ NS_INTERNAL
     //   function: a non-negative size in the given base (10 or 16), the
     // whole of `_text` after trimming; false for anything else, overflow
     // included.
-    D_NODISCARD inline bool parse_size(
+    D_NODISCARD
+    inline
+    bool
+    parse_size(
         const std::string& _text,
         unsigned           _base,
         std::size_t&       _out
@@ -212,14 +251,17 @@ NS_INTERNAL
 
     // decimal
     //   function: a number as text (std::to_string is C++11's).
-    D_NODISCARD inline std::string decimal(
+    D_NODISCARD
+    inline
+    std::string
+    decimal(
         unsigned long _number
     )
     {
-        char      digits[32];
-        const int length = std::sprintf(digits,
-                                        "%lu",
-                                        _number);
+        char      digits[32] = {};
+        const int length     = std::sprintf(digits,
+                                            "%lu",
+                                            _number);
 
         return std::string(digits,
                            static_cast<std::size_t>(length));
@@ -232,24 +274,29 @@ NS_INTERNAL
     class reader
     {
     public:
-        explicit reader(
+        explicit
+        reader(
             net::connection& _connection
         )
             : m_connection(_connection),
               m_buffer(),
               m_pos(0u),
               m_eof(false)
-        {
-        }
+        {}
 
-        // read_line
-        //   function: reads one CRLF- (or LF-) terminated line into `_out`,
-        // without the terminator, framed by codec_line.h. closed at the end
-        // of the stream before a terminator (`_out` holding what came),
-        // message_too_large once the line passes `_max` characters (0 for no
-        // cap), a CR that would end it counted, `_out` holding the first
-        // `_max` + 1.
-        D_NODISCARD net::io_error::value read_line(
+        /**
+         * @brief Reads one CRLF- or LF-terminated line, framed by codec_line.h,
+         *        without its terminator.
+         *
+         * @param[out] _out  the line; what came, at a failure.
+         * @param[in]  _max  the most characters, a CR that would end it
+         *                   counted; 0 for no cap.
+         * @return io_error::none; closed at the stream's end before a
+         *         terminator; message_too_large past `_max`, `_out` holding the
+         *         first `_max` + 1; or the transport's error.
+         */
+        D_NODISCARD
+        net::io_error::value read_line(
             std::string& _out,
             std::size_t  _max
         )
@@ -305,10 +352,16 @@ NS_INTERNAL
             }
         }
 
-        // read_exact
-        //   function: appends exactly `_count` bytes to `_out`; closed on a
-        // short read.
-        D_NODISCARD net::io_error::value read_exact(
+        /**
+         * @brief Appends exactly `_count` bytes.
+         *
+         * @param[out] _out    appended to.
+         * @param[in]  _count  how many.
+         * @return io_error::none; closed on a short read; or the transport's
+         *         error.
+         */
+        D_NODISCARD
+        net::io_error::value read_exact(
             std::string& _out,
             std::size_t  _count
         )
@@ -335,9 +388,17 @@ NS_INTERNAL
         }
 
     private:
-        // take - consumes `_count` buffered bytes into `_out`, returning
-        // `_error`
-        D_NODISCARD net::io_error::value take(
+        /**
+         * @brief Consumes buffered bytes into a string, and returns the outcome
+         *        it is given.
+         *
+         * @param[out] _out    takes the bytes.
+         * @param[in]  _count  how many.
+         * @param[in]  _error  the outcome to return.
+         * @return `_error`.
+         */
+        D_NODISCARD
+        net::io_error::value take(
             std::string&         _out,
             std::size_t          _count,
             net::io_error::value _error
@@ -351,8 +412,14 @@ NS_INTERNAL
             return _error;
         }
 
-        // fill - reads another chunk; closed at the end of the stream
-        D_NODISCARD net::io_error::value fill()
+        /**
+         * @brief Reads another chunk into the buffer.
+         *
+         * @return io_error::none; closed at the stream's end; or the
+         *         transport's error.
+         */
+        D_NODISCARD
+        net::io_error::value fill()
         {
             // an ended stream gives no more
             if (m_eof)
@@ -360,9 +427,10 @@ NS_INTERNAL
                 return net::io_error::closed;
             }
 
-            char                 chunk[16384];
-            const net::io_result got = m_connection.read(chunk,
-                                                         sizeof(chunk));
+            char                 chunk[16384] = {};
+            const net::io_result got          = m_connection.read(
+                chunk,
+                sizeof(chunk));
 
             // a failed read
             if (got.error != net::io_error::none)
@@ -404,10 +472,17 @@ NS_INTERNAL
         bool             m_eof;
     };
 
-    // skip_trailers
-    //   function: after the last chunk, reads the trailers, which are
-    // ignored, up to the blank line that ends them.
-    D_NODISCARD inline net::io_error::value skip_trailers(
+    /**
+     * @brief Reads a chunked body's trailers, which are ignored, up to the
+     *        blank line that ends them.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @return io_error::none, or the read's error.
+     */
+    D_NODISCARD
+    inline
+    net::io_error::value
+    skip_trailers(
         reader& _reader
     )
     {
@@ -431,11 +506,20 @@ NS_INTERNAL
         return net::io_error::none;
     }
 
-    // read_chunk_data
-    //   function: one chunk's `_size` bytes, appended to `_body`, and the
-    // empty line after them; message_too_large when they would take the body
-    // past `_max` (0 for no cap), unknown when that line is not empty.
-    D_NODISCARD inline net::io_error::value read_chunk_data(
+    /**
+     * @brief Reads one chunk's bytes, and the empty line after them.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @param[in,out] _body    appended to.
+     * @param[in]     _size    the chunk's size.
+     * @param[in]     _max     the largest body, 0 for no cap.
+     * @return io_error::none; message_too_large past `_max`; unknown when the
+     *         line after is not empty; or the read's error.
+     */
+    D_NODISCARD
+    inline
+    net::io_error::value
+    read_chunk_data(
         reader&      _reader,
         std::string& _body,
         std::size_t  _size,
@@ -474,11 +558,19 @@ NS_INTERNAL
                                 : net::io_error::unknown;
     }
 
-    // read_chunked
-    //   function: decodes a chunked transfer-encoded body into `_body`,
-    // skipping chunk extensions and trailers; message_too_large past `_max`
-    // bytes (0 for no cap), unknown for a malformed chunk header.
-    D_NODISCARD inline net::io_error::value read_chunked(
+    /**
+     * @brief Decodes a chunked body, skipping chunk extensions and trailers.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @param[out]    _body    the body.
+     * @param[in]     _max     the largest body, 0 for no cap.
+     * @return io_error::none; message_too_large past `_max`; unknown for a
+     *         malformed chunk header; or the read's error.
+     */
+    D_NODISCARD
+    inline
+    net::io_error::value
+    read_chunked(
         reader&      _reader,
         std::string& _body,
         std::size_t  _max
@@ -532,7 +624,10 @@ NS_INTERNAL
     //   function: METHOD SP target SP version, into `_out`'s method and url;
     // whether the version is HTTP/1.1. False when the two spaces are not
     // there.
-    D_NODISCARD inline bool parse_request_line(
+    D_NODISCARD
+    inline
+    bool
+    parse_request_line(
         const std::string& _line,
         request&           _out,
         bool&              _http_1_1
@@ -567,7 +662,10 @@ NS_INTERNAL
     // read_headers
     //   function: each header line up to the blank one, into `_out`'s
     // headers; a line with no colon is skipped.
-    D_NODISCARD inline request_read::value read_headers(
+    D_NODISCARD
+    inline
+    request_read::value
+    read_headers(
         reader&               _reader,
         const server_options& _options,
         request&              _out
@@ -621,7 +719,10 @@ NS_INTERNAL
     // parse_head
     //   function: the request line and the headers, into `_out`; whether
     // the client wants the connection kept alive.
-    D_NODISCARD inline request_read::value parse_head(
+    D_NODISCARD
+    inline
+    request_read::value
+    parse_head(
         reader&               _reader,
         const server_options& _options,
         request&              _out,
@@ -673,7 +774,7 @@ NS_INTERNAL
 
         // HTTP/1.1 keeps alive unless told to close; 1.0 only when asked
         _keep_alive = (http_1_1) ? !icontains(connection,
-                                             "close")
+                                              "close")
                                  : icontains(connection,
                                              "keep-alive");
 
@@ -683,7 +784,10 @@ NS_INTERNAL
     // parse_body
     //   function: the body the head announces - chunked, or by
     // Content-Length, or none - into `_out`.
-    D_NODISCARD inline request_read::value parse_body(
+    D_NODISCARD
+    inline
+    request_read::value
+    parse_body(
         reader&               _reader,
         const server_options& _options,
         request&              _out
@@ -743,7 +847,10 @@ NS_INTERNAL
     // read_request
     //   function: a request's head, then the body it announces, into
     // `_out`; whether the client wants the connection kept alive.
-    D_NODISCARD inline request_read::value read_request(
+    D_NODISCARD
+    inline
+    request_read::value
+    read_request(
         reader&               _reader,
         const server_options& _options,
         request&              _out,
@@ -770,7 +877,10 @@ NS_INTERNAL
     //   function: serialises a response, supplying Server, Content-Length
     // (when not chunked), and the negotiated Connection when the handler has
     // not. `_head` omits the body for a HEAD request.
-    D_NODISCARD inline std::string build_response_wire(
+    D_NODISCARD
+    inline
+    std::string
+    build_response_wire(
         const response&       _response,
         const server_options& _options,
         bool                  _keep_alive,
@@ -841,7 +951,8 @@ NS_INTERNAL
     // write_status
     //   function: writes a status-only response (protocol errors), closing.
     inline
-    void write_status(
+    void
+    write_status(
         net::connection&      _connection,
         int                   _code,
         const server_options& _options
@@ -862,7 +973,10 @@ NS_INTERNAL
     // handle
     //   function: the handler's answer to a request; with no handler, nothing
     // is found.
-    D_NODISCARD inline response handle(
+    D_NODISCARD
+    inline
+    response
+    handle(
         const request_handler& _handler,
         const request&         _incoming
     )
@@ -886,7 +1000,10 @@ NS_INTERNAL
     //   function: whether a connection stays open after a response: the
     // server allows it, the client asked for it, and the request cap leaves
     // room for another.
-    D_NODISCARD inline bool keeps_alive(
+    D_NODISCARD
+    inline
+    bool
+    keeps_alive(
         const server_options& _options,
         bool                  _wants_keep,
         int                   _served
@@ -901,9 +1018,10 @@ NS_INTERNAL
 NS_END  // internal
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                        SERVE CONNECTION                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  SERVE CONNECTION
+//==============================================================================
+
 
 NS_INTERNAL
 
@@ -911,7 +1029,8 @@ NS_INTERNAL
     //   function: serve_connection's loop, leaving the connection open for
     // its caller to close.
     inline
-    void serve_requests(
+    void
+    serve_requests(
         net::connection&       _connection,
         const request_handler& _handler,
         const server_options&  _options
@@ -925,7 +1044,8 @@ NS_END  // internal
 // keep-alive is in effect (bounded by the request cap), then closes. Usable
 // directly with any net::connection (one from a custom accept path, say).
 inline
-void serve_connection(
+void
+serve_connection(
     net::connection&       _connection,
     const request_handler& _handler,
     const server_options&  _options
@@ -939,14 +1059,13 @@ void serve_connection(
     return;
 }
 
-/*
-internal::serve_requests
-  One request at a time: the head, then the body it announces, the handler,
-and the response, until the client leaves, a request fails, or keep-alive
-ends.
-*/
+// internal::serve_requests
+//   function: one request at a time: the head, then the body it announces, the
+// handler, and the response, until the client leaves, a request fails, or
+// keep-alive ends.
 inline
-void internal::serve_requests(
+void
+internal::serve_requests(
     net::connection&       _connection,
     const request_handler& _handler,
     const server_options&  _options
@@ -1016,9 +1135,10 @@ void internal::serve_requests(
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                             SERVER                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  SERVER
+//==============================================================================
+
 
 // server
 //   class: an HTTP/1.1 server over a transport acceptor - net::tcp_acceptor
@@ -1050,24 +1170,28 @@ public:
 
     // options
     //   function: mutable access to the server options; set before run().
-    D_NODISCARD server_options&
-    options()
+    D_NODISCARD
+    server_options& options()
     {
         return m_options;
     }
 
     // acceptor
     //   function: the transport acceptor (to load a TLS certificate and key).
-    D_NODISCARD Acceptor&
-    acceptor()
+    D_NODISCARD
+    Acceptor& acceptor()
     {
         return m_acceptor;
     }
 
-    // bind
-    //   function: binds the transport acceptor.
-    D_NODISCARD net::io_error::value
-    bind(
+    /**
+     * @brief Binds the transport acceptor.
+     *
+     * @param[in] _endpoint  the address and port.
+     * @return io_error::none, or the acceptor's error.
+     */
+    D_NODISCARD
+    net::io_error::value bind(
         const net::endpoint& _endpoint
     )
     {
@@ -1076,18 +1200,22 @@ public:
 
     // local_endpoint
     //   function: the bound address (resolves an ephemeral port).
-    D_NODISCARD net::endpoint
-    local_endpoint() const
+    D_NODISCARD
+    net::endpoint local_endpoint() const
     {
         return m_acceptor.local_endpoint();
     }
 
-    // run
-    //   function: serves HTTP with `_handler` until stop(), then waits for
-    // the connections still being served. Returns none after a stop, or the
-    // accept error that ended the loop otherwise.
-    D_NODISCARD net::io_error::value
-    run(
+    /**
+     * @brief Serves HTTP until stop(), then waits for the connections still
+     *        being served.
+     *
+     * @param[in] _handler  answers each request.
+     * @return io_error::none after a stop, or the accept error that ended the
+     *         loop.
+     */
+    D_NODISCARD
+    net::io_error::value run(
         const request_handler& _handler
     )
     {
@@ -1134,8 +1262,7 @@ public:
     // Shutting the reading side is safe beside a read in progress, for TCP
     // and for TLS alike (TLS passes it to its transport), where closing
     // would not be.
-    void
-    stop()
+    void stop()
     {
         (void)::d_mutex_lock(&m_lock);
         m_stopping = true;
@@ -1175,8 +1302,8 @@ private:
 
     // session_main
     //   function: a connection's thread: serves it, closes it, and says so.
-    static dj_thread_result_t
-    session_main(
+    static
+    dj_thread_result_t session_main(
         void* _session
     )
     {
@@ -1197,8 +1324,7 @@ private:
     }
 
     // stopping - whether stop() was called
-    bool
-    stopping()
+    bool stopping()
     {
         (void)::d_mutex_lock(&m_lock);
 
@@ -1210,8 +1336,7 @@ private:
     }
 
     // start_session - a thread for the connection, once there is room
-    void
-    start_session(
+    void start_session(
         net::connection* _connection
     )
     {
@@ -1263,8 +1388,7 @@ private:
 
     // reap - joins finished sessions, waiting while more than `_room`
     // (0 for no cap) are still running
-    void
-    reap(
+    void reap(
         std::size_t _room
     )
     {
@@ -1314,8 +1438,7 @@ private:
 
     // finish_sessions - waits for every session, and joins them: room for
     // fewer than one is room for none
-    void
-    finish_sessions()
+    void finish_sessions()
     {
         reap(1u);
 

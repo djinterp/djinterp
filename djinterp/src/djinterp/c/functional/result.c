@@ -6,32 +6,25 @@
 *
 * path:      /src/djinterp/c/functional/result.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.20
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/functional/result.h"
+#include "../../../../inc/djinterp/c/functional/result.h"  // corresponding header
 
 
 /*
 d_result_view
   Builds a borrowed view onto a caller-owned result cell.
-
-Parameter(s):
-  _is_ok:      the cell's tag; may be NULL, yielding an invalid view.
-  _payload:    the cell's union slot; may be NULL, yielding an invalid view.
-  _value_size: byte width of the success arm.
-  _error_size: byte width of the error arm.
-Return:
-  A view by value.
 */
-struct dj_result d_result_view(
+struct dj_result
+d_result_view(
     bool*  _is_ok,
     void*  _payload,
     size_t _value_size,
     size_t _error_size
 )
 {
-    struct dj_result result;
+    struct dj_result result = {0};
 
     result.is_ok      = _is_ok;
     result.payload    = _payload;
@@ -45,15 +38,9 @@ struct dj_result d_result_view(
 d_result_is_valid
   Reports whether a view describes usable storage. Both arms must have a
 non-zero width, since either may become the live one.
-
-Parameter(s):
-  _result: the view to inspect; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the view is usable, or
-  - false, otherwise.
 */
-bool d_result_is_valid(
+bool
+d_result_is_valid(
     const struct dj_result* _result
 )
 {
@@ -72,16 +59,9 @@ bool d_result_is_valid(
 /*
 d_result_ok
   Stores a success value, making the success arm live.
-
-Parameter(s):
-  _result: the view to write through.
-  _value:  the value to copy in, of `value_size` bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the value was stored, or
-  - false, if the parameters were unusable.
 */
-bool d_result_ok(
+bool
+d_result_ok(
     struct dj_result* _result,
     const void*       _value
 )
@@ -93,7 +73,9 @@ bool d_result_ok(
         return false;
     }
 
-    memcpy(_result->payload, _value, _result->value_size);
+    memcpy(_result->payload,
+           _value,
+           _result->value_size);
 
     *(_result->is_ok) = true;
 
@@ -104,16 +86,9 @@ bool d_result_ok(
 d_result_err
   Stores an error, making the error arm live. This overwrites the value slot,
 which is what the union means.
-
-Parameter(s):
-  _result: the view to write through.
-  _error:  the error to copy in, of `error_size` bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the error was stored, or
-  - false, if the parameters were unusable.
 */
-bool d_result_err(
+bool
+d_result_err(
     struct dj_result* _result,
     const void*       _error
 )
@@ -125,7 +100,9 @@ bool d_result_err(
         return false;
     }
 
-    memcpy(_result->payload, _error, _result->error_size);
+    memcpy(_result->payload,
+           _error,
+           _result->error_size);
 
     *(_result->is_ok) = false;
 
@@ -135,15 +112,9 @@ bool d_result_err(
 /*
 d_result_is_ok
   Reports whether the success arm is live.
-
-Parameter(s):
-  _result: the view to inspect; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the success arm is live, or
-  - false, if the error arm is live or the view was unusable.
 */
-bool d_result_is_ok(
+bool
+d_result_is_ok(
     const struct dj_result* _result
 )
 {
@@ -160,15 +131,9 @@ bool d_result_is_ok(
 d_result_is_err
   Reports whether the error arm is live. An unusable view reads as an error
 rather than as a success, so callers fail toward the cautious branch.
-
-Parameter(s):
-  _result: the view to inspect; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the error arm is live or the view was unusable, or
-  - false, if the success arm is live.
 */
-bool d_result_is_err(
+bool
+d_result_is_err(
     const struct dj_result* _result
 )
 {
@@ -184,17 +149,9 @@ bool d_result_is_err(
 /*
 d_result_value_or
   Writes the success value, or a fallback when the error arm is live.
-
-Parameter(s):
-  _result:   the view to read.
-  _out:      destination of `value_size` bytes.
-  _fallback: the value written when the error arm is live.
-Return:
-  A boolean value corresponding to either:
-  - true, if the success value was written, or
-  - false, if the fallback was written or the parameters were unusable.
 */
-bool d_result_value_or(
+bool
+d_result_value_or(
     const struct dj_result* _result,
     void*                   _out,
     const void*             _fallback
@@ -209,7 +166,9 @@ bool d_result_value_or(
     // a live success arm wins; anything else falls back
     if (d_result_is_ok(_result))
     {
-        memcpy(_out, _result->payload, _result->value_size);
+        memcpy(_out,
+               _result->payload,
+               _result->value_size);
 
         return true;
     }
@@ -221,7 +180,9 @@ bool d_result_value_or(
         return false;
     }
 
-    memcpy(_out, _fallback, _result->value_size);
+    memcpy(_out,
+           _fallback,
+           _result->value_size);
 
     return false;
 }
@@ -229,16 +190,9 @@ bool d_result_value_or(
 /*
 d_result_error
   Writes the error when the error arm is live.
-
-Parameter(s):
-  _result: the view to read.
-  _out:    destination of `error_size` bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the error was written, or
-  - false, if the success arm was live or the parameters were unusable.
 */
-bool d_result_error(
+bool
+d_result_error(
     const struct dj_result* _result,
     void*                   _out
 )
@@ -251,7 +205,9 @@ bool d_result_error(
         return false;
     }
 
-    memcpy(_out, _result->payload, _result->error_size);
+    memcpy(_out,
+           _result->payload,
+           _result->error_size);
 
     return true;
 }
@@ -259,22 +215,13 @@ bool d_result_error(
 /*
 d_result_map
   The Functor instance over the success arm: an error passes through untouched,
-which is what makes a chain of maps short-circuit on the first failure.
-  A transform that reports failure leaves the destination's success arm live but
+which is what makes a chain of maps short-circuit on the first failure. A
+transform that reports failure leaves the destination's success arm live but
 holding whatever the transform wrote, so a transform used here must be total on
 the success arm; use `d_result_bind` when the mapping can itself fail.
-
-Parameter(s):
-  _in:        the source view.
-  _out:       the destination view.
-  _transform: the mapping applied to a success value.
-  _context:   context forwarded to `_transform`; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the destination was left definite, or
-  - false, if the parameters were unusable or the transform failed.
 */
-bool d_result_map(
+bool
+d_result_map(
     const struct dj_result* _in,
     struct dj_result*       _out,
     fn_transformer          _transform,
@@ -297,11 +244,14 @@ bool d_result_map(
             return false;
         }
 
-        return d_result_err(_out, _in->payload);
+        return d_result_err(_out,
+                            _in->payload);
     }
 
     // the transform writes straight into the destination's live arm
-    if (!_transform(_in->payload, _out->payload, _context))
+    if (!_transform(_in->payload,
+                    _out->payload,
+                    _context))
     {
         return false;
     }
@@ -315,18 +265,9 @@ bool d_result_map(
 d_result_map_err
   The Functor instance over the error arm: a success passes through untouched.
 This is the half of Bifunctor that error-translation actually uses.
-
-Parameter(s):
-  _in:        the source view.
-  _out:       the destination view.
-  _transform: the mapping applied to an error.
-  _context:   context forwarded to `_transform`; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the destination was left definite, or
-  - false, if the parameters were unusable or the transform failed.
 */
-bool d_result_map_err(
+bool
+d_result_map_err(
     const struct dj_result* _in,
     struct dj_result*       _out,
     fn_transformer          _transform,
@@ -349,10 +290,13 @@ bool d_result_map_err(
             return false;
         }
 
-        return d_result_ok(_out, _in->payload);
+        return d_result_ok(_out,
+                           _in->payload);
     }
 
-    if (!_transform(_in->payload, _out->payload, _context))
+    if (!_transform(_in->payload,
+                    _out->payload,
+                    _context))
     {
         return false;
     }
@@ -367,19 +311,9 @@ d_result_bimap
   The Bifunctor instance over this carrier: maps whichever arm is live. Exactly
 one of the two transforms runs, which is the property that distinguishes bimap
 from applying map and map_err in sequence.
-
-Parameter(s):
-  _in:       the source view.
-  _out:      the destination view.
-  _on_value: the mapping applied to a success value.
-  _on_error: the mapping applied to an error.
-  _context:  context forwarded to whichever mapping runs; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the destination was left definite, or
-  - false, if the parameters were unusable or the mapping failed.
 */
-bool d_result_bimap(
+bool
+d_result_bimap(
     const struct dj_result* _in,
     struct dj_result*       _out,
     fn_transformer          _on_value,
@@ -399,7 +333,9 @@ bool d_result_bimap(
     // only the live arm is mapped
     if (d_result_is_ok(_in))
     {
-        if (!_on_value(_in->payload, _out->payload, _context))
+        if (!_on_value(_in->payload,
+                       _out->payload,
+                       _context))
         {
             return false;
         }
@@ -409,7 +345,9 @@ bool d_result_bimap(
         return true;
     }
 
-    if (!_on_error(_in->payload, _out->payload, _context))
+    if (!_on_error(_in->payload,
+                   _out->payload,
+                   _context))
     {
         return false;
     }
@@ -423,18 +361,9 @@ bool d_result_bimap(
 d_result_bind
   The Monad instance: applies a Kleisli arrow to a success value and flattens.
 An error short-circuits without calling the arrow.
-
-Parameter(s):
-  _in:      the source view.
-  _out:     the destination view, handed to the arrow.
-  _arrow:   the Kleisli arrow.
-  _context: context forwarded to `_arrow`; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the destination was left definite, or
-  - false, if the parameters were unusable.
 */
-bool d_result_bind(
+bool
+d_result_bind(
     const struct dj_result* _in,
     struct dj_result*       _out,
     fn_kleisli              _arrow,
@@ -457,10 +386,13 @@ bool d_result_bind(
             return false;
         }
 
-        return d_result_err(_out, _in->payload);
+        return d_result_err(_out,
+                            _in->payload);
     }
 
-    _arrow(_in->payload, (void*)_out, _context);
+    _arrow(_in->payload,
+           (void*)_out,
+           _context);
 
     return true;
 }
@@ -470,16 +402,9 @@ d_result_to_maybe
   Forgets the error, giving the success value as a maybe. This is the forgetful
 map between the two carriers, and it is one-way: a maybe cannot recover the
 error a result discarded.
-
-Parameter(s):
-  _result: the view to convert.
-  _out:    the destination maybe view; its width must match the success arm.
-Return:
-  A boolean value corresponding to either:
-  - true, if a success value was written, or
-  - false, if the error arm was live or the parameters were unusable.
 */
-bool d_result_to_maybe(
+bool
+d_result_to_maybe(
     const struct dj_result* _result,
     struct dj_maybe*        _out
 )
@@ -505,22 +430,17 @@ bool d_result_to_maybe(
         return false;
     }
 
-    return d_maybe_just(_out, _result->payload);
+    return d_maybe_just(_out,
+                        _result->payload);
 }
 
 /*
 d_result_drive
   The Foldable instance, expressed over the tier 1 spine: a result is a sequence
 of one element when the success arm is live and of none when it is not.
-
-Parameter(s):
-  _result:  the view to drain.
-  _reducer: the reducer to fold into.
-  _state:   the reducing state.
-Return:
-  The number of elements delivered: 1 for a success, 0 for an error.
 */
-size_t d_result_drive(
+size_t
+d_result_drive(
     const struct dj_result*   _result,
     const struct dj_reducer*  _reducer,
     struct dj_reducing_state* _state
@@ -544,18 +464,9 @@ size_t d_result_drive(
 /*
 d_result_fold
   Folds the result's 0 or 1 success elements through a plain fold step.
-
-Parameter(s):
-  _result:      the view to drain.
-  _accumulator: caller-owned accumulator storage.
-  _step:        the fold step.
-  _context:     context forwarded to `_step`; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if a success value was folded, or
-  - false, if the error arm was live or the parameters were unusable.
 */
-bool d_result_fold(
+bool
+d_result_fold(
     const struct dj_result* _result,
     void*                   _accumulator,
     fn_fold                 _step,
@@ -579,14 +490,9 @@ bool d_result_fold(
 /*
 d_result_producer
   Presents the result as a producer of 0 or 1 success values.
-
-Parameter(s):
-  _state:  caller-owned producer state; must outlive the producer.
-  _result: the view to present. The cell must outlive the producer.
-Return:
-  A producer by value; the empty producer if the error arm is live.
 */
-struct dj_producer d_result_producer(
+struct dj_producer
+d_result_producer(
     struct dj_producer_array_state* _state,
     const struct dj_result*         _result
 )

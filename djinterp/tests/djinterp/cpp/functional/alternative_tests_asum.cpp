@@ -213,65 +213,65 @@ bool tests_asum_foldable_value_type()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec alternative_asum_block()
+dt::DBlockSpec alternative_asum_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3 asum";
     block.descriptor =
         "choose across a foldable of alternatives: first success, empties, generic";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first success",
         "[none, some(3), some(9)] -> some(3)",
         &tests_asum_first_success });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty foldable",
         "no elements -> aempty",
         &tests_asum_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "all empty",
         "every element empty -> empty",
         &tests_asum_all_none });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single engaged",
         "one engaged element -> that element",
         &tests_asum_single_some });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single empty",
         "one empty element -> empty",
         &tests_asum_single_none });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first of many",
         "all engaged -> the first",
         &tests_asum_first_of_many });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "skip leading empties",
         "[none, none, some(7)] -> some(7)",
         &tests_asum_skip_leading_none });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "string element",
         "first engaged at a non-int element type",
         &tests_asum_string_element });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "over bag foldable",
         "generic over any Foldable (not just vector)",
         &tests_asum_over_bag });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty bag foldable",
         "empty non-vector foldable -> aempty",
         &tests_asum_over_bag_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "element-type deduction",
         "foldable_value_type_t is the alternative type",
         &tests_asum_foldable_value_type });

@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/coord.h"                        // the C core: d_coord_*
+#include "../../c/geometry/coord.h"               // the C core: d_coord_*
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 
 

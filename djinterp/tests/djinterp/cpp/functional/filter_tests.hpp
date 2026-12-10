@@ -28,8 +28,8 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes filter_spec()
-* (section IV) - the eight sections as a module_spec: one block per section, one
-* test_spec per predicate, each stamped with a name and the one-line descriptor
+* (section IV) - the eight sections as a DModuleSpec: one block per section, one
+* DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF, so the &&-folded section runners
 * below (retained for a bare pass/fail answer) and the enriched spec are two
@@ -78,9 +78,9 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes filter_spec()
-    // (section IV). Pull in the DTest authoring surface: module_spec /
-    // block_spec / test_spec, build_enriched_tree, run_module, and the
-    // test_option_set the runner configures. Resolved via the djinterp include
+    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
+    // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
@@ -363,8 +363,8 @@ bool run_all_filter_tests()
 
 // filter_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// eight sections becomes one block_spec; each predicate declared in section II
-// becomes one test_spec carrying a name (the predicate's identifier minus the
+// eight sections becomes one DBlockSpec; each predicate declared in section II
+// becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. Block order matches the section runners' document order. run_module()
 // lowers this into the six-kind tree and drives the report / PDF from the same
@@ -372,15 +372,15 @@ bool run_all_filter_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec filter_spec()
+dt::DModuleSpec filter_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "filter.hpp",
         "filter_result, the op chain and factories, set combinators, the "
         "iterator, the builder facade, the typed fast-path, filterable "
         "container traits, and structural traits for filter.hpp",
         {
-            dt::block_spec{ "result",
+            dt::DBlockSpec{ "result",
                 "filter_result: status, inspection, take_elements, iteration",
                 {
                     { "result_success",      "Verifies the success constructor of filter_result and its inspection surface.", &test_result_success },
@@ -390,7 +390,7 @@ dt::module_spec filter_spec()
                     { "result_iteration",    "Verifies filter_result exposes begin/end so it is range-iterable.",         &test_result_iteration }
                 }
             },
-            dt::block_spec{ "chain",
+            dt::DBlockSpec{ "chain",
                 "filter_chain + the make_*_op operation factories",
                 {
                     { "chain_empty_passthrough",       "Verifies an empty chain passes every element through unchanged.",          &test_chain_empty_passthrough },
@@ -403,7 +403,7 @@ dt::module_spec filter_spec()
                     { "chain_op_distinct_reverse",     "Verifies the distinct and reverse op factories.",                          &test_chain_op_distinct_reverse }
                 }
             },
-            dt::block_spec{ "combinators",
+            dt::DBlockSpec{ "combinators",
                 "filter_union / filter_intersection / filter_difference",
                 {
                     { "combinators_union",                 "Verifies filter_union includes an element passing ANY chain, in input order.", &test_combinators_union },
@@ -413,7 +413,7 @@ dt::module_spec filter_spec()
                     { "combinators_difference",            "Verifies filter_difference includes elements passing include but not exclude.", &test_combinators_difference }
                 }
             },
-            dt::block_spec{ "iterator",
+            dt::DBlockSpec{ "iterator",
                 "filter_iterator: lazy traversal / reset",
                 {
                     { "iterator_traversal", "Verifies the lazy iterator yields filtered elements in order and tracks remaining.", &test_iterator_traversal },
@@ -421,7 +421,7 @@ dt::module_spec filter_spec()
                     { "iterator_empty",     "Verifies the iterator over a chain that selects nothing reports no next.",  &test_iterator_empty }
                 }
             },
-            dt::block_spec{ "builder",
+            dt::DBlockSpec{ "builder",
                 "filter_builder fluent surface",
                 {
                     { "builder_take_skip",       "Verifies the take/skip family on the fluent builder.",                &test_builder_take_skip },
@@ -437,7 +437,7 @@ dt::module_spec filter_spec()
                     { "builder_empty_input",     "Verifies builder operations are well-behaved on an empty input.",     &test_builder_empty_input }
                 }
             },
-            dt::block_spec{ "typed",
+            dt::DBlockSpec{ "typed",
                 "typed fast-path (de-erased)",
                 {
                     { "typed_identity",  "Verifies the seed typed filter selects every element.",                    &test_typed_identity },
@@ -447,7 +447,7 @@ dt::module_spec filter_spec()
                     { "typed_to_chain",  "Verifies to_chain lowers a typed filter into an erased filter_chain.",     &test_typed_to_chain }
                 }
             },
-            dt::block_spec{ "filterable",
+            dt::DBlockSpec{ "filterable",
                 "filterable container traits (folded from filterable_traits.hpp)",
                 {
                     { "filterable_member_detection", "Exercises the low-level member detectors at run time.",     &test_filterable_member_detection },
@@ -458,7 +458,7 @@ dt::module_spec filter_spec()
                     { "filterable_value_type",       "Exercises filterable_value_t.",                             &test_filterable_value_type }
                 }
             },
-            dt::block_spec{ "traits",
+            dt::DBlockSpec{ "traits",
                 "filter structural traits & concepts",
                 {
                     { "traits_is_filter_operation",  "Exercises is_filter_operation at run time.",                 &test_traits_is_filter_operation },
@@ -468,7 +468,7 @@ dt::module_spec filter_spec()
                     { "traits_concepts",             "Exercises the C++20 concepts (new and folded).",            &test_traits_concepts }
                 }
             },
-            dt::block_spec{ "parity",
+            dt::DBlockSpec{ "parity",
                 "Parity with the C kernel (c/functional/filter.h)",
                 {
                     { "test_parity_c_kernel", "the same operations keep the same elements on both faces", &test_parity_c_kernel }

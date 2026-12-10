@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -20,14 +20,14 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcmp, memcpy, strchr, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes, dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_lower, d_net_ascii_is_blank
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower, d_net_ascii_is_blank
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_hmac
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"         // d_ssh_key_type, d_ssh_random
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // d_ssh_key_type, d_ssh_random
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
 
@@ -55,7 +55,8 @@ d_ssh_internal_host_valid
 printable characters, not starting with '@' (a marker), and none of them
 whitespace or one of ",*?![]|#", which the format gives meaning to.
 */
-bool d_ssh_internal_host_valid(
+bool
+d_ssh_internal_host_valid(
     const char* _host
 )
 {
@@ -144,7 +145,8 @@ mismatch backtracks to the last '*' only, so the worst case is the product
 of the two lengths, never exponential.
 */
 D_STATIC
-bool d_ssh_internal_glob(
+bool
+d_ssh_internal_glob(
     const char* _pattern,
     size_t      _length,
     const char* _text
@@ -201,7 +203,8 @@ d_ssh_internal_patterns_match
 excludes the line outright, whatever else matched, as in OpenSSH.
 */
 D_STATIC
-bool d_ssh_internal_patterns_match(
+bool
+d_ssh_internal_patterns_match(
     const char* _patterns,
     const char* _name
 )
@@ -252,7 +255,8 @@ name, keyed with the salt, must equal the hash. Both are 20 bytes, as
 OpenSSH writes them.
 */
 D_STATIC
-bool d_ssh_internal_hashed_match(
+bool
+d_ssh_internal_hashed_match(
     const char* _field,
     const char* _name
 )
@@ -315,7 +319,8 @@ bool d_ssh_internal_hashed_match(
 d_ssh_internal_scan_free
   Internal: releases a scan's buffers; safe to repeat.
 */
-void d_ssh_internal_scan_free(
+void
+d_ssh_internal_scan_free(
     struct dj_ssh_internal_scan* _scan
 )
 {
@@ -336,9 +341,9 @@ buffers are allocated once and reused for every line of every file.
 enum dj_ssh_error
 d_ssh_internal_scan_init(
     struct dj_ssh_internal_scan* _scan,
-    const char*                 _name,
-    const unsigned char*        _key,
-    size_t                      _key_size
+    const char*                  _name,
+    const unsigned char*         _key,
+    size_t                       _key_size
 )
 {
     memset(_scan,
@@ -368,7 +373,8 @@ d_ssh_internal_token
 place, or returns NULL at the end of the line.
 */
 D_STATIC
-char* d_ssh_internal_token(
+char*
+d_ssh_internal_token(
     char** _cursor
 )
 {
@@ -417,7 +423,8 @@ d_ssh_internal_scan_note_type
 overflow is left as it is: it only orders preferences.
 */
 D_STATIC
-void d_ssh_internal_scan_note_type(
+void
+d_ssh_internal_scan_note_type(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type
 )
@@ -457,7 +464,8 @@ d_ssh_internal_scan_names
 or as patterns.
 */
 D_STATIC
-bool d_ssh_internal_scan_names(
+bool
+d_ssh_internal_scan_names(
     const struct dj_ssh_internal_scan* _scan,
     const char*                        _field
 )
@@ -477,7 +485,8 @@ d_ssh_internal_scan_key
 that the type embedded in it is the one the line claims.
 */
 D_STATIC
-bool d_ssh_internal_scan_key(
+bool
+d_ssh_internal_scan_key(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type,
     const char*                  _encoded,
@@ -508,7 +517,8 @@ parses completely and its key's embedded type equals its type field; any
 other line is skipped, as OpenSSH skips it.
 */
 D_STATIC
-void d_ssh_internal_scan_line(
+void
+d_ssh_internal_scan_line(
     struct dj_ssh_internal_scan* _scan
 )
 {
@@ -585,7 +595,7 @@ silently hiding an entry that might have mattered.
 enum dj_ssh_error
 d_ssh_internal_scan_file(
     struct dj_ssh_internal_scan* _scan,
-    const char*                 _path
+    const char*                  _path
 )
 {
     if (!_path)
@@ -663,11 +673,11 @@ the system's, so both agree on what every line means.
 */
 enum dj_ssh_error
 d_ssh_known_hosts_check(
-    const char*            _path,
-    const char*            _host,
-    unsigned int           _port,
-    const unsigned char*   _key,
-    size_t                 _key_size,
+    const char*             _path,
+    const char*             _host,
+    unsigned int            _port,
+    const unsigned char*    _key,
+    size_t                  _key_size,
     enum dj_ssh_host_match* _match
 )
 {
@@ -690,7 +700,7 @@ d_ssh_known_hosts_check(
     // filled before it is read, so left uninitialized (#111)
     // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan;
+    struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =
         d_ssh_internal_host_string(_host,
                                    _port,
@@ -723,12 +733,21 @@ d_ssh_known_hosts_check(
     return status;
 }
 
-/*
-d_ssh_internal_hashed_field
-  File-local: "|1|salt|hash" into `_field`, the salt and the MAC in padded
-base64, as OpenSSH writes a hashed host.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Writes "|1|salt|hash", as OpenSSH writes a hashed host.
+ *
+ * @param[in]  _salt      the salt's 20 bytes.
+ * @param[in]  _mac       the HMAC-SHA1's 20 bytes.
+ * @param[out] _field     takes the field, terminated.
+ * @param[in]  _capacity  the field's room.
+ * @return D_SSH_OK, or D_SSH_ERROR_INVALID_ARGUMENT when the field does not
+ *         fit.
+ *
+ * File-local: "|1|salt|hash" into `_field`, the salt and the MAC in padded
+ * base64, as OpenSSH writes a hashed host.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_hashed_field(
     const uint8_t* _salt,
     const uint8_t* _mac,
@@ -772,13 +791,24 @@ d_ssh_internal_hashed_field(
                                       : D_SSH_ERROR_INVALID_ARGUMENT;
 }
 
-/*
-d_ssh_internal_hosts_field
-  File-local: the hosts field of a new line: the name itself, or a salted
-HMAC-SHA1 of it in OpenSSH's "|1|salt|hash" form, with a fresh salt, so that
-equal names never yield equal fields.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Writes the hosts field of a new line: the name, or a salted HMAC-SHA1
+ *        of it with a fresh salt.
+ *
+ * @param[in]  _name      the host, as the line names it.
+ * @param[in]  _hashed    whether to hash it.
+ * @param[out] _field     takes the field, terminated.
+ * @param[in]  _capacity  the field's room.
+ * @return D_SSH_OK; D_SSH_ERROR_MALFORMED when the field would not fit; the
+ *         random source's error; or D_SSH_ERROR_INVALID_ARGUMENT when the HMAC
+ *         refuses its arguments, or the hashed field does not fit.
+ *
+ * File-local: the hosts field of a new line: the name itself, or a salted
+ * HMAC-SHA1 of it in OpenSSH's "|1|salt|hash" form, with a fresh salt, so that
+ * equal names never yield equal fields.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_hosts_field(
     const char* _name,
     bool        _hashed,
@@ -804,10 +834,11 @@ d_ssh_internal_hosts_field(
         return D_SSH_OK;
     }
 
-    uint8_t          salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
-    uint8_t          mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
-    enum dj_ssh_error status                       = d_ssh_random(salt,
-                                                                 sizeof(salt));
+    uint8_t                 salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
+    uint8_t                 mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
+    const enum dj_ssh_error status                       = d_ssh_random(
+        salt,
+        sizeof(salt));
 
     if (status != D_SSH_OK)
     {
@@ -834,12 +865,20 @@ d_ssh_internal_hosts_field(
                                        _capacity);
 }
 
-/*
-d_ssh_internal_append_line
-  File-local: appends a line to a file, first ending an unterminated last
-line, so that the two cannot merge into one entry.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Appends a line to a file, first ending an unterminated last line.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _line    the line, with its newline.
+ * @param[in] _length  the line's length.
+ * @return D_SSH_OK, or D_SSH_ERROR_KNOWN_HOSTS when the file cannot be opened,
+ *         written or closed.
+ *
+ * File-local: appends a line to a file, first ending an unterminated last line,
+ * so that the two cannot merge into one entry.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_append_line(
     const char* _path,
     const char* _line,
@@ -899,12 +938,23 @@ d_ssh_internal_append_line(
              (closed) ) ? D_SSH_OK : D_SSH_ERROR_KNOWN_HOSTS;
 }
 
-/*
-d_ssh_internal_compose_line
-  File-local: "prefix key\n" in a new allocation, the key in padded Base64,
-with its length, terminator excluded.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Composes "prefix key\n" in a new allocation, the key in padded Base64.
+ *
+ * @param[in]  _prefix    the line's start: its hosts field and the key's type.
+ * @param[in]  _key       the key's blob.
+ * @param[in]  _key_size  the blob's size.
+ * @param[out] _line      the line, the caller's to free.
+ * @param[out] _length    its length, the terminator excluded.
+ * @return D_SSH_OK; D_SSH_ERROR_MALFORMED for an empty key or a line whose
+ *         length would overflow; D_SSH_ERROR_OUT_OF_MEMORY; or
+ *         D_SSH_ERROR_INVALID_ARGUMENT when the encoding fails.
+ *
+ * File-local: "prefix key\n" in a new allocation, the key in padded Base64,
+ * with its length, terminator excluded.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_compose_line(
     const char*          _prefix,
     const unsigned char* _key,
@@ -965,13 +1015,24 @@ d_ssh_internal_compose_line(
     return D_SSH_OK;
 }
 
-/*
-d_ssh_internal_write_entry
-  File-local: an entry whose hosts field is in `_prefix`, which has room for
-the rest: a space and the key's type are put after the field, the line is
-composed in full with the key, and appended to the file with one call.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Writes an entry: the hosts field, the key's type, and the key,
+ *        appended to the file in one call.
+ *
+ * @param[in]     _path      the file's path.
+ * @param[in,out] _prefix    holds the hosts field, with room for the rest;
+ *                           takes a space and the type.
+ * @param[in]     _type      the key's type.
+ * @param[in]     _key       the key's blob.
+ * @param[in]     _key_size  the blob's size.
+ * @return D_SSH_OK, or the error of composing or appending the line.
+ *
+ * File-local: an entry whose hosts field is in `_prefix`, which has room for
+ * the rest: a space and the key's type are put after the field, the line is
+ * composed in full with the key, and appended to the file with one call.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_write_entry(
     const char*          _path,
     char*                _prefix,
@@ -990,10 +1051,10 @@ d_ssh_internal_write_entry(
            strlen(_type) + 1);
 
     enum dj_ssh_error status = d_ssh_internal_compose_line(_prefix,
-                                                          _key,
-                                                          _key_size,
-                                                          &line,
-                                                          &length);
+                                                           _key,
+                                                           _key_size,
+                                                           &line,
+                                                           &length);
 
     if (status == D_SSH_OK)
     {

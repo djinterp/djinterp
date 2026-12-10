@@ -28,7 +28,7 @@ namespace ot  = ::djinterp::observer_traits;
 namespace
 {
     // one representative of each tier, plus a non-observable control.
-    using del_t = delegate<void(int)>;
+    using del_t = DDelegate<void(int)>;
     using evt_t = event<void(int, int), 4>;
     using obs_t = observer<void(int)>;
     using non_t = int;

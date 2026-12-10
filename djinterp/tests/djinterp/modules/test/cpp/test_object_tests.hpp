@@ -17,7 +17,7 @@
 *   - test_object_tests_mutation.cpp        -> evaluate, skip, set_status,
 *                                              set_type_id, set_callable_id
 *   - test_object_tests_metadata_access.cpp -> metadata() / set_metadata()
-*   - test_object_tests_aliases.cpp         -> basic_test, DTaggedTest
+*   - test_object_tests_aliases.cpp         -> DBasicTest, DTaggedTest
 *   - test_object_tests_factory.cpp         -> make_test, make_interior
 *
 *   Helpers (all flat in djinterp::testing):
@@ -57,7 +57,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -66,7 +66,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -224,15 +224,15 @@ bool tests_make_interior_named();
 // =========================================================================
 
 inline
-dt::module_spec object_spec()
+dt::DModuleSpec object_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_object",
         "test_object.hpp - the unified test object: a node's type identity, "
         "evaluated result, terminal status, and metadata, plus the convenience "
         "aliases and factories that build them.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "metadata",
                 "test_metadata, the node's key-value store: its aliases and "
                 "its set / get / contains surface.",
@@ -254,7 +254,7 @@ dt::module_spec object_spec()
                       &tests_test_metadata_contains },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "object",
                 "The object's type surface: nested aliases, the status "
                 "constants and their values, the storage members, and the type "
@@ -278,7 +278,7 @@ dt::module_spec object_spec()
                       &tests_object_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "The five constructors: default, type-id, type + result, "
                 "type + metadata, and their noexcept specifications.",
@@ -304,7 +304,7 @@ dt::module_spec object_spec()
                       &tests_object_ctor_noexcept },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "The read-only query surface: operator bool, status / result, "
                 "passed / failed, type_id, and the callable query.",
@@ -327,7 +327,7 @@ dt::module_spec object_spec()
                       &tests_object_callable_query },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mutation",
                 "The mutators: evaluate, skip, set_status, set_type_id, "
                 "set_callable_id, and their composition.",
@@ -354,7 +354,7 @@ dt::module_spec object_spec()
                       &tests_object_mutation_sequence },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "metadata_access",
                 "metadata() and set_metadata (copy / move), with their "
                 "noexcept specifications.",
@@ -376,19 +376,19 @@ dt::module_spec object_spec()
                       &tests_object_metadata_noexcept },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aliases",
                 "The convenience instantiations.",
                 {
                     { "tests_basic_test",
-                      "basic_test is the default test_object<> instantiation",
+                      "DBasicTest is the default DTestObject<> instantiation",
                       &tests_basic_test },
                     { "tests_tagged_test",
                       "tagged_test is the metadata-carrying test_object alias",
                       &tests_tagged_test },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "The object factories: make_test, make_interior, and the named "
                 "interior form.",

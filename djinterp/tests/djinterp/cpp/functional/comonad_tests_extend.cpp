@@ -286,80 +286,80 @@ bool tests_extend_result_type_kv()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec comonad_extend_block()
+dt::DBlockSpec comonad_extend_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.2 extend";
     block.descriptor =
         "co-bind: recompute focus, keep env, sees whole context, comonad laws";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: recompute focus",
         "focus recomputed, env kept",
         &tests_extend_pair_recompute });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: preserves env",
         "first component unchanged",
         &tests_extend_pair_preserves_env });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: sees whole context",
         "f may read the environment",
         &tests_extend_pair_sees_env });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: focus type change",
         "int->string focus, env kept",
         &tests_extend_pair_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: recompute value",
         "key kept, value recomputed (field-level)",
         &tests_extend_kv_recompute });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: sees whole context",
         "f may read the key",
         &tests_extend_kv_sees_key });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: value type change",
         "int->string value, key kept",
         &tests_extend_kv_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: recompute focus",
         "Identity comonad focus recomputed",
         &tests_extend_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "law: extend(extract) == id",
         "comonad left identity",
         &tests_extend_left_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "law: extract . extend(f) == f",
         "focus of extended context is f(whole)",
         &tests_extend_right_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "law: associativity",
         "co-Kleisli associativity holds",
         &tests_extend_associativity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "forwarding",
         "lvalue and rvalue comonad operands",
         &tests_extend_forwarding });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type: pair",
         "pair<Env, mapped focus>",
         &tests_extend_result_type_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type: kv",
         "kv_pair<Key, mapped focus>",
         &tests_extend_result_type_kv });

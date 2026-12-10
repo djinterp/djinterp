@@ -221,9 +221,9 @@ bool values_member_contains()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_values_block()
+::djinterp::test::DBlockSpec option_set_values_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "V. field marker + value face";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     b.descriptor = "field / unit / unary_option / option_field / store_values / os_slot + value face";

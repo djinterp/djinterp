@@ -31,9 +31,9 @@ using DImap = DTestOptionMap<diff_key, int>;
 using DDk   = diff_key;
 
 
-::djinterp::test::block_spec option_diff_rt_merge_block()
+::djinterp::test::DBlockSpec option_diff_rt_merge_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "B.III  runtime merge";
     block.descriptor = "option_merge across overwrite / add_new_only / keep_existing";
 

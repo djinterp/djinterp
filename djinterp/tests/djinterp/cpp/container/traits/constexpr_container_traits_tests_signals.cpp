@@ -284,7 +284,7 @@ bool tests_size_expression_constructibility()
     D_CCT_CHECK(!has_constexpr_size_expression<DSizeExplicitCtor>::value);
     D_CCT_CHECK(!has_constexpr_size_expression<DSizeVirtual>::value);
     D_CCT_CHECK(!has_constexpr_size_expression<
-                    ::djinterp::test::fixtures::abstract>::value);
+                    ::djinterp::test::fixtures::DAbstract>::value);
 
     // the deleted default constructor.  Not default-constructible - the
     // standard trait says so - on EVERY standard

@@ -7,7 +7,7 @@
 * path:      /src/djinterp/env/ui/env_curses.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/env/ui/env_curses.h"  // corresponding header
@@ -241,7 +241,8 @@ d_env_curses_get_version(void)
 #if defined(NCURSES_VERSION)
     return NCURSES_VERSION;
 #elif defined(PDC_VER_MAJOR)
-    static char version_buf[32];
+    static char version_buf[32];  // filled before it is read
+
     snprintf(version_buf,
              sizeof(version_buf),
              "%d.%d",
@@ -377,4 +378,6 @@ d_env_curses_print_info(void)
     #else
         printf("Runtime\n");
     #endif
+
+    return;
 }

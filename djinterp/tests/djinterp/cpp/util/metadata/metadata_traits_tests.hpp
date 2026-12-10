@@ -93,7 +93,7 @@ V.    spec provider         (metadata_traits_spec)
 #include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 
@@ -102,7 +102,7 @@ NS_TESTING
 
 // dt
 //   alias: the framework namespace.  Unconditional - the spec provider needs
-// dt::module_spec in spec mode, and the fixtures need nothing from it.
+// dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
 
@@ -376,16 +376,16 @@ bool tests_metadata_qualifier_transparency();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::module_spec metadata_traits_spec()
+dt::DModuleSpec metadata_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "metadata_traits",
         "Structural classification of types by their exposure of three "
         "canonical metadata names - metadata, metadata_type and "
         "metadata_container_type - across three member shapes, with `_t` "
         "aliases extracting the type behind whichever shape is present.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The `metadata` name across all three member shapes, the "
                 "unifying trait over them, and what the const-qualified "
@@ -409,7 +409,7 @@ dt::module_spec metadata_traits_spec()
                       &tests_metadata_const_requirement },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mirrors",
                 "The metadata_type and metadata_container_type families, "
                 "which the module implements as separate copy-pasted trait "
@@ -431,7 +431,7 @@ dt::module_spec metadata_traits_spec()
                       &tests_metadata_name_independence },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "extraction",
                 "The three `_t` aliases: what they yield through each shape, "
                 "which shape wins when two compete, and how they fail when "
@@ -455,7 +455,7 @@ dt::module_spec metadata_traits_spec()
                       &tests_metadata_extraction_absent },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Claims that span all three name families: behaviour on "
                 "non-class types, the `_v` companions, and transparency "

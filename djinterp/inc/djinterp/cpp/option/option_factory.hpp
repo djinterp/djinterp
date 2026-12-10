@@ -1,67 +1,85 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                      option_factory.hpp
 *
-*   Factories for assembling option<> values - both at the type level
-* (`make_option_t`) and at the value level (`make_option()`).  Plus
-* `key_carrier<>`, the minimal NTTP-to-type bridge needed to introduce
-* a key into a typename pack (e.g. for the partition wrapper in
-* option_builder.hpp).
+*   Factories for assembling option<> values, at the type level
+* (make_option_t) and at the value level (make_option()), and key_carrier<>,
+* the least bridge that brings a non-type key into a typename pack - for
+* option_builder.hpp's partition wrapper, say.
 *
-*   Nothing in this header imposes meaning on an option's args.  The
-* factory exists for three reasons:
+*   Nothing here imposes meaning on an option's args. The factory exists
+* for three reasons. A flat schema needs to name its keys by a type, since
+* the partition wrapper's signature, template<typename...>, takes types
+* only; key_carrier<auto> is the framework's bridge, and any type of the
+* same shape, a static constexpr ::value member, serves as well. Call sites
+* that make an option read like the rest of the framework where the built-in
+* option<> is the type. And a custom option type, any type meeting
+* option.hpp's contract, may follow the same naming - make_my_option_t,
+* make_my_option() - with no scaffolding per type: no central customization
+* point is needed, because no central caller needs polymorphism over option
+* types.
 *
-*     1. Flat schemas need a way to name keys via a type, since the
-*        partition wrapper signature (`template<typename...>`) is
-*        typename-only.  `key_carrier<auto>` is the framework's
-*        canonical bridge; any user-defined type with the same shape
-*        (static constexpr `::value` member) works just as well.
-*     2. Make-this-option call sites read consistently with the rest
-*        of the framework when the built-in option<> is the type.
-*     3. Custom option types - any user type satisfying the option
-*        contract from option.hpp - may follow the same
-*        naming convention (`make_my_option_t` / `make_my_option()`)
-*        without any per-type framework scaffolding.  No central
-*        customization point is required, because no central caller
-*        needs polymorphism over option types.
+* HOW TO USE
+* ----------
+*   make_option_t<k::width, slot_a> names an option's type;
+* make_option<k::width, slot_a>() makes one; key_carrier<k::width> carries a
+* key in a typename pack.
+*
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_factory.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  key_carrier                 (NTTP-to-type bridge)
-    -------------------------------------------------
-2.  make_option_t               (compile-time factory)
-    --------------------------------------------------
-3.  make_option                 (runtime factory)
-    ---------------------------------------------
+1.  THE KEY CARRIER
+    ---------------
+    1.  The key carrier
+         1.  key_carrier
+2.  THE OPTION'S TYPE
+    -----------------
+    1.  The option's type
+         1.  make_option_t
+3.  MAKING AN OPTION
+    ----------------
+    1.  Making an option
+         1.  make_option
 */
 
 #ifndef DJINTERP_OPTION_FACTORY_HPP
 #define DJINTERP_OPTION_FACTORY_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../djinterp.hpp"
-#include "./option.hpp"
+#include "../djinterp.hpp"  // framework root
+#include "./option.hpp"     // option<>
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  key_carrier
+// 1.  THE KEY CARRIER
 //==============================================================================
 
+
+// 1.1    The key carrier
+//------------------------------------------------------------------------------
+// 1.1.1
 // key_carrier
 //   type: minimal NTTP-to-type bridge.  Exposes `::value` (the
 // carried key) and `::value_type` (the key's type).
@@ -87,11 +105,15 @@ struct key_carrier
 
 
 //==============================================================================
-// 2.  make_option_t
+// 2.  THE OPTION'S TYPE
 //==============================================================================
 
+
+// 2.1    The option's type
+//------------------------------------------------------------------------------
+// 2.1.1
 // make_option_t
-//   alias: compile-time option factory.  Yields
+//   type: compile-time option factory.  Yields
 // option<Key, Args...>.  Stylistic counterpart to the
 // runtime factory below; the args are taken verbatim and
 // passed straight through to the option<> template.
@@ -104,27 +126,29 @@ using make_option_t = option<Key, Args...>;
 
 
 //==============================================================================
-// 3.  make_option
+// 3.  MAKING AN OPTION
 //==============================================================================
 
-// make_option
-//   function: runtime option factory.  Returns a value-
-// initialized option<Key, Args...>.
-//
-//   The built-in option<> is stateless, so this is mostly a
-// stylistic shorthand.  The function exists primarily as a
-// naming-convention anchor: custom option types that DO
-// carry state (e.g. a hypothetical valued_option) may ship
-// their own `make_X<...>(value)` factory using the same
-// convention, and call sites read uniformly across option
-// types.
-//
-// Usage:
-//   constexpr auto opt = make_option<my_enum::foo, slot_a, slot_b>();
+
+// 3.1    Making an option
+//------------------------------------------------------------------------------
+// 3.1.1
+/**
+ * @brief The runtime option factory: a value-initialized
+ *        option<Key, Args...>. The built-in option<> is stateless, so this
+ *        is mostly a shorthand, and a naming convention's anchor: an option
+ *        type that does carry state, a valued_option say, may ship its own
+ *        make_X<...>(value) factory, and call sites read alike across option
+ *        types. For example:
+ *            constexpr auto opt = make_option<my_enum::foo, slot_a, slot_b>();
+ *
+ * @return the option.
+ */
 template<auto        Key,
          typename... Args>
 D_CONSTEXPR
-option<Key, Args...> make_option() noexcept
+option<Key, Args...>
+make_option() noexcept
 {
     return option<Key, Args...>{};
 }

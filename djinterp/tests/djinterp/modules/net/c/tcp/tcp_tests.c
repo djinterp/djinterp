@@ -10,18 +10,23 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*
 d_tests_tcp
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: TCP's options,
+    connections, unix-domain sockets, transfers and their limits
 */
-bool d_tests_tcp(
+bool
+d_tests_tcp(
     struct dj_test_suite* _suite
 )
 {
@@ -59,7 +64,8 @@ bool d_tests_tcp(
     // a run that hangs ends instead of waiting forever
     d_tests_tcp_watchdog(60u);
 
-    (void)d_test_suite_module(_suite, "tcp");
+    (void)d_test_suite_module(_suite,
+                              "tcp");
     (void)d_test_suite_describe(_suite,
                                 "TCP and unix-domain transports, listeners "
                                 "and their limits");

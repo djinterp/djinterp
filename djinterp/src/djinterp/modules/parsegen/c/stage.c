@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/stage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/stage.h"  // corresponding header
 // std
@@ -18,7 +18,6 @@
 // D_INTERNAL_STAGE_MESSAGE
 //   macro: the size of the buffer a diagnostic is composed in.
 #define D_INTERNAL_STAGE_MESSAGE    160u
-
 
 /**
  * @brief The table a stage of a kind carries, reported when it has none that
@@ -31,34 +30,36 @@
  * @param[in,out] _diag   the sink; may be NULL.
  * @return The table, or NULL with the reason reported.
  */
-static
-const void* d_parsegen_stage_internal_table(
+static const void*
+d_parsegen_stage_internal_table(
     const struct dj_parsegen_stage* _stage,
     uint32_t                        _kind,
     size_t                          _reach,
     struct dj_parse_diag_sink*      _diag
 )
 {
-    char message[D_INTERNAL_STAGE_MESSAGE];
-
+    // no stage, no table, and nothing to report
     if (!_stage)
     {
         return NULL;
     }
 
+    char message[D_INTERNAL_STAGE_MESSAGE] = {0};
+
+    // a stage of another kind has no table this call can use
     if (_stage->kind != _kind)
     {
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "stage '%s' is not of the kind this call needs",
                        (_stage->name != NULL) ? _stage->name : "");
 
-        (void)d_parse_diag_emit(
-            _diag,
-            (int)D_PARSE_SEVERITY_ERROR,
-            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-            (uint16_t)D_PARSEGEN_DIAG_REGISTRY_WRONG_KIND,
-            d_parse_span_unknown(),
-            message);
+        (void)d_parse_diag_emit(_diag,
+                                (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                                (uint16_t)D_PARSEGEN_DIAG_REGISTRY_WRONG_KIND,
+                                d_parse_span_unknown(),
+                                message);
 
         return NULL;
     }
@@ -68,7 +69,8 @@ const void* d_parsegen_stage_internal_table(
     if ( (!_stage->table)                                          ||
          ((size_t)(*(const uint32_t*)_stage->table) < _reach)      )
     {
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "stage '%s' has no operation for this call",
                        (_stage->name != NULL) ? _stage->name : "");
 
@@ -86,7 +88,6 @@ const void* d_parsegen_stage_internal_table(
     return _stage->table;
 }
 
-
 /**
  * @brief Reports a table whose entry is NULL.
  *
@@ -94,15 +95,16 @@ const void* d_parsegen_stage_internal_table(
  * @param[in,out] _diag   the sink; may be NULL.
  * @return -1, always, so a caller can return the report.
  */
-static
-int d_parsegen_stage_internal_missing(
+static int
+d_parsegen_stage_internal_missing(
     const struct dj_parsegen_stage* _stage,
     struct dj_parse_diag_sink*      _diag
 )
 {
-    char message[D_INTERNAL_STAGE_MESSAGE];
+    char message[D_INTERNAL_STAGE_MESSAGE] = {0};
 
-    (void)snprintf(message, sizeof(message),
+    (void)snprintf(message,
+                   sizeof(message),
                    "stage '%s' has no operation for this call",
                    (_stage->name != NULL) ? _stage->name : "");
 
@@ -116,13 +118,13 @@ int d_parsegen_stage_internal_missing(
     return -1;
 }
 
-
 /*
 d_parsegen_frontend_read
   Finds the stage's operations table, checks it is a frontend's and long enough
 to hold `read`, and calls it; a missing operation is reported, not called.
 */
-int d_parsegen_frontend_read(
+int
+d_parsegen_frontend_read(
     const struct dj_parsegen_stage* _stage,
     const char*                     _text,
     size_t                          _length,
@@ -136,7 +138,8 @@ int d_parsegen_frontend_read(
         d_parsegen_stage_internal_table(
             _stage,
             (uint32_t)D_PARSEGEN_STAGE_FRONTEND,
-            offsetof(struct dj_parsegen_frontend_ops, read) +
+            offsetof(struct dj_parsegen_frontend_ops,
+                     read) +
             sizeof(ops->read),
             _diag);
 
@@ -146,21 +149,28 @@ int d_parsegen_frontend_read(
         return -1;
     }
 
+    // a table without the operation is reported as such
     if (!ops->read)
     {
-        return d_parsegen_stage_internal_missing(_stage, _diag);
+        return d_parsegen_stage_internal_missing(_stage,
+                                                 _diag);
     }
 
-    return ops->read(_stage->ctx, _text, _length, _source, _grammar, _diag);
+    return ops->read(_stage->ctx,
+                     _text,
+                     _length,
+                     _source,
+                     _grammar,
+                     _diag);
 }
-
 
 /*
 d_parsegen_pass_apply
   Finds the stage's operations table, checks it is a pass's and long enough to
 hold `apply`, and calls it; a missing operation is reported, not called.
 */
-int d_parsegen_pass_apply(
+int
+d_parsegen_pass_apply(
     const struct dj_parsegen_stage*   _stage,
     const struct dj_parsegen_grammar* _in,
     struct dj_parsegen_grammar*       _out,
@@ -169,12 +179,12 @@ int d_parsegen_pass_apply(
 {
     const struct dj_parsegen_pass_ops* const ops =
         (const struct dj_parsegen_pass_ops*)
-        d_parsegen_stage_internal_table(
-            _stage,
-            (uint32_t)D_PARSEGEN_STAGE_PASS,
-            offsetof(struct dj_parsegen_pass_ops, apply) +
-            sizeof(ops->apply),
-            _diag);
+        d_parsegen_stage_internal_table(_stage,
+                                        (uint32_t)D_PARSEGEN_STAGE_PASS,
+                                        offsetof(struct dj_parsegen_pass_ops,
+                                                 apply) +
+                                        sizeof(ops->apply),
+                                        _diag);
 
     if ( (!ops)                                                 ||
          (!_in)                                                 ||
@@ -184,21 +194,26 @@ int d_parsegen_pass_apply(
         return -1;
     }
 
+    // a table without the operation is reported as such
     if (!ops->apply)
     {
-        return d_parsegen_stage_internal_missing(_stage, _diag);
+        return d_parsegen_stage_internal_missing(_stage,
+                                                 _diag);
     }
 
-    return ops->apply(_stage->ctx, _in, _out, _diag);
+    return ops->apply(_stage->ctx,
+                      _in,
+                      _out,
+                      _diag);
 }
-
 
 /*
 d_parsegen_family_plan
   Finds the stage's operations table, checks it is a family's and long enough to
 hold `plan`, and calls it; a missing operation is reported, not called.
 */
-int d_parsegen_family_plan(
+int
+d_parsegen_family_plan(
     const struct dj_parsegen_stage*   _stage,
     const struct dj_parsegen_grammar* _grammar,
     const void*                       _options,
@@ -209,12 +224,12 @@ int d_parsegen_family_plan(
 {
     const struct dj_parsegen_family_ops* const ops =
         (const struct dj_parsegen_family_ops*)
-        d_parsegen_stage_internal_table(
-            _stage,
-            (uint32_t)D_PARSEGEN_STAGE_FAMILY,
-            offsetof(struct dj_parsegen_family_ops, plan) +
-            sizeof(ops->plan),
-            _diag);
+        d_parsegen_stage_internal_table(_stage,
+                                        (uint32_t)D_PARSEGEN_STAGE_FAMILY,
+                                        offsetof(struct dj_parsegen_family_ops,
+                                                 plan) +
+                                        sizeof(ops->plan),
+                                        _diag);
 
     if ( (!ops)      ||
          (!_grammar) ||
@@ -224,21 +239,28 @@ int d_parsegen_family_plan(
         return -1;
     }
 
+    // a table without the operation is reported as such
     if (!ops->plan)
     {
-        return d_parsegen_stage_internal_missing(_stage, _diag);
+        return d_parsegen_stage_internal_missing(_stage,
+                                                 _diag);
     }
 
-    return ops->plan(_stage->ctx, _grammar, _options, _arena, _plan, _diag);
+    return ops->plan(_stage->ctx,
+                     _grammar,
+                     _options,
+                     _arena,
+                     _plan,
+                     _diag);
 }
-
 
 /*
 d_parsegen_backend_emit
   Finds the stage's operations table, checks it is a backend's and long enough
 to hold `emit`, and calls it; a missing operation is reported, not called.
 */
-int d_parsegen_backend_emit(
+int
+d_parsegen_backend_emit(
     const struct dj_parsegen_stage* _stage,
     const void*                     _plan,
     struct dj_arena*                _arena,
@@ -249,12 +271,12 @@ int d_parsegen_backend_emit(
 {
     const struct dj_parsegen_backend_ops* const ops =
         (const struct dj_parsegen_backend_ops*)
-        d_parsegen_stage_internal_table(
-            _stage,
-            (uint32_t)D_PARSEGEN_STAGE_BACKEND,
-            offsetof(struct dj_parsegen_backend_ops, emit) +
-            sizeof(ops->emit),
-            _diag);
+        d_parsegen_stage_internal_table(_stage,
+                                        (uint32_t)D_PARSEGEN_STAGE_BACKEND,
+                                        offsetof(struct dj_parsegen_backend_ops,
+                                                 emit) +
+                                        sizeof(ops->emit),
+                                        _diag);
 
     if ( (!ops)    ||
          (!_plan)  ||
@@ -265,10 +287,17 @@ int d_parsegen_backend_emit(
         return -1;
     }
 
+    // a table without the operation is reported as such
     if (!ops->emit)
     {
-        return d_parsegen_stage_internal_missing(_stage, _diag);
+        return d_parsegen_stage_internal_missing(_stage,
+                                                 _diag);
     }
 
-    return ops->emit(_stage->ctx, _plan, _arena, _bytes, _size, _diag);
+    return ops->emit(_stage->ctx,
+                     _plan,
+                     _arena,
+                     _bytes,
+                     _size,
+                     _diag);
 }

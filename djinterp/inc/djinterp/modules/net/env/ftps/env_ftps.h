@@ -10,11 +10,28 @@
 * engine is what a caller's TLS context brings at run time.
 *   Include it after the framework root, as env_tcp.h requires.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_FTPS_CAN_CLIENT says
+* whether the FTPS client can be built, and D_ENV_FTPS_HAS_TLS whether a TLS
+* engine is there for it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from env_ftp.h's and
+* env_ssl.h's answers.
+*
 *
 * path:      /inc/djinterp/modules/net/env/ftps/env_ftps.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

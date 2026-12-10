@@ -83,7 +83,7 @@ V.    HYLO
 #include "../../../../inc/djinterp/cpp/functional/recursion.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -497,14 +497,14 @@ bool tests_hylo_forms();
 // recursion_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 recursion_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "recursion",
         "In / out / empty / layer_type / shared-layer semantics",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mu",
                 "Mu",
                 {
@@ -533,7 +533,7 @@ recursion_spec()
                       &tests_mu_nested_navigation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -567,7 +567,7 @@ recursion_spec()
                       &tests_custom_carrier_registration },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cata",
                 "Cata",
                 {
@@ -615,7 +615,7 @@ recursion_spec()
                       &tests_cata_algebra_forms },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "ana",
                 "Ana",
                 {
@@ -648,7 +648,7 @@ recursion_spec()
                       &tests_ana_coalgebra_forms },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "hylo",
                 "Hylo",
                 {

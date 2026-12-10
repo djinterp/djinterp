@@ -98,7 +98,7 @@ VIII. Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -776,15 +776,15 @@ bool tests_traits_metafunction_shape();
 // container_copy_merge_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_copy_merge_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_copy_merge_traits",
         "COPY and MERGE - two of the operations FOUNDED on comparison (the "
         "spec, Operations founded on...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "prerequisites",
                 "Operand prerequisites",
                 {
@@ -808,7 +808,7 @@ container_copy_merge_traits_spec()
                       &tests_merge_elements_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "copy",
                 "Copy",
                 {
@@ -837,7 +837,7 @@ container_copy_merge_traits_spec()
                       &tests_copy_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "discipline",
                 "Discipline signals",
                 {
@@ -888,7 +888,7 @@ container_copy_merge_traits_spec()
                       &tests_merge_discipline_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "merge_kind",
                 "Merge kind",
                 {
@@ -940,7 +940,7 @@ container_copy_merge_traits_spec()
                       &tests_merge_kind_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "provisos",
                 "Merge provisos",
                 {
@@ -977,7 +977,7 @@ container_copy_merge_traits_spec()
                       &tests_provisos_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "class",
                 "Aggregate snapshot",
                 {

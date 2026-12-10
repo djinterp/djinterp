@@ -11,9 +11,10 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_secure.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // strcmp
@@ -43,7 +44,8 @@ d_tests_starttls_secure_client
 and `_session` over it; true if the session is secure.
 */
 static
-bool d_tests_starttls_secure_client(
+bool
+d_tests_starttls_secure_client(
     struct dj_starttls_session*       _session,
     struct dj_tests_starttls_fixture* _fixture
 )
@@ -64,7 +66,8 @@ bool d_tests_starttls_secure_client(
 d_tests_starttls_meets
   Makes the call `_case` names on `_session`.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_meets(
     struct dj_starttls_session*              _session,
     const struct dj_tests_starttls_breakage* _case
@@ -97,7 +100,8 @@ case names. True if the call reported what the case expects, kept its cause
 and detail, and left the session failed - or closed, after a close.
 */
 static
-bool d_tests_starttls_breaks(
+bool
+d_tests_starttls_breaks(
     const struct dj_tests_starttls_breakage* _case
 )
 {
@@ -145,6 +149,7 @@ bool d_tests_starttls_breaks(
 
 /*
 d_tests_starttls_secure_failures
+  Secure failures.
   Tests the following:
   - a read through TLS that stalls is TIMED_OUT, and one the connection
     fails is TRANSPORT, each keeping the connection's error as the cause
@@ -153,7 +158,8 @@ d_tests_starttls_secure_failures
     the connection reset is TRUNCATED, and so is a close_notify that does
   - each is fatal, but for the close, which closes; each is described
 */
-bool d_tests_starttls_secure_failures(
+bool
+d_tests_starttls_secure_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -205,7 +211,8 @@ without requiring one, with a client that sends the toy hello and presents
 none, and `_session` over it, upgraded; true if the session is secure.
 */
 static
-bool d_tests_starttls_optional_server(
+bool
+d_tests_starttls_optional_server(
     struct dj_starttls_session*       _session,
     struct dj_tests_starttls_fixture* _fixture
 )
@@ -235,13 +242,15 @@ bool d_tests_starttls_optional_server(
 
 /*
 d_tests_starttls_optional_client
+  Optional client cert.
   Tests the following:
   - a server that asks for a client certificate without requiring one
     upgrades a client that presents none, which the kernel records
   - a later failure is described as itself, not as the certificate the
     client never presented
 */
-bool d_tests_starttls_optional_client(
+bool
+d_tests_starttls_optional_client(
     struct dj_test_suite* _suite
 )
 {

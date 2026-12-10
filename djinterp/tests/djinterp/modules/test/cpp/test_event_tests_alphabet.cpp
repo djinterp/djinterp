@@ -39,7 +39,7 @@ NS_TESTING
 
 // tests_event_on_session_start_has_empty_payload
 //   the only EMPTY summand: declared with D_EVENT_EMPTY, so its payload is the
-// empty tuple and its arity is zero.  test_handler fires it as fire<>() with no
+// empty tuple and its arity is zero.  DTestHandler fires it as fire<>() with no
 // arguments at all - this is what makes that legal.
 bool tests_event_on_session_start_has_empty_payload()
 {
@@ -113,7 +113,7 @@ bool tests_event_on_test_error_carries_node_and_message()
 {
     D_TE_CHECK((std::is_same<
                     payload_of<dt::DOnTestError>,
-                    std::tuple<const dt::basic_test*, const char*> >::value));
+                    std::tuple<const dt::DBasicTest*, const char*> >::value));
     D_TE_CHECK(::djinterp::event_traits<dt::DOnTestError>::arity == 2u);
 
     return true;
@@ -121,15 +121,15 @@ bool tests_event_on_test_error_carries_node_and_message()
 
 
 // tests_event_on_status_change_carries_node_and_both_statuses
-//   payload (node, before, after) - the only tag carrying test_status, and the
+//   payload (node, before, after) - the only tag carrying DTestStatus, and the
 // reason test_event.hpp includes test_common.hpp at all.
 bool tests_event_on_status_change_carries_node_and_both_statuses()
 {
     D_TE_CHECK((std::is_same<
                     payload_of<dt::DOnStatusChange>,
-                    std::tuple<const dt::basic_test*,
-                               dt::test_status,
-                               dt::test_status> >::value));
+                    std::tuple<const dt::DBasicTest*,
+                               dt::DTestStatus,
+                               dt::DTestStatus> >::value));
     D_TE_CHECK(::djinterp::event_traits<dt::DOnStatusChange>::arity == 3u);
 
     return true;
@@ -311,7 +311,7 @@ bool tests_event_arity_agrees_with_payload_size()
 
 // tests_event_node_tags_all_share_one_payload_shape
 //   the PAYLOAD CONVENTION from the header: every node-scoped lifecycle tag
-// carries exactly `const basic_test*` and nothing else - seven tags, one shape.
+// carries exactly `const DBasicTest*` and nothing else - seven tags, one shape.
 // That uniformity is what lets a single generic listener be bound to any of
 // them.
 bool tests_event_node_tags_all_share_one_payload_shape()

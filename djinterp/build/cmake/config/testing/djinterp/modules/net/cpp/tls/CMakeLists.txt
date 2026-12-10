@@ -5,7 +5,8 @@
 #  Leaf for TLS's C++ face (modules/net/cpp/tls), at C++98 and C++20
 # (cpp_net_tests.cmake):
 #    - cpp_net_tls_tests: contexts and sessions over loopback through
-#      the OpenSSL engine; without it the program says so and passes.
+#      the OpenSSL engine; without it the run is one test, skipped,
+#      saying why.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================

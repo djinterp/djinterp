@@ -239,7 +239,7 @@ bool tests_build_time_hazards()
     //          class or an unbounded array
     //
     //   std::is_trivially_destructible mandates a complete type.  The full
-    // hostile list contains fixtures::incomplete.  Splitting the list is not a
+    // hostile list contains fixtures::DIncomplete.  Splitting the list is not a
     // convenience; it is the only way to run a completeness-requiring trait
     // over a battery at all.
     D_TT_CHECK((count_holds<std::is_trivially_destructible,

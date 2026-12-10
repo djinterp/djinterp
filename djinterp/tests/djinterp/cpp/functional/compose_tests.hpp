@@ -51,7 +51,7 @@
 #include "../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -294,7 +294,7 @@ int free_add_one(
 ///////////////////////////////////////////////////////////////////////////////
 //   One section function per like-group semantic section of compose.hpp.
 // Each is defined in its own .cpp and matches the framework's section
-// signature `void(test::test_handler&)`.
+// signature `void(test::DTestHandler&)`.
 
 bool compose_tests_traits();
 bool compose_tests_composition();
@@ -327,14 +327,14 @@ bool test_parity_c_kernel();
 // compose_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 compose_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "compose",
         "template function composition and partial application (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -344,7 +344,7 @@ compose_spec()
                       &compose_tests_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "composition",
                 "Composition",
                 {
@@ -354,7 +354,7 @@ compose_spec()
                       &compose_tests_composition },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "variadic",
                 "Variadic",
                 {
@@ -364,7 +364,7 @@ compose_spec()
                       &compose_tests_variadic },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "partial",
                 "Partial",
                 {
@@ -373,7 +373,7 @@ compose_spec()
                       &compose_tests_partial },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tap",
                 "Tap",
                 {
@@ -382,7 +382,7 @@ compose_spec()
                       &compose_tests_tap },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "memoize",
                 "Memoize",
                 {
@@ -391,7 +391,7 @@ compose_spec()
                       &compose_tests_memoize },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fix",
                 "Fix",
                 {
@@ -400,7 +400,7 @@ compose_spec()
                       &compose_tests_fix },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/compose.h)",
                 {

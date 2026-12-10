@@ -58,9 +58,9 @@ bool tests_type_probe()
     D_TT_CHECK((is_detected_convertible<long, p_value_type, sized>::value));
 
     // the fixtures whose whole job is to be probed and not to explode
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::incomplete>::value);
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::abstract>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DIncomplete>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DAbstract>::value);
     D_TT_CHECK(!is_detected<p_value_type, fixtures::function_type>::value);
     D_TT_CHECK(!is_detected<p_value_type, fixtures::array_type>::value);
 
@@ -147,8 +147,8 @@ bool tests_expr_probe()
     // the zoo
     D_TT_CHECK(!is_detected<DPSize, void>::value);
     D_TT_CHECK(!is_detected<DPSize, fixtures::function_type>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::incomplete>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::abstract>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DIncomplete>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DAbstract>::value);
 
     return ok;
 }
@@ -248,7 +248,7 @@ tests_constexpr_probe
       EXPR detected + CONSTEXPR not detected  compiles, but is not constexpr
       EXPR not detected                       ill-formed
 
-  DRuntimeValued and fixtures::nonliteral are the middle row, and they are the
+  DRuntimeValued and fixtures::DNonliteral are the middle row, and they are the
   only subjects in the suite that can prove the caveat is real rather than
   theoretical.
 */
@@ -257,41 +257,41 @@ bool tests_constexpr_probe()
     bool ok = true;
 
     // detected: a constant expression
-    D_TT_CHECK(is_detected<p_default_ce, fixtures::empty>::value);
-    D_TT_CHECK(is_detected<p_literal_ce, fixtures::literal>::value);
+    D_TT_CHECK(is_detected<p_default_ce, fixtures::DEmpty>::value);
+    D_TT_CHECK(is_detected<p_literal_ce, fixtures::DLiteral>::value);
     D_TT_CHECK(is_detected<p_sizeof_ce, int>::value);
 
     // sizeof is a constant expression even for a NON-literal type - the probe
     // is about the expression, not about the type's literalness
-    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::nonliteral>::value);
-    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::throwing>::value);
+    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::DNonliteral>::value);
+    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::DThrowing>::value);
 
     // ...and ill-formed for void, which has no size
     D_TT_CHECK(!is_detected<p_sizeof_ce, fixtures::void_type>::value);
 
     // THE CAVEAT, row by row.
     // ill-formed: no such constructor
-    D_TT_CHECK(!is_detected<p_literal_expr, fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<p_literal_ce, fixtures::empty>::value);
+    D_TT_CHECK(!is_detected<p_literal_expr, fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<p_literal_ce, fixtures::DEmpty>::value);
 
     // well-formed AND constant
-    D_TT_CHECK(is_detected<p_literal_expr, fixtures::literal>::value);
-    D_TT_CHECK(is_detected<p_literal_ce, fixtures::literal>::value);
+    D_TT_CHECK(is_detected<p_literal_expr, fixtures::DLiteral>::value);
+    D_TT_CHECK(is_detected<p_literal_ce, fixtures::DLiteral>::value);
 
     // well-formed but NOT constant - the row that needs both probes to see
     D_TT_CHECK(is_detected<p_literal_expr, DRuntimeValued>::value);
     D_TT_CHECK(!is_detected<p_literal_ce, DRuntimeValued>::value);
 
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::nonliteral>::value);
-    D_TT_CHECK(!is_detected<p_default_ce, fixtures::nonliteral>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value);
+    D_TT_CHECK(!is_detected<p_default_ce, fixtures::DNonliteral>::value);
 
     // ...stated as the three-way classification a caller actually wants
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::empty>::value &&
-               is_detected<p_default_ce, fixtures::empty>::value);
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::nonliteral>::value &&
-               !is_detected<p_default_ce, fixtures::nonliteral>::value);
-    D_TT_CHECK(!is_detected<p_default_expr, fixtures::abstract>::value &&
-               !is_detected<p_default_ce, fixtures::abstract>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DEmpty>::value &&
+               is_detected<p_default_ce, fixtures::DEmpty>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value &&
+               !is_detected<p_default_ce, fixtures::DNonliteral>::value);
+    D_TT_CHECK(!is_detected<p_default_expr, fixtures::DAbstract>::value &&
+               !is_detected<p_default_ce, fixtures::DAbstract>::value);
 
     return ok;
 }

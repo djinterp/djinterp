@@ -2,8 +2,8 @@
 * djinterp [cpp][container]                                 arena_tests_node.cpp
 *
 * arena.hpp's section 3: DArenaNode's default and constructed state, its links
-* by index and by name, has_children and is_leaf, reset_links, and its
-* equality.
+* by index and by name, has_children and is_leaf, reset_links, its equality,
+* and its payload's lifetime.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_node.cpp
@@ -83,7 +83,7 @@ tests_arena_node_constructed_state()
     D_AN_CHECK(copied.stable_id == 42);
     D_AN_CHECK(copied.version   == 1);
     D_AN_CHECK(copied.alive);
-    D_AN_CHECK(copied.data      == 7);
+    D_AN_CHECK(copied.data()    == 7);
     D_AN_CHECK(copied.free_next == null_node);
     D_AN_CHECK(copied.links[0]  == null_node);
     D_AN_CHECK(copied.links[1]  == null_node);
@@ -91,7 +91,7 @@ tests_arena_node_constructed_state()
     D_AN_CHECK(moved.stable_id == 43);
     D_AN_CHECK(moved.version   == 1);
     D_AN_CHECK(moved.alive);
-    D_AN_CHECK(moved.data      == 8);
+    D_AN_CHECK(moved.data()    == 8);
 
     return true;
 }
@@ -198,7 +198,7 @@ tests_arena_node_equality()
     D_AN_CHECK(first != second);
 
     second.version = 1;
-    second.data    = DAnPayload{ 6 };
+    second.emplace_payload(DAnPayload{ 6 });
 
     D_AN_CHECK(first != second);
 
@@ -216,6 +216,85 @@ tests_arena_node_equality()
     second.free_next = 9;
 
     D_AN_CHECK(first != second);
+
+    return true;
+}
+
+/*
+tests_arena_node_payload_lifetime
+  a node makes its payload and destroys it; a dead node holds none
+  Tests the following:
+  - a default node holds no payload and makes none, so a payload with no
+    default constructor will do
+  - a constructed node holds one; a copy holds another, a move one more
+  - release_payload destroys it, and the destructor destroys what is left
+  - assigning a node without a payload destroys the target's; assigning
+    one with a payload to a node without makes it
+  - two live nodes are equal only when both hold equal payloads, and one
+    without a payload reads nothing
+*/
+bool
+tests_arena_node_payload_lifetime()
+{
+    using node = DArenaNode<DAnCounted, DLcrsLinkPolicy>;
+
+    const int before = DAnCounted::live();
+
+    // every node in a scope of its own, so the destructors are seen
+    {
+        const node dead;
+
+        D_AN_CHECK(!dead.has_payload());
+        D_AN_CHECK(DAnCounted::live() == before);
+
+        node a(1,
+               DAnCounted(5));
+
+        D_AN_CHECK(a.has_payload());
+        D_AN_CHECK(a.data().m_value   == 5);
+        D_AN_CHECK(DAnCounted::live() == before + 1);
+
+        node b(a);
+
+        D_AN_CHECK(b.has_payload());
+        D_AN_CHECK(DAnCounted::live() == before + 2);
+
+        node c(static_cast<node&&>(b));
+
+        D_AN_CHECK(c.has_payload());
+        D_AN_CHECK(DAnCounted::live() == before + 3);
+
+        c.release_payload();
+
+        D_AN_CHECK(!c.has_payload());
+        D_AN_CHECK(DAnCounted::live() == before + 2);
+
+        b = dead;
+
+        D_AN_CHECK(!b.has_payload());
+        D_AN_CHECK(!b.alive);
+        D_AN_CHECK(DAnCounted::live() == before + 1);
+
+        b = a;
+
+        D_AN_CHECK(b.has_payload());
+        D_AN_CHECK(b.data().m_value   == 5);
+        D_AN_CHECK(DAnCounted::live() == before + 2);
+        D_AN_CHECK(a == b);
+
+        b.data().m_value = 6;
+
+        D_AN_CHECK(a != b);
+
+        // both alive, one without a payload: not equal, and nothing read
+        c = a;
+        c.release_payload();
+
+        D_AN_CHECK(c != a);
+        D_AN_CHECK(DAnCounted::live() == before + 2);
+    }
+
+    D_AN_CHECK(DAnCounted::live() == before);
 
     return true;
 }

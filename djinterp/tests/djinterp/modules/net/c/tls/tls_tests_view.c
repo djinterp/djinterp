@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ d_tests_tls_view_pair
 step failed.
 */
 static
-bool d_tests_tls_view_pair(
+bool
+d_tests_tls_view_pair(
     struct dj_tests_tls_pair* _pair
 )
 {
@@ -49,10 +50,11 @@ bool d_tests_tls_view_pair(
 d_tests_tls_view_is
   Whether a result moved `_count` bytes and reported `_error`.
 */
-static bool
+static
+bool
 d_tests_tls_view_is(
     struct dj_net_io_result _result,
-    size_t                 _count,
+    size_t                  _count,
     enum dj_net_error       _error
 )
 {
@@ -62,12 +64,14 @@ d_tests_tls_view_is(
 
 /*
 d_tests_tls_view_transfers
+  View transfers.
   Tests the following:
   - write_all and read_exactly carry bytes through the two views
   - a frame written to one view is read whole from the other
   - an empty view reads as WOULD_BLOCK, as its pipe does
 */
-bool d_tests_tls_view_transfers(
+bool
+d_tests_tls_view_transfers(
     struct dj_test_suite* _suite
 )
 {
@@ -128,6 +132,7 @@ bool d_tests_tls_view_transfers(
 
 /*
 d_tests_tls_view_ends
+  View ends.
   Tests the following:
   - the peer's close_notify is the end of the stream, a count of 0 without
     an error, on every read
@@ -135,7 +140,8 @@ d_tests_tls_view_ends
     shuts down nothing, and closing it again does nothing
   - truncation reads as a stream that ended too soon
 */
-bool d_tests_tls_view_ends(
+bool
+d_tests_tls_view_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -202,10 +208,11 @@ bool d_tests_tls_view_ends(
                                 "close_notify ends the stream; close closes",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(truncated,
-                              "session views",
-                              "truncation is a stream ended too soon",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(truncated,
+                                 "session views",
+                                 "truncation is a stream ended too soon",
+                                 _suite)) &&
+             (result) );
 }
 
 /*
@@ -214,7 +221,8 @@ d_tests_tls_view_mock
 session's hello; false if the session could not be made.
 */
 static
-bool d_tests_tls_view_mock(
+bool
+d_tests_tls_view_mock(
     struct dj_tls_session*    _session,
     struct dj_tests_net_mock* _mock,
     unsigned char*            _output,
@@ -239,13 +247,15 @@ bool d_tests_tls_view_mock(
 
 /*
 d_tests_tls_view_failures
+  View failures.
   Tests the following:
   - a transport whose read fails surfaces through the view as its own
     error, a timeout here, rather than as TLS's
   - a transport whose write takes nothing and says nothing surfaces as
     UNKNOWN, TRANSPORT's mapping, never as a write that succeeded
 */
-bool d_tests_tls_view_failures(
+bool
+d_tests_tls_view_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -293,10 +303,11 @@ bool d_tests_tls_view_failures(
                                 "a transport's error is its own",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(stalled,
-                              "session views",
-                              "a write that takes nothing is a failure",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(stalled,
+                                 "session views",
+                                 "a write that takes nothing is a failure",
+                                 _suite)) &&
+             (result) );
 }
 
 /*
@@ -305,7 +316,8 @@ d_tests_tls_view_closed_once
 however often its view is closed.
 */
 static
-bool d_tests_tls_view_closed_once(void)
+bool
+d_tests_tls_view_closed_once(void)
 {
     struct dj_tests_net_mock mock       = { .open = false };
     struct dj_tls_session    session    = { .owns_transport = false };
@@ -331,13 +343,15 @@ bool d_tests_tls_view_closed_once(void)
 
 /*
 d_tests_tls_view_ownership
+  View ownership.
   Tests the following:
   - closing a view sends close_notify, which the peer reads
   - a session borrows its transport: closing the view leaves it open
   - a session told to own its transport closes it with the view, once
     however often the view is closed
 */
-bool d_tests_tls_view_ownership(
+bool
+d_tests_tls_view_ownership(
     struct dj_test_suite* _suite
 )
 {
@@ -399,7 +413,8 @@ d_tests_tls_view_failed_shutdown
 the transport's error, leaving the transport alone.
 */
 static
-bool d_tests_tls_view_failed_shutdown(void)
+bool
+d_tests_tls_view_failed_shutdown(void)
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
@@ -427,6 +442,7 @@ bool d_tests_tls_view_failed_shutdown(void)
 
 /*
 d_tests_tls_view_shutdown
+  View shutdown.
   Tests the following:
   - shutting down WRITE sends close_notify, which the peer reads, then shuts
     the transport's sending down, and later writes report a closed
@@ -435,7 +451,8 @@ d_tests_tls_view_shutdown
     TLS stream
   - a failed session answers with its failure, the transport untouched
 */
-bool d_tests_tls_view_shutdown(
+bool
+d_tests_tls_view_shutdown(
     struct dj_test_suite* _suite
 )
 {
@@ -495,11 +512,13 @@ bool d_tests_tls_view_shutdown(
 
 /*
 d_tests_tls_view_destroyed
+  Destroyed views.
   Tests the following:
   - a destroyed session is a closed connection: it reads, writes and shuts
     down nothing, has no address, and closes without trouble
 */
-bool d_tests_tls_view_destroyed(
+bool
+d_tests_tls_view_destroyed(
     struct dj_test_suite* _suite
 )
 {
@@ -541,11 +560,13 @@ bool d_tests_tls_view_destroyed(
 
 /*
 d_tests_tls_view_endpoints
+  View endpoints.
   Tests the following:
   - a view's addresses are its transport's: the scripted connection's
     remote one, and none where the transport has none
 */
-bool d_tests_tls_view_endpoints(
+bool
+d_tests_tls_view_endpoints(
     struct dj_test_suite* _suite
 )
 {
@@ -586,7 +607,8 @@ d_tests_tls_nested_handshake
 sessions that are not a pair's.
 */
 static
-bool d_tests_tls_nested_handshake(
+bool
+d_tests_tls_nested_handshake(
     struct dj_tls_session* _client,
     struct dj_tls_session* _server
 )
@@ -620,17 +642,20 @@ bool d_tests_tls_nested_handshake(
 
 /*
 d_tests_tls_nested
+  TLS over TLS.
   Tests the following:
   - a session runs over another session's view: TLS inside TLS shakes
     hands and carries 20,000 bytes, the outer pair carrying the inner's
     records as its plaintext
 */
-bool d_tests_tls_nested(
+bool
+d_tests_tls_nested(
     struct dj_test_suite* _suite
 )
 {
     struct dj_tests_tls_world* const world        = d_tests_tls_world();
-    struct dj_tests_tls_pair         outer        = { .pipe.rings[0].size = 0u };
+    struct dj_tests_tls_pair         outer        =
+        { .pipe.rings[0].size = 0u };
     struct dj_tls_session            inner_client = { .owns_transport = false };
     struct dj_tls_session            inner_server = { .owns_transport = false };
     const struct dj_pack_text        host         = { "localhost", 9u };

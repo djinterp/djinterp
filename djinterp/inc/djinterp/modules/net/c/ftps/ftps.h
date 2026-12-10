@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/c/ftps/ftps.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -76,12 +76,12 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_FTPS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
-#include "../ftp/ftp_client.h"   // dj_ftp_client
-#include "../ftp/ftp_options.h"  // dj_ftp_options
-#include "../net_common.h"       // D_INTERNAL_NET_HAS_INT64
-#include "../tls/tls.h"          // dj_tls_context, dj_tls_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../ftp/ftp_client.h"       // dj_ftp_client
+#include "../ftp/ftp_options.h"      // dj_ftp_options
+#include "../net_common.h"           // D_INTERNAL_NET_HAS_INT64
+#include "../tls/tls.h"              // dj_tls_context, dj_tls_session
 
 // 64-bit floor: as ftp_client.h's, whose client this one holds.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
@@ -126,7 +126,8 @@ struct dj_ftps_client
 // verify_peer and verify_host ask, against the system trust store. Set trust
 // anchors or pins on it before d_tls_context_init(). NULL arguments are
 // ignored.
-void d_ftps_client_tls_config(
+void
+d_ftps_client_tls_config(
     const struct dj_ftp_options* _options,
     struct dj_tls_config*        _config
 );
@@ -142,19 +143,20 @@ void d_ftps_client_tls_config(
  * @param[in]  _tls     the TLS context, a client's, borrowed for the
  *                      client's life; NULL allows plain FTP only.
  */
-void d_ftps_client_init(
+void
+d_ftps_client_init(
     struct dj_ftps_client*       _client,
     const struct dj_ftp_options* _options,
     const struct dj_tls_context* _tls
 );
-
 
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
 // d_ftps_client_tls_status() gives the kernel's status for the last call on
 // the client's `ftp` that reported D_FTP_ERROR_TLS, and D_TLS_OK before any;
 // D_TLS_ERROR_INVALID_ARGUMENT for a NULL client.
-enum dj_tls_error d_ftps_client_tls_status(
+enum dj_tls_error
+d_ftps_client_tls_status(
     const struct dj_ftps_client* _client
 );
 

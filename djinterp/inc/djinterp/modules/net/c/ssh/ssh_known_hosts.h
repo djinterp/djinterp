@@ -8,11 +8,29 @@
 * exists but cannot be read, or holds a line too long to hold, is an
 * error, never an empty result.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_known_hosts.h"
+*     enum dj_ssh_host_match m;
+*     d_ssh_known_hosts_check(path, "example.com", 22, blob, size, &m);
+*     d_ssh_known_hosts_add(path, "example.com", 22, blob, size, true);
+*   A session does both under its host-key policy; a program calls them itself
+* only to manage a file. Lookup fails closed.
+*
+* OPTIONS
+* -------
+*   Each call's: the file, and whether an entry it adds is hashed.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_ssh.h's D_CFG_SSH_HASH_KNOWN_HOSTS sets a session's
+* default.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -28,15 +46,15 @@ TABLE OF CONTENTS
     2.  Names
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_KNOWN_HOSTS_H
-#define DJINTERP_C_NET_SSH_SSH_KNOWN_HOSTS_H 1
+#ifndef DJINTERP_C_NET_SSH_KNOWN_HOSTS_H
+#define DJINTERP_C_NET_SSH_KNOWN_HOSTS_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
 
 
 D_EXTERN_C_BEGIN
@@ -99,7 +117,9 @@ enum dj_ssh_host_match
  *         known_hosts reserves (`,*?![]|#`); `D_SSH_ERROR_OUT_OF_MEMORY`; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_check(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_known_hosts_check(
     const char*             _path,
     const char*             _host,
     unsigned int            _port,
@@ -107,6 +127,7 @@ D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_check(
     size_t                  _key_size,
     enum dj_ssh_host_match* _match
 );
+
 /**
  * @brief Appends a host's key to a known_hosts file, creating the file if it
  *        does not exist (but not its directory).
@@ -127,7 +148,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_check(
  *         `true` and the random source is missing or failed;
  *         `D_SSH_ERROR_OUT_OF_MEMORY`; or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_add(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_known_hosts_add(
     const char*          _path,
     const char*          _host,
     unsigned int         _port,
@@ -145,7 +168,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_add(
  * @return a static, human-readable name, or "unknown" for a value outside
  *         the enum.
  */
-D_NODISCARD const char* d_ssh_host_match_string(
+D_NODISCARD
+const char*
+d_ssh_host_match_string(
     enum dj_ssh_host_match _match
 );
 
@@ -153,4 +178,4 @@ D_NODISCARD const char* d_ssh_host_match_string(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_KNOWN_HOSTS_H
+#endif  // DJINTERP_C_NET_SSH_KNOWN_HOSTS_H

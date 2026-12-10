@@ -63,7 +63,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/container_storage_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -217,15 +217,15 @@ bool tests_storage_variable_templates();
 // container_storage_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_storage_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_storage_traits",
         "container-side classification on the STORAGE axis: given a container "
         "type, is its storage STATIC...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Signals",
                 {
@@ -239,7 +239,7 @@ container_storage_traits_spec()
                       &tests_has_dynamic_storage_signal },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "duration",
                 "Duration",
                 {
@@ -253,7 +253,7 @@ container_storage_traits_spec()
                       &tests_storage_duration_of_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicates",
                 "Predicates",
                 {
@@ -280,7 +280,7 @@ container_storage_traits_spec()
                       &tests_has_dynamic_storage_component_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "entailment",
                 "Entailment",
                 {
@@ -291,7 +291,7 @@ container_storage_traits_spec()
                       &tests_static_storage_implies_constexpr_size },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

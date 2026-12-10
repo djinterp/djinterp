@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][test]                                 test_cvar_tests_row_flags.c
 *
-* test_cvar.h's suite, block "cvar_row_flag_all": DTestRegistryRowFlag's
+* test_cvar.h's suite, block "cvar_row_flag_all": dj_test_registry_row_flag's
 * IS_REQUIRED, IS_CONFIG and IS_METADATA bits, each a distinct power of two, no
 * two overlapping.
 *
@@ -121,7 +121,7 @@ d_tests_cvar_row_flag_is_metadata(
 
 /*
 d_tests_cvar_row_flag_unique_bits
-  Tests that all DTestRegistryRowFlag values are unique powers of 2.
+  Tests that all dj_test_registry_row_flag values are unique powers of 2.
   Tests the following:
   - Each flag from TEST_FN through SESSION occupies exactly one bit
   - All 9 flags have distinct values
@@ -186,7 +186,7 @@ d_tests_cvar_row_flag_unique_bits(
 
 /*
 d_tests_cvar_row_flag_no_overlap
-  Tests that no two DTestRegistryRowFlag values share any bits.
+  Tests that no two dj_test_registry_row_flag values share any bits.
   Tests the following:
   - Bitwise OR of all flags has exactly 9 bits set (bits 0-8)
   - No bit is claimed by more than one flag

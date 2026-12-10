@@ -44,9 +44,9 @@ using DFullSet = ::djinterp::option_set<
 #endif
 
 
-::djinterp::test::block_spec option_generator_frontend_block()
+::djinterp::test::DBlockSpec option_generator_frontend_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "IV.  public front-end";
     block.descriptor = "option_generator / option_set_t / make_option_set end-to-end";
 

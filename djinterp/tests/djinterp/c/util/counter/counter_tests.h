@@ -27,17 +27,17 @@ TABLE OF CONTENTS
          1.  D_TESTS_COUNTER_TYPES
          2.  D_TESTS_COUNTER_ATOMIC_TYPES
     2.  Threads
-         1.  D_TESTS_COUNTER_THREADS / _STEPS
-         2.  d_tests_counter_run_threads
+         1.  D_TESTS_COUNTER_THREADS
+         2.  d_tests_counter_run_threads (counter_tests_atomic.c)
 2.  TESTS
     -----
-    1.  The types
-    2.  Unbounded
-    3.  Bounded
-    4.  The atomic kind
-    5.  The guarded kind
-    6.  Events
-    7.  Any counter
+    1.  The types (counter_tests_type.c)
+    2.  Unbounded (counter_tests_unbounded.c)
+    3.  Bounded (counter_tests_bounded.c)
+    4.  The atomic kind (counter_tests_atomic.c)
+    5.  The guarded kind (counter_tests_mutex.c)
+    6.  Events (counter_tests_event.c)
+    7.  Any counter (counter_tests_ref.c)
 3.  SPEC
     ----
     1.  The provider
@@ -85,14 +85,6 @@ D_EXTERN_C_BEGIN
 // D_TESTS_COUNTER_ATOMIC_TYPES
 //   X-macro: the rows of D_TESTS_COUNTER_TYPES this build has an atomic for,
 // as D_COUNTER_ATOMIC_TYPES has them.
-#if D_ENV_HAS_LONG_LONG
-    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)                       \
-        X(u64, uint64_t, uint64_t, D_COUNTER_U64, 64, 0,         UINT64_MAX)  \
-        X(i64, int64_t,  uint64_t, D_COUNTER_I64, 64, INT64_MIN, INT64_MAX)
-#else
-    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)
-#endif
-
 #define D_TESTS_COUNTER_ATOMIC_TYPES(X)                                       \
     X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32, 0,         UINT8_MAX)       \
     X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32, INT8_MIN,  INT8_MAX)        \
@@ -102,19 +94,38 @@ D_EXTERN_C_BEGIN
     X(i32, int32_t,  uint32_t, D_COUNTER_I32, 32, INT32_MIN, INT32_MAX)       \
     D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)
 
+// D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64
+//   macro: the 64-bit rows of D_TESTS_COUNTER_ATOMIC_TYPES, where the build has
+// a 64-bit atomic; none elsewhere.
+#if D_ENV_HAS_LONG_LONG
+    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)                       \
+        X(u64, uint64_t, uint64_t, D_COUNTER_U64, 64, 0,         UINT64_MAX)  \
+        X(i64, int64_t,  uint64_t, D_COUNTER_I64, 64, INT64_MIN, INT64_MAX)
+#else
+    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)
+#endif
+
 // 1.2    Threads
 //------------------------------------------------------------------------------
 // 1.2.1
-// D_TESTS_COUNTER_THREADS / _STEPS
-//   constant: how many threads the thread tests run, and how many steps each
-// makes.
-#define D_TESTS_COUNTER_THREADS  8
-#define D_TESTS_COUNTER_STEPS    5000
+// D_TESTS_COUNTER_THREADS
+//   constant: how many threads the thread tests run.
+#define D_TESTS_COUNTER_THREADS 8
+
+// D_TESTS_COUNTER_STEPS
+//   constant: how many steps each of those threads makes.
+#define D_TESTS_COUNTER_STEPS 5000
 
 // 1.2.2
 // d_tests_counter_run_threads (counter_tests_atomic.c)
-//   function: runs D_TESTS_COUNTER_THREADS threads of `_work` on `_shared`
-// and waits for all of them; `true` when every one started and joined.
+/**
+ * @brief Runs D_TESTS_COUNTER_THREADS threads of `_work` on `_shared` and waits
+ *        for all of them.
+ *
+ * @param[in]     _work    what each thread runs.
+ * @param[in,out] _shared  the state every thread shares.
+ * @return true when every thread started and joined.
+ */
 bool
 d_tests_counter_run_threads(
     dj_thread_func_t _work,
@@ -129,63 +140,329 @@ d_tests_counter_run_threads(
 
 // 2.1    The types (counter_tests_type.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_type_enum(void);
-bool d_tests_counter_type_layout(void);
-bool d_tests_counter_type_zero(void);
+/**
+ * @brief Tests the enum and the X-macro.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_type_enum(void);
+
+/**
+ * @brief Tests the layout.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_type_layout(void);
+
+/**
+ * @brief Tests the zero-filled counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_type_zero(void);
 
 // 2.2    Unbounded (counter_tests_unbounded.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_unbounded_init(void);
-bool d_tests_counter_unbounded_limits(void);
-bool d_tests_counter_unbounded_delta(void);
-bool d_tests_counter_unbounded_compare(void);
-bool d_tests_counter_unbounded_merge(void);
-bool d_tests_counter_unbounded_null(void);
+/**
+ * @brief Tests init and reset.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_init(void);
+
+/**
+ * @brief Tests saturation.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_limits(void);
+
+/**
+ * @brief Tests the movement since the start.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_delta(void);
+
+/**
+ * @brief Tests ordering.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_compare(void);
+
+/**
+ * @brief Tests merging.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_merge(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_unbounded_null(void);
 
 // 2.3    Bounded (counter_tests_bounded.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_bounded_zero(void);
-bool d_tests_counter_bounded_init(void);
-bool d_tests_counter_bounded_steps(void);
-bool d_tests_counter_bounded_outside(void);
-bool d_tests_counter_bounded_merge(void);
-bool d_tests_counter_bounded_null(void);
+/**
+ * @brief Tests the zero-filled bounded counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_zero(void);
+
+/**
+ * @brief Tests init.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_init(void);
+
+/**
+ * @brief Tests steps within the range.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_steps(void);
+
+/**
+ * @brief Tests a value outside the range.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_outside(void);
+
+/**
+ * @brief Tests merging into a bounded counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_merge(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_bounded_null(void);
 
 // 2.4    The atomic kind (counter_tests_atomic.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_atomic_init(void);
-bool d_tests_counter_atomic_steps(void);
-bool d_tests_counter_atomic_bounded(void);
-bool d_tests_counter_atomic_merge(void);
-bool d_tests_counter_atomic_threads(void);
-bool d_tests_counter_atomic_null(void);
+/**
+ * @brief Tests init and the plain copy.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_init(void);
+
+/**
+ * @brief Tests one thread, the plain counter's behaviour.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_steps(void);
+
+/**
+ * @brief Tests the bounded atomic counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_bounded(void);
+
+/**
+ * @brief Tests merging into an atomic counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_merge(void);
+
+/**
+ * @brief Tests eight threads at once.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_threads(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_atomic_null(void);
 
 // 2.5    The guarded kind (counter_tests_mutex.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_mutex_lifetime(void);
-bool d_tests_counter_mutex_steps(void);
-bool d_tests_counter_mutex_bounded(void);
-bool d_tests_counter_mutex_merge(void);
-bool d_tests_counter_mutex_threads(void);
-bool d_tests_counter_mutex_null(void);
+/**
+ * @brief Tests setting up and releasing.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_lifetime(void);
+
+/**
+ * @brief Tests one thread, the plain counter's behaviour.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_steps(void);
+
+/**
+ * @brief Tests the bounded guarded counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_bounded(void);
+
+/**
+ * @brief Tests merging into a guarded counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_merge(void);
+
+/**
+ * @brief Tests eight threads at once.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_threads(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_mutex_null(void);
 
 // 2.6    Events (counter_tests_event.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_event_init(void);
-bool d_tests_counter_event_counts(void);
-bool d_tests_counter_event_operations(void);
-bool d_tests_counter_event_extremes(void);
-bool d_tests_counter_event_kinds(void);
-bool d_tests_counter_event_null(void);
+/**
+ * @brief Tests the one init function, over every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_init(void);
+
+/**
+ * @brief Tests counting an event.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_counts(void);
+
+/**
+ * @brief Tests the operations.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_operations(void);
+
+/**
+ * @brief Tests INT64_MIN, which has no negation.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_extremes(void);
+
+/**
+ * @brief Tests one key, every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_kinds(void);
+
+/**
+ * @brief Tests the edges.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_event_null(void);
 
 // 2.7    Any counter (counter_tests_ref.c)
 //------------------------------------------------------------------------------
-bool d_tests_counter_ref_make(void);
-bool d_tests_counter_ref_operations(void);
-bool d_tests_counter_ref_amounts(void);
-bool d_tests_counter_ref_counts(void);
-bool d_tests_counter_ref_merge(void);
-bool d_tests_counter_ref_none(void);
+/**
+ * @brief Tests the makers.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_make(void);
+
+/**
+ * @brief Tests one sequence, every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_operations(void);
+
+/**
+ * @brief Tests 64-bit amounts on narrower types.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_amounts(void);
+
+/**
+ * @brief Tests values as sign and magnitude.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_counts(void);
+
+/**
+ * @brief Tests any counter into any other.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_merge(void);
+
+/**
+ * @brief Tests no counter.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_counter_ref_none(void);
 
 
 //==============================================================================
@@ -407,8 +684,11 @@ static const struct dj_test_module_spec d_tests_counter_module =
     sizeof(d_tests_counter_blocks) / sizeof(d_tests_counter_blocks[0])
 };
 
-// d_tests_counter_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_counter_spec(void)

@@ -28,9 +28,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec optionator_pipeline_block()
+::djinterp::test::DBlockSpec optionator_pipeline_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "V+VI.  assembly + operator| execution";
     block.descriptor = "optionator / option_chain / operator| end to end";
 

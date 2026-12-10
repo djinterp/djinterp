@@ -28,7 +28,7 @@
 *
 *   THE MAPPINGS ARE NOT CASTS:
 *   DCodecId / format_id here are the facades' own; the test layer's
-* test_compressor / test_archive_format map INTO them by value (see
+* DTestCompressor / DTestArchiveFormat map INTO them by value (see
 * test_output_config.hpp), never by static_cast - tar_gz / gz sit at different
 * ordinals in the two enums.
 *

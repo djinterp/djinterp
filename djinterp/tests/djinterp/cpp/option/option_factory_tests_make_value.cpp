@@ -22,9 +22,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec option_factory_make_value_block()
+::djinterp::test::DBlockSpec option_factory_make_value_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "III.  make_option";
     block.descriptor = "runtime factory: return type, noexcept, constexpr + runtime use";
 

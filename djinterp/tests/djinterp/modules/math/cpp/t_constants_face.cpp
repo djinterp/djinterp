@@ -30,7 +30,7 @@
 #include "../../../../../inc/djinterp/modules/math/cpp/constants.hpp"  // tested
 // djinterp
 // d_math_*_exp_c,
-#include "../../../../../inc/djinterp/modules/math/c/exponential.h"
+#include "../../../../../inc/djinterp/modules/math/c/real/exponential/exponential.h"
                                                         // _log_c, _sqrt_c
 // std
 #include <cfloat>   // LDBL_MANT_DIG

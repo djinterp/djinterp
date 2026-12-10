@@ -55,7 +55,8 @@ TABLE OF CONTENTS
     2.  Colour modes
          1.  dj_cli_colour
     3.  The standard sinks
-         1.  d_cli_sink_output / d_cli_sink_error
+         1.  d_cli_sink_output
+         2.  d_cli_sink_error
     4.  Terminals
          1.  d_cli_is_terminal
          2.  d_cli_terminal_columns
@@ -119,33 +120,74 @@ D_EXTERN_C_BEGIN
 // 1.3    The standard sinks
 //------------------------------------------------------------------------------
 // 1.3.1
-// d_cli_sink_output / d_cli_sink_error
-//   sinks: standard output and standard error, as the kit writes them - a
-// Windows console through WriteConsoleW, anything else as bytes - each
-// accepting every byte or reporting the short write a refusal is. The first
-// use puts the stream in binary mode where the C runtime translates line
-// ends. Neither fails to be made.
-D_CLI_API struct dj_pack_sink d_cli_sink_output(void);
-D_CLI_API struct dj_pack_sink d_cli_sink_error(void);
+// d_cli_sink_output
+/**
+ * @brief Gives standard output's sink, as the kit writes it: a Windows
+ *        console through WriteConsoleW, anything else as bytes.
+ *
+ * @note The sink accepts every byte, or reports the short write a refusal
+ *       is. Its first use puts the stream in binary mode where the C runtime
+ *       translates line ends. Does not fail.
+ *
+ * @return the sink.
+ */
+D_CLI_API
+struct dj_pack_sink
+d_cli_sink_output(void);
+
+// 1.3.2
+// d_cli_sink_error
+/**
+ * @brief Gives standard error's sink, as the kit writes it: a Windows console
+ *        through WriteConsoleW, anything else as bytes.
+ *
+ * @note The sink accepts every byte, or reports the short write a refusal
+ *       is. Its first use puts the stream in binary mode where the C runtime
+ *       translates line ends. Does not fail.
+ *
+ * @return the sink.
+ */
+D_CLI_API
+struct dj_pack_sink
+d_cli_sink_error(void);
 
 // 1.4    Terminals
 //------------------------------------------------------------------------------
 // 1.4.1
 // d_cli_is_terminal
-//   query: whether a standard stream, a dj_cli_stream value, is a terminal -
-// a Windows console, or what isatty says elsewhere; false for any other
-// value, and everywhere D_ENV_CLI_CONSOLE is NONE. Does not fail.
-D_CLI_API bool d_cli_is_terminal(
+/**
+ * @brief Says whether a standard stream is a terminal: a Windows console, or
+ *        what isatty says elsewhere.
+ *
+ * @note Does not fail.
+ *
+ * @param[in] _stream  a dj_cli_stream value.
+ * @return `true` if it is; `false` for any other value, and everywhere
+ *         D_ENV_CLI_CONSOLE is NONE.
+ */
+D_CLI_API
+bool
+d_cli_is_terminal(
     int _stream
 );
 
 // 1.4.2
 // d_cli_terminal_columns
-//   query: how many columns the terminal standard output is shown on has,
-// when standard output is one and it can be asked; COLUMNS, when it holds a
-// number from 1 to 10000, otherwise; and 0 when neither says. Does not fail.
-D_CLI_API size_t d_cli_terminal_columns(void);
+/**
+ * @brief Says how many columns the terminal standard output is shown on has.
+ *
+ * @note Does not fail.
+ *
+ * @return the terminal's, when standard output is one and it can be asked;
+ *         COLUMNS, when it holds a number from 1 to 10000, otherwise; and 0
+ *         when neither says.
+ */
+D_CLI_API
+size_t
+d_cli_terminal_columns(void);
 
+// 1.4.3
+// d_cli_colour_wanted
 /**
  * @brief Decides whether text written to a standard stream should carry
  *        colour.
@@ -162,7 +204,9 @@ D_CLI_API size_t d_cli_terminal_columns(void);
  *                     `D_CLI_COLOUR_AUTO`.
  * @return `true` if the stream should be coloured.
  */
-D_CLI_API bool d_cli_colour_wanted(
+D_CLI_API
+bool
+d_cli_colour_wanted(
     int _stream,
     int _mode
 );
@@ -177,9 +221,17 @@ D_CLI_API bool d_cli_colour_wanted(
 //------------------------------------------------------------------------------
 // 2.1.1
 // d_cli_is_standard
-//   query: whether a name is `-`, a standard stream (GRAMMAR.html, R11); false
-// for NULL. Does not fail.
-D_CLI_API bool d_cli_is_standard(
+/**
+ * @brief Says whether a name is `-`, a standard stream (GRAMMAR.html, R11).
+ *
+ * @note Does not fail.
+ *
+ * @param[in] _path  the name, or NULL.
+ * @return `true` if it is; `false` for NULL.
+ */
+D_CLI_API
+bool
+d_cli_is_standard(
     const char* _path
 );
 
@@ -202,7 +254,9 @@ D_CLI_API bool d_cli_is_standard(
  *         when the bytes do not fit in memory, EISDIR for a directory, and
  *         whatever opening or reading the file set.
  */
-D_CLI_API int d_cli_read_file(
+D_CLI_API
+int
+d_cli_read_file(
     const char* _path,
     char**      _data,
     size_t*     _length
@@ -239,7 +293,9 @@ D_CLI_API int d_cli_read_file(
  *         creating, writing, flushing or renaming the file set - ENOMEM
  *         among them.
  */
-D_CLI_API int d_cli_write_file(
+D_CLI_API
+int
+d_cli_write_file(
     const char* _path,
     const void* _data,
     size_t      _length
@@ -249,10 +305,16 @@ D_CLI_API int d_cli_write_file(
 //------------------------------------------------------------------------------
 // 2.4.1
 // d_cli_free
-//   lifetime: frees what d_cli_read_file and d_cli_executable_path return,
-// with the allocator that made it - which, across a plugin's boundary on
-// Windows, is not necessarily the caller's. Ignores NULL.
-D_CLI_API void d_cli_free(
+/**
+ * @brief Frees what d_cli_read_file and d_cli_executable_path return, with the
+ *        allocator that made it - which, across a plugin's boundary on Windows,
+ *        is not necessarily the caller's.
+ *
+ * @param[in,out] _memory  the block; NULL is ignored.
+ */
+D_CLI_API
+void
+d_cli_free(
     void* _memory
 );
 

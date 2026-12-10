@@ -25,7 +25,7 @@ using namespace ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 // the trait that selects the dispatch: DIdSet exposes contains(), DIdSetNc
-// does not - so the two contains_dispatch overloads are both reachable
+// does not - so both private m_contains overloads are reachable
 static_assert(::djinterp::test::internal::has_set_contains<DIdSet>::value,
               "id_set must expose a native contains()");
 static_assert(!::djinterp::test::internal::has_set_contains<DIdSetNc>::value,

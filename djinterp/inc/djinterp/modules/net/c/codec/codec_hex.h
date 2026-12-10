@@ -8,11 +8,28 @@
 * the case asked for. Single digits, and the flag that chooses their case,
 * are net_common.h's, which most of net's modules read.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_hex.h"
+*     d_net_hex_encode(d_pack_bytes_from_span(digest, 32), D_NET_HEX_LOWER,
+*                      text, sizeof(text), &length);
+*     d_net_hex_decode(d_pack_text_from_cstr(text), digest, 32, &size);
+*   A call with no buffer measures.
+*
+* OPTIONS
+* -------
+*   Each encoding call's case: D_NET_HEX_LOWER or D_NET_HEX_UPPER. Decoding
+* reads either.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_hex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -23,16 +40,16 @@ TABLE OF CONTENTS
     1.  Encoding and decoding
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_HEX_H
-#define DJINTERP_C_NET_CODEC_CODEC_HEX_H 1
+#ifndef DJINTERP_C_NET_CODEC_HEX_H
+#define DJINTERP_C_NET_CODEC_HEX_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
-#include "./codec_common.h"            // dj_net_codec_error
-#include "../net_common.h"             // dj_net_hex_flag, the single digits
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "./codec_common.h"                  // dj_net_codec_error
+#include "../net_common.h"  // dj_net_hex_flag, the single digits
 
 
 D_EXTERN_C_BEGIN
@@ -62,13 +79,16 @@ D_EXTERN_C_BEGIN
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument, an unknown
  *         flag, or a length too long for a `size_t`.
  */
-D_NODISCARD enum dj_net_codec_error d_net_hex_encode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_hex_encode(
     struct dj_pack_bytes _data,
     unsigned int         _flags,
     char*                _text,
     size_t               _capacity,
     size_t*              _length
 );
+
 /**
  * @brief Decodes hex of either case into octets, two digits each.
  *
@@ -84,7 +104,9 @@ D_NODISCARD enum dj_net_codec_error d_net_hex_encode(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument. Nothing is
  *         written unless the call succeeds.
  */
-D_NODISCARD enum dj_net_codec_error d_net_hex_decode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_hex_decode(
     struct dj_pack_text _text,
     void*               _data,
     size_t              _capacity,
@@ -95,4 +117,4 @@ D_NODISCARD enum dj_net_codec_error d_net_hex_decode(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_HEX_H
+#endif  // DJINTERP_C_NET_CODEC_HEX_H

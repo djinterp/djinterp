@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std
@@ -26,14 +26,20 @@
 //   variable: the script, which d_tests_ftp_fake_on sets.
 struct dj_tests_ftp_fake g_ftp_fake;
 
+/*
+fake_read
+  Hands out the script's input from where the last read stopped, at most `_n`
+bytes; with none left, nothing, and the script's read error.
+*/
 static
-struct dj_net_io_result fake_read(
+struct dj_net_io_result
+fake_read(
     struct dj_net_connection* _c,
     void*                     _b,
     size_t                    _n
 )
 {
-    size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
+    const size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
     (void)_c;
     if (left == 0)
     {
@@ -55,21 +61,30 @@ struct dj_net_io_result fake_read(
                                 D_NET_OK);
 }
 
+/*
+fake_write
+  Appends what is written to the script's output, at most its limit per write
+and the room left; a set write error, or a stall, takes nothing and answers that
+error.
+*/
 static
-struct dj_net_io_result fake_write(
+struct dj_net_io_result
+fake_write(
     struct dj_net_connection* _c,
     const void*               _d,
     size_t                    _n
 )
 {
     (void)_c;
-    if (g_ftp_fake.write_error != D_NET_OK || g_ftp_fake.stalls)
+    if ( (g_ftp_fake.write_error != D_NET_OK) ||
+         (g_ftp_fake.stalls) )
     {
         return d_net_io_result_make(0,
                                     g_ftp_fake.write_error);
     }
 
-    if (g_ftp_fake.limit && _n > g_ftp_fake.limit)
+    if ( (g_ftp_fake.limit)      &&
+         (_n > g_ftp_fake.limit) )
     {
         _n = g_ftp_fake.limit;
     }
@@ -88,8 +103,13 @@ struct dj_net_io_result fake_write(
                                 D_NET_OK);
 }
 
+/*
+fake_is_open
+  The fake connection says it is always open.
+*/
 static
-bool fake_is_open(
+bool
+fake_is_open(
     const struct dj_net_connection* _c
 )
 {
@@ -98,8 +118,13 @@ bool fake_is_open(
     return true;
 }
 
+/*
+fake_close
+  Closing the fake connection does nothing.
+*/
 static
-void fake_close(
+void
+fake_close(
     struct dj_net_connection* _c
 )
 {
@@ -116,7 +141,8 @@ static const struct dj_net_connection_vtable FAKE = {
 d_tests_ftp_fake_on
   Scripts the fake afresh, and puts a zeroed connection's TCP over it.
 */
-void d_tests_ftp_fake_on(
+void
+d_tests_ftp_fake_on(
     struct dj_ftp_connection* _k,
     const char*               _in,
     enum dj_net_error         _read_error,

@@ -56,7 +56,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -171,9 +171,9 @@ bool tests_sort_conformance_ordered_means_the_same();
 // sort_conformance_adl_block
 //   provider: the "adl" block of sort_conformance_spec.
 inline
-dt::block_spec sort_conformance_adl_block()
+dt::DBlockSpec sort_conformance_adl_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "adl",
         "djinterp::sort, unqualified",
@@ -195,9 +195,9 @@ dt::block_spec sort_conformance_adl_block()
 // sort_conformance_surface_block
 //   provider: the "surface" block of sort_conformance_spec.
 inline
-dt::block_spec sort_conformance_surface_block()
+dt::DBlockSpec sort_conformance_surface_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "surface",
         "subsystem-wide surface claims",
@@ -220,9 +220,9 @@ dt::block_spec sort_conformance_surface_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_conformance_tests_runner.cpp.
 inline
-dt::module_spec sort_conformance_spec()
+dt::DModuleSpec sort_conformance_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort (conformance)",
         "cross-cutting contracts spanning the whole subsystem: unqualified "

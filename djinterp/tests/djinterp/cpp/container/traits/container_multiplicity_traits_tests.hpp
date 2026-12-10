@@ -61,7 +61,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -235,15 +235,15 @@ bool tests_multiplicity_variable_templates();
 // container_multiplicity_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_multiplicity_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_multiplicity_traits",
         "SFINAE structural traits for the MULTIPLICITY axis - the per-class "
         "occurrence bound a container...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Signals",
                 {
@@ -263,7 +263,7 @@ container_multiplicity_traits_spec()
                       &tests_has_multiplicity_bound },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verdict",
                 "Verdict",
                 {
@@ -282,7 +282,7 @@ container_multiplicity_traits_spec()
                       &tests_multiplicity_bound_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicates",
                 "Predicates",
                 {
@@ -298,7 +298,7 @@ container_multiplicity_traits_spec()
                       &tests_is_multiset_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

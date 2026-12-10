@@ -9,10 +9,9 @@
 * path:      /src/djinterp/c/util/sink_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/util/sink_common.h"  // the header
-
+#include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
 
 // std
 #include <string.h>  // memcpy, memcmp, strlen
@@ -93,17 +92,21 @@ d_pack_text_equal(
     {
         return 0;
     }
+
     if (_a.length == 0u)
     {
         return 1;
     }
+
     if ( (_a.data == NULL) ||
          (_b.data == NULL) )
     {
         return 0;
     }
 
-    return (memcmp(_a.data, _b.data, _a.length) == 0) ? 1 : 0;
+    return (memcmp(_a.data,
+                   _b.data,
+                   _a.length) == 0) ? 1 : 0;
 }
 
 /*
@@ -118,8 +121,6 @@ d_pack_text_is_empty(
     return ( (_text.data == NULL) ||
              (_text.length == 0u) ) ? 1 : 0;
 }
-
-
 
 //==============================================================================
 // 2.  SINKS
@@ -152,7 +153,9 @@ d_sink_emit(
         return 1;
     }
 
-    return (_sink.write(_sink.context, _data, _size) == _size) ? 1 : 0;
+    return (_sink.write(_sink.context,
+                        _data,
+                        _size) == _size) ? 1 : 0;
 }
 
 /**
@@ -163,7 +166,8 @@ d_sink_emit(
  * @param[in] _size     the byte count to add.
  * @return _size always - a counting sink never refuses.
  */
-static size_t
+static
+size_t
 d_internal_count_write(
     void*       _context,
     const void* _data,
@@ -202,7 +206,8 @@ d_internal_count_write(
  * first `written` bytes and never a later piece after a gap.  `needed` stops
  * at SIZE_MAX rather than wrapping.
  */
-static size_t
+static
+size_t
 d_internal_buffer_write(
     void*       _context,
     const void* _data,
@@ -221,13 +226,15 @@ d_internal_buffer_write(
                                                     : (size_t)-1;
 
     // written never exceeds capacity, so the room left cannot wrap
-    if ( (!b->overflow)       &&
-         (b->buffer != NULL)  &&
+    if ( (!b->overflow)      &&
+         (b->buffer != NULL) &&
          (_size <= (b->capacity - b->written)) )
     {
         if (_size != 0u)
         {
-            memcpy(b->buffer + b->written, _data, _size);
+            memcpy(b->buffer + b->written,
+                   _data,
+                   _size);
         }
 
         b->written += _size;
@@ -314,4 +321,108 @@ d_pack_sink_from_buffer(
     s.context = _buffer;
 
     return s;
+}
+
+/**
+ * @brief Holds `_size` bytes of `_data` against a comparing context, keeping
+ *        none.
+ *
+ * @param[in,out] _context  the struct dj_pack_comparing_sink.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return `_size` always: a comparison never ends the transform.
+ *
+ * Once a byte differs, or one comes past the expected end, `differs` is
+ * raised and stays raised; `seen` counts on, stopping at SIZE_MAX.
+ */
+static size_t
+d_internal_compare_write(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+)
+{
+    struct dj_pack_comparing_sink* c = (struct dj_pack_comparing_sink*)_context;
+
+    if ( (c == NULL) ||
+         (_size == 0u) )
+    {
+        return _size;
+    }
+
+    // past the end, or other bytes
+    if ( (!c->differs)                           &&
+         ( (c->seen > c->expected_size)          ||
+           (_size > (c->expected_size - c->seen)) ||
+           (memcmp(c->expected + c->seen,
+                   _data,
+                   _size) != 0) ) )
+    {
+        c->differs = 1;
+    }
+
+    // (size_t)-1 is SIZE_MAX, without <stdint.h>
+    c->seen = (_size <= ((size_t)-1 - c->seen)) ? (c->seen + _size)
+                                                : (size_t)-1;
+
+    return _size;
+}
+
+/*
+d_pack_comparing_sink_init
+  Point a comparing sink at the bytes it expects, with nothing seen.
+*/
+void
+d_pack_comparing_sink_init(
+    struct dj_pack_comparing_sink* _comparer,
+    const void*                    _expected,
+    size_t                         _expected_size
+)
+{
+    if (_comparer == NULL)
+    {
+        return;
+    }
+
+    _comparer->expected      = (const unsigned char*)_expected;
+    _comparer->expected_size = _expected_size;
+    _comparer->seen          = 0u;
+    _comparer->differs       = 0;
+
+    return;
+}
+
+/*
+d_pack_sink_from_comparer
+  A sink driving a comparing context.
+*/
+struct dj_pack_sink
+d_pack_sink_from_comparer(
+    struct dj_pack_comparing_sink* _comparer
+)
+{
+    struct dj_pack_sink s = { NULL, NULL };
+
+    s.write   = &d_internal_compare_write;
+    s.context = _comparer;
+
+    return s;
+}
+
+/*
+d_pack_comparing_sink_matched
+  Whether every byte matched and as many came as were expected.
+*/
+int
+d_pack_comparing_sink_matched(
+    const struct dj_pack_comparing_sink* _comparer
+)
+{
+    if (_comparer == NULL)
+    {
+        return 0;
+    }
+
+    return ( (!_comparer->differs) &&
+             (_comparer->seen == _comparer->expected_size) ) ? 1 : 0;
 }

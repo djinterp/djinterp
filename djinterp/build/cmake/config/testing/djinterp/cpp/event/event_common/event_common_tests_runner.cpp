@@ -6,14 +6,14 @@
 * event_common_spec() - the suite's blocks as data, each unit test paired with
 * a name and a one-line descriptor.  run_module (test_defaults.hpp) lowers that
 * spec into the six-kind tree, describes it, and drives the report to the
-* console and - as configured by a test_option_set - a PDF.  This file is only
+* console and - as configured by a DTestOptionSet - a PDF.  This file is only
 * the entry point.
 *
 *   OUTPUT VIA TEST_OPTIONS:
 *   Rather than the bare-filename convenience, this runner builds a
-* test_option_set (test_options.hpp) and selects the PDF face on it:
-*     opts.set<test_option::document>(test_doc_type::pdf);        // emit a PDF
-*     opts.set<test_option::output_file>("event_common_tests.pdf");
+* DTestOptionSet (test_options.hpp) and selects the PDF face on it:
+*     opts.set<DTestOption::document>(test_doc_type::pdf);        // emit a PDF
+*     opts.set<DTestOption::output_file>("event_common_tests.pdf");
 * then hands the set to run_module's option-set overload.  document /
 * output_file / split / show now ride the one configuration surface, so tuning
 * any of them (split -> per_module, show -> failures_only, ...) is a one-line
@@ -39,9 +39,9 @@ int main()
     namespace dt = ::djinterp::test;
 
     // configure the report through the option set: PDF, to a named file.
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(
         std::string("event_common_tests.pdf"));
 
     return dt::run_module(

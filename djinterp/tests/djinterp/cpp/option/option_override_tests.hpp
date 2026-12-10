@@ -34,7 +34,7 @@
 *     - one runner (option_override_tests_runner.cpp) with main().
 *
 *   All unit tests live FLAT in namespace djinterp::testing (no nesting).  The
-* framework spec model (module_spec / block_spec / test_spec) and run_module
+* framework spec model (DModuleSpec / DBlockSpec / DTestSpec) and run_module
 * come from test_defaults.hpp; the header under test and its dependencies come
 * from option_override.hpp.  Both resolve through the project's configured
 * include path (the `inc/` root), matching the rest of the framework.
@@ -58,7 +58,7 @@ II.   PREDICATE HELPER      (one-arg trait for the swap-helper tests)
 III.  TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-IV.   BLOCK PROVIDERS        (one block_spec per section)
+IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
       ---------------------------------------------------
 */
 
@@ -70,7 +70,7 @@ IV.   BLOCK PROVIDERS        (one block_spec per section)
 #include <tuple>
 #include <type_traits>
 // djinterp
-#include <djinterp/modules/test/cpp/test_defaults.hpp>   // module_spec / block_spec / test_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>   // DModuleSpec / DBlockSpec / DTestSpec, run_module
 
 // The header under test is C++20-only (OverridePolicy concept); include it -
 // and everything that names its types - only where concepts are available.
@@ -185,11 +185,11 @@ bool policy_arg_union_delta_engine();
 // an empty block (there is no engine surface to test), so the runner needs no
 // version gate at its call site.
 
-::djinterp::test::block_spec option_override_helpers_block();
-::djinterp::test::block_spec option_override_merge_block();
-::djinterp::test::block_spec option_override_lazy_block();
-::djinterp::test::block_spec option_override_engine_block();
-::djinterp::test::block_spec option_override_policies_block();
+::djinterp::test::DBlockSpec option_override_helpers_block();
+::djinterp::test::DBlockSpec option_override_merge_block();
+::djinterp::test::DBlockSpec option_override_lazy_block();
+::djinterp::test::DBlockSpec option_override_engine_block();
+::djinterp::test::DBlockSpec option_override_policies_block();
 
 
 // ===========================================================================
@@ -197,12 +197,12 @@ bool policy_arg_union_delta_engine();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_override_spec()
+::djinterp::test::DModuleSpec option_override_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_override.hpp";
     mod.descriptor = "option-aware override engine, merge_args_union, and ready-made policies";
 

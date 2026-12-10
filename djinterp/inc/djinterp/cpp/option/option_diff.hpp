@@ -1,87 +1,139 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                         option_diff.hpp
 *
-*   Diff and merge utilities for option_set<>, expressible in BOTH of the
-* two shapes option_set itself dispatches over (see option_set.hpp):
+*   Diff and merge utilities for option_set<>, in both of the shapes
+* option_set itself dispatches over (option_set.hpp): the type-level pack
+* form, option_set<opt0, opt1, ...>, an immutable compile-time aggregate of
+* option<> types; and the run-time map form, option_set<Key, Value>, a
+* container from keys to values with begin, end, contains, find and insert.
+* The header is two self-contained halves that never refer to each other.
 *
-*     - the TYPE-LEVEL pack form   option_set<opt0, opt1, ...>
-*       an immutable compile-time aggregate of option<> types;
-*     - the RUNTIME map form       option_set<Key, Value>
-*       a key->value container with begin/end, contains, find, insert.
+*   The first, sections 1 to 5, is compile-time: traits that diff entirely
+* at the type level, yielding DKeyList<...> results and bool and size_t
+* values, built on the public query traits (option_set.hpp) and the
+* congruity and extractor machinery (option_set_compare.hpp). Merge is the
+* policy-driven option_set_override engine (option_override.hpp);
+* diff_merge_t lets a run-time DMergeMode name a policy.
 *
-*   Accordingly this header is split into two self-contained halves that
-* never reference one another:
+*   The second, sections 6 to 8, is run-time: functions that diff any value
+* type with the map surface - begin, end, it->key, it->value, contains,
+* find - and return a std::vector<key_type>. A diff of values needs the
+* mapped_type's operator==.
 *
-*     PART A - COMPILE-TIME (traits).  Diffs computed entirely at the type
-*       level, yielding DKeyList<...> results and bool/size_t values.  Built
-*       on the public query traits (now in option_set.hpp) and the congruity
-*       / extractor machinery (option_set_compare.hpp).  "Merge" is the
-*       policy-driven option_set_override engine (option_override.hpp);
-*       diff_merge_t lets a runtime-style DMergeMode name a policy.
+*   The version before the reconciliation of 2026.06.03 targeted a run-time
+* "option_layer" chain (parent_type, no_parent, is_overridden,
+* contains_locally) that never existed in this subframework; that layer
+* diffing is gone. The run-time key and value diff and merge that could be
+* kept are the second half, matched to the real option_set_map surface; the
+* compile-time half is the one it always lacked.
 *
-*     PART B - RUNTIME (functions).  Diffs over any value type exposing the
-*       runtime map surface (begin/end, it->key, it->value, contains, find).
-*       Returns std::vector<key_type>.  Value-level diffs require mapped_type
-*       to have operator==.
+* HOW TO USE
+* ----------
+*   option_set_added_keys<A, B> names the keys B adds to A, as a DKeyList;
+* option_added_keys(base, derived) returns them from two run-time maps.
 *
-*   NOTE (2026.06.03 reconciliation):
-*   The pre-reconciliation version of this header targeted a runtime
-* "option_layer" chain (parent_type / no_parent / is_overridden /
-* contains_locally) that never existed in this subframework.  That entire
-* layer-diff section has been removed.  The salvageable runtime key/value
-* diff + merge survives in PART B, now matched to the real option_set_map
-* surface; the compile-time half it always lacked is PART A.
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_diff.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-
-      PART A - COMPILE-TIME (traits over option_set<opt...>)
-
-      A.I.    key-list set operations      (added / removed / common)
-
-      A.II.   key-level diff traits        (option_set_added_keys, ...)
-
-      A.III.  value-level diff traits      (changed / unchanged, extractor-param)
-
-      A.IV.   diff summary                 (diff_count, sets_equal)
-
-      A.V.    merge bridge                 (DMergeMode -> policy, diff_merge_t)
-
-      PART B - RUNTIME (functions over the option_set_map surface)
-
-      B.I.    key-level diff               (keys_in, added, removed, common)
-
-      B.II.   value-level diff             (changed, unchanged, diff_count, equal)
-
-      B.III.  merge                        (DMergeMode + option_merge)
+1.  KEY-LIST SET OPERATIONS
+    -----------------------
+    1.  Key-list set operations
+         1.  key_list_append
+         2.  key_list_append<...>
+         3.  key_list_filter_present
+         4.  key_list_filter_present<...>
+         5.  key_list_filter_dispatch
+         6.  key_list_filter_dispatch<...>
+2.  KEY-LEVEL DIFF TRAITS
+    ---------------------
+    1.  Key-level diff traits
+         1.  option_set_added_keys
+              1.  option_set_added_keys_t
+         2.  option_set_removed_keys
+              1.  option_set_removed_keys_t
+         3.  option_set_common_keys
+              1.  option_set_common_keys_t
+3.  VALUE-LEVEL DIFF TRAITS
+    -----------------------
+    1.  Value-level diff traits
+         1.  kl_filter_changed
+         2.  kl_filter_changed<...>
+         3.  kl_changed_dispatch
+         4.  kl_changed_dispatch<...>
+         5.  option_set_changed_keys
+              1.  option_set_changed_keys_t
+         6.  option_set_unchanged_keys
+              1.  option_set_unchanged_keys_t
+4.  DIFF SUMMARY
+    ------------
+    1.  Diff summary
+         1.  option_set_diff_count
+              1.  option_set_diff_count_v
+         2.  option_set_value_equal
+              1.  option_set_value_equal_v
+5.  MERGE BRIDGE
+    ------------
+    1.  Merge bridge
+         1.  DMergeMode
+         2.  merge_keep_extend
+         3.  merge_mode_policy
+         4.  merge_mode_policy<...>
+         5.  merge_mode_policy<...>
+         6.  diff_merge_t
+              1.  diff_merge_t
+6.  KEY-LEVEL DIFF AT RUN TIME
+    --------------------------
+    1.  Key-level diff at run time
+         1.  option_keys_in
+         2.  option_added_keys
+         3.  option_removed_keys
+         4.  option_common_keys
+7.  VALUE-LEVEL DIFF AT RUN TIME
+    ----------------------------
+    1.  Value-level diff at run time
+         1.  option_changed_keys
+         2.  option_unchanged_keys
+         3.  option_diff_count
+         4.  option_sets_equal
+8.  MERGE AT RUN TIME
+    -----------------
+    1.  Merge at run time
+         1.  option_merge
 */
 
 #ifndef DJINTERP_OPTION_DIFF_HPP
 #define DJINTERP_OPTION_DIFF_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant, std::conditional_t
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "./option.hpp"
-#include "./option_set.hpp"            // option_set<> + queries (contains, find, is_option_set)
-#include "./option_set_compare.hpp"    // DKeyList, keys, congruity, extractors
-#include "./option_override.hpp"       // option_set_override_t + policies
+#include "../djinterp.hpp"           // framework root
+#include "./option.hpp"              // option<>
+#include "./option_set.hpp"          // option_set<>, its queries
+#include "./option_set_compare.hpp"  // DKeyList, keys, congruity, extractors
+#include "./option_override.hpp"     // option_set_override_t + policies
 
 
 NS_DJINTERP
@@ -91,22 +143,30 @@ NS_DJINTERP
 // PART A - COMPILE-TIME
 // ###########################################################################
 
-// ===========================================================================
-// A.I.  key-list set operations
-// ===========================================================================
+//==============================================================================
+// 1.  KEY-LIST SET OPERATIONS
+//==============================================================================
+// Compile time, over option_set<opt...>: added, removed and common keys.
 //
 //   These operate on the DKeyList<...> packs produced by
 // option_set_keys_t (option_set_compare.hpp).  They are the type-level
 // analogs of PART B's runtime key-vector builders.
 
+
 NS_INTERNAL
 
+// 1.1    Key-list set operations
+//------------------------------------------------------------------------------
+    // 1.1.1
     // key_list_append
-    //   helper: append one NTTP key to a DKeyList<...>.
+    //   trait: append one NTTP key to a DKeyList<...>.
     template<typename List,
              auto     Key>
     struct key_list_append;
 
+    // 1.1.2
+    // key_list_append<...>
+    //   trait: the key appended to the list.
     template<auto... Ks,
              auto    Key>
     struct key_list_append<DKeyList<Ks...>, Key>
@@ -114,8 +174,9 @@ NS_INTERNAL
         using type = DKeyList<Ks..., Key>;
     };
 
+    // 1.1.3
     // key_list_filter_present
-    //   helper: walk Source keys, keep those whose presence in Other
+    //   trait: walk Source keys, keep those whose presence in Other
     // equals Want.  With Want == true  this yields the intersection of
     // Source with Other; with Want == false it yields Source minus
     // Other.  Other is an option_set queried via option_set_contains_v.
@@ -128,6 +189,9 @@ NS_INTERNAL
         using type = Acc;
     };
 
+    // 1.1.4
+    // key_list_filter_present<...>
+    //   trait: one key kept or dropped, then the rest.
     template<typename Other,
              bool     Want,
              typename Acc,
@@ -150,14 +214,18 @@ NS_INTERNAL
     };
 
 
+    // 1.1.5
     // key_list_filter_dispatch
-    //   helper: unpack a DKeyList<...> source into key_list_filter_present.
+    //   trait: unpack a DKeyList<...> source into key_list_filter_present.
     template<typename SourceList,
              typename Other,
              bool     Want>
     struct key_list_filter_dispatch;
 
-    template<auto... SourceKeys,
+    // 1.1.6
+    // key_list_filter_dispatch<...>
+    //   trait: the source list unpacked into the filter.
+    template<auto...  SourceKeys,
              typename Other,
              bool     Want>
     struct key_list_filter_dispatch<DKeyList<SourceKeys...>, Other, Want>
@@ -169,10 +237,15 @@ NS_INTERNAL
 NS_END  // internal
 
 
-// ===========================================================================
-// A.II. key-level diff traits
-// ===========================================================================
+//==============================================================================
+// 2.  KEY-LEVEL DIFF TRAITS
+//==============================================================================
+// Compile time.
 
+
+// 2.1    Key-level diff traits
+//------------------------------------------------------------------------------
+// 2.1.1
 // option_set_added_keys
 //   trait: DKeyList<...> of keys present in Derived but not in Base.
 // Type-level analog of PART B's option_added_keys.
@@ -184,12 +257,16 @@ struct option_set_added_keys
         option_set_keys_t<Derived>, Base, false>::type;
 };
 
+// 2.1.1.1
+// option_set_added_keys_t
+//   type: option_set_added_keys's result.
 template<typename Base,
          typename Derived>
 using option_set_added_keys_t =
     typename option_set_added_keys<Base, Derived>::type;
 
 
+// 2.1.2
 // option_set_removed_keys
 //   trait: DKeyList<...> of keys present in Base but not in Derived.
 template<typename Base,
@@ -200,12 +277,16 @@ struct option_set_removed_keys
         option_set_keys_t<Base>, Derived, false>::type;
 };
 
+// 2.1.2.1
+// option_set_removed_keys_t
+//   type: option_set_removed_keys's result.
 template<typename Base,
          typename Derived>
 using option_set_removed_keys_t =
     typename option_set_removed_keys<Base, Derived>::type;
 
 
+// 2.1.3
 // option_set_common_keys
 //   trait: DKeyList<...> of keys present in BOTH A and B (drawn from
 // A's order).
@@ -217,25 +298,33 @@ struct option_set_common_keys
         option_set_keys_t<A>, B, true>::type;
 };
 
+// 2.1.3.1
+// option_set_common_keys_t
+//   type: option_set_common_keys's result.
 template<typename A,
          typename B>
 using option_set_common_keys_t = typename option_set_common_keys<A, B>::type;
 
 
-// ===========================================================================
-// A.III. value-level diff traits
-// ===========================================================================
+//==============================================================================
+// 3.  VALUE-LEVEL DIFF TRAITS
+//==============================================================================
+// Compile time: changed and unchanged keys, their extractor a parameter.
 //
 //   "Value" here is whatever a unary extractor pulls from each option's
 // arg pack.  No extractor ships (option_set_compare.hpp retired actual<>,
-// default_ and effective with the actual<> carrier); any user extractor yielding the
-// {DValueAbsent | DValuePresent<V>} carrier interface.  Comparison reuses
-// internal::carrier_eq.
+// default_ and effective with the actual<> carrier); any user extractor
+// yielding the {DValueAbsent | DValuePresent<V>} carrier interface.  Comparison
+// reuses internal::carrier_eq.
+
 
 NS_INTERNAL
 
+// 3.1    Value-level diff traits
+//------------------------------------------------------------------------------
+    // 3.1.1
     // kl_filter_changed
-    //   helper: walk A's COMMON keys, keep each per whether the
+    //   trait: walk A's COMMON keys, keep each per whether the
     // extracted carriers in A and B differ (WantChanged == true) or
     // match (WantChanged == false).  Only keys present in both sets are
     // considered; key-only differences are the domain of added/removed.
@@ -250,6 +339,10 @@ NS_INTERNAL
         using type = Acc;
     };
 
+    // 3.1.2
+    // kl_filter_changed<...>
+    //   trait: one common key kept or dropped by whether its value changed,
+    // then the rest.
     template<typename                 A,
              typename                 B,
              template<typename> typename Extract,
@@ -283,8 +376,9 @@ NS_INTERNAL
     };
 
 
+    // 3.1.3
     // kl_changed_dispatch
-    //   helper: unpack the common-key list into kl_filter_changed.
+    //   trait: unpack the common-key list into kl_filter_changed.
     template<typename                 A,
              typename                 B,
              template<typename> typename Extract,
@@ -292,6 +386,9 @@ NS_INTERNAL
              typename                 CommonList>
     struct kl_changed_dispatch;
 
+    // 3.1.4
+    // kl_changed_dispatch<...>
+    //   trait: the common keys unpacked into the filter.
     template<typename                 A,
              typename                 B,
              template<typename> typename Extract,
@@ -307,6 +404,7 @@ NS_INTERNAL
 NS_END  // internal
 
 
+// 3.1.5
 // option_set_changed_keys
 //   trait: DKeyList<...> of keys present in BOTH Base and Derived
 // whose extracted value differs.  Extractor-parameterized: the caller
@@ -323,11 +421,15 @@ struct option_set_changed_keys
 
 template<typename                 Base,
          typename                 Derived,
+// 3.1.5.1
+// option_set_changed_keys_t
+//   type: option_set_changed_keys's result.
          template<typename> typename Extract>
 using option_set_changed_keys_t =
     typename option_set_changed_keys<Base, Derived, Extract>::type;
 
 
+// 3.1.6
 // option_set_unchanged_keys
 //   trait: DKeyList<...> of keys present in both sets whose extracted
 // value is identical.
@@ -343,15 +445,23 @@ struct option_set_unchanged_keys
 
 template<typename                 Base,
          typename                 Derived,
+// 3.1.6.1
+// option_set_unchanged_keys_t
+//   type: option_set_unchanged_keys's result.
          template<typename> typename Extract>
 using option_set_unchanged_keys_t =
     typename option_set_unchanged_keys<Base, Derived, Extract>::type;
 
 
-// ===========================================================================
-// A.IV. diff summary
-// ===========================================================================
+//==============================================================================
+// 4.  DIFF SUMMARY
+//==============================================================================
+// Compile time.
 
+
+// 4.1    Diff summary
+//------------------------------------------------------------------------------
+// 4.1.1
 // option_set_diff_count
 //   trait: number of keys that differ between Base and Derived under
 // Extract: changed (common keys with differing values) + added + removed.
@@ -369,11 +479,15 @@ struct option_set_diff_count
 
 template<typename                 Base,
          typename                 Derived,
+// 4.1.1.1
+// option_set_diff_count_v
+//   constant: option_set_diff_count's value.
          template<typename> typename Extract>
 D_CONSTEXPR std::size_t option_set_diff_count_v =
     option_set_diff_count<Base, Derived, Extract>::value;
 
 
+// 4.1.2
 // option_set_value_equal
 //   trait: true iff Base and Derived have an empty diff under Extract
 // (same keys, same extracted values everywhere).  This is the diff-side
@@ -382,27 +496,35 @@ D_CONSTEXPR std::size_t option_set_diff_count_v =
 template<typename                 Base,
          typename                 Derived,
          template<typename> typename Extract>
-struct option_set_value_equal
-    : std::integral_constant<bool,
+struct option_set_value_equal :
+    std::integral_constant<bool,
         (option_set_diff_count<Base, Derived, Extract>::value == 0)>
 {};
 
 template<typename                 Base,
          typename                 Derived,
+// 4.1.2.1
+// option_set_value_equal_v
+//   constant: option_set_value_equal's value.
          template<typename> typename Extract>
 D_CONSTEXPR bool option_set_value_equal_v =
     option_set_value_equal<Base, Derived, Extract>::value;
 
 
-// ===========================================================================
-// A.V.  merge bridge
-// ===========================================================================
+//==============================================================================
+// 5.  MERGE BRIDGE
+//==============================================================================
+// Compile time: DMergeMode to a policy, and diff_merge_t.
 //
 //   Type-level "merge" is the policy-driven option_set_override engine.
 // To let the runtime-style vocabulary (PART B's DMergeMode) name a
 // compile-time policy, merge_mode_policy maps each mode to the matching
 // override policy, and diff_merge_t applies it.
 
+
+// 5.1    Merge bridge
+//------------------------------------------------------------------------------
+// 5.1.1
 // DMergeMode
 //   enum: conflict-resolution vocabulary shared by both halves.  In
 // PART A it selects an override policy via merge_mode_policy; in PART B
@@ -421,14 +543,16 @@ enum class DMergeMode
 
 NS_INTERNAL
 
+    // 5.1.2
     // merge_keep_extend
-    //   policy: the base wins on a shared key, and a key only the delta
+    //   type: the base wins on a shared key, and a key only the delta
     // has is added. DOverrideKeep alone drops such a key, which the
     // runtime option_merge never does.
     using merge_keep_extend = DWithOnDeltaOnly<DKeepBase, identity_t>;
 
+    // 5.1.3
     // merge_mode_policy
-    //   helper: map a DMergeMode to the override policy that realizes
+    //   trait: map a DMergeMode to the override policy that realizes
     // it at the type level.
     //     overwrite                  -> DOverrideReplace   (delta wins)
     //     add_new_only/keep_existing -> merge_keep_extend  (base wins)
@@ -440,12 +564,19 @@ NS_INTERNAL
         using type = DOverrideReplace;
     };
 
+    // 5.1.4
+    // merge_mode_policy<...>
+    //   trait: add_new_only: the base wins on a shared key, and the delta's
+    // new keys are added.
     template<>
     struct merge_mode_policy<DMergeMode::add_new_only>
     {
         using type = merge_keep_extend;
     };
 
+    // 5.1.5
+    // merge_mode_policy<...>
+    //   trait: keep_existing: the base wins, the delta's new keys dropped.
     template<>
     struct merge_mode_policy<DMergeMode::keep_existing>
     {
@@ -455,6 +586,7 @@ NS_INTERNAL
 NS_END  // internal
 
 
+// 5.1.6
 // diff_merge_t
 //   trait: merge Derived into Base at the type level under a runtime-
 // style DMergeMode, yielding a new option_set.  Sugar over
@@ -468,6 +600,9 @@ NS_END  // internal
 template<typename   Base,
          typename   Derived,
          DMergeMode Mode = DMergeMode::overwrite>
+// 5.1.6.1
+// diff_merge_t
+//   type: diff_merge's result.
 using diff_merge_t = option_set_override_t<Base,
                                            Derived,
                            typename internal::merge_mode_policy<Mode>::type>;
@@ -486,19 +621,24 @@ using diff_merge_t = option_set_override_t<Base,
 //   These never touch the type-level pack form; they are ordinary
 // runtime algorithms.
 
-// ===========================================================================
-// B.I.  key-level diff
-// ===========================================================================
+//==============================================================================
+// 6.  KEY-LEVEL DIFF AT RUN TIME
+//==============================================================================
+// Functions over the option_set_map surface.
 
-// option_keys_in
-//   function: returns all keys present in _set.
-//
-// Parameter(s):
-//   _set: the option set/map to enumerate.
-// Return:
-//   a std::vector<key_type> of every key in _set, in iteration order.
+
+// 6.1    Key-level diff at run time
+//------------------------------------------------------------------------------
+// 6.1.1
+/**
+ * @brief Returns all keys present in _set.
+ *
+ * @param[in] _set  the option set/map to enumerate.
+ * @return a std::vector<key_type> of every key in _set, in iteration order.
+ */
 template<typename Set>
-std::vector<typename Set::key_type> option_keys_in(
+std::vector<typename Set::key_type>
+option_keys_in(
     const Set& _set
 )
 {
@@ -515,18 +655,19 @@ std::vector<typename Set::key_type> option_keys_in(
 }
 
 
-// option_added_keys
-//   function: keys present in _derived but not in _base (keys the
-// derived set introduces).
-//
-// Parameter(s):
-//   _base:    the baseline set.
-//   _derived: the set compared against the baseline.
-// Return:
-//   a std::vector<key_type> of the added keys.
+// 6.1.2
+/**
+ * @brief Keys present in _derived but not in _base (keys the derived set
+ *        introduces).
+ *
+ * @param[in] _base     the baseline set.
+ * @param[in] _derived  the set compared against the baseline.
+ * @return a std::vector<key_type> of the added keys.
+ */
 template<typename SetA,
          typename SetB>
-std::vector<typename SetA::key_type> option_added_keys(
+std::vector<typename SetA::key_type>
+option_added_keys(
     const SetA& _base,
     const SetB& _derived
 )
@@ -548,18 +689,18 @@ std::vector<typename SetA::key_type> option_added_keys(
 }
 
 
-// option_removed_keys
-//   function: keys present in _base but not in _derived (keys that were
-// dropped).
-//
-// Parameter(s):
-//   _base:    the baseline set.
-//   _derived: the set compared against the baseline.
-// Return:
-//   a std::vector<key_type> of the removed keys.
+// 6.1.3
+/**
+ * @brief Keys present in _base but not in _derived (keys that were dropped).
+ *
+ * @param[in] _base     the baseline set.
+ * @param[in] _derived  the set compared against the baseline.
+ * @return a std::vector<key_type> of the removed keys.
+ */
 template<typename SetA,
          typename SetB>
-std::vector<typename SetA::key_type> option_removed_keys(
+std::vector<typename SetA::key_type>
+option_removed_keys(
     const SetA& _base,
     const SetB& _derived
 )
@@ -581,17 +722,18 @@ std::vector<typename SetA::key_type> option_removed_keys(
 }
 
 
-// option_common_keys
-//   function: keys present in both _a and _b.
-//
-// Parameter(s):
-//   _a: the first set (supplies iteration order).
-//   _b: the second set.
-// Return:
-//   a std::vector<key_type> of the shared keys.
+// 6.1.4
+/**
+ * @brief Keys present in both _a and _b.
+ *
+ * @param[in] _a  the first set (supplies iteration order).
+ * @param[in] _b  the second set.
+ * @return a std::vector<key_type> of the shared keys.
+ */
 template<typename SetA,
          typename SetB>
-std::vector<typename SetA::key_type> option_common_keys(
+std::vector<typename SetA::key_type>
+option_common_keys(
     const SetA& _a,
     const SetB& _b
 )
@@ -613,22 +755,26 @@ std::vector<typename SetA::key_type> option_common_keys(
 }
 
 
-// ===========================================================================
-// B.II. value-level diff
-// ===========================================================================
+//==============================================================================
+// 7.  VALUE-LEVEL DIFF AT RUN TIME
+//==============================================================================
 // Require mapped_type to support operator==.
 
-// option_changed_keys
-//   function: keys present in both sets whose values differ.
-//
-// Parameter(s):
-//   _base:    the baseline set.
-//   _derived: the set compared against the baseline.
-// Return:
-//   a std::vector<key_type> of the common keys whose values differ.
+
+// 7.1    Value-level diff at run time
+//------------------------------------------------------------------------------
+// 7.1.1
+/**
+ * @brief Keys present in both sets whose values differ.
+ *
+ * @param[in] _base     the baseline set.
+ * @param[in] _derived  the set compared against the baseline.
+ * @return a std::vector<key_type> of the common keys whose values differ.
+ */
 template<typename SetA,
          typename SetB>
-std::vector<typename SetA::key_type> option_changed_keys(
+std::vector<typename SetA::key_type>
+option_changed_keys(
     const SetA& _base,
     const SetB& _derived
 )
@@ -655,17 +801,18 @@ std::vector<typename SetA::key_type> option_changed_keys(
 }
 
 
-// option_unchanged_keys
-//   function: keys present in both sets with identical values.
-//
-// Parameter(s):
-//   _base:    the baseline set.
-//   _derived: the set compared against the baseline.
-// Return:
-//   a std::vector<key_type> of the common keys whose values match.
+// 7.1.2
+/**
+ * @brief Keys present in both sets with identical values.
+ *
+ * @param[in] _base     the baseline set.
+ * @param[in] _derived  the set compared against the baseline.
+ * @return a std::vector<key_type> of the common keys whose values match.
+ */
 template<typename SetA,
          typename SetB>
-std::vector<typename SetA::key_type> option_unchanged_keys(
+std::vector<typename SetA::key_type>
+option_unchanged_keys(
     const SetA& _base,
     const SetB& _derived
 )
@@ -691,18 +838,19 @@ std::vector<typename SetA::key_type> option_unchanged_keys(
     return result;
 }
 
-// option_diff_count
-//   function: number of keys that differ between _base and _derived
-// (changed + added + removed).
-//
-// Parameter(s):
-//   _base:    the baseline set.
-//   _derived: the set compared against the baseline.
-// Return:
-//   the count of differing keys as a std::size_t.
+// 7.1.3
+/**
+ * @brief Number of keys that differ between _base and _derived (changed + added
+ *        + removed).
+ *
+ * @param[in] _base     the baseline set.
+ * @param[in] _derived  the set compared against the baseline.
+ * @return the count of differing keys as a std::size_t.
+ */
 template<typename SetA,
          typename SetB>
-std::size_t option_diff_count(
+std::size_t
+option_diff_count(
     const SetA& _base,
     const SetB& _derived
 )
@@ -741,44 +889,51 @@ std::size_t option_diff_count(
 }
 
 
-// option_sets_equal
-//   function: true iff both sets have the same keys with the same values.
-//
-// Parameter(s):
-//   _a: the first set.
-//   _b: the second set.
-// Return:
-//   true iff the diff count between _a and _b is zero; false otherwise.
+// 7.1.4
+/**
+ * @brief True iff both sets have the same keys with the same values.
+ *
+ * @param[in] _a  the first set.
+ * @param[in] _b  the second set.
+ * @return true iff the diff count between _a and _b is zero; false otherwise.
+ */
 template<typename SetA,
          typename SetB>
-bool option_sets_equal(
+bool
+option_sets_equal(
     const SetA& _a,
     const SetB& _b
 )
 {
-    return (option_diff_count(_a, _b) == 0);
+    return (option_diff_count(_a,
+                              _b) == 0);
 }
 
 
-// ===========================================================================
-// B.III. merge
-// ===========================================================================
+//==============================================================================
+// 8.  MERGE AT RUN TIME
+//==============================================================================
 
-// option_merge
-//   function: merges entries from _source into _target per _mode.
-//   overwrite     - assign every source key into target (insert or update).
-//   add_new_only  - insert only keys absent from target.
-//   keep_existing - identical to add_new_only (never overwrite).
-//
-// Parameter(s):
-//   _target: the set receiving entries; modified in place.
-//   _source: the set whose entries are merged in.
-//   _mode:   the conflict-resolution strategy (default overwrite).
-// Return:
-//   the number of entries inserted or modified as a std::size_t.
+
+// 8.1    Merge at run time
+//------------------------------------------------------------------------------
+// 8.1.1
+/**
+ * @brief Merges entries from _source into _target per _mode. overwrite     -
+ *        assign every source key into target (insert or update). add_new_only -
+ *        insert only keys absent from target. keep_existing - identical to
+ *        add_new_only (never overwrite).
+ *
+ * @param[in,out] _target  the set receiving entries; modified in place.
+ * @param[in]     _source  the set whose entries are merged in.
+ * @param[in]     _mode    the conflict-resolution strategy; overwrite by
+ *                          default.
+ * @return the number of entries inserted or modified as a std::size_t.
+ */
 template<typename Target,
          typename Source>
-std::size_t option_merge(
+std::size_t
+option_merge(
     Target&       _target,
     const Source& _source,
     DMergeMode    _mode = DMergeMode::overwrite
@@ -798,13 +953,15 @@ std::size_t option_merge(
         {
             if (!exists)
             {
-                _target.insert(it->key, it->value);
+                _target.insert(it->key,
+                               it->value);
                 ++count;
             }
         }
         else  // overwrite
         {
-            _target.insert_or_assign(it->key, it->value);
+            _target.insert_or_assign(it->key,
+                                     it->value);
             ++count;
         }
     }

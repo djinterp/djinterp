@@ -2,19 +2,21 @@
 * djinterp [c][utility]                                            pdf_backend.c
 *
 * Backend capabilities and the backend taxonomy.
-*   Defines what pdf_backend.h declares. Availability and the preferred
-* backend are read from env_pdf.h's D_ENV_PDF_* detection; the builtin
-* serializer is always available.
+*   Defines what pdf_backend.h declares. Availability and the preferred backend
+* are read from env_pdf.h's D_ENV_PDF_* detection; the builtin serializer is
+* always available.
 *
 *
 * path:      /src/djinterp/c/util/pdf/pdf_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/env/env_pdf.h"  // D_ENV_PDF_LIBHARU_NAME
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -23,7 +25,8 @@
 d_pdf_capabilities_init
   Text only, the C++ constructor's defaults.
 */
-struct dj_pdf_capabilities d_pdf_capabilities_init(void)
+struct dj_pdf_capabilities
+d_pdf_capabilities_init(void)
 {
     struct dj_pdf_capabilities caps;
 
@@ -47,7 +50,8 @@ DBuiltinPdfBackend): text, vector graphics, metadata and images. Compression
 is left out: it depends on the build's zlib and the document's setting, and a
 backend's own capabilities report it.
 */
-struct dj_pdf_capabilities d_pdf_capabilities_builtin(void)
+struct dj_pdf_capabilities
+d_pdf_capabilities_builtin(void)
 {
     struct dj_pdf_capabilities caps = d_pdf_capabilities_init();
 
@@ -63,7 +67,8 @@ d_pdf_capabilities_supports_all
   1 when every capability `_need` asks for is one `_have` offers. Nothing
 needed is always supported; a missing `_have` supports nothing.
 */
-int32_t d_pdf_capabilities_supports_all(
+int32_t
+d_pdf_capabilities_supports_all(
     const struct dj_pdf_capabilities* _have,
     const struct dj_pdf_capabilities* _need
 )
@@ -113,7 +118,8 @@ d_pdf_backend_name
   The display names env_pdf.h defines, and the builtin's own. An unknown kind
 has no name and gets "unknown" rather than NULL.
 */
-const char* d_pdf_backend_name(
+const char*
+d_pdf_backend_name(
     int32_t _kind
 )
 {
@@ -128,7 +134,13 @@ const char* d_pdf_backend_name(
     }
 }
 
-int32_t d_pdf_backend_is_available(
+/*
+d_pdf_backend_is_available
+  A switch from each kind to env_pdf.h's detection of its library; the built-in
+backend needs none.
+*/
+int32_t
+d_pdf_backend_is_available(
     int32_t _kind
 )
 {
@@ -143,7 +155,12 @@ int32_t d_pdf_backend_is_available(
     }
 }
 
-int32_t d_pdf_backend_preferred(void)
+/*
+d_pdf_backend_preferred
+  env_pdf.h's D_ENV_PDF_PREFERRED_BACKEND, as a kind.
+*/
+int32_t
+d_pdf_backend_preferred(void)
 {
     return (int32_t)D_ENV_PDF_PREFERRED_BACKEND;
 }

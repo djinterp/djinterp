@@ -8,14 +8,30 @@
 * compiles to nothing, unless cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for
 * an #error.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/net.h"
+*   then any module, as its own header shows. A program that uses only a few
+* includes their headers instead.
+*
+* OPTIONS
+* -------
+*   None of its own: each module's.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: each module's, under net/config/c/. A header whose backend
+* or floor is absent compiles to nothing, unless cfg_net.h's
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
+*
 *
 * path:      /inc/djinterp/modules/net/c/net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#ifndef DJINTERP_C_NET_NET_H
-#define DJINTERP_C_NET_NET_H 1
+#ifndef DJINTERP_C_NET_H
+#define DJINTERP_C_NET_H 1
 
 // djinterp
 #include "./net_common.h"         // errors, endpoints, connections, streams
@@ -39,4 +55,4 @@
 #include "./curl/curl.h"          // libcurl's transfers
 
 
-#endif  // DJINTERP_C_NET_NET_H
+#endif  // DJINTERP_C_NET_H

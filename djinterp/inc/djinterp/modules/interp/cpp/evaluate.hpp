@@ -3,8 +3,8 @@
 *
 * The command language run: a script's term folded into what it comes to
 * (docs/djinterp/modules/interp/cpp/DESIGN.html, sections 3.3 and 5). The
-* interpreter's skeleton, its second step: sequences, pipelines, `and`, `or`, `not`, the
-* comparisons and literals.
+* interpreter's skeleton, its second step: sequences, pipelines, `and`, `or`,
+* `not`, the comparisons and literals.
 *   A value is a tagged value (decision 4): `value` here holds one of
 * c/util/dvalue.h's, which a djin's call gives and takes (djin.h), and owns
 * it. Its tags: nothing, a truth value, an integer, a real, text (UTF-8),
@@ -71,18 +71,22 @@ TABLE OF CONTENTS
 =================
 1.  VALUES
     ------
-    1.  value
+    1.  Values
+         1.  DValue
 2.  OUTCOMES
     --------
-    1.  outcome
-    2.  status constants
+    1.  Outcomes
+         1.  DOutcome
+         2.  status constants
 3.  COMMANDS
     --------
-    1.  command_fn
-    2.  commands
+    1.  Commands
+         1.  DCommandFn
+         2.  DCommands
 4.  EVALUATING
     ----------
-    1.  evaluate
+    1.  Evaluating
+         1.  evaluate
 */
 
 #ifndef DJINTERP_INTERP_EVALUATE_HPP
@@ -90,7 +94,7 @@ TABLE OF CONTENTS
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error, as
 // the spine is.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+#include "../../../env/env.h"                      // D_ENV_LANG_*
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
@@ -102,9 +106,9 @@ TABLE OF CONTENTS
 #include <utility>     // std::pair
 #include <vector>      // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/djinterp.hpp"  // framework root
 #include "../../../c/util/dvalue.h"   // dj_value
-#include "./language.hpp"      // script
+#include "./language.hpp"             // DScript
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -117,17 +121,22 @@ NS_INTERP
 // 1.  VALUES
 //==============================================================================
 
-// 1.1
-// value
+
+// 1.1    Values
+//------------------------------------------------------------------------------
+// 1.1.1
+// DValue
 //   class: a tagged value (c/util/dvalue.h), owned: made nothing, copied
 // deep, cleared when it goes. A list holds values; a record holds text
 // keys, in the order they were first put, each with its value; a key put
 // again keeps its place and takes the later value. A host's object, which
 // the language never makes, reads as nothing. Running out of memory throws
 // std::bad_alloc.
-class value
+class DValue
 {
 public:
+    // kind_t
+    //   enum: a value's kind: the tag it holds.
     enum kind_t
     {
         nothing = 0,
@@ -140,46 +149,255 @@ public:
         record  = 7
     };
 
-    value();
-    value(const value& _other);
-    value(value&& _other) noexcept;
-    value& operator=(const value& _other);
-    value& operator=(value&& _other) noexcept;
-    ~value();
+    /**
+     * @brief Makes a value of nothing.
+     *
+     * @note A copy is deep, a move leaves nothing behind, and the value is
+     *       cleared when it goes.
+     */
+    DValue();
 
-    static value of_truth(bool _truth);
-    static value of_integer(re_std::int64_t _integer);
-    static value of_real(double _real);
-    // UTF-8 text; text that is not UTF-8 comes in as bytes
-    static value of_text(const std::string& _text);
-    static value of_bytes(const std::string& _bytes);
-    static value of_list(const std::vector<value>& _items);
-    static value of_record(
-        const std::vector<std::pair<std::string, value> >& _fields);
-    // a copy of a tagged value, as a djin's call leaves it
-    static value of(const struct dj_value* _value);
+    /**
+     * @brief Makes a deep copy, through d_value_copy.
+     *
+     * @note Running out of memory throws std::bad_alloc.
+     *
+     * @param[in] _other  the value copied.
+     */
+    DValue(
+        const DValue& _other
+    );
 
-    kind_t                                      kind() const;
-    bool                                        as_truth() const;
-    re_std::int64_t                             as_integer() const;
-    double                                      as_real() const;
-    // a text's bytes, or bytes'
-    std::string                                 as_text() const;
-    // how many items a list holds, or fields a record; 0 for any other
-    std::size_t                                 size() const;
-    std::vector<value>                          items() const;
-    std::vector<std::pair<std::string, value> > fields() const;
+    /**
+     * @brief Moves the other's value in, leaving it nothing.
+     *
+     * @param[in,out] _other  the value moved from.
+     */
+    DValue(
+        DValue&& _other
+    ) noexcept;
 
-    // the tagged value itself, to give a djin's call (djin.h)
+    /**
+     * @brief Copies a value over this one, by copy and swap.
+     *
+     * @note The copy is made before this value is cleared, so a copy that runs
+     *       out of memory, throwing std::bad_alloc, leaves it as it was.
+     *
+     * @param[in] _other  the value copied.
+     * @return *this.
+     */
+    DValue& operator=(
+        const DValue& _other
+    );
+
+    /**
+     * @brief Clears this value, then moves the other's in, leaving it nothing.
+     *
+     * @param[in,out] _other  the value moved from.
+     * @return *this.
+     */
+    DValue& operator=(
+        DValue&& _other
+    ) noexcept;
+
+    /**
+     * @brief Clears the value: whatever it holds goes with it.
+     */
+    ~DValue();
+
+    /**
+     * @brief Makes a truth value; d_value_set_boolean.
+     *
+     * @param[in] _truth  the truth.
+     * @return the value.
+     */
+    static
+    DValue of_truth(
+        bool _truth
+    );
+
+    /**
+     * @brief Makes an integer; d_value_set_integer.
+     *
+     * @param[in] _integer  the integer.
+     * @return the value.
+     */
+    static
+    DValue of_integer(
+        re_std::int64_t _integer
+    );
+
+    /**
+     * @brief Makes a real; d_value_set_real.
+     *
+     * @param[in] _real  the real.
+     * @return the value.
+     */
+    static
+    DValue of_real(
+        double _real
+    );
+
+    /**
+     * @brief Makes UTF-8 text; text that is not UTF-8 comes in as bytes.
+     *
+     * @note d_value_set_text refuses text that is not UTF-8, and memory it
+     *       cannot get, with the same false; a refusal that leaves the value
+     *       nothing is retried as bytes, which only memory refuses.
+     *
+     * @param[in] _text  the text.
+     * @return the value.
+     */
+    static
+    DValue of_text(
+        const std::string& _text
+    );
+
+    /**
+     * @brief Makes bytes; d_value_set_bytes.
+     *
+     * @param[in] _bytes  the bytes.
+     * @return the value.
+     */
+    static
+    DValue of_bytes(
+        const std::string& _bytes
+    );
+
+    /**
+     * @brief Makes a list, each item copied.
+     *
+     * @param[in] _items  the items.
+     * @return the value.
+     */
+    static
+    DValue of_list(
+        const std::vector<DValue>& _items
+    );
+
+    /**
+     * @brief Makes a record, each field copied under its key.
+     *
+     * @note A key put again keeps its place and takes the later value.
+     *
+     * @param[in] _fields  the fields, in order.
+     * @return the value.
+     */
+    static
+    DValue of_record(
+        const std::vector<std::pair<std::string, DValue> >& _fields
+    );
+
+    /**
+     * @brief Copies a tagged value, as a djin's call leaves it.
+     *
+     * @param[in] _value  the tagged value; `nullptr` for nothing.
+     * @return the copy.
+     */
+    static
+    DValue of(
+        const struct dj_value* _value
+    );
+
+    /**
+     * @brief Says the value's kind.
+     *
+     * @return the tag, as a kind; a host's object reads as nothing.
+     */
+    kind_t kind() const;
+
+    /**
+     * @brief Reads the value as a truth.
+     *
+     * @return the truth, or false for any other kind.
+     */
+    bool as_truth() const;
+
+    /**
+     * @brief Reads the value as an integer.
+     *
+     * @return the integer, or 0 for any other kind.
+     */
+    re_std::int64_t as_integer() const;
+
+    /**
+     * @brief Reads the value as a real.
+     *
+     * @return the real, or 0 for any other kind.
+     */
+    double as_real() const;
+
+    /**
+     * @brief Reads a text's bytes, or bytes'.
+     *
+     * @return the bytes; empty for any other kind.
+     */
+    std::string as_text() const;
+
+    /**
+     * @brief Says how many items a list holds, or fields a record.
+     *
+     * @return how many; 0 for any other kind.
+     */
+    std::size_t size() const;
+
+    /**
+     * @brief Copies a list's items.
+     *
+     * @return the items; none for any other kind.
+     */
+    std::vector<DValue> items() const;
+
+    /**
+     * @brief Copies a record's fields, in the order their keys were first put.
+     *
+     * @return the fields; none for any other kind.
+     */
+    std::vector<std::pair<std::string, DValue> > fields() const;
+
+    /**
+     * @brief The tagged value itself, to give a djin's call (djin.h).
+     *
+     * @return the tagged value.
+     */
     const struct dj_value* get() const;
-    struct dj_value*       get();
 
-    // equal by tag and contents, a record's fields in order (d_value_equal)
-    bool operator==(const value& _other) const;
-    bool operator!=(const value& _other) const;
+    /**
+     * @brief The tagged value itself, to give a djin's call (djin.h).
+     *
+     * @return the tagged value.
+     */
+    struct dj_value* get();
 
-    // the value as the suites write it: nothing, true, 3, 2.5, "text",
-    // bytes(3), [1, 2], {k: v}
+    /**
+     * @brief Says whether two values are equal, by tag and contents, a record's
+     *        fields in order; d_value_equal.
+     *
+     * @param[in] _other  the other value.
+     * @return whether they are.
+     */
+    bool operator==(
+        const DValue& _other
+    ) const;
+
+    /**
+     * @brief Says whether two values differ: not operator==.
+     *
+     * @param[in] _other  the other value.
+     * @return whether they do.
+     */
+    bool operator!=(
+        const DValue& _other
+    ) const;
+
+    /**
+     * @brief Writes the value as the suites write it: nothing, true, 3, 2.5,
+     *        "text", bytes(3), [1, 2], {k: v}.
+     *
+     * @return the text: an integer in decimal, a real in 17 significant digits,
+     *         text quoted, bytes by their count, and lists and records their
+     *         parts' shows in brackets and braces.
+     */
     std::string show() const;
 
 private:
@@ -191,53 +409,76 @@ private:
 // 2.  OUTCOMES
 //==============================================================================
 
-// 2.1
-// outcome
+
+// 2.1    Outcomes
+//------------------------------------------------------------------------------
+// 2.1.1
+// DOutcome
 //   struct: what a construct came to: its value, its status, and, for
 // trouble, what went wrong, with the span of the construct it went wrong
 // in when the interpreter knows it.
-struct outcome
+struct DOutcome
 {
-    value            result;
+    DValue           result;
     int              status;
     std::string      message;
     re_std::uint32_t offset;
     re_std::uint32_t length;
 };
 
-// 2.2
+// 2.1.2
 // status constants
 //   constant: a status, as GRAMMAR.html's section 8 gives it.
-static const int status_yes     = 0;
-static const int status_no      = 1;
-static const int status_trouble = 2;
+static const int STATUS_YES     = 0;
+static const int STATUS_NO      = 1;
+static const int STATUS_TROUBLE = 2;
 
 
 //==============================================================================
 // 3.  COMMANDS
 //==============================================================================
 
-// 3.1
-// command_fn
+
+// 3.1    Commands
+//------------------------------------------------------------------------------
+// 3.1.1
+// DCommandFn
 //   type: a command: its words, the verb first, and its input; what it
 // came to. One that throws is trouble, its exception's words the message.
-typedef std::function<outcome(const std::vector<std::string>& _argv,
-                              const value&                    _input)>
-    command_fn;
+typedef std::function<DOutcome(const std::vector<std::string>& _argv,
+                               const DValue&                   _input)>
+    DCommandFn;
 
-// 3.2
-// commands
+// 3.1.2
+// DCommands
 //   class: the commands a script may run, by the verb's name.
-class commands
+class DCommands
 {
 public:
-    // adds or replaces the command of a name
-    void add(const std::string& _name, command_fn _run);
-    // the command of a name, or NULL
-    const command_fn* find(const std::string& _name) const;
+    /**
+     * @brief Adds the command of a name, or replaces it.
+     *
+     * @param[in] _name  the name.
+     * @param[in] _run   the command.
+     */
+    void add(
+        const std::string& _name,
+        DCommandFn         _run
+    );
+
+    /**
+     * @brief Finds the command of a name.
+     *
+     * @param[in] _name  the name.
+     * @return the command; NULL for a name not put, or put with an empty
+     *         function.
+     */
+    const DCommandFn* find(
+        const std::string& _name
+    ) const;
 
 private:
-    std::map<std::string, command_fn> m_table;
+    std::map<std::string, DCommandFn> m_table;
 };
 
 
@@ -245,14 +486,26 @@ private:
 // 4.  EVALUATING
 //==============================================================================
 
-// 4.1
+
+// 4.1    Evaluating
+//------------------------------------------------------------------------------
+// 4.1.1
 // evaluate
-//   running: a script folded, from its root, with the commands and the
-// input; a script that was not read without errors is trouble, its first
-// error the message.
-outcome evaluate(const script&   _script,
-                 const commands& _commands,
-                 const value&    _input = value());
+/**
+ * @brief Folds a script, from its root, with the commands and the input.
+ *
+ * @param[in] _script    the script.
+ * @param[in] _commands  the commands it may run.
+ * @param[in] _input     the value the script runs on.
+ * @return what the script came to; a script that was not read without errors is
+ *         trouble, its first error the message.
+ */
+DOutcome
+evaluate(
+    const DScript&   _script,
+    const DCommands& _commands,
+    const DValue&    _input = DValue()
+);
 
 
 NS_END  // interp

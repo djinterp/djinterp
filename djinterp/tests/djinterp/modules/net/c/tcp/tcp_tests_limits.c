@@ -11,18 +11,10 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// POSIX.1-2008 (clock_gettime, nanosleep, gethostname) under a strict C
-// compiler; a feature-test macro must precede every include, so it sits
-// ahead of the suite's header. Winsock needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./tcp_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdlib.h>  // free, labs, malloc
@@ -35,7 +27,8 @@ d_tests_tcp_read_expires
 have passed, and well before a second has.
 */
 static
-bool d_tests_tcp_read_expires(
+bool
+d_tests_tcp_read_expires(
     struct dj_tcp_connection* _connection,
     long                      _after_ms
 )
@@ -43,8 +36,8 @@ bool d_tests_tcp_read_expires(
     char                         byte    = 0;
     const long                   started = d_tests_tcp_now_ms();
     const struct dj_net_io_result result  = d_tcp_connection_read(_connection,
-                                                                 &byte,
-                                                                 1u);
+                                                                  &byte,
+                                                                  1u);
     const long                   took    = d_tests_tcp_now_ms() - started;
 
     return ( (result.count == 0u)                    &&
@@ -55,6 +48,7 @@ bool d_tests_tcp_read_expires(
 
 /*
 d_tests_tcp_read_timeout
+  Read timeouts.
   Tests the following:
   - connect and accept give both ends the options' I/O timeout, and a read
     with nothing to read expires
@@ -62,7 +56,8 @@ d_tests_tcp_read_timeout
   - set_timeout lifts a limit, then sets one again; it refuses NULL and a
     closed connection
 */
-bool d_tests_tcp_read_timeout(
+bool
+d_tests_tcp_read_timeout(
     struct dj_test_suite* _suite
 )
 {
@@ -134,7 +129,8 @@ d_tests_tcp_limit_held
 receiving and sending, to within the kernel's tick.
 */
 static
-bool d_tests_tcp_limit_held(
+bool
+d_tests_tcp_limit_held(
     struct dj_tcp_connection* _connection,
     long                      _timeout_ms
 )
@@ -153,13 +149,15 @@ bool d_tests_tcp_limit_held(
 
 /*
 d_tests_tcp_limit_values
+  Limit values.
   Tests the following:
   - the socket holds the limit asked for, receiving and sending, to within
     the kernel's tick: a whole second, then 1998 milliseconds
   - a millisecond is a limit like any other: the options give it to both
     ends at connect and accept, and a read with nothing to read expires
 */
-bool d_tests_tcp_limit_values(
+bool
+d_tests_tcp_limit_values(
     struct dj_test_suite* _suite
 )
 {
@@ -203,13 +201,15 @@ bool d_tests_tcp_limit_values(
 
 /*
 d_tests_tcp_write_timeout
+  Write timeouts.
   Tests the following:
   - a peer that never reads fills the socket's buffers, and a write under a
     limit then expires rather than waiting
   - without a limit the same connection would have blocked, so the test
     bounds its own loop
 */
-bool d_tests_tcp_write_timeout(
+bool
+d_tests_tcp_write_timeout(
     struct dj_test_suite* _suite
 )
 {
@@ -250,12 +250,14 @@ bool d_tests_tcp_write_timeout(
 
 /*
 d_tests_tcp_accept_wait
+  Limited accepts.
   Tests the following:
   - a limited wait with no one connecting expires, a zero wait at once
   - a connection waiting is accepted under a limit
   - NULL arguments, and a closed listener, are refused
 */
-bool d_tests_tcp_accept_wait(
+bool
+d_tests_tcp_accept_wait(
     struct dj_test_suite* _suite
 )
 {
@@ -335,7 +337,8 @@ d_tests_tcp_await_count
 has passed; loopback delivers at once, but not within the same call.
 */
 static
-bool d_tests_tcp_await_count(
+bool
+d_tests_tcp_await_count(
     struct dj_tcp_connection* _connection,
     size_t                    _expected
 )
@@ -368,13 +371,15 @@ bool d_tests_tcp_await_count(
 
 /*
 d_tests_tcp_available
+  Waiting bytes.
   Tests the following:
   - nothing waiting counts 0; bytes sent are counted on the other end,
     through net.h's view, and reading them takes the count back down, to
     the one byte left
   - NULL and closed connections cannot count, and leave the count 0
 */
-bool d_tests_tcp_available(
+bool
+d_tests_tcp_available(
     struct dj_test_suite* _suite
 )
 {
@@ -441,7 +446,8 @@ and is refused by one a byte short. The buffer is the heap's, so the
 sanitizer sees a byte written or read past it.
 */
 static
-bool d_tests_tcp_host_name_fits(
+bool
+d_tests_tcp_host_name_fits(
     const char* _system
 )
 {
@@ -471,13 +477,15 @@ bool d_tests_tcp_host_name_fits(
 
 /*
 d_tests_tcp_host_name
+  The host name.
   Tests the following:
   - the name is the system's own, as gethostname gives it
   - it fills a buffer of exactly its size, and a byte less is refused
   - a buffer too small for it is refused, holding an empty string
   - NULL and an empty buffer are refused
 */
-bool d_tests_tcp_host_name(
+bool
+d_tests_tcp_host_name(
     struct dj_test_suite* _suite
 )
 {

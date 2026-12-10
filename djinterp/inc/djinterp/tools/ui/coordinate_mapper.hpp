@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][tools]                                    coordinate_mapper.hpp
 *
-*   The runtime bridge between the configuration's coordinate_system enum and
+*   The runtime bridge between the configuration's DCoordinateSystem enum and
 * the compile-time maths coordinate systems.  The lens layer is chosen at
 * runtime, but the maths systems (cartesian / cylindrical / spherical) are
 * compile-time types; this header wraps each one behind a small polymorphic
@@ -14,7 +14,7 @@
 *
 * HOW TO USE
 * ----------
-*   make_coordinate_mapper(system) gives the mapper for a coordinate_system
+*   make_coordinate_mapper(system) gives the mapper for a DCoordinateSystem
 * chosen at run time; its to_cartesian turns a point in that system's
 * coordinates into a render position. cartesian passes points through, polar
 * takes (rho, phi, z) through the math library's cylindrical system, and
@@ -23,7 +23,7 @@
 *
 * OPTIONS
 * -------
-*   The coordinate_system: cartesian, polar or spherical (types.hpp).
+*   The DCoordinateSystem: cartesian, polar or spherical (types.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -50,115 +50,177 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <memory>
+#include <memory>  // std::unique_ptr
 // djinterp
 //   the maths coordinate systems live in djinterp::math after the maths->math
 //   namespace unification; adjust this path to your tree.
 #include "../../modules/math/cpp/coordinate/coordinate.hpp"  // cylindrical, spherical
-#include "./types.hpp"               // coordinate_system, scalar
+#include "./types.hpp"               // DCoordinateSystem, DScalar
 
 
 NS_DJINTERP
 NS_UI
 
-// coordinate_mapper
+// DCoordinateMapper
 //   class: the abstract bridge.  to_cartesian converts a point given in some
 // coordinate system's coordinates into a Cartesian render position; the third
 // component is the system's height / out-of-plane coordinate where one exists.
-class coordinate_mapper
+class DCoordinateMapper
 {
-    public:
+public:
+    virtual
+    ~DCoordinateMapper() = default;
 
-        virtual
-        ~coordinate_mapper() = default;
+    /**
+     * @brief Maps a point in the system's coordinates to a Cartesian render
+     *        position.
+     *
+     * @param[in] _coords  the point, in the system's coordinates.
+     * @return the position.
+     */
+    D_NODISCARD
+    virtual
+    DVec<3, DScalar> to_cartesian(
+        const DVec<3, DScalar>& _coords
+    ) const = 0;
 
-        D_NODISCARD virtual vec<3, scalar> to_cartesian(
-            const vec<3, scalar>& _coords
-        ) const = 0;
-
-        D_NODISCARD virtual coordinate_system system() const noexcept = 0;
+    /**
+     * @brief Says which coordinate system the mapper's is.
+     *
+     * @return the system.
+     */
+    D_NODISCARD
+    virtual
+    DCoordinateSystem system() const noexcept = 0;
 };
 
 
-// cartesian_mapper
+// DCartesianMapper
 //   class: the identity bridge; coordinates are already Cartesian.
-class cartesian_mapper final : public coordinate_mapper
+class DCartesianMapper final : public DCoordinateMapper
 {
-    public:
+public:
+    /**
+     * @brief Maps Cartesian coordinates as they are (DCoordinateMapper).
+     *
+     * @param[in] _coords  the point, in the system's coordinates.
+     * @return the position.
+     */
+    D_NODISCARD
+    DVec<3, DScalar> to_cartesian(
+        const DVec<3, DScalar>& _coords
+    ) const override
+    {
+        return _coords;
+    }
 
-        D_NODISCARD vec<3, scalar> to_cartesian(
-            const vec<3, scalar>& _coords
-        ) const override
-        {
-            return _coords;
-        }
-
-        D_NODISCARD coordinate_system system() const noexcept override
-        {
-            return coordinate_system::cartesian;
-        }
+    /**
+     * @brief Says the mapper's system: Cartesian (DCoordinateMapper).
+     *
+     * @return the system.
+     */
+    D_NODISCARD
+    DCoordinateSystem system() const noexcept override
+    {
+        return DCoordinateSystem::cartesian;
+    }
 };
 
 
-// polar_mapper
+// DPolarMapper
 //   class: bridges (rho, phi, z) through the maths cylindrical system.
-class polar_mapper final : public coordinate_mapper
+class DPolarMapper final : public DCoordinateMapper
 {
-    public:
+public:
+    /**
+     * @brief Maps cylindrical coordinates, the maths system's, to Cartesian
+     *        (DCoordinateMapper).
+     *
+     * @param[in] _coords  the point, in the system's coordinates.
+     * @return the position.
+     */
+    D_NODISCARD
+    DVec<3, DScalar> to_cartesian(
+        const DVec<3, DScalar>& _coords
+    ) const override
+    {
+        return DVec<3, DScalar>::from_array(
+            math::cylindrical<DScalar>::to_cartesian(to_point(_coords)));
+    }
 
-        D_NODISCARD vec<3, scalar> to_cartesian(
-            const vec<3, scalar>& _coords
-        ) const override
-        {
-            return vec<3, scalar>::from_array(
-                math::cylindrical<scalar>::to_cartesian(to_point(_coords)));
-        }
-
-        D_NODISCARD coordinate_system system() const noexcept override
-        {
-            return coordinate_system::polar;
-        }
+    /**
+     * @brief Says the mapper's system: polar (DCoordinateMapper).
+     *
+     * @return the system.
+     */
+    D_NODISCARD
+    DCoordinateSystem system() const noexcept override
+    {
+        return DCoordinateSystem::polar;
+    }
 };
 
 
-// spherical_mapper
+// DSphericalMapper
 //   class: bridges (r, theta, phi) through the maths spherical system.
-class spherical_mapper final : public coordinate_mapper
+class DSphericalMapper final : public DCoordinateMapper
 {
-    public:
+public:
+    /**
+     * @brief Maps spherical coordinates, the maths system's, to Cartesian
+     *        (DCoordinateMapper).
+     *
+     * @param[in] _coords  the point, in the system's coordinates.
+     * @return the position.
+     */
+    D_NODISCARD
+    DVec<3, DScalar> to_cartesian(
+        const DVec<3, DScalar>& _coords
+    ) const override
+    {
+        return DVec<3, DScalar>::from_array(
+            math::spherical<DScalar>::to_cartesian(to_point(_coords)));
+    }
 
-        D_NODISCARD vec<3, scalar> to_cartesian(
-            const vec<3, scalar>& _coords
-        ) const override
-        {
-            return vec<3, scalar>::from_array(
-                math::spherical<scalar>::to_cartesian(to_point(_coords)));
-        }
-
-        D_NODISCARD coordinate_system system() const noexcept override
-        {
-            return coordinate_system::spherical;
-        }
+    /**
+     * @brief Says the mapper's system: spherical (DCoordinateMapper).
+     *
+     * @return the system.
+     */
+    D_NODISCARD
+    DCoordinateSystem system() const noexcept override
+    {
+        return DCoordinateSystem::spherical;
+    }
 };
 
 
-// make_coordinate_mapper
-//   constructs the mapper for a coordinate system selected at runtime.
-D_NODISCARD inline std::unique_ptr<coordinate_mapper> make_coordinate_mapper(
-    coordinate_system _system
+/**
+ * @brief Makes the mapper for a coordinate system chosen at run time.
+ *
+ * @param[in] _system  the system.
+ * @return the mapper, owned by the caller: Cartesian for any system with no
+ *         mapper of its own.
+ */
+D_NODISCARD
+inline
+std::unique_ptr<DCoordinateMapper>
+make_coordinate_mapper(
+    DCoordinateSystem _system
 )
 {
+    // the mapper the system has; Cartesian's for any other
     switch (_system)
     {
-        case coordinate_system::polar:
-            return std::unique_ptr<coordinate_mapper>(new polar_mapper());
+        case DCoordinateSystem::polar:
+            return std::unique_ptr<DCoordinateMapper>(new DPolarMapper());
 
-        case coordinate_system::spherical:
-            return std::unique_ptr<coordinate_mapper>(new spherical_mapper());
+        case DCoordinateSystem::spherical:
+            return std::unique_ptr<DCoordinateMapper>(new DSphericalMapper());
 
-        case coordinate_system::cartesian:
+        case DCoordinateSystem::cartesian:
         default:
-            return std::unique_ptr<coordinate_mapper>(new cartesian_mapper());
+            return std::unique_ptr<DCoordinateMapper>(new DCartesianMapper());
     }
 }
 

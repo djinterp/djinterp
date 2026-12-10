@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.03
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"            // framework root
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // the module under test
+#include "../../../../../inc/djinterp/c/meta/type_info.h"   // D_TYPE_INFO_*
 #include "../../../../../inc/djinterp/c/string_fn.h"           // d_strcasecmp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
@@ -69,7 +70,7 @@ TABLE OF CONTENTS
 //==============================================================================
 
 
-// DTestRegistryRowFlag: IS_REQUIRED, IS_CONFIG and IS_METADATA's bits,
+// dj_test_registry_row_flag: IS_REQUIRED, IS_CONFIG and IS_METADATA's bits,
 // each a distinct power of two, no two overlapping
 bool d_tests_cvar_row_flag_is_required(struct dj_test_suite* _suite);
 

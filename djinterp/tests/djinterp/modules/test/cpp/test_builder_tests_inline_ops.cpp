@@ -31,7 +31,7 @@ bool tests_inline_check_immediate()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m");
     b.check(true);
     b.check(false);
@@ -53,7 +53,7 @@ bool tests_inline_expect_named()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m");
     b.expect("named check", true);
     dt::DTestSummary s = b.run();
@@ -61,7 +61,7 @@ bool tests_inline_expect_named()
     ok = D_TB_CHECK(s.inline_checks == 1) && ok;
     ok = D_TB_CHECK(s.passed == 1)        && ok;
 
-    auto is_named = [](const dt::basic_test& n){
+    auto is_named = [](const dt::DBasicTest& n){
         return n.metadata().get("name") == std::string("named check");
     };
     ok = D_TB_CHECK(b.count_if(is_named) == std::size_t(1)) && ok;
@@ -76,7 +76,7 @@ bool tests_inline_check_not_current_test()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test("real");        // open "real" (pending, current)
     b.check(true);         // inline; must NOT capture the cursor
     b.assert_(true);       // binds onto "real"
@@ -97,7 +97,7 @@ bool tests_inline_check_throw_is_error()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m");
     b.check([]() -> bool { throw std::runtime_error("inline boom"); });
     dt::DTestSummary s = b.run();
@@ -116,7 +116,7 @@ bool tests_nodeops_skip()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m").test("s").skip();
     dt::DTestSummary s = b.run();
 
@@ -133,7 +133,7 @@ bool tests_nodeops_tag()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m").test("t")
         .tag("owner", "alice")
         .tag("ticket", "T-42")
@@ -141,9 +141,9 @@ bool tests_nodeops_tag()
     dt::DTestSummary s = b.run();
     ok = D_TB_CHECK(s.passed == 1) && ok;
 
-    auto has_owner  = [](const dt::basic_test& n){
+    auto has_owner  = [](const dt::DBasicTest& n){
         return n.metadata().get("owner")  == std::string("alice"); };
-    auto has_ticket = [](const dt::basic_test& n){
+    auto has_ticket = [](const dt::DBasicTest& n){
         return n.metadata().get("ticket") == std::string("T-42");  };
     ok = D_TB_CHECK(b.count_if(has_owner)  == std::size_t(1)) && ok;
     ok = D_TB_CHECK(b.count_if(has_ticket) == std::size_t(1)) && ok;
@@ -157,7 +157,7 @@ bool tests_nodeops_skip_tag_no_test_noop()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.skip();
     b.tag("k", "v");
     dt::DTestSummary s = b.run();
@@ -165,7 +165,7 @@ bool tests_nodeops_skip_tag_no_test_noop()
     ok = D_TB_CHECK(s.tests == 0)   && ok;
     ok = D_TB_CHECK(s.skipped == 0) && ok;
 
-    auto has_k = [](const dt::basic_test& n){ return n.metadata().contains("k");
+    auto has_k = [](const dt::DBasicTest& n){ return n.metadata().contains("k");
     };
     ok = D_TB_CHECK(b.count_if(has_k) == std::size_t(0)) && ok;
 
@@ -179,9 +179,9 @@ bool tests_compose_add_runs_body()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m");
-    b.add([](dt::test_builder<>& s){
+    b.add([](dt::DTestBuilder<>& s){
         s.test_block("added");
         s.test("t").assert_(true);
     });
@@ -199,8 +199,8 @@ bool tests_compose_add_runs_body()
     ok = D_TB_CHECK(s2.blocks == 1) && ok;
 
     // an empty body is a no-op
-    dt::test_builder<>::body_type empty;
-    dt::test_builder<> b3;
+    dt::DTestBuilder<>::body_type empty;
+    dt::DTestBuilder<> b3;
     b3.add(empty);
     dt::DTestSummary s3 = b3.run();
     ok = D_TB_CHECK(s3.tests == 0 && s3.modules == 0) && ok;
@@ -215,30 +215,30 @@ bool tests_compose_add_if_conditional()
 {
     bool ok = true;
 
-    auto add_a_test = [](dt::test_builder<>& s){ s.test("t").assert_(true); };
+    auto add_a_test = [](dt::DTestBuilder<>& s){ s.test("t").assert_(true); };
 
     // value true -> runs
-    dt::test_builder<> bt;
+    dt::DTestBuilder<> bt;
     bt.test_module("m");
     bt.add_if(true, add_a_test);
     ok = D_TB_CHECK(bt.run().tests == 1) && ok;
 
     // value false -> skipped
-    dt::test_builder<> bf;
+    dt::DTestBuilder<> bf;
     bf.test_module("m");
     bf.add_if(false, add_a_test);
     ok = D_TB_CHECK(bf.run().tests == 0) && ok;
 
     // predicate condition -> evaluated now
     bool want = true;
-    dt::test_builder<> bp;
+    dt::DTestBuilder<> bp;
     bp.test_module("m");
     bp.add_if([&want]{ return want; }, add_a_test);
     ok = D_TB_CHECK(bp.run().tests == 1) && ok;
 
     // empty body -> no-op even when the condition is true
-    dt::test_builder<>::body_type empty;
-    dt::test_builder<> be;
+    dt::DTestBuilder<>::body_type empty;
+    dt::DTestBuilder<> be;
     be.add_if(true, empty);
     ok = D_TB_CHECK(be.run().tests == 0) && ok;
 

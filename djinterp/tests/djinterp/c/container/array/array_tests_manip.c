@@ -8,11 +8,11 @@
 * path:      /tests/djinterp/c/container/array/array_tests_manip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
-#include "./array_tests.h"
+#include "./array_tests.h"  // d_tests_array_append_element
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -24,19 +24,22 @@ d_tests_array_append_element
   - NULL array rejection
   - NULL element rejection
 */
-bool d_tests_array_append_element(
+bool
+d_tests_array_append_element(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             value = 99;
-    int*            int_elements;
-    bool            result;
+    bool test_result = true;
+    int  value       = 99;
 
-    d_test_suite_test(_suite, "array_append_element");
+    d_test_suite_test(_suite,
+                      "array_append_element");
 
-    (void)d_array_new(sizeof(int), 10, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (!arr)
     {
@@ -44,29 +47,39 @@ bool d_tests_array_append_element(
     }
 
     // test appending element
-    result = d_container_ok(d_array_append_element(arr, sizeof(int), &value));
-    int_elements = (int*)arr->elements;
+    bool result = d_container_ok(d_array_append_element(arr,
+                                                        sizeof(int),
+                                                        &value));
+    int* int_elements = (int*)arr->elements;
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_element` appends element correctly",
-                                    result == true && int_elements[0] == 99,
-                                    "`d_array_append_element` failed to append element");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_element` appends element correctly",
+                       ( (result == true) &&
+                         (int_elements[0] == 99) ),
+                       "`d_array_append_element` failed to append element");
 
     // test NULL array
-    result = d_container_ok(d_array_append_element(NULL, sizeof(int), &value));
+    result = d_container_ok(d_array_append_element(NULL,
+                                                   sizeof(int),
+                                                   &value));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_element` rejects NULL array",
-                                    result == false,
-                                    "`d_array_append_element` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_element` rejects NULL array",
+                       result == false,
+                       "`d_array_append_element` accepted NULL array");
 
     // test NULL element
-    result = d_container_ok(d_array_append_element(arr, sizeof(int), NULL));
+    result = d_container_ok(d_array_append_element(arr,
+                                                   sizeof(int),
+                                                   NULL));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_element` rejects NULL element",
-                                    result == false,
-                                    "`d_array_append_element` accepted NULL element");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_element` rejects NULL element",
+                       result == false,
+                       "`d_array_append_element` accepted NULL element");
 
     d_array_free(arr);
 
@@ -81,18 +94,22 @@ d_tests_array_append_elements
   - zero count handling
   - NULL array rejection
 */
-bool d_tests_array_append_elements(
+bool
+d_tests_array_append_elements(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             values[] = { 1, 2, 3 };
-    bool            result;
+    bool test_result = true;
+    int  values[]    = { 1, 2, 3 };
 
-    d_test_suite_test(_suite, "array_append_elements");
+    d_test_suite_test(_suite,
+                      "array_append_elements");
 
-    (void)d_array_new(sizeof(int), 10, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (!arr)
     {
@@ -100,28 +117,40 @@ bool d_tests_array_append_elements(
     }
 
     // test appending multiple elements
-    result = d_container_ok(d_array_append_elements(arr, sizeof(int), values, 3));
+    bool result = d_container_ok(d_array_append_elements(arr,
+                                                         sizeof(int),
+                                                         values,
+                                                         3));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_elements` appends elements correctly",
-                                    result == true,
-                                    "`d_array_append_elements` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_elements` appends elements correctly",
+                       result == true,
+                       "`d_array_append_elements` failed");
 
     // test zero count
-    result = d_container_ok(d_array_append_elements(arr, sizeof(int), values, 0));
+    result = d_container_ok(d_array_append_elements(arr,
+                                                    sizeof(int),
+                                                    values,
+                                                    0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_elements` handles zero count",
-                                    result == true,
-                                    "`d_array_append_elements` failed with zero count");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_elements` handles zero count",
+                       result == true,
+                       "`d_array_append_elements` failed with zero count");
 
     // test NULL array
-    result = d_container_ok(d_array_append_elements(NULL, sizeof(int), values, 3));
+    result = d_container_ok(d_array_append_elements(NULL,
+                                                    sizeof(int),
+                                                    values,
+                                                    3));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_elements` rejects NULL array",
-                                    result == false,
-                                    "`d_array_append_elements` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_elements` rejects NULL array",
+                       result == false,
+                       "`d_array_append_elements` accepted NULL array");
 
     d_array_free(arr);
 
@@ -135,18 +164,22 @@ d_tests_array_append_array
   - appending array
   - NULL array rejection
 */
-bool d_tests_array_append_array(
+bool
+d_tests_array_append_array(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             source[] = { 4, 5, 6 };
-    bool            result;
+    bool test_result = true;
+    int  source[]    = { 4, 5, 6 };
 
-    d_test_suite_test(_suite, "array_append_array");
+    d_test_suite_test(_suite,
+                      "array_append_array");
 
-    (void)d_array_new(sizeof(int), 10, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (!arr)
     {
@@ -154,20 +187,30 @@ bool d_tests_array_append_array(
     }
 
     // test appending array
-    result = d_container_ok(d_array_append_array(arr, sizeof(int), source, 3, 0));
+    bool result = d_container_ok(d_array_append_array(arr,
+                                                      sizeof(int),
+                                                      source,
+                                                      3,
+                                                      0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_array` appends array correctly",
-                                    result == true,
-                                    "`d_array_append_array` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_array` appends array correctly",
+                       result == true,
+                       "`d_array_append_array` failed");
 
     // test NULL destination
-    result = d_container_ok(d_array_append_array(NULL, sizeof(int), source, 3, 0));
+    result = d_container_ok(d_array_append_array(NULL,
+                                                 sizeof(int),
+                                                 source,
+                                                 3,
+                                                 0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_append_array` rejects NULL destination",
-                                    result == false,
-                                    "`d_array_append_array` accepted NULL destination");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_append_array` rejects NULL destination",
+                       result == false,
+                       "`d_array_append_array` accepted NULL destination");
 
     d_array_free(arr);
 
@@ -182,18 +225,22 @@ d_tests_array_contains
   - not finding missing element
   - NULL array rejection
 */
-bool d_tests_array_contains(
+bool
+d_tests_array_contains(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             search_val;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_contains");
+    d_test_suite_test(_suite,
+                      "array_contains");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -201,27 +248,36 @@ bool d_tests_array_contains(
     }
 
     // test finding existing element
-    search_val = 3;
-    result = d_container_yes(d_array_contains(arr, sizeof(int), &search_val));
+    int search_val = 3;
+    bool result = d_container_yes(d_array_contains(arr,
+                                                   sizeof(int),
+                                                   &search_val));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_contains` finds existing element",
-                                    result == true,
-                                    "`d_array_contains` failed to find existing element");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_contains` finds existing element",
+                       result == true,
+                       "`d_array_contains` failed to find existing element");
 
     // test not finding missing element
     search_val = 99;
-    result = d_container_yes(d_array_contains(arr, sizeof(int), &search_val));
+    result = d_container_yes(d_array_contains(arr,
+                                              sizeof(int),
+                                              &search_val));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_contains` correctly returns false for missing element",
-                                    result == false,
-                                    "`d_array_contains` incorrectly found missing element");
+    test_result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_contains` correctly returns false for missing element",
+            result == false,
+            "`d_array_contains` incorrectly found missing element");
 
     d_array_free(arr);
 
     // test NULL array
-    result = d_container_yes(d_array_contains(NULL, sizeof(int), &search_val));
+    result = d_container_yes(d_array_contains(NULL,
+                                              sizeof(int),
+                                              &search_val));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_contains` rejects NULL array",
@@ -239,20 +295,24 @@ d_tests_array_fill
   - NULL array rejection
   - NULL fill element rejection
 */
-bool d_tests_array_fill(
+bool
+d_tests_array_fill(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             fill_value = 42;
-    int             new_fill = 99;
-    int*            int_elements;
-    bool            result;
+    bool test_result = true;
+    int  fill_value  = 42;
+    int  new_fill    = 99;
 
-    d_test_suite_test(_suite, "array_fill");
+    d_test_suite_test(_suite,
+                      "array_fill");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -260,16 +320,22 @@ bool d_tests_array_fill(
     }
 
     // test filling with different value
-    result = d_container_ok(d_array_fill(arr, sizeof(int), &new_fill));
-    int_elements = (int*)arr->elements;
+    bool result = d_container_ok(d_array_fill(arr,
+                                              sizeof(int),
+                                              &new_fill));
+    int* int_elements = (int*)arr->elements;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_fill` fills array correctly",
-                                    result == true && int_elements[0] == 99 && int_elements[4] == 99,
+                                    ( (result == true) &&
+                                      (int_elements[0] == 99) &&
+                                      (int_elements[4] == 99) ),
                                     "`d_array_fill` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_fill(NULL, sizeof(int), &fill_value));
+    result = d_container_ok(d_array_fill(NULL,
+                                         sizeof(int),
+                                         &fill_value));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_fill` rejects NULL array",
@@ -277,12 +343,15 @@ bool d_tests_array_fill(
                                     "`d_array_fill` accepted NULL array");
 
     // test NULL fill element
-    result = d_container_ok(d_array_fill(arr, sizeof(int), NULL));
+    result = d_container_ok(d_array_fill(arr,
+                                         sizeof(int),
+                                         NULL));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_fill` rejects NULL fill element",
-                                    result == false,
-                                    "`d_array_fill` accepted NULL fill element");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_fill` rejects NULL fill element",
+                       result == false,
+                       "`d_array_fill` accepted NULL fill element");
 
     d_array_free(arr);
 
@@ -297,19 +366,22 @@ d_tests_array_find
   - not finding missing element
   - NULL array rejection
 */
-bool d_tests_array_find(
+bool
+d_tests_array_find(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             search_val;
-    ssize_t         result;
-    size_t          at;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_find");
+    d_test_suite_test(_suite,
+                      "array_find");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 10, 20, 30, 40, 50 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 10, 20, 30, 40, 50 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -317,32 +389,48 @@ bool d_tests_array_find(
     }
 
     // test finding existing element
-    search_val = 30;
-    result = d_container_yes(d_array_find(arr, sizeof(int), &search_val, &at)) ? (ssize_t)at : -1;
+    int search_val = 30;
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_find` returns correct index for existing element",
-                                    result == 2,
-                                    "`d_array_find` returned wrong index");
+    size_t at = 0;
+
+    ssize_t result = d_container_yes(d_array_find(arr,
+                                                  sizeof(int),
+                                                  &search_val,
+                                                  &at)) ? (ssize_t)at : -1;
+
+    test_result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_find` returns correct index for existing element",
+            result == 2,
+            "`d_array_find` returned wrong index");
 
     // test not finding missing element
     search_val = 99;
-    result = d_container_yes(d_array_find(arr, sizeof(int), &search_val, &at)) ? (ssize_t)at : -1;
+    result = d_container_yes(d_array_find(arr,
+                                          sizeof(int),
+                                          &search_val,
+                                          &at)) ? (ssize_t)at : -1;
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_find` returns -1 for missing element",
-                                    result == -1,
-                                    "`d_array_find` did not return -1 for missing element");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_find` returns -1 for missing element",
+                       result == -1,
+                       "`d_array_find` did not return -1 for missing element");
 
     d_array_free(arr);
 
     // test NULL array
-    result = d_container_yes(d_array_find(NULL, sizeof(int), &search_val, &at)) ? (ssize_t)at : -1;
+    result = d_container_yes(d_array_find(NULL,
+                                          sizeof(int),
+                                          &search_val,
+                                          &at)) ? (ssize_t)at : -1;
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_find` returns -1 for NULL array",
-                                    result == -1,
-                                    "`d_array_find` did not return -1 for NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_find` returns -1 for NULL array",
+                       result == -1,
+                       "`d_array_find` did not return -1 for NULL array");
 
     return test_result;
 }
@@ -355,18 +443,23 @@ d_tests_array_insert_element
   - inserting in middle
   - NULL array rejection
 */
-bool d_tests_array_insert_element(
+bool
+d_tests_array_insert_element(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             value = 99;
-    bool            result;
+    bool test_result = true;
+    int  value       = 99;
 
-    d_test_suite_test(_suite, "array_insert_element");
+    d_test_suite_test(_suite,
+                      "array_insert_element");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -374,20 +467,28 @@ bool d_tests_array_insert_element(
     }
 
     // test inserting at index 0
-    result = d_container_ok(d_array_insert_element(arr, sizeof(int), &value, 0));
+    bool result = d_container_ok(d_array_insert_element(arr,
+                                                        sizeof(int),
+                                                        &value,
+                                                        0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_insert_element` inserts at beginning",
-                                    result == true,
-                                    "`d_array_insert_element` failed at beginning");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_insert_element` inserts at beginning",
+                       result == true,
+                       "`d_array_insert_element` failed at beginning");
 
     // test NULL array
-    result = d_container_ok(d_array_insert_element(NULL, sizeof(int), &value, 0));
+    result = d_container_ok(d_array_insert_element(NULL,
+                                                   sizeof(int),
+                                                   &value,
+                                                   0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_insert_element` rejects NULL array",
-                                    result == false,
-                                    "`d_array_insert_element` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_insert_element` rejects NULL array",
+                       result == false,
+                       "`d_array_insert_element` accepted NULL array");
 
     d_array_free(arr);
 
@@ -401,18 +502,23 @@ d_tests_array_insert_elements
   - inserting multiple elements
   - NULL array rejection
 */
-bool d_tests_array_insert_elements(
+bool
+d_tests_array_insert_elements(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             values[] = { 88, 99 };
-    bool            result;
+    bool test_result = true;
+    int  values[]    = { 88, 99 };
 
-    d_test_suite_test(_suite, "array_insert_elements");
+    d_test_suite_test(_suite,
+                      "array_insert_elements");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -420,20 +526,30 @@ bool d_tests_array_insert_elements(
     }
 
     // test inserting at index 2
-    result = d_container_ok(d_array_insert_elements(arr, sizeof(int), values, 2, 2));
+    bool result = d_container_ok(d_array_insert_elements(arr,
+                                                         sizeof(int),
+                                                         values,
+                                                         2,
+                                                         2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_insert_elements` inserts multiple elements",
-                                    result == true,
-                                    "`d_array_insert_elements` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_insert_elements` inserts multiple elements",
+                       result == true,
+                       "`d_array_insert_elements` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_insert_elements(NULL, sizeof(int), values, 2, 0));
+    result = d_container_ok(d_array_insert_elements(NULL,
+                                                    sizeof(int),
+                                                    values,
+                                                    2,
+                                                    0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_insert_elements` rejects NULL array",
-                                    result == false,
-                                    "`d_array_insert_elements` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_insert_elements` rejects NULL array",
+                       result == false,
+                       "`d_array_insert_elements` accepted NULL array");
 
     d_array_free(arr);
 
@@ -447,19 +563,24 @@ d_tests_array_insert_array
   - inserting array
   - NULL destination rejection
 */
-bool d_tests_array_insert_array(
+bool
+d_tests_array_insert_array(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* dest;
-    struct dj_array  source = { 2, NULL };
+    bool            test_result   = true;
+    struct dj_array source        = { 2, NULL };
     int             source_data[] = { 88, 99 };
-    bool            result;
 
-    d_test_suite_test(_suite, "array_insert_array");
+    d_test_suite_test(_suite,
+                      "array_insert_array");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3 }, 3, &dest);
+    struct dj_array* dest = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3 },
+                               3,
+                               &dest);
     source.elements = source_data;
 
     if (!dest)
@@ -468,7 +589,10 @@ bool d_tests_array_insert_array(
     }
 
     // test inserting array
-    result = d_container_ok(d_array_insert_array(dest, sizeof(int), &source, 1));
+    bool result = d_container_ok(d_array_insert_array(dest,
+                                                      sizeof(int),
+                                                      &source,
+                                                      1));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_insert_array` inserts array",
@@ -476,12 +600,16 @@ bool d_tests_array_insert_array(
                                     "`d_array_insert_array` failed");
 
     // test NULL destination
-    result = d_container_ok(d_array_insert_array(NULL, sizeof(int), &source, 0));
+    result = d_container_ok(d_array_insert_array(NULL,
+                                                 sizeof(int),
+                                                 &source,
+                                                 0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_insert_array` rejects NULL destination",
-                                    result == false,
-                                    "`d_array_insert_array` accepted NULL destination");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_insert_array` rejects NULL destination",
+                       result == false,
+                       "`d_array_insert_array` accepted NULL destination");
 
     d_array_free(dest);
 
@@ -496,21 +624,31 @@ d_tests_array_is_empty
   - non-empty array detection
   - NULL array handling
 */
-bool d_tests_array_is_empty(
+bool
+d_tests_array_is_empty(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* empty_arr;
-    struct dj_array* full_arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_is_empty");
+    d_test_suite_test(_suite,
+                      "array_is_empty");
 
-    (void)d_array_new(sizeof(int), 10, &empty_arr);
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &full_arr);
+    struct dj_array* empty_arr = NULL;
 
-    if (!empty_arr || !full_arr)
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &empty_arr);
+
+    struct dj_array* full_arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &full_arr);
+
+    if ( (!empty_arr) ||
+         (!full_arr) )
     {
         if (empty_arr) d_array_free(empty_arr);
         if (full_arr) d_array_free(full_arr);
@@ -519,30 +657,35 @@ bool d_tests_array_is_empty(
     }
 
     // test empty array
-    result = d_container_yes(d_array_is_empty(empty_arr));
+    bool result = d_container_yes(d_array_is_empty(empty_arr));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_is_empty` correctly identifies empty array",
-                                    result == true,
-                                    "`d_array_is_empty` failed on empty array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_is_empty` correctly identifies empty array",
+                       result == true,
+                       "`d_array_is_empty` failed on empty array");
 
     // test non-empty array
     result = d_container_yes(d_array_is_empty(full_arr));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_is_empty` correctly identifies non-empty array",
-                                    result == false,
-                                    "`d_array_is_empty` failed on non-empty array");
+    test_result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_is_empty` correctly identifies non-empty array",
+            result == false,
+            "`d_array_is_empty` failed on non-empty array");
 
     d_array_free(empty_arr);
     d_array_free(full_arr);
 
     // test NULL array: a misuse, not an empty array
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_is_empty` returns NULL_ARGUMENT for NULL array",
-                                    d_container_code(d_array_is_empty(NULL)) ==
-                                        D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                    "`d_array_is_empty` did not return NULL_ARGUMENT for NULL array");
+    test_result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_is_empty` returns NULL_ARGUMENT for NULL array",
+            d_container_code(d_array_is_empty(
+                                 NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "`d_array_is_empty` did not return NULL_ARGUMENT for NULL array");
 
     return test_result;
 }
@@ -554,18 +697,23 @@ d_tests_array_prepend_element
   - prepending element
   - NULL array rejection
 */
-bool d_tests_array_prepend_element(
+bool
+d_tests_array_prepend_element(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             value = 99;
-    bool            result;
+    bool test_result = true;
+    int  value       = 99;
 
-    d_test_suite_test(_suite, "array_prepend_element");
+    d_test_suite_test(_suite,
+                      "array_prepend_element");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3 }, 3, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3 },
+                               3,
+                               &arr);
 
     if (!arr)
     {
@@ -573,20 +721,26 @@ bool d_tests_array_prepend_element(
     }
 
     // test prepending
-    result = d_container_ok(d_array_prepend_element(arr, sizeof(int), &value));
+    bool result = d_container_ok(d_array_prepend_element(arr,
+                                                         sizeof(int),
+                                                         &value));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_prepend_element` prepends element",
-                                    result == true,
-                                    "`d_array_prepend_element` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_prepend_element` prepends element",
+                       result == true,
+                       "`d_array_prepend_element` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_prepend_element(NULL, sizeof(int), &value));
+    result = d_container_ok(d_array_prepend_element(NULL,
+                                                    sizeof(int),
+                                                    &value));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_prepend_element` rejects NULL array",
-                                    result == false,
-                                    "`d_array_prepend_element` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_prepend_element` rejects NULL array",
+                       result == false,
+                       "`d_array_prepend_element` accepted NULL array");
 
     d_array_free(arr);
 
@@ -600,18 +754,23 @@ d_tests_array_prepend_elements
   - prepending multiple elements
   - NULL array rejection
 */
-bool d_tests_array_prepend_elements(
+bool
+d_tests_array_prepend_elements(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int             values[] = { 88, 99 };
-    bool            result;
+    bool test_result = true;
+    int  values[]    = { 88, 99 };
 
-    d_test_suite_test(_suite, "array_prepend_elements");
+    d_test_suite_test(_suite,
+                      "array_prepend_elements");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3 }, 3, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3 },
+                               3,
+                               &arr);
 
     if (!arr)
     {
@@ -619,20 +778,28 @@ bool d_tests_array_prepend_elements(
     }
 
     // test prepending multiple
-    result = d_container_ok(d_array_prepend_elements(arr, sizeof(int), values, 2));
+    bool result = d_container_ok(d_array_prepend_elements(arr,
+                                                          sizeof(int),
+                                                          values,
+                                                          2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_prepend_elements` prepends elements",
-                                    result == true,
-                                    "`d_array_prepend_elements` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_prepend_elements` prepends elements",
+                       result == true,
+                       "`d_array_prepend_elements` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_prepend_elements(NULL, sizeof(int), values, 2));
+    result = d_container_ok(d_array_prepend_elements(NULL,
+                                                     sizeof(int),
+                                                     values,
+                                                     2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_prepend_elements` rejects NULL array",
-                                    result == false,
-                                    "`d_array_prepend_elements` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_prepend_elements` rejects NULL array",
+                       result == false,
+                       "`d_array_prepend_elements` accepted NULL array");
 
     d_array_free(arr);
 
@@ -646,19 +813,24 @@ d_tests_array_prepend_array
   - prepending array
   - NULL destination rejection
 */
-bool d_tests_array_prepend_array(
+bool
+d_tests_array_prepend_array(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* dest;
-    struct dj_array  source = { 2, NULL };
+    bool            test_result   = true;
+    struct dj_array source        = { 2, NULL };
     int             source_data[] = { 88, 99 };
-    bool            result;
 
-    d_test_suite_test(_suite, "array_prepend_array");
+    d_test_suite_test(_suite,
+                      "array_prepend_array");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3 }, 3, &dest);
+    struct dj_array* dest = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3 },
+                               3,
+                               &dest);
     source.elements = source_data;
 
     if (!dest)
@@ -667,7 +839,9 @@ bool d_tests_array_prepend_array(
     }
 
     // test prepending array
-    result = d_container_ok(d_array_prepend_array(dest, sizeof(int), &source));
+    bool result = d_container_ok(d_array_prepend_array(dest,
+                                                       sizeof(int),
+                                                       &source));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_prepend_array` prepends array",
@@ -675,12 +849,15 @@ bool d_tests_array_prepend_array(
                                     "`d_array_prepend_array` failed");
 
     // test NULL destination
-    result = d_container_ok(d_array_prepend_array(NULL, sizeof(int), &source));
+    result = d_container_ok(d_array_prepend_array(NULL,
+                                                  sizeof(int),
+                                                  &source));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_prepend_array` rejects NULL destination",
-                                    result == false,
-                                    "`d_array_prepend_array` accepted NULL destination");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_prepend_array` rejects NULL destination",
+                       result == false,
+                       "`d_array_prepend_array` accepted NULL destination");
 
     d_array_free(dest);
 
@@ -695,17 +872,21 @@ d_tests_array_resize_amount
   - negative resize
   - NULL array rejection
 */
-bool d_tests_array_resize_amount(
+bool
+d_tests_array_resize_amount(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_resize_amount");
+    d_test_suite_test(_suite,
+                      "array_resize_amount");
 
-    (void)d_array_new(sizeof(int), 10, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (!arr)
     {
@@ -713,20 +894,26 @@ bool d_tests_array_resize_amount(
     }
 
     // test positive resize
-    result = d_container_ok(d_array_resize_amount(arr, sizeof(int), 5));
+    bool result = d_container_ok(d_array_resize_amount(arr,
+                                                       sizeof(int),
+                                                       5));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_resize_amount` handles positive resize",
-                                    result == true,
-                                    "`d_array_resize_amount` failed with positive resize");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_resize_amount` handles positive resize",
+                       result == true,
+                       "`d_array_resize_amount` failed with positive resize");
 
     // test NULL array
-    result = d_container_ok(d_array_resize_amount(NULL, sizeof(int), 5));
+    result = d_container_ok(d_array_resize_amount(NULL,
+                                                  sizeof(int),
+                                                  5));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_resize_amount` rejects NULL array",
-                                    result == false,
-                                    "`d_array_resize_amount` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_resize_amount` rejects NULL array",
+                       result == false,
+                       "`d_array_resize_amount` accepted NULL array");
 
     d_array_free(arr);
 
@@ -741,17 +928,21 @@ d_tests_array_resize_factor
   - 0.5x shrink
   - NULL array rejection
 */
-bool d_tests_array_resize_factor(
+bool
+d_tests_array_resize_factor(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_resize_factor");
+    d_test_suite_test(_suite,
+                      "array_resize_factor");
 
-    (void)d_array_new(sizeof(int), 10, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new(sizeof(int),
+                      10,
+                      &arr);
 
     if (!arr)
     {
@@ -759,20 +950,26 @@ bool d_tests_array_resize_factor(
     }
 
     // test 2x growth
-    result = d_container_ok(d_array_resize_factor(arr, sizeof(int), 2.0));
+    bool result = d_container_ok(d_array_resize_factor(arr,
+                                                       sizeof(int),
+                                                       2.0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_resize_factor` handles 2x growth",
-                                    result == true,
-                                    "`d_array_resize_factor` failed with 2x growth");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_resize_factor` handles 2x growth",
+                       result == true,
+                       "`d_array_resize_factor` failed with 2x growth");
 
     // test NULL array
-    result = d_container_ok(d_array_resize_factor(NULL, sizeof(int), 2.0));
+    result = d_container_ok(d_array_resize_factor(NULL,
+                                                  sizeof(int),
+                                                  2.0));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_resize_factor` rejects NULL array",
-                                    result == false,
-                                    "`d_array_resize_factor` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_resize_factor` rejects NULL array",
+                       result == false,
+                       "`d_array_resize_factor` accepted NULL array");
 
     d_array_free(arr);
 
@@ -786,18 +983,22 @@ d_tests_array_reverse
   - reversing array
   - NULL array rejection
 */
-bool d_tests_array_reverse(
+bool
+d_tests_array_reverse(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int*            int_elements;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_reverse");
+    d_test_suite_test(_suite,
+                      "array_reverse");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -805,16 +1006,21 @@ bool d_tests_array_reverse(
     }
 
     // test reversing
-    result = d_container_ok(d_array_reverse(arr, sizeof(int)));
-    int_elements = (int*)arr->elements;
+    bool result = d_container_ok(d_array_reverse(arr,
+                                                 sizeof(int)));
+    int* int_elements = (int*)arr->elements;
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_reverse` reverses array correctly",
-                                    result == true && int_elements[0] == 5 && int_elements[4] == 1,
-                                    "`d_array_reverse` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_reverse` reverses array correctly",
+                       ( (result == true) &&
+                         (int_elements[0] == 5) &&
+                         (int_elements[4] == 1) ),
+                       "`d_array_reverse` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_reverse(NULL, sizeof(int)));
+    result = d_container_ok(d_array_reverse(NULL,
+                                            sizeof(int)));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_reverse` rejects NULL array",
@@ -833,17 +1039,22 @@ d_tests_array_shift_left
   - shifting left
   - NULL array rejection
 */
-bool d_tests_array_shift_left(
+bool
+d_tests_array_shift_left(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_shift_left");
+    d_test_suite_test(_suite,
+                      "array_shift_left");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -851,15 +1062,20 @@ bool d_tests_array_shift_left(
     }
 
     // test shifting left by 2
-    result = d_container_ok(d_array_shift_left(arr, sizeof(int), 2));
+    bool result = d_container_ok(d_array_shift_left(arr,
+                                                    sizeof(int),
+                                                    2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_left` shifts left correctly",
-                                    result == true,
-                                    "`d_array_shift_left` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_left` shifts left correctly",
+                       result == true,
+                       "`d_array_shift_left` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_shift_left(NULL, sizeof(int), 2));
+    result = d_container_ok(d_array_shift_left(NULL,
+                                               sizeof(int),
+                                               2));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_shift_left` rejects NULL array",
@@ -878,17 +1094,22 @@ d_tests_array_shift_left_circular
   - circular shift left
   - NULL array rejection
 */
-bool d_tests_array_shift_left_circular(
+bool
+d_tests_array_shift_left_circular(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_shift_left_circular");
+    d_test_suite_test(_suite,
+                      "array_shift_left_circular");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -896,20 +1117,26 @@ bool d_tests_array_shift_left_circular(
     }
 
     // test circular shift left
-    result = d_container_ok(d_array_shift_left_circular(arr, sizeof(int), 2));
+    bool result = d_container_ok(d_array_shift_left_circular(arr,
+                                                             sizeof(int),
+                                                             2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_left_circular` shifts circularly",
-                                    result == true,
-                                    "`d_array_shift_left_circular` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_left_circular` shifts circularly",
+                       result == true,
+                       "`d_array_shift_left_circular` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_shift_left_circular(NULL, sizeof(int), 2));
+    result = d_container_ok(d_array_shift_left_circular(NULL,
+                                                        sizeof(int),
+                                                        2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_left_circular` rejects NULL array",
-                                    result == false,
-                                    "`d_array_shift_left_circular` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_left_circular` rejects NULL array",
+                       result == false,
+                       "`d_array_shift_left_circular` accepted NULL array");
 
     d_array_free(arr);
 
@@ -923,17 +1150,22 @@ d_tests_array_shift_right
   - shifting right
   - NULL array rejection
 */
-bool d_tests_array_shift_right(
+bool
+d_tests_array_shift_right(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_shift_right");
+    d_test_suite_test(_suite,
+                      "array_shift_right");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -941,20 +1173,26 @@ bool d_tests_array_shift_right(
     }
 
     // test shifting right
-    result = d_container_ok(d_array_shift_right(arr, sizeof(int), 2));
+    bool result = d_container_ok(d_array_shift_right(arr,
+                                                     sizeof(int),
+                                                     2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_right` shifts right correctly",
-                                    result == true,
-                                    "`d_array_shift_right` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_right` shifts right correctly",
+                       result == true,
+                       "`d_array_shift_right` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_shift_right(NULL, sizeof(int), 2));
+    result = d_container_ok(d_array_shift_right(NULL,
+                                                sizeof(int),
+                                                2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_right` rejects NULL array",
-                                    result == false,
-                                    "`d_array_shift_right` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_right` rejects NULL array",
+                       result == false,
+                       "`d_array_shift_right` accepted NULL array");
 
     d_array_free(arr);
 
@@ -968,17 +1206,22 @@ d_tests_array_shift_right_circular
   - circular shift right
   - NULL array rejection
 */
-bool d_tests_array_shift_right_circular(
+bool
+d_tests_array_shift_right_circular(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    bool            result;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_shift_right_circular");
+    d_test_suite_test(_suite,
+                      "array_shift_right_circular");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 1, 2, 3, 4, 5 }, 5, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 1, 2, 3, 4, 5 },
+                               5,
+                               &arr);
 
     if (!arr)
     {
@@ -986,20 +1229,26 @@ bool d_tests_array_shift_right_circular(
     }
 
     // test circular shift right
-    result = d_container_ok(d_array_shift_right_circular(arr, sizeof(int), 2));
+    bool result = d_container_ok(d_array_shift_right_circular(arr,
+                                                              sizeof(int),
+                                                              2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_right_circular` shifts circularly",
-                                    result == true,
-                                    "`d_array_shift_right_circular` failed");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_right_circular` shifts circularly",
+                       result == true,
+                       "`d_array_shift_right_circular` failed");
 
     // test NULL array
-    result = d_container_ok(d_array_shift_right_circular(NULL, sizeof(int), 2));
+    result = d_container_ok(d_array_shift_right_circular(NULL,
+                                                         sizeof(int),
+                                                         2));
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_shift_right_circular` rejects NULL array",
-                                    result == false,
-                                    "`d_array_shift_right_circular` accepted NULL array");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_shift_right_circular` rejects NULL array",
+                       result == false,
+                       "`d_array_shift_right_circular` accepted NULL array");
 
     d_array_free(arr);
 
@@ -1013,18 +1262,25 @@ d_tests_array_slice
   - slicing from positive index
   - NULL source rejection
 */
-bool d_tests_array_slice(
+bool
+d_tests_array_slice(
     struct dj_test_suite* _suite
 )
 {
-    bool   test_result = true;
-    int    data[] = { 1, 2, 3, 4, 5 };
-    void*  slice;
+    bool test_result = true;
+    int  data[]      = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_slice");
+    d_test_suite_test(_suite,
+                      "array_slice");
+
+    void* slice = NULL;
 
     // test slicing from index 2
-    (void)d_array_slice(data, 5, 2, sizeof(int), &slice);
+    (void)d_array_slice(data,
+                        5,
+                        2,
+                        sizeof(int),
+                        &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_slice` creates slice",
@@ -1037,7 +1293,11 @@ bool d_tests_array_slice(
     }
 
     // test NULL source
-    (void)d_array_slice(NULL, 5, 0, sizeof(int), &slice);
+    (void)d_array_slice(NULL,
+                        5,
+                        0,
+                        sizeof(int),
+                        &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_slice` rejects NULL source",
@@ -1054,18 +1314,26 @@ d_tests_array_slice_range
   - slicing range
   - NULL source rejection
 */
-bool d_tests_array_slice_range(
+bool
+d_tests_array_slice_range(
     struct dj_test_suite* _suite
 )
 {
-    bool   test_result = true;
-    int    data[] = { 1, 2, 3, 4, 5 };
-    void*  slice;
+    bool test_result = true;
+    int  data[]      = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_slice_range");
+    d_test_suite_test(_suite,
+                      "array_slice_range");
+
+    void* slice = NULL;
 
     // test slicing range (1 to 3)
-    (void)d_array_slice_range(data, 5, 1, 4, sizeof(int), &slice);
+    (void)d_array_slice_range(data,
+                              5,
+                              1,
+                              4,
+                              sizeof(int),
+                              &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_slice_range` creates range slice",
@@ -1078,12 +1346,18 @@ bool d_tests_array_slice_range(
     }
 
     // test NULL source
-    (void)d_array_slice_range(NULL, 5, 0, 2, sizeof(int), &slice);
+    (void)d_array_slice_range(NULL,
+                              5,
+                              0,
+                              2,
+                              sizeof(int),
+                              &slice);
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_slice_range` rejects NULL source",
-                                    slice == NULL,
-                                    "`d_array_slice_range` accepted NULL source");
+    test_result &= D_TEST_CHECK_MSG(
+                       _suite,
+                       "`d_array_slice_range` rejects NULL source",
+                       slice == NULL,
+                       "`d_array_slice_range` accepted NULL source");
 
     return test_result;
 }
@@ -1095,17 +1369,22 @@ d_tests_array_sort
   - sorting unsorted array
   - NULL array handling
 */
-bool d_tests_array_sort(
+bool
+d_tests_array_sort(
     struct dj_test_suite* _suite
 )
 {
-    bool            test_result = true;
-    struct dj_array* arr;
-    int*            int_elements;
+    bool test_result = true;
 
-    d_test_suite_test(_suite, "array_sort");
+    d_test_suite_test(_suite,
+                      "array_sort");
 
-    (void)d_array_new_from_arr(sizeof(int), (int[]){ 3, 1, 4, 1, 5, 9, 2, 6 }, 8, &arr);
+    struct dj_array* arr = NULL;
+
+    (void)d_array_new_from_arr(sizeof(int),
+                               (int[]){ 3, 1, 4, 1, 5, 9, 2, 6 },
+                               8,
+                               &arr);
 
     if (!arr)
     {
@@ -1113,16 +1392,21 @@ bool d_tests_array_sort(
     }
 
     // test sorting
-    d_array_sort(arr, sizeof(int), d_test_int_comparator);
-    int_elements = (int*)arr->elements;
+    d_array_sort(arr,
+                 sizeof(int),
+                 d_test_int_comparator);
+    int* int_elements = (int*)arr->elements;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_sort` sorts array correctly",
-                                    int_elements[0] == 1 && int_elements[7] == 9,
+                                    ( (int_elements[0] == 1) &&
+                                      (int_elements[7] == 9) ),
                                     "`d_array_sort` failed");
 
     // test NULL array (should not crash)
-    d_array_sort(NULL, sizeof(int), d_test_int_comparator);
+    d_array_sort(NULL,
+                 sizeof(int),
+                 d_test_int_comparator);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_sort` handles NULL array safely",
@@ -1134,7 +1418,6 @@ bool d_tests_array_sort(
     return test_result;
 }
 
-
 /*
 ===============================================================================
                         MANIPULATION TEST GROUP RUNNER
@@ -1145,13 +1428,15 @@ bool d_tests_array_sort(
 d_tests_array_run_manipulation_tests
   Runs all dj_array manipulation function tests.
 */
-bool d_tests_array_run_manipulation_tests(
+bool
+d_tests_array_run_manipulation_tests(
     struct dj_test_suite* _suite
 )
 {
     bool overall_result = true;
 
-    d_test_suite_block(_suite, "array_run_manipulation_tests");
+    d_test_suite_block(_suite,
+                       "array_run_manipulation_tests");
 
     printf("\n----------------------------------------\n");
     printf("Running dj_array Manipulation Function Tests\n");

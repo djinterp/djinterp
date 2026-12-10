@@ -34,7 +34,7 @@ bool tests_result_default_zero()
     dt::DSessionResult r;
     ok = D_TH_CHECK(r.passed == 0 && r.failed == 0 && r.skipped == 0 &&
                     r.errors == 0 && r.pending == 0 && r.total == 0) && ok;
-    ok = D_TH_CHECK(r.verdict() == dt::session_verdict::empty) && ok;
+    ok = D_TH_CHECK(r.verdict() == dt::DSessionVerdict::empty) && ok;
     ok = D_TH_CHECK(!r.all_passed()) && ok;
     ok = D_TH_CHECK(!r.any_failed()) && ok;
 
@@ -87,7 +87,7 @@ bool tests_result_verdict_empty()
     bool ok = true;
 
     dt::DSessionResult r;
-    ok = D_TH_CHECK(r.verdict() == dt::session_verdict::empty) && ok;
+    ok = D_TH_CHECK(r.verdict() == dt::DSessionVerdict::empty) && ok;
 
     return ok;
 }
@@ -99,7 +99,7 @@ bool tests_result_verdict_passed()
     bool ok = true;
 
     dt::DSessionResult r; r.passed = 2; r.total = 2;
-    ok = D_TH_CHECK(r.verdict() == dt::session_verdict::passed) && ok;
+    ok = D_TH_CHECK(r.verdict() == dt::DSessionVerdict::passed) && ok;
 
     return ok;
 }
@@ -111,7 +111,7 @@ bool tests_result_verdict_pending()
     bool ok = true;
 
     dt::DSessionResult r; r.passed = 1; r.pending = 1; r.total = 2;
-    ok = D_TH_CHECK(r.verdict() == dt::session_verdict::pending) && ok;
+    ok = D_TH_CHECK(r.verdict() == dt::DSessionVerdict::pending) && ok;
 
     return ok;
 }
@@ -123,18 +123,18 @@ bool tests_result_verdict_failed_dominates()
     bool ok = true;
 
     dt::DSessionResult r1; r1.failed = 1; r1.total = 1;
-    ok = D_TH_CHECK(r1.verdict() == dt::session_verdict::failed) && ok;
+    ok = D_TH_CHECK(r1.verdict() == dt::DSessionVerdict::failed) && ok;
 
     dt::DSessionResult r2; r2.errors = 1; r2.total = 1;
-    ok = D_TH_CHECK(r2.verdict() == dt::session_verdict::failed) && ok;
+    ok = D_TH_CHECK(r2.verdict() == dt::DSessionVerdict::failed) && ok;
 
     // failure > pending
     dt::DSessionResult r3; r3.failed = 1; r3.pending = 3; r3.total = 4;
-    ok = D_TH_CHECK(r3.verdict() == dt::session_verdict::failed) && ok;
+    ok = D_TH_CHECK(r3.verdict() == dt::DSessionVerdict::failed) && ok;
 
     // error   > pending
     dt::DSessionResult r4; r4.errors = 1; r4.pending = 3; r4.total = 4;
-    ok = D_TH_CHECK(r4.verdict() == dt::session_verdict::failed) && ok;
+    ok = D_TH_CHECK(r4.verdict() == dt::DSessionVerdict::failed) && ok;
 
     return ok;
 }

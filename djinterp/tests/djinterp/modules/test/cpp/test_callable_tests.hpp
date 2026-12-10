@@ -202,20 +202,20 @@ bool tests_transform_to_empty_disables_row();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required.
 // =========================================================================
 
 inline
-dt::module_spec callable_spec()
+dt::DModuleSpec callable_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_callable",
         "The test_callable_table: an out-of-line store of deferred boolean "
         "thunks keyed by 1-based id - binding, invocation, boolean-algebra "
         "composition, and row-rewriting transform.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "binding",
                 "Storage and queries: add issues stable 1-based ids; size / "
                 "empty / clear; has distinguishes sentinel, out-of-range, and "
@@ -241,7 +241,7 @@ dt::module_spec callable_spec()
                       &tests_binding_add_after_clear_reissues },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "invocation",
                 "Running a row: invoke returns the thunk's result, reads "
                 "absent rows as non-passing, and re-runs on each call.",
@@ -264,7 +264,7 @@ dt::module_spec callable_spec()
                       &tests_invoke_const_table },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "composition",
                 "Boolean algebra over thunks: compose_and / compose_or, their "
                 "short-circuit semantics, chaining, and the unbound / "
@@ -299,7 +299,7 @@ dt::module_spec callable_spec()
                       &tests_compose_survives_reallocation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transform",
                 "Row rewriting: transform replaces a row with a mapper applied "
                 "to its current thunk, with the has() guard and the disabling "

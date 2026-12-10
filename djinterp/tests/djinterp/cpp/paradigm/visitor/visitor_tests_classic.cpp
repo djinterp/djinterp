@@ -157,12 +157,12 @@ tests_visitor_of_impl_is_abstract
 bool tests_visitor_of_impl_is_abstract()
 {
     static_assert(std::is_abstract<
-                      visitor_of_impl<std::string, classic_circle> >::value,
+                      internal::visitor_of_impl<std::string, classic_circle> >::value,
                   "visit() is pure virtual");
     static_assert(std::is_polymorphic<
-                      visitor_of_impl<std::string, classic_circle> >::value,
+                      internal::visitor_of_impl<std::string, classic_circle> >::value,
                   "and the cross-cast's target must be polymorphic");
-    static_assert(std::is_abstract<visitor_of_impl<void, dot> >::value,
+    static_assert(std::is_abstract<internal::visitor_of_impl<void, dot> >::value,
                   "for the void return type too");
 
     return true;
@@ -275,30 +275,30 @@ tests_concrete_visitor_inherits_every_per_type_interface
 */
 bool tests_concrete_visitor_inherits_every_per_type_interface()
 {
-    typedef concrete_visitor<std::string,
+    typedef DConcreteVisitor<std::string,
                              classic_circle,
                              classic_rect,
                              classic_tri> visitor_t;
 
-    static_assert(std::is_base_of<visitor_of_impl<std::string, classic_circle>,
+    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_circle>,
                                   visitor_t>::value,
                   "FIRST element's interface is a base");
-    static_assert(std::is_base_of<visitor_of_impl<std::string, classic_rect>,
+    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_rect>,
                                   visitor_t>::value,
                   "MIDDLE element's interface is a base - the case a tail-only "
                   "chain would silently miss");
-    static_assert(std::is_base_of<visitor_of_impl<std::string, classic_tri>,
+    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_tri>,
                                   visitor_t>::value,
                   "LAST element's interface is a base");
 
     // and each is unambiguously reachable, which is what the cross-cast needs
     static_assert(std::is_convertible<
                       shape_namer*,
-                      visitor_of_impl<std::string, classic_rect>*>::value,
+                      internal::visitor_of_impl<std::string, classic_rect>*>::value,
                   "the mid-pack subobject is uniquely reachable");
 
     // an element type OUTSIDE the set is not a base
-    static_assert(!std::is_base_of<visitor_of_impl<std::string, dot>,
+    static_assert(!std::is_base_of<internal::visitor_of_impl<std::string, dot>,
                                    visitor_t>::value,
                   "and only the declared element types get an interface");
 
@@ -317,7 +317,7 @@ tests_concrete_visitor_is_abstract_until_all_visits_implemented
 */
 bool tests_concrete_visitor_is_abstract_until_all_visits_implemented()
 {
-    static_assert(std::is_abstract<concrete_visitor<std::string,
+    static_assert(std::is_abstract<DConcreteVisitor<std::string,
                                                     classic_circle,
                                                     classic_rect,
                                                     classic_tri> >::value,
@@ -328,7 +328,7 @@ bool tests_concrete_visitor_is_abstract_until_all_visits_implemented()
     static_assert(!std::is_abstract<circle_only_visitor>::value,
                   "as is one over a smaller set, implementing all of ITS set");
 
-    static_assert(std::is_abstract<concrete_visitor<void, dot> >::value,
+    static_assert(std::is_abstract<DConcreteVisitor<void, dot> >::value,
                   "including the single-element, void-returning case");
     static_assert(!std::is_abstract<dot_counter>::value,
                   "which its implementor makes concrete");
@@ -366,7 +366,7 @@ bool tests_concrete_visitor_overload_set_is_unambiguous()
 
     // and through the composed base itself, where only the merged overload set
     // exists.  A missing using-declaration would make each of these ambiguous.
-    concrete_visitor<std::string,
+    DConcreteVisitor<std::string,
                      classic_circle,
                      classic_rect,
                      classic_tri>& base = v;
@@ -387,14 +387,14 @@ tests_concrete_visitor_return_type_typedef
 */
 bool tests_concrete_visitor_return_type_typedef()
 {
-    typedef concrete_visitor<std::string, classic_circle> visitor_t;
+    typedef DConcreteVisitor<std::string, classic_circle> visitor_t;
 
     static_assert(std::is_same<visitor_t::return_type, std::string>::value,
                   "return_type is R");
     static_assert(std::is_same<visitor_t::return_type,
                                DVisitorBase<std::string>::return_type>::value,
                   "and agrees with the visitor root");
-    static_assert(std::is_same<concrete_visitor<void, dot>::return_type,
+    static_assert(std::is_same<DConcreteVisitor<void, dot>::return_type,
                                void>::value,
                   "including void");
 

@@ -288,9 +288,9 @@ bool tests_hostile_types_survived()
     D_CCT_CHECK(!DConstexprContainerClass<int(int)>::is_constexpr);
     D_CCT_CHECK(!DConstexprContainerClass<int[3]>::is_constexpr);
     D_CCT_CHECK(!DConstexprContainerClass<
-                    ::djinterp::test::fixtures::evil>::is_constexpr);
+                    ::djinterp::test::fixtures::DEvil>::is_constexpr);
     D_CCT_CHECK(!DConstexprContainerClass<
-                    ::djinterp::test::fixtures::greedy>::is_constexpr);
+                    ::djinterp::test::fixtures::DGreedy>::is_constexpr);
 
     return ok;
 }
@@ -331,7 +331,7 @@ bool tests_incomplete_type()
 {
     bool ok = true;
 
-    using incomplete = ::djinterp::test::fixtures::incomplete;
+    using incomplete = ::djinterp::test::fixtures::DIncomplete;
 
     // the five signals tolerate it
     D_CCT_CHECK(!has_constexpr_container_tag<incomplete>::value);

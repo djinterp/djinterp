@@ -1,15 +1,13 @@
 /*******************************************************************************
 * djinterp [c][memory]                                                 dmemory.h
 *
-* Cross-platform memory operations and secure-memory compatibility.
-*   Declares djinterp wrappers for raw memory copying, duplication, and
-* filling, including bounded variants intended to provide a consistent C
-* interface across supported platforms. Uses native implementations wherever
-* possible.
+* The C library's memory operations, the same on every platform: copying,
+* duplicating and filling bytes, each plain and bounded.
+*   d_memcpy and d_memset are memcpy and memset that refuse a NULL pointer.
+* d_memcpy_s and d_memset_s are Annex K's memcpy_s and memset_s, which most C
+* libraries leave out, and d_memdup and d_memdup_s copy into memory they
+* allocate, which ISO C has no function for. The libraries differ this much:
 *
-* RATIONALE:
-*   C compilers differ in their support for bounds-checked and secure
-* memory operations:
 * +---------------+--------+----------+--------+----------+--------+----------+
 * | Env / libc    | memcpy | memcpy_s | memdup | memdup_s | memset | memset_s |
 * +---------------+--------+----------+--------+----------+--------+----------+
@@ -23,36 +21,39 @@
 * | Apple libc    |  yes   |    no    |   no   |    no    |  yes   |   yes    |
 * | Solaris libc  |  yes   |   yes    |   no   |    no    |  yes   |   yes    |
 * +---------------+--------+----------+--------+----------+--------+----------+
-*   Microsoft's UCRT provides functions such as `memcpy_s` but does not
-* implement `memset_s`, while many GCC- and Clang-based environments do not
-* provide the optional Annex K `_s` interfaces, `errno_t`, `rsize_t`, or
-* `RSIZE_MAX`.
-*   Platforms also expose different facilities for guaranteed non-elidable
-* memory clearing. This module normalizes those differences behind
-* a single djinterp interface, and declares none of Annex K's own names
-* (section I says why).
 *
-* FUNCTIONS:
-*   d_memcpy
-*       - uniform djinterp wrapper around ISO C memcpy
-*   d_memcpy_s
-*       - portable bounds-checked memcpy
-*       - adapts MS secure CRT / Annex K / manual implementation
-*   d_memdup
-*       - djinterp extension absent from ISO C
-*   d_memdup_s
-*       - djinterp extension absent from ISO C
-*   d_memset
-*       - uniform djinterp wrapper around ISO C memset
-*   d_memset_s
-*       - portable bounds-checked and possibly secure memset
-*       - adapts secure-zero facilities depending on platform
+*   Microsoft's UCRT has memcpy_s but not memset_s, and most GCC and Clang
+* environments have neither, nor Annex K's errno_t, rsize_t and RSIZE_MAX.
+* d_memcpy_s uses the platform's memcpy_s where there is one and does the work
+* itself elsewhere. d_memset_s always writes through volatile, so a compiler
+* cannot drop the clearing of a buffer that is never read again, as it may
+* drop a memset. Section 1 says why none of Annex K's own names is declared.
+*
+* HOW TO USE
+* ----------
+*   Call the bounded functions where a size comes from outside, and check
+* their result: 0, or an <errno.h> code.
+*
+*     if (d_memcpy_s(buffer, sizeof(buffer), _input, _length) != 0)
+*     {
+*         // refused: buffer is cleared, or untouched for a bad pointer
+*     }
+*
+*     d_memset_s(key, sizeof(key), 0, sizeof(key));  // not optimized away
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/c/memory/dmemory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.03
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -62,18 +63,21 @@ TABLE OF CONTENTS
     ----------------------
 2.  MEMORY OPERATIONS
     -----------------
+    1.  Copying
+    2.  Duplicating
+    3.  Filling
 */
 
 #ifndef DJINTERP_C_MEMORY_DMEMORY_H
 #define DJINTERP_C_MEMORY_DMEMORY_H 1
 
 // std
-#include <errno.h>        // EINVAL, ERANGE, EOVERFLOW
+#include <errno.h>        // ERANGE, and EINVAL and EOVERFLOW if defined
 #include <stddef.h>       // size_t
 #include <stdlib.h>       // malloc
 #include <string.h>       // memcpy, memset
 // djinterp
-#include "../djinterp.h"  // D_EXTERN_C_BEGIN, D_NODISCARD
+#include "../djinterp.h"  // framework root
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
 
@@ -81,7 +85,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  ERROR CODES AND LIMITS
 //==============================================================================
-//   The bounded functions report failure through <errno.h>'s codes. This header
+// the bounded functions report failure through <errno.h>'s codes. This header
 // declares none of Annex K's names (errno_t, rsize_t, RSIZE_MAX): a typedef is
 // invisible to the preprocessor, so no header can tell whether the C library
 // already declared one, and declaring it twice is an error before C11 (macOS,
@@ -113,67 +117,128 @@ TABLE OF CONTENTS
 #endif  // RSIZE_MAX
 
 
+D_EXTERN_C_BEGIN
+
+
 //==============================================================================
 // 2.  MEMORY OPERATIONS
 //==============================================================================
 
-D_EXTERN_C_BEGIN
 
-// d_memcpy
-//   function: copies _amount bytes from _source to _destination, as memcpy;
-// returns _destination.
-void* d_memcpy(
+// 2.1    Copying
+//------------------------------------------------------------------------------
+/**
+ * @brief Copies bytes, as memcpy does, refusing a `NULL` pointer.
+ *
+ * @param[out] _destination  where the bytes go.
+ * @param[in]  _source       the bytes to copy.
+ * @param[in]  _amount       how many bytes.
+ * @pre the two regions do not overlap.
+ * @return `_destination`, or `NULL` when either pointer is `NULL`, and then
+ *         nothing is copied.
+ */
+void*
+d_memcpy(
     void*       _destination,
     const void* _source,
     size_t      _amount
 );
 
-// d_memcpy_s
-//   function: copies _amount bytes when they fit in _destination_size, as
-// Annex K's memcpy_s. Returns 0; EINVAL for a null pointer, a size above
-// D_MEMORY_RSIZE_MAX (nothing written) or regions that overlap; or ERANGE when
-// the copy does not fit. After any other failure with a destination, it is
-// cleared.
-int d_memcpy_s(
+/**
+ * @brief Copies bytes when they fit in the destination, as Annex K's
+ *        memcpy_s does.
+ *
+ * @note After a failure with a destination of an admissible size, the
+ *       destination is cleared, so it never holds part of a copy.
+ *
+ * @param[out] _destination       where the bytes go.
+ * @param[in]  _destination_size  its size in bytes.
+ * @param[in]  _source            the bytes to copy.
+ * @param[in]  _amount            how many bytes.
+ * @return 0; `EINVAL` for a `NULL` pointer, a size above D_MEMORY_RSIZE_MAX
+ *         (nothing written) or regions that overlap; or `ERANGE` when
+ *         `_amount` exceeds `_destination_size`.
+ */
+int
+d_memcpy_s(
     void*       _destination,
     size_t      _destination_size,
     const void* _source,
     size_t      _amount
 );
 
-// d_memdup
-//   function: a malloc'd copy of _size bytes of _source, which the caller
-// frees; NULL for a null _source or a failed allocation.
+// 2.2    Duplicating
+//------------------------------------------------------------------------------
+/**
+ * @brief Copies bytes into memory it allocates.
+ *
+ * @warning Allocates: the caller frees the copy with free.
+ *
+ * @param[in] _source  the bytes to copy.
+ * @param[in] _size    how many bytes.
+ * @return the copy, or `NULL` when `_source` is `NULL` or the allocation
+ *         fails.
+ */
 D_NODISCARD
-void* d_memdup(
+void*
+d_memdup(
     const void* _source,
     size_t      _size
 );
 
-// d_memdup_s
-//   function: d_memdup through d_memcpy_s; NULL as well for a zero _size or
-// one above D_MEMORY_RSIZE_MAX, which it refuses before allocating.
+/**
+ * @brief Copies bytes into memory it allocates, through d_memcpy_s.
+ *
+ * @warning Allocates: the caller frees the copy with free.
+ *
+ * @param[in] _source  the bytes to copy.
+ * @param[in] _size    how many bytes; not 0.
+ * @return the copy, or `NULL` when `_source` is `NULL`, when `_size` is 0 or
+ *         above D_MEMORY_RSIZE_MAX (refused before anything is allocated),
+ *         or when the allocation or the copy fails.
+ */
 D_NODISCARD
-void* d_memdup_s(
+void*
+d_memdup_s(
     const void* _source,
     size_t      _size
 );
 
-// d_memset
-//   function: sets _amount bytes of _ptr to _value, as memset; returns _ptr.
-void* d_memset(
+// 2.3    Filling
+//------------------------------------------------------------------------------
+/**
+ * @brief Fills bytes with a value, as memset does, refusing a `NULL`
+ *        pointer.
+ *
+ * @param[out] _ptr     the bytes to fill.
+ * @param[in]  _value   the value, converted to unsigned char.
+ * @param[in]  _amount  how many bytes.
+ * @return `_ptr`, or `NULL` when `_ptr` is `NULL`.
+ */
+void*
+d_memset(
     void*  _ptr,
     int    _value,
     size_t _amount
 );
 
-// d_memset_s
-//   function: sets the first min(_count, _destination_size) bytes of
-// _destination to _ch through volatile writes, which the compiler may not
-// remove, as Annex K's memset_s. Returns 0, or EINVAL for a null destination
-// or a size above D_MEMORY_RSIZE_MAX, or ERANGE when _count exceeds
-// _destination_size, after filling the whole destination.
-int d_memset_s(
+/**
+ * @brief Fills bytes through volatile writes, which the compiler may not
+ *        remove, as Annex K's memset_s does.
+ *
+ * @note Clear a secret with it: a memset of a buffer that is never read
+ *       again may be dropped as a dead store, and this fill may not.
+ *
+ * @param[out] _destination       the bytes to fill.
+ * @param[in]  _destination_size  their size in bytes.
+ * @param[in]  _ch                the value, converted to unsigned char.
+ * @param[in]  _count             how many bytes to fill.
+ * @return 0; `EINVAL` for a `NULL` destination or a size above
+ *         D_MEMORY_RSIZE_MAX, with nothing written; or `ERANGE` when `_count`
+ *         exceeds `_destination_size`, after the whole destination is filled.
+ */
+int
+d_memset_s(
     void*  _destination,
     size_t _destination_size,
     int    _ch,

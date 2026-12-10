@@ -61,8 +61,8 @@ NS_TESTING
 // dt names the framework entities.  These live in ::djinterp::test (opened by
 // test_defaults.hpp), NOT in ::djinterp::testing, which is the namespace the
 // SUITES live in and which encloses this line - aliasing dt to ::djinterp::
-// testing would alias it to itself and leave dt::module_spec unresolvable.
-// Declared unconditionally because the spec provider builds a dt::module_spec.
+// testing would alias it to itself and leave dt::DModuleSpec unresolvable.
+// Declared unconditionally because the spec provider builds a dt::DModuleSpec.
 namespace dt = ::djinterp::test;
 
 
@@ -104,8 +104,8 @@ struct DCnElementDynamic
 {
     using value_type = int;
 
-    static constexpr storage_kind strategy_storage_kind =
-        storage_kind::dynamic_storage;
+    static constexpr DStorageKind strategy_storage_kind =
+        DStorageKind::dynamic_storage;
     static constexpr bool         pointer_stable              = false;
     static constexpr bool         supports_individual_release = true;
 
@@ -126,8 +126,8 @@ struct DCnElementStaticMonotonic
 {
     using value_type = double;
 
-    static constexpr storage_kind strategy_storage_kind =
-        storage_kind::static_storage;
+    static constexpr DStorageKind strategy_storage_kind =
+        DStorageKind::static_storage;
     static constexpr bool         pointer_stable              = true;
     static constexpr bool         supports_individual_release = false;
 
@@ -244,15 +244,15 @@ bool tests_container_strategy_concepts();
 //   the suite as data: one block per section TU, one row per test, each row
 // carrying the address of its declaration and a descriptor of what it verifies.
 inline
-dt::module_spec container_memory_strategy_spec()
+dt::DModuleSpec container_memory_strategy_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_memory_strategy",
         "The container-shape to strategy binding: the shape detectors, "
         "strategy_resolver and the resolved type, the four-step "
         "precedence, kind inference, and the container concepts.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "container",
                 "The container-shape to strategy resolution binding.",
                 {

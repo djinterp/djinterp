@@ -305,55 +305,55 @@ bool tests_fold_map_over_seq_empty()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_fold_map_block()
+dt::DBlockSpec foldable_fold_map_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3 fold_map";
     block.descriptor =
         "map each element then combine over an explicit monoid";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sum of squares",
         "x->x*x then (+) from 0 gives 30",
         &tests_fold_map_sum_of_squares });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty returns identity",
         "identity (0 and 7) returned unchanged on empty",
         &tests_fold_map_empty_returns_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "string concat monoid",
         "digit map + concat yields \"123\"",
         &tests_fold_map_string_concat });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "length via const map",
         "map->1 then (+) counts elements",
         &tests_fold_map_length_via_const_map });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "csv join (non-trivial combine)",
         "comma-join yields \"1,2,3\"; acc is left operand",
         &tests_fold_map_csv_join });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "left-associated combine",
         "identity map + subtraction gives -6",
         &tests_fold_map_left_associated_noncommutative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single element",
         "map + combine applied once yields 6",
         &tests_fold_map_single_element });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "over seq fixture",
         "fold_map dispatches over seq<T>",
         &tests_fold_map_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty seq returns identity",
         "identity returned on empty seq<T>",
         &tests_fold_map_over_seq_empty });

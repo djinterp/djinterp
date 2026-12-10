@@ -63,7 +63,7 @@ namespace djinterp
 namespace cli
 {
 
-class program;
+class DProgram;
 
 }  // namespace cli
 }  // namespace djinterp
@@ -161,8 +161,8 @@ std::string window_host();
  *         window could not be opened or the screenshot not written.
  */
 int run_window(
-    ::djinterp::cli::program& _program,
-    const window_options&     _options
+    ::djinterp::cli::DProgram& _program,
+    const window_options&      _options
 );
 
 

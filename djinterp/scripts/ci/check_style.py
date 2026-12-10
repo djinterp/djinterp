@@ -38,7 +38,7 @@
 #     config/, under each root, since the module move of 2026.12.03)
 #     derives its tag and its guard from the place it had before the
 #     move (c/modules/<module>/, env/<module>/, ...), so that neither
-#     changed: [c][net], DJINTERP_C_NET_HTTP_HTTP_H
+#     changed: [c][net], DJINTERP_C_NET_HTTP_H
 #     R  an include of djinterp.h or djinterp.hpp whose comment is not
 #        "// framework root" (a source's own header says
 #        "// corresponding header")
@@ -94,7 +94,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 import argparse
 import collections

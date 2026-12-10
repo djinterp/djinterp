@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_identity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./functional_common_tests.h"
+#include "./functional_common_tests.h"                           // d_tests_functional_identity_transformer
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -22,18 +22,13 @@ size `*_context` holds.
   - no size (NULL context) refused, the output untouched
   - NULL input, NULL output, or both, refused
 */
-bool d_tests_functional_identity_transformer(
+bool
+d_tests_functional_identity_transformer(
     struct dj_test_suite* _suite
 )
 {
-    bool   all_passed;
-    bool   ran;
-    int    value;
-    int    output;
-    size_t size;
     double triple[3] = {1.5, -2.25, 3.0};
     double copy[4]   = {0.0, 0.0, 0.0, 9.0};
-    size_t triple_size;
 
     // validate parameter
     if (!_suite)
@@ -41,23 +36,30 @@ bool d_tests_functional_identity_transformer(
         return false;
     }
 
-    d_test_suite_test(_suite, "functional_identity_transformer");
+    d_test_suite_test(_suite,
+                      "functional_identity_transformer");
 
-    all_passed  = true;
-    value       = 42;
-    output      = 0;
-    size        = sizeof(int);
-    triple_size = sizeof(triple);
+    bool   all_passed  = true;
+    int    value       = 42;
+    size_t size        = sizeof(int);
+    size_t triple_size = sizeof(triple);
+
+    int output = 0;
 
     // --- test: an int, given its size ---
-    ran = d_functional_identity_transformer(&value, &output, &size);
+    bool ran = d_functional_identity_transformer(&value,
+                                                 &output,
+                                                 &size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: copies an int",
-                                   ran && (output == 42),
+                                   ( (ran) &&
+                                     (output == 42) ),
                                    "expected true and the value copied");
 
     // --- test: a larger element, and nothing past it ---
-    ran = d_functional_identity_transformer(triple, copy, &triple_size);
+    ran = d_functional_identity_transformer(triple,
+                                            copy,
+                                            &triple_size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: whole element",
                                    ran                &&
@@ -69,24 +71,33 @@ bool d_tests_functional_identity_transformer(
 
     // --- test: no size ---
     output = 7;
-    ran    = d_functional_identity_transformer(&value, &output, NULL);
+    ran    = d_functional_identity_transformer(&value,
+                                               &output,
+                                               NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: NULL context",
-                                   (!ran) && (output == 7),
+                                   ( (!ran) &&
+                                     (output == 7) ),
                                    "expected false, the output untouched");
 
     // --- test: missing ends ---
-    ran = d_functional_identity_transformer(NULL, &output, &size);
+    ran = d_functional_identity_transformer(NULL,
+                                            &output,
+                                            &size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: NULL input",
                                    !ran,
                                    "expected false when input is NULL");
-    ran = d_functional_identity_transformer(&value, NULL, &size);
+    ran = d_functional_identity_transformer(&value,
+                                            NULL,
+                                            &size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: NULL output",
                                    !ran,
                                    "expected false when output is NULL");
-    ran = d_functional_identity_transformer(NULL, NULL, &size);
+    ran = d_functional_identity_transformer(NULL,
+                                            NULL,
+                                            &size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: both NULL",
                                    !ran,
@@ -94,7 +105,6 @@ bool d_tests_functional_identity_transformer(
 
     return all_passed;
 }
-
 
 /*
 d_tests_functional_identity_predicate
@@ -105,13 +115,12 @@ d_tests_functional_identity_predicate
   - a NULL element is false
   - the context is ignored
 */
-bool d_tests_functional_identity_predicate(
+bool
+d_tests_functional_identity_predicate(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
     bool flags[2] = {true, false};
-    int  ctx;
 
     // validate parameter
     if (!_suite)
@@ -119,10 +128,11 @@ bool d_tests_functional_identity_predicate(
         return false;
     }
 
-    d_test_suite_test(_suite, "functional_identity_predicate");
+    d_test_suite_test(_suite,
+                      "functional_identity_predicate");
 
-    all_passed = true;
-    ctx        = 99;
+    bool all_passed = true;
+    int  ctx        = 99;
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_predicate: true element",

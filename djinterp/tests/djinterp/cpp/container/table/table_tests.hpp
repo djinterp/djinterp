@@ -44,7 +44,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #endif
 
 
@@ -238,16 +238,16 @@ bool tests_table_template();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::module_spec table_spec()
+dt::DModuleSpec table_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "table",
         "container/table/: the table base, the dynamic, fixed, static, keyed, "
         "sorted and constrained tables, metadata, and the declaration "
         "vocabulary (shape, layout, builder, options, model, parser, "
         "template).",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "base",
                 "table_base.hpp: the views, the cursors and the CRTP read-only "
                 "surface.",
@@ -271,7 +271,7 @@ dt::module_spec table_spec()
                       &tests_table_base_count_and_sortedness },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "table",
                 "table.hpp: the dynamic table.",
                 {
@@ -311,7 +311,7 @@ dt::module_spec table_spec()
                       &tests_table_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fixed",
                 "fixed_table.hpp: the fixed-shape mutable table.",
                 {
@@ -333,7 +333,7 @@ dt::module_spec table_spec()
                       &tests_fixed_table_serial },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "static",
                 "static_table.hpp: the compile-time read-only table.",
                 {
@@ -348,7 +348,7 @@ dt::module_spec table_spec()
                       &tests_static_table_serial },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "keyed",
                 "keyed_table.hpp: the record table kept in key order.",
                 {
@@ -372,7 +372,7 @@ dt::module_spec table_spec()
                       &tests_keyed_table_projection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "sorted",
                 "sorted_table.hpp: the table kept sorted on a key column.",
                 {
@@ -395,7 +395,7 @@ dt::module_spec table_spec()
                       &tests_sorted_table_erase },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "constrained",
                 "constrained_table.hpp: the row cap and the closed domain.",
                 {
@@ -413,7 +413,7 @@ dt::module_spec table_spec()
                       &tests_constrained_table_removal },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "metadata",
                 "table_metadata.hpp: headers, entries and conformance.",
                 {
@@ -428,7 +428,7 @@ dt::module_spec table_spec()
                       &tests_table_metadata_conformance },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "shape",
                 "table_shape.hpp (converted from test_table_shape.cpp).",
                 {
@@ -437,7 +437,7 @@ dt::module_spec table_spec()
                       &tests_table_shape },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "layout",
                 "table_layout.hpp (converted from test_table_layout.cpp).",
                 {
@@ -464,7 +464,7 @@ dt::module_spec table_spec()
                       &tests_table_layout_runtime },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "builder",
                 "table_builder.hpp (converted from test_table_builder.cpp).",
                 {
@@ -498,7 +498,7 @@ dt::module_spec table_spec()
                       &tests_table_builder_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transpose",
                 "table_builder.hpp, inverse declarations (converted from "
                 "test_table_transpose.cpp).",
@@ -525,7 +525,7 @@ dt::module_spec table_spec()
                       &tests_table_transpose_regression },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "builder options",
                 "table_builder.hpp with options (converted from "
                 "test_table_builder_options.cpp).",
@@ -535,7 +535,7 @@ dt::module_spec table_spec()
                       &tests_table_builder_options },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "options",
                 "table_options.hpp (converted from test_table_options.cpp).",
                 {
@@ -544,7 +544,7 @@ dt::module_spec table_spec()
                       &tests_table_options },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "option partition",
                 "table_options.hpp (converted from "
                 "test_table_option_partition.cpp).",
@@ -555,7 +555,7 @@ dt::module_spec table_spec()
                       &tests_table_option_partition },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "model",
                 "table_model.hpp (converted from test_table_model.cpp).",
                 {
@@ -567,7 +567,7 @@ dt::module_spec table_spec()
                       &tests_table_model_runtime },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parser",
                 "table_parser.hpp (converted from test_table_parser.cpp).",
                 {
@@ -576,7 +576,7 @@ dt::module_spec table_spec()
                       &tests_table_parser },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "template",
                 "table_template.hpp (converted from test_table_template.cpp).",
                 {

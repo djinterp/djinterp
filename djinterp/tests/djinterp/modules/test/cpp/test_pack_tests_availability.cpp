@@ -28,7 +28,7 @@ NS_TESTING
 bool tests_avail_pack_enabled()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     tp_set_pack(o, dt::DTestOutputPack::none);
     ok = D_TP_CHECK(!dt::pack_enabled(o)) && ok;
@@ -43,29 +43,29 @@ bool tests_avail_pack_enabled()
 }
 
 // tests_avail_codec_routing
-//   every test_compressor routes to codec_is_available<matching tag>.
+//   every DTestCompressor routes to codec_is_available<matching tag>.
 bool tests_avail_codec_routing()
 {
     bool ok = true;
     using namespace dj::codecs;
 
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::store)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::store)
                     == dj::codec_is_available<store>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::deflate)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::deflate)
                     == dj::codec_is_available<deflate>()) && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zlib)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::zlib)
                     == dj::codec_is_available<zlib>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::gzip)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::gzip)
                     == dj::codec_is_available<gzip>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::bzip2)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::bzip2)
                     == dj::codec_is_available<bzip2>())  && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::xz)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::xz)
                     == dj::codec_is_available<xz>())     && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zstd)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::zstd)
                     == dj::codec_is_available<zstd>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::lz4)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::lz4)
                     == dj::codec_is_available<lz4>())    && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::brotli)
+    ok = D_TP_CHECK(dt::report_codec_available(dt::DTestCompressor::brotli)
                     == dj::codec_is_available<brotli>()) && ok;
 
     return ok;
@@ -78,30 +78,30 @@ bool tests_avail_codec_default()
     bool ok = true;
 
     ok = D_TP_CHECK(!dt::report_codec_available(
-        static_cast<dt::test_compressor>(99))) && ok;
+        static_cast<dt::DTestCompressor>(99))) && ok;
 
     return ok;
 }
 
 // tests_avail_format_routing
-//   every test_archive_format routes to format_is_writable<matching tag>.
+//   every DTestArchiveFormat routes to format_is_writable<matching tag>.
 bool tests_avail_format_routing()
 {
     bool ok = true;
     using namespace dj::formats;
 
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::zip)
+    ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::zip)
                     == dj::format_is_writable<zip>())      && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar)
+    ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::tar)
                     == dj::format_is_writable<tar>())      && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar_gz)
+    ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::tar_gz)
                     == dj::format_is_writable<tar_gz>())   && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::gz)
+    ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::gz)
                     == dj::format_is_writable<gz>())       && ok;
     ok = D_TP_CHECK(
-        dt::report_format_available(dt::test_archive_format::sevenzip)
+        dt::report_format_available(dt::DTestArchiveFormat::sevenzip)
         == dj::format_is_writable<sevenzip>()) && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::rar)
+    ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::rar)
                     == dj::format_is_writable<rar>()) && ok;
 
     return ok;
@@ -114,7 +114,7 @@ bool tests_avail_format_default()
     bool ok = true;
 
     ok = D_TP_CHECK(!dt::report_format_available(
-        static_cast<dt::test_archive_format>(99))) && ok;
+        static_cast<dt::DTestArchiveFormat>(99))) && ok;
 
     return ok;
 }

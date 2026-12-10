@@ -43,7 +43,6 @@ namespace
 
 namespace kit = djinterp::cli;
 
-
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -52,10 +51,10 @@ namespace kit = djinterp::cli;
 //   variable: the directory the probe modules are in, as the runner said.
 std::string MODULES;
 
-// state
+// DState
 //   struct: what a command's work saw, for the case to read: the sheet it
 // was given, whether `--all` was, and how many times it ran.
-struct state
+struct DState
 {
     std::string sheet;
     bool        all;
@@ -68,21 +67,43 @@ struct state
 class DShowWork
 {
 public:
-    DShowWork(state* _state,
-              int    _status)
+    /**
+     * @brief Makes `show`'s work.
+     *
+     * @param[in,out] _state   the state the run is counted in.
+     * @param[in]     _status  the status to return.
+     *
+     * Keeps the state the run is counted in, and the status to return.
+     */
+    DShowWork(
+        DState* _state,
+        int     _status
+    )
         : m_state(_state),
           m_status(_status)
     {}
 
+    /**
+     * @brief Runs `show`: counts the run, and writes the sheet, `--all` if
+     *        given, and the command's path to the program's output sink.
+     *
+     * @param[in,out] _program  the program.
+     * @param[in]     _command  the command.
+     * @return the status it was made with.
+     *
+     * Counts the run, and writes the sheet, `--all` if given, and the command's
+     * path to the program's output sink, as `show` would; then returns the
+     * status it was made with.
+     */
     int operator()(
-        kit::program& _program,
-        kit::command  _command
+        kit::DProgram& _program,
+        kit::command   _command
     ) const
     {
-        const std::string line = "show " + m_state->sheet +
-                                 ((m_state->all) ? " --all" : "") + " at " +
-                                 _program.path_of(_command) + "\n";
-        const ::dj_pack_sink out = _program.kit().out;
+        const std::string    line = "show " + m_state->sheet +
+                                    ((m_state->all) ? " --all" : "") + " at " +
+                                    _program.path_of(_command) + "\n";
+        const ::dj_pack_sink out  = _program.kit().out;
 
         ++m_state->runs;
         (void)out.write(out.context,
@@ -93,8 +114,8 @@ public:
     }
 
 private:
-    state* m_state;
-    int    m_status;
+    DState* m_state;
+    int     m_status;
 };
 
 /**
@@ -106,10 +127,11 @@ private:
  * @param[in]     _status   what the work returns.
  * @return whether everything was made.
  */
-bool make_commands(
-    kit::program& _program,
-    state&        _state,
-    int           _status
+bool
+make_commands(
+    kit::DProgram& _program,
+    DState&        _state,
+    int            _status
 )
 {
     kit::command show  = _program.add_command("show",
@@ -151,13 +173,15 @@ bool make_commands(
  * @param[out]    _err      receives what it wrote to its error output.
  * @return the status it exits with; -1 when the line does not split.
  */
-int run_line(
-    kit::program& _program,
-    const char*   _line,
-    std::string&  _out,
-    std::string&  _err
+int
+run_line(
+    kit::DProgram& _program,
+    const char*    _line,
+    std::string&   _out,
+    std::string&   _err
 )
 {
+    // filled before it is read
     dj_tests_cli_words words;
 
     // a line the case should not hold
@@ -186,7 +210,8 @@ int run_line(
  * @param[in] _actual    what it is.
  * @return whether they are the same.
  */
-bool same(
+bool
+same(
     const char*        _tag,
     const char*        _what,
     const char*        _expected,
@@ -207,7 +232,8 @@ bool same(
  * @param[in] _prefix  what it must begin with.
  * @return `true` if it does.
  */
-bool starts(
+bool
+starts(
     const std::string& _text,
     const std::string& _prefix
 )
@@ -219,14 +245,14 @@ bool starts(
 
 }  // namespace
 
-
 /*
 d_tests_cli_cpp_modules
   The directory given, made absolute while the working directory is still
 the one it was given from, as the C suite makes it; or the runner's own,
 its file's name cut off.
 */
-void d_tests_cli_cpp_modules(
+void
+d_tests_cli_cpp_modules(
     const char* _directory
 )
 {
@@ -256,58 +282,62 @@ void d_tests_cli_cpp_modules(
     return;
 }
 
-
 //==============================================================================
 // 1.  THE PROGRAM
 //==============================================================================
 
 /*
 d_tests_cli_cpp_program
-  A program made, its commands' work run and its status passed on; the
-command the run reached and its path; output to streams; and the root's
-help, the kit's.
+  A program made, its commands' work run and its status passed on; the command
+the run reached and its path; output to streams; and the root's help, the kit's.
+  Tests the following:
+  - P01: the program, and its commands
+  - P02: the work run, its status passed on
 */
-bool d_tests_cli_cpp_program()
+bool
+d_tests_cli_cpp_program()
 {
-    kit::program program("prog",
-                         "1.2",
-                         "a probe of the kit's face",
-                         kit::program_flags::commands);
-    state        seen    = { std::string(), false, 0 };
-    std::string  out;
-    std::string  err;
-    bool         held    = D_TESTS_CLI_CHECK(
-                               (program.made())                       &&
-                               (std::strcmp(program.kit().name,
-                                            "prog") == 0)              &&
-                               (make_commands(program,
-                                              seen,
-                                              D_CLI_EXIT_NO)),
-                               "P01",
-                               "the program, and its commands");
-    const int    status  = run_line(program,
-                                    "prog show s.json --all",
-                                    out,
-                                    err);
+    kit::DProgram program("prog",
+                          "1.2",
+                          "a probe of the kit's face",
+                          kit::DProgramFlags::commands);
+    DState      seen   = { std::string(), false, 0 };
+    std::string out;
+    std::string err;
+    bool        held   = D_TESTS_CLI_CHECK(
+                             (program.made())           &&
+                             (std::strcmp(program.kit().name,
+                                          "prog") == 0) &&
+                             (make_commands(program,
+                                            seen,
+                                            D_CLI_EXIT_NO)),
+                             "P01",
+                             "the program, and its commands");
+    const int   status = run_line(program,
+                                  "prog show s.json --all",
+                                  out,
+                                  err);
 
-    held = D_TESTS_CLI_CHECK( (status == D_CLI_EXIT_NO)               &&
-                              (seen.runs == 1)                        &&
-                              (seen.sheet == "s.json")                &&
-                              (seen.all)                              &&
+    held = D_TESTS_CLI_CHECK( (status == D_CLI_EXIT_NO) &&
+                              (seen.runs == 1)          &&
+                              (seen.sheet == "s.json")  &&
+                              (seen.all)                &&
                               (program.path_of(program.reached()) ==
-                               "prog show")                           &&
+                               "prog show")             &&
                               (program.path_of(kit::command()) ==
                                "prog"),
-                              "P02",
-                              "the work run, its status passed on") && held;
-    held = same("P02",
-                "out",
-                "show s.json --all at prog show\n",
-                out) && held;
-    held = same("P02",
-                "err",
-                "",
-                err) && held;
+                             "P02",
+                             "the work run, its status passed on") && held;
+    held = ( (same("P02",
+                   "out",
+                   "show s.json --all at prog show\n",
+                   out)) &&
+             (held) );
+    held = ( (same("P02",
+                   "err",
+                   "",
+                   err)) &&
+             (held) );
 
     return held;
 }
@@ -315,46 +345,50 @@ bool d_tests_cli_cpp_program()
 /*
 d_tests_cli_cpp_halves
   parse_or_exit and dispatch, apart: a parse that goes on leaves the status
-alone, and dispatch runs the work; one that asks for help ends the run
-with 0 and the help on the output, a stream here.
+alone, and dispatch runs the work; one that asks for help ends the run with 0
+and the help on the output, a stream here.
+  Tests the following:
+  - H01: a parse that goes on, then the work
+  - H02: help asked: the run ends, help on the output
 */
-bool d_tests_cli_cpp_halves()
+bool
+d_tests_cli_cpp_halves()
 {
     static const char* const help[] = { "prog", "--help", D_NULLPTR };
     static const char* const work[] = { "prog", "group", "one", D_NULLPTR };
-    kit::program             program("prog",
-                                     "1.2",
-                                     "a probe of the kit's face",
-                                     kit::program_flags::commands);
-    state                    seen = { std::string(), false, 0 };
-    std::ostringstream       out;
-    std::ostringstream       err;
-    int                      exit_status = -1;
-    bool                     held = make_commands(program,
-                                                  seen,
-                                                  D_CLI_EXIT_OK);
+    kit::DProgram             program("prog",
+                                      "1.2",
+                                      "a probe of the kit's face",
+                                      kit::DProgramFlags::commands);
+    DState             seen        = { std::string(), false, 0 };
+    std::ostringstream out;
+    std::ostringstream err;
+    int                exit_status = -1;
+    bool               held        = make_commands(program,
+                                                   seen,
+                                                   D_CLI_EXIT_OK);
 
     program.output(out,
                    err);
     d_arg_formatter_set_line_width(
         &static_cast< ::dj_arg_parser&>(program).formatter,
         80u);
-    held = D_TESTS_CLI_CHECK( (held)                                  &&
+    held = D_TESTS_CLI_CHECK( (held)                                &&
                               (!program.parse_or_exit(3,
                                                       work,
-                                                      exit_status))   &&
-                              (exit_status == -1)                     &&
-                              (program.dispatch() == D_CLI_EXIT_OK)   &&
-                              (seen.runs == 1)                        &&
+                                                      exit_status)) &&
+                              (exit_status == -1)                   &&
+                              (program.dispatch() == D_CLI_EXIT_OK) &&
+                              (seen.runs == 1)                      &&
                               (program.path_of(program.reached()) ==
                                "prog group one"),
-                              "H01",
-                              "a parse that goes on, then the work");
+                             "H01",
+                             "a parse that goes on, then the work");
     out.str("");
     held = D_TESTS_CLI_CHECK( (program.parse_or_exit(2,
                                                      help,
-                                                     exit_status))    &&
-                              (exit_status == D_CLI_EXIT_OK)          &&
+                                                     exit_status))           &&
+                              (exit_status == D_CLI_EXIT_OK)                 &&
                               (starts(out.str(),
                                       D_TESTS_CLI_LAID(
                                           "Usage: prog [OPTION]... COMMAND "
@@ -364,8 +398,8 @@ bool d_tests_cli_cpp_halves()
                                           "\n"
                                           "prog [OPTIONS] [SUBCOMMAND]\n"))) &&
                               (err.str().empty()),
-                              "H02",
-                              "help asked: the run ends, help on the "
+                             "H02",
+                             "help asked: the run ends, help on the "
                               "output") && held;
 
     return held;
@@ -382,39 +416,40 @@ namespace
  *
  * @return whether it held.
  */
-bool styled_reports()
+bool
+styled_reports()
 {
-    kit::program program("prog",
-                         "1.2",
-                         "a probe of the kit's face",
-                         kit::program_flags::commands     |
-                         kit::program_flags::plain_errors |
-                         kit::program_flags::parser_help  |
-                         kit::program_flags::abbreviations);
-    state        seen   = { std::string(), false, 0 };
-    std::string  out;
-    std::string  err;
-    const bool   made   = make_commands(program,
-                                        seen,
-                                        D_CLI_EXIT_OK);
-    const int    status = run_line(program,
-                                   "prog frob",
-                                   out,
-                                   err);
+    kit::DProgram program("prog",
+                          "1.2",
+                          "a probe of the kit's face",
+                          kit::DProgramFlags::commands     |
+                          kit::DProgramFlags::plain_errors |
+                          kit::DProgramFlags::parser_help  |
+                          kit::DProgramFlags::abbreviations);
+    DState      seen   = { std::string(), false, 0 };
+    std::string out;
+    std::string err;
+    const bool  made   = make_commands(program,
+                                       seen,
+                                       D_CLI_EXIT_OK);
+    const int   status = run_line(program,
+                                  "prog frob",
+                                  out,
+                                  err);
 
-    program.report_at(kit::severity::error,
+    program.report_at(kit::DSeverity::error,
                       "a.txt",
                       2L,
                       5L,
                       "held");
-    program.report(kit::severity::warning,
+    program.report(kit::DSeverity::warning,
                    "kept");
 
-    bool held = D_TESTS_CLI_CHECK( (made) &&
+    bool held = D_TESTS_CLI_CHECK( (made)                         &&
                                    (status == D_CLI_EXIT_TROUBLE) &&
                                    (out.empty()),
-                                   "R02",
-                                   "a failure without its word") &&
+                                  "R02",
+                                  "a failure without its word") &&
                 same("R02",
                      "err",
                      "prog: 'frob' is not a command\n"
@@ -435,10 +470,10 @@ bool styled_reports()
                               (out.compare(0u,
                                            29u,
                                            "a probe of the kit's face\n\n\n"
-                                           "p") == 0)             &&
+                                           "p") == 0)          &&
                               (err.empty()),
-                              "R03",
-                              "help in the parser's own layout, asked for "
+                             "R03",
+                             "help in the parser's own layout, asked for "
                               "by a prefix") && held;
 
     return held;
@@ -448,54 +483,59 @@ bool styled_reports()
 
 /*
 d_tests_cli_cpp_reports
-  The reports with a message given whole: `%` written as it is, a NUL
-ending it; the ending reports' trouble; and a program made to say its
-errors without their word, to keep the parser's help, and to take a
-prefix for a long name.
+  The reports with a message given whole: `%` written as it is, a NUL ending it;
+the ending reports' trouble; and a program made to say its errors without
+their word, to keep the parser's help, and to take a prefix for a long name.
+  Tests the following:
+  - R01: the reports, and the ending reports' trouble
+  - R02: a failure said without its word
+  - R03: help in the parser's own layout, asked for by a prefix
 */
-bool d_tests_cli_cpp_reports()
+bool
+d_tests_cli_cpp_reports()
 {
-    kit::program program("prog",
-                         "1.2",
-                         "a probe of the kit's face",
-                         kit::program_flags::commands);
-    state        seen = { std::string(), false, 0 };
-    std::string  out;
-    std::string  err;
-    const bool   made = make_commands(program,
-                                      seen,
-                                      D_CLI_EXIT_OK);
+    kit::DProgram program("prog",
+                          "1.2",
+                          "a probe of the kit's face",
+                          kit::DProgramFlags::commands);
+    DState      seen = { std::string(), false, 0 };
+    std::string out;
+    std::string err;
+    const bool  made = make_commands(program,
+                                     seen,
+                                     D_CLI_EXIT_OK);
 
     program.output(kit::string_sink(out),
                    kit::string_sink(err));
-    program.report(kit::severity::warning,
+    program.report(kit::DSeverity::warning,
                    "100% %s %d");
-    program.report_at(kit::severity::error,
+    program.report_at(kit::DSeverity::error,
                       "a.txt",
                       2L,
                       5L,
-                      std::string("held\0cut", 8u));
+                      std::string("held\0cut",
+                                  8u));
     program.note(0,
                  "a note at the default level");
     program.note(1,
                  "a note at -v, not written");
 
     const bool ended = ( (program.usage_error("no %s") ==
-                          D_CLI_EXIT_TROUBLE)                         &&
+                          D_CLI_EXIT_TROUBLE) &&
                          (program.usage_error(program.add_command("x",
                                                                   "x"),
                                               "--x: bad") ==
-                          D_CLI_EXIT_TROUBLE)                         &&
+                          D_CLI_EXIT_TROUBLE) &&
                          (program.file_error("read",
                                              "-",
                                              ENOENT) ==
                           D_CLI_EXIT_TROUBLE) );
 
-    return D_TESTS_CLI_CHECK( (made) &&
+    return D_TESTS_CLI_CHECK( (made)  &&
                               (ended) &&
                               (out.empty()),
-                              "R01",
-                              "the reports, and the ending reports' "
+                             "R01",
+                             "the reports, and the ending reports' "
                               "trouble") &&
            same("R01",
                 "err",
@@ -512,7 +552,6 @@ bool d_tests_cli_cpp_reports()
            styled_reports();
 }
 
-
 //==============================================================================
 // 2.  EXCEPTIONS
 //==============================================================================
@@ -528,23 +567,46 @@ namespace
 class DThrownWork
 {
 public:
-    explicit DThrownWork(int _kind)
+    /**
+     * @brief Makes a work that throws.
+     *
+     * @param[in] _kind  which exception: 0, 1, or anything else.
+     *
+     * Keeps which exception to throw: 0, 1, or anything else.
+     */
+    explicit
+    DThrownWork(
+        int _kind
+    )
         : m_kind(_kind)
     {}
 
+    /**
+     * @brief Throws a std::runtime_error with words for 0, a std::bad_alloc for
+     *        1, and an int, of no standard type, for anything else.
+     *
+     * @param[in,out] _program  the program.
+     * @param[in]     _command  the command.
+     * @return nothing: it always throws.
+     *
+     * Throws a std::runtime_error with words for 0, a std::bad_alloc for 1, and
+     * an int, of no standard type, for anything else.
+     */
     int operator()(
-        kit::program& _program,
-        kit::command  _command
+        kit::DProgram& _program,
+        kit::command   _command
     ) const
     {
         (void)_program;
         (void)_command;
 
+        // 0: a std::runtime_error, with words
         if (m_kind == 0)
         {
             throw std::runtime_error("the sheet broke");
         }
 
+        // 1: std::bad_alloc
         if (m_kind == 1)
         {
             throw std::bad_alloc();
@@ -566,18 +628,19 @@ private:
  * @param[in] _said  what the program must say.
  * @return whether it held.
  */
-bool thrown_case(
+bool
+thrown_case(
     const char* _tag,
     int         _kind,
     const char* _said
 )
 {
-    kit::program program("prog",
-                         "1.2",
-                         "a probe of the kit's face",
-                         kit::program_flags::commands);
-    std::string  out;
-    std::string  err;
+    kit::DProgram program("prog",
+                          "1.2",
+                          "a probe of the kit's face",
+                          kit::DProgramFlags::commands);
+    std::string out;
+    std::string err;
 
     (void)program.add_command("throw",
                               "throw something",
@@ -590,8 +653,8 @@ bool thrown_case(
 
     return D_TESTS_CLI_CHECK( (status == D_CLI_EXIT_TROUBLE) &&
                               (out.empty()),
-                              _tag,
-                              "an exception the work let out is trouble") &&
+                             _tag,
+                             "an exception the work let out is trouble") &&
            same(_tag,
                 "err",
                 _said,
@@ -602,28 +665,33 @@ bool thrown_case(
 
 /*
 d_tests_cli_cpp_exceptions
-  Each kind of exception a command's work lets out, said as the program's
-error.
+  Each kind of exception a command's work lets out, said as the program's error.
+  Tests the following:
+  - T01: a std::exception's words
+  - T02: std::bad_alloc, said as out of memory
+  - T03: an exception of no standard type, said as one
 */
-bool d_tests_cli_cpp_exceptions()
+bool
+d_tests_cli_cpp_exceptions()
 {
     bool held = thrown_case("T01",
                             0,
                             "prog: error: the sheet broke\n");
 
-    held = thrown_case("T02",
-                       1,
-                       "prog: error: out of memory\n") && held;
-    held = thrown_case("T03",
-                       2,
-                       "prog: error: the command ended with an exception "
-                       "of no standard type\n") && held;
+    held = ( (thrown_case("T02",
+                          1,
+                          "prog: error: out of memory\n")) &&
+             (held) );
+    held = ( (thrown_case("T03",
+                          2,
+                          "prog: error: the command ended with an exception "
+                        "of no standard type\n")) &&
+             (held) );
 
     return held;
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CPP_CATCH
-
 
 //==============================================================================
 // 3.  LAMBDAS
@@ -635,25 +703,29 @@ bool d_tests_cli_cpp_exceptions()
 d_tests_cli_cpp_lambdas
   A command's work and the root's as lambdas, their captures kept with the
 program and freed with it.
+  Tests the following:
+  - L01: the root's work, a lambda: run once, its capture changed, its status
+    passed on
 */
-bool d_tests_cli_cpp_lambdas()
+bool
+d_tests_cli_cpp_lambdas()
 {
     std::string out;
     std::string err;
-    int         ran   = 0;
+    int         ran    = 0;
     std::string named;
     int         status = -1;
 
     {
-        kit::program program("prog",
-                             "1.2",
-                             "a probe of the kit's face");
+        kit::DProgram program("prog",
+                              "1.2",
+                              "a probe of the kit's face");
 
         program.add_option("NAME",
                            named,
                            "a name");
         program.set_main(
-            [&ran](kit::program& _program, kit::command)
+            [&ran](kit::DProgram& _program, kit::command)
             {
                 ++ran;
 
@@ -667,16 +739,15 @@ bool d_tests_cli_cpp_lambdas()
     }
 
     return D_TESTS_CLI_CHECK( (status == D_CLI_EXIT_NO) &&
-                              (ran == 1)                 &&
-                              (named == "somebody")      &&
-                              (out.empty())              &&
+                              (ran == 1)                &&
+                              (named == "somebody")     &&
+                              (out.empty())             &&
                               (err.empty()),
-                              "L01",
-                              "the root's work, a lambda");
+                             "L01",
+                             "the root's work, a lambda");
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 //==============================================================================
 // 4.  A MODULE'S PROGRAM
@@ -684,15 +755,19 @@ bool d_tests_cli_cpp_lambdas()
 
 /*
 d_tests_cli_cpp_module_side
-  A program made from its host: named and versioned as the host, its usage
-under the host's command, its verbosity counting from the host's and its
-colour the host's until its own `--color`.
+  A program made from its host: named and versioned as the host, its usage under
+the host's command, its verbosity counting from the host's and its colour the
+host's until its own `--color`.
+  Tests the following:
+  - M01: a module's program, from its host
 */
-bool d_tests_cli_cpp_module_side()
+bool
+d_tests_cli_cpp_module_side()
 {
+    // filled before it is read
     ::dj_cli_plugin_host host;
-    std::string         out;
-    std::string         err;
+    std::string          out;
+    std::string          err;
 
     std::memset(&host,
                 0,
@@ -705,21 +780,21 @@ bool d_tests_cli_cpp_module_side()
     host.verbosity = 1;
     host.colour    = D_CLI_COLOUR_NEVER;
 
-    kit::program module(host,
-                        "a module's program");
-    const bool   made   = ( (module.made())                          &&
-                            (std::strcmp(module.kit().version,
-                                         "1.2") == 0)                 &&
-                            (module.verbosity() == 1) );
-    const int    status = run_line(module,
-                                   "prog-gui -v --help",
-                                   out,
-                                   err);
+    kit::DProgram module(host,
+                         "a module's program");
+    const bool made   = ( (module.made())           &&
+                          (std::strcmp(module.kit().version,
+                                       "1.2") == 0) &&
+                          (module.verbosity() == 1) );
+    const int  status = run_line(module,
+                                 "prog-gui -v --help",
+                                 out,
+                                 err);
 
     return D_TESTS_CLI_CHECK( (made)                                  &&
                               (status == D_CLI_EXIT_OK)               &&
                               (module.verbosity() == 2)               &&
-                              (!module.coloured(kit::stream::error))   &&
+                              (!module.coloured(kit::DStream::error)) &&
                               (starts(out,
                                       D_TESTS_CLI_LAID(
                                           "Usage: prog gui [OPTION]...\n"
@@ -727,12 +802,11 @@ bool d_tests_cli_cpp_module_side()
                                           "a module's program\n"
                                           "\n"
                                           "\n"
-                                          "prog gui [OPTIONS]\n")))     &&
+                                          "prog gui [OPTIONS]\n")))   &&
                               (err.empty()),
-                              "M01",
-                              "a module's program, from its host");
+                             "M01",
+                             "a module's program, from its host");
 }
-
 
 //==============================================================================
 // 5.  FILES
@@ -750,15 +824,16 @@ namespace
  * @param[in,out] _files  the scratch directory the case runs in.
  * @return whether every check held.
  */
-bool named_operands(
+bool
+named_operands(
     dj_tests_arg_files& _files
 )
 {
-    kit::program program("prog",
-                         "1.2");
-    std::string  out;
-    std::string  err;
-    std::string  name("untouched");
+    kit::DProgram program("prog",
+                          "1.2");
+    std::string out;
+    std::string err;
+    std::string name("untouched");
 
     program.output(kit::string_sink(out),
                    kit::string_sink(err));
@@ -768,14 +843,14 @@ bool named_operands(
                                         "example:uart_cr",
                                         "example",
                                         "the built-in example",
-                                        name).ok())          &&
-                    (name == "uart_cr")                      &&
+                                        name).ok()) &&
+                    (name == "uart_cr")             &&
                     (kit::named_operand(program,
                                         std::string("bytes.bin"),
                                         "example",
                                         "the built-in example",
-                                        name).ok())          &&
-                    (name.empty())                           &&
+                                        name).ok()) &&
+                    (name.empty())                  &&
                     (err.empty()),
                     "F03",
                     "a named operand, and a file's name");
@@ -784,54 +859,63 @@ bool named_operands(
     held = D_TESTS_CLI_CHECK(
                (d_tests_arg_files_file(&_files,
                                        "example:x",
-                                       "a file\n"))          &&
+                                       "a file\n")) &&
                (kit::named_operand(program,
                                    "example:x",
                                    "example",
                                    "the built-in example",
-                                   name).ok())               &&
+                                   name).ok())      &&
                (name == "x"),
                "F04",
                "a named operand that is a file's name too") && held;
-    held = same("F04",
-                "err",
-                "prog: warning: 'example:x' is the built-in example; the "
-                "file is './example:x'\n",
-                err) && held;
+    held = ( (same("F04",
+                   "err",
+                   "prog: warning: 'example:x' is the built-in example; the "
+                 "file is './example:x'\n",
+                   err)) &&
+             (held) );
 #else
     (void)_files;
 #endif
 
-    return held && (out.empty());
+    return ( (held) &&
+             (out.empty()) );
 }
 
 }  // namespace
 
-
 /*
 d_tests_cli_cpp_files
-  The enumerations are the C values; `-` alone is standard; a file written
-and read back with std::string, its bytes as they are; a file not there
-leaves the string as it was; and a named operand, read through the face.
+  The enumerations are the C values; `-` alone is standard; a file written and
+read back with std::string, its bytes as they are; a file not there leaves the
+string as it was; and a named operand, read through the face.
+  Tests the following:
+  - F01: the vocabulary, and the streams
+  - F02: a file written and read back, in a scratch directory
+  - F03: a named operand, and a file's name
+  - F04: a named operand that is a file's name too
 */
-bool d_tests_cli_cpp_files()
+bool
+d_tests_cli_cpp_files()
 {
+    // filled before it is read
     dj_tests_arg_files files;
-    const std::string bytes("a\0b\r\n\xff", 6u);
-    std::string       read("untouched");
-    bool              held = D_TESTS_CLI_CHECK(
-                                 (static_cast<int>(kit::stream::error) ==
-                                  static_cast<int>(D_CLI_STREAM_ERROR)) &&
-                                 (static_cast<int>(kit::colour::automatic) ==
-                                  static_cast<int>(D_CLI_COLOUR_AUTO)) &&
-                                 (kit::is_standard("-"))              &&
-                                 (!kit::is_standard("--"))            &&
-                                 (kit::output_sink().write != D_NULLPTR) &&
-                                 (kit::error_sink().write != D_NULLPTR)  &&
-                                 (!kit::colour_wanted(kit::stream::output,
-                                                      kit::colour::never)),
-                                 "F01",
-                                 "the vocabulary, and the streams");
+    const std::string bytes("a\0b\r\n\xff",
+                            6u);
+    std::string read("untouched");
+    bool        held = D_TESTS_CLI_CHECK(
+                           (static_cast<int>(kit::DStream::error) ==
+                            static_cast<int>(D_CLI_STREAM_ERROR))  &&
+                           (static_cast<int>(kit::DColour::automatic) ==
+                            static_cast<int>(D_CLI_COLOUR_AUTO))   &&
+                           (kit::is_standard("-"))                 &&
+                           (!kit::is_standard("--"))               &&
+                           (kit::output_sink().write != D_NULLPTR) &&
+                           (kit::error_sink().write != D_NULLPTR)  &&
+                           (!kit::colour_wanted(kit::DStream::output,
+                                                kit::DColour::never)),
+                           "F01",
+                           "the vocabulary, and the streams");
 
     // a scratch directory for the files
     if (!D_TESTS_CLI_CHECK(d_tests_arg_files_enter(&files),
@@ -842,23 +926,23 @@ bool d_tests_cli_cpp_files()
     }
 
     held = D_TESTS_CLI_CHECK( (kit::read_file("missing.txt",
-                                              read) == ENOENT)        &&
-                              (read == "untouched")                   &&
+                                              read) == ENOENT) &&
+                              (read == "untouched")            &&
                               (kit::write_file("bytes.bin",
-                                               bytes) == 0)           &&
+                                               bytes) == 0)    &&
                               (kit::read_file("bytes.bin",
-                                              read) == 0)             &&
+                                              read) == 0)      &&
                               (read == bytes),
-                              "F02",
-                              "a file written and read back") && held;
-    held = named_operands(files) && held;
+                             "F02",
+                             "a file written and read back") && held;
+    held = ( (named_operands(files)) &&
+             (held) );
 
     (void)std::remove("bytes.bin");
     d_tests_arg_files_leave(&files);
 
     return held;
 }
-
 
 //==============================================================================
 // 6.  EDITS
@@ -874,17 +958,41 @@ namespace
 class DEditWork
 {
 public:
-    DEditWork(const kit::edit*         _edit,
-              const std::string*       _file,
-              kit::edit_place::value*  _place)
+    /**
+     * @brief Makes an edit's work.
+     *
+     * @param[in]  _edit   the edit.
+     * @param[in]  _file   the string the operand is bound to.
+     * @param[out] _place  receives where the edit went.
+     *
+     * Keeps the edit, the string the operand is bound to, and where to say the
+     * edit went.
+     */
+    DEditWork(
+        const kit::DEdit*       _edit,
+        const std::string*      _file,
+        kit::DEditPlace::value* _place
+    )
         : m_edit(_edit),
           m_file(_file),
           m_place(_place)
     {}
 
+    /**
+     * @brief Reads the file the operand names, adds `three` after its last
+     *        line, and writes it where the edit sends it.
+     *
+     * @param[in,out] _program  the program.
+     * @param[in]     _command  the command.
+     * @return the edit's status; a file error for a file it cannot read.
+     *
+     * Reads the file the operand names, adds `three` after its last line, and
+     * writes it where the edit sends it, keeping where that was; a file it
+     * cannot read is a file error.
+     */
     int operator()(
-        kit::program& _program,
-        kit::command  _command
+        kit::DProgram& _program,
+        kit::command   _command
     ) const
     {
         std::string text;
@@ -902,9 +1010,9 @@ public:
     }
 
 private:
-    const kit::edit*        m_edit;
+    const kit::DEdit*       m_edit;
     const std::string*      m_file;
-    kit::edit_place::value* m_place;
+    kit::DEditPlace::value* m_place;
 };
 
 /**
@@ -916,22 +1024,23 @@ private:
  * @param[out]    _file     the string the operand is read into.
  * @return whether each was made.
  */
-bool edit_made(
-    kit::program& _program,
-    kit::command  _add,
-    kit::edit&    _edit,
-    std::string&  _file
+bool
+edit_made(
+    kit::DProgram& _program,
+    kit::command   _add,
+    kit::DEdit&    _edit,
+    std::string&   _file
 )
 {
-    return (_add.valid())                         &&
-           (_edit.add_operand(_program,
-                              _add,
-                              "FILE",
-                              "the file",
-                              _file).valid())     &&
-           (_edit.add_options(_program,
-                              _add,
-                              "the file").ok());
+    return ( (_add.valid())                     &&
+             (_edit.add_operand(_program,
+                                _add,
+                                "FILE",
+                                "the file",
+                                _file).valid()) &&
+             (_edit.add_options(_program,
+                                _add,
+                                "the file").ok()) );
 }
 
 /**
@@ -940,94 +1049,112 @@ bool edit_made(
  *        program wrote, and what the file holds after.
  *
  * @param[in] _tag    the case's tag.
- * @param[in] _flags  the program's flags, beside program_flags::commands.
+ * @param[in] _flags  the program's flags, beside DProgramFlags::commands.
  * @param[in] _line   the command line.
  * @param[in] _place  where the result should go.
  * @param[in] _out    what the program should write to its output.
  * @param[in] _notes  what `notes.txt` should hold after.
  * @return whether everything was as the case says.
  */
-bool edit_case(
+bool
+edit_case(
     const char*            _tag,
     re_std::uint32_t       _flags,
     const char*            _line,
-    kit::edit_place::value _place,
+    kit::DEditPlace::value _place,
     const char*            _out,
     const char*            _notes
 )
 {
-    kit::edit              edit;
+    kit::DEdit             edit;
     std::string            file;
     std::string            out;
     std::string            err;
-    kit::edit_place::value place = kit::edit_place::back;
-    kit::program           program("prog",
-                                   "1.2",
-                                   "",
-                                   kit::program_flags::commands | _flags);
-    kit::command           add   = program.add_command(
-                                       "add",
-                                       "add a line to a file",
-                                       DEditWork(&edit,
-                                                 &file,
-                                                 &place));
-    bool                   held  = D_TESTS_CLI_CHECK(
-                                       (edit_made(program, add, edit, file)) &&
-                                       (d_tests_cli_file_write("notes.txt",
-                                                               "one\n",
-                                                               4u)),
-                                       _tag,
-                                       "the program could not be made");
+    kit::DEditPlace::value place = kit::DEditPlace::back;
+    kit::DProgram           program("prog",
+                                    "1.2",
+                                    "",
+                                    kit::DProgramFlags::commands | _flags);
+    kit::command add  = program.add_command("add",
+                                            "add a line to a file",
+                                            DEditWork(&edit,
+                                                      &file,
+                                                      &place));
+    bool         held = D_TESTS_CLI_CHECK(
+                            (edit_made(program,
+                                       add,
+                                       edit,
+                                       file)) &&
+                            (d_tests_cli_file_write("notes.txt",
+                                                    "one\n",
+                                                    4u)),
+                            _tag,
+                            "the program could not be made");
 
-    held = (held) &&
-           (D_TESTS_CLI_CHECK( (run_line(program, _line, out, err) ==
-                                D_CLI_EXIT_OK)                         &&
-                               (file == "notes.txt")                   &&
-                               (place == _place),
-                               _tag,
-                               "the run, the operand or the place"));
+    held = ( (held) &&
+             (D_TESTS_CLI_CHECK( (run_line(program,
+                                           _line,
+                                           out,
+                                           err) ==
+                                  D_CLI_EXIT_OK)       &&
+                                 (file == "notes.txt") &&
+                                 (place == _place),
+                                _tag,
+                                "the run, the operand or the place")) );
 
-    return (held)                       &&
-           (same(_tag, "out", _out, out)) &&
-           (same(_tag, "err", "", err))   &&
-           (D_TESTS_CLI_CHECK(d_tests_cli_file_holds("notes.txt",
-                                                     _notes,
-                                                     std::strlen(_notes)),
-                              _tag,
-                              "notes.txt holds what it should"));
+    return ( (held)      &&
+             (same(_tag,
+                   "out",
+                   _out,
+                   out)) &&
+             (same(_tag,
+                   "err",
+                   "",
+                   err)) &&
+             (D_TESTS_CLI_CHECK(d_tests_cli_file_holds("notes.txt",
+                                                       _notes,
+                                                       std::strlen(_notes)),
+                                _tag,
+                                "notes.txt holds what it should")) );
 }
 
 }  // namespace
 
-
 /*
 d_tests_cli_cpp_edits
-  The places are the C values and a new edit holds nothing; then, in a
-scratch directory, A writes the file back and B writes standard output,
-and writes it back with `-i`; and a dry run, which A answers with nothing
-written.
+  The places are the C values and a new edit holds nothing; then, in a scratch
+directory, A writes the file back and B writes standard output, and writes it
+back with `-i`; and a dry run, which A answers with nothing written.
+  Tests the following:
+  - D01: the vocabulary, and an edit made empty
+  - D02: A writes the file back
+  - D03: B writes standard output
+  - D04: B writes the file back with `-i`
+  - D05: a dry run, with nothing written
 */
-bool d_tests_cli_cpp_edits()
+bool
+d_tests_cli_cpp_edits()
 {
+    // filled before it is read
     dj_tests_arg_files files;
-    const kit::edit   none;
-    bool              held = D_TESTS_CLI_CHECK(
-                                 (static_cast<int>(kit::edit_place::back) ==
-                                  static_cast<int>(D_CLI_EDIT_BACK))     &&
-                                 (static_cast<int>(kit::edit_place::out) ==
-                                  static_cast<int>(D_CLI_EDIT_OUT))      &&
-                                 (static_cast<int>(kit::edit_place::output) ==
-                                  static_cast<int>(D_CLI_EDIT_OUTPUT))   &&
-                                 (static_cast<re_std::uint32_t>(
-                                      kit::program_flags::edits_to_output) ==
-                                  D_CLI_PROGRAM_EDITS_TO_OUTPUT)         &&
-                                 (none.record().operand == D_NULLPTR)    &&
-                                 (none.record().out == D_NULLPTR)        &&
-                                 (none.record().dry_run == D_NULLPTR)    &&
-                                 (none.record().in_place == D_NULLPTR)   &&
-                                 (!none.dry_run()),
-                                 "D01",
-                                 "the vocabulary, and an edit made empty");
+    const kit::DEdit   none;
+    bool               held = D_TESTS_CLI_CHECK(
+                                  (static_cast<int>(kit::DEditPlace::back) ==
+                                   static_cast<int>(D_CLI_EDIT_BACK))   &&
+                                  (static_cast<int>(kit::DEditPlace::out) ==
+                                   static_cast<int>(D_CLI_EDIT_OUT))    &&
+                                  (static_cast<int>(kit::DEditPlace::output) ==
+                                   static_cast<int>(D_CLI_EDIT_OUTPUT)) &&
+                                  (static_cast<re_std::uint32_t>(
+                                       kit::DProgramFlags::edits_to_output) ==
+                                   D_CLI_PROGRAM_EDITS_TO_OUTPUT)       &&
+                                  (none.record().operand == D_NULLPTR)  &&
+                                  (none.record().out == D_NULLPTR)      &&
+                                  (none.record().dry_run == D_NULLPTR)  &&
+                                  (none.record().in_place == D_NULLPTR) &&
+                                  (!none.dry_run()),
+                                  "D01",
+                                  "the vocabulary, and an edit made empty");
 
     // a scratch directory for the file
     if (!D_TESTS_CLI_CHECK(d_tests_arg_files_enter(&files),
@@ -1037,30 +1164,34 @@ bool d_tests_cli_cpp_edits()
         return false;
     }
 
-    held = edit_case("D02",
-                     0u,
-                     "prog add notes.txt",
-                     kit::edit_place::back,
-                     "",
-                     "one\nthree\n") && held;
-    held = edit_case("D03",
-                     kit::program_flags::edits_to_output,
-                     "prog add notes.txt",
-                     kit::edit_place::output,
-                     "one\nthree\n",
-                     "one\n") && held;
-    held = edit_case("D04",
-                     kit::program_flags::edits_to_output,
-                     "prog add notes.txt -i",
-                     kit::edit_place::back,
-                     "",
-                     "one\nthree\n") && held;
-    held = edit_case("D05",
-                     0u,
-                     "prog add notes.txt -n",
-                     kit::edit_place::back,
-                     "",
-                     "one\n") && held;
+    held = ( (edit_case("D02",
+                        0u,
+                        "prog add notes.txt",
+                        kit::DEditPlace::back,
+                        "",
+                        "one\nthree\n")) &&
+             (held) );
+    held = ( (edit_case("D03",
+                        kit::DProgramFlags::edits_to_output,
+                        "prog add notes.txt",
+                        kit::DEditPlace::output,
+                        "one\nthree\n",
+                        "one\n")) &&
+             (held) );
+    held = ( (edit_case("D04",
+                        kit::DProgramFlags::edits_to_output,
+                        "prog add notes.txt -i",
+                        kit::DEditPlace::back,
+                        "",
+                        "one\nthree\n")) &&
+             (held) );
+    held = ( (edit_case("D05",
+                        0u,
+                        "prog add notes.txt -n",
+                        kit::DEditPlace::back,
+                        "",
+                        "one\n")) &&
+             (held) );
 
     (void)std::remove("notes.txt");
     d_tests_arg_files_leave(&files);
@@ -1068,20 +1199,26 @@ bool d_tests_cli_cpp_edits()
     return held;
 }
 
-
 //==============================================================================
 // 7.  PLUGINS
 //==============================================================================
 
 /*
 d_tests_cli_cpp_plugins
-  The runner's file; a module found along the list; PROBE loaded and held,
-then OTHER refused with why and nothing held; the module unloaded by the
-destructor; and a run's settings - where it looks first, what it does with
-a module of another version - kept in the C record as the C calls keep
-them.
+  The runner's file; a module found along the list; PROBE loaded and held, then
+OTHER refused with why and nothing held; the module unloaded by the destructor;
+and a run's settings - where it looks first, what it does with a module of
+another version - kept in the C record as the C calls keep them.
+  Tests the following:
+  - G01: the runner's own file
+  - G02: a module found along the list
+  - G05: a run's settings, as the C record keeps them
+  - G06: a privileged run's say, until the settings are made
+  - G03: PROBE loaded and held
+  - G04: OTHER refused, and why
 */
-bool d_tests_cli_cpp_plugins()
+bool
+d_tests_cli_cpp_plugins()
 {
     const std::string suffix(D_ENV_CLI_MODULE_SUFFIX);
     std::string       executable;
@@ -1102,49 +1239,49 @@ bool d_tests_cli_cpp_plugins()
                                                 "probe",
                                                 "",
                                                 found,
-                                                searched).ok())       &&
+                                                searched).ok()) &&
                               (found == MODULES +
                                         D_ENV_CLI_PATH_SEPARATOR +
-                                        "prog-probe" + suffix)        &&
+                                        "prog-probe" + suffix)  &&
                               (searched == MODULES + "\n"),
-                              "G02",
-                              "a module found along the list") && held;
+                             "G02",
+                             "a module found along the list") && held;
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              D_NULLPTR);
 #else
     found = MODULES + D_ENV_CLI_PATH_SEPARATOR + "prog-probe" + suffix;
 #endif
 
-    kit::program told("prog",
-                      "1.2");
+    kit::DProgram told("prog",
+                       "1.2");
 
-    held = D_TESTS_CLI_CHECK( (told.plugin_path(MODULES).ok())             &&
-                              (told.kit().plugin_path != D_NULLPTR)        &&
-                              (MODULES == told.kit().plugin_path)          &&
+    held = D_TESTS_CLI_CHECK( (told.plugin_path(MODULES).ok())           &&
+                              (told.kit().plugin_path != D_NULLPTR)      &&
+                              (MODULES == told.kit().plugin_path)        &&
                               (&told.plugin_versions(
-                                   kit::plugin_versions::warn) == &told)   &&
+                                   kit::DPluginVersions::warn) == &told) &&
                               (told.kit().plugin_versions ==
                                static_cast<int>(
-                                   D_CLI_PLUGIN_VERSIONS_WARN))            &&
-                              (told.plugin_path("").ok())                  &&
+                                   D_CLI_PLUGIN_VERSIONS_WARN))          &&
+                              (told.plugin_path("").ok())                &&
                               (told.kit().plugin_path == D_NULLPTR),
-                              "G05",
-                              "a run's settings, as the C record keeps "
+                             "G05",
+                             "a run's settings, as the C record keeps "
                               "them") && held;
 
 #if RE_STD_HAS_INT64
     // a privileged run's say, taken until the settings are made
     d_cli_settings_reset();
     held = D_TESTS_CLI_CHECK( (told.plugin_privileged(
-                                   kit::plugin_privileged::trust) ==
+                                   kit::DPluginPrivileged::trust) ==
                                (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1))    &&
                               (told.plugin_privileged(
-                                   kit::plugin_privileged::build_default)) &&
+                                   kit::DPluginPrivileged::build_default)) &&
                               (d_cli_settings_djin() != D_NULLPTR)         &&
                               (!told.plugin_privileged(
-                                   kit::plugin_privileged::refuse)),
-                              "G06",
-                              "a privileged run's say, until the settings "
+                                   kit::DPluginPrivileged::refuse)),
+                             "G06",
+                             "a privileged run's say, until the settings "
                               "are made") && held;
     d_cli_settings_reset();
 #endif
@@ -1155,28 +1292,27 @@ bool d_tests_cli_cpp_plugins()
     held = D_TESTS_CLI_CHECK( (module.load(found,
                                            "prog",
                                            "1.2",
-                                           why).ok())                 &&
-                              (module.loaded())                       &&
+                                           why).ok())     &&
+                              (module.loaded())           &&
                               (std::strcmp(module.plugin()->name,
-                                           "probe") == 0)             &&
-                              (found == module.path())                &&
+                                           "probe") == 0) &&
+                              (found == module.path())    &&
                               (why.empty()),
-                              "G03",
-                              "PROBE loaded and held") && held;
+                             "G03",
+                             "PROBE loaded and held") && held;
     held = D_TESTS_CLI_CHECK( (!module.load(MODULES + "/prog-other" + suffix,
                                             "prog",
                                             "1.2",
-                                            why).ok())                &&
-                              (!module.loaded())                      &&
-                              (std::string(module.path()).empty())    &&
+                                            why).ok())             &&
+                              (!module.loaded())                   &&
+                              (std::string(module.path()).empty()) &&
                               (why == "it belongs to other, not prog"),
-                              "G04",
-                              "OTHER refused, and why") && held;
+                             "G04",
+                             "OTHER refused, and why") && held;
 #endif
 
     return held;
 }
-
 
 //==============================================================================
 // 8.  THE VERSION
@@ -1193,7 +1329,8 @@ namespace
  * @param[in] _other  the other.
  * @return `true` if they are.
  */
-bool same_part(
+bool
+same_part(
     const char* _one,
     const char* _other
 )
@@ -1212,50 +1349,55 @@ bool same_part(
  * @param[in] _program  the program.
  * @return `true` if it does.
  */
-bool built_here(
-    const kit::program& _program
+bool
+built_here(
+    const kit::DProgram& _program
 )
 {
     static const ::dj_cli_build here  = D_CLI_BUILD_INIT;
     const ::dj_cli_build&       build = _program.kit().build;
 
     return ( (same_part(build.compiler,
-                        here.compiler))                 &&
-             (build.major == here.major)                &&
-             (build.minor == here.minor)                &&
-             (build.patch == here.patch)                &&
+                        here.compiler))    &&
+             (build.major == here.major)   &&
+             (build.minor == here.minor)   &&
+             (build.patch == here.patch)   &&
              (same_part(build.language,
-                        here.language))                 &&
-             (build.language != D_NULLPTR)              &&
+                        here.language))    &&
+             (build.language != D_NULLPTR) &&
              (std::strncmp(build.language,
                            "C++",
-                           3u) == 0)                    &&
+                           3u) == 0)       &&
              (same_part(build.system,
-                        here.system))                   &&
+                        here.system))      &&
              (same_part(build.machine,
-                        here.machine))                  &&
+                        here.machine))     &&
              (same_part(build.type,
                         here.type)) );
 }
 
 }  // namespace
 
-
 /*
 d_tests_cli_cpp_version
-  A program and a module's program each carry the build their constructor
-was compiled in, with nothing asked of them; add_build's line is said
-before the kit's, a key it refuses refused with the C call's status; and a
-module's program names its host's file and its own.
+  A program and a module's program each carry the build their constructor was
+compiled in, with nothing asked of them; add_build's line is said before the
+kit's, a key it refuses refused with the C call's status; and a module's
+program names its host's file and its own.
+  Tests the following:
+  - B01: a program's build, and a line of its own
+  - B02: a module's program: its host's file, its own, and its build
 */
-bool d_tests_cli_cpp_version()
+bool
+d_tests_cli_cpp_version()
 {
-    kit::program        program("prog",
-                                "1.2",
-                                "a probe of the kit's face");
+    kit::DProgram        program("prog",
+                                 "1.2",
+                                 "a probe of the kit's face");
+    // filled before it is read
     ::dj_cli_plugin_host host;
-    std::string         out;
-    std::string         err;
+    std::string          out;
+    std::string          err;
 
     std::memset(&host,
                 0,
@@ -1269,46 +1411,45 @@ bool d_tests_cli_cpp_version()
     host.module     = "/x/prog-gui.so";
 
     bool held = D_TESTS_CLI_CHECK(
-                    (program.made())                                      &&
-                    (built_here(program))                                 &&
+                    (program.made())                                         &&
+                    (built_here(program))                                    &&
                     (program.add_build("window",
-                                       "none").ok())                      &&
+                                       "none").ok())                         &&
                     (program.add_build("a:b",
                                        "v").code() ==
-                     static_cast<int>(D_ARG_ERROR_BAD_ARGUMENT))          &&
+                     static_cast<int>(D_ARG_ERROR_BAD_ARGUMENT))             &&
                     (run_line(program,
                               "prog --version -v",
                               out,
-                              err) == D_CLI_EXIT_OK)                      &&
+                              err) == D_CLI_EXIT_OK)                         &&
                     (starts(out,
-                            "prog 1.2\n"))                                &&
+                            "prog 1.2\n"))                                   &&
                     (out.find("\nwindow: none\nkit: ") != std::string::npos) &&
                     (err.empty()),
                     "B01",
                     "a program's build, and a line of its own");
-    kit::program module(host,
-                        "a module's program");
+    kit::DProgram module(host,
+                         "a module's program");
 
     out.clear();
     err.clear();
-    held = D_TESTS_CLI_CHECK( (module.made())                         &&
-                              (built_here(module))                    &&
-                              (module.kit().host == &host)            &&
+    held = D_TESTS_CLI_CHECK( (module.made())                      &&
+                              (built_here(module))                 &&
+                              (module.kit().host == &host)         &&
                               (run_line(module,
                                         "prog-gui --version -v",
                                         out,
-                                        err) == D_CLI_EXIT_OK)        &&
+                                        err) == D_CLI_EXIT_OK)     &&
                               (starts(out,
                                       "prog 1.2\nprogram: /x/prog\n"
-                                      "module: /x/prog-gui.so\n"))     &&
+                                      "module: /x/prog-gui.so\n")) &&
                               (err.empty()),
-                              "B02",
-                              "a module's program: its host's file, its "
+                             "B02",
+                             "a module's program: its host's file, its "
                               "own, and its build") && held;
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -1367,4 +1508,3 @@ const struct dj_test_block_spec d_tests_cli_cpp_block =
     NULL,
     NULL
 };
-

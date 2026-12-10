@@ -53,7 +53,7 @@ namespace
 //   function: build a path from a '/'-separated template, rewriting each '/'
 // to the platform's output separator - so a single expectation is correct
 // wherever the suite runs.
-path sep_path(
+DPath sep_path(
     const char* _tmpl
 )
 {
@@ -67,7 +67,7 @@ path sep_path(
 
     buf[i] = '\0';
 
-    return path(buf);
+    return DPath(buf);
 }
 
 } // anonymous namespace
@@ -88,7 +88,7 @@ void tests_fs_path(
     _suite.test("a default-constructed path is valid and empty")
           .assert_([]() -> bool
           {
-              path p;
+              DPath p;
 
               return ( (p.valid()) &&
                        (p.empty()) &&
@@ -98,7 +98,7 @@ void tests_fs_path(
     _suite.test("a path from a string carries it")
           .assert_([]() -> bool
           {
-              path p("alpha/beta");
+              DPath p("alpha/beta");
 
               return ( (p.valid()) &&
                        (!p.empty()) &&
@@ -109,7 +109,7 @@ void tests_fs_path(
     _suite.test("a path from an empty string is valid and empty")
           .assert_([]() -> bool
           {
-              path p("");
+              DPath p("");
 
               return ( (p.valid()) &&
                        (p.empty()) );
@@ -118,7 +118,7 @@ void tests_fs_path(
     _suite.test("c_str is never NULL, not even on an invalid path")
           .assert_([]() -> bool
           {
-              path invalid = fs_test_invalid_path();
+              DPath invalid = fs_test_invalid_path();
 
               // the C layer would hand back a null here; the C++ type
               // promises a readable empty string instead
@@ -130,7 +130,7 @@ void tests_fs_path(
     _suite.test("an invalid path reports empty and zero-sized")
           .assert_([]() -> bool
           {
-              path invalid = fs_test_invalid_path();
+              DPath invalid = fs_test_invalid_path();
 
               return ( (invalid.empty()) &&
                        (invalid.size() == 0) );
@@ -145,63 +145,63 @@ void tests_fs_path(
     _suite.test("parent is the directory holding the file")
           .assert_([]() -> bool
           {
-              return (path("/path/to/file.txt").parent() == path("/path/to"));
+              return (DPath("/path/to/file.txt").parent() == DPath("/path/to"));
           });
 
     _suite.test("parent of a bare name is the current directory")
           .assert_([]() -> bool
           {
-              return (path("file.txt").parent() == path("."));
+              return (DPath("file.txt").parent() == DPath("."));
           });
 
     _suite.test("the root is its own parent")
           .assert_([]() -> bool
           {
-              return (path("/").parent() == path("/"));
+              return (DPath("/").parent() == DPath("/"));
           });
 
     _suite.test("filename is the final component")
           .assert_([]() -> bool
           {
-              return ( (path("/path/to/file.txt").filename() == path("file.txt")) &&
-                       (path("file.txt").filename() == path("file.txt")) );
+              return ( (DPath("/path/to/file.txt").filename() == DPath("file.txt")) &&
+                       (DPath("file.txt").filename() == DPath("file.txt")) );
           });
 
     _suite.test("a trailing separator does not hide the final component")
           .assert_([]() -> bool
           {
-              return (path("a/b/").filename() == path("b"));
+              return (DPath("a/b/").filename() == DPath("b"));
           });
 
     _suite.test("stem drops only the final extension")
           .assert_([]() -> bool
           {
-              return ( (path("/a/file.txt").stem() == path("file")) &&
-                       (path("archive.tar.gz").stem() == path("archive.tar")) );
+              return ( (DPath("/a/file.txt").stem() == DPath("file")) &&
+                       (DPath("archive.tar.gz").stem() == DPath("archive.tar")) );
           });
 
     _suite.test("a hidden file keeps its whole name as its stem")
           .assert_([]() -> bool
           {
-              return (path(".bashrc").stem() == path(".bashrc"));
+              return (DPath(".bashrc").stem() == DPath(".bashrc"));
           });
 
     _suite.test("extension includes the dot")
           .assert_([]() -> bool
           {
-              return (std::strcmp(path("file.txt").extension(), ".txt") == 0);
+              return (std::strcmp(DPath("file.txt").extension(), ".txt") == 0);
           });
 
     _suite.test("the LAST extension wins on a double extension")
           .assert_([]() -> bool
           {
-              return (std::strcmp(path("archive.tar.gz").extension(), ".gz") == 0);
+              return (std::strcmp(DPath("archive.tar.gz").extension(), ".gz") == 0);
           });
 
     _suite.test("no extension yields \"\", NOT NULL")
           .assert_([]() -> bool
           {
-              const char* ext = path("filename").extension();
+              const char* ext = DPath("filename").extension();
 
               // the C layer returns NULL here; the C++ layer must not, or
               // every strcmp at a call site becomes a crash
@@ -212,7 +212,7 @@ void tests_fs_path(
     _suite.test("a leading dot is a hidden file, not an extension")
           .assert_([]() -> bool
           {
-              const char* ext = path(".bashrc").extension();
+              const char* ext = DPath(".bashrc").extension();
 
               return ( (ext != 0) &&
                        (ext[0] == '\0') );
@@ -221,7 +221,7 @@ void tests_fs_path(
     _suite.test("extension of an invalid path is \"\", not a crash")
           .assert_([]() -> bool
           {
-              path        invalid = fs_test_invalid_path();
+              DPath       invalid = fs_test_invalid_path();
               const char* ext     = invalid.extension();
 
               return ( (ext != 0) &&
@@ -237,9 +237,9 @@ void tests_fs_path(
     _suite.test("append joins with exactly one separator")
           .assert_([]() -> bool
           {
-              path p("a");
+              DPath p("a");
 
-              p.append(path("b"));
+              p.append(DPath("b"));
 
               return (p == sep_path("a/b"));
           });
@@ -247,9 +247,9 @@ void tests_fs_path(
     _suite.test("a caller's trailing separator is not doubled")
           .assert_([]() -> bool
           {
-              path p("a/");
+              DPath p("a/");
 
-              p.append(path("b"));
+              p.append(DPath("b"));
 
               return (p == sep_path("a/b"));
           });
@@ -257,9 +257,9 @@ void tests_fs_path(
     _suite.test("operator/= is append")
           .assert_([]() -> bool
           {
-              path p("a");
+              DPath p("a");
 
-              p /= path("b");
+              p /= DPath("b");
 
               return (p == sep_path("a/b"));
           });
@@ -267,37 +267,37 @@ void tests_fs_path(
     _suite.test("operator/ composes without touching its operands")
           .assert_([]() -> bool
           {
-              path left("a");
-              path right("b");
-              path joined = left / right;
+              DPath left("a");
+              DPath right("b");
+              DPath joined = left / right;
 
               return ( (joined == sep_path("a/b")) &&
-                       (left == path("a")) &&
-                       (right == path("b")) );
+                       (left == DPath("a")) &&
+                       (right == DPath("b")) );
           });
 
     _suite.test("an absolute right-hand side replaces the left")
           .assert_([]() -> bool
           {
-              return ((path("a") / path("/b")) == path("/b"));
+              return ((DPath("a") / DPath("/b")) == DPath("/b"));
           });
 
     _suite.test("joining onto the root keeps a single separator")
           .assert_([]() -> bool
           {
-              return ((path("/") / path("b")) == path("/b"));
+              return ((DPath("/") / DPath("b")) == DPath("/b"));
           });
 
     _suite.test("appending an empty path leaves the original")
           .assert_([]() -> bool
           {
-              return ((path("a") / path("")) == path("a"));
+              return ((DPath("a") / DPath("")) == DPath("a"));
           });
 
     _suite.test("append chains left to right")
           .assert_([]() -> bool
           {
-              return ((path("a") / path("b") / path("c")) == sep_path("a/b/c"));
+              return ((DPath("a") / DPath("b") / DPath("c")) == sep_path("a/b/c"));
           });
 
     // -----------------------------------------------------------------
@@ -312,9 +312,9 @@ void tests_fs_path(
               // a drive's root under Windows syntax, where "/foo" is only
               // rooted: foo on whichever drive is current
 #if D_FILE_PATH_UNDERSTANDS_WINDOWS
-              path p("C:/foo");
+              DPath p("C:/foo");
 #else
-              path p("/foo");
+              DPath p("/foo");
 #endif
 
               return ( (p.is_absolute()) &&
@@ -324,7 +324,7 @@ void tests_fs_path(
     _suite.test("a bare name is relative and not absolute")
           .assert_([]() -> bool
           {
-              path p("foo");
+              DPath p("foo");
 
               return ( (!p.is_absolute()) &&
                        (p.is_relative()) );
@@ -333,13 +333,13 @@ void tests_fs_path(
     _suite.test("an empty path is not absolute")
           .assert_([]() -> bool
           {
-              return (!path("").is_absolute());
+              return (!DPath("").is_absolute());
           });
 
     _suite.test("an invalid path is neither absolute nor relative")
           .assert_([]() -> bool
           {
-              path invalid = fs_test_invalid_path();
+              DPath invalid = fs_test_invalid_path();
 
               // is_relative is defined as valid() && !is_absolute(), so the
               // invalid path must answer no to both rather than yes to one
@@ -350,9 +350,9 @@ void tests_fs_path(
     _suite.test("root_length measures the root prefix")
           .assert_([]() -> bool
           {
-              return ( (path("/").root_length() == 1) &&
-                       (path("/foo").root_length() == 1) &&
-                       (path("foo").root_length() == 0) );
+              return ( (DPath("/").root_length() == 1) &&
+                       (DPath("/foo").root_length() == 1) &&
+                       (DPath("foo").root_length() == 0) );
           });
 
     // -----------------------------------------------------------------
@@ -364,43 +364,43 @@ void tests_fs_path(
     _suite.test("dot-dot cancels the preceding component")
           .assert_([]() -> bool
           {
-              return (path("/path/to/../file.txt").normalized()
+              return (DPath("/path/to/../file.txt").normalized()
                           == sep_path("/path/file.txt"));
           });
 
     _suite.test("separator runs collapse and dot components vanish")
           .assert_([]() -> bool
           {
-              return ( (path("a//b").normalized() == sep_path("a/b")) &&
-                       (path("./a/./b").normalized() == sep_path("a/b")) );
+              return ( (DPath("a//b").normalized() == sep_path("a/b")) &&
+                       (DPath("./a/./b").normalized() == sep_path("a/b")) );
           });
 
     _suite.test("a leading dot-dot survives when nothing precedes it")
           .assert_([]() -> bool
           {
-              return (path("../../a").normalized() == sep_path("../../a"));
+              return (DPath("../../a").normalized() == sep_path("../../a"));
           });
 
     _suite.test("dot-dot at an absolute root is dropped")
           .assert_([]() -> bool
           {
-              return (path("/../a").normalized() == sep_path("/a"));
+              return (DPath("/../a").normalized() == sep_path("/a"));
           });
 
     _suite.test("an empty path normalizes to the current directory")
           .assert_([]() -> bool
           {
-              return (path("").normalized() == path("."));
+              return (DPath("").normalized() == DPath("."));
           });
 
     _suite.test("normalization is lexical, and leaves the original alone")
           .assert_([]() -> bool
           {
-              path original("a/b/../c");
-              path result = original.normalized();
+              DPath original("a/b/../c");
+              DPath result = original.normalized();
 
               return ( (result == sep_path("a/c")) &&
-                       (original == path("a/b/../c")) );
+                       (original == DPath("a/b/../c")) );
           });
 
     // -----------------------------------------------------------------
@@ -412,14 +412,14 @@ void tests_fs_path(
     _suite.test("equal strings compare equal")
           .assert_([]() -> bool
           {
-              return ( (path("a/b") == path("a/b")) &&
-                       (!(path("a/b") != path("a/b"))) );
+              return ( (DPath("a/b") == DPath("a/b")) &&
+                       (!(DPath("a/b") != DPath("a/b"))) );
           });
 
     _suite.test("different strings compare unequal")
           .assert_([]() -> bool
           {
-              return (path("a/b") != path("a/c"));
+              return (DPath("a/b") != DPath("a/c"));
           });
 
     _suite.test("comparison is textual, not lexical-equivalence")
@@ -427,24 +427,24 @@ void tests_fs_path(
           {
               // "a/b/../b" and "a/b" name the same file but are different
               // TEXT; normalization is the caller's to ask for
-              return (path("a/b/../b") != path("a/b"));
+              return (DPath("a/b/../b") != DPath("a/b"));
           });
 
 #if defined(__cpp_impl_three_way_comparison) && (__cpp_impl_three_way_comparison >= 201907L)
     _suite.test("three-way comparison orders paths and agrees with ==")
           .assert_([]() -> bool
           {
-              return ( ((path("a") <=> path("b")) < 0) &&
-                       ((path("b") <=> path("a")) > 0) &&
-                       ((path("a") <=> path("a")) == 0) );
+              return ( ((DPath("a") <=> DPath("b")) < 0) &&
+                       ((DPath("b") <=> DPath("a")) > 0) &&
+                       ((DPath("a") <=> DPath("a")) == 0) );
           });
 
     _suite.test("three-way comparison is usable in relational operators")
           .assert_([]() -> bool
           {
-              return ( (path("a") < path("b")) &&
-                       (path("b") > path("a")) &&
-                       (path("a") <= path("a")) );
+              return ( (DPath("a") < DPath("b")) &&
+                       (DPath("b") > DPath("a")) &&
+                       (DPath("a") <= DPath("a")) );
           });
 #endif
 
@@ -457,55 +457,55 @@ void tests_fs_path(
     _suite.test("path is copyable, being a value type")
           .assert_([]() -> bool
           {
-              return ( (::std::is_copy_constructible<path>::value) &&
-                       (::std::is_copy_assignable<path>::value) );
+              return ( (::std::is_copy_constructible<DPath>::value) &&
+                       (::std::is_copy_assignable<DPath>::value) );
           });
 
     _suite.test("a copy is independent of its source")
           .assert_([]() -> bool
           {
-              path original("a/b");
-              path copy(original);
+              DPath original("a/b");
+              DPath copy(original);
 
-              copy.append(path("c"));
+              copy.append(DPath("c"));
 
               // the same append on a fresh path: the copy must equal it, and
               // the original must not have moved
-              path expected("a/b");
+              DPath expected("a/b");
 
-              expected.append(path("c"));
+              expected.append(DPath("c"));
 
               return ( (copy == expected) &&
-                       (original == path("a/b")) );
+                       (original == DPath("a/b")) );
           });
 
     _suite.test("copy-assignment replaces the target's contents")
           .assert_([]() -> bool
           {
-              path target("old");
-              path source("new");
+              DPath target("old");
+              DPath source("new");
 
               target = source;
 
-              return ( (target == path("new")) &&
-                       (source == path("new")) );
+              return ( (target == DPath("new")) &&
+                       (source == DPath("new")) );
           });
 
     _suite.test("a move transfers the representation")
           .assert_([]() -> bool
           {
-              path source("a/b");
-              path sink(static_cast<path&&>(source));
+              DPath source("a/b");
+              DPath sink(static_cast<DPath&&>(source));
 
-              return ( (sink == path("a/b")) &&
+              return ( (sink == DPath("a/b")) &&
                        (sink.valid()) );
           });
 
     _suite.test("a moved-from path is INVALID, not merely empty")
           .assert_([]() -> bool
           {
-              path source("a/b");
-              path sink(static_cast<path&&>(source));
+              DPath source("a/b");
+              DPath sink(static_cast<DPath&&>(source));
 
               // this is the distinction the free functions rely on: they
               // reject !valid() with EINVAL, and an empty-but-valid path
@@ -517,38 +517,38 @@ void tests_fs_path(
     _suite.test("move-assignment transfers and invalidates the source")
           .assert_([]() -> bool
           {
-              path source("a/b");
-              path sink("discarded");
+              DPath source("a/b");
+              DPath sink("discarded");
 
-              sink = static_cast<path&&>(source);
+              sink = static_cast<DPath&&>(source);
 
-              return ( (sink == path("a/b")) &&
+              return ( (sink == DPath("a/b")) &&
                        (!source.valid()) );
           });
 
     _suite.test("self move-assignment leaves the path intact")
           .assert_([]() -> bool
           {
-              path p("a/b");
+              DPath p("a/b");
 
               // the guard in operator= exists precisely so this does not
               // free the representation and then adopt the freed pointer
-              p = static_cast<path&&>(p);
+              p = static_cast<DPath&&>(p);
 
               return ( (p.valid()) &&
-                       (p == path("a/b")) );
+                       (p == DPath("a/b")) );
           });
 
     _suite.test("swap exchanges two paths")
           .assert_([]() -> bool
           {
-              path left("left");
-              path right("right");
+              DPath left("left");
+              DPath right("right");
 
               left.swap(right);
 
-              return ( (left == path("right")) &&
-                       (right == path("left")) );
+              return ( (left == DPath("right")) &&
+                       (right == DPath("left")) );
           });
 
     return;

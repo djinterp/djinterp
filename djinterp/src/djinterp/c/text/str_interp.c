@@ -1,30 +1,45 @@
 /*******************************************************************************
 * djinterp [c][text]                                                str_interp.c
 *
-* TBA
+* The named-specifier interpolation engine.
+*   Every function str_interp.h declares is defined here; a name is found by a
+* linear scan of the context's table, the longest match at each position
+* winning.
 *
 *
 * path:      /src/djinterp/c/text/str_interp.c
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.09.20
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/str_interp.h"
+#include "../../../../inc/djinterp/c/text/str_interp.h"  // corresponding header
+// std
+#include <stdlib.h>  // malloc
+#include <stddef.h>  // NULL
+#include <string.h>  // memset
+// djinterp
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul: the table's size
 
 
 /*
 d_str_interp_context_new
-  Creates a new interpolation context with default settings.
-
-Parameter(s):
-  none.
-Return:
-  A pointer to a newly allocated dj_str_interp_context, or NULL if allocation
-failed.
+  The table's size is checked before anything is allocated; then the context
+and its table of D_STR_INTERP_DEFAULT_CAPACITY slots, zeroed, the context freed
+if the table cannot be had.
 */
-struct dj_str_interp_context* d_str_interp_context_new(void)
+struct dj_str_interp_context*
+d_str_interp_context_new(void)
 {
     struct dj_str_interp_context* context;
+    size_t                        bytes = 0;
+
+    // the table's size, checked before anything is allocated
+    if (d_ckd_mul(&bytes,
+                  (size_t)D_STR_INTERP_DEFAULT_CAPACITY,
+                  sizeof(struct dj_str_interp_specifier)))
+    {
+        return NULL;
+    }
 
     context = malloc(sizeof(struct dj_str_interp_context));
 
@@ -34,28 +49,31 @@ struct dj_str_interp_context* d_str_interp_context_new(void)
         return NULL;
     }
 
-    // initialize context
-    context->specifier_count = 0;
+    context->specifiers = malloc(bytes);
+    if (!context->specifiers)
+    {
+        free(context);
 
-    // zero out the specifiers array
+        return NULL;
+    }
+
+    // zero out the table
     memset(context->specifiers,
            0,
-           sizeof(context->specifiers));
+           bytes);
+
+    context->specifier_count    = 0;
+    context->specifier_capacity = (size_t)D_STR_INTERP_DEFAULT_CAPACITY;
 
     return context;
 }
 
 /*
 d_str_interp_context_free
-  Frees an interpolation context and all associated memory including
-specifier names and values.
-
-Parameter(s):
-  _context: the context to free; may be NULL.
-Return:
-  none.
+  Frees each specifier's name and value copies, then the context.
 */
-void d_str_interp_context_free(
+void
+d_str_interp_context_free(
     struct dj_str_interp_context* _context
 )
 {
@@ -77,6 +95,7 @@ void d_str_interp_context_free(
             }
         }
 
+        free(_context->specifiers);
         free(_context);
     }
 
@@ -85,14 +104,11 @@ void d_str_interp_context_free(
 
 /*
 d_str_interp_context_clear
-  Clears all specifiers from a context without freeing the context itself.
-
-Parameter(s):
-  _context: the context to clear; may be NULL.
-Return:
-  none.
+  Frees each specifier's name and value copies and zeroes its slot, then the
+count; the context stays.
 */
-void d_str_interp_context_clear(
+void
+d_str_interp_context_clear(
     struct dj_str_interp_context* _context
 )
 {
@@ -125,18 +141,16 @@ void d_str_interp_context_clear(
     return;
 }
 
-/*
-d_internal_interp_find_specifier
-  Internal function to find a specifier by name.
-
-Parameter(s):
-  _context: the context to search.
-  _name:    the specifier name to find.
-Return:
-  The index of the specifier if found, or -1 if not found.
-*/
+/**
+ * @brief Internal function to find a specifier by name.
+ *
+ * @param[in] _context  the context to search.
+ * @param[in] _name     the specifier name to find.
+ * @return the index of the specifier if found, or -1 if not found.
+ */
 static
-int d_internal_interp_find_specifier(
+int
+d_internal_interp_find_specifier(
     const struct dj_str_interp_context* _context,
     const char*                         _name
 )
@@ -161,19 +175,17 @@ int d_internal_interp_find_specifier(
     return -1;
 }
 
-/*
-d_internal_interp_find_specifier_n
-  Internal function to find a specifier by name with explicit length.
-
-Parameter(s):
-  _context:     the context to search.
-  _name:        the specifier name to find.
-  _name_length: the length of the name string.
-Return:
-  The index of the specifier if found, or -1 if not found.
-*/
+/**
+ * @brief Internal function to find a specifier by name with explicit length.
+ *
+ * @param[in] _context      the context to search.
+ * @param[in] _name         the specifier name to find.
+ * @param[in] _name_length  the length of the name string.
+ * @return the index of the specifier if found, or -1 if not found.
+ */
 static
-int d_internal_interp_find_specifier_n(
+int
+d_internal_interp_find_specifier_n(
     const struct dj_str_interp_context* _context,
     const char*                         _name,
     size_t                              _name_length
@@ -198,25 +210,13 @@ int d_internal_interp_find_specifier_n(
 
 /*
 d_str_interp_add_specifier
-  Adds a new specifier to the context. If a specifier with the same name
-already exists, its value is updated instead.
-
-Parameter(s):
-  _context: the context to add the specifier to.
-  _name:    the name of the specifier (null-terminated).
-  _value:   the value to substitute for this specifier (null-terminated).
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code:
-  - D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL,
-  - D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached,
-  - D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+  d_str_interp_add_specifier_n over the two strings' lengths.
 */
 enum dj_str_interp_error
-d_str_interp_add_specifier
-(
+d_str_interp_add_specifier(
     struct dj_str_interp_context* _context,
-    const char*                  _name,
-    const char*                  _value
+    const char*                   _name,
+    const char*                   _value
 )
 {
     size_t name_len;
@@ -240,38 +240,87 @@ d_str_interp_add_specifier
                                         value_len);
 }
 
+/**
+ * @brief Ensures the context's table has room for one more specifier: where it
+ *        is full, doubles it by allocating a new table, copying the specifiers
+ *        in use, zeroing the rest and freeing the old one.
+ *
+ * @param[in,out] _context  the context whose table to grow if it is full.
+ * @return D_STR_INTERP_SUCCESS when there is room;
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS when the table's size cannot
+ *         double in a size_t; D_STR_INTERP_ERROR_ALLOCATION_FAILED when the new
+ *         table cannot be allocated, the old one kept as it was.
+ */
+static
+enum dj_str_interp_error
+d_internal_interp_ensure_capacity(
+    struct dj_str_interp_context* _context
+)
+{
+    size_t                          new_capacity = 0;
+    size_t                          bytes        = 0;
+    struct dj_str_interp_specifier* table;
+
+    // check if there is room
+    if (_context->specifier_count < _context->specifier_capacity)
+    {
+        return D_STR_INTERP_SUCCESS;
+    }
+
+    // double the table, and its size in bytes, both checked
+    if ( (d_ckd_mul(&new_capacity,
+                    _context->specifier_capacity,
+                    2)) ||
+         (d_ckd_mul(&bytes,
+                    new_capacity,
+                    sizeof(struct dj_str_interp_specifier))) )
+    {
+        return D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS;
+    }
+
+    table = malloc(bytes);
+    if (!table)
+    {
+        return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
+    }
+
+    // copy the specifiers in use, then zero the new slots; both sizes are
+    // below bytes, since the count was the old capacity, half the new one
+    memcpy(table,
+           _context->specifiers,
+           _context->specifier_count * sizeof(struct dj_str_interp_specifier));
+    memset(table + _context->specifier_count,
+           0,
+           (new_capacity - _context->specifier_count)
+           * sizeof(struct dj_str_interp_specifier));
+
+    free(_context->specifiers);
+    _context->specifiers         = table;
+    _context->specifier_capacity = new_capacity;
+
+    return D_STR_INTERP_SUCCESS;
+}
+
 /*
 d_str_interp_add_specifier_n
-  Adds a new specifier to the context with explicit name and value lengths.
-If a specifier with the same name already exists, its value is updated
-instead.
-
-Parameter(s):
-  _context:      the context to add the specifier to.
-  _name:         the name of the specifier.
-  _name_length:  the length of the name string.
-  _value:        the value to substitute for this specifier.
-  _value_length: the length of the value string.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code:
-  - D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL,
-  - D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached,
-  - D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+  A name already there is an update of its value. Otherwise the table is grown
+if it is full, the name and the value are each copied into an allocation of
+their own, NUL-terminated, and the specifier appended.
 */
 enum dj_str_interp_error
-d_str_interp_add_specifier_n
-(
+d_str_interp_add_specifier_n(
     struct dj_str_interp_context* _context,
-    const char*                  _name,
-    size_t                       _name_length,
-    const char*                  _value,
-    size_t                       _value_length
+    const char*                   _name,
+    size_t                        _name_length,
+    const char*                   _value,
+    size_t                        _value_length
 )
 {
     struct dj_str_interp_specifier* spec;
     char*                          name_copy;
     char*                          value_copy;
     int                            existing;
+    enum dj_str_interp_error       room;
 
     // validate parameters
     if ( (!_context) ||
@@ -287,15 +336,17 @@ d_str_interp_add_specifier_n
                                                   _name_length);
     if (existing >= 0)
     {
-        return d_str_interp_update_specifier(_context,
-                                             _context->specifiers[existing].name,
-                                             _value);
+        return d_str_interp_update_specifier(
+                   _context,
+                   _context->specifiers[existing].name,
+                   _value);
     }
 
-    // check if we have room for more specifiers
-    if (_context->specifier_count >= D_STR_INTERP_MAX_SPECIFIERS)
+    // grow the table if it is full
+    room = d_internal_interp_ensure_capacity(_context);
+    if (room != D_STR_INTERP_SUCCESS)
     {
-        return D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS;
+        return room;
     }
 
     // allocate and copy name
@@ -307,7 +358,9 @@ d_str_interp_add_specifier_n
         return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
     }
 
-    memcpy(name_copy, _name, _name_length);
+    memcpy(name_copy,
+           _name,
+           _name_length);
     name_copy[_name_length] = '\0';
 
     // allocate and copy value
@@ -321,7 +374,9 @@ d_str_interp_add_specifier_n
         return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
     }
 
-    memcpy(value_copy, _value, _value_length);
+    memcpy(value_copy,
+           _value,
+           _value_length);
     value_copy[_value_length] = '\0';
 
     // add the specifier
@@ -338,21 +393,13 @@ d_str_interp_add_specifier_n
 
 /*
 d_str_interp_remove_specifier
-  Removes a specifier from the context by name.
-
-Parameter(s):
-  _context: the context to remove the specifier from.
-  _name:    the name of the specifier to remove.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code:
-  - D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL,
-  - D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND if specifier doesn't exist.
+  Frees the specifier's copies, moves every later specifier down one slot to
+keep the table in order, and zeroes the slot left at the end.
 */
 enum dj_str_interp_error
-d_str_interp_remove_specifier
-(
+d_str_interp_remove_specifier(
     struct dj_str_interp_context* _context,
-    const char*                  _name
+    const char*                   _name
 )
 {
     int    index;
@@ -366,7 +413,8 @@ d_str_interp_remove_specifier
     }
 
     // find the specifier
-    index = d_internal_interp_find_specifier(_context, _name);
+    index = d_internal_interp_find_specifier(_context,
+                                             _name);
     if (index < 0)
     {
         return D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND;
@@ -400,24 +448,14 @@ d_str_interp_remove_specifier
 
 /*
 d_str_interp_update_specifier
-  Updates the value of an existing specifier.
-
-Parameter(s):
-  _context: the context containing the specifier.
-  _name:    the name of the specifier to update.
-  _value:   the new value for the specifier.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code:
-  - D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL,
-  - D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND if specifier doesn't exist,
-  - D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+  Copies the new value into an allocation of its own first, so a failed
+allocation leaves the old value in place, then frees the old.
 */
 enum dj_str_interp_error
-d_str_interp_update_specifier
-(
+d_str_interp_update_specifier(
     struct dj_str_interp_context* _context,
-    const char*                  _name,
-    const char*                  _value
+    const char*                   _name,
+    const char*                   _value
 )
 {
     int                            index;
@@ -434,7 +472,8 @@ d_str_interp_update_specifier
     }
 
     // find the specifier
-    index = d_internal_interp_find_specifier(_context, _name);
+    index = d_internal_interp_find_specifier(_context,
+                                             _name);
     if (index < 0)
     {
         return D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND;
@@ -451,7 +490,9 @@ d_str_interp_update_specifier
     }
 
     // copy the new value
-    memcpy(value_copy, _value, value_len + 1);
+    memcpy(value_copy,
+           _value,
+           value_len + 1);
 
     // free old value and update
     spec = &_context->specifiers[index];
@@ -468,15 +509,10 @@ d_str_interp_update_specifier
 
 /*
 d_str_interp_get_specifier
-  Retrieves the value of a specifier by name.
-
-Parameter(s):
-  _context: the context to search.
-  _name:    the name of the specifier to find.
-Return:
-  The value string if found, or NULL if not found or parameters are invalid.
+  A lookup by name; the value returned is the context's own copy.
 */
-const char* d_str_interp_get_specifier(
+const char*
+d_str_interp_get_specifier(
     const struct dj_str_interp_context* _context,
     const char*                         _name
 )
@@ -491,7 +527,8 @@ const char* d_str_interp_get_specifier(
     }
 
     // find and return the specifier value
-    index = d_internal_interp_find_specifier(_context, _name);
+    index = d_internal_interp_find_specifier(_context,
+                                             _name);
     if (index < 0)
     {
         return NULL;
@@ -502,15 +539,10 @@ const char* d_str_interp_get_specifier(
 
 /*
 d_str_interp_has_specifier
-  Checks if a specifier exists in the context.
-
-Parameter(s):
-  _context: the context to search.
-  _name:    the name of the specifier to find.
-Return:
-  true if the specifier exists, false otherwise.
+  A lookup by name.
 */
-bool d_str_interp_has_specifier(
+bool
+d_str_interp_has_specifier(
     const struct dj_str_interp_context* _context,
     const char*                         _name
 )
@@ -522,25 +554,25 @@ bool d_str_interp_has_specifier(
         return false;
     }
 
-    return d_internal_interp_find_specifier(_context, _name) >= 0;
+    return d_internal_interp_find_specifier(_context,
+                                            _name) >= 0;
 }
 
-/*
-d_internal_interp_match_at
-  Internal function to check whether any registered specifier name matches
-the input string at the given position.
-
-Parameter(s):
-  _context:    the context containing specifiers to match against.
-  _input:      the input string.
-  _pos:        the position in the input to check.
-  _input_len:  the total length of the input string.
-Return:
-  The index of the matching specifier, or -1 if none match. When multiple
-specifiers could match at the same position, the longest match wins.
-*/
+/**
+ * @brief Internal function to check whether any registered specifier name
+ *        matches the input string at the given position.
+ *
+ * @param[in] _context    the context containing specifiers to match against.
+ * @param[in] _input      the input string.
+ * @param[in] _pos        the position in the input to check.
+ * @param[in] _input_len  the total length of the input string.
+ * @return the index of the matching specifier, or -1 if none match. When
+ *         multiple specifiers could match at the same position, the longest
+ *         match wins.
+ */
 static
-int d_internal_interp_match_at(
+int
+d_internal_interp_match_at(
     const struct dj_str_interp_context* _context,
     const char*                         _input,
     size_t                              _pos,
@@ -586,23 +618,14 @@ int d_internal_interp_match_at(
 
 /*
 d_str_interp_length
-  Calculates the length of the interpolated string without performing the
-substitution. Scans the input for exact occurrences of registered specifier
-names and computes the total result length.
-
-Parameter(s):
-  _context: the interpolation context containing specifiers.
-  _input:   the input string containing specifier names to replace.
-  _length:  pointer to receive the calculated length (excluding null).
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+  Walks the input once: at each position the longest name that matches there is
+replaced by its value's length, and any other byte counts one.
 */
 enum dj_str_interp_error
-d_str_interp_length
-(
+d_str_interp_length(
     const struct dj_str_interp_context* _context,
-    const char*                        _input,
-    size_t*                            _length
+    const char*                         _input,
+    size_t*                             _length
 )
 {
     size_t pos;
@@ -651,24 +674,16 @@ d_str_interp_length
 
 /*
 d_str_interp
-  Performs string interpolation by replacing all occurrences of registered
-specifier names with their corresponding values.
-
-Parameter(s):
-  _context:     the interpolation context containing specifiers.
-  _buffer:      destination buffer for the interpolated string.
-  _buffer_size: size of the destination buffer in bytes.
-  _input:       the input string containing specifier names to replace.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+  Measures with d_str_interp_length first, so a buffer too small writes nothing;
+then walks the input as the measure did, copying each matched value and each
+other byte, and terminates.
 */
 enum dj_str_interp_error
-d_str_interp
-(
+d_str_interp(
     const struct dj_str_interp_context* _context,
-    char*                              _buffer,
-    size_t                             _buffer_size,
-    const char*                        _input
+    char*                               _buffer,
+    size_t                              _buffer_size,
+    const char*                         _input
 )
 {
     size_t              pos;
@@ -693,7 +708,9 @@ d_str_interp
     }
 
     // calculate required length
-    err = d_str_interp_length(_context, _input, &required_len);
+    err = d_str_interp_length(_context,
+                              _input,
+                              &required_len);
     if (err != D_STR_INTERP_SUCCESS)
     {
         return err;
@@ -742,22 +759,14 @@ d_str_interp
 
 /*
 d_str_interp_alloc
-  Performs string interpolation and allocates memory for the result.
-
-Parameter(s):
-  _context: the interpolation context containing specifiers.
-  _input:   the input string containing specifier names to replace.
-  _result:  pointer to receive the allocated result string. Caller must
-            free the returned string.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+  Measures with d_str_interp_length, allocates the length and its NUL, and fills
+the allocation with d_str_interp.
 */
 enum dj_str_interp_error
-d_str_interp_alloc
-(
+d_str_interp_alloc(
     const struct dj_str_interp_context* _context,
-    const char*                        _input,
-    char**                             _result
+    const char*                         _input,
+    char**                              _result
 )
 {
     size_t              len;
@@ -773,7 +782,9 @@ d_str_interp_alloc
     }
 
     // calculate required length
-    err = d_str_interp_length(_context, _input, &len);
+    err = d_str_interp_length(_context,
+                              _input,
+                              &len);
     if (err != D_STR_INTERP_SUCCESS)
     {
         return err;
@@ -809,20 +820,11 @@ d_str_interp_alloc
 
 /*
 d_str_interp_quick
-  Performs a single interpolation without explicit context management.
-
-Parameter(s):
-  _buffer:      destination buffer for the interpolated string.
-  _buffer_size: size of the destination buffer in bytes.
-  _input:       the input string containing specifier names to replace.
-  _names:       null-terminated array of specifier names.
-  _values:      null-terminated array of specifier values.
-Return:
-  D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+  A context made for the call, filled from the two arrays until either ends,
+used once, and freed whatever the result.
 */
 enum dj_str_interp_error
-d_str_interp_quick
-(
+d_str_interp_quick(
     char*        _buffer,
     size_t       _buffer_size,
     const char*  _input,
@@ -851,7 +853,10 @@ d_str_interp_quick
     }
 
     // add all specifiers
-    for (i = 0; _names[i] != NULL && _values[i] != NULL; i++)
+    for (i = 0;
+         ( (_names[i] != NULL) &&
+           (_values[i] != NULL) );
+         i++)
     {
         err = d_str_interp_add_specifier(context,
                                          _names[i],
@@ -879,16 +884,10 @@ d_str_interp_quick
 
 /*
 d_str_interp_error_string
-  Returns a human-readable string describing the given error code.
-
-Parameter(s):
-  _error: the error code to describe.
-Return:
-  A constant string describing the error.
+  A switch over the errors; any other value is "unknown error".
 */
 const char*
-d_str_interp_error_string
-(
+d_str_interp_error_string(
     enum dj_str_interp_error _error
 )
 {

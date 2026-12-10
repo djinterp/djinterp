@@ -7,14 +7,15 @@
 * path:      /src/djinterp/c/log/codes/container_codes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-
-#include "../../../../../inc/djinterp/c/log/codes/container_codes.h"  // its header
+#include "../../../../../inc/djinterp/c/log/codes/container_codes.h"  // corresponding header
 
 
 //==============================================================================
 // 1.  THE TABLE
 //==============================================================================
 
-D_LOG_CODES_DEFINE(container, "container", D_CONTAINER_LOG_CODES)
+D_LOG_CODES_DEFINE(container,
+                   "container",
+                   D_CONTAINER_LOG_CODES)

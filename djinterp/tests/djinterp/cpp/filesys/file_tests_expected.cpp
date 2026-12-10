@@ -71,7 +71,7 @@ void tests_fs_expected(
               // here would put the two spellings at odds
               return ( (result.has_value()) &&
                        (!result->exists())  &&
-                       (result->type() == file_status::type_not_found) );
+                       (result->type() == DFileStatus::type_not_found) );
           });
 
     _suite.test("an invalid path IS an unexpected, carrying EINVAL")
@@ -86,10 +86,10 @@ void tests_fs_expected(
     _suite.test("it agrees with the error-code form on the same input")
           .assert_([]() -> bool
           {
-              error ec;
-              path  missing = fs_test_path("no_such_expected_agree");
+              DError ec;
+              DPath  missing = fs_test_path("no_such_expected_agree");
 
-              file_status by_ec       = status(missing, ec);
+              DFileStatus by_ec       = status(missing, ec);
               auto        by_expected = status(missing);
 
               // both must say "found nothing, nothing went wrong"
@@ -204,10 +204,10 @@ void tests_fs_expected(
                       _b.test("a real link yields its target text")
                         .assert_([]() -> bool
                         {
-                            error ec;
-                            path  target = fs_test_path(D_CF_TEST_FILE);
-                            path  link   = fs_test_path("expected_link.symlink");
-                            bool  ok;
+                            DError ec;
+                            DPath  target = fs_test_path(D_CF_TEST_FILE);
+                            DPath  link   = fs_test_path("expected_link.symlink");
+                            bool   ok;
 
                             remove(link, ec);
 

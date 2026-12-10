@@ -89,7 +89,7 @@ V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -645,14 +645,14 @@ bool tests_concepts_gating();
 // structural_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 structural_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "structural_traits",
         "has_match_result_type, has_find_method (the pattern protocol)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "members",
                 "Members",
                 {
@@ -705,7 +705,7 @@ structural_traits_spec()
                       &tests_has_find_method_cvref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "arity",
                 "Arity",
                 {
@@ -750,7 +750,7 @@ structural_traits_spec()
                       &tests_arity_trilogy_exclusive },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "optional",
                 "Optional",
                 {
@@ -796,7 +796,7 @@ structural_traits_spec()
                       &tests_optional_like_nullary_vs_unary },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aliases",
                 "Aliases",
                 {
@@ -827,7 +827,7 @@ structural_traits_spec()
                       &tests_aliases_gating },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "Concepts",
                 {

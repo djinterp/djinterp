@@ -32,7 +32,7 @@
 * the subset of the detected surface a given check needs, so every structural
 * probe and every rung of the contract ladder is exercised in isolation - adding
 * or withholding a single member flips exactly one result. The element fixtures
-* (DMiniEvaluable / DNotEvaluable, plus the framework's own basic_test and a
+* (DMiniEvaluable / DNotEvaluable, plus the framework's own DBasicTest and a
 * std::vector of it) drive the element protocol both ways. object_container_min
 * deliberately exposes NON-const begin()/end() so the documented
 * raw-probe-vs-contract normalization asymmetry can be witnessed.
@@ -68,7 +68,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module /
                                                         // run_suite
 #endif
@@ -120,7 +120,7 @@ bool test_container_check(
 // DMiniEvaluable
 //   fixture: a hand-rolled type satisfying the test object protocol
 // (is_test_evaluable) structurally - the six const-lvalue members a runner
-// reads - WITHOUT being basic_test.  Proves the element protocol, and thus
+// reads - WITHOUT being DBasicTest.  Proves the element protocol, and thus
 // container_element_evaluable's specialization, is structural, not nominal.
 struct DMiniEvaluable
 {
@@ -145,7 +145,7 @@ struct DNotEvaluable
 // append_child probe names (append_child(node_type*, value_type)).
 struct DTcNode
 {
-    dt::basic_test data;
+    dt::DBasicTest data;
 };
 
 
@@ -162,7 +162,7 @@ struct DTcNode
 // asymmetry observable.
 struct object_container_min
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     value_type* begin()       { return nullptr; }
     value_type* end()         { return nullptr; }
@@ -175,7 +175,7 @@ struct object_container_min
 // is_rooted_test_container; buildable still fails (no append_child).
 struct rooted_container_min
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     value_type* begin()       { return nullptr; }
     value_type* end()         { return nullptr; }
@@ -187,10 +187,10 @@ struct rooted_container_min
 // DBuildableContainerMin
 //   fixture: the full ladder - value_type, node_type, begin()/end(), size(),
 // empty(), root(), and append_child(node_type*, value_type).  Mirrors the
-// surface test_tree presents; satisfies is_buildable_test_container.
+// surface DTestTree presents; satisfies is_buildable_test_container.
 struct DBuildableContainerMin
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
     using node_type  = DTcNode;
 
     value_type* begin()       { return nullptr; }
@@ -208,8 +208,8 @@ struct DBuildableContainerMin
 // well-formed and false.
 struct missing_value_type
 {
-    dt::basic_test* begin()       { return nullptr; }
-    dt::basic_test* end()         { return nullptr; }
+    dt::DBasicTest* begin()       { return nullptr; }
+    dt::DBasicTest* end()         { return nullptr; }
     std::size_t     size()  const { return 0; }
     bool            empty() const { return true; }
 };
@@ -218,7 +218,7 @@ struct missing_value_type
 //   fixture: object container floor MINUS begin()/end().
 struct missing_begin_end
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     std::size_t size()  const { return 0; }
     bool        empty() const { return true; }
@@ -228,7 +228,7 @@ struct missing_begin_end
 //   fixture: object container floor MINUS size().
 struct missing_size
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     value_type* begin()       { return nullptr; }
     value_type* end()         { return nullptr; }
@@ -239,7 +239,7 @@ struct missing_size
 //   fixture: object container floor MINUS empty().
 struct missing_empty
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     value_type* begin()       { return nullptr; }
     value_type* end()         { return nullptr; }
@@ -287,12 +287,12 @@ struct DPlainEmpty
 };
 
 // DTcVectorOfTests
-//   fixture: a std::vector of the framework's basic_test - a real standard
+//   fixture: a std::vector of the framework's DBasicTest - a real standard
 // container whose element IS evaluable.  A positive for
 // is_test_object_container (value_type / begin/end / size / empty all present)
 // that is nonetheless neither rooted nor buildable (no root / no node_type /
 // no append_child), and whose clear() gives has_clear_method a real positive.
-typedef std::vector<dt::basic_test> DTcVectorOfTests;
+typedef std::vector<dt::DBasicTest> DTcVectorOfTests;
 
 // DTcVectorOfInt
 //   fixture: a std::vector<int> - a real standard container whose element is
@@ -306,7 +306,7 @@ typedef std::vector<int> DTcVectorOfInt;
 // detects the two-argument (node_type*, value_type) shape specifically.
 struct DAppendWrongArity
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
     using node_type  = DTcNode;
 
     void append_child(value_type) {}
@@ -318,7 +318,7 @@ struct DAppendWrongArity
 // has_append_child_method is false - a hard error is not permitted here.
 struct append_no_node_type
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
 
     void append_child(DTcNode*, value_type) {}
 };
@@ -330,7 +330,7 @@ struct append_no_node_type
 // floor, so the missing root() defeats it.
 struct DAppendNoRoot
 {
-    using value_type = dt::basic_test;
+    using value_type = dt::DBasicTest;
     using node_type  = DTcNode;
 
     value_type* begin()       { return nullptr; }
@@ -425,15 +425,15 @@ bool tests_concepts_cv_ref_normalization();
 // =========================================================================
 
 inline
-dt::module_spec container_spec()
+dt::DModuleSpec container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_container",
         "The test_container contract: the structural member probes, the "
         "guarded element protocol, the three-rung read/run/build ladder, "
         "and the C++20 concept mirror.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "probes",
                 "Structural member probes: value_type, size, empty, begin/end, "
                 "root, clear, append_child (and their _v companions).",
@@ -469,7 +469,7 @@ dt::module_spec container_spec()
                       &tests_probe_v_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "element",
                 "The guarded element protocol (container_element_evaluable).",
                 {
@@ -496,7 +496,7 @@ dt::module_spec container_spec()
                       &tests_element_guard_wellformed_without_value_type },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "contract",
                 "The layered contract: is_test_object_container, "
                 "is_rooted_test_container, is_buildable_test_container.",
@@ -537,7 +537,7 @@ dt::module_spec container_spec()
                       &tests_contract_v_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 concept layer mirroring the traits.",
                 {

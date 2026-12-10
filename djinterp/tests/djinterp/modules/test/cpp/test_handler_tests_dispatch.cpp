@@ -35,7 +35,7 @@ bool tests_dispatch_on_fire_invoked()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int n = 0;
     DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
     (void)id;
@@ -53,7 +53,7 @@ bool tests_dispatch_fire_multiple()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int n = 0;
     h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
     h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
@@ -71,7 +71,7 @@ bool tests_dispatch_fire_consume_halts()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int first = 0;
     int second = 0;
     // consumes
@@ -94,7 +94,7 @@ bool tests_dispatch_off()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int n = 0;
     DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
 
@@ -113,7 +113,7 @@ bool tests_dispatch_enable_disable()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int n = 0;
     DHandlerId id = h.on<DEvPing>([&n]() { ++n; return verdict::pass; });
 
@@ -136,7 +136,7 @@ bool tests_dispatch_has_listeners_for()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     ok = D_TH_CHECK(!h.has_listeners_for<DEvPing>()) && ok;   // none yet
 
     DHandlerId id = h.on<DEvPing>([]() { return verdict::pass; });
@@ -156,7 +156,7 @@ bool tests_dispatch_queue_process_all()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int sum = 0;
     h.on<DEvVal>([&sum](int _x) { sum += _x; return verdict::pass; });
 
@@ -176,7 +176,7 @@ bool tests_dispatch_process_partial()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int cnt = 0;
     h.on<DEvVal>([&cnt](int) { ++cnt; return verdict::pass; });
 
@@ -196,7 +196,7 @@ bool tests_dispatch_process_empty()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     ok = D_TH_CHECK(h.process_all() == 0) && ok;
     ok = D_TH_CHECK(h.process(5) == 0)   && ok;
 
@@ -209,7 +209,7 @@ bool tests_dispatch_macros()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     int fired = 0;
     int queued_sum = 0;
 
@@ -236,9 +236,9 @@ bool tests_dispatch_events_accessor()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     DEventDispatcher&       d  = h.events();
-    const dt::test_handler&  ch = h;
+    const dt::DTestHandler&  ch = h;
     const DEventDispatcher& cd = ch.events();
     ok = D_TH_CHECK(&d == &cd) && ok;   // same object
 

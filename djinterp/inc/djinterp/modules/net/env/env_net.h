@@ -32,11 +32,28 @@
 * D_ENV_C_HAS_* families it reads, and includes it itself. It is an opt-in
 * module and may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_NET_CAN_SOCKET,
+* D_ENV_NET_CAN_TCP and D_ENV_NET_CAN_UNIX say what a build can do, and
+* D_ENV_NET_READINESS_BACKEND which readiness backend it has.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from the platform: its
+* socket API, headers, address families and byte order. It has no D_CFG_ knob.
+*
 *
 * path:      /inc/djinterp/modules/net/env/env_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -112,11 +129,11 @@ TABLE OF CONTENTS
          3.  D_ENV_NET_CAN_UNIX
 */
 
-#ifndef DJINTERP_ENV_NET_ENV_NET_H
-#define DJINTERP_ENV_NET_ENV_NET_H 1
+#ifndef DJINTERP_ENV_NET_H
+#define DJINTERP_ENV_NET_H 1
 
 // djinterp
-#include "../../../env/env.h" // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
+#include "../../../env/env.h"  // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
 
 
 //==============================================================================
@@ -743,4 +760,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_NET_CAN_UNIX
 
 
-#endif  // DJINTERP_ENV_NET_ENV_NET_H
+#endif  // DJINTERP_ENV_NET_H

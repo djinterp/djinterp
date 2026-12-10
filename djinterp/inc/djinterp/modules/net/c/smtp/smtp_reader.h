@@ -11,11 +11,28 @@
 *   Writing needs nothing of SMTP's own: the engines write through
 * d_net_write_all and judge what it reports with d_smtp_error_from_net.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_reader.h"
+*     struct dj_smtp_reader r;
+*     d_smtp_reader_init(&r, connection);
+*     d_smtp_reader_line(&r, line, sizeof(line), &length);
+*   over any net.h connection. d_smtp_reader_discard drops what is buffered, as
+* after STARTTLS.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -29,17 +46,17 @@ TABLE OF CONTENTS
     2.  Reader operations
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_READER_H
-#define DJINTERP_C_NET_SMTP_SMTP_READER_H 1
+#ifndef DJINTERP_C_NET_SMTP_READER_H
+#define DJINTERP_C_NET_SMTP_READER_H 1
 
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../codec/codec_line.h"  // dj_net_line_buffer
-#include "../net_common.h"        // dj_net_connection, dj_net_error
-#include "./smtp_common.h"        // dj_smtp_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../codec/codec_line.h"     // dj_net_line_buffer
+#include "../net_common.h"           // dj_net_connection, dj_net_error
+#include "./smtp_common.h"           // dj_smtp_error
 
 
 D_EXTERN_C_BEGIN
@@ -84,7 +101,8 @@ struct dj_smtp_reader
 //------------------------------------------------------------------------------
 // d_smtp_reader_init - binds a reader to `_connection`, which it borrows,
 // emptied and with no cause; a NULL reader is ignored
-void d_smtp_reader_init(
+void
+d_smtp_reader_init(
     struct dj_smtp_reader*    _reader,
     struct dj_net_connection* _connection
 );
@@ -109,7 +127,8 @@ void d_smtp_reader_init(
  *         connection reported, by d_smtp_error_from_net, `_line` then
  *         holding what arrived of the line.
  */
-enum dj_smtp_error d_smtp_reader_line(
+enum dj_smtp_error
+d_smtp_reader_line(
     struct dj_smtp_reader* _reader,
     char*                  _line,
     size_t                 _capacity,
@@ -118,10 +137,13 @@ enum dj_smtp_error d_smtp_reader_line(
 
 // buffered-byte control - O(1), never fail. `pending` counts bytes read but
 // not consumed; `discard` drops them, which a STARTTLS upgrade requires.
-size_t d_smtp_reader_pending(
+size_t
+d_smtp_reader_pending(
     const struct dj_smtp_reader* _reader
 );
-void d_smtp_reader_discard(
+
+void
+d_smtp_reader_discard(
     struct dj_smtp_reader* _reader
 );
 
@@ -129,4 +151,4 @@ void d_smtp_reader_discard(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_READER_H
+#endif  // DJINTERP_C_NET_SMTP_READER_H

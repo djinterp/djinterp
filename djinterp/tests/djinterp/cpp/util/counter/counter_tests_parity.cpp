@@ -3,7 +3,7 @@
 *
 * The counter suite's parity tests. The C++ counter is the C counter's
 * counterpart, not a face over it (the owner's ruling of 2026-11-12), so the two
-* are kept one behaviour by test: a counter<std::int64_t> and C's int64_t
+* are kept one behaviour by test: a DCounter<std::int64_t> and C's int64_t
 * counter (c/util/counter/counter.h), given the same range and the same steps,
 * must hold the same value after every step, sit at the same ends, and report
 * the same cuts. A default C++ counter, whose range is the whole of int64_t,
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -303,7 +303,7 @@ parity_merge_one(
     const parity_range           whole = k_parity_ranges[0];
     parity_pair                  dest;
     parity_pair                  source;
-    atomic_counter<int64_t> shared(_start,
+    DAtomicCounter<int64_t> shared(_start,
                                         _range.lower,
                                         _range.upper);
 
@@ -381,7 +381,7 @@ parity_merge_self(
 }
 
 // parity_width
-//   function: one integer width's parity: a counter<T> and C's counter of
+//   function: one integer width's parity: a DCounter<T> and C's counter of
 // that type, each started at every value of `_starts` and stepped by every
 // amount of `_amounts` either way, hold the same value, sit at the same ends,
 // and report the same cut. `Ops` gives the C type's functions.
@@ -414,7 +414,7 @@ parity_width(
         {
             const bool          is_down = (a >= count);
             const T             amount  = values[a % count];
-            counter<T>          cpp(values[s], lo, hi);
+            DCounter<T>          cpp(values[s], lo, hi);
             typename Ops::type  c;
             bool                cpp_exact;
             bool                c_exact;
@@ -569,7 +569,7 @@ tests_counter_parity_merge
   - a destination in every range, moved by one step, takes a source's
     movement (the source started anywhere, then moved by one step) with the
     same cut and to the same value as the C counter does, and so does an
-    atomic_counter in the same state
+    DAtomicCounter in the same state
   - a counter merged into itself agrees too
 */
 bool tests_counter_parity_merge()
@@ -660,7 +660,7 @@ bool tests_counter_parity_compare_reset()
 tests_counter_parity_widths
   Every integer width, against C's counter of the same type.
   Tests the following:
-  - counter<T> for each of the eight integer types C's counters count in,
+  - DCounter<T> for each of the eight integer types C's counters count in,
     started at each end, next to each end, and at a few values between,
     and stepped either way by any of those amounts, holds the value C's
     counter holds, sits at the same ends, and reports the same cut

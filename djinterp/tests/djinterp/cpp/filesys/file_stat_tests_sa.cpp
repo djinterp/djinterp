@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                 file_stat_tests_sa.cpp
 *
-*   Unit tests for djinterp::file_status (inc/djinterp/cpp/filesys/file_stat.hpp) and the
+*   Unit tests for djinterp::DFileStatus (inc/djinterp/cpp/filesys/file_stat.hpp) and the
 * free queries over it - status, symlink_status, exists, is_regular_file,
 * is_directory, file_size. One file for the class, sibling to path_tests_sa.cpp
 * and file_tests_sa.cpp, same harness and same three rules.
 *
-*   file_status is a value, not a resource - a captured snapshot with no
+*   DFileStatus is a value, not a resource - a captured snapshot with no
 * handle. So its tier ladder is flat: nothing is added on a higher standard,
 * because there is no move to add. The suite still builds it on every standard
 * (rule 3), and the count is the same every time - which is exactly the claim
@@ -337,7 +337,7 @@ const char* d_tests_status_make(
 
 /*
 d_tests_status_construct
-  A default file_status is the "no query has run" state: type_none, not
+  A default DFileStatus is the "no query has run" state: type_none, not
 existing, and its field accessors read a defined 0 rather than garbage.
 */
 static
@@ -349,10 +349,10 @@ struct dj_test_object* d_tests_status_construct(void)
     idx = 0;
 
     {
-        djinterp::file_status s;
+        djinterp::DFileStatus s;
 
         items[idx++] = D_ASSERT_EQUAL("default_type_none",
-                                      s.type(), djinterp::file_status::type_none,
+                                      s.type(), djinterp::DFileStatus::type_none,
                                       "a default status has run no query");
         items[idx++] = D_ASSERT_FALSE("default_not_exist",
                                       s.exists(),
@@ -393,8 +393,8 @@ struct dj_test_object* d_tests_status_regular(void)
     scratch = d_tests_status_make(11);   // write 11 bytes
 
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::status(djinterp::path(scratch), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::status(djinterp::DPath(scratch), ec);
 
         is_reg    = s.is_regular_file() && !ec.failed();
         exists    = s.exists();
@@ -438,8 +438,8 @@ struct dj_test_object* d_tests_status_directory(void)
     idx = 0;
 
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::status(djinterp::path("."), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::status(djinterp::DPath("."), ec);
 
         is_dir  = s.is_directory() && !ec.failed();
         exists  = s.exists();
@@ -477,10 +477,10 @@ struct dj_test_object* d_tests_status_not_found(void)
     idx = 0;
 
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::status(djinterp::path("no_such_djinterp_file.xyz"), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::status(djinterp::DPath("no_such_djinterp_file.xyz"), ec);
 
-        type_nf   = (s.type() == djinterp::file_status::type_not_found);
+        type_nf   = (s.type() == djinterp::DFileStatus::type_not_found);
         no_error  = !ec.failed();
         not_exist = !s.exists();
     }
@@ -518,14 +518,14 @@ struct dj_test_object* d_tests_status_symlink(void)
     scratch = d_tests_status_make(3);
 
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::symlink_status(djinterp::path(scratch), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::symlink_status(djinterp::DPath(scratch), ec);
 
         lstat_reg = s.is_regular_file() && !ec.failed();
     }
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::symlink_status(djinterp::path("."), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::symlink_status(djinterp::DPath("."), ec);
 
         lstat_dir = s.is_directory() && !ec.failed();
     }
@@ -569,33 +569,33 @@ struct dj_test_object* d_tests_status_helpers(void)
     scratch = d_tests_status_make(7);
 
     {
-        djinterp::error ec;
-        ex_true = djinterp::exists(djinterp::path(scratch), ec) && !ec.failed();
+        djinterp::DError ec;
+        ex_true = djinterp::exists(djinterp::DPath(scratch), ec) && !ec.failed();
     }
     {
-        djinterp::error ec;
-        ex_false = !djinterp::exists(djinterp::path("no_such_djinterp_file.xyz"), ec) && !ec.failed();
+        djinterp::DError ec;
+        ex_false = !djinterp::exists(djinterp::DPath("no_such_djinterp_file.xyz"), ec) && !ec.failed();
     }
     {
-        djinterp::error ec;
-        reg_true = djinterp::is_regular_file(djinterp::path(scratch), ec);
+        djinterp::DError ec;
+        reg_true = djinterp::is_regular_file(djinterp::DPath(scratch), ec);
     }
     {
-        djinterp::error ec;
-        dir_true = djinterp::is_directory(djinterp::path("."), ec);
+        djinterp::DError ec;
+        dir_true = djinterp::is_directory(djinterp::DPath("."), ec);
     }
     {
-        djinterp::error ec;
-        sz_ok = (djinterp::file_size(djinterp::path(scratch), ec) == (uint64_t)7) && !ec.failed();
+        djinterp::DError ec;
+        sz_ok = (djinterp::file_size(djinterp::DPath(scratch), ec) == (uint64_t)7) && !ec.failed();
     }
     {
-        djinterp::error ec;
-        (void)djinterp::file_size(djinterp::path("."), ec);
+        djinterp::DError ec;
+        (void)djinterp::file_size(djinterp::DPath("."), ec);
         sz_dir = (ec.value() == EINVAL);                 // a directory is not sizeable
     }
     {
-        djinterp::error ec;
-        (void)djinterp::file_size(djinterp::path("no_such_djinterp_file.xyz"), ec);
+        djinterp::DError ec;
+        (void)djinterp::file_size(djinterp::DPath("no_such_djinterp_file.xyz"), ec);
         sz_absent = (ec.value() == ENOENT);
     }
 
@@ -634,11 +634,11 @@ struct dj_test_object* d_tests_status_failure(void)
     idx = 0;
 
     {
-        djinterp::error       ec;
-        djinterp::file_status s = djinterp::status(djinterp::path((const char*)0), ec);
+        djinterp::DError      ec;
+        djinterp::DFileStatus s = djinterp::status(djinterp::DPath((const char*)0), ec);
 
         einval    = (ec.value() == EINVAL);
-        type_none = (s.type() == djinterp::file_status::type_none);
+        type_none = (s.type() == djinterp::DFileStatus::type_none);
     }
 
     items[idx++] = D_ASSERT_TRUE("invalid_einval",    einval,    "an invalid path is EINVAL");
@@ -667,7 +667,7 @@ struct dj_test_object* d_tests_status_all(void)
     items[idx++] = d_tests_status_helpers();
     items[idx++] = d_tests_status_failure();
 
-    return d_tests_status_group("djinterp::file_status (a captured snapshot)", items, idx);
+    return d_tests_status_group("djinterp::DFileStatus (a captured snapshot)", items, idx);
 }
 
 
@@ -681,7 +681,7 @@ int main(void)
 
     (void)printf("=============================================="
                  "==================================\n");
-    (void)printf(" djinterp::file_status -- standalone test  "
+    (void)printf(" djinterp::DFileStatus -- standalone test  "
                  "(__cplusplus=%ld)\n",
                  (long)__cplusplus);
     (void)printf("=============================================="

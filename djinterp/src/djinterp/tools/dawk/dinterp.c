@@ -18,6 +18,10 @@
 *     A host may also stop a run: every D_AWK_POLL_EVERY statements it is
 * asked whether to go on, so that a front end's Stop button or a time limit is
 * felt inside a loop that never ends.
+*     RS of more than one character is an extended regular expression. A
+* match may go on past what has been read, so an input keeps the bytes a read
+* took past its record (dj_internal_ahead), and every byte reader takes them
+* first, whatever RS is by then.
 *
 *
 * path:      /src/djinterp/tools/dawk/dinterp.c
@@ -98,18 +102,38 @@ enum dj_internal_stream_kind
 };
 
 // 1.3.2
+// dj_internal_ahead
+//   struct: bytes an input gave past the end of a record, which its next
+//   read takes first.  A regular-expression RS reads on until a match ends
+//   short of what it has, since a match at the end may go on: what follows
+//   the match waits here.  `bytes[0 .. context)` is a byte already read, kept
+//   so that `^` matches only where the input began; `at` is the first byte
+//   unread, `length` the end; `begun` says the input gave a byte before.
+struct dj_internal_ahead
+{
+    char*  bytes;
+    size_t context;
+    size_t at;
+    size_t length;
+    size_t capacity;
+    bool   begun;
+};
+
+// 1.3.3
 // d_internal_stream
 //   struct: one stream the program opened by name.  `eof` is remembered so a
-//   getline past the end keeps reporting zero rather than reopening.
+//   getline past the end keeps reporting zero rather than reopening; `ahead`
+//   holds what a read took past its record.
 struct dj_internal_stream
 {
     char*                          name;
     FILE*                          handle;
     enum dj_internal_stream_kind    kind;
     bool                           eof;
+    struct dj_internal_ahead       ahead;
 };
 
-// 1.3.3
+// 1.3.4
 // dj_internal_text
 //   struct: a text a host handed in as input.  `argv` is the ARGV entry it
 //   was given, which must still hold `name` when the walk reaches it.
@@ -168,6 +192,12 @@ struct dj_awk_interp
     bool                  opened_any;
     char*                 read_buffer;
     size_t                read_capacity;
+
+    // what the main input gave past its last record; and RS compiled, when
+    // it is a regular expression, with the text it was compiled from
+    struct dj_internal_ahead ahead;
+    struct dj_regex*         rs_regex;
+    char*                    rs_pattern;
 
     // host record source; NULL keeps POSIX RS splitting
     struct dj_awk_source*  source;
@@ -256,9 +286,27 @@ bool d_internal_exec(
 );
 static
 bool d_internal_read_one(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    size_t*                   _out_length
+);
+static
+bool d_internal_read_chars(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    const char*               _rs,
+    size_t*                   _out_length
+);
+static
+void d_internal_ahead_reset(
+    struct dj_internal_ahead* _ahead
+);
+static
+struct dj_internal_ahead* d_internal_stream_ahead(
     struct dj_awk_interp* _in,
-    FILE*                 _stream,
-    size_t*               _out_length
+    FILE*                 _handle
 );
 static
 bool d_internal_next_main_record(
@@ -4194,13 +4242,45 @@ d_internal_stream_open(
 
     memcpy(copy, _name, strlen(_name) + 1u);
 
+    memset(&_in->streams[_in->stream_count], 0, sizeof(*_in->streams));
     _in->streams[_in->stream_count].name   = copy;
     _in->streams[_in->stream_count].handle = handle;
     _in->streams[_in->stream_count].kind   = _kind;
-    _in->streams[_in->stream_count].eof    = false;
     _in->stream_count++;
 
     return handle;
+}
+
+
+/*
+d_internal_stream_ahead
+  The bytes read ahead of the input stream open on a handle, for getline.
+
+Parameter(s):
+  _in:     the interpreter.
+  _handle: the handle d_internal_stream_open gave.
+Return:
+  Its bytes read ahead, or NULL for a handle no input stream has.
+*/
+static
+struct dj_internal_ahead* d_internal_stream_ahead(
+    struct dj_awk_interp* _in,
+    FILE*                 _handle
+)
+{
+    for (size_t at = 0; at < _in->stream_count; ++at)
+    {
+        const enum dj_internal_stream_kind kind = _in->streams[at].kind;
+
+        if ( (_in->streams[at].handle == _handle)        &&
+             ( (kind == D_INTERNAL_STREAM_IN_FILE) ||
+               (kind == D_INTERNAL_STREAM_IN_PIPE) ) )
+        {
+            return &_in->streams[at].ahead;
+        }
+    }
+
+    return NULL;
 }
 
 
@@ -4256,6 +4336,7 @@ int d_internal_stream_close(
 
         found = true;
         free(stream->name);
+        free(stream->ahead.bytes);
 
         // the tail entry fills the hole, since order does not matter
         _in->streams[at] = _in->streams[--_in->stream_count];
@@ -4873,6 +4954,7 @@ bool d_internal_exec(
             _in->stream_owned = false;
             _in->text         = NULL;
             _in->flow         = D_INTERNAL_FLOW_NEXT;
+            d_internal_ahead_reset(&_in->ahead);
 
             return true;
         }
@@ -5033,36 +5115,82 @@ const struct dj_internal_text* d_internal_text_of(
 
 
 /*
+d_internal_ahead_reset
+  Empties an input's bytes read ahead, for an input that ends or changes.
+
+Parameter(s):
+  _ahead: the bytes read ahead.
+Return:
+  None.
+*/
+static
+void d_internal_ahead_reset(
+    struct dj_internal_ahead* _ahead
+)
+{
+    _ahead->context = 0;
+    _ahead->at      = 0;
+    _ahead->length  = 0;
+    _ahead->begun   = false;
+
+    return;
+}
+
+
+/*
 d_internal_read_byte
-  Reads the next byte of an input: a stream's, or, for no stream, that of the
-text the main input is reading.
+  Reads the next byte of an input: first what a read took past the last
+record, then a stream's, or, for no stream, that of the text the main input is
+reading.
 
 Parameter(s):
   _in:     the interpreter.
   _stream: the stream, or NULL for the current text.
+  _ahead:  the input's bytes read ahead; NULL for none.
 Return:
   The byte, as an unsigned char, or EOF at the end.
 */
 static
 int d_internal_read_byte(
-    struct dj_awk_interp* _in,
-    FILE*                 _stream
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead
 )
 {
-    // a stream reads as C reads one
+    int byte = EOF;
+
+    if (_ahead)
+    {
+        // bytes read past the last record come first
+        if (_ahead->at < _ahead->length)
+        {
+            return (unsigned char)_ahead->bytes[_ahead->at++];
+        }
+
+        // drained, they are forgotten, so a byte given back is the input's
+        _ahead->context = 0;
+        _ahead->at      = 0;
+        _ahead->length  = 0;
+    }
+
+    // a stream reads as C reads one; a text ends where its bytes do
     if (_stream)
     {
-        return fgetc(_stream);
+        byte = fgetc(_stream);
     }
-
-    // a text ends where its bytes do
-    if ( (!_in->text) ||
-         (_in->text_at >= _in->text->length) )
+    else if ( (_in->text) &&
+              (_in->text_at < _in->text->length) )
     {
-        return EOF;
+        byte = (unsigned char)_in->text->bytes[_in->text_at++];
     }
 
-    return (unsigned char)_in->text->bytes[_in->text_at++];
+    if ( (_ahead) &&
+         (byte != EOF) )
+    {
+        _ahead->begun = true;
+    }
+
+    return byte;
 }
 
 
@@ -5074,15 +5202,17 @@ yields it again.
 Parameter(s):
   _in:     the interpreter.
   _stream: the stream, or NULL for the current text.
+  _ahead:  the input's bytes read ahead; NULL for none.
   _byte:   the byte, or EOF, which gives nothing back.
 Return:
   None.
 */
 static
 void d_internal_unread_byte(
-    struct dj_awk_interp* _in,
-    FILE*                 _stream,
-    int                   _byte
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    int                       _byte
 )
 {
     // the end of an input is not a byte
@@ -5091,7 +5221,13 @@ void d_internal_unread_byte(
         return;
     }
 
-    if (_stream)
+    // a byte from those read ahead goes back among them
+    if ( (_ahead) &&
+         (_ahead->at > _ahead->context) )
+    {
+        _ahead->at--;
+    }
+    else if (_stream)
     {
         (void)ungetc(_byte, _stream);
     }
@@ -5101,6 +5237,468 @@ void d_internal_unread_byte(
     }
 
     return;
+}
+
+
+/*
+d_internal_hold_record
+  Copies a record's bytes into the interpreter's read buffer, terminated.
+
+Parameter(s):
+  _in:         the interpreter.
+  _bytes:      the record's bytes.
+  _length:     how many there are.
+  _out_length: receives the record's length.
+Return:
+  A boolean value corresponding to either:
+  - true, if the record is held, or
+  - false, when memory ran out, a runtime error.
+*/
+static
+bool d_internal_hold_record(
+    struct dj_awk_interp* _in,
+    const char*           _bytes,
+    size_t                _length,
+    size_t*               _out_length
+)
+{
+    // grow the buffer when the record and its terminator do not fit
+    if (_in->read_capacity < (_length + 1u))
+    {
+        char* const grown = realloc(_in->read_buffer, _length + 1u);
+
+        if (!grown)
+        {
+            return d_internal_fail(_in, "out of memory");
+        }
+
+        _in->read_buffer   = grown;
+        _in->read_capacity = _length + 1u;
+    }
+
+    if (_length > 0)
+    {
+        memmove(_in->read_buffer, _bytes, _length);
+    }
+
+    _in->read_buffer[_length] = '\0';
+    *_out_length              = _length;
+
+    return true;
+}
+
+
+/*
+d_internal_rs_regex
+  RS compiled as a regular expression, compiled again only when RS changes.
+
+Parameter(s):
+  _in: the interpreter.
+  _rs: RS's text, of more than one character.
+Return:
+  The pattern, which the interpreter keeps, or NULL when it will not compile
+  or memory ran out, a runtime error.
+*/
+static
+struct dj_regex* d_internal_rs_regex(
+    struct dj_awk_interp* _in,
+    const char*           _rs
+)
+{
+    // the pattern compiled last serves while RS holds its text
+    if ( (_in->rs_regex) &&
+         (strcmp(_in->rs_pattern, _rs) == 0) )
+    {
+        return _in->rs_regex;
+    }
+
+    enum dj_regex_status status = D_REGEX_OK;
+    struct dj_regex*     regex  = d_regex_compile(_rs, &status);
+    const size_t         size   = strlen(_rs) + 1u;
+    char*                copy   = NULL;
+
+    // an RS that will not compile is a runtime error, naming it
+    if (!regex)
+    {
+        (void)d_internal_fail_about(_in, d_regex_status_text(status), _rs);
+
+        return NULL;
+    }
+
+    copy = malloc(size);
+
+    if (!copy)
+    {
+        d_regex_free(regex);
+        (void)d_internal_fail(_in, "out of memory");
+
+        return NULL;
+    }
+
+    memcpy(copy, _rs, size);
+    d_regex_free(_in->rs_regex);
+    free(_in->rs_pattern);
+    _in->rs_regex   = regex;
+    _in->rs_pattern = copy;
+
+    return regex;
+}
+
+
+/*
+d_internal_rs_search
+  Finds the leftmost-longest match of RS at or after a place that matches
+something: a match of nothing would end a record of nothing, again and again,
+so RS separates only where it matches a byte at least.
+
+Parameter(s):
+  _regex:     RS, compiled.
+  _bytes:     the bytes to search.
+  _length:    how many there are.
+  _from:      where the search starts.
+  _out_match: receives the match.
+Return:
+  A boolean value corresponding to either:
+  - true, if a match of one byte or more was found, or
+  - false, otherwise.
+*/
+static
+bool d_internal_rs_search(
+    struct dj_regex*       _regex,
+    const char*            _bytes,
+    size_t                 _length,
+    size_t                 _from,
+    struct dj_regex_match* _out_match
+)
+{
+    size_t from = _from;
+
+    while (from <= _length)
+    {
+        if (!d_regex_search(_regex, _bytes, _length, from, _out_match))
+        {
+            return false;
+        }
+
+        if (_out_match->length > 0)
+        {
+            return true;
+        }
+
+        from = _out_match->start + 1u;
+    }
+
+    return false;
+}
+
+
+/*
+d_internal_ahead_fill
+  Reads more of a stream into its bytes read ahead: to the end of a line, or
+4096 bytes when a line is longer, so that a terminal is not waited on past the
+line it gave.
+
+Parameter(s):
+  _in:      the interpreter.
+  _stream:  the stream.
+  _ahead:   its bytes read ahead.
+  _out_eof: set when the stream ended.
+Return:
+  A boolean value corresponding to either:
+  - true, if the bytes were read, or the stream ended, or
+  - false, when memory ran out, a runtime error.
+*/
+static
+bool d_internal_ahead_fill(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    bool*                     _out_eof
+)
+{
+    for (size_t count = 0; count < 4096u; ++count)
+    {
+        const int byte = fgetc(_stream);
+
+        if (byte == EOF)
+        {
+            *_out_eof = true;
+
+            return true;
+        }
+
+        // grow the buffer when the byte does not fit
+        if (_ahead->length == _ahead->capacity)
+        {
+            const size_t wanted = (_ahead->capacity == 0)
+                                ? 256u
+                                : (_ahead->capacity * 2u);
+            char* const  grown  = realloc(_ahead->bytes, wanted);
+
+            if (!grown)
+            {
+                return d_internal_fail(_in, "out of memory");
+            }
+
+            _ahead->bytes    = grown;
+            _ahead->capacity = wanted;
+        }
+
+        _ahead->bytes[_ahead->length++] = (char)byte;
+        _ahead->begun                   = true;
+
+        if (byte == '\n')
+        {
+            break;
+        }
+    }
+
+    return true;
+}
+
+
+/*
+d_internal_ahead_compact
+  Moves a stream's unread bytes to the front of its buffer, behind a byte the
+stream gave before them when it has begun: RS is searched from after that
+byte, so `^` matches only where the stream began.
+
+Parameter(s):
+  _in:    the interpreter.
+  _ahead: the stream's bytes read ahead.
+Return:
+  A boolean value corresponding to either:
+  - true, if the bytes were moved, or
+  - false, when memory ran out, a runtime error.
+*/
+static
+bool d_internal_ahead_compact(
+    struct dj_awk_interp*     _in,
+    struct dj_internal_ahead* _ahead
+)
+{
+    const size_t unread  = _ahead->length - _ahead->at;
+    const size_t context = (_ahead->begun) ? 1u : 0u;
+
+    // the buffer holds the context byte at least
+    if (_ahead->capacity < (context + unread + 1u))
+    {
+        const size_t wanted = context + unread + 256u;
+        char* const  grown  = realloc(_ahead->bytes, wanted);
+
+        if (!grown)
+        {
+            return d_internal_fail(_in, "out of memory");
+        }
+
+        _ahead->bytes    = grown;
+        _ahead->capacity = wanted;
+    }
+
+    // the byte before the unread ones is the context, where there is one
+    if ( (context > 0) &&
+         (_ahead->at > 0) )
+    {
+        _ahead->bytes[0] = _ahead->bytes[_ahead->at - 1u];
+    }
+    else if (context > 0)
+    {
+        memmove(&_ahead->bytes[1], &_ahead->bytes[_ahead->at], unread);
+        _ahead->bytes[0] = '\n';
+        _ahead->at       = 0;
+    }
+
+    if ( (unread > 0) &&
+         (_ahead->at != context) )
+    {
+        memmove(&_ahead->bytes[context], &_ahead->bytes[_ahead->at], unread);
+    }
+
+    _ahead->context = context;
+    _ahead->at      = context;
+    _ahead->length  = context + unread;
+
+    return true;
+}
+
+
+/*
+d_internal_read_regex
+  Reads one record from a stream whose RS is a regular expression: what comes
+before RS's first match, the match itself dropped.  A match that ends where
+the bytes read so far end may go on, so the stream is read on until a match
+ends short of them, or the stream ends.  What follows the match waits in the
+stream's bytes read ahead, for the next read, whatever RS is then.
+NOTE:
+  As in gawk, a match is decided on the bytes read: a longer one starting
+earlier, which needs bytes not yet read, is not looked for.
+
+Parameter(s):
+  _in:         the interpreter.
+  _stream:     the stream.
+  _ahead:      its bytes read ahead.
+  _regex:      RS, compiled.
+  _out_length: receives the record's length.
+Return:
+  A boolean value corresponding to either:
+  - true, if a record was read, or
+  - false, at the stream's end, or on an error.
+*/
+static
+bool d_internal_read_regex(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    struct dj_regex*          _regex,
+    size_t*                   _out_length
+)
+{
+    bool eof = false;
+
+    if (!d_internal_ahead_compact(_in, _ahead))
+    {
+        return false;
+    }
+
+    while (true)
+    {
+        struct dj_regex_match match = { 0, 0 };
+        const bool            found = d_internal_rs_search(_regex,
+                                                           _ahead->bytes,
+                                                           _ahead->length,
+                                                           _ahead->context,
+                                                           &match);
+        const size_t          end   = match.start + match.length;
+
+        // a match short of the bytes read cannot go on, nor any at the end
+        if ( (found) &&
+             ( (end < _ahead->length) || (eof) ) )
+        {
+            _ahead->at = end;
+
+            return d_internal_hold_record(
+                       _in,
+                       &_ahead->bytes[_ahead->context],
+                       match.start - _ahead->context,
+                       _out_length);
+        }
+
+        // at the end, what is left is the last record, and nothing left none
+        if (eof)
+        {
+            const size_t start = _ahead->context;
+
+            _ahead->at = _ahead->length;
+
+            return (_ahead->length > start) &&
+                   (d_internal_hold_record(_in,
+                                           &_ahead->bytes[start],
+                                           _ahead->length - start,
+                                           _out_length));
+        }
+
+        if (!d_internal_ahead_fill(_in, _stream, _ahead, &eof))
+        {
+            return false;
+        }
+    }
+}
+
+
+/*
+d_internal_read_regex_text
+  Reads one record from the text the main input is reading, whose RS is a
+regular expression.  The text is whole, so its first match is final, and `^`
+matches only at the text's start.
+
+Parameter(s):
+  _in:         the interpreter.
+  _regex:      RS, compiled.
+  _out_length: receives the record's length.
+Return:
+  A boolean value corresponding to either:
+  - true, if a record was read, or
+  - false, at the text's end, or on an error.
+*/
+static
+bool d_internal_read_regex_text(
+    struct dj_awk_interp* _in,
+    struct dj_regex*      _regex,
+    size_t*               _out_length
+)
+{
+    const struct dj_internal_text* const text  = _in->text;
+    struct dj_regex_match                match = { 0, 0 };
+    size_t                               start = 0;
+    size_t                               end   = 0;
+
+    // a text read to its end has no record left
+    if ( (!text) ||
+         (_in->text_at >= text->length) )
+    {
+        return false;
+    }
+
+    start = _in->text_at;
+
+    if (d_internal_rs_search(_regex,
+                             text->bytes,
+                             text->length,
+                             start,
+                             &match))
+    {
+        end          = match.start;
+        _in->text_at = match.start + match.length;
+    }
+    else
+    {
+        end          = text->length;
+        _in->text_at = text->length;
+    }
+
+    return d_internal_hold_record(_in,
+                                  &text->bytes[start],
+                                  end - start,
+                                  _out_length);
+}
+
+
+/*
+d_internal_read_rs
+  Reads one record by an RS that is a regular expression, from a stream or
+the text the main input is reading.
+
+Parameter(s):
+  _in:         the interpreter.
+  _stream:     the stream, or NULL for the current text.
+  _ahead:      the stream's bytes read ahead.
+  _rs:         RS's text.
+  _out_length: receives the record's length.
+Return:
+  A boolean value corresponding to either:
+  - true, if a record was read, or
+  - false, at the input's end, or on an error.
+*/
+static
+bool d_internal_read_rs(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    const char*               _rs,
+    size_t*                   _out_length
+)
+{
+    struct dj_regex* const regex = d_internal_rs_regex(_in, _rs);
+
+    if (!regex)
+    {
+        return false;
+    }
+
+    return ( (_stream) &&
+             (_ahead) )
+         ? d_internal_read_regex(_in, _stream, _ahead, regex, _out_length)
+         : d_internal_read_regex_text(_in, regex, _out_length);
 }
 
 
@@ -5135,6 +5733,7 @@ bool d_internal_next_stream(
     _in->stream_owned = false;
     _in->text         = NULL;
     _in->text_at      = 0;
+    d_internal_ahead_reset(&_in->ahead);
 
     struct dj_awk_array* const argv = d_internal_array(_in, "ARGV");
     const double              argc = d_awk_value_number(
@@ -5219,12 +5818,15 @@ bool d_internal_next_stream(
 
 /*
 d_internal_read_one
-  Reads one record from a stream, honouring RS and its paragraph mode.
+  Reads one record from a stream, honouring RS: a character, paragraphs when
+it is empty, and a regular expression when it is longer, as gawk, mawk and
+the one true awk take it; D_AWK_STRICT_POSIX keeps POSIX's first character.
 
 Parameter(s):
   _in:         the interpreter, which owns the shared read buffer.
   _stream:     the stream to read, or NULL for the text the main input is
                reading.
+  _ahead:      the stream's bytes read ahead; NULL for a text.
   _out_length: receives the record length.
 Return:
   A boolean value corresponding to either:
@@ -5233,14 +5835,55 @@ Return:
 */
 static
 bool d_internal_read_one(
-    struct dj_awk_interp* _in,
-    FILE*                 _stream,
-    size_t*               _out_length
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    size_t*                   _out_length
 )
 {
-    const char* const rs        = d_internal_special(_in, "RS", "\n");
-    const bool        paragraph = (rs[0] == '\0');
-    const char        delimiter = paragraph ? '\n' : rs[0];
+    const char* const rs = d_internal_special(_in, "RS", "\n");
+
+#ifndef D_AWK_STRICT_POSIX
+    // an RS of more than one character is a regular expression
+    if ( (rs[0] != '\0') &&
+         (rs[1] != '\0') )
+    {
+        return d_internal_read_rs(_in, _stream, _ahead, rs, _out_length);
+    }
+#endif  // D_AWK_STRICT_POSIX
+
+    return d_internal_read_chars(_in, _stream, _ahead, rs, _out_length);
+}
+
+
+/*
+d_internal_read_chars
+  Reads one record by an RS of one character, or by paragraphs when it is
+empty.
+
+Parameter(s):
+  _in:         the interpreter, which owns the shared read buffer.
+  _stream:     the stream to read, or NULL for the text the main input is
+               reading.
+  _ahead:      the stream's bytes read ahead; NULL for a text.
+  _rs:         RS's text: its first character, or none for paragraphs.
+  _out_length: receives the record length.
+Return:
+  A boolean value corresponding to either:
+  - true, if a record was read, or
+  - false, at end of stream.
+*/
+static
+bool d_internal_read_chars(
+    struct dj_awk_interp*     _in,
+    FILE*                     _stream,
+    struct dj_internal_ahead* _ahead,
+    const char*               _rs,
+    size_t*                   _out_length
+)
+{
+    const bool paragraph = (_rs[0] == '\0');
+    const char delimiter = paragraph ? '\n' : _rs[0];
 
     size_t used     = 0;
     int    byte     = 0;
@@ -5250,16 +5893,16 @@ bool d_internal_read_one(
     // paragraph mode skips the blank lines before a record
     if (paragraph)
     {
-        while ((byte = d_internal_read_byte(_in, _stream)) == '\n')
+        while ((byte = d_internal_read_byte(_in, _stream, _ahead)) == '\n')
         {
             continue;
         }
 
         // a stream holding only blank lines yields no record
-        d_internal_unread_byte(_in, _stream, byte);
+        d_internal_unread_byte(_in, _stream, _ahead, byte);
     }
 
-    while ((byte = d_internal_read_byte(_in, _stream)) != EOF)
+    while ((byte = d_internal_read_byte(_in, _stream, _ahead)) != EOF)
     {
         any = true;
 
@@ -5434,7 +6077,7 @@ bool d_internal_next_main_record(
         }
 
         // a record from the current stream is the answer
-        if (d_internal_read_one(_in, _in->stream, _out_length))
+        if (d_internal_read_one(_in, _in->stream, &_in->ahead, _out_length))
         {
             return true;
         }
@@ -5454,7 +6097,36 @@ bool d_internal_next_main_record(
         _in->stream       = NULL;
         _in->stream_owned = false;
         _in->text         = NULL;
+        d_internal_ahead_reset(&_in->ahead);
     }
+}
+
+
+/*
+d_internal_read_named
+  Reads one record from an input stream the program opened by name, after
+the bytes an earlier read took past its record.
+
+Parameter(s):
+  _in:         the interpreter.
+  _stream:     the stream's handle.
+  _out_length: receives the record's length.
+Return:
+  A boolean value corresponding to either:
+  - true, if a record was read, or
+  - false, at the stream's end, or on an error.
+*/
+static
+bool d_internal_read_named(
+    struct dj_awk_interp* _in,
+    FILE*                 _stream,
+    size_t*               _out_length
+)
+{
+    return d_internal_read_one(_in,
+                               _stream,
+                               d_internal_stream_ahead(_in, _stream),
+                               _out_length);
 }
 
 
@@ -5524,7 +6196,7 @@ bool d_internal_getline(
     size_t length = 0;
     bool   got    = main_input
                   ? d_internal_next_main_record(_in, &length)
-                  : d_internal_read_one(_in, stream, &length);
+                  : d_internal_read_named(_in, stream, &length);
 
     // an error during the read is fatal rather than an end of input
     if (_in->flow == D_INTERNAL_FLOW_ERROR)
@@ -5864,10 +6536,14 @@ void d_awk_interp_free(
             }
 
             free(stream->name);
+            free(stream->ahead.bytes);
         }
 
         free(_interp->streams);
         free(_interp->read_buffer);
+        free(_interp->ahead.bytes);
+        d_regex_free(_interp->rs_regex);
+        free(_interp->rs_pattern);
         free(_interp->split_fs);
         free(_interp->rebuild_ofs);
         free(_interp->hosts);

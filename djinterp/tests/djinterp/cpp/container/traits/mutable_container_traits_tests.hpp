@@ -68,7 +68,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/mutable_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -709,15 +709,15 @@ bool tests_mutable_container_class_edge_types();
 // mutable_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 mutable_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "mutable_container_traits",
         "SFINAE structural traits for mutability classification - WHAT "
         "mutation a container's public...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "SFINAE mutator detection",
                 {
@@ -769,7 +769,7 @@ mutable_container_traits_spec()
                       &tests_signal_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "umbrellas",
                 "Capability umbrellas",
                 {
@@ -804,7 +804,7 @@ mutable_container_traits_spec()
                       &tests_umbrella_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "grade",
                 "The mutability grade",
                 {
@@ -846,7 +846,7 @@ mutable_container_traits_spec()
                       &tests_mutability_of_cv_ref_invariance },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "access",
                 "The access dimension",
                 {
@@ -886,7 +886,7 @@ mutable_container_traits_spec()
                       &tests_access_grade_orthogonality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate snapshot",
                 {

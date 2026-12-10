@@ -20,17 +20,8 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// POSIX.1-2008 under a strict C compiler, for the threads dmutex.h declares;
-// a feature-test macro must precede every include, so it sits ahead of the
-// suite's header. Windows needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./curl_tests.h"  // the suite
 // std
 #include <stdio.h>   // snprintf
@@ -50,8 +41,9 @@
 // and write, so a test whose transfer never comes still ends.
 #define D_TESTS_CURL_PEER_WAIT_MS 10000L
 
-// HTTP/2's frame types and flags, those the peer reads or writes
-// (RFC 9113, section 6)
+// D_TESTS_H2_<frame type or flag>
+//   constant: HTTP/2's frame types and flags, those the peer reads or writes
+// (RFC 9113, section 6).
 #define D_TESTS_H2_DATA          0x0u
 #define D_TESTS_H2_HEADERS       0x1u
 #define D_TESTS_H2_SETTINGS      0x4u
@@ -65,9 +57,12 @@
 // D_TESTS_H2_PREFACE
 //   constant: the client's connection preface (RFC 9113, section 3.4).
 static const char D_TESTS_H2_PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
+
+// D_TESTS_H2_PREFACE_SIZE
+//   constant: the preface's length, without its NUL.
 #define D_TESTS_H2_PREFACE_SIZE 24u
 
-// D_TESTS_CURL_BODY
+// D_TESTS_CURL_BODY_H2, D_TESTS_CURL_BODY_H1
 //   constant: every answer's body; the HTTP/1 answer says "h1" instead.
 #define D_TESTS_CURL_BODY_H2 "hello h2"
 #define D_TESTS_CURL_BODY_H1 "hello h1"
@@ -87,7 +82,6 @@ struct dj_tests_curl_conn
     size_t                   end;
 };
 
-
 /*
 d_tests_curl_fill
   Makes at least _count bytes available, reading as needed; the bytes kept
@@ -96,7 +90,8 @@ Returns false at the end of the stream, on an error, or for a count larger
 than the buffer.
 */
 static
-bool d_tests_curl_fill(
+bool
+d_tests_curl_fill(
     struct dj_tests_curl_conn* _conn,
     size_t                     _count
 )
@@ -142,7 +137,8 @@ d_tests_curl_send
   Writes every byte, or reports false.
 */
 static
-bool d_tests_curl_send(
+bool
+d_tests_curl_send(
     struct dj_tests_curl_conn* _conn,
     const void*                _data,
     size_t                     _size
@@ -150,11 +146,11 @@ bool d_tests_curl_send(
 {
     size_t written = 0u;
 
-    return (d_net_write_all(&_conn->tcp.base,
-                            _data,
-                            _size,
-                            &written) == D_NET_OK) &&
-           (written == _size);
+    return ( (d_net_write_all(&_conn->tcp.base,
+                              _data,
+                              _size,
+                              &written) == D_NET_OK) &&
+             (written == _size) );
 }
 
 /*
@@ -162,7 +158,8 @@ d_tests_curl_frame
   Writes one HTTP/2 frame: the nine-byte head, then the payload.
 */
 static
-bool d_tests_curl_frame(
+bool
+d_tests_curl_frame(
     struct dj_tests_curl_conn* _conn,
     unsigned int               _type,
     unsigned int               _flags,
@@ -171,7 +168,7 @@ bool d_tests_curl_frame(
     size_t                     _size
 )
 {
-    unsigned char head[9];
+    unsigned char head[9] = {0};
 
     head[0] = (unsigned char)((_size >> 16) & 0xFFu);
     head[1] = (unsigned char)((_size >> 8) & 0xFFu);
@@ -183,13 +180,13 @@ bool d_tests_curl_frame(
     head[7] = (unsigned char)((_stream >> 8) & 0xFFu);
     head[8] = (unsigned char)(_stream & 0xFFu);
 
-    return (d_tests_curl_send(_conn,
-                              head,
-                              sizeof(head))) &&
-           ( (_size == 0u) ||
-             (d_tests_curl_send(_conn,
-                                _payload,
-                                _size)) );
+    return ( (d_tests_curl_send(_conn,
+                                head,
+                                sizeof(head))) &&
+             ( (_size == 0u)              ||
+               (d_tests_curl_send(_conn,
+                                  _payload,
+                                  _size)) ) );
 }
 
 /*
@@ -199,7 +196,8 @@ indexed) and x-peer: h2 (a literal never indexed, its name new), then the
 body, which ends the stream.
 */
 static
-bool d_tests_curl_answer_h2(
+bool
+d_tests_curl_answer_h2(
     struct dj_tests_curl_conn* _conn,
     unsigned long              _stream
 )
@@ -212,18 +210,18 @@ bool d_tests_curl_answer_h2(
         0x02u, 'h', '2'                         // the value
     };
 
-    return (d_tests_curl_frame(_conn,
-                               D_TESTS_H2_HEADERS,
-                               D_TESTS_H2_END_HEADERS,
-                               _stream,
-                               block,
-                               sizeof(block))) &&
-           (d_tests_curl_frame(_conn,
-                               D_TESTS_H2_DATA,
-                               D_TESTS_H2_END_STREAM,
-                               _stream,
-                               D_TESTS_CURL_BODY_H2,
-                               strlen(D_TESTS_CURL_BODY_H2)));
+    return ( (d_tests_curl_frame(_conn,
+                                 D_TESTS_H2_HEADERS,
+                                 D_TESTS_H2_END_HEADERS,
+                                 _stream,
+                                 block,
+                                 sizeof(block)))                &&
+             (d_tests_curl_frame(_conn,
+                                 D_TESTS_H2_DATA,
+                                 D_TESTS_H2_END_STREAM,
+                                 _stream,
+                                 D_TESTS_CURL_BODY_H2,
+                                 strlen(D_TESTS_CURL_BODY_H2))) );
 }
 
 /*
@@ -235,7 +233,8 @@ its header block ends. Returns D_NET_OK when the client closed or sent
 GOAWAY after the answer.
 */
 static
-enum dj_net_error d_tests_curl_serve_h2(
+enum dj_net_error
+d_tests_curl_serve_h2(
     struct dj_tests_curl_peer* _peer,
     struct dj_tests_curl_conn* _conn,
     bool                       _upgraded
@@ -275,7 +274,7 @@ enum dj_net_error d_tests_curl_serve_h2(
             ((unsigned long)head[6] << 16)          |
             ((unsigned long)head[7] << 8)           |
             (unsigned long)head[8];
-        unsigned char              ping[8];
+        unsigned char              ping[8] = {0};
 
         // the payload, which only PING's echo needs
         if (!d_tests_curl_fill(_conn,
@@ -352,7 +351,8 @@ d_tests_curl_head_end
 the bytes kept, or 0 if it hasn't ended yet.
 */
 static
-size_t d_tests_curl_head_end(
+size_t
+d_tests_curl_head_end(
     const struct dj_tests_curl_conn* _conn
 )
 {
@@ -379,7 +379,8 @@ d_tests_curl_asks_h2c
 the name in any case, as libcurl sends it.
 */
 static
-bool d_tests_curl_asks_h2c(
+bool
+d_tests_curl_asks_h2c(
     const unsigned char* _head,
     size_t               _size
 )
@@ -416,7 +417,8 @@ HTTP/2's preface sent to a peer that only speaks HTTP/1 - gets a 400, as
 such a server answers.
 */
 static
-enum dj_net_error d_tests_curl_serve_h1(
+enum dj_net_error
+d_tests_curl_serve_h1(
     struct dj_tests_curl_peer* _peer,
     struct dj_tests_curl_conn* _conn,
     size_t                     _head
@@ -437,7 +439,7 @@ enum dj_net_error d_tests_curl_serve_h1(
     const unsigned char* const line  = (const unsigned char*)memchr(at,
                                                                     '\r',
                                                                     _head);
-    char                       answer[160];
+    char                       answer[160] = {0};
 
     // the request line's version: its last eight bytes
     if ( (space != NULL) &&
@@ -513,7 +515,8 @@ d_tests_curl_serve
 it, or an HTTP/1 request read to its blank line.
 */
 static
-enum dj_net_error d_tests_curl_serve(
+enum dj_net_error
+d_tests_curl_serve(
     struct dj_tests_curl_peer* _peer,
     struct dj_tests_curl_conn* _conn
 )
@@ -564,14 +567,15 @@ closes it, so the client never sees a reset. The connection's state is
 static, its buffer too big for a thread's stack; one peer runs at a time.
 */
 static
-dj_thread_result_t d_tests_curl_peer_main(
+dj_thread_result_t
+d_tests_curl_peer_main(
     void* _argument
 )
 {
     struct dj_tests_curl_peer* const peer =
         (struct dj_tests_curl_peer*)_argument;
     static struct dj_tests_curl_conn conn;
-    unsigned char                    rest[256];
+    unsigned char                    rest[256] = {0};
 
     memset(&conn,
            0,
@@ -620,7 +624,8 @@ d_tests_curl_peer_start
   Listens on 127.0.0.1's ephemeral port, with the peer's limit on each read
 and write, and starts the thread.
 */
-bool d_tests_curl_peer_start(
+bool
+d_tests_curl_peer_start(
     struct dj_tests_curl_peer* _peer,
     bool                       _speaks_h2
 )
@@ -628,9 +633,9 @@ bool d_tests_curl_peer_start(
     static const char          loopback[] = "127.0.0.1";
     const struct dj_pack_text  host       = { loopback,
                                               sizeof(loopback) - 1u };
-    struct dj_net_endpoint     where;
-    struct dj_net_endpoint     bound;
-    struct dj_tcp_options      options;
+    struct dj_net_endpoint     where   = {0};
+    struct dj_net_endpoint     bound   = {0};
+    struct dj_tcp_options      options = {0};
 
     memset(_peer,
            0,
@@ -683,7 +688,8 @@ d_tests_curl_peer_finish
 an accept still waiting for a client that never came, which the wait's
 limit ends anyway.
 */
-void d_tests_curl_peer_finish(
+void
+d_tests_curl_peer_finish(
     struct dj_tests_curl_peer* _peer
 )
 {

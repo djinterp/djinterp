@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -45,9 +45,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_LOG_H 1
 
 // djinterp
-#include "../../../c/djinterp.h" // framework root
-#include "../../../c/log/log.h" // the table's kit
-#include "net_common.h"       // the table
+#include "../../../c/djinterp.h"  // framework root
+#include "../../../c/log/log.h"   // the table's kit
+#include "net_common.h"           // the table
 
 
 D_EXTERN_C_BEGIN
@@ -73,7 +73,8 @@ D_LOG_CODES_DECLARE(net, D_NET_LOG_CODES)
  * @return 0 when it is registered, or already was; -1 when the log refuses
  *         it.
  */
-int d_net_log_add(void);
+int
+d_net_log_add(void);
 
 
 D_EXTERN_C_END

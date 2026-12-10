@@ -6,23 +6,38 @@
 * vocabulary, the line reader, the client, and the server. Include the
 * individual headers instead to take less.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp.h"
+*   for the whole SMTP kernel, or one of its headers for less.
+*
+* OPTIONS
+* -------
+*   None of its own: the client's dj_smtp_client_options and the server's
+* dj_smtp_server_config.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the vocabulary and the client compile to nothing where
+* D_INTERNAL_NET_HAS_INT64 is 0.
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_H
-#define DJINTERP_C_NET_SMTP_SMTP_H 1
+#ifndef DJINTERP_C_NET_SMTP_H
+#define DJINTERP_C_NET_SMTP_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"        // framework root
-#include "../../env/smtp/env_smtp.h"            // D_ENV_SMTP_* detection
-#include "./smtp_common.h"                // protocol vocabulary
-#include "./smtp_reader.h"                // the line reader
-#include "./smtp_client.h"                // client sessions
-#include "./smtp_server.h"                // server sessions
+#include "../../../../c/djinterp.h"   // framework root
+#include "../../env/smtp/env_smtp.h"  // D_ENV_SMTP_* detection
+#include "./smtp_common.h"            // protocol vocabulary
+#include "./smtp_reader.h"            // the line reader
+#include "./smtp_client.h"            // client sessions
+#include "./smtp_server.h"            // server sessions
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_H
+#endif  // DJINTERP_C_NET_SMTP_H

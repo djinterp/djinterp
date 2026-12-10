@@ -130,10 +130,10 @@ bool tests_encode_char_types()
     const DByteString _w = encode(static_cast<wchar_t>(0x41));
     D_EN_CHECK(_w.size() == sizeof(wchar_t));
     D_EN_CHECK(_w.back() ==
-               static_cast<byte>(0x41)); // low byte last (big-endian)
+               static_cast<DByte>(0x41)); // low DByte last (big-endian)
     for (std::size_t _i = 0; _i + 1 < _w.size(); ++_i)
     {
-        D_EN_CHECK(_w[_i] == static_cast<byte>(0x00)); // leading bytes zero
+        D_EN_CHECK(_w[_i] == static_cast<DByte>(0x00)); // leading bytes zero
     }
 
     return true;

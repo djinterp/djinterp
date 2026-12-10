@@ -27,16 +27,16 @@ TABLE OF CONTENTS
          1.  D_TESTS_TIMER_TYPES
          2.  D_TESTS_TIMER_ATOMIC_TYPES
     2.  Threads
-         1.  D_TESTS_TIMER_THREADS / _STEPS
-         2.  d_tests_timer_run_threads
+         1.  D_TESTS_TIMER_THREADS
+         2.  d_tests_timer_run_threads (timer_tests_atomic.c)
 2.  TESTS
     -----
-    1.  The timers
-    2.  The limited timers
-    3.  The atomic kind
-    4.  The guarded kind
-    5.  Events
-    6.  Any timer
+    1.  The timers (timer_tests_timer.c)
+    2.  The limited timers (timer_tests_limited.c)
+    3.  The atomic kind (timer_tests_atomic.c)
+    4.  The guarded kind (timer_tests_mutex.c)
+    5.  Events (timer_tests_event.c)
+    6.  Any timer (timer_tests_ref.c)
 3.  SPEC
     ----
     1.  The provider
@@ -49,10 +49,10 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"         // plain
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // plain
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // CAS
-#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"   // locked
-#include "../../../../../inc/djinterp/c/util/timer/timer_event.h"   // events
+#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // locked
+#include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // events
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 
@@ -83,16 +83,24 @@ D_EXTERN_C_BEGIN
 // 1.2    Threads
 //------------------------------------------------------------------------------
 // 1.2.1
-// D_TESTS_TIMER_THREADS / _STEPS
-//   constant: how many threads the thread tests run, and how many steps each
-// makes.
-#define D_TESTS_TIMER_THREADS  8
-#define D_TESTS_TIMER_STEPS    5000
+// D_TESTS_TIMER_THREADS
+//   constant: how many threads the thread tests run.
+#define D_TESTS_TIMER_THREADS 8
+
+// D_TESTS_TIMER_STEPS
+//   constant: how many steps each of those threads makes.
+#define D_TESTS_TIMER_STEPS 5000
 
 // 1.2.2
 // d_tests_timer_run_threads (timer_tests_atomic.c)
-//   function: runs D_TESTS_TIMER_THREADS threads of `_work` on `_shared` and
-// waits for all of them; `true` when every one started and joined.
+/**
+ * @brief Runs D_TESTS_TIMER_THREADS threads of `_work` on `_shared` and waits
+ *        for all of them.
+ *
+ * @param[in]     _work    what each thread runs.
+ * @param[in,out] _shared  the state every thread shares.
+ * @return true when every thread started and joined.
+ */
 bool
 d_tests_timer_run_threads(
     dj_thread_func_t _work,
@@ -107,56 +115,297 @@ d_tests_timer_run_threads(
 
 // 2.1    The timers (timer_tests_timer.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_zero(void);
-bool d_tests_timer_start_stop(void);
-bool d_tests_timer_readings(void);
-bool d_tests_timer_steps(void);
-bool d_tests_timer_merge(void);
-bool d_tests_timer_clock(void);
-bool d_tests_timer_null(void);
+/**
+ * @brief Tests the zero-filled timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_zero(void);
+
+/**
+ * @brief Tests intervals.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_start_stop(void);
+
+/**
+ * @brief Tests the two widths' readings.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_readings(void);
+
+/**
+ * @brief Tests add and sub.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_steps(void);
+
+/**
+ * @brief Tests merge, compare and reset.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_merge(void);
+
+/**
+ * @brief Tests the default clocks.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_clock(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_null(void);
 
 // 2.2    The limited timers (timer_tests_limited.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_limited_zero(void);
-bool d_tests_timer_limited_expiry(void);
-bool d_tests_timer_limited_base(void);
-bool d_tests_timer_limited_null(void);
+/**
+ * @brief Tests the zero-filled limited timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_limited_zero(void);
+
+/**
+ * @brief Tests the limit.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_limited_expiry(void);
+
+/**
+ * @brief Tests the base.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_limited_base(void);
+
+/**
+ * @brief Tests NULL.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_limited_null(void);
 
 // 2.3    The atomic kind (timer_tests_atomic.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_atomic_init(void);
-bool d_tests_timer_atomic_start_stop(void);
-bool d_tests_timer_atomic_fold(void);
-bool d_tests_timer_atomic_merge(void);
-bool d_tests_timer_atomic_limited(void);
-bool d_tests_timer_atomic_threads(void);
-bool d_tests_timer_atomic_wall(void);
-bool d_tests_timer_atomic_null(void);
+/**
+ * @brief Tests init.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_init(void);
+
+/**
+ * @brief Tests intervals.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_start_stop(void);
+
+/**
+ * @brief Tests what the folding costs, pinned.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_fold(void);
+
+/**
+ * @brief Tests merge, merge_timer, compare and reset.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_merge(void);
+
+/**
+ * @brief Tests the limited atomic timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_limited(void);
+
+/**
+ * @brief Tests eight threads at once.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_threads(void);
+
+/**
+ * @brief Tests eight threads starting and stopping shared timers with the plain
+ *        forms: an atomic us32 timer directly, and an atomic timer of each
+ *        width and a mutex us32 timer through references.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_wall(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_atomic_null(void);
 
 // 2.4    The guarded kind (timer_tests_mutex.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_mutex_lifetime(void);
-bool d_tests_timer_mutex_operations(void);
-bool d_tests_timer_mutex_merge(void);
-bool d_tests_timer_mutex_limited(void);
-bool d_tests_timer_mutex_threads(void);
-bool d_tests_timer_mutex_null(void);
+/**
+ * @brief Tests setting up and releasing.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_lifetime(void);
+
+/**
+ * @brief Tests timer.h's behaviour, exactly.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_operations(void);
+
+/**
+ * @brief Tests merging.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_merge(void);
+
+/**
+ * @brief Tests the limited guarded timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_limited(void);
+
+/**
+ * @brief Tests eight threads at once.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_threads(void);
+
+/**
+ * @brief Tests NULL everywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_mutex_null(void);
 
 // 2.5    Events (timer_tests_event.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_event_init(void);
-bool d_tests_timer_event_span(void);
-bool d_tests_timer_event_operations(void);
-bool d_tests_timer_event_kinds(void);
-bool d_tests_timer_event_null(void);
+/**
+ * @brief Tests the one init function, over every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_event_init(void);
+
+/**
+ * @brief Tests timing between two events.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_event_span(void);
+
+/**
+ * @brief Tests the other operations, in the timer's own unit.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_event_operations(void);
+
+/**
+ * @brief Tests one key, every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_event_kinds(void);
+
+/**
+ * @brief Tests the edges.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_event_null(void);
 
 // 2.6    Any timer (timer_tests_ref.c)
 //------------------------------------------------------------------------------
-bool d_tests_timer_ref_make(void);
-bool d_tests_timer_ref_operations(void);
-bool d_tests_timer_ref_amounts(void);
-bool d_tests_timer_ref_clock(void);
-bool d_tests_timer_ref_none(void);
+/**
+ * @brief Tests the makers.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_ref_make(void);
+
+/**
+ * @brief Tests one sequence, every kind.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_ref_operations(void);
+
+/**
+ * @brief Tests 64-bit amounts and readings on a 32-bit timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_ref_amounts(void);
+
+/**
+ * @brief Tests the clock and the tick.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_ref_clock(void);
+
+/**
+ * @brief Tests no timer.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_timer_ref_none(void);
 
 
 //==============================================================================
@@ -355,8 +604,11 @@ static const struct dj_test_module_spec d_tests_timer_module =
     sizeof(d_tests_timer_blocks) / sizeof(d_tests_timer_blocks[0])
 };
 
-// d_tests_timer_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_timer_spec(void)

@@ -12,13 +12,10 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 
-#ifndef DJINTERP_TEXT_STR_INTERP_TESTS_STANDALONE_
-#define DJINTERP_TEXT_STR_INTERP_TESTS_STANDALONE_ 1
-
+#ifndef DJINTERP_TESTS_C_TEXT_STR_INTERP_TESTS_H
+#define DJINTERP_TESTS_C_TEXT_STR_INTERP_TESTS_H 1
 // djinterp
-#include "../../../../inc/djinterp/c/text/str_interp.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 /******************************************************************************
@@ -38,64 +35,271 @@
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
 
-bool d_tests_str_interp_setup(void);
-bool d_tests_str_interp_teardown(void);
+/**
+ * @brief Tests sets up test environment for string interpolation tests.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_setup(void);
+
+/**
+ * @brief Tests cleans up test environment.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_teardown(void);
 
 
 /******************************************************************************
  * CONTEXT MANAGEMENT TESTS
  *****************************************************************************/
 
-bool d_tests_str_interp_context_new(struct dj_test_suite* _suite);
-bool d_tests_str_interp_context_free(struct dj_test_suite* _suite);
-bool d_tests_str_interp_context_clear(struct dj_test_suite* _suite);
-bool d_tests_str_interp_context_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests d_str_interp_context_new for context creation.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_context_new(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_context_free for context destruction.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_context_free(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_context_clear for clearing specifiers.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_context_clear(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all context management tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_context_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************
  * SPECIFIER MANAGEMENT TESTS
  *****************************************************************************/
 
-bool d_tests_str_interp_add_specifier(struct dj_test_suite* _suite);
-bool d_tests_str_interp_add_specifier_n(struct dj_test_suite* _suite);
-bool d_tests_str_interp_remove_specifier(struct dj_test_suite* _suite);
-bool d_tests_str_interp_update_specifier(struct dj_test_suite* _suite);
-bool d_tests_str_interp_get_specifier(struct dj_test_suite* _suite);
-bool d_tests_str_interp_has_specifier(struct dj_test_suite* _suite);
-bool d_tests_str_interp_specifier_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests d_str_interp_add_specifier for adding specifiers.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_add_specifier(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_add_specifier_n for explicit-length add.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_add_specifier_n(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_remove_specifier for removing specifiers.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_remove_specifier(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_update_specifier for updating specifier values.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_update_specifier(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_get_specifier for retrieving specifier values.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_get_specifier(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_has_specifier for existence checking.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_has_specifier(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all specifier management tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_specifier_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************
  * INTERPOLATION FUNCTION TESTS
  *****************************************************************************/
 
-bool d_tests_str_interp_interp(struct dj_test_suite* _suite);
-bool d_tests_str_interp_alloc(struct dj_test_suite* _suite);
-bool d_tests_str_interp_length(struct dj_test_suite* _suite);
-bool d_tests_str_interp_interp_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests d_str_interp for buffer-based interpolation.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_interp(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_alloc for allocating interpolation.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_alloc(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests d_str_interp_length for length calculation.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_length(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all interpolation function tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_interp_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************
  * CONVENIENCE FUNCTION TESTS
  *****************************************************************************/
 
-bool d_tests_str_interp_quick(struct dj_test_suite* _suite);
-bool d_tests_str_interp_convenience_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests d_str_interp_quick for single-call interpolation.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_quick(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all convenience function tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_convenience_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************
  * UTILITY FUNCTION TESTS
  *****************************************************************************/
 
-bool d_tests_str_interp_error_string(struct dj_test_suite* _suite);
-bool d_tests_str_interp_utility_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests d_str_interp_error_string for error code descriptions.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_error_string(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all utility function tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_utility_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************
  * MASTER TEST RUNNER
  *****************************************************************************/
 
-bool d_tests_str_interp_run_all(struct dj_test_suite* _suite);
+/**
+ * @brief Tests master test runner for all str_interp module tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_run_all(
+    struct dj_test_suite* _suite
+);
 
 
-#endif  // DJINTERP_TEXT_STR_INTERP_TESTS_STANDALONE_
+#endif  // DJINTERP_TESTS_C_TEXT_STR_INTERP_TESTS_H

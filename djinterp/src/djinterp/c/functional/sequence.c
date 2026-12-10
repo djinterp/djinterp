@@ -6,8 +6,8 @@
 *
 * path:      /src/djinterp/c/functional/sequence.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.30
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/sequence.h"  // corresponding header
 // std
@@ -15,32 +15,27 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcpy
 // djinterp
-#include "../../../../inc/djinterp/c/functional/reducer.h"     // dj_reducing_state
+#include "../../../../inc/djinterp/c/functional/reducer.h"  // dj_reducing_state
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // d_transducer_emit
 
 
-/*
-d_internal_sequence_swap
-  Exchanges two elements byte-wise, so no element-sized temporary is needed and
-`reverse` and `sorted` stay allocation-free at any element width.
-
-Parameter(s):
-  _left:         the first element.
-  _right:        the second element.
-  _element_size: the width to exchange.
-Return:
-  none.
-*/
+/**
+ * @brief Exchanges two elements byte-wise, so no element-sized temporary is
+ *        needed and `reverse` and `sorted` stay allocation-free at any element
+ *        width.
+ *
+ * @param[in,out] _left          the first element.
+ * @param[in,out] _right         the second element.
+ * @param[in]     _element_size  the width to exchange.
+ */
 static
-void d_internal_sequence_swap(
+void
+d_internal_sequence_swap(
     unsigned char* _left,
     unsigned char* _right,
     size_t         _element_size
 )
 {
-    unsigned char scratch;
-    size_t        index;
-
     // swapping an element with itself would be wasted work
     if (_left == _right)
     {
@@ -48,9 +43,9 @@ void d_internal_sequence_swap(
     }
 
     // a byte at a time, so the width may be anything
-    for (index = 0; index < _element_size; index = index + 1)
+    for (size_t index = 0; index < _element_size; index = index + 1)
     {
-        scratch    = _left[index];
+        unsigned char scratch = _left[index];
         _left[index]  = _right[index];
         _right[index] = scratch;
     }
@@ -58,23 +53,21 @@ void d_internal_sequence_swap(
     return;
 }
 
-/*
-d_internal_sequence_sift
-  Restores the heap property at `_root` over a heap of `_count` elements. The
-loop is iterative rather than recursive, so the sort needs no stack bound.
-
-Parameter(s):
-  _base:         the array's first element.
-  _count:        the heap's size.
-  _root:         the index to sift down from.
-  _element_size: the stride between elements.
-  _precedes:     the strict ordering.
-  _context:      context forwarded to `_precedes`.
-Return:
-  none.
-*/
+/**
+ * @brief Restores the heap property at `_root` over a heap of `_count`
+ *        elements. The loop is iterative rather than recursive, so the sort
+ *        needs no stack bound.
+ *
+ * @param[in,out] _base          the array's first element.
+ * @param[in]     _count         the heap's size.
+ * @param[in]     _root          the index to sift down from.
+ * @param[in]     _element_size  the stride between elements.
+ * @param[in]     _precedes      the strict ordering.
+ * @param[in]     _context       context forwarded to `_precedes`.
+ */
 static
-void d_internal_sequence_sift(
+void
+d_internal_sequence_sift(
     unsigned char*      _base,
     size_t              _count,
     size_t              _root,
@@ -83,17 +76,13 @@ void d_internal_sequence_sift(
     void*               _context
 )
 {
-    size_t root;
-    size_t child;
-    size_t largest;
-
-    root = _root;
+    size_t root = _root;
 
     // walk down while the node still has at least one child
     while (((2 * root) + 1) < _count)
     {
-        child   = (2 * root) + 1;
-        largest = root;
+        size_t child   = (2 * root) + 1;
+        size_t largest = root;
 
         // the left child outranks the root when the root precedes it
         if (_precedes(_base + (largest * _element_size),
@@ -130,27 +119,21 @@ void d_internal_sequence_sift(
     return;
 }
 
-/*
-d_internal_sequence_distinct_admits
-  Reports whether an element is novel, recording it when there is room.
-
-Parameter(s):
-  _state:   the seen-buffer state.
-  _element: the element to test.
-Return:
-  A boolean value corresponding to either:
-  - true, if the element had not been seen, or
-  - false, if it had, or the state is unusable.
-*/
+/**
+ * @brief Reports whether an element is novel, recording it when there is room.
+ *
+ * @param[in,out] _state    the seen-buffer state.
+ * @param[in]     _element  the element to test.
+ * @return A boolean value corresponding to either: - true, if the element had
+ *         not been seen, or - false, if it had, or the state is unusable.
+ */
 static
-bool d_internal_sequence_distinct_admits(
+bool
+d_internal_sequence_distinct_admits(
     struct dj_distinct_state* _state,
     const void*               _element
 )
 {
-    unsigned char* cursor;
-    size_t         index;
-
     // an unusable state admits nothing
     if ( (!_state)          ||
          (!_state->seen)    ||
@@ -160,10 +143,10 @@ bool d_internal_sequence_distinct_admits(
         return false;
     }
 
-    cursor = (unsigned char*)_state->seen;
+    unsigned char* cursor = (unsigned char*)_state->seen;
 
     // a linear scan of what has been kept so far
-    for (index = 0; index < _state->count; index = index + 1)
+    for (size_t index = 0; index < _state->count; index = index + 1)
     {
         if (_state->equals((const void*)(cursor +
                                          (index * _state->element_size)),
@@ -191,33 +174,25 @@ bool d_internal_sequence_distinct_admits(
     return true;
 }
 
-/*
-d_internal_sequence_step_flat_map
-  The Expand stage: expands one value into up to `capacity` outputs and emits
-each downstream in turn, stopping early if a downstream stage latches.
-
-Parameter(s):
-  _transducer: the chain being run.
-  _index:      this stage's index.
-  _state:      the reducing state.
-  _element:    the incoming value.
-Return:
-  none.
-*/
+/**
+ * @brief The Expand stage: expands one value into up to `capacity` outputs and
+ *        emits each downstream in turn, stopping early if a downstream stage
+ *        latches.
+ *
+ * @param[in,out] _transducer  the chain being run.
+ * @param[in]     _index       this stage's index.
+ * @param[in,out] _state       the reducing state.
+ * @param[in]     _element     the incoming value.
+ */
 static
-void d_internal_sequence_step_flat_map(
+void
+d_internal_sequence_step_flat_map(
     struct dj_transducer*     _transducer,
     size_t                    _index,
     struct dj_reducing_state* _state,
     const void*               _element
 )
 {
-    struct dj_transducer_stage* stage;
-    struct dj_flat_map_state*   binding;
-    unsigned char*             cursor;
-    size_t                     produced;
-    size_t                     emitted;
-
     // a NULL chain or state is a caller error
     if ( (!_transducer) ||
          (!_state)      )
@@ -225,7 +200,7 @@ void d_internal_sequence_step_flat_map(
         return;
     }
 
-    stage = &_transducer->stages[_index];
+    struct dj_transducer_stage* stage = &_transducer->stages[_index];
 
     // the expander and its buffer travel together in the stage's context
     if (!stage->context)
@@ -233,7 +208,8 @@ void d_internal_sequence_step_flat_map(
         return;
     }
 
-    binding = (struct dj_flat_map_state*)stage->context;
+    struct dj_flat_map_state* binding =
+        (struct dj_flat_map_state*)stage->context;
 
     // without an expander or somewhere to expand into, the value is dropped
     if ( (!binding->expander) ||
@@ -243,10 +219,10 @@ void d_internal_sequence_step_flat_map(
         return;
     }
 
-    produced = binding->expander(_element,
-                                 binding->scratch,
-                                 binding->capacity,
-                                 binding->context);
+    size_t produced = binding->expander(_element,
+                                        binding->scratch,
+                                        binding->capacity,
+                                        binding->context);
 
     // an expander must not overrun the capacity it was given
     if (produced > binding->capacity)
@@ -254,10 +230,10 @@ void d_internal_sequence_step_flat_map(
         produced = binding->capacity;
     }
 
-    cursor = (unsigned char*)binding->scratch;
+    unsigned char* cursor = (unsigned char*)binding->scratch;
 
     // emit each produced value, honouring a downstream that latches early
-    for (emitted = 0; emitted < produced; emitted = emitted + 1)
+    for (size_t emitted = 0; emitted < produced; emitted = emitted + 1)
     {
         if (_state->done)
         {
@@ -274,27 +250,23 @@ void d_internal_sequence_step_flat_map(
     return;
 }
 
-/*
-d_internal_sequence_step_distinct
-  The distinct stage: emits a value only the first time it is seen.
-
-Parameter(s):
-  _transducer: the chain being run.
-  _index:      this stage's index.
-  _state:      the reducing state.
-  _element:    the incoming value.
-Return:
-  none.
-*/
+/**
+ * @brief The distinct stage: emits a value only the first time it is seen.
+ *
+ * @param[in,out] _transducer  the chain being run.
+ * @param[in]     _index       this stage's index.
+ * @param[in,out] _state       the reducing state.
+ * @param[in]     _element     the incoming value.
+ */
 static
-void d_internal_sequence_step_distinct(
+void
+d_internal_sequence_step_distinct(
     struct dj_transducer*     _transducer,
     size_t                    _index,
     struct dj_reducing_state* _state,
     const void*               _element
 )
 {
-    struct dj_transducer_stage* stage;
 
     // a NULL chain or state is a caller error
     if ( (!_transducer) ||
@@ -303,7 +275,7 @@ void d_internal_sequence_step_distinct(
         return;
     }
 
-    stage = &_transducer->stages[_index];
+    struct dj_transducer_stage* stage = &_transducer->stages[_index];
 
     // the seen-buffer lives in the stage's context
     if (!stage->context)
@@ -316,12 +288,14 @@ void d_internal_sequence_step_distinct(
             (struct dj_distinct_state*)stage->context,
             _element))
     {
-        d_transducer_emit(_transducer, _index + 1, _state, _element);
+        d_transducer_emit(_transducer,
+                          _index + 1,
+                          _state,
+                          _element);
     }
 
     return;
 }
-
 
 /*
 d_reverse
@@ -336,19 +310,17 @@ Return:
   - true, if the array was reversed (a count below 2 is already reversed), or
   - false, if the parameters were unusable.
 */
-bool d_reverse(
+bool
+d_reverse(
     void*  _elements,
     size_t _count,
     size_t _element_size
 )
 {
-    unsigned char* base;
-    size_t         low;
-    size_t         high;
-
     // an unusable request reverses nothing
     if ( (_element_size == 0)             ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return false;
     }
@@ -359,9 +331,10 @@ bool d_reverse(
         return true;
     }
 
-    base = (unsigned char*)_elements;
-    low  = 0;
-    high = _count - 1;
+    unsigned char* base = (unsigned char*)_elements;
+    size_t         high = _count - 1;
+
+    size_t low = 0;
 
     // walk the two ends toward each other
     while (low < high)
@@ -393,30 +366,29 @@ Return:
   - true, if the reversal was written, or
   - false, if the parameters were unusable.
 */
-bool d_reverse_into(
+bool
+d_reverse_into(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
     void*       _out_array
 )
 {
-    const unsigned char* source;
-    unsigned char*       destination;
-    size_t               index;
-
     // an unusable request writes nothing
     if ( (_element_size == 0)               ||
-         ( (!_elements) && (_count > 0) )   ||
-         ( (!_out_array) && (_count > 0) )  )
+         ( (!_elements) &&
+           (_count > 0) )   ||
+         ( (!_out_array) &&
+           (_count > 0) )  )
     {
         return false;
     }
 
-    source      = (const unsigned char*)_elements;
-    destination = (unsigned char*)_out_array;
+    const unsigned char* source      = (const unsigned char*)_elements;
+    unsigned char*       destination = (unsigned char*)_out_array;
 
     // copy from the back of the source to the front of the destination
-    for (index = 0; index < _count; index = index + 1)
+    for (size_t index = 0; index < _count; index = index + 1)
     {
         memcpy(destination + (index * _element_size),
                source + ((_count - 1 - index) * _element_size),
@@ -445,7 +417,8 @@ Return:
   - true, if the array was sorted (a count below 2 is already sorted), or
   - false, if the parameters were unusable.
 */
-bool d_sorted(
+bool
+d_sorted(
     void*               _elements,
     size_t              _count,
     size_t              _element_size,
@@ -453,14 +426,12 @@ bool d_sorted(
     void*               _context
 )
 {
-    unsigned char* base;
-    size_t         index;
-    size_t         remaining;
 
     // an unusable request sorts nothing
     if ( (!_precedes)                     ||
          (_element_size == 0)             ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return false;
     }
@@ -471,21 +442,25 @@ bool d_sorted(
         return true;
     }
 
-    base = (unsigned char*)_elements;
+    unsigned char* base = (unsigned char*)_elements;
 
     // build the heap from the last internal node upward
-    index = _count / 2;
+    size_t index = _count / 2;
 
     while (index > 0)
     {
         index = index - 1;
 
-        d_internal_sequence_sift(base, _count, index, _element_size,
-                                 _precedes, _context);
+        d_internal_sequence_sift(base,
+                                 _count,
+                                 index,
+                                 _element_size,
+                                 _precedes,
+                                 _context);
     }
 
     // repeatedly move the largest element to the end and re-sift
-    remaining = _count;
+    size_t remaining = _count;
 
     while (remaining > 1)
     {
@@ -495,8 +470,12 @@ bool d_sorted(
                                  base + (remaining * _element_size),
                                  _element_size);
 
-        d_internal_sequence_sift(base, remaining, 0, _element_size,
-                                 _precedes, _context);
+        d_internal_sequence_sift(base,
+                                 remaining,
+                                 0,
+                                 _element_size,
+                                 _precedes,
+                                 _context);
     }
 
     return true;
@@ -518,7 +497,8 @@ Return:
   - true, if no element strictly precedes its predecessor, or
   - false, if one does or the parameters were unusable.
 */
-bool d_is_sorted(
+bool
+d_is_sorted(
     const void*         _elements,
     size_t              _count,
     size_t              _element_size,
@@ -526,13 +506,11 @@ bool d_is_sorted(
     void*               _context
 )
 {
-    const unsigned char* base;
-    size_t               index;
-
     // an unusable request cannot be judged sorted
     if ( (!_precedes)                     ||
          (_element_size == 0)             ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return false;
     }
@@ -543,10 +521,10 @@ bool d_is_sorted(
         return true;
     }
 
-    base = (const unsigned char*)_elements;
+    const unsigned char* base = (const unsigned char*)_elements;
 
     // any element strictly preceding its predecessor breaks the order
-    for (index = 1; index < _count; index = index + 1)
+    for (size_t index = 1; index < _count; index = index + 1)
     {
         if (_precedes((const void*)(base + (index * _element_size)),
                       (const void*)(base + ((index - 1) * _element_size)),
@@ -576,7 +554,8 @@ Parameter(s):
 Return:
   The number of pairs written.
 */
-size_t d_zip(
+size_t
+d_zip(
     const void* _left,
     size_t      _left_size,
     const void* _right,
@@ -586,12 +565,6 @@ size_t d_zip(
     size_t      _capacity
 )
 {
-    const unsigned char* left;
-    const unsigned char* right;
-    unsigned char*       destination;
-    size_t               limit;
-    size_t               index;
-
     // an unusable request writes nothing
     if ( (!_left)             ||
          (!_right)            ||
@@ -602,15 +575,15 @@ size_t d_zip(
         return 0;
     }
 
-    left        = (const unsigned char*)_left;
-    right       = (const unsigned char*)_right;
-    destination = (unsigned char*)_out_array;
+    const unsigned char* left        = (const unsigned char*)_left;
+    const unsigned char* right       = (const unsigned char*)_right;
+    unsigned char*       destination = (unsigned char*)_out_array;
 
     // the shorter of the request and the capacity bounds the run
-    limit = (_count < _capacity) ? _count : _capacity;
+    size_t limit = (_count < _capacity) ? _count : _capacity;
 
     // each pair is the two elements laid end to end
-    for (index = 0; index < limit; index = index + 1)
+    for (size_t index = 0; index < limit; index = index + 1)
     {
         memcpy(destination + (index * (_left_size + _right_size)),
                left + (index * _left_size),
@@ -645,7 +618,8 @@ Parameter(s):
 Return:
   The number of outputs written.
 */
-size_t d_zip_with(
+size_t
+d_zip_with(
     const void* _left,
     size_t      _left_size,
     const void* _right,
@@ -658,13 +632,6 @@ size_t d_zip_with(
     void*       _context
 )
 {
-    const unsigned char* left;
-    const unsigned char* right;
-    unsigned char*       destination;
-    size_t               limit;
-    size_t               index;
-    size_t               written;
-
     // an unusable request writes nothing
     if ( (!_left)            ||
          (!_right)           ||
@@ -677,15 +644,16 @@ size_t d_zip_with(
         return 0;
     }
 
-    left        = (const unsigned char*)_left;
-    right       = (const unsigned char*)_right;
-    destination = (unsigned char*)_out_array;
-    written     = 0;
+    const unsigned char* left        = (const unsigned char*)_left;
+    const unsigned char* right       = (const unsigned char*)_right;
+    unsigned char*       destination = (unsigned char*)_out_array;
 
-    limit = (_count < _capacity) ? _count : _capacity;
+    size_t limit = (_count < _capacity) ? _count : _capacity;
+
+    size_t written = 0;
 
     // a zipper that declines a position simply produces no output for it
-    for (index = 0; index < limit; index = index + 1)
+    for (size_t index = 0; index < limit; index = index + 1)
     {
         if (_zipper((const void*)(left + (index * _left_size)),
                     (const void*)(right + (index * _right_size)),
@@ -716,7 +684,8 @@ Parameter(s):
 Return:
   The number of outputs written, which stops at the capacity.
 */
-size_t d_flat_map(
+size_t
+d_flat_map(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
@@ -727,38 +696,34 @@ size_t d_flat_map(
     size_t      _capacity
 )
 {
-    const unsigned char* source;
-    unsigned char*       destination;
-    size_t               index;
-    size_t               written;
-    size_t               produced;
-
     // an unusable request writes nothing
     if ( (!_expander)         ||
          (!_out_array)        ||
          (_element_size == 0) ||
          (_out_size == 0)     ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return 0;
     }
 
-    source      = (const unsigned char*)_elements;
-    destination = (unsigned char*)_out_array;
-    written     = 0;
+    const unsigned char* source      = (const unsigned char*)_elements;
+    unsigned char*       destination = (unsigned char*)_out_array;
+    size_t               written     = 0;
 
     // expand straight into the remaining capacity, so nothing is buffered twice
-    for (index = 0; index < _count; index = index + 1)
+    for (size_t index = 0; index < _count; index = index + 1)
     {
         if (written >= _capacity)
         {
             break;
         }
 
-        produced = _expander((const void*)(source + (index * _element_size)),
-                             (void*)(destination + (written * _out_size)),
-                             _capacity - written,
-                             _context);
+        size_t produced = _expander(
+                              (const void*)(source + (index * _element_size)),
+                              (void*)(destination + (written * _out_size)),
+                              _capacity - written,
+                              _context);
 
         // an expander must not overrun the capacity it was given
         if (produced > (_capacity - written))
@@ -789,7 +754,8 @@ Parameter(s):
 Return:
   The number of elements written.
 */
-size_t d_slice(
+size_t
+d_slice(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
@@ -799,8 +765,6 @@ size_t d_slice(
     size_t      _capacity
 )
 {
-    const unsigned char* source;
-    size_t               span;
 
     // an unusable or inverted request copies nothing
     if ( (!_elements)         ||
@@ -812,10 +776,10 @@ size_t d_slice(
         return 0;
     }
 
-    source = (const unsigned char*)_elements;
+    const unsigned char* source = (const unsigned char*)_elements;
 
     // the range is clipped to the array and then to the capacity
-    span = ((_end < _count) ? _end : _count) - _begin;
+    size_t span = ((_end < _count) ? _end : _count) - _begin;
 
     if (span > _capacity)
     {
@@ -845,7 +809,8 @@ Return:
   - true, if the state was initialised, or
   - false, if the parameters were unusable.
 */
-bool d_distinct_state_init(
+bool
+d_distinct_state_init(
     struct dj_distinct_state* _state,
     void*                     _seen,
     size_t                    _capacity,
@@ -888,7 +853,8 @@ Parameter(s):
 Return:
   The number of distinct elements written.
 */
-size_t d_distinct(
+size_t
+d_distinct(
     const void*               _elements,
     size_t                    _count,
     struct dj_distinct_state* _state,
@@ -896,25 +862,21 @@ size_t d_distinct(
     size_t                    _out_capacity
 )
 {
-    const unsigned char* source;
-    unsigned char*       destination;
-    size_t               index;
-    size_t               written;
-
     // an unusable request writes nothing
     if ( (!_state)      ||
          (!_out_array)  ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return 0;
     }
 
-    source      = (const unsigned char*)_elements;
-    destination = (unsigned char*)_out_array;
-    written     = 0;
+    const unsigned char* source      = (const unsigned char*)_elements;
+    unsigned char*       destination = (unsigned char*)_out_array;
+    size_t               written     = 0;
 
     // keep the first occurrence of each distinct element
-    for (index = 0; index < _count; index = index + 1)
+    for (size_t index = 0; index < _count; index = index + 1)
     {
         if (written >= _out_capacity)
         {
@@ -950,7 +912,8 @@ Parameter(s):
 Return:
   A pointer to the last satisfying element, or NULL if there is none.
 */
-void* d_find_last(
+void*
+d_find_last(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -958,19 +921,17 @@ void* d_find_last(
     void*        _context
 )
 {
-    const unsigned char* base;
-    size_t               remaining;
-
     // an unusable request finds nothing
     if ( (!_predicate)        ||
          (_element_size == 0) ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return NULL;
     }
 
-    base      = (const unsigned char*)_elements;
-    remaining = _count;
+    const unsigned char* base      = (const unsigned char*)_elements;
+    size_t               remaining = _count;
 
     // walk backwards, stopping at the first match from the end
     while (remaining > 0)
@@ -1005,7 +966,8 @@ Return:
   - true, if a satisfying element was found, or
   - false, otherwise.
 */
-bool d_index_of(
+bool
+d_index_of(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -1014,22 +976,20 @@ bool d_index_of(
     size_t*      _out_index
 )
 {
-    const unsigned char* base;
-    size_t               index;
-
     // an unusable request finds nothing
     if ( (!_predicate)        ||
          (!_out_index)        ||
          (_element_size == 0) ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return false;
     }
 
-    base = (const unsigned char*)_elements;
+    const unsigned char* base = (const unsigned char*)_elements;
 
     // stop at the first match
-    for (index = 0; index < _count; index = index + 1)
+    for (size_t index = 0; index < _count; index = index + 1)
     {
         if (_predicate((const void*)(base + (index * _element_size)),
                        _context))
@@ -1059,7 +1019,8 @@ Return:
   - true, if a satisfying element was found, or
   - false, otherwise.
 */
-bool d_last_index_of(
+bool
+d_last_index_of(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -1068,20 +1029,18 @@ bool d_last_index_of(
     size_t*      _out_index
 )
 {
-    const unsigned char* base;
-    size_t               remaining;
-
     // an unusable request finds nothing
     if ( (!_predicate)        ||
          (!_out_index)        ||
          (_element_size == 0) ||
-         ( (!_elements) && (_count > 0) ) )
+         ( (!_elements) &&
+           (_count > 0) ) )
     {
         return false;
     }
 
-    base      = (const unsigned char*)_elements;
-    remaining = _count;
+    const unsigned char* base      = (const unsigned char*)_elements;
+    size_t               remaining = _count;
 
     // walk backwards, stopping at the first match from the end
     while (remaining > 0)
@@ -1111,11 +1070,12 @@ Parameter(s):
 Return:
   A stage by value.
 */
-struct dj_transducer_stage d_transducer_distinct(
+struct dj_transducer_stage
+d_transducer_distinct(
     struct dj_distinct_state* _state
 )
 {
-    struct dj_transducer_stage stage;
+    struct dj_transducer_stage stage = {0};
 
     stage.step               = &d_internal_sequence_step_distinct;
     stage.callable.predicate = NULL;
@@ -1142,13 +1102,13 @@ Return:
   - true, if the comparison is negative, or
   - false, otherwise.
 */
-bool d_precedes_from_comparator(
+bool
+d_precedes_from_comparator(
     const void* _left,
     const void* _right,
     void*       _comparator_binding
 )
 {
-    struct dj_comparator_binding* binding;
 
     // an unusable binding orders nothing
     if (!_comparator_binding)
@@ -1156,7 +1116,8 @@ bool d_precedes_from_comparator(
         return false;
     }
 
-    binding = (struct dj_comparator_binding*)_comparator_binding;
+    struct dj_comparator_binding* binding =
+        (struct dj_comparator_binding*)_comparator_binding;
 
     // an unset comparison leaves every pair unordered
     if (!binding->compare)
@@ -1164,7 +1125,9 @@ bool d_precedes_from_comparator(
         return false;
     }
 
-    return (binding->compare(_left, _right, binding->context) < 0);
+    return (binding->compare(_left,
+                             _right,
+                             binding->context) < 0);
 }
 
 /*
@@ -1183,7 +1146,8 @@ Return:
   - true, if the binding was initialised, or
   - false, if the parameters were unusable.
 */
-bool d_flat_map_state_init(
+bool
+d_flat_map_state_init(
     struct dj_flat_map_state* _state,
     fn_expander               _expander,
     void*                     _context,
@@ -1222,11 +1186,12 @@ Parameter(s):
 Return:
   A stage by value.
 */
-struct dj_transducer_stage d_transducer_flat_map(
+struct dj_transducer_stage
+d_transducer_flat_map(
     struct dj_flat_map_state* _state
 )
 {
-    struct dj_transducer_stage stage;
+    struct dj_transducer_stage stage = {0};
 
     stage.step               = &d_internal_sequence_step_flat_map;
     stage.callable.predicate = NULL;

@@ -40,8 +40,8 @@ static_assert(std::numeric_limits<DTestEventId>::max()
 // - DTestEvent : member layout and value semantics ---------------------------
 static_assert(std::is_same<decltype(DTestEvent::event), DTestEventId>::value,
               "test_event::event must be test_event_id");
-static_assert(std::is_same<decltype(DTestEvent::status), test_status>::value,
-              "test_event::status must be test_status");
+static_assert(std::is_same<decltype(DTestEvent::status), DTestStatus>::value,
+              "DTestEvent::status must be DTestStatus");
 static_assert(std::is_same<decltype(DTestEvent::message), const char*>::value,
               "test_event::message must be const char*");
 
@@ -60,10 +60,10 @@ static_assert(std::is_move_constructible<DTestEvent>::value,
 
 // the constructor is noexcept in both its 2-arg and 3-arg forms
 static_assert(std::is_nothrow_constructible<DTestEvent,
-                  DTestEventId, test_status>::value,
+                  DTestEventId, DTestStatus>::value,
               "2-arg test_event ctor must be noexcept");
 static_assert(std::is_nothrow_constructible<DTestEvent,
-                  DTestEventId, test_status, const char*>::value,
+                  DTestEventId, DTestStatus, const char*>::value,
               "3-arg test_event ctor must be noexcept");
 
 // the constructor is usable in a constant expression (constexpr ctor)
@@ -72,17 +72,17 @@ namespace
     constexpr
     DTestEvent k_ce_default(
         7,
-        test_status::pending
+        DTestStatus::pending
     );
     constexpr
     DTestEvent k_ce_message(
         9,
-        test_status::error,
+        DTestStatus::error,
         "x"
     );
 }
 static_assert(k_ce_default.event   == 7,                   "");
-static_assert(k_ce_default.status  == test_status::pending, "");
+static_assert(k_ce_default.status  == DTestStatus::pending, "");
 static_assert(k_ce_default.message == nullptr,
               "omitted message must default to nullptr at compile time");
 static_assert(k_ce_message.message != nullptr,
@@ -165,7 +165,7 @@ bool tests_test_event()
     ok = D_TC_CHECK(std::is_same<decltype(DTestEvent::event),
                                  DTestEventId>::value)              && ok;
     ok = D_TC_CHECK(std::is_same<decltype(DTestEvent::status),
-                                 test_status>::value)                && ok;
+                                 DTestStatus>::value)                && ok;
     ok = D_TC_CHECK(std::is_same<decltype(DTestEvent::message),
                                  const char*>::value)                && ok;
 
@@ -176,10 +176,10 @@ bool tests_test_event()
         DTestEventId          id   = v_id;
         const char*            msg  = "diagnostic message";
 
-        DTestEvent e(id, test_status::failed, msg);
+        DTestEvent e(id, DTestStatus::failed, msg);
 
         ok = D_TC_CHECK(e.event == id)                  && ok;
-        ok = D_TC_CHECK(e.status == test_status::failed) && ok;
+        ok = D_TC_CHECK(e.status == DTestStatus::failed) && ok;
         ok = D_TC_CHECK(e.message == msg)                && ok;  // pointer kept
         ok = D_TC_CHECK(std::strcmp(e.message, "diagnostic message") == 0)
              && ok;
@@ -190,17 +190,17 @@ bool tests_test_event()
         volatile DTestEventId v_id = 271828;
         DTestEventId          id   = v_id;
 
-        DTestEvent e(id, test_status::passed);
+        DTestEvent e(id, DTestStatus::passed);
 
         ok = D_TC_CHECK(e.event == id)                   && ok;
-        ok = D_TC_CHECK(e.status == test_status::passed)  && ok;
+        ok = D_TC_CHECK(e.status == DTestStatus::passed)  && ok;
         ok = D_TC_CHECK(e.message == nullptr)             && ok;
     }
 
     // nullptr message vs. empty string "" are distinct states
     {
-        DTestEvent none(1, test_status::skipped);
-        DTestEvent empty(1, test_status::skipped, "");
+        DTestEvent none(1, DTestStatus::skipped);
+        DTestEvent empty(1, DTestStatus::skipped, "");
 
         ok = D_TC_CHECK(none.message == nullptr)   && ok;
         ok = D_TC_CHECK(empty.message != nullptr)  && ok;
@@ -211,8 +211,8 @@ bool tests_test_event()
     // are compared as text: two equal literals need not share an address
     // (MSVC's debug builds give each its own)
     {
-        DTestEvent a(2, test_status::error, "boom");
-        DTestEvent b{2, test_status::error, "boom"};
+        DTestEvent a(2, DTestStatus::error, "boom");
+        DTestEvent b{2, DTestStatus::error, "boom"};
 
         ok = D_TC_CHECK(a.event == b.event)                       && ok;
         ok = D_TC_CHECK(a.status == b.status)                     && ok;
@@ -221,35 +221,35 @@ bool tests_test_event()
 
     // copies are deep-enough to be independent (trivially copyable value type)
     {
-        DTestEvent source(10, test_status::pending, "orig");
+        DTestEvent source(10, DTestStatus::pending, "orig");
         DTestEvent copy(source);          // copy construction
-        DTestEvent assigned(0, test_status::passed);
+        DTestEvent assigned(0, DTestStatus::passed);
         assigned = source;                // copy assignment
 
         ok = D_TC_CHECK(copy.event == 10u)                  && ok;
-        ok = D_TC_CHECK(copy.status == test_status::pending) && ok;
+        ok = D_TC_CHECK(copy.status == DTestStatus::pending) && ok;
         ok = D_TC_CHECK(copy.message == source.message)      && ok;
         ok = D_TC_CHECK(assigned.event == 10u)               && ok;
-        ok = D_TC_CHECK(assigned.status == test_status::pending) && ok;
+        ok = D_TC_CHECK(assigned.status == DTestStatus::pending) && ok;
 
         // mutating the copy must not disturb the source
         copy.event   = 999;
-        copy.status  = test_status::error;
+        copy.status  = DTestStatus::error;
         ok = D_TC_CHECK(copy.event == 999u)                  && ok;
         ok = D_TC_CHECK(source.event == 10u)                 && ok;
-        ok = D_TC_CHECK(source.status == test_status::pending) && ok;
+        ok = D_TC_CHECK(source.status == DTestStatus::pending) && ok;
     }
 
     // public members are reassignable after construction
     {
-        DTestEvent e(0, test_status::passed);
+        DTestEvent e(0, DTestStatus::passed);
 
         e.event   = 77;
-        e.status  = test_status::error;
+        e.status  = DTestStatus::error;
         e.message = "updated";
 
         ok = D_TC_CHECK(e.event == 77u)                          && ok;
-        ok = D_TC_CHECK(e.status == test_status::error)           && ok;
+        ok = D_TC_CHECK(e.status == DTestStatus::error)           && ok;
         ok = D_TC_CHECK(std::strcmp(e.message, "updated") == 0)   && ok;
 
         e.message = nullptr;
@@ -259,18 +259,18 @@ bool tests_test_event()
     // extreme field values round-trip
     {
         DTestEventId huge = std::numeric_limits<DTestEventId>::max();
-        DTestEvent    e(huge, test_status::error, "max");
+        DTestEvent    e(huge, DTestStatus::error, "max");
 
         ok = D_TC_CHECK(e.event == huge)                && ok;
-        ok = D_TC_CHECK(e.status == test_status::error)  && ok;
+        ok = D_TC_CHECK(e.status == DTestStatus::error)  && ok;
         ok = D_TC_CHECK(std::strcmp(e.message, "max") == 0) && ok;
     }
 
     // usable in a constant expression
     {
-        D_CONSTEXPR DTestEvent ce(5, test_status::pending);
+        D_CONSTEXPR DTestEvent ce(5, DTestStatus::pending);
         ok = D_TC_CHECK(ce.event == 5u)                   && ok;
-        ok = D_TC_CHECK(ce.status == test_status::pending) && ok;
+        ok = D_TC_CHECK(ce.status == DTestStatus::pending) && ok;
         ok = D_TC_CHECK(ce.message == nullptr)             && ok;
     }
 

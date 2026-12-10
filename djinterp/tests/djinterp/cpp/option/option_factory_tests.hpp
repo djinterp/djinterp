@@ -114,17 +114,17 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
 // ===========================================================================
 //
-//   Each returns the section's block_spec; the runner assembles them into a
-// single module_spec.  Names mirror the header's own section numbering.
+//   Each returns the section's DBlockSpec; the runner assembles them into a
+// single DModuleSpec.  Names mirror the header's own section numbering.
 
 // I.   key_carrier            (option_factory_tests_carrier.cpp)
-::djinterp::test::block_spec option_factory_carrier_block();
+::djinterp::test::DBlockSpec option_factory_carrier_block();
 
 // II.  make_option_t          (option_factory_tests_make_type.cpp)
-::djinterp::test::block_spec option_factory_make_type_block();
+::djinterp::test::DBlockSpec option_factory_make_type_block();
 
 // III. make_option            (option_factory_tests_make_value.cpp)
-::djinterp::test::block_spec option_factory_make_value_block();
+::djinterp::test::DBlockSpec option_factory_make_value_block();
 
 
 // ===========================================================================
@@ -132,12 +132,12 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_factory_spec()
+::djinterp::test::DModuleSpec option_factory_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_factory.hpp";
     mod.descriptor =
         "key_carrier bridge + compile-time / runtime option factories";

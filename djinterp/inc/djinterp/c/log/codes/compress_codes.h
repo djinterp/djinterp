@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/log/codes/compress_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -55,6 +55,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  THE TABLE
 //==============================================================================
+
 
 // d_log_module_compress, and a code apiece, numbered as enum dj_pack_status
 // numbers them: d_log_code_compress_corrupt_input, ...

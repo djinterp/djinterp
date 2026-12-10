@@ -29,7 +29,7 @@
 *     - one runner (option_tests_runner.cpp) with main().
 *
 *   All unit tests live FLAT in namespace djinterp::testing (no nesting).
-*   The framework spec model (module_spec / block_spec / test_spec) and the
+*   The framework spec model (DModuleSpec / DBlockSpec / DTestSpec) and the
 * run_module entry point come from test_defaults.hpp; the header under test
 * comes from option.hpp.  Both resolve through the project's configured
 * include path (the `inc/` root), matching the rest of the framework.
@@ -53,7 +53,7 @@ II.   MEMBER DETECTORS      (SFINAE presence probes for the option<> surface)
 III.  TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-IV.   BLOCK PROVIDERS        (one block_spec per section)
+IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
       ---------------------------------------------------
 */
 
@@ -67,7 +67,7 @@ IV.   BLOCK PROVIDERS        (one block_spec per section)
 #include <type_traits>
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option.hpp"      // the header under test
 #endif  // !DTEST_SPEC_MODE
@@ -207,16 +207,16 @@ bool concept_constrains_overloads();
 // ===========================================================================
 // IV.  BLOCK PROVIDERS
 // ===========================================================================
-//   One block per section.  Each returns a fully-populated block_spec that a
-// runner folds into the option.hpp module_spec.  option_concepts_block is
+//   One block per section.  Each returns a fully-populated DBlockSpec that a
+// runner folds into the option.hpp DModuleSpec.  option_concepts_block is
 // declared unconditionally; below C++20 it yields an empty block (there is no
 // concept surface to test), so the runner needs no version gate at its call
 // site.
 
-::djinterp::test::block_spec option_sentinels_block();
-::djinterp::test::block_spec option_core_block();
-::djinterp::test::block_spec option_is_option_block();
-::djinterp::test::block_spec option_concepts_block();
+::djinterp::test::DBlockSpec option_sentinels_block();
+::djinterp::test::DBlockSpec option_core_block();
+::djinterp::test::DBlockSpec option_is_option_block();
+::djinterp::test::DBlockSpec option_concepts_block();
 
 
 // ===========================================================================
@@ -224,12 +224,12 @@ bool concept_constrains_overloads();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_spec()
+::djinterp::test::DModuleSpec option_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option.hpp";
     mod.descriptor = "Core option<> type, is_option detection trait, and the "
                      "Option/UnaryOption/ArgsOption concept analogs.";

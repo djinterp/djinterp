@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/isect.h"                        // the C core: d_isect_*
+#include "../../c/geometry/isect.h"               // the C core: d_isect_*
 // linalg::internal:: linalg_family_of
 #include "../linear_algebra/linalg_common.hpp"
 #include "../linear_algebra/vector.hpp"           // linalg::vector

@@ -103,10 +103,10 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::is_base_of, std::decay
 // djinterp
 // ours of double's sin and cos
-#include "../c/circular.h"
-#include "../c/elementary.h"                      // ours of sqrt, sin and cos
-#include "../c/exponential.h"                     // d_internal_math_exp_pure
-#include "../c/tangent.h"                         // d_internal_math_tan_pure
+#include "../c/real/trigonometric/circular.h"
+#include "../c/real/elementary.h"                 // ours of sqrt, sin and cos
+#include "../c/real/exponential/exponential.h"    // d_internal_math_exp_pure
+#include "../c/real/trigonometric/tangent.h"      // d_internal_math_tan_pure
 
 
 // D_INLINE_VAR: `inline` for namespace-scope constexpr variables under C++17+

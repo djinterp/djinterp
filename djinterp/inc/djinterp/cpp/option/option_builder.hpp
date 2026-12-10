@@ -1,92 +1,109 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                      option_builder.hpp
 *
-*   The flat-schema-to-option_set pipeline.  Takes a flat typename pack
-* of key carriers + opaque args (with optional passthroughs sitting
-* between chunks of length N), and yields an option_set<...>.
+*   The pipeline from a flat schema to an option_set. It takes a flat
+* typename pack of key carriers and opaque args, with optional passthroughs
+* between chunks of length N, and yields an option_set<...>, in three steps.
+* First, partition_wrap_except (meta/dtuple_wrap_partition.hpp) groups the
+* flat schema into chunks of exactly N consecutive types that are not
+* passthroughs, wrapping each in option_partition_wrap, which takes ::value
+* from the first slot as the option's key and keeps the remaining slots as
+* its opaque args; passthroughs, the types is_passthrough accepts, sit
+* unwrapped at the chunks' boundaries. Then tuple_to_option_set lifts the
+* resulting std::tuple<...> into an option_set<...>. Last, option_set's own
+* strict contract - is_option_v on every entry of the flattened tuple, after
+* expansion through ::expanded_t - validates the result.
 *
-*   PIPELINE:
-*     1. `partition_wrap_except` (meta/dtuple_wrap_partition.hpp)
-*        groups the flat schema into chunks of exactly N consecutive
-*        non-passthrough types, wrapping each chunk in
-*        `option_partition_wrap` (which extracts ::value from the
-*        first slot as the option's key NTTP, then keeps the
-*        remaining slots as the option's opaque args).  Passthroughs
-*        (types satisfying `is_passthrough`) sit at chunk boundaries
-*        unwrapped.
+*   The first slot is a key carrier: by option_partition_wrap's contract,
+* the first slot of every chunk exposes a static constexpr ::value member.
+* The framework gives key_carrier<auto> (option_factory.hpp) for this; any
+* type of the same shape serves as well. The remaining slots are opaque:
+* the framework imposes nothing on the args after the key, and stores them
+* in the option<> as they are. Any meaning - default values, descriptions,
+* verifiers - is the schema's owner's, not the option family's.
 *
-*     2. `tuple_to_option_set` lifts the resulting std::tuple<...>
-*        into an option_set<...>.
+* HOW TO USE
+* ----------
+*   option_set_from_flat_t<2, key_carrier<k::a>, slot_a, key_carrier<k::b>,
+* slot_b> names the set of two options, each its key and one arg.
 *
-*     3. option_set's own strict contract (`is_option_v` on every
-*        entry of the flattened tuple, after expansion through
-*        ::expanded_t) validates the final result.
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
 *
-*   THE FIRST SLOT IS A KEY CARRIER:
-*   By the option_partition_wrap contract, the first slot of every
-* chunk must expose a static constexpr ::value member.  The framework
-* provides `key_carrier<auto>` (option_factory.hpp) for this; any
-* user-defined type with the same shape works just as well.
-*
-*   THE REMAINING SLOTS ARE OPAQUE:
-*   The framework imposes nothing on the args that follow the key.
-* They are stored verbatim in the option<>.  Any meaning - default
-* values, descriptions, verifiers, etc. - is the domain of the
-* schema's owner, not of the options subframework.
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  option_partition_wrap       (typename-only wrapper for partition)
-    -----------------------------------------------------------------
-2.  tuple_to_option_set         (tuple-of-entries -> option_set)
-    ------------------------------------------------------------
-3.  option_set_from_flat_t      (end-to-end pipeline alias)
-    -------------------------------------------------------
+1.  PARTITION WRAPPING
+    ------------------
+    1.  Partition wrapping
+         1.  has_value_member
+         2.  has_value_member<...>
+         3.  option_partition_wrap_impl
+         4.  option_partition_wrap_impl<...>
+         5.  option_partition_wrap
+2.  TUPLES TO SETS
+    --------------
+    1.  Tuples to sets
+         1.  tuple_to_option_set
+         2.  tuple_to_option_set<...>
+              1.  tuple_to_option_set_t
+3.  SETS FROM FLAT LISTS
+    --------------------
+    1.  Sets from flat lists
+         1.  option_set_from_flat_t
 */
 
 #ifndef DJINTERP_OPTION_BUILDER_HPP
 #define DJINTERP_OPTION_BUILDER_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::void_t, std::true_type, std::false_type
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/tuple_partition.hpp"
+#include "../djinterp.hpp"              // framework root
+#include "../meta/tuple_partition.hpp"  // tuple partitioning
 //   partition_wrap_except_t lives here, NOT in tuple_partition.hpp above.
 // It was missing: the original dtuple_wrap_partition.hpp was lost from the
 // tree and the reconstruction that replaced it never got an include here,
 // so line 196's use of the engine had no declaration in scope at any tier.
-#include "../meta/dtuple_wrap_partition.hpp"
-#include "../meta/passthrough.hpp"
-#include "./option.hpp"
-#include "./option_set.hpp"
+#include "../meta/dtuple_wrap_partition.hpp"  // partition_wrap_except
+#include "../meta/passthrough.hpp"            // is_passthrough
+#include "./option.hpp"                       // option<>
+#include "./option_set.hpp"                   // option_set<>
 
 
 NS_DJINTERP
 
 //==============================================================================
-// 1.  option_partition_wrap
+// 1.  PARTITION WRAPPING
 //==============================================================================
+
 
 NS_INTERNAL
 
+// 1.1    Partition wrapping
+//------------------------------------------------------------------------------
+    // 1.1.1
     // has_value_member
-    //   helper: SFINAE probe for a static constexpr ::value
+    //   trait: SFINAE probe for a static constexpr ::value
     // member.  Used to validate the first slot of every
     // partition chunk before forwarding to option<>.
     template<typename Type,
@@ -94,14 +111,18 @@ NS_INTERNAL
     struct has_value_member : std::false_type
     {};
 
+    // 1.1.2
+    // has_value_member<...>
+    //   trait: the case of a type with a static ::value: true.
     template<typename Type>
-    struct has_value_member<Type, std::void_t<decltype(Type::value)>>
-        : std::true_type
+    struct has_value_member<Type, std::void_t<decltype(Type::value)>> :
+        std::true_type
     {};
 
 
+    // 1.1.3
     // option_partition_wrap_impl
-    //   helper: rebuild as option<Key::value, Rest...>.
+    //   trait: rebuild as option<Key::value, Rest...>.
     // Errors with a clear diagnostic if the first slot does
     // not expose a static constexpr ::value member.  No tag
     // semantics are imposed on Rest...; the engine simply
@@ -109,16 +130,19 @@ NS_INTERNAL
     template<typename... Args>
     struct option_partition_wrap_impl;
 
+    // 1.1.4
+    // option_partition_wrap_impl<...>
+    //   trait: a chunk: its key carrier's ::value the key, the rest its args.
     template<typename    Key,
              typename... Rest>
     struct option_partition_wrap_impl<Key, Rest...>
     {
-        static_assert(has_value_member<Key>::value,
-            "option_partition_wrap: the first slot of every "
-            "chunk in a flat schema must be a key carrier - a "
-            "type exposing a static constexpr ::value member.  "
-            "Use `key_carrier<auto>` (option_factory.hpp) or "
-            "any user-defined type with the same shape.");
+        D_STATIC_ASSERT(has_value_member<Key>::value,
+                        "option_partition_wrap: the first slot of every "
+                        "chunk in a flat schema must be a key carrier - a "
+                        "type exposing a static constexpr ::value member.  "
+                        "Use `key_carrier<auto>` (option_factory.hpp) or "
+                        "any user-defined type with the same shape.");
 
         using type = option<Key::value, Rest...>;
     };
@@ -126,8 +150,9 @@ NS_INTERNAL
 NS_END  // internal
 
 
+// 1.1.5
 // option_partition_wrap
-//   alias: typename-only wrapper for `partition_wrap_except`.
+//   type: typename-only wrapper for `partition_wrap_except`.
 // Treats its first parameter as a key carrier (must expose
 // ::value), the rest as opaque option args, and yields
 // option<Key::value, Rest...>.
@@ -136,13 +161,18 @@ NS_END  // internal
 // Wrap slot, NOT a tag-detection facility.  The framework
 // never inspects what's stored in Rest...
 template<typename... Args>
-using option_partition_wrap = typename internal::option_partition_wrap_impl<Args...>::type;
+using option_partition_wrap =
+    typename internal::option_partition_wrap_impl<Args...>::type;
 
 
 //==============================================================================
-// 2.  tuple_to_option_set
+// 2.  TUPLES TO SETS
 //==============================================================================
 
+
+// 2.1    Tuples to sets
+//------------------------------------------------------------------------------
+// 2.1.1
 // tuple_to_option_set
 //   trait: lift std::tuple<Entries...> into
 // option_set<Entries...>.
@@ -155,23 +185,33 @@ using option_partition_wrap = typename internal::option_partition_wrap_impl<Args
 template<typename Tuple>
 struct tuple_to_option_set;
 
+// 2.1.2
+// tuple_to_option_set<...>
+//   trait: a std::tuple's entries as an option_set.
 template<typename... Entries>
 struct tuple_to_option_set<std::tuple<Entries...>>
 {
     using type = option_set<Entries...>;
 };
 
+// 2.1.2.1
+// tuple_to_option_set_t
+//   type: tuple_to_option_set's result.
 template<typename Tuple>
 using tuple_to_option_set_t =
     typename tuple_to_option_set<Tuple>::type;
 
 
 //==============================================================================
-// 3.  option_set_from_flat_t
+// 3.  SETS FROM FLAT LISTS
 //==============================================================================
 
+
+// 3.1    Sets from flat lists
+//------------------------------------------------------------------------------
+// 3.1.1
 // option_set_from_flat_t
-//   alias: end-to-end pipeline.  Partitions Schema... into
+//   type: end-to-end pipeline.  Partitions Schema... into
 // chunks of exactly N consecutive non-passthrough types,
 // wraps each chunk in an option<>, leaves passthroughs at
 // their original positions, and lifts the result into an

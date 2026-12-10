@@ -104,24 +104,24 @@ namespace
                                        d_test_text_file(g_update_path.c_str()));
     }
 
-    dt::test_spec spec(
+    dt::DTestSpec spec(
         const char* _name,
         bool (*_fn)()
     )
     {
-        dt::test_spec s; s.name = _name; s.descriptor = "d"; s.fn = _fn;
+        dt::DTestSpec s; s.name = _name; s.descriptor = "d"; s.fn = _fn;
 
         return s;
     }
 
     // module M: block B1 = {ok (pass), bad (fail)}, block B2 = {ok2 (pass)}
-    dt::module_spec fixture()
+    dt::DModuleSpec fixture()
     {
-        dt::module_spec m; m.name = "M"; m.descriptor = "md";
-        dt::block_spec b1; b1.name = "B1"; b1.descriptor = "";
+        dt::DModuleSpec m; m.name = "M"; m.descriptor = "md";
+        dt::DBlockSpec b1; b1.name = "B1"; b1.descriptor = "";
         b1.tests.push_back(spec("ok",  &st_pass));
         b1.tests.push_back(spec("bad", &st_fail));
-        dt::block_spec b2; b2.name = "B2"; b2.descriptor = "";
+        dt::DBlockSpec b2; b2.name = "B2"; b2.descriptor = "";
         b2.tests.push_back(spec("ok2", &st_pass));
         m.blocks.push_back(b1); m.blocks.push_back(b2);
 
@@ -129,13 +129,13 @@ namespace
     }
 
     // a one-block module of the given tests
-    dt::module_spec of(
+    dt::DModuleSpec of(
         const char*                       _name,
-        const std::vector<dt::test_spec>& _tests
+        const std::vector<dt::DTestSpec>& _tests
     )
     {
-        dt::module_spec m; m.name = _name; m.descriptor = "d";
-        dt::block_spec b; b.name = "blk"; b.descriptor = "";
+        dt::DModuleSpec m; m.name = _name; m.descriptor = "d";
+        dt::DBlockSpec b; b.name = "blk"; b.descriptor = "";
         b.tests = _tests;
         m.blocks.push_back(b);
 
@@ -187,7 +187,7 @@ namespace
 bool tests_settings_defaults()
 {
     bool                      ok = true;
-    const dt::test_option_set o  = dt::default_test_options();
+    const dt::DTestOptionSet o  = dt::default_test_options();
 
     ok = D_TD_CHECK(static_cast<int>(dt::color(o)) ==
                     D_INTERNAL_TEST_SUITE_COLOR)                         && ok;
@@ -225,7 +225,7 @@ bool tests_settings_parse()
 
     ok = D_TD_CHECK(quiet != nullptr) && ok;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.console             = quiet;
 
     char* argv[] = { const_cast<char*>("tests"),
@@ -298,7 +298,7 @@ bool tests_settings_color()
     bool ok = true;
     held always;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &always.os;
     o.color               = dt::DTestColor::always;
 
@@ -337,7 +337,7 @@ bool tests_settings_timing()
     bool ok = true;
     held timed;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &timed.os;
     o.show_timing         = true;
     o.time_unit           = dt::DTestTimeUnit::ns;
@@ -375,7 +375,7 @@ bool tests_settings_stop()
     bool ok = true;
     held stopped;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &stopped.os;
     o.stop_on_failure     = true;
 
@@ -391,12 +391,12 @@ bool tests_settings_stop()
 
     // max_failures: two failures, then the rest not run
     {
-        dt::test_run_control control;
-        dt::test_option_set  m = dt::default_test_options();
+        dt::DTestRunControl control;
+        dt::DTestOptionSet   m = dt::default_test_options();
 
         m.max_failures = 2;
 
-        const dt::module_run run =
+        const dt::DModuleRun run =
             dt::run_module_tests(of("F", { spec("a", &st_fail),
                                            spec("b", &st_fail),
                                            spec("c", &st_fail),
@@ -408,13 +408,13 @@ bool tests_settings_stop()
         ok = D_TD_CHECK(control.stopped)                                 && ok;
         ok = D_TD_CHECK(run.blocks[0][2].not_run)                        && ok;
         ok = D_TD_CHECK(run.blocks[0][3].not_run)                        && ok;
-        ok = D_TD_CHECK(run.blocks[0][3].status == dt::test_status::pending) && ok;
+        ok = D_TD_CHECK(run.blocks[0][3].status == dt::DTestStatus::pending) && ok;
     }
 
     // a test that stops the run passes; the one after is not run
     {
-        dt::test_run_control control;
-        const dt::module_run run =
+        dt::DTestRunControl control;
+        const dt::DModuleRun run =
             dt::run_module_tests(of("S", { spec("stops", &st_stops),
                                            spec("after", &st_pass) }),
                                  dt::default_test_options(),
@@ -436,7 +436,7 @@ bool tests_settings_filter_table()
     bool ok = true;
     held filtered;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &filtered.os;
     o.filter              = "B2";
 
@@ -469,7 +469,7 @@ bool tests_settings_repeat()
     bool ok = true;
     held three;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &three.os;
     o.repeat              = 3;
 
@@ -488,7 +488,7 @@ bool tests_settings_repeat()
     o.repeat       = 5;
     o.repeat_until = dt::DTestRepeatUntil::failure;
 
-    std::vector<dt::module_spec> mods;
+    std::vector<dt::DModuleSpec> mods;
     mods.push_back(fixture());
     code = dt::run_suite("S", "sd", mods, "title", o);
 
@@ -520,7 +520,7 @@ bool tests_settings_update()
 
     held off;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     o.ostream             = &off.os;
 
     (void)dt::run_module(of("U", { spec("t", &st_text) }), "title", nullptr,
@@ -571,7 +571,7 @@ bool tests_settings_argv()
     ok = D_TD_CHECK(has(text, "-- run 2 of 2 --"))                       && ok;
     ok = D_TD_CHECK(has(text, "runs:    2 (0 passed, 2 failed)"))        && ok;
 
-    std::vector<dt::module_spec> mods;
+    std::vector<dt::DModuleSpec> mods;
     mods.push_back(of("P", { spec("p", &st_pass) }));
 
     char* quiet[] = { const_cast<char*>("tests"),

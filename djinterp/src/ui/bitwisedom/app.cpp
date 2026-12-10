@@ -60,7 +60,7 @@
 #include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, print_c
 #include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
 #include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet, write_export
-#include <djinterp/tools/bitwisedom/json.hpp>      // json_value, write_json
+#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue, write_json
 #include <djinterp/tools/bitwisedom/persist.hpp>   // load_sheet, save_sheet
 #include <djinterp/tools/bitwisedom/rename.hpp>    // rename_row
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // register_renderers
@@ -155,7 +155,7 @@ std::vector<int> visible_order(
 {
     std::vector<int> out;
 
-    for (const resolved_row* each : shown_rows(_model))
+    for (const DResolvedRow* each : shown_rows(_model))
     {
         if (each->visible)
         {
@@ -169,13 +169,13 @@ std::vector<int> visible_order(
 // byte_bits
 //   the bits one byte covers, by the sheet's byte numbering.
 void byte_bits(
-    const sheet& _sheet,
-    int          _byte,
-    int&         _low,
-    int&         _high
+    const DSheet& _sheet,
+    int           _byte,
+    int&          _low,
+    int&          _high
 )
 {
-    if (_sheet.bytes == byte_order::little)
+    if (_sheet.bytes == DByteOrder::little)
     {
         _low = 8 * _byte;
     }
@@ -197,10 +197,10 @@ void byte_bits(
 bool sheet_number(
     const std::string& _text,
     int                _width,
-    wide&              _bits
+    DWide&             _bits
 )
 {
-    const parsed_wide parsed = parse_wide(_text);
+    const DParsedWide parsed = parse_wide(_text);
 
     if (!parsed.ok)
     {
@@ -209,7 +209,7 @@ bool sheet_number(
 
     _bits = ( (parsed.negative) &&
               (is_wide(_width)) )
-                ? widen_signed(static_cast<i64>(parsed.value.low()), _width)
+                ? widen_signed(static_cast<DI64>(parsed.value.low()), _width)
                 : parsed.value;
 
     return true;
@@ -322,7 +322,7 @@ void ini_line(
     else if (key == "new_rgba")
     {
         held.prefs.colour_rgba =
-            static_cast<rgba>(std::strtoul(value.c_str(), nullptr, 16));
+            static_cast<DRgba>(std::strtoul(value.c_str(), nullptr, 16));
     }
     else if (key == "restore")
     {
@@ -521,11 +521,11 @@ new_row
 none of its own, its bits drawn plain; the palette's, each its own, as a
 row left to the palette is; or the one colour, every new row alike.
 */
-row new_row(
+DRow new_row(
     const preferences& _prefs
 )
 {
-    row made;
+    DRow made;
 
     switch (_prefs.colour)
     {
@@ -856,72 +856,72 @@ void app::keep_session(
         return;
     }
 
-    json_value root   = json_value::object();
-    json_value zooms  = json_value::object();
-    json_value spaces = json_value::array();
-    json_value sheets = json_value::array();
+    DJsonValue root   = DJsonValue::object();
+    DJsonValue zooms  = DJsonValue::object();
+    DJsonValue spaces = DJsonValue::array();
+    DJsonValue sheets = DJsonValue::array();
 
     // numbers
     //   ids as a JSON array.
     auto numbers = [](const std::vector<int>& _ids)
     {
-        json_value out = json_value::array();
+        DJsonValue out = DJsonValue::array();
 
         for (int each : _ids)
         {
-            out.push(json_value::number(each));
+            out.push(DJsonValue::number(each));
         }
 
         return out;
     };
 
-    root.set("format", json_value::string(SESSION_FORMAT));
-    root.set("version", json_value::number(SESSION_VERSION));
-    root.set("current", json_value::number(
-                            static_cast<i64>(m_shell.current)));
-    root.set("next_document", json_value::number(m_next));
-    root.set("next_workspace", json_value::number(m_next_ws));
-    root.set("focused", json_value::string(m_shell.focused));
+    root.set("format", DJsonValue::string(SESSION_FORMAT));
+    root.set("version", DJsonValue::number(SESSION_VERSION));
+    root.set("current", DJsonValue::number(
+                            static_cast<DI64>(m_shell.current)));
+    root.set("next_document", DJsonValue::number(m_next));
+    root.set("next_workspace", DJsonValue::number(m_next_ws));
+    root.set("focused", DJsonValue::string(m_shell.focused));
 
     for (const auto& each : m_shell.zoom)
     {
-        zooms.set(each.first, json_value::real(each.second));
+        zooms.set(each.first, DJsonValue::real(each.second));
     }
 
     root.set("zoom", std::move(zooms));
 
     for (const workspace& each : m_shell.workspaces)
     {
-        json_value one    = json_value::object();
-        json_value tools  = json_value::array();
-        json_value stowed = json_value::array();
+        DJsonValue one    = DJsonValue::object();
+        DJsonValue tools  = DJsonValue::array();
+        DJsonValue stowed = DJsonValue::array();
 
         for (int i = 0; i < TOOL_COUNT; ++i)
         {
             if (each.tools[static_cast<std::size_t>(i)])
             {
-                tools.push(json_value::string(
+                tools.push(DJsonValue::string(
                     tool_key(static_cast<tool>(i))));
             }
         }
 
         for (int i : each.stowed)
         {
-            stowed.push(json_value::string(tool_key(static_cast<tool>(i))));
+            stowed.push(DJsonValue::string(tool_key(static_cast<tool>(i))));
         }
 
-        one.set("id", json_value::number(each.id));
-        one.set("name", json_value::string(each.name));
+        one.set("id", DJsonValue::number(each.id));
+        one.set("name", DJsonValue::string(each.name));
         one.set("documents", numbers(each.documents));
-        one.set("active", json_value::number(each.active));
+        one.set("active", DJsonValue::number(each.active));
         one.set("tools", std::move(tools));
         one.set("stowed", std::move(stowed));
 
-        json_value pinned = json_value::array();
+        DJsonValue pinned = DJsonValue::array();
 
         for (const std::string& key : each.pinned)
         {
-            pinned.push(json_value::string(key));
+            pinned.push(DJsonValue::string(key));
         }
 
         one.set("pinned", std::move(pinned));
@@ -933,20 +933,20 @@ void app::keep_session(
     for (const std::unique_ptr<model>& each : m_docs)
     {
         const ui_state& ui  = each->ui;
-        json_value      one = json_value::object();
+        DJsonValue      one = DJsonValue::object();
 
-        one.set("id", json_value::number(each->id));
-        one.set("path", json_value::string(ui.path));
-        one.set("file", json_value::string(ui.file));
-        one.set("dirty", json_value::boolean(ui.dirty));
-        one.set("pristine", json_value::boolean(ui.pristine));
-        one.set("browsing", json_value::boolean(ui.browsing));
+        one.set("id", DJsonValue::number(each->id));
+        one.set("path", DJsonValue::string(ui.path));
+        one.set("file", DJsonValue::string(ui.file));
+        one.set("dirty", DJsonValue::boolean(ui.dirty));
+        one.set("pristine", DJsonValue::boolean(ui.pristine));
+        one.set("browsing", DJsonValue::boolean(ui.browsing));
         one.set("selection", numbers(ui.selection));
-        one.set("anchor", json_value::number(ui.anchor));
-        one.set("op", json_value::number(ui.op));
-        one.set("operand", json_value::string(ui.operand));
-        one.set("op_probe", json_value::boolean(ui.op_probe));
-        one.set("op_preview", json_value::boolean(ui.op_preview));
+        one.set("anchor", DJsonValue::number(ui.anchor));
+        one.set("op", DJsonValue::number(ui.op));
+        one.set("operand", DJsonValue::string(ui.operand));
+        one.set("op_probe", DJsonValue::boolean(ui.op_probe));
+        one.set("op_preview", DJsonValue::boolean(ui.op_preview));
         one.set("sheet", sheet_object(each->doc));
         sheets.push(std::move(one));
     }
@@ -975,72 +975,72 @@ bool app::restore_session()
 {
     std::string text;
     std::string error;
-    json_value  root;
+    DJsonValue  root;
 
     if ( (m_session.empty())                                      ||
          (!m_shell.prefs.restore)                                 ||
          (!read_file(m_session, text, error))                     ||
          (!parse_json(text, root, error))                         ||
-         (root.type != json_type::object)                         ||
+         (root.type != DJsonType::object)                         ||
          (root.find("format") == nullptr)                         ||
          (root.find("format")->as_string("") != SESSION_FORMAT) )
     {
         return false;
     }
 
-    const json_value* sheets = root.find("documents");
-    const json_value* spaces = root.find("workspaces");
+    const DJsonValue* sheets = root.find("documents");
+    const DJsonValue* spaces = root.find("workspaces");
 
     if ( (sheets == nullptr)                  ||
          (spaces == nullptr)                  ||
-         (sheets->type != json_type::array)   ||
-         (spaces->type != json_type::array) )
+         (sheets->type != DJsonType::array)   ||
+         (spaces->type != DJsonType::array) )
     {
         return false;
     }
 
     // whole
     //   a member's whole number, or _fallback.
-    auto whole = [](const json_value& _object,
+    auto whole = [](const DJsonValue& _object,
                     const char*       _key,
-                    i64               _fallback)
+                    DI64              _fallback)
     {
-        const json_value* found = _object.find(_key);
+        const DJsonValue* found = _object.find(_key);
 
         return (found != nullptr) ? found->as_int(_fallback) : _fallback;
     };
 
     // truth / words
     //   a member's flag, or _fallback; a member's text, or _fallback.
-    auto truth = [](const json_value& _object,
+    auto truth = [](const DJsonValue& _object,
                     const char*       _key,
                     bool              _fallback)
     {
-        const json_value* found = _object.find(_key);
+        const DJsonValue* found = _object.find(_key);
 
         return (found != nullptr) ? found->as_bool(_fallback) : _fallback;
     };
-    auto words = [](const json_value&  _object,
+    auto words = [](const DJsonValue&  _object,
                     const char*        _key,
                     const std::string& _fallback)
     {
-        const json_value* found = _object.find(_key);
+        const DJsonValue* found = _object.find(_key);
 
         return (found != nullptr) ? found->as_string(_fallback) : _fallback;
     };
 
     // ids
     //   a member's array of whole numbers.
-    auto ids = [](const json_value& _object,
+    auto ids = [](const DJsonValue& _object,
                   const char*       _key)
     {
         std::vector<int>  out;
-        const json_value* found = _object.find(_key);
+        const DJsonValue* found = _object.find(_key);
 
         if ( (found != nullptr) &&
-             (found->type == json_type::array) )
+             (found->type == DJsonType::array) )
         {
-            for (const json_value& each : found->items)
+            for (const DJsonValue& each : found->items)
             {
                 out.push_back(static_cast<int>(each.as_int(0)));
             }
@@ -1051,10 +1051,10 @@ bool app::restore_session()
 
     std::vector<std::unique_ptr<model>> made;
 
-    for (const json_value& each : sheets->items)
+    for (const DJsonValue& each : sheets->items)
     {
         std::unique_ptr<model> one  = std::make_unique<model>();
-        const json_value*      kept = each.find("sheet");
+        const DJsonValue*      kept = each.find("sheet");
         ui_state&              ui   = one->ui;
 
         one->id    = static_cast<int>(whole(each, "id", 0));
@@ -1083,7 +1083,7 @@ bool app::restore_session()
         ui.browsing   = truth(each, "browsing", false);
         ui.selection  = ids(each, "selection");
         ui.anchor     = static_cast<int>(whole(each, "anchor", 0));
-        ui.op         = static_cast<int>(std::clamp<i64>(
+        ui.op         = static_cast<int>(std::clamp<DI64>(
                             whole(each, "op", 0), 0, OP_COUNT - 1));
         ui.operand    = words(each, "operand", ui.operand);
         ui.op_probe   = truth(each, "op_probe", false);
@@ -1097,7 +1097,7 @@ bool app::restore_session()
         {
             std::string body;
             std::string failed;
-            sheet       read;
+            DSheet      read;
 
             if ( (read_file(ui.file, body, failed)) &&
                  (load_sheet(body, read, failed)) )
@@ -1112,7 +1112,7 @@ bool app::restore_session()
     std::vector<workspace> laid;
     std::vector<int>       claimed;
 
-    for (const json_value& each : spaces->items)
+    for (const DJsonValue& each : spaces->items)
     {
         workspace one;
 
@@ -1134,7 +1134,7 @@ bool app::restore_session()
 
         if (one.name.empty())
         {
-            one.name = "Workspace " + format_dec(static_cast<u64>(one.id));
+            one.name = "Workspace " + format_dec(static_cast<DU64>(one.id));
         }
 
         // its documents: each one that was read, and is no other's
@@ -1170,12 +1170,12 @@ bool app::restore_session()
         auto tools = [&each](const char* _key)
         {
             std::vector<int>  out;
-            const json_value* found = each.find(_key);
+            const DJsonValue* found = each.find(_key);
 
             if ( (found != nullptr) &&
-                 (found->type == json_type::array) )
+                 (found->type == DJsonType::array) )
             {
-                for (const json_value& name : found->items)
+                for (const DJsonValue& name : found->items)
                 {
                     for (int i = 0; i < TOOL_COUNT; ++i)
                     {
@@ -1199,12 +1199,12 @@ bool app::restore_session()
         one.stowed = tools("stowed");
 
         // the windows whose tabs are pinned, by their keys
-        const json_value* held = each.find("pinned");
+        const DJsonValue* held = each.find("pinned");
 
         if ( (held != nullptr) &&
-             (held->type == json_type::array) )
+             (held->type == DJsonType::array) )
         {
-            for (const json_value& name : held->items)
+            for (const DJsonValue& name : held->items)
             {
                 const std::string key = name.as_string("");
 
@@ -1249,10 +1249,10 @@ bool app::restore_session()
 
     m_docs             = std::move(made);
     m_shell.workspaces = std::move(laid);
-    m_shell.current    = static_cast<std::size_t>(std::clamp<i64>(
+    m_shell.current    = static_cast<std::size_t>(std::clamp<DI64>(
         whole(root, "current", 0),
         0,
-        static_cast<i64>(m_shell.workspaces.size()) - 1));
+        static_cast<DI64>(m_shell.workspaces.size()) - 1));
     m_next             = std::max(static_cast<int>(
                                       whole(root, "next_document", 0)),
                                   most_doc + 1);
@@ -1261,12 +1261,12 @@ bool app::restore_session()
                                   most_ws + 1);
     m_shell.focused    = words(root, "focused", std::string());
 
-    const json_value* zooms = root.find("zoom");
+    const DJsonValue* zooms = root.find("zoom");
 
     if ( (zooms != nullptr) &&
-         (zooms->type == json_type::object) )
+         (zooms->type == DJsonType::object) )
     {
-        for (const json_member& each : zooms->members)
+        for (const DJsonMember& each : zooms->members)
         {
             const float level = static_cast<float>(each.value.as_real(1.0));
 
@@ -1501,7 +1501,7 @@ workspace& app::add_workspace()
     workspace made;
 
     made.id   = m_next_ws++;
-    made.name = "Workspace " + format_dec(static_cast<u64>(made.id));
+    made.name = "Workspace " + format_dec(static_cast<DU64>(made.id));
 
     for (int i = 0; i < TOOL_COUNT; ++i)
     {
@@ -1647,7 +1647,7 @@ void app::close_document(
     for (std::size_t i = 0; i < closing->doc.definitions.size(); ++i)
     {
         m_forget.push_back("###" + document_key(_id) + ".def" +
-                           format_dec(static_cast<u64>(i)));
+                           format_dec(static_cast<DU64>(i)));
     }
 
     m_docs.erase(std::remove_if(m_docs.begin(),
@@ -1753,7 +1753,7 @@ void app::zoom(
         }
     }
 
-    status("zoom " + format_dec(static_cast<u64>(
+    status("zoom " + format_dec(static_cast<DU64>(
                          std::lround(zoom_of(m_shell, _key) * 100.0f))) + "%",
            false);
     shell_changed();
@@ -1880,7 +1880,7 @@ void app::open_all(
     }
 
     // what was asked for: every group, or one and the groups within it
-    const row*        group = find_row(doc().doc, _group);
+    const DRow*       group = find_row(doc().doc, _group);
     const bool        every = (_group == doc().doc.root.id);
     const std::string state = _open ? "open" : "closed";
     const std::string what  =
@@ -1898,7 +1898,7 @@ void app::open_all(
     else
     {
         status(what + (every ? " is " : " are ") + state + " (" +
-                   format_dec(static_cast<u64>(count)) +
+                   format_dec(static_cast<DU64>(count)) +
                    ((count == 1) ? " group " : " groups ") +
                    (_open ? "opened)" : "closed)"),
                false);
@@ -1908,7 +1908,7 @@ void app::open_all(
 }
 
 void app::load_sheet_into(
-    sheet              _sheet,
+    DSheet             _sheet,
     const std::string& _path
 )
 {
@@ -1998,7 +1998,7 @@ void app::frame()
     // the caches the interface draws from, if a change dropped them
     if (!doc().preview_valid)
     {
-        wide operand;
+        DWide operand;
 
         (void)sheet_number(doc().ui.operand, doc().doc.width, operand);
 
@@ -2006,7 +2006,7 @@ void app::frame()
             doc().doc,
             doc().res,
             op_targets(doc()),
-            static_cast<op_kind>(std::clamp(doc().ui.op, 0, OP_COUNT - 1)),
+            static_cast<DOpKind>(std::clamp(doc().ui.op, 0, OP_COUNT - 1)),
             operand,
             doc().ui.op_probe);
         doc().preview_valid = true;
@@ -2317,16 +2317,16 @@ void app::apply(
             // room to spare no longer widens them
             const bool by_hand = ( (path == "grid.cell_width") &&
                                    (doc().doc.grid.fill ==
-                                    grid_fill::cells) );
+                                    DGridFill::cells) );
 
             edit("set:" + path,
-                 [found, &payload, by_hand](sheet& _sheet)
+                 [found, &payload, by_hand](DSheet& _sheet)
                  {
                      found->write(_sheet, payload);
 
                      if (by_hand)
                      {
-                         _sheet.grid.fill = grid_fill::none;
+                         _sheet.grid.fill = DGridFill::none;
                      }
                  });
 
@@ -2424,9 +2424,9 @@ void app::apply(
         const int  id   = static_cast<int>(value);
         const bool open = payload.as_bool("open", true);
 
-        quietly([id, open](sheet& _sheet)
+        quietly([id, open](DSheet& _sheet)
                 {
-                    row* found = find_row(_sheet, id);
+                    DRow* found = find_row(_sheet, id);
 
                     if (found != nullptr)
                     {
@@ -2467,7 +2467,7 @@ void app::apply(
     }
     else if (kind == "edit.add_bit")
     {
-        add_row(static_cast<int>(def_kind::bit));
+        add_row(static_cast<int>(DDefKind::bit));
     }
     else if (kind == "edit.add_group")
     {
@@ -2559,7 +2559,7 @@ void app::apply(
         const int bit = static_cast<int>(value);
         const int row = static_cast<int>(payload.as_long("row", 0));
 
-        quietly([bit](sheet& _sheet)
+        quietly([bit](DSheet& _sheet)
                 {
                     _sheet.probe.set(bit, !_sheet.probe.test(bit));
                 });
@@ -2581,7 +2581,7 @@ void app::apply(
         const float       delta  =
             static_cast<float>(as_number(payload, "value", 0.0));
 
-        quietly([column, delta](sheet& _sheet)
+        quietly([column, delta](DSheet& _sheet)
                 {
                     const bool values = (column == "value");
                     float&     width  = values ? _sheet.grid.value_width
@@ -2602,7 +2602,7 @@ void app::apply(
     else if (kind == "colours.automatic")
     {
         edit("colours.automatic",
-             [](sheet& _sheet)
+             [](DSheet& _sheet)
              {
                  automatic_colours(_sheet);
              });
@@ -2639,29 +2639,29 @@ void app::apply(
     // ---------------------------------------------------------------- probe
     else if (kind == "probe.text")
     {
-        wide bits;
+        DWide bits;
 
         if (sheet_number(payload.as_string("value", ""),
                          doc().doc.width,
                          bits))
         {
-            quietly([&bits](sheet& _sheet) { _sheet.probe = bits; });
+            quietly([&bits](DSheet& _sheet) { _sheet.probe = bits; });
         }
     }
     else if (kind == "probe.clear")
     {
-        quietly([](sheet& _sheet) { _sheet.probe = wide(); });
+        quietly([](DSheet& _sheet) { _sheet.probe = DWide(); });
     }
     else if (kind == "probe.row")
     {
-        const resolved_row* found = doc().res.find(static_cast<int>(value));
+        const DResolvedRow* found = doc().res.find(static_cast<int>(value));
 
         if ( (found != nullptr) &&
              (found->has_value) )
         {
-            const wide bits = found->bits;
+            const DWide bits = found->bits;
 
-            quietly([&bits](sheet& _sheet) { _sheet.probe = bits; });
+            quietly([&bits](DSheet& _sheet) { _sheet.probe = bits; });
         }
     }
     // ------------------------------------------------------------ the files
@@ -2751,7 +2751,7 @@ void app::apply(
               doc().doc.definitions.size()) )
         {
             edit("definitions.remove",
-                 [index](sheet& _sheet)
+                 [index](DSheet& _sheet)
                  {
                      _sheet.definitions.erase(_sheet.definitions.begin() +
                                               index);
@@ -2795,8 +2795,8 @@ void app::apply(
 
         if (index < doc().doc.definitions.size())
         {
-            edit("definitions.text:" + format_dec(static_cast<u64>(index)),
-                 [index, &text](sheet& _sheet)
+            edit("definitions.text:" + format_dec(static_cast<DU64>(index)),
+                 [index, &text](DSheet& _sheet)
                  {
                      _sheet.definitions[index].text = text;
                  });
@@ -2806,7 +2806,7 @@ void app::apply(
     {
         const std::size_t index = static_cast<std::size_t>(value);
         if (index < doc().doc.definitions.size())
-            edit("definitions.toggle", [index](sheet& s) {
+            edit("definitions.toggle", [index](DSheet& s) {
                 s.definitions[index].show_other =
                     !s.definitions[index].show_other;
             });
@@ -2851,9 +2851,9 @@ void app::apply(
     }
     else if (kind == "gen.copy")
     {
-        const generated header = generate(doc().doc,
-                                          doc().res,
-                                          doc().today);
+        const DGenerated header = generate(doc().doc,
+                                           doc().res,
+                                           doc().today);
 
         ImGui::SetClipboardText(header.text.c_str());
         status("the header is on the clipboard", false);
@@ -3014,7 +3014,7 @@ void app::apply(
     }
     else if (kind == "grid.swap_text")
     {
-        edit("grid.order", [](sheet& s)
+        edit("grid.order", [](DSheet& s)
         {
             s.grid.values_first = !s.grid.values_first;
         });
@@ -3446,7 +3446,7 @@ still one of this workspace's - else the document in front.
 std::string app::zoom_key() const
 {
     const workspace&  here   = m_shell.workspaces[m_shell.current];
-    const std::string prefix = "w" + format_dec(static_cast<u64>(here.id)) +
+    const std::string prefix = "w" + format_dec(static_cast<DU64>(here.id)) +
                                ".";
     const std::string& last  = m_shell.focused;
 
@@ -3578,7 +3578,7 @@ void app::settings_file(
         if (sheet_values > 0)
         {
             edit(std::string(),
-                 [&values](sheet& _sheet)
+                 [&values](DSheet& _sheet)
                  {
                      for (const setting_value& each : values)
                      {
@@ -4122,18 +4122,18 @@ void app::add_row(
     int _kind
 )
 {
-    const row* selected = inspected(doc());
-    const int  parent   = (selected != nullptr) ? selected->id : 0;
-    row        made     = new_row(m_shell.prefs);
+    const DRow* selected = inspected(doc());
+    const int   parent   = (selected != nullptr) ? selected->id : 0;
+    DRow        made     = new_row(m_shell.prefs);
 
     if (_kind < 0)
     {
-        made.kind = row_kind::group;
+        made.kind = DRowKind::group;
         made.name = fresh_name(doc().doc, made.kind, made.def);
     }
     else
     {
-        made.def  = static_cast<def_kind>(std::clamp(_kind,
+        made.def  = static_cast<DDefKind>(std::clamp(_kind,
                                                      0,
                                                      DEF_KIND_COUNT - 1));
         made.name = fresh_name(doc().doc, made.kind, made.def);
@@ -4142,24 +4142,24 @@ void app::add_row(
 
         switch (made.def)
         {
-            case def_kind::bit:
+            case DDefKind::bit:
                 made.bit  = (free < 0) ? 0 : free;
                 break;
 
-            case def_kind::range:
+            case DDefKind::range:
                 made.name_children = true;
                 made.lsb   = (free < 0) ? 0 : free;
                 made.width = 1;
                 break;
 
-            case def_kind::field_value:
+            case DDefKind::field_value:
             {
                 const std::vector<int> ranges = range_choices(doc().doc);
 
                 // the selected range, else the last range in the sheet
                 if ( (selected != nullptr) &&
-                     (selected->kind == row_kind::symbol) &&
-                     (selected->def == def_kind::range) )
+                     (selected->kind == DRowKind::symbol) &&
+                     (selected->def == DDefKind::range) )
                 {
                     made.field = selected->id;
                 }
@@ -4171,14 +4171,14 @@ void app::add_row(
                 break;
             }
 
-            case def_kind::literal:
+            case DDefKind::literal:
                 break;
 
-            case def_kind::expression:
+            case DDefKind::expression:
                 made.expr = "0";
                 break;
 
-            case def_kind::macro:
+            case DDefKind::macro:
                 made.params = "x";
                 made.body   = "(x)";
                 break;
@@ -4188,7 +4188,7 @@ void app::add_row(
     int added = 0;
 
     edit(std::string(),
-         [&added, parent, &made](sheet& _sheet)
+         [&added, parent, &made](DSheet& _sheet)
          {
              added = insert_row(_sheet, parent, -1, made);
          });
@@ -4228,7 +4228,7 @@ void app::add_child(
     }
 
     const std::string name   = _text.substr(first, last - first + 1);
-    const row*        holder = find_row(doc().doc, _parent);
+    const DRow*       holder = find_row(doc().doc, _parent);
 
     // the field's group or range has gone, or holds rows no more
     if ( (holder == nullptr) ||
@@ -4239,13 +4239,13 @@ void app::add_child(
         return;
     }
 
-    row made = new_row(m_shell.prefs);
+    DRow made = new_row(m_shell.prefs);
 
-    made.def  = def_kind::bit;
+    made.def  = DDefKind::bit;
     made.name = name;
     made.bit  = place_bit(doc().doc, _parent);
 
-    trial     tried = try_insert(doc().doc, _parent, -1, made);
+    DTrial    tried = try_insert(doc().doc, _parent, -1, made);
     const int added = tried.added;
 
     // refused: the field has the name back, and the status line says why
@@ -4261,10 +4261,10 @@ void app::add_child(
     }
 
     const std::string said = tried.named.find(added)->full + " added, at "
-                             "bit " + format_dec(static_cast<u64>(made.bit));
+                             "bit " + format_dec(static_cast<DU64>(made.bit));
 
     edit(std::string(),
-         [&tried](sheet& _sheet)
+         [&tried](DSheet& _sheet)
          {
              _sheet = std::move(tried.result);
          });
@@ -4290,7 +4290,7 @@ void app::delete_rows()
     }
 
     edit(std::string(),
-         [&doomed](sheet& _sheet)
+         [&doomed](DSheet& _sheet)
          {
              (void)remove_rows(_sheet, doomed);
          });
@@ -4312,7 +4312,7 @@ void app::duplicate_rows()
     }
 
     edit(std::string(),
-         [&originals, &copies](sheet& _sheet)
+         [&originals, &copies](DSheet& _sheet)
          {
              copies = ::bitwisedom::duplicate_rows(_sheet, originals);
          });
@@ -4327,7 +4327,7 @@ void app::move_row_by(
     int _step
 )
 {
-    const row* selected = inspected(doc());
+    const DRow* selected = inspected(doc());
 
     if (selected == nullptr)
     {
@@ -4337,7 +4337,7 @@ void app::move_row_by(
     const int id = selected->id;
 
     edit(std::string(),
-         [id, _step](sheet& _sheet)
+         [id, _step](DSheet& _sheet)
          {
              (void)move_by(_sheet, id, _step);
          });
@@ -4355,7 +4355,7 @@ says so.
 */
 void app::sorted_note()
 {
-    if (doc().doc.grid.sort_by != sort_key::sheet)
+    if (doc().doc.grid.sort_by != DSortKey::sheet)
     {
         status("moved in the sheet's own order; the rows are shown sorted - "
                "Make it the sheet's own order, on the Sort menu, to order "
@@ -4376,7 +4376,7 @@ void app::drop_row(
     int _onto
 )
 {
-    const row* onto = find_row(doc().doc, _onto);
+    const DRow* onto = find_row(doc().doc, _onto);
 
     if ( (onto == nullptr) ||
          (_dragged == _onto) )
@@ -4389,7 +4389,7 @@ void app::drop_row(
 
     if (!can_contain(*onto))
     {
-        const row* holder = parent_of(doc().doc, _onto);
+        const DRow* holder = parent_of(doc().doc, _onto);
 
         if (holder == nullptr)
         {
@@ -4410,7 +4410,7 @@ void app::drop_row(
     bool moved = false;
 
     edit(std::string(),
-         [&moved, _dragged, parent, index](sheet& _sheet)
+         [&moved, _dragged, parent, index](DSheet& _sheet)
          {
              moved = move_row(_sheet, _dragged, parent, index);
          });
@@ -4440,14 +4440,14 @@ range or a byte is worked out in the sheet the row is in, and a value's
 default bias from its field's width there.
 */
 void write_field(
-    row&               _row,
+    DRow&              _row,
     const std::string& _field,
     const option_set&  _payload,
-    const sheet&       _sheet,
-    const resolution&  _res
+    const DSheet&      _sheet,
+    const DResolution& _res
 )
 {
-    row&                   r      = _row;
+    DRow&                  r      = _row;
     const std::string&     field  = _field;
     const long             number = _payload.as_long("value", 0);
     const bool             flag   = _payload.as_bool("value", false);
@@ -4525,11 +4525,11 @@ void write_field(
     }
     else if (field == "def")
     {
-        r.def = static_cast<def_kind>(
+        r.def = static_cast<DDefKind>(
             std::clamp<long>(number, 0, DEF_KIND_COUNT - 1));
 
         // a value with nowhere to go takes the last range
-        if ( (r.def == def_kind::field_value) &&
+        if ( (r.def == DDefKind::field_value) &&
              (r.field == 0)                   &&
              (!ranges.empty()) )
         {
@@ -4547,13 +4547,13 @@ void write_field(
     }
     else if (field == "encoding")
     {
-        r.enc = static_cast<encoding>(
+        r.enc = static_cast<DEncoding>(
             std::clamp<long>(number, 0, ENCODING_COUNT - 1));
 
-        if ( (r.enc == encoding::offset_binary) &&
+        if ( (r.enc == DEncoding::offset_binary) &&
              (r.bias == 0) )
         {
-            const resolved_row* field_row = _res.find(r.field);
+            const DResolvedRow* field_row = _res.find(r.field);
             const int           width     =
                 (field_row != nullptr) ? field_row->span_width
                                        : r.width;
@@ -4567,16 +4567,16 @@ void write_field(
     }
     else if (field == "number")
     {
-        const parsed_integer parsed = parse_integer(text);
+        const DParsedInteger parsed = parse_integer(text);
 
         if (parsed.ok)
         {
-            r.number = static_cast<i64>(parsed.value);
+            r.number = static_cast<DI64>(parsed.value);
         }
     }
     else if (field == "literal")
     {
-        const parsed_wide parsed = parse_wide(text);
+        const DParsedWide parsed = parse_wide(text);
 
         if (parsed.ok)
         {
@@ -4586,12 +4586,12 @@ void write_field(
     }
     else if (field == "radix")
     {
-        r.fmt = static_cast<radix>(
+        r.fmt = static_cast<DRadix>(
             std::clamp<long>(number, 0, 5) - 1);
     }
     else if (field == "int_suffix")
     {
-        r.suf = static_cast<int_suffix>(
+        r.suf = static_cast<DIntSuffix>(
             std::clamp<long>(number, 0, 4) - 1);
     }
     else if (field == "colour")
@@ -4624,10 +4624,10 @@ void app::row_edit(
         return;
     }
 
-    const resolution& res = doc().res;
+    const DResolution& res = doc().res;
 
-    edit("row." + field + ":" + format_dec(static_cast<u64>(id)),
-         [&](sheet& _sheet)
+    edit("row." + field + ":" + format_dec(static_cast<DU64>(id)),
+         [&](DSheet& _sheet)
          {
              write_field(*find_row(_sheet, id), field, payload, _sheet, res);
          });
@@ -4650,20 +4650,20 @@ void app::grid_toggle(
     int _bit
 )
 {
-    const row*          source   = find_row(doc().doc, _id);
-    const resolved_row* resolved = doc().res.find(_id);
+    const DRow*         source   = find_row(doc().doc, _id);
+    const DResolvedRow* resolved = doc().res.find(_id);
 
     if ( (source == nullptr)                  ||
          (resolved == nullptr)                ||
-         (source->kind != row_kind::symbol)   ||
+         (source->kind != DRowKind::symbol)   ||
          (_bit < 0)                           ||
          (_bit >= doc().doc.width) )
     {
         return;
     }
 
-    if ( (source->def == def_kind::expression) ||
-         (source->def == def_kind::macro) )
+    if ( (source->def == DDefKind::expression) ||
+         (source->def == DDefKind::macro) )
     {
         status(source->name + " is defined by its text; edit it in the "
                "inspector", false);
@@ -4671,7 +4671,7 @@ void app::grid_toggle(
         return;
     }
 
-    if ( (source->def == def_kind::field_value) &&
+    if ( (source->def == DDefKind::field_value) &&
          ( (_bit < resolved->span_lsb) ||
            (_bit >= resolved->span_lsb + resolved->span_width) ) )
     {
@@ -4683,18 +4683,18 @@ void app::grid_toggle(
     const int  lsb   = resolved->span_lsb;
     const int  width = resolved->span_width;
 
-    edit("grid:" + format_dec(static_cast<u64>(_id)),
-         [_id, _bit, lsb, width, resolved](sheet& _sheet)
+    edit("grid:" + format_dec(static_cast<DU64>(_id)),
+         [_id, _bit, lsb, width, resolved](DSheet& _sheet)
          {
-             row& r = *find_row(_sheet, _id);
+             DRow& r = *find_row(_sheet, _id);
 
              switch (r.def)
              {
-                 case def_kind::bit:
+                 case DDefKind::bit:
                      r.bit = _bit;
                      break;
 
-                 case def_kind::range:
+                 case DDefKind::range:
                  {
                      // a click outside the range stretches it to the bit
                      const int high = std::max(r.lsb + r.width - 1, _bit);
@@ -4704,7 +4704,7 @@ void app::grid_toggle(
                      break;
                  }
 
-                 case def_kind::literal:
+                 case DDefKind::literal:
                      // the bits as they are shown, one flipped: a
                      // negative number becomes the bits it showed
                      r.literal  = resolved->bits;
@@ -4712,9 +4712,9 @@ void app::grid_toggle(
                      r.negative = false;
                      break;
 
-                 case def_kind::field_value:
+                 case DDefKind::field_value:
                  {
-                     const u64 bits = resolved->bits.field(lsb, width) ^
+                     const DU64 bits = resolved->bits.field(lsb, width) ^
                                       range_mask(_bit - lsb, 1);
 
                      r.number = decode(r.enc, width, r.bias, bits);
@@ -4736,9 +4736,9 @@ void app::grid_span(
     bool _set
 )
 {
-    const row* source = find_row(doc().doc, _id);
-    const int  low    = std::min(_low, _high);
-    const int  high   = std::max(_low, _high);
+    const DRow* source = find_row(doc().doc, _id);
+    const int   low    = std::min(_low, _high);
+    const int   high   = std::max(_low, _high);
 
     if ( (source == nullptr) ||
          (low < 0)           ||
@@ -4747,24 +4747,24 @@ void app::grid_span(
         return;
     }
 
-    const resolved_row* resolved = doc().res.find(_id);
-    const wide          shown    = (resolved != nullptr) ? resolved->bits
-                                                         : wide();
+    const DResolvedRow* resolved = doc().res.find(_id);
+    const DWide         shown    = (resolved != nullptr) ? resolved->bits
+                                                         : DWide();
 
-    edit("grid:" + format_dec(static_cast<u64>(_id)),
-         [_id, low, high, _set, &shown](sheet& _sheet)
+    edit("grid:" + format_dec(static_cast<DU64>(_id)),
+         [_id, low, high, _set, &shown](DSheet& _sheet)
          {
-             row& r = *find_row(_sheet, _id);
+             DRow& r = *find_row(_sheet, _id);
 
-             if (r.def == def_kind::range)
+             if (r.def == DDefKind::range)
              {
                  r.lsb   = low;
                  r.width = high - low + 1;
              }
-             else if (r.def == def_kind::literal)
+             else if (r.def == DDefKind::literal)
              {
                  // the bits as they are shown, a run set or cleared
-                 const wide span = wide::run(low, high - low + 1);
+                 const DWide span = DWide::run(low, high - low + 1);
 
                  r.literal  = _set ? (shown | span)
                                    : (shown & complement(span, MAX_WIDTH));
@@ -4789,22 +4789,22 @@ void app::collapse_segment(
     const int  lsb   = static_cast<int>(_payload.as_long("lsb", 0));
     const int  msb   = static_cast<int>(_payload.as_long("msb", 0));
 
-    quietly([index, lsb, msb](sheet& _sheet)
+    quietly([index, lsb, msb](DSheet& _sheet)
             {
                 if ( (index >= 0) &&
                      (static_cast<std::size_t>(index) <
                       _sheet.segments.size()) )
                 {
-                    column_segment& segment =
+                    DColumnSegment& segment =
                         _sheet.segments[static_cast<std::size_t>(index)];
                     segment.collapsed = !segment.collapsed;
 
                     return;
                 }
 
-                column_segment made;
-                made.name = format_dec(static_cast<u64>(msb)) + ":" +
-                            format_dec(static_cast<u64>(lsb));
+                DColumnSegment made;
+                made.name = format_dec(static_cast<DU64>(msb)) + ":" +
+                            format_dec(static_cast<DU64>(lsb));
                 made.lsb       = lsb;
                 made.msb       = msb;
                 made.collapsed = true;
@@ -4974,13 +4974,13 @@ void app::node_edit(
     {
         // into the group or range named, or the one the row selected is,
         // or is in
-        int        into     = static_cast<int>(payload.as_long("value", 0));
-        const row* selected = inspected(doc());
+        int         into     = static_cast<int>(payload.as_long("value", 0));
+        const DRow* selected = inspected(doc());
 
         if ( (!payload.has("value")) &&
              (selected != nullptr) )
         {
-            const row* holder = can_contain(*selected)
+            const DRow* holder = can_contain(*selected)
                                     ? selected
                                     : parent_of(doc().doc, selected->id);
 
@@ -5012,7 +5012,7 @@ void app::node_edit(
         const long chosen = std::clamp<long>(payload.as_long("value", 0),
                                              0,
                                              NODE_KIND_COUNT - 1);
-        row        made   = new_row(m_shell.prefs);
+        DRow       made   = new_row(m_shell.prefs);
 
         // what the kind starts with; the name, notes and colour kept
         made.name       = n.draft.name;
@@ -5023,29 +5023,29 @@ void app::node_edit(
 
         if (chosen == NODE_KIND_COUNT - 1)
         {
-            made.kind = row_kind::group;
+            made.kind = DRowKind::group;
         }
         else
         {
-            made.def = static_cast<def_kind>(chosen);
+            made.def = static_cast<DDefKind>(chosen);
 
-            if (made.def == def_kind::field_value)
+            if (made.def == DDefKind::field_value)
             {
                 const std::vector<int> ranges = range_choices(doc().doc);
-                const row*             holder = find_row(doc().doc,
+                const DRow*            holder = find_row(doc().doc,
                                                          n.parent);
 
                 made.field = ( (holder != nullptr)                    &&
-                               (holder->kind == row_kind::symbol)     &&
-                               (holder->def == def_kind::range) )
+                               (holder->kind == DRowKind::symbol)     &&
+                               (holder->def == DDefKind::range) )
                                  ? holder->id
                                  : (ranges.empty() ? 0 : ranges.back());
             }
-            else if (made.def == def_kind::expression)
+            else if (made.def == DDefKind::expression)
             {
                 made.expr = "0";
             }
-            else if (made.def == def_kind::macro)
+            else if (made.def == DDefKind::macro)
             {
                 made.params = "x";
                 made.body   = "(x)";
@@ -5101,13 +5101,13 @@ void app::open_node(
 )
 {
     node_draft& n      = doc().ui.node;
-    const row*  holder = find_row(doc().doc, _parent);
+    const DRow* holder = find_row(doc().doc, _parent);
 
     if ( (n.fresh.empty()) &&
          (n.draft.name.empty()) )
     {
         n.draft          = new_row(m_shell.prefs);
-        n.draft.def      = def_kind::bit;
+        n.draft.def      = DDefKind::bit;
     }
 
     n.parent   = ( (holder != nullptr) &&
@@ -5138,7 +5138,7 @@ void app::refresh_node()
     // its group gone: the sheet's own rows
     if (n.parent != 0)
     {
-        const row* holder = find_row(doc().doc, n.parent);
+        const DRow* holder = find_row(doc().doc, n.parent);
 
         if ( (holder == nullptr) ||
              (!can_contain(*holder)) )
@@ -5149,7 +5149,7 @@ void app::refresh_node()
 
     // its bits: the next free, until it is given its own
     if ( (!n.bits_set) &&
-         (n.draft.kind == row_kind::symbol) )
+         (n.draft.kind == DRowKind::symbol) )
     {
         n.draft.bit = place_bit(doc().doc, n.parent);
         n.draft.lsb = n.draft.bit;
@@ -5159,17 +5159,17 @@ void app::refresh_node()
     n.fresh = fresh_name(doc().doc, n.draft.kind, n.draft.def);
 
     // tried on a copy, resolved with the colours the window shows
-    row made = n.draft;
+    DRow made = n.draft;
 
     if (made.name.empty())
     {
         made.name = n.fresh;
     }
 
-    const trial         tried = try_insert(doc().doc, n.parent,
+    const DTrial        tried = try_insert(doc().doc, n.parent,
                                            n.first ? 0 : -1, made,
                                            doc().shown.colours);
-    const resolved_row* found = tried.named.find(tried.added);
+    const DResolvedRow* found = tried.named.find(tried.added);
 
     n.resolves = (found != nullptr);
     n.issues   = tried.issues;
@@ -5206,7 +5206,7 @@ void app::add_node(
         return;
     }
 
-    row made = n.draft;
+    DRow made = n.draft;
 
     if (made.name.empty())
     {
@@ -5218,22 +5218,22 @@ void app::add_node(
     int         added  = 0;
 
     edit(std::string(),
-         [&added, &made, parent, first](sheet& _sheet)
+         [&added, &made, parent, first](DSheet& _sheet)
          {
              added = insert_row(_sheet, parent, first ? 0 : -1, made);
          });
 
-    const resolved_row* found = doc().res.find(added);
+    const DResolvedRow* found = doc().res.find(added);
     std::string         said  =
         ( (found != nullptr) && (!found->full.empty()) ) ? found->full
                                                          : made.name;
 
     said += " added";
 
-    if ( (made.kind == row_kind::symbol) &&
-         (made.def == def_kind::bit) )
+    if ( (made.kind == DRowKind::symbol) &&
+         (made.def == DDefKind::bit) )
     {
-        said += ", at bit " + format_dec(static_cast<u64>(made.bit));
+        said += ", at bit " + format_dec(static_cast<DU64>(made.bit));
     }
 
     if (added != 0)
@@ -5282,38 +5282,38 @@ void app::special_edit(
     const std::string& kind    = _event.kind;
     const option_set&  payload = _event.payload;
     const int          id      = static_cast<int>(payload.as_long("value", 0));
-    const special_row* found   = find_special(doc().doc.grid, id);
+    const DSpecialRow* found   = find_special(doc().doc.grid, id);
 
     if (found == nullptr)
     {
         return;
     }
 
-    const special_kind of   = found->kind;
-    const char*        what = (of == special_kind::probe) ? "probe"
+    const DSpecialKind of   = found->kind;
+    const char*        what = (of == DSpecialKind::probe) ? "probe"
                                                           : "usage";
 
     // shown
     //   the grid's switch for every row of the kind.
-    auto shown = [of](grid_settings& _grid) -> bool&
+    auto shown = [of](DGridSettings& _grid) -> bool&
     {
-        return (of == special_kind::probe) ? _grid.show_probe
+        return (of == DSpecialKind::probe) ? _grid.show_probe
                                            : _grid.show_usage;
     };
 
     if (kind == "special.place")
     {
         const std::string where  = payload.as_string("place", "bottom");
-        const special_place place =
-            (where == "top")  ? special_place::top
-          : (where == "tree") ? special_place::tree
-                              : special_place::bottom;
+        const DSpecialPlace place =
+            (where == "top")  ? DSpecialPlace::top
+          : (where == "tree") ? DSpecialPlace::tree
+                              : DSpecialPlace::bottom;
         const int parent = static_cast<int>(payload.as_long("parent", 0));
         const int before = static_cast<int>(payload.as_long("before", 0));
         const int ahead  = static_cast<int>(payload.as_long("ahead", 0));
 
         edit(std::string(),
-             [&](sheet& _sheet)
+             [&](DSheet& _sheet)
              {
                  (void)place_special(_sheet.grid, id, place, parent, before,
                                      ahead);
@@ -5322,9 +5322,9 @@ void app::special_edit(
              });
 
         status(std::string("the ") + what + " row " +
-                   ( (place == special_place::top)    ? "pinned to the top"
-                   : (place == special_place::bottom) ? "pinned to the bottom"
-                   : (of == special_kind::usage)
+                   ( (place == DSpecialPlace::top)    ? "pinned to the top"
+                   : (place == DSpecialPlace::bottom) ? "pinned to the bottom"
+                   : (of == DSpecialKind::usage)
                          ? "placed among the rows: in a group, it counts "
                            "the group's"
                          : "placed among the rows" ),
@@ -5333,7 +5333,7 @@ void app::special_edit(
     else if (kind == "special.duplicate")
     {
         edit(std::string(),
-             [&](sheet& _sheet)
+             [&](DSheet& _sheet)
              {
                  (void)add_special(_sheet.grid, of, id);
                  shown(_sheet.grid) = true;
@@ -5341,14 +5341,14 @@ void app::special_edit(
 
         int count = 0;
 
-        for (const special_row& each : doc().doc.grid.specials)
+        for (const DSpecialRow& each : doc().doc.grid.specials)
         {
             count += (each.kind == of) ? 1 : 0;
         }
 
         status(std::string("another ") + what + " row: " +
-                   format_dec(static_cast<u64>(count)) +
-                   ( (of == special_kind::probe) ? ", all showing the one "
+                   format_dec(static_cast<DU64>(count)) +
+                   ( (of == DSpecialKind::probe) ? ", all showing the one "
                                                    "probe"
                                                  : " now" ),
                false);
@@ -5356,7 +5356,7 @@ void app::special_edit(
     else if (kind == "special.remove")
     {
         edit(std::string(),
-             [&](sheet& _sheet)
+             [&](DSheet& _sheet)
              {
                  (void)remove_special(_sheet.grid, id);
              });
@@ -5419,21 +5419,21 @@ void app::display_edit(
         const bool reset = (kind == "display.reset");
 
         edit(std::string(),
-             [&](sheet& _sheet)
+             [&](DSheet& _sheet)
              {
                  if (reset)
                  {
                      for (int i = 0; i < SHOWN_PART_COUNT; ++i)
                      {
                          set_shown(_sheet.grid, rows, lsb, msb,
-                                   static_cast<shown_part>(i), -1, false);
+                                   static_cast<DShownPart>(i), -1, false);
                      }
 
                      return;
                  }
 
                  set_shown(_sheet.grid, rows, lsb, msb,
-                           static_cast<shown_part>(part), value, only);
+                           static_cast<DShownPart>(part), value, only);
              });
 
         return;
@@ -5444,9 +5444,9 @@ void app::display_edit(
         const long index = payload.as_long("value", -1);
 
         edit(std::string(),
-             [index](sheet& _sheet)
+             [index](DSheet& _sheet)
              {
-                 std::vector<display_rule>& rules = _sheet.grid.rules;
+                 std::vector<DDisplayRule>& rules = _sheet.grid.rules;
 
                  if ( (index >= 0) &&
                       (static_cast<std::size_t>(index) < rules.size()) )
@@ -5461,7 +5461,7 @@ void app::display_edit(
     if (kind == "display.clear")
     {
         edit(std::string(),
-             [](sheet& _sheet)
+             [](DSheet& _sheet)
              {
                  _sheet.grid.rules.clear();
              });
@@ -5499,15 +5499,15 @@ void app::display_edit(
     }
 
     edit("display." + target,
-         [index, part, value](sheet& _sheet)
+         [index, part, value](DSheet& _sheet)
          {
-             std::vector<display_rule>& rules = _sheet.grid.rules;
+             std::vector<DDisplayRule>& rules = _sheet.grid.rules;
 
              rule_part(rules[static_cast<std::size_t>(index)],
-                       static_cast<shown_part>(part)) = value;
+                       static_cast<DShownPart>(part)) = value;
 
              // a rule left setting nothing goes
-             const display_rule& each = rules[static_cast<std::size_t>(index)];
+             const DDisplayRule& each = rules[static_cast<std::size_t>(index)];
 
              if ( (each.digits < 0) &&
                   (each.names < 0)  &&
@@ -5529,16 +5529,16 @@ to undo.
 */
 void app::keep_sorted()
 {
-    const sort_key key        = doc().doc.grid.sort_by;
+    const DSortKey key        = doc().doc.grid.sort_by;
     const bool     descending = doc().doc.grid.sort_descending;
 
-    if (key == sort_key::sheet)
+    if (key == DSortKey::sheet)
     {
         return;
     }
 
     edit(std::string(),
-         [key, descending](sheet& _sheet)
+         [key, descending](DSheet& _sheet)
          {
              (void)sort_rows(_sheet, key, descending);
          });
@@ -5559,23 +5559,23 @@ void app::segment_edit(
 
     if (kind == "segment.add")
     {
-        const row* selected = inspected(doc());
-        int        lsb      = 0;
-        int        msb      = std::min(7, doc().doc.width - 1);
+        const DRow* selected = inspected(doc());
+        int         lsb      = 0;
+        int         msb      = std::min(7, doc().doc.width - 1);
 
         // a selected range gives the new segment its bits
         if ( (selected != nullptr) &&
-             (selected->kind == row_kind::symbol) &&
-             (selected->def == def_kind::range) )
+             (selected->kind == DRowKind::symbol) &&
+             (selected->def == DDefKind::range) )
         {
             lsb = selected->lsb;
             msb = selected->lsb + selected->width - 1;
         }
 
         edit(std::string(),
-             [lsb, msb, selected](sheet& _sheet)
+             [lsb, msb, selected](DSheet& _sheet)
              {
-                 column_segment made;
+                 DColumnSegment made;
                  made.name = (selected != nullptr) ? selected->name
                                                    : std::string("segment");
                  made.lsb  = lsb;
@@ -5591,7 +5591,7 @@ void app::segment_edit(
         const long index = payload.as_long("value", -1);
 
         edit(std::string(),
-             [index](sheet& _sheet)
+             [index](DSheet& _sheet)
              {
                  if ( (index >= 0) &&
                       (static_cast<std::size_t>(index) <
@@ -5618,14 +5618,14 @@ void app::segment_edit(
     const std::string field = target.substr(dot + 1);
 
     edit("segment:" + target,
-         [index, field, &payload](sheet& _sheet)
+         [index, field, &payload](DSheet& _sheet)
          {
              if (index >= _sheet.segments.size())
              {
                  return;
              }
 
-             column_segment& segment = _sheet.segments[index];
+             DColumnSegment& segment = _sheet.segments[index];
 
              if (field == "name")
              {
@@ -5669,10 +5669,10 @@ void app::template_edit(
     if (kind == "template.add")
     {
         edit(std::string(),
-             [](sheet& _sheet)
+             [](DSheet& _sheet)
              {
-                 macro_template made;
-                 made.applies = applies_bit(def_kind::range);
+                 DMacroTemplate made;
+                 made.applies = applies_bit(DDefKind::range);
                  made.name    = "{NAME}_MACRO";
 
                  // a wide sheet's, over an array
@@ -5701,7 +5701,7 @@ void app::template_edit(
         const long index = payload.as_long("value", -1);
 
         edit(std::string(),
-             [index](sheet& _sheet)
+             [index](DSheet& _sheet)
              {
                  if ( (index >= 0) &&
                       (static_cast<std::size_t>(index) <
@@ -5718,13 +5718,13 @@ void app::template_edit(
     if (kind == "template.defaults")
     {
         edit(std::string(),
-             [](sheet& _sheet)
+             [](DSheet& _sheet)
              {
                  // the sheet's own kind; the other kind's stay as they are
                  const bool                  wide = is_wide(_sheet.width);
-                 std::vector<macro_template> kept;
+                 std::vector<DMacroTemplate> kept;
 
-                 for (const macro_template& each : _sheet.gen.templates)
+                 for (const DMacroTemplate& each : _sheet.gen.templates)
                  {
                      if (each.wide != wide)
                      {
@@ -5732,7 +5732,7 @@ void app::template_edit(
                      }
                  }
 
-                 for (const macro_template& each :
+                 for (const DMacroTemplate& each :
                       (wide ? default_wide_templates() : default_templates()))
                  {
                      kept.push_back(each);
@@ -5758,14 +5758,14 @@ void app::template_edit(
     const std::string field = target.substr(dot + 1);
 
     edit("template:" + target,
-         [index, field, &payload](sheet& _sheet)
+         [index, field, &payload](DSheet& _sheet)
          {
              if (index >= _sheet.gen.templates.size())
              {
                  return;
              }
 
-             macro_template& made = _sheet.gen.templates[index];
+             DMacroTemplate& made = _sheet.gen.templates[index];
 
              if (field == "enabled")
              {
@@ -6009,7 +6009,7 @@ void app::close_tabs(
 
     if (kept > 0)
     {
-        status(format_dec(static_cast<u64>(kept)) +
+        status(format_dec(static_cast<DU64>(kept)) +
                    " pinned tab(s) left open",
                false);
     }
@@ -6381,7 +6381,7 @@ void app::import_definitions_dialog()
     ImGui::Separator();
     if (ImGui::Button("Import", ImVec2(100.0f, 0.0f)))
     {
-        std::vector<definition_source> files;
+        std::vector<DDefinitionSource> files;
         std::string errors;
         std::size_t begin = 0;
         while (begin < m_import_paths.size())
@@ -6396,7 +6396,7 @@ void app::import_definitions_dialog()
             path = path.substr(start, last - start + 1);
             std::string body, error;
             if (read_file(path, body, error))
-                files.push_back(definition_source{ path, body, false });
+                files.push_back(DDefinitionSource{ path, body, false });
             else
                 errors += path + ": " + error + "\n";
         }
@@ -6404,12 +6404,12 @@ void app::import_definitions_dialog()
         if (!files.empty())
         {
             const std::size_t last = files.size();
-            edit("definitions.import", [&files](sheet& s) {
-                for (definition_source& item : files)
+            edit("definitions.import", [&files](DSheet& s) {
+                for (DDefinitionSource& item : files)
                 {
                     auto found = std::find_if(s.definitions.begin(),
                         s.definitions.end(),
-                        [&item](const definition_source& in) {
+                        [&item](const DDefinitionSource& in) {
                             return in.path == item.path;
                         });
                     if (found == s.definitions.end())
@@ -6421,7 +6421,7 @@ void app::import_definitions_dialog()
             doc().ui.definition =
                 static_cast<int>(doc().doc.definitions.size()) - 1;
             doc().ui.definition_raise = true;
-            status("imported " + format_dec(static_cast<u64>(last)) +
+            status("imported " + format_dec(static_cast<DU64>(last)) +
                    " definition file(s)" + (errors.empty() ? "" :
                    " (some failed: " + errors + ")"), !errors.empty());
             m_import_paths.clear();
@@ -6692,7 +6692,7 @@ void app::import_json_text(
     const std::string& _text
 )
 {
-    json_read   read = read_json_sheet(_text);
+    DJsonRead   read = read_json_sheet(_text);
     std::string name;
     std::string stem;
     std::string extension;
@@ -6709,7 +6709,7 @@ void app::import_json_text(
         return;
     }
 
-    if ( (read.shape == json_shape::sheet) &&
+    if ( (read.shape == DJsonShape::sheet) &&
          (!_path.empty()) )
     {
         (void)fresh_document();
@@ -6723,15 +6723,15 @@ void app::import_json_text(
                                             : json_stem(_path);
     const std::string where = directory_of(_path.empty() ? doc().ui.path
                                                          : _path);
-    const char*       shape = (read.shape == json_shape::bitfield)
+    const char*       shape = (read.shape == DJsonShape::bitfield)
                                   ? "a bitfield"
-                              : (read.shape == json_shape::everything)
+                              : (read.shape == DJsonShape::everything)
                                   ? "an export"
                                   : "a sheet";
     int               rows  = 0;
 
     walk(read.result,
-         [&rows](const row&, const row&, int)
+         [&rows](const DRow&, const DRow&, int)
          {
              ++rows;
          });
@@ -6745,7 +6745,7 @@ void app::import_json_text(
     doc().ui.fit_columns  = true;
 
     status("read " + from + ", " + shape + ": " +
-               format_dec(static_cast<u64>(rows)) + " row(s)" +
+               format_dec(static_cast<DU64>(rows)) + " row(s)" +
                (read.notes.empty()
                     ? std::string()
                     : "; " + format_dec(read.notes.size()) +
@@ -6836,7 +6836,7 @@ void app::begin_rename(
     const std::string& _where
 )
 {
-    const row* found = find_row(doc().doc, _id);
+    const DRow* found = find_row(doc().doc, _id);
 
     if ( (found == nullptr) ||
          (_id == 0) )
@@ -6855,7 +6855,7 @@ void app::begin_rename(
     // the groups around it, opened
     bool closed = false;
 
-    for (row* parent = parent_of(doc().doc, _id);
+    for (DRow* parent = parent_of(doc().doc, _id);
          ( (parent != nullptr) && (parent->id != 0) );
          parent = parent_of(doc().doc, parent->id))
     {
@@ -6866,9 +6866,9 @@ void app::begin_rename(
     {
         const int id = _id;
 
-        quietly([id](sheet& _sheet)
+        quietly([id](DSheet& _sheet)
                 {
-                    for (row* parent = parent_of(_sheet, id);
+                    for (DRow* parent = parent_of(_sheet, id);
                          ( (parent != nullptr) && (parent->id != 0) );
                          parent = parent_of(_sheet, parent->id))
                     {
@@ -6905,7 +6905,7 @@ void app::finish_rename(
     doc().ui.renaming = 0;
     ++doc().version;
 
-    const row* found = find_row(doc().doc, _id);
+    const DRow* found = find_row(doc().doc, _id);
 
     if ( (found == nullptr) ||
          (found->name == _text) )
@@ -6914,8 +6914,8 @@ void app::finish_rename(
     }
 
     const std::string before = found->name;
-    sheet             trial  = doc().doc;
-    const renamed     done   = rename_row(trial, _id, _text);
+    DSheet            trial  = doc().doc;
+    const DRenamed    done   = rename_row(trial, _id, _text);
 
     if (!done.ok)
     {
@@ -6925,7 +6925,7 @@ void app::finish_rename(
     }
 
     edit(std::string(),
-         [&trial](sheet& _sheet)
+         [&trial](DSheet& _sheet)
          {
              _sheet = std::move(trial);
          });
@@ -6933,7 +6933,7 @@ void app::finish_rename(
     status("renamed " + (before.empty() ? std::string("(unnamed)") : before) +
                " to " + _text +
                ((done.references > 0)
-                    ? "; " + format_dec(static_cast<u64>(done.references)) +
+                    ? "; " + format_dec(static_cast<DU64>(done.references)) +
                           " reference(s) rewritten"
                     : std::string()),
            false);
@@ -6957,11 +6957,11 @@ void app::begin_segment_rename(
     if (index < 0)
     {
         edit(std::string(),
-             [lsb, msb](sheet& _sheet)
+             [lsb, msb](DSheet& _sheet)
              {
-                 column_segment made;
-                 made.name = format_dec(static_cast<u64>(msb)) + ":" +
-                             format_dec(static_cast<u64>(lsb));
+                 DColumnSegment made;
+                 made.name = format_dec(static_cast<DU64>(msb)) + ":" +
+                             format_dec(static_cast<DU64>(lsb));
                  made.lsb  = lsb;
                  made.msb  = msb;
                  _sheet.segments.push_back(made);
@@ -7007,7 +7007,7 @@ void app::finish_segment_rename(
     }
 
     edit(std::string(),
-         [index, &_text](sheet& _sheet)
+         [index, &_text](DSheet& _sheet)
          {
              _sheet.segments[static_cast<std::size_t>(index)].name = _text;
          });
@@ -7028,7 +7028,7 @@ void app::copy_code(
 
     if (_id == 0)
     {
-        for (const row& child : doc().doc.root.children)
+        for (const DRow& child : doc().doc.root.children)
         {
             rows.push_back(child.id);
         }
@@ -7042,10 +7042,10 @@ void app::copy_code(
         rows.push_back(_id);
     }
 
-    const generated code = generate_code(doc().doc, doc().res, rows);
+    const DGenerated code = generate_code(doc().doc, doc().res, rows);
 
     ImGui::SetClipboardText(code.text.c_str());
-    status(format_dec(static_cast<u64>(code.macros)) +
+    status(format_dec(static_cast<DU64>(code.macros)) +
                " definition(s) on the clipboard, as code",
            false);
 
@@ -7063,14 +7063,14 @@ void app::paste_code(
 )
 {
     const char*    clipboard = ImGui::GetClipboardText();
-    import_options options;
+    DImportOptions options;
 
     options.level = doc().doc.gen.level;
     options.model = doc().doc.gen.model;
     options.title = doc().doc.title;
 
-    const imported in = import_code((clipboard != nullptr) ? clipboard : "",
-                                    options);
+    const DImported in = import_code((clipboard != nullptr) ? clipboard : "",
+                                     options);
 
     if (!in.ok)
     {
@@ -7079,10 +7079,10 @@ void app::paste_code(
         return;
     }
 
-    merged result;
+    DMerged result;
 
     edit(std::string(),
-         [&result, &in, _id](sheet& _sheet)
+         [&result, &in, _id](DSheet& _sheet)
          {
              result = merge_rows(_sheet, _id, in.result);
          });
@@ -7095,10 +7095,10 @@ void app::paste_code(
                                    result.notes.end());
     ++doc().version;
 
-    status("pasted " + format_dec(static_cast<u64>(in.definitions)) +
+    status("pasted " + format_dec(static_cast<DU64>(in.definitions)) +
                " definition(s): " +
-               format_dec(static_cast<u64>(result.added)) + " added, " +
-               format_dec(static_cast<u64>(result.updated)) + " replaced",
+               format_dec(static_cast<DU64>(result.added)) + " added, " +
+               format_dec(static_cast<DU64>(result.updated)) + " replaced",
            false);
 
     return;
@@ -7129,15 +7129,15 @@ void app::import_code_text(
     const bool header   = ( (cpp_file) ||
                             (extension == "h") );
 
-    import_options options;
+    DImportOptions options;
     options.level     = ( (cpp_file) && (!is_cpp(doc().doc.gen.level)) )
-                            ? standard::cpp17
+                            ? DStandard::cpp17
                             : doc().doc.gen.level;
     options.model     = doc().doc.gen.model;
     options.title     = stem.empty() ? std::string("pasted") : stem;
     options.file_name = header ? name : options.title + ".h";
 
-    imported in = import_code(_text, options);
+    DImported in = import_code(_text, options);
 
     if (!in.ok)
     {
@@ -7161,13 +7161,13 @@ void app::import_code_text(
     doc().ui.fit_columns     = true;
 
     status("imported " + doc().ui.import_name + ": " +
-               format_dec(static_cast<u64>(in.definitions)) +
+               format_dec(static_cast<DU64>(in.definitions)) +
                " definition(s) - " +
-               format_dec(static_cast<u64>(in.literals)) + " literal(s), " +
-               format_dec(static_cast<u64>(in.allocations)) +
+               format_dec(static_cast<DU64>(in.literals)) + " literal(s), " +
+               format_dec(static_cast<DU64>(in.allocations)) +
                " bit(s) or range(s), " +
-               format_dec(static_cast<u64>(in.macros)) + " macro(s) - in " +
-               format_dec(static_cast<u64>(in.groups)) +
+               format_dec(static_cast<DU64>(in.macros)) + " macro(s) - in " +
+               format_dec(static_cast<DU64>(in.groups)) +
                " group(s); see Issues",
            false);
 
@@ -7199,7 +7199,7 @@ void app::grid_width(
 
     const bool reset = _payload.as_bool("reset", false);
 
-    quietly([&column, width, reset](sheet& _sheet)
+    quietly([&column, width, reset](DSheet& _sheet)
             {
                 if (column == "value")
                 {
@@ -7213,8 +7213,8 @@ void app::grid_width(
                     // spare no longer widens them
                     _sheet.grid.cell_width =
                         within_setting("grid.cell_width", width);
-                    _sheet.grid.fill = reset ? grid_fill::cells
-                                             : grid_fill::none;
+                    _sheet.grid.fill = reset ? DGridFill::cells
+                                             : DGridFill::none;
                 }
                 else
                 {
@@ -7237,10 +7237,10 @@ void app::grid_width(
 
 void app::apply_operation()
 {
-    const op_kind op   = static_cast<op_kind>(
+    const DOpKind op   = static_cast<DOpKind>(
         std::clamp(doc().ui.op, 0, OP_COUNT - 1));
-    const op_info info = describe(op);
-    wide          operand;
+    const DOpInfo info = describe(op);
+    DWide         operand;
 
     if ( (!sheet_number(doc().ui.operand, doc().doc.width, operand)) &&
          (info.operand[0] != '\0') )
@@ -7254,11 +7254,11 @@ void app::apply_operation()
 
     const std::vector<int> targets = op_targets(doc());
     const bool             probe   = doc().ui.op_probe;
-    const resolution       before  = doc().res;
+    const DResolution      before  = doc().res;
     int                    count   = 0;
 
     edit(std::string(),
-         [&](sheet& _sheet)
+         [&](DSheet& _sheet)
          {
              count = apply_op_to(_sheet,
                                  before,
@@ -7269,7 +7269,7 @@ void app::apply_operation()
          });
 
     status(std::string(info.name) + ": " +
-               format_dec(static_cast<u64>(count)) + " changed",
+               format_dec(static_cast<DU64>(count)) + " changed",
            false);
 
     return;

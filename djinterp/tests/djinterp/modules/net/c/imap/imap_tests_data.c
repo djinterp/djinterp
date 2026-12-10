@@ -13,9 +13,10 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // strcmp
@@ -368,7 +369,8 @@ d_tests_imap_capabilities_row
 failure the sentinel must survive, as the header promises.
 */
 static
-bool d_tests_imap_capabilities_row(
+bool
+d_tests_imap_capabilities_row(
     const struct dj_tests_imap_capabilities_case* _row
 )
 {
@@ -395,12 +397,14 @@ bool d_tests_imap_capabilities_row(
 
 /*
 d_tests_imap_capabilities
+  Capabilities.
   Tests the following:
   - each list parses into its set, mechanisms, unknowns and APPENDLIMIT
   - a parse replaces the set it is given, rather than adding to it
   - the queries answer for a parsed set, and refuse what is outside it
 */
-bool d_tests_imap_capabilities(
+bool
+d_tests_imap_capabilities(
     struct dj_test_suite* _suite
 )
 {
@@ -465,7 +469,8 @@ d_tests_imap_set_row
 and count are compared on success.
 */
 static
-bool d_tests_imap_set_row(
+bool
+d_tests_imap_set_row(
     const struct dj_tests_imap_set_case* _row,
     bool                                 _attributes
 )
@@ -494,7 +499,8 @@ d_tests_imap_write_row
 octets are compared on success.
 */
 static
-bool d_tests_imap_write_row(
+bool
+d_tests_imap_write_row(
     const struct dj_tests_imap_write_case* _row,
     bool                                   _items
 )
@@ -520,12 +526,14 @@ bool d_tests_imap_write_row(
 
 /*
 d_tests_imap_flags
+  Flags.
   Tests the following:
   - flag lists parse into known flags and a count of others
   - what is no flag list is refused, and the set is required
   - a set is written in enumeration order; an unknown bit is refused
 */
-bool d_tests_imap_flags(
+bool
+d_tests_imap_flags(
     struct dj_test_suite* _suite
 )
 {
@@ -575,11 +583,13 @@ bool d_tests_imap_flags(
 
 /*
 d_tests_imap_mailbox_attributes
+  Mailbox attributes.
   Tests the following:
   - LIST attribute lists parse into known attributes and a count of others
   - D_IMAP_MAILBOX_SPECIAL_USE holds exactly the special uses
 */
-bool d_tests_imap_mailbox_attributes(
+bool
+d_tests_imap_mailbox_attributes(
     struct dj_test_suite* _suite
 )
 {
@@ -625,7 +635,8 @@ d_tests_imap_status_same
   Whether two STATUS records hold the same items, field by field.
 */
 static
-bool d_tests_imap_status_same(
+bool
+d_tests_imap_status_same(
     const struct dj_imap_status_data* _a,
     const struct dj_imap_status_data* _b
 )
@@ -647,7 +658,8 @@ d_tests_imap_status_row
 failure the sentinel must survive.
 */
 static
-bool d_tests_imap_status_row(
+bool
+d_tests_imap_status_row(
     const struct dj_tests_imap_status_case* _row
 )
 {
@@ -668,13 +680,15 @@ bool d_tests_imap_status_row(
 
 /*
 d_tests_imap_status
+  STATUS.
   Tests the following:
   - STATUS items parse, each to its width; others are skipped whatever
     their shape; a failure leaves the record untouched
   - item lists are written in enumeration order; empty and unknown sets
     are refused
 */
-bool d_tests_imap_status(
+bool
+d_tests_imap_status(
     struct dj_test_suite* _suite
 )
 {
@@ -718,7 +732,8 @@ d_tests_imap_search_row
 compared on success.
 */
 static
-bool d_tests_imap_search_row(
+bool
+d_tests_imap_search_row(
     const struct dj_tests_imap_search_case* _row
 )
 {
@@ -738,7 +753,9 @@ bool d_tests_imap_search_row(
                       (modseq == _row->modseq) ) ) );
 
     // each result, on success
-    for (size_t i = 0u; (same) && (error == D_IMAP_OK) && (i < count); ++i)
+    for (size_t i = 0u; ( (same)               &&
+                          (error == D_IMAP_OK) &&
+                          (i < count) ); ++i)
     {
         same = (ids[i] == _row->ids[i]);
     }
@@ -748,12 +765,14 @@ bool d_tests_imap_search_row(
 
 /*
 d_tests_imap_search
+  SEARCH.
   Tests the following:
   - SEARCH data parses into its numbers and CONDSTORE's MODSEQ
   - a measuring call, and one with too little room, count every result
   - NULL arguments are refused, but the MODSEQ is optional
 */
-bool d_tests_imap_search(
+bool
+d_tests_imap_search(
     struct dj_test_suite* _suite
 )
 {
@@ -817,7 +836,8 @@ d_tests_imap_list_row
 on failure the sentinel must survive.
 */
 static
-bool d_tests_imap_list_row(
+bool
+d_tests_imap_list_row(
     const struct dj_tests_imap_list_case* _row
 )
 {
@@ -849,12 +869,14 @@ bool d_tests_imap_list_row(
 
 /*
 d_tests_imap_list
+  LIST.
   Tests the following:
   - LIST data parses into attributes, delimiter, name and extended data
   - a failure leaves the entry untouched, and a NULL entry is refused
   - a listed name decodes from modified UTF-7
 */
-bool d_tests_imap_list(
+bool
+d_tests_imap_list(
     struct dj_test_suite* _suite
 )
 {

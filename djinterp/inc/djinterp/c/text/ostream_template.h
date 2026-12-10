@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [c][text]                                          ostream_template.h
 *
-*   Templates onto a stream: text with named fields in it, compiled once into
-* a small program and run as often as there is something to print. What the
-* fields are, and where their values come from, is the caller's: a template
-* names them, a lookup turns each name into an index when it is compiled, and
-* a resolver gives each index a value when it runs.
+* Templates onto a stream: text with named fields in it, compiled once into a
+* small program and run as often as there is something to print.
+*   What the fields are, and where their values come from, is the caller's: a
+* template names them, a lookup turns each name into an index when it is
+* compiled, and a resolver gives each index a value when it runs.
 *
-*   THE LANGUAGE. Text is copied as it is; braces mark everything else.
+*   The language. Text is copied as it is; braces mark everything else.
 *     {name}               the field's value
 *     {name!conv}          converted for a format: json, csv, md, xml (raw is
 *                          the default); json and xml may add !replace or
@@ -21,63 +21,88 @@
 *     {^name}...{/}        shown when it is not
 *     {{ and }}            a brace
 *   A block may be closed as {/name}, and the name is then checked. Width and
-* precision count characters (UTF-8 code points), not bytes. Precision cuts
-* text before it is converted, so a cut JSON string is still a JSON string.
+* precision count characters (UTF-8 code points), not bytes. Precision cuts text
+* before it is converted, so a cut JSON string is still a JSON string.
 *
-*   EVERY NAME IS CHECKED WHEN THE TEMPLATE IS COMPILED. A misspelt field is
-* an error with its offset, not an empty space in the output. Running a
-* compiled template parses nothing and looks nothing up: literals are writes
-* of ranges of the source, and fields are calls to the resolver by index.
+*   Every name is checked when the template is compiled. A misspelt field is an
+* error with its offset, not an empty space in the output. Running a compiled
+* template parses nothing and looks nothing up: literals are writes of ranges of
+* the source, and fields are calls to the resolver by index.
 *
-*   NOTHING HERE ALLOCATES. A compiled template is an array of operations the
+*   Nothing here allocates. A compiled template is an array of operations the
 * caller provides, over the source text, which the template borrows.
 *
-*   A TEMPLATE IS COMPILED ONCE, AND IS THE SAME EVERYWHERE IT RUNS. A program
+*   A template is compiled once, and is the same everywhere it runs. A program
 * built of templates, such as the environment printer, compiles each once and
-* runs it in every place it prints: a value that differs from place to place
-* is a field, never a second template. To vary a part of the output, a
-* template tests a field - {?compact}...{:}...{/} - and the caller binds that
-* field where it wants the change (stream 7, ruled 11-04). Nesting depth is
-* the one compile-time limit: D_CFG_OSTREAM_TEMPLATE_DEPTH, in
+* runs it in every place it prints: a value that differs from place to place is
+* a field, never a second template. To vary a part of the output, a template
+* tests a field - {?compact}...{:}...{/} - and the caller binds that field where
+* it wants the change (stream 7, ruled 11-04). Nesting depth is the one
+* compile-time limit: D_CFG_OSTREAM_TEMPLATE_DEPTH, in
 * config/c/text/cfg_ostream_template.h.
 *
-*   A VALUE WRITTEN FOR JSON IS ONE JSON VALUE. Text is a string, integers
-* are decimal, true and false are themselves, and NONE and a real that is not
-* finite (NaN, an infinity) are null. A real with no precision has the fewest
+*   A value written for JSON is one JSON value. Text is a string, integers are
+* decimal, true and false are themselves, and NONE and a real that is not finite
+* (NaN, an infinity) are null. A real with no precision has the fewest
 * significant digits that read back as the same double - 0.1, not
 * 0.10000000000000001 - in every locale, written out in full or with an
-* exponent, whichever is shorter: 36028797018963970, not
-* 3.602879701896397e+16, but 1e+16. A precision the specification gives is
-* kept. Padding is outside the value, and is the template's. This is the
-* contract for machines: a program that writes JSON writes each value with
-* d_ostream_write_value, under a specification read from "!json".
+* exponent, whichever is shorter: 36028797018963970, not 3.602879701896397e+16,
+* but 1e+16. A precision the specification gives is kept. Padding is outside the
+* value, and is the template's. This is the contract for machines: a program
+* that writes JSON writes each value with d_ostream_write_value, under a
+* specification read from "!json".
 *
-*   TEXT FOR JSON AND XML IS UTF-8. A sequence that is not well formed (RFC
-* 3629) is written as U+FFFD, one for each maximal part, as Unicode's chapter
-* 3 has it; or, refused, the value is not written at all, padding included,
-* and the stream fails with D_OSTREAM_INVALID and EILSEQ. Which of the two is
-* the value's own choice, "!json!refuse" or "!json!replace", where it makes
-* one; else its stream's (d_ostream_set_utf8); else the build's,
+*   Text for JSON and XML is UTF-8. A sequence that is not well formed (RFC
+* 3629) is written as U+FFFD, one for each maximal part, as Unicode's chapter 3
+* has it; or, refused, the value is not written at all, padding included, and
+* the stream fails with D_OSTREAM_INVALID and EILSEQ. Which of the two is the
+* value's own choice, "!json!refuse" or "!json!replace", where it makes one;
+* else its stream's (d_ostream_set_utf8); else the build's,
 * D_CFG_OSTREAM_TEMPLATE_UTF8. Raw text, CSV and Markdown pass every byte.
 *
-*   DIGITS ARE GROUPED FOR PEOPLE, NEVER FOR MACHINES. "," and "_" group a
-* number's integer digits by threes, "_" a binary, octal or hexadecimal one
-* by fours, in every locale, as Python does; zero padding is grouped too.
-* "L" writes it in a reader's convention: the decimal point, separator and
-* groups of the dj_ostream_grouping a run is handed
-* (d_ostream_template_render_l), or of the build's default record. All three
-* are refused under !json, and a CSV field a separator puts a comma in is
-* quoted.
+*   Digits are grouped for people, never for machines. "," and "_" group a
+* number's integer digits by threes, "_" a binary, octal or hexadecimal one by
+* fours, in every locale, as Python does; zero padding is grouped too. "L"
+* writes it in a reader's convention: the decimal point, separator and groups of
+* the dj_ostream_grouping a run is handed (d_ostream_template_render_l), or of
+* the build's default record. All three are refused under !json, and a CSV field
+* a separator puts a comma in is quoted.
 *
 *   Values are 64-bit magnitudes with a sign, held as two 32-bit halves, so a
-* value has one layout in every language and at every level, ISO strict
-* C++98 included, where a 64-bit integer type may not exist.
+* value has one layout in every language and at every level, ISO strict C++98
+* included, where a 64-bit integer type may not exist.
+*
+* HOW TO USE
+* ----------
+*   Compile a template once, with d_ostream_template_compile, into an array of
+* operations the caller provides, with a lookup that turns each field's name
+* into an index; then run it, with d_ostream_template_render and a resolver that
+* gives each index a value (d_ostream_value_text, d_ostream_value_long and the
+* other makers), as often as there is something to print. d_ostream_write_value
+* writes one value under a specification d_ostream_spec_parse read.
+* d_ostream_template_status_name names a compile's failure, and the error record
+* says where.
+*
+* OPTIONS
+* -------
+*   In the template, each field's conversion - !json, !csv, !md or !xml, and for
+* JSON and XML !replace or !refuse - and its specification: fill, alignment,
+* sign, width, grouping, precision, "L" and type. Per run, the grouping record a
+* "L" form takes (d_ostream_template_render_l); per stream, what invalid UTF-8
+* becomes (d_ostream_set_utf8).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_TEMPLATE_DEPTH, how deep a template's blocks may nest, and
+* D_CFG_OSTREAM_TEMPLATE_UTF8, what JSON and XML text does with invalid UTF-8
+* when neither its value nor its stream chooses. Both are in
+* config/c/text/cfg_ostream_template.h.
 *
 *
 * path:      /inc/djinterp/c/text/ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -185,7 +210,8 @@ struct dj_ostream_value
  *
  * @return a NONE value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_none(void)
 {
     struct dj_ostream_value value = { NULL, 0u, 0.0, 0u, 0u, 0, 0 };
@@ -200,7 +226,8 @@ d_ostream_value_none(void)
  * @param[in] _size  how many.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_text_n(
     const char* _text,
     size_t      _size
@@ -225,7 +252,8 @@ d_ostream_value_text_n(
  * @param[in] _text  the string, borrowed; null makes NONE.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_text(
     const char* _text
 )
@@ -240,7 +268,8 @@ d_ostream_value_text(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_ulong(
     unsigned long _value
 )
@@ -261,7 +290,8 @@ d_ostream_value_ulong(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_long(
     long _value
 )
@@ -283,7 +313,8 @@ d_ostream_value_long(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_size(
     size_t _value
 )
@@ -304,7 +335,8 @@ d_ostream_value_size(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_uint64(
     uint64_t _value
 )
@@ -324,7 +356,8 @@ d_ostream_value_uint64(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_int64(
     int64_t _value
 )
@@ -347,7 +380,8 @@ d_ostream_value_int64(
  * @param[in] _value  non-zero for true.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_bool(
     int _value
 )
@@ -366,7 +400,8 @@ d_ostream_value_bool(
  * @param[in] _value  the value.
  * @return the value.
  */
-D_INLINE struct dj_ostream_value
+D_INLINE
+struct dj_ostream_value
 d_ostream_value_real(
     double _value
 )
@@ -390,7 +425,8 @@ d_ostream_value_real(
  * @param[in] _value  the value; null is false.
  * @return 1 or 0.
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_value_is_true(
     const struct dj_ostream_value* _value
 )
@@ -424,7 +460,10 @@ d_ostream_value_is_true(
  * @param[in] _value  the value; null reads as 0.
  * @return the value, or LONG_MAX or LONG_MIN when it does not fit.
  */
-long    d_ostream_value_to_long(const struct dj_ostream_value* _value);
+long
+d_ostream_value_to_long(
+    const struct dj_ostream_value* _value
+);
 
 
 //==============================================================================
@@ -483,7 +522,13 @@ enum dj_ostream_sign
 //   constants: flags, at most one: "!replace" or "!refuse" after json or xml:
 // this value's invalid UTF-8 is replaced, or refused, whatever its stream or
 // the build says (D_OSTREAM_UTF8_REPLACE, D_CFG_OSTREAM_TEMPLATE_UTF8).
+
+// D_OSTREAM_SPEC_UTF8_REPLACE
+//   constant: "!replace": this value's invalid UTF-8 is replaced.
 #define D_OSTREAM_SPEC_UTF8_REPLACE  0x04
+
+// D_OSTREAM_SPEC_UTF8_REFUSE
+//   constant: "!refuse": this value's invalid UTF-8 is refused.
 #define D_OSTREAM_SPEC_UTF8_REFUSE   0x08
 
 // 2.1.7
@@ -491,7 +536,14 @@ enum dj_ostream_sign
 //   constants: flags, at most one: ',' or '_': a number's integer digits in
 // groups of three, a binary, octal or hexadecimal one's of four with '_'
 // (',' is refused there), the same in every locale.
+
+// D_OSTREAM_SPEC_GROUP_COMMA
+//   constant: ',': the integer digits in groups of three, with commas.
 #define D_OSTREAM_SPEC_GROUP_COMMA       0x10
+
+// D_OSTREAM_SPEC_GROUP_UNDERSCORE
+//   constant: '_': the integer digits in groups with underscores, of three, or
+// of four in binary, octal and hexadecimal.
 #define D_OSTREAM_SPEC_GROUP_UNDERSCORE  0x20
 
 // 2.1.8
@@ -540,7 +592,10 @@ struct dj_ostream_spec
  *
  * @param[out] _spec  the specification.
  */
-void    d_ostream_spec_init(struct dj_ostream_spec* _spec);
+void
+d_ostream_spec_init(
+    struct dj_ostream_spec* _spec
+);
 
 /**
  * @brief Reads a specification as a template writes one after a field's
@@ -556,9 +611,12 @@ void    d_ostream_spec_init(struct dj_ostream_spec* _spec);
  * @return D_OSTREAM_TEMPLATE_OK, or why it was refused:
  *         D_OSTREAM_TEMPLATE_BAD_CONVERSION or D_OSTREAM_TEMPLATE_BAD_SPEC.
  */
-int32_t d_ostream_spec_parse(struct dj_ostream_spec* _spec,
-                             const char*             _text,
-                             size_t                  _size);
+int32_t
+d_ostream_spec_parse(
+    struct dj_ostream_spec* _spec,
+    const char*             _text,
+    size_t                  _size
+);
 
 /**
  * @brief Writes one value as a specification says.
@@ -573,9 +631,12 @@ int32_t d_ostream_spec_parse(struct dj_ostream_spec* _spec,
  * @param[in]     _spec   how; null for the default.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_value(struct dj_ostream*             _os,
-                              const struct dj_ostream_value* _value,
-                              const struct dj_ostream_spec*  _spec);
+int32_t
+d_ostream_write_value(
+    struct dj_ostream*             _os,
+    const struct dj_ostream_value* _value,
+    const struct dj_ostream_spec*  _spec
+);
 
 /**
  * @brief Writes one value as d_ostream_write_value does, its "L" form in a
@@ -588,10 +649,13 @@ int32_t d_ostream_write_value(struct dj_ostream*             _os,
  *                           (d_ostream_grouping_init).
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_value_l(struct dj_ostream*                _os,
-                                const struct dj_ostream_value*    _value,
-                                const struct dj_ostream_spec*     _spec,
-                                const struct dj_ostream_grouping* _grouping);
+int32_t
+d_ostream_write_value_l(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_value*    _value,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping
+);
 
 
 //==============================================================================
@@ -713,14 +777,16 @@ typedef int32_t (*dj_ostream_template_resolve_fn)(
  *                        needs; may be null.
  * @return D_OSTREAM_TEMPLATE_OK, or why it failed.
  */
-int32_t d_ostream_template_compile(
-            struct dj_ostream_template*       _template,
-            struct dj_ostream_template_op*    _ops,
-            size_t                            _capacity,
-            const char*                       _source,
-            dj_ostream_template_lookup_fn     _lookup,
-            void*                             _context,
-            struct dj_ostream_template_error* _error);
+int32_t
+d_ostream_template_compile(
+    struct dj_ostream_template*       _template,
+    struct dj_ostream_template_op*    _ops,
+    size_t                            _capacity,
+    const char*                       _source,
+    dj_ostream_template_lookup_fn     _lookup,
+    void*                             _context,
+    struct dj_ostream_template_error* _error
+);
 
 /**
  * @brief Runs a compiled template onto a stream.
@@ -733,11 +799,13 @@ int32_t d_ostream_template_compile(
  * @return as d_ostream_write(); 0 as well when the resolver stopped it or a
  *         field had no resolver, recorded as D_OSTREAM_INVALID.
  */
-int32_t d_ostream_template_render(
-            struct dj_ostream*                _os,
-            const struct dj_ostream_template* _template,
-            dj_ostream_template_resolve_fn    _resolve,
-            void*                             _context);
+int32_t
+d_ostream_template_render(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_template* _template,
+    dj_ostream_template_resolve_fn    _resolve,
+    void*                             _context
+);
 
 /**
  * @brief Runs a compiled template, as d_ostream_template_render does, with
@@ -755,12 +823,14 @@ int32_t d_ostream_template_render(
  * @param[in]     _grouping  the record; null for the build's default.
  * @return as d_ostream_template_render().
  */
-int32_t d_ostream_template_render_l(
-            struct dj_ostream*                _os,
-            const struct dj_ostream_template* _template,
-            dj_ostream_template_resolve_fn    _resolve,
-            void*                             _context,
-            const struct dj_ostream_grouping* _grouping);
+int32_t
+d_ostream_template_render_l(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_template* _template,
+    dj_ostream_template_resolve_fn    _resolve,
+    void*                             _context,
+    const struct dj_ostream_grouping* _grouping
+);
 
 /**
  * @brief A template status's name, "D_OSTREAM_TEMPLATE_SYNTAX" say.
@@ -768,7 +838,10 @@ int32_t d_ostream_template_render_l(
  * @param[in] _status  the status.
  * @return its name; "unknown" for a value that is none.
  */
-const char* d_ostream_template_status_name(int32_t _status);
+const char*
+d_ostream_template_status_name(
+    int32_t _status
+);
 
 
 D_EXTERN_C_END

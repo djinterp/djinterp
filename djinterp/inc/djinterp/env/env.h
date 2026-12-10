@@ -46,11 +46,11 @@
 * path:      /inc/djinterp/env/env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
-#ifndef DJINTERP_ENV_ENV_H
-#define DJINTERP_ENV_ENV_H 1
+#ifndef DJINTERP_ENV_H
+#define DJINTERP_ENV_H 1
 
 // djinterp
 #include "../config/cfg_common.h"  // D_DEBUG_, from the testing preset
@@ -84,4 +84,4 @@
 #endif  // D_DEBUG_
 
 
-#endif  // DJINTERP_ENV_ENV_H
+#endif  // DJINTERP_ENV_H

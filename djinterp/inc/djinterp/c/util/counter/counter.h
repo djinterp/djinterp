@@ -11,58 +11,46 @@
 * moves any counter when an event fires. DTest's test_counter.h builds its
 * tallies from it.
 *
-* ONE MASTER, TYPED WRAPPERS
-* --------------------------
-*   Each operation is written once, as a master that takes the counter's type
-* as an argument. Every public function is a one-line static inline wrapper
-* that passes its type as a constant, so the compiler folds the master down to
-* that type's arithmetic. The masters come in two arithmetic classes: one
-* computes in 32 bits for the 8-, 16- and 32-bit types, the other in 64 bits
-* for the 64-bit types, so a 32-bit target never does 64-bit arithmetic for a
-* small counter.
+*   One master, typed wrappers. Each operation is written once, as a master that
+* takes the counter's type as an argument. Every public function is a one-line
+* static inline wrapper that passes its type as a constant, so the compiler
+* folds the master down to that type's arithmetic. The masters come in two
+* arithmetic classes: one computes in 32 bits for the 8-, 16- and 32-bit types,
+* the other in 64 bits for the 64-bit types, so a 32-bit target never does
+* 64-bit arithmetic for a small counter.
 *
-* SIGNED COUNTERS SHARE THE UNSIGNED ARITHMETIC
-* ---------------------------------------------
-*   A master reads a signed counter through its unsigned type and flips the
-* sign bit. That maps MIN..MAX onto 0..UMAX in order, so saturating at UMAX is
-* saturating at MAX, and saturating at 0 is saturating at MIN. Nothing in it is
-* implementation-defined: the exact-width signed types are two's complement
-* with no padding, and C lets an object be read and written through its
-* unsigned type.
+*   Signed counters share the unsigned arithmetic. A master reads a signed
+* counter through its unsigned type and flips the sign bit. That maps MIN..MAX
+* onto 0..UMAX in order, so saturating at UMAX is saturating at MAX, and
+* saturating at 0 is saturating at MIN. Nothing in it is implementation-defined:
+* the exact-width signed types are two's complement with no padding, and C lets
+* an object be read and written through its unsigned type.
 *
-* AMOUNTS ARE MAGNITUDES
-* ----------------------
-*   An amount is of the counter's unsigned type, and the function gives the
-* direction: _add moves up, _sub moves down. An int8_t counter can move by up
-* to 255, from -128 to 127, and a uint8_t amount holds every such step.
+*   Amounts are magnitudes. An amount is of the counter's unsigned type, and the
+* function gives the direction: _add moves up, _sub moves down. An int8_t
+* counter can move by up to 255, from -128 to 127, and a uint8_t amount holds
+* every such step.
 *
-* A BOUNDED COUNTER HAS ONLY ITS OWN FUNCTIONS
-* --------------------------------------------
-*   A bounded counter has no unbounded counter inside it to call the unbounded
-* functions on, so its bounds hold on every call that compiles. It has its own
-* full set of functions, and merges from either kind; an unbounded counter
-* merges a bounded one with d_counter_<t>_merge_bounded.
+*   A bounded counter has only its own functions. A bounded counter has no
+* unbounded counter inside it to call the unbounded functions on, so its bounds
+* hold on every call that compiles. It has its own full set of functions, and
+* merges from either kind; an unbounded counter merges a bounded one with
+* d_counter_<t>_merge_bounded.
 *
-* ZERO IS A COUNTER
-* -----------------
-*   A zero-filled counter of any type is a valid counter at 0. A zero-filled
-* bounded counter spans its type's whole range: it stores its bounds as gaps
-* from the type's limits, and a gap of zero is no bound.
+*   Zero is a counter. A zero-filled counter of any type is a valid counter at
+* 0. A zero-filled bounded counter spans its type's whole range: it stores its
+* bounds as gaps from the type's limits, and a gap of zero is no bound.
 *
-* THE LAYOUT IS REGULAR
-* ---------------------
-*   Every field of a counter is its own type's width: an unbounded counter is
-* {initial, value}, a bounded one {initial, value, lower_gap, upper_gap}. There
-* is no padding and no flag, and a field's offset follows from the type alone,
-* which is how a struct dj_counter_ref reaches any counter with one table per
-* kind.
+*   The layout is regular. Every field of a counter is its own type's width: an
+* unbounded counter is {initial, value}, a bounded one {initial, value,
+* lower_gap, upper_gap}. There is no padding and no flag, and a field's offset
+* follows from the type alone, which is how a struct dj_counter_ref reaches any
+* counter with one table per kind.
 *
-* ANY COUNTER
-* -----------
-*   A struct dj_counter_ref is any counter of any type and kind: its kind's
-* table, the counter, and its type. d_counter_<t>_ref and the other kinds'
-* _ref functions make one, and the d_counter_ref_* functions work on it, so
-* code written once - counter_event.h's handler, for one - serves every
+*   Any counter. A struct dj_counter_ref is any counter of any type and kind:
+* its kind's table, the counter, and its type. d_counter_<t>_ref and the other
+* kinds' _ref functions make one, and the d_counter_ref_* functions work on it,
+* so code written once - counter_event.h's handler, for one - serves every
 * counter.
 *
 * HOW TO USE
@@ -94,7 +82,7 @@
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -182,48 +170,65 @@ enum dj_counter_type
 //------------------------------------------------------------------------------
 //   `initial` is what reset returns to and what merge measures from: merging
 // adds another counter's movement since its own start, not its raw value.
+
+// dj_counter_u8
+//   struct: an unbounded counter of uint8_t.
 struct dj_counter_u8
 {
     uint8_t initial;
     uint8_t value;
 };                                                              //  2 bytes
 
+// dj_counter_i8
+//   struct: an unbounded counter of int8_t.
 struct dj_counter_i8
 {
     int8_t initial;
     int8_t value;
 };                                                              //  2 bytes
 
+// dj_counter_u16
+//   struct: an unbounded counter of uint16_t.
 struct dj_counter_u16
 {
     uint16_t initial;
     uint16_t value;
 };                                                              //  4 bytes
 
+// dj_counter_i16
+//   struct: an unbounded counter of int16_t.
 struct dj_counter_i16
 {
     int16_t initial;
     int16_t value;
 };                                                              //  4 bytes
 
+// dj_counter_u32
+//   struct: an unbounded counter of uint32_t.
 struct dj_counter_u32
 {
     uint32_t initial;
     uint32_t value;
 };                                                              //  8 bytes
 
+// dj_counter_i32
+//   struct: an unbounded counter of int32_t.
 struct dj_counter_i32
 {
     int32_t initial;
     int32_t value;
 };                                                              //  8 bytes
 
+// dj_counter_u64
+//   struct: an unbounded counter of uint64_t.
 struct dj_counter_u64
 {
     uint64_t initial;
     uint64_t value;
 };                                                              // 16 bytes
 
+// dj_counter_i64
+//   struct: an unbounded counter of int64_t.
 struct dj_counter_i64
 {
     int64_t initial;
@@ -235,6 +240,9 @@ struct dj_counter_i64
 //   `lower_gap` is how far the lower bound sits above the type's minimum, and
 // `upper_gap` how far the upper bound sits below its maximum; zero is no bound.
 // Each gap is of the type's unsigned type.
+
+// dj_counter_u8_bounded
+//   struct: a bounded counter of uint8_t.
 struct dj_counter_u8_bounded
 {
     uint8_t initial;
@@ -243,6 +251,8 @@ struct dj_counter_u8_bounded
     uint8_t upper_gap;
 };                                                              //  4 bytes
 
+// dj_counter_i8_bounded
+//   struct: a bounded counter of int8_t.
 struct dj_counter_i8_bounded
 {
     int8_t  initial;
@@ -251,6 +261,8 @@ struct dj_counter_i8_bounded
     uint8_t upper_gap;
 };                                                              //  4 bytes
 
+// dj_counter_u16_bounded
+//   struct: a bounded counter of uint16_t.
 struct dj_counter_u16_bounded
 {
     uint16_t initial;
@@ -259,6 +271,8 @@ struct dj_counter_u16_bounded
     uint16_t upper_gap;
 };                                                              //  8 bytes
 
+// dj_counter_i16_bounded
+//   struct: a bounded counter of int16_t.
 struct dj_counter_i16_bounded
 {
     int16_t  initial;
@@ -267,6 +281,8 @@ struct dj_counter_i16_bounded
     uint16_t upper_gap;
 };                                                              //  8 bytes
 
+// dj_counter_u32_bounded
+//   struct: a bounded counter of uint32_t.
 struct dj_counter_u32_bounded
 {
     uint32_t initial;
@@ -275,6 +291,8 @@ struct dj_counter_u32_bounded
     uint32_t upper_gap;
 };                                                              // 16 bytes
 
+// dj_counter_i32_bounded
+//   struct: a bounded counter of int32_t.
 struct dj_counter_i32_bounded
 {
     int32_t  initial;
@@ -283,6 +301,8 @@ struct dj_counter_i32_bounded
     uint32_t upper_gap;
 };                                                              // 16 bytes
 
+// dj_counter_u64_bounded
+//   struct: a bounded counter of uint64_t.
 struct dj_counter_u64_bounded
 {
     uint64_t initial;
@@ -291,6 +311,8 @@ struct dj_counter_u64_bounded
     uint64_t upper_gap;
 };                                                              // 32 bytes
 
+// dj_counter_i64_bounded
+//   struct: a bounded counter of int64_t.
 struct dj_counter_i64_bounded
 {
     int64_t  initial;
@@ -368,7 +390,7 @@ extern const struct dj_counter_ops d_counter_bounded_ops;
 //==============================================================================
 // 2.  THE MASTERS (internal)
 //==============================================================================
-//   Each operation once per arithmetic class. A master acts on a value through
+//   each operation once per arithmetic class. A master acts on a value through
 // its address, so counters, timers and the other kinds share them. Values
 // here are biased: the stored bits with the sign bit flipped for a signed
 // type, so that every type orders as its unsigned type does.
@@ -376,43 +398,78 @@ extern const struct dj_counter_ops d_counter_bounded_ops;
 
 // 2.1    What a type implies
 //------------------------------------------------------------------------------
-// d_internal_counter_bits
-//   function: the type's width in bits.
-D_STATIC_INLINE unsigned
-d_internal_counter_bits(enum dj_counter_type _type)
+/**
+ * @brief Gives the type's width in bits.
+ *
+ * @param[in] _type  the counter's type.
+ * @return the width: 8, 16, 32 or 64.
+ */
+D_STATIC_INLINE
+unsigned
+d_internal_counter_bits(
+    enum dj_counter_type _type
+)
 {
     return 8u << ((unsigned)_type >> 1);
 }
 
-// d_internal_counter_umax32
-//   function: the type's unsigned maximum, for the 32-bit class.
-D_STATIC_INLINE uint32_t
-d_internal_counter_umax32(enum dj_counter_type _type)
+/**
+ * @brief Gives the type's unsigned maximum, for the 32-bit class.
+ *
+ * @param[in] _type  the counter's type.
+ * @return the maximum of the type with its width and no sign.
+ */
+D_STATIC_INLINE
+uint32_t
+d_internal_counter_umax32(
+    enum dj_counter_type _type
+)
 {
     return UINT32_MAX >> (32u - d_internal_counter_bits(_type));
 }
 
-// d_internal_counter_umax64
-//   function: the type's unsigned maximum, for the 64-bit class.
-D_STATIC_INLINE uint64_t
-d_internal_counter_umax64(enum dj_counter_type _type)
+/**
+ * @brief Gives the type's unsigned maximum, for the 64-bit class.
+ *
+ * @param[in] _type  the counter's type.
+ * @return the maximum of the type with its width and no sign.
+ */
+D_STATIC_INLINE
+uint64_t
+d_internal_counter_umax64(
+    enum dj_counter_type _type
+)
 {
     return UINT64_MAX >> (64u - d_internal_counter_bits(_type));
 }
 
-// d_internal_counter_sign32
-//   function: the type's sign bit, or 0 for an unsigned type; 32-bit class.
-D_STATIC_INLINE uint32_t
-d_internal_counter_sign32(enum dj_counter_type _type)
+/**
+ * @brief Gives the type's sign bit, for the 32-bit class.
+ *
+ * @param[in] _type  the counter's type.
+ * @return the sign bit, or 0 for an unsigned type.
+ */
+D_STATIC_INLINE
+uint32_t
+d_internal_counter_sign32(
+    enum dj_counter_type _type
+)
 {
     return (uint32_t)((unsigned)_type & 1u)
                << (d_internal_counter_bits(_type) - 1u);
 }
 
-// d_internal_counter_sign64
-//   function: the type's sign bit, or 0 for an unsigned type; 64-bit class.
-D_STATIC_INLINE uint64_t
-d_internal_counter_sign64(enum dj_counter_type _type)
+/**
+ * @brief Gives the type's sign bit, for the 64-bit class.
+ *
+ * @param[in] _type  the counter's type.
+ * @return the sign bit, or 0 for an unsigned type.
+ */
+D_STATIC_INLINE
+uint64_t
+d_internal_counter_sign64(
+    enum dj_counter_type _type
+)
 {
     return (uint64_t)((unsigned)_type & 1u)
                << (d_internal_counter_bits(_type) - 1u);
@@ -420,87 +477,174 @@ d_internal_counter_sign64(enum dj_counter_type _type)
 
 // 2.2    Loading and storing, biased
 //------------------------------------------------------------------------------
-// d_internal_counter_load32
-//   function: the biased value at `_value`, of a type of the 32-bit class.
-D_STATIC_INLINE uint32_t
-d_internal_counter_load32(const void*          _value,
-                          enum dj_counter_type _type)
+/**
+ * @brief Reads a value of a type of the 32-bit class, biased.
+ *
+ * @param[in] _value  the value's address.
+ * @param[in] _type   the counter's type.
+ * @return the value with its sign bit flipped, so that it orders as its
+ *         unsigned type does.
+ */
+D_STATIC_INLINE
+uint32_t
+d_internal_counter_load32(
+    const void*          _value,
+    enum dj_counter_type _type
+)
 {
-    uint32_t bits;
+    uint32_t bits = 0u;
 
+    // the value's own width
     switch (d_internal_counter_bits(_type))
     {
-        case 8:  bits = *(const uint8_t*)_value;   break;
-        case 16: bits = *(const uint16_t*)_value;  break;
-        default: bits = *(const uint32_t*)_value;  break;
+        case 8:
+            bits = *(const uint8_t*)_value;
+            break;
+
+        case 16:
+            bits = *(const uint16_t*)_value;
+            break;
+
+        default:
+            bits = *(const uint32_t*)_value;
+            break;
     }
 
     return bits ^ d_internal_counter_sign32(_type);
 }
 
-// d_internal_counter_store32
-//   function: stores the biased `_biased` at `_value`; 32-bit class.
-D_STATIC_INLINE void
-d_internal_counter_store32(void*                _value,
-                           enum dj_counter_type _type,
-                           uint32_t             _biased)
+/**
+ * @brief Writes a biased value of a type of the 32-bit class.
+ *
+ * @param[out] _value   the value's address.
+ * @param[in]  _type    the counter's type.
+ * @param[in]  _biased  the value, biased.
+ */
+D_STATIC_INLINE
+void
+d_internal_counter_store32(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint32_t             _biased
+)
 {
-    uint32_t bits = _biased ^ d_internal_counter_sign32(_type);
+    const uint32_t bits = _biased ^ d_internal_counter_sign32(_type);
 
+    // the value's own width
     switch (d_internal_counter_bits(_type))
     {
-        case 8:  *(uint8_t*)_value  = (uint8_t)bits;   break;
-        case 16: *(uint16_t*)_value = (uint16_t)bits;  break;
-        default: *(uint32_t*)_value = bits;            break;
+        case 8:
+            *(uint8_t*)_value = (uint8_t)bits;
+            break;
+
+        case 16:
+            *(uint16_t*)_value = (uint16_t)bits;
+            break;
+
+        default:
+            *(uint32_t*)_value = bits;
+            break;
     }
+
+    return;
 }
 
-// d_internal_counter_load64
-//   function: the biased value at `_value`, of a type of any width.
-D_STATIC_INLINE uint64_t
-d_internal_counter_load64(const void*          _value,
-                          enum dj_counter_type _type)
+/**
+ * @brief Reads a value of a type of any width, biased.
+ *
+ * @param[in] _value  the value's address.
+ * @param[in] _type   the counter's type.
+ * @return the value with its sign bit flipped, so that it orders as its
+ *         unsigned type does.
+ */
+D_STATIC_INLINE
+uint64_t
+d_internal_counter_load64(
+    const void*          _value,
+    enum dj_counter_type _type
+)
 {
-    uint64_t bits;
+    uint64_t bits = 0u;
 
+    // the value's own width
     switch (d_internal_counter_bits(_type))
     {
-        case 8:  bits = *(const uint8_t*)_value;   break;
-        case 16: bits = *(const uint16_t*)_value;  break;
-        case 32: bits = *(const uint32_t*)_value;  break;
-        default: bits = *(const uint64_t*)_value;  break;
+        case 8:
+            bits = *(const uint8_t*)_value;
+            break;
+
+        case 16:
+            bits = *(const uint16_t*)_value;
+            break;
+
+        case 32:
+            bits = *(const uint32_t*)_value;
+            break;
+
+        default:
+            bits = *(const uint64_t*)_value;
+            break;
     }
 
     return bits ^ d_internal_counter_sign64(_type);
 }
 
-// d_internal_counter_store64
-//   function: stores the biased `_biased` at `_value`, of a type of any
-// width.
-D_STATIC_INLINE void
-d_internal_counter_store64(void*                _value,
-                           enum dj_counter_type _type,
-                           uint64_t             _biased)
+/**
+ * @brief Writes a biased value of a type of any width.
+ *
+ * @param[out] _value   the value's address.
+ * @param[in]  _type    the counter's type.
+ * @param[in]  _biased  the value, biased.
+ */
+D_STATIC_INLINE
+void
+d_internal_counter_store64(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint64_t             _biased
+)
 {
-    uint64_t bits = _biased ^ d_internal_counter_sign64(_type);
+    const uint64_t bits = _biased ^ d_internal_counter_sign64(_type);
 
+    // the value's own width
     switch (d_internal_counter_bits(_type))
     {
-        case 8:  *(uint8_t*)_value  = (uint8_t)bits;   break;
-        case 16: *(uint16_t*)_value = (uint16_t)bits;  break;
-        case 32: *(uint32_t*)_value = (uint32_t)bits;  break;
-        default: *(uint64_t*)_value = bits;            break;
+        case 8:
+            *(uint8_t*)_value = (uint8_t)bits;
+            break;
+
+        case 16:
+            *(uint16_t*)_value = (uint16_t)bits;
+            break;
+
+        case 32:
+            *(uint32_t*)_value = (uint32_t)bits;
+            break;
+
+        default:
+            *(uint64_t*)_value = bits;
+            break;
     }
+
+    return;
 }
 
-// d_internal_counter_count64
-//   function: a biased value as a struct dj_count.
-D_STATIC_INLINE struct dj_count
-d_internal_counter_count64(enum dj_counter_type _type,
-                           uint64_t             _biased)
+/**
+ * @brief Gives a biased value as a struct dj_count.
+ *
+ * @param[in] _type    the counter's type.
+ * @param[in] _biased  the value, biased.
+ * @return its sign and its magnitude.
+ */
+D_STATIC_INLINE
+struct dj_count
+d_internal_counter_count64(
+    enum dj_counter_type _type,
+    uint64_t             _biased
+)
 {
-    struct dj_count count;
-    uint64_t        zero = d_internal_counter_sign64(_type);
+    const uint64_t  zero  = d_internal_counter_sign64(_type);
+    struct dj_count count = { 0u, false };
 
     count.negative  = (_biased < zero);
     count.magnitude = count.negative ? (zero - _biased) : (_biased - zero);
@@ -513,29 +657,46 @@ d_internal_counter_count64(enum dj_counter_type _type,
 //   A value outside its bounds can be made only by writing the fields by hand;
 // a step from one does not move it, and fails.
 
-// d_internal_counter_step32
-//   function: the biased value `_value` moved up (`_is_up`) or down by
-// `_amount`, held within [_lower_gap, umax - _upper_gap]. `_is_whole` is set
-// to whether the whole amount applied. A value outside the range is returned
-// as it is, with `_is_whole` false.
-D_STATIC_INLINE uint32_t
-d_internal_counter_step32(enum dj_counter_type _type,
-                          uint32_t             _value,
-                          bool                 _is_up,
-                          uint32_t             _amount,
-                          uint32_t             _lower_gap,
-                          uint32_t             _upper_gap,
-                          bool*                _is_whole)
+/**
+ * @brief Moves a biased value up or down by an amount, held within its bounds;
+ *        32-bit class.
+ *
+ * @param[in]  _type       the counter's type.
+ * @param[in]  _value      the value, biased.
+ * @param[in]  _is_up      `true` to move up, `false` to move down.
+ * @param[in]  _amount     the amount, a magnitude.
+ * @param[in]  _lower_gap  the lower bound, biased: its distance above the
+ *                         type's minimum; 0 for none.
+ * @param[in]  _upper_gap  the upper bound's distance below the type's maximum;
+ *                         0 for none.
+ * @param[out] _is_whole   set to whether the whole amount applied.
+ * @return the value moved, or the bound it stopped at; a value outside its
+ *         bounds as it is, with `*_is_whole` false.
+ */
+D_STATIC_INLINE
+uint32_t
+d_internal_counter_step32(
+    enum dj_counter_type _type,
+    uint32_t             _value,
+    bool                 _is_up,
+    uint32_t             _amount,
+    uint32_t             _lower_gap,
+    uint32_t             _upper_gap,
+    bool*                _is_whole
+)
 {
-    uint32_t ceiling = d_internal_counter_umax32(_type) - _upper_gap;
+    const uint32_t ceiling = d_internal_counter_umax32(_type) - _upper_gap;
 
-    if ( (_value > ceiling) || (_value < _lower_gap) )
+    // a value outside its bounds does not move
+    if ( (_value > ceiling) ||
+         (_value < _lower_gap) )
     {
         *_is_whole = false;
 
         return _value;
     }
 
+    // up, at most to the ceiling
     if (_is_up)
     {
         *_is_whole = (_amount <= ceiling - _value);
@@ -548,126 +709,242 @@ d_internal_counter_step32(enum dj_counter_type _type,
     return *_is_whole ? (_value - _amount) : _lower_gap;
 }
 
-// d_internal_counter_add32
-//   function: the value at `_value` up by `_amount`, at most to the upper
-// bound; whether it moved by the whole amount.
-D_STATIC_INLINE bool
-d_internal_counter_add32(void*                _value,
-                         enum dj_counter_type _type,
-                         uint32_t             _amount,
-                         uint32_t             _lower_gap,
-                         uint32_t             _upper_gap)
+/**
+ * @brief Moves a value up by an amount, at most to its upper bound; 32-bit
+ *        class.
+ *
+ * @param[in,out] _value      the value's address.
+ * @param[in]     _type       the counter's type.
+ * @param[in]     _amount     the amount, a magnitude.
+ * @param[in]     _lower_gap  the lower bound, biased: its distance above the
+ *                            type's minimum; 0 for none.
+ * @param[in]     _upper_gap  the upper bound's distance below the type's
+ *                            maximum; 0 for none.
+ * @return `true` when it moved by the whole amount.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_add32(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint32_t             _amount,
+    uint32_t             _lower_gap,
+    uint32_t             _upper_gap
+)
 {
-    bool     whole;
-    uint32_t moved = d_internal_counter_step32(
-                         _type, d_internal_counter_load32(_value, _type), true,
-                         _amount, _lower_gap, _upper_gap, &whole);
+    bool           whole = false;
+    const uint32_t moved = d_internal_counter_step32(
+                               _type,
+                               d_internal_counter_load32(_value,
+                                                         _type),
+                               true,
+                               _amount,
+                               _lower_gap,
+                               _upper_gap,
+                               &whole);
 
-    d_internal_counter_store32(_value, _type, moved);
+    d_internal_counter_store32(_value,
+                               _type,
+                               moved);
 
     return whole;
 }
 
-// d_internal_counter_sub32
-//   function: the value at `_value` down by `_amount`, at most to the lower
-// bound; whether it moved by the whole amount.
-D_STATIC_INLINE bool
-d_internal_counter_sub32(void*                _value,
-                         enum dj_counter_type _type,
-                         uint32_t             _amount,
-                         uint32_t             _lower_gap,
-                         uint32_t             _upper_gap)
+/**
+ * @brief Moves a value down by an amount, at most to its lower bound; 32-bit
+ *        class.
+ *
+ * @param[in,out] _value      the value's address.
+ * @param[in]     _type       the counter's type.
+ * @param[in]     _amount     the amount, a magnitude.
+ * @param[in]     _lower_gap  the lower bound, biased: its distance above the
+ *                            type's minimum; 0 for none.
+ * @param[in]     _upper_gap  the upper bound's distance below the type's
+ *                            maximum; 0 for none.
+ * @return `true` when it moved by the whole amount.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_sub32(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint32_t             _amount,
+    uint32_t             _lower_gap,
+    uint32_t             _upper_gap
+)
 {
-    bool     whole;
-    uint32_t moved = d_internal_counter_step32(
-                         _type, d_internal_counter_load32(_value, _type),
-                         false, _amount, _lower_gap, _upper_gap, &whole);
+    bool           whole = false;
+    const uint32_t moved = d_internal_counter_step32(
+                               _type,
+                               d_internal_counter_load32(_value,
+                                                         _type),
+                               false,
+                               _amount,
+                               _lower_gap,
+                               _upper_gap,
+                               &whole);
 
-    d_internal_counter_store32(_value, _type, moved);
+    d_internal_counter_store32(_value,
+                               _type,
+                               moved);
 
     return whole;
 }
 
-// d_internal_counter_delta32
-//   function: value - initial; exact, since every 32-bit-class difference
-// fits in 64 bits.
-D_STATIC_INLINE int64_t
-d_internal_counter_delta32(const void*          _value,
-                           const void*          _initial,
-                           enum dj_counter_type _type)
+/**
+ * @brief Gives a value less its initial value; 32-bit class.
+ *
+ * @param[in] _value    the value's address.
+ * @param[in] _initial  the initial value's address.
+ * @param[in] _type     the counter's type.
+ * @return the difference, exact: every difference in the class fits in 64 bits.
+ */
+D_STATIC_INLINE
+int64_t
+d_internal_counter_delta32(
+    const void*          _value,
+    const void*          _initial,
+    enum dj_counter_type _type
+)
 {
-    return (int64_t)d_internal_counter_load32(_value, _type)
-         - (int64_t)d_internal_counter_load32(_initial, _type);
+    return (int64_t)d_internal_counter_load32(_value,
+                                              _type)
+         - (int64_t)d_internal_counter_load32(_initial,
+                                              _type);
 }
 
-// d_internal_counter_merge32
-//   function: adds a source's movement since its start to the value at
-// `_value`. The source is read before the value is written, so a counter
-// merged into itself adds its own movement once.
-D_STATIC_INLINE bool
-d_internal_counter_merge32(void*                _value,
-                           enum dj_counter_type _type,
-                           const void*          _source_value,
-                           const void*          _source_initial,
-                           uint32_t             _lower_gap,
-                           uint32_t             _upper_gap)
+/**
+ * @brief Adds a source's movement since its start to a value; 32-bit class.
+ *
+ * @param[in,out] _value           the value's address.
+ * @param[in]     _type            the counter's type.
+ * @param[in]     _source_value    the source's value's address.
+ * @param[in]     _source_initial  the source's initial value's address.
+ * @param[in]     _lower_gap       the lower bound, biased: its distance above
+ *                                 the type's minimum; 0 for none.
+ * @param[in]     _upper_gap       the upper bound's distance below the type's
+ *                                 maximum; 0 for none.
+ * @return `true` when the whole movement applied.
+ *
+ * The source is read before the value is written, so a counter merged into
+ * itself adds its own movement once.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_merge32(
+    void*                _value,
+    enum dj_counter_type _type,
+    const void*          _source_value,
+    const void*          _source_initial,
+    uint32_t             _lower_gap,
+    uint32_t             _upper_gap
+)
 {
-    uint32_t now   = d_internal_counter_load32(_source_value, _type);
-    uint32_t start = d_internal_counter_load32(_source_initial, _type);
+    const uint32_t now   = d_internal_counter_load32(_source_value,
+                                                     _type);
+    const uint32_t start = d_internal_counter_load32(_source_initial,
+                                                     _type);
 
     return (now >= start)
-        ? d_internal_counter_add32(_value, _type, now - start,
-                                   _lower_gap, _upper_gap)
-        : d_internal_counter_sub32(_value, _type, start - now,
-                                   _lower_gap, _upper_gap);
+        ? d_internal_counter_add32(_value,
+                                   _type,
+                                   now - start,
+                                   _lower_gap,
+                                   _upper_gap)
+        : d_internal_counter_sub32(_value,
+                                   _type,
+                                   start - now,
+                                   _lower_gap,
+                                   _upper_gap);
 }
 
-// d_internal_counter_at_min32
-//   function: whether the value at `_value` sits on its lower bound.
-D_STATIC_INLINE bool
-d_internal_counter_at_min32(const void*          _value,
-                            enum dj_counter_type _type,
-                            uint32_t             _lower_gap)
+/**
+ * @brief Says whether a value sits on its lower bound; 32-bit class.
+ *
+ * @param[in] _value      the value's address.
+ * @param[in] _type       the counter's type.
+ * @param[in] _lower_gap  the lower bound, biased: its distance above the type's
+ *                        minimum; 0 for none.
+ * @return `true` when it does.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_at_min32(
+    const void*          _value,
+    enum dj_counter_type _type,
+    uint32_t             _lower_gap
+)
 {
-    return d_internal_counter_load32(_value, _type) == _lower_gap;
+    return d_internal_counter_load32(_value,
+                                     _type) == _lower_gap;
 }
 
-// d_internal_counter_at_max32
-//   function: whether the value at `_value` sits on its upper bound.
-D_STATIC_INLINE bool
-d_internal_counter_at_max32(const void*          _value,
-                            enum dj_counter_type _type,
-                            uint32_t             _upper_gap)
+/**
+ * @brief Says whether a value sits on its upper bound; 32-bit class.
+ *
+ * @param[in] _value      the value's address.
+ * @param[in] _type       the counter's type.
+ * @param[in] _upper_gap  the upper bound's distance below the type's maximum; 0
+ *                        for none.
+ * @return `true` when it does.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_at_max32(
+    const void*          _value,
+    enum dj_counter_type _type,
+    uint32_t             _upper_gap
+)
 {
-    return d_internal_counter_load32(_value, _type)
+    return d_internal_counter_load32(_value,
+                                     _type)
         == d_internal_counter_umax32(_type) - _upper_gap;
 }
 
 // 2.4    The operations, 64-bit class
 //------------------------------------------------------------------------------
-//   The same operations, line for line. They serve every width, so the
+//   the same operations, line for line. They serve every width, so the
 // reference layer (counter.c) and the other kinds use them for any type.
 
-// d_internal_counter_step64
-//   function: d_internal_counter_step32 in 64 bits.
-D_STATIC_INLINE uint64_t
-d_internal_counter_step64(enum dj_counter_type _type,
-                          uint64_t             _value,
-                          bool                 _is_up,
-                          uint64_t             _amount,
-                          uint64_t             _lower_gap,
-                          uint64_t             _upper_gap,
-                          bool*                _is_whole)
+/**
+ * @brief d_internal_counter_step32, in 64 bits.
+ *
+ * @param[in]  _type       the counter's type.
+ * @param[in]  _value      the value, biased.
+ * @param[in]  _is_up      `true` to move up, `false` to move down.
+ * @param[in]  _amount     the amount, a magnitude.
+ * @param[in]  _lower_gap  the lower bound, biased: its distance above the
+ *                         type's minimum; 0 for none.
+ * @param[in]  _upper_gap  the upper bound's distance below the type's maximum;
+ *                         0 for none.
+ * @param[out] _is_whole   set to whether the whole amount applied.
+ * @return the value moved, or the bound it stopped at; a value outside its
+ *         bounds as it is, with `*_is_whole` false.
+ */
+D_STATIC_INLINE
+uint64_t
+d_internal_counter_step64(
+    enum dj_counter_type _type,
+    uint64_t             _value,
+    bool                 _is_up,
+    uint64_t             _amount,
+    uint64_t             _lower_gap,
+    uint64_t             _upper_gap,
+    bool*                _is_whole
+)
 {
-    uint64_t ceiling = d_internal_counter_umax64(_type) - _upper_gap;
+    const uint64_t ceiling = d_internal_counter_umax64(_type) - _upper_gap;
 
-    if ( (_value > ceiling) || (_value < _lower_gap) )
+    // a value outside its bounds does not move
+    if ( (_value > ceiling) ||
+         (_value < _lower_gap) )
     {
         *_is_whole = false;
 
         return _value;
     }
 
+    // up, at most to the ceiling
     if (_is_up)
     {
         *_is_whole = (_amount <= ceiling - _value);
@@ -680,107 +957,204 @@ d_internal_counter_step64(enum dj_counter_type _type,
     return *_is_whole ? (_value - _amount) : _lower_gap;
 }
 
-// d_internal_counter_add64
-//   function: d_internal_counter_add32 in 64 bits.
-D_STATIC_INLINE bool
-d_internal_counter_add64(void*                _value,
-                         enum dj_counter_type _type,
-                         uint64_t             _amount,
-                         uint64_t             _lower_gap,
-                         uint64_t             _upper_gap)
+/**
+ * @brief d_internal_counter_add32, in 64 bits.
+ *
+ * @param[in,out] _value      the value's address.
+ * @param[in]     _type       the counter's type.
+ * @param[in]     _amount     the amount, a magnitude.
+ * @param[in]     _lower_gap  the lower bound, biased: its distance above the
+ *                            type's minimum; 0 for none.
+ * @param[in]     _upper_gap  the upper bound's distance below the type's
+ *                            maximum; 0 for none.
+ * @return `true` when it moved by the whole amount.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_add64(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint64_t             _amount,
+    uint64_t             _lower_gap,
+    uint64_t             _upper_gap
+)
 {
-    bool     whole;
-    uint64_t moved = d_internal_counter_step64(
-                         _type, d_internal_counter_load64(_value, _type), true,
-                         _amount, _lower_gap, _upper_gap, &whole);
+    bool           whole = false;
+    const uint64_t moved = d_internal_counter_step64(
+                               _type,
+                               d_internal_counter_load64(_value,
+                                                         _type),
+                               true,
+                               _amount,
+                               _lower_gap,
+                               _upper_gap,
+                               &whole);
 
-    d_internal_counter_store64(_value, _type, moved);
+    d_internal_counter_store64(_value,
+                               _type,
+                               moved);
 
     return whole;
 }
 
-// d_internal_counter_sub64
-//   function: d_internal_counter_sub32 in 64 bits.
-D_STATIC_INLINE bool
-d_internal_counter_sub64(void*                _value,
-                         enum dj_counter_type _type,
-                         uint64_t             _amount,
-                         uint64_t             _lower_gap,
-                         uint64_t             _upper_gap)
+/**
+ * @brief d_internal_counter_sub32, in 64 bits.
+ *
+ * @param[in,out] _value      the value's address.
+ * @param[in]     _type       the counter's type.
+ * @param[in]     _amount     the amount, a magnitude.
+ * @param[in]     _lower_gap  the lower bound, biased: its distance above the
+ *                            type's minimum; 0 for none.
+ * @param[in]     _upper_gap  the upper bound's distance below the type's
+ *                            maximum; 0 for none.
+ * @return `true` when it moved by the whole amount.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_sub64(
+    void*                _value,
+    enum dj_counter_type _type,
+    uint64_t             _amount,
+    uint64_t             _lower_gap,
+    uint64_t             _upper_gap
+)
 {
-    bool     whole;
-    uint64_t moved = d_internal_counter_step64(
-                         _type, d_internal_counter_load64(_value, _type),
-                         false, _amount, _lower_gap, _upper_gap, &whole);
+    bool           whole = false;
+    const uint64_t moved = d_internal_counter_step64(
+                               _type,
+                               d_internal_counter_load64(_value,
+                                                         _type),
+                               false,
+                               _amount,
+                               _lower_gap,
+                               _upper_gap,
+                               &whole);
 
-    d_internal_counter_store64(_value, _type, moved);
+    d_internal_counter_store64(_value,
+                               _type,
+                               moved);
 
     return whole;
 }
 
-// d_internal_counter_delta64
-//   function: value - initial, saturating at the int64_t range.
-D_STATIC_INLINE int64_t
-d_internal_counter_delta64(const void*          _value,
-                           const void*          _initial,
-                           enum dj_counter_type _type)
+/**
+ * @brief Gives a value less its initial value, of a type of any width.
+ *
+ * @param[in] _value    the value's address.
+ * @param[in] _initial  the initial value's address.
+ * @param[in] _type     the counter's type.
+ * @return the difference, saturated at the int64_t range.
+ */
+D_STATIC_INLINE
+int64_t
+d_internal_counter_delta64(
+    const void*          _value,
+    const void*          _initial,
+    enum dj_counter_type _type
+)
 {
-    uint64_t now   = d_internal_counter_load64(_value, _type);
-    uint64_t start = d_internal_counter_load64(_initial, _type);
-    uint64_t gap;
+    const uint64_t now   = d_internal_counter_load64(_value,
+                                                     _type);
+    const uint64_t start = d_internal_counter_load64(_initial,
+                                                     _type);
 
+    // a rise: the gap up, at most INT64_MAX
     if (now >= start)
     {
-        gap = now - start;
+        const uint64_t rise = now - start;
 
-        return (gap > (uint64_t)INT64_MAX) ? INT64_MAX : (int64_t)gap;
+        return (rise > (uint64_t)INT64_MAX) ? INT64_MAX : (int64_t)rise;
     }
 
-    gap = start - now;
+    const uint64_t fall = start - now;
 
-    // -(gap - 1) - 1 reaches INT64_MIN without overflowing
-    return (gap > (uint64_t)INT64_MAX) ? INT64_MIN
-                                       : -(int64_t)(gap - 1u) - 1;
+    // -(fall - 1) - 1 reaches INT64_MIN without overflowing
+    return (fall > (uint64_t)INT64_MAX) ? INT64_MIN
+                                        : -(int64_t)(fall - 1u) - 1;
 }
 
-// d_internal_counter_merge64
-//   function: d_internal_counter_merge32 in 64 bits.
-D_STATIC_INLINE bool
-d_internal_counter_merge64(void*                _value,
-                           enum dj_counter_type _type,
-                           const void*          _source_value,
-                           const void*          _source_initial,
-                           uint64_t             _lower_gap,
-                           uint64_t             _upper_gap)
+/**
+ * @brief d_internal_counter_merge32, in 64 bits.
+ *
+ * @param[in,out] _value           the value's address.
+ * @param[in]     _type            the counter's type.
+ * @param[in]     _source_value    the source's value's address.
+ * @param[in]     _source_initial  the source's initial value's address.
+ * @param[in]     _lower_gap       the lower bound, biased: its distance above
+ *                                 the type's minimum; 0 for none.
+ * @param[in]     _upper_gap       the upper bound's distance below the type's
+ *                                 maximum; 0 for none.
+ * @return `true` when the whole movement applied.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_merge64(
+    void*                _value,
+    enum dj_counter_type _type,
+    const void*          _source_value,
+    const void*          _source_initial,
+    uint64_t             _lower_gap,
+    uint64_t             _upper_gap
+)
 {
-    uint64_t now   = d_internal_counter_load64(_source_value, _type);
-    uint64_t start = d_internal_counter_load64(_source_initial, _type);
+    const uint64_t now   = d_internal_counter_load64(_source_value,
+                                                     _type);
+    const uint64_t start = d_internal_counter_load64(_source_initial,
+                                                     _type);
 
     return (now >= start)
-        ? d_internal_counter_add64(_value, _type, now - start,
-                                   _lower_gap, _upper_gap)
-        : d_internal_counter_sub64(_value, _type, start - now,
-                                   _lower_gap, _upper_gap);
+        ? d_internal_counter_add64(_value,
+                                   _type,
+                                   now - start,
+                                   _lower_gap,
+                                   _upper_gap)
+        : d_internal_counter_sub64(_value,
+                                   _type,
+                                   start - now,
+                                   _lower_gap,
+                                   _upper_gap);
 }
 
-// d_internal_counter_at_min64
-//   function: d_internal_counter_at_min32 in 64 bits.
-D_STATIC_INLINE bool
-d_internal_counter_at_min64(const void*          _value,
-                            enum dj_counter_type _type,
-                            uint64_t             _lower_gap)
+/**
+ * @brief d_internal_counter_at_min32, in 64 bits.
+ *
+ * @param[in] _value      the value's address.
+ * @param[in] _type       the counter's type.
+ * @param[in] _lower_gap  the lower bound, biased: its distance above the type's
+ *                        minimum; 0 for none.
+ * @return `true` when the value sits on its lower bound.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_at_min64(
+    const void*          _value,
+    enum dj_counter_type _type,
+    uint64_t             _lower_gap
+)
 {
-    return d_internal_counter_load64(_value, _type) == _lower_gap;
+    return d_internal_counter_load64(_value,
+                                     _type) == _lower_gap;
 }
 
-// d_internal_counter_at_max64
-//   function: d_internal_counter_at_max32 in 64 bits.
-D_STATIC_INLINE bool
-d_internal_counter_at_max64(const void*          _value,
-                            enum dj_counter_type _type,
-                            uint64_t             _upper_gap)
+/**
+ * @brief d_internal_counter_at_max32, in 64 bits.
+ *
+ * @param[in] _value      the value's address.
+ * @param[in] _type       the counter's type.
+ * @param[in] _upper_gap  the upper bound's distance below the type's maximum; 0
+ *                        for none.
+ * @return `true` when the value sits on its upper bound.
+ */
+D_STATIC_INLINE
+bool
+d_internal_counter_at_max64(
+    const void*          _value,
+    enum dj_counter_type _type,
+    uint64_t             _upper_gap
+)
 {
-    return d_internal_counter_load64(_value, _type)
+    return d_internal_counter_load64(_value,
+                                     _type)
         == d_internal_counter_umax64(_type) - _upper_gap;
 }
 
@@ -788,17 +1162,24 @@ d_internal_counter_at_max64(const void*          _value,
 //==============================================================================
 // 3.  THE TYPED FUNCTIONS
 //==============================================================================
-//   Made from D_COUNTER_TYPES, for each type <t>: u8, i8, u16, i16, u32, i32,
+//   made from D_COUNTER_TYPES, for each type <t>: u8, i8, u16, i16, u32, i32,
 // u64 and i64. Every function accepts NULL: an operation on NULL does nothing
 // and fails, and a query answers as a zero-filled counter would. For the u16
-// counter, the first add below expands to:
+// counter, the first add below comes out as:
 //
-//     static inline bool
-//     d_counter_u16_add(struct dj_counter_u16* _counter, uint16_t _amount)
+//     D_STATIC_INLINE
+//     bool
+//     d_counter_u16_add(
+//         struct dj_counter_u16* _counter,
+//         uint16_t               _amount
+//     )
 //     {
-//         return (_counter != NULL)
-//             && d_internal_counter_add32(&_counter->value, D_COUNTER_U16,
-//                                         _amount, 0, 0);
+//         return ( (_counter != NULL) &&
+//                  (d_internal_counter_add32(&_counter->value,
+//                                            D_COUNTER_U16,
+//                                            _amount,
+//                                            0,
+//                                            0)) );
 //     }
 
 
@@ -816,121 +1197,183 @@ d_internal_counter_at_max64(const void*          _value,
 //   d_counter_<t>_at_min(counter)                 on the type's minimum
 //   d_counter_<t>_at_max(counter)                 on the type's maximum
 //   d_counter_<t>_ref(counter)                    any-counter reference
+
+// D_INTERNAL_COUNTER_UNBOUNDED
+//   macro: defines the unbounded functions above for one row of
+// D_COUNTER_TYPES.
 #define D_INTERNAL_COUNTER_UNBOUNDED(SFX, T, U, TYPE, CLASS)                  \
                                                                               \
-D_STATIC_INLINE void                                                          \
-d_counter_##SFX##_init(struct dj_counter_##SFX* _counter,                     \
-                       T                        _initial)                     \
-{                                                                             \
-    if (_counter != NULL)                                                     \
+    D_STATIC_INLINE                                                           \
+    void                                                                      \
+    d_counter_##SFX##_init(                                                   \
+        struct dj_counter_##SFX* _counter,                                    \
+        T                        _initial                                     \
+    )                                                                         \
     {                                                                         \
-        _counter->initial = _initial;                                         \
-        _counter->value   = _initial;                                         \
+        if (_counter != NULL)                                                 \
+        {                                                                     \
+            _counter->initial = _initial;                                     \
+            _counter->value   = _initial;                                     \
+        }                                                                     \
+                                                                              \
+        return;                                                               \
     }                                                                         \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_add(struct dj_counter_##SFX* _counter,                      \
-                      U                        _amount)                       \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        && d_internal_counter_add##CLASS(&_counter->value, TYPE, _amount,     \
-                                         0, 0);                               \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_sub(struct dj_counter_##SFX* _counter,                      \
-                      U                        _amount)                       \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        && d_internal_counter_sub##CLASS(&_counter->value, TYPE, _amount,     \
-                                         0, 0);                               \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_merge(struct dj_counter_##SFX*       _destination,          \
-                        const struct dj_counter_##SFX* _source)               \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_internal_counter_merge##CLASS(&_destination->value, TYPE,        \
-                                           &_source->value,                   \
-                                           &_source->initial, 0, 0);          \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_merge_bounded(                                              \
-    struct dj_counter_##SFX*               _destination,                      \
-    const struct dj_counter_##SFX##_bounded* _source)                         \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_internal_counter_merge##CLASS(&_destination->value, TYPE,        \
-                                           &_source->value,                   \
-                                           &_source->initial, 0, 0);          \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE void                                                          \
-d_counter_##SFX##_reset(struct dj_counter_##SFX* _counter)                    \
-{                                                                             \
-    if (_counter != NULL)                                                     \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_add(                                                    \
+        struct dj_counter_##SFX* _counter,                                    \
+        U                        _amount                                      \
+    )                                                                         \
     {                                                                         \
-        _counter->value = _counter->initial;                                  \
+        return ( (_counter != NULL) &&                                        \
+                 (d_internal_counter_add##CLASS(&_counter->value,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                0,                            \
+                                                0)) );                        \
     }                                                                         \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE T                                                             \
-d_counter_##SFX##_value(const struct dj_counter_##SFX* _counter)              \
-{                                                                             \
-    return (_counter != NULL) ? _counter->value : (T)0;                       \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_sub(                                                    \
+        struct dj_counter_##SFX* _counter,                                    \
+        U                        _amount                                      \
+    )                                                                         \
+    {                                                                         \
+        return ( (_counter != NULL) &&                                        \
+                 (d_internal_counter_sub##CLASS(&_counter->value,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                0,                            \
+                                                0)) );                        \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE int64_t                                                       \
-d_counter_##SFX##_delta(const struct dj_counter_##SFX* _counter)              \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        ? d_internal_counter_delta##CLASS(&_counter->value,                   \
-                                          &_counter->initial, TYPE)           \
-        : 0;                                                                  \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_merge(                                                  \
+        struct dj_counter_##SFX*       _destination,                          \
+        const struct dj_counter_##SFX* _source                                \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_internal_counter_merge##CLASS(&_destination->value,       \
+                                                  TYPE,                       \
+                                                  &_source->value,            \
+                                                  &_source->initial,          \
+                                                  0,                          \
+                                                  0)) );                      \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE int                                                           \
-d_counter_##SFX##_compare(const struct dj_counter_##SFX* _a,                  \
-                          const struct dj_counter_##SFX* _b)                  \
-{                                                                             \
-    T a = (_a != NULL) ? _a->value : (T)0;                                    \
-    T b = (_b != NULL) ? _b->value : (T)0;                                    \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_merge_bounded(                                          \
+        struct dj_counter_##SFX*                 _destination,                \
+        const struct dj_counter_##SFX##_bounded* _source                      \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_internal_counter_merge##CLASS(&_destination->value,       \
+                                                  TYPE,                       \
+                                                  &_source->value,            \
+                                                  &_source->initial,          \
+                                                  0,                          \
+                                                  0)) );                      \
+    }                                                                         \
                                                                               \
-    return (a > b) - (a < b);                                                 \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    void                                                                      \
+    d_counter_##SFX##_reset(                                                  \
+        struct dj_counter_##SFX* _counter                                     \
+    )                                                                         \
+    {                                                                         \
+        if (_counter != NULL)                                                 \
+        {                                                                     \
+            _counter->value = _counter->initial;                              \
+        }                                                                     \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_at_min(const struct dj_counter_##SFX* _counter)             \
-{                                                                             \
-    const T zero = 0;                                                         \
+        return;                                                               \
+    }                                                                         \
                                                                               \
-    return d_internal_counter_at_min##CLASS(                                  \
-               (_counter != NULL) ? &_counter->value : &zero, TYPE, 0);       \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    T                                                                         \
+    d_counter_##SFX##_value(                                                  \
+        const struct dj_counter_##SFX* _counter                               \
+    )                                                                         \
+    {                                                                         \
+        return (_counter != NULL) ? _counter->value : (T)0;                   \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_at_max(const struct dj_counter_##SFX* _counter)             \
-{                                                                             \
-    const T zero = 0;                                                         \
+    D_STATIC_INLINE                                                           \
+    int64_t                                                                   \
+    d_counter_##SFX##_delta(                                                  \
+        const struct dj_counter_##SFX* _counter                               \
+    )                                                                         \
+    {                                                                         \
+        return (_counter != NULL)                                             \
+            ? d_internal_counter_delta##CLASS(&_counter->value,               \
+                                              &_counter->initial,             \
+                                              TYPE)                           \
+            : 0;                                                              \
+    }                                                                         \
                                                                               \
-    return d_internal_counter_at_max##CLASS(                                  \
-               (_counter != NULL) ? &_counter->value : &zero, TYPE, 0);       \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    int                                                                       \
+    d_counter_##SFX##_compare(                                                \
+        const struct dj_counter_##SFX* _a,                                    \
+        const struct dj_counter_##SFX* _b                                     \
+    )                                                                         \
+    {                                                                         \
+        T a = (_a != NULL) ? _a->value : (T)0;                                \
+        T b = (_b != NULL) ? _b->value : (T)0;                                \
                                                                               \
-D_STATIC_INLINE struct dj_counter_ref                                         \
-d_counter_##SFX##_ref(struct dj_counter_##SFX* _counter)                      \
-{                                                                             \
-    struct dj_counter_ref ref;                                                \
+        return (a > b) - (a < b);                                             \
+    }                                                                         \
                                                                               \
-    ref.ops     = (_counter != NULL) ? &d_counter_plain_ops : NULL;           \
-    ref.counter = _counter;                                                   \
-    ref.type    = (unsigned char)TYPE;                                        \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_at_min(                                                 \
+        const struct dj_counter_##SFX* _counter                               \
+    )                                                                         \
+    {                                                                         \
+        const T zero = 0;                                                     \
                                                                               \
-    return ref;                                                               \
-}
+        return d_internal_counter_at_min##CLASS(                              \
+                   (_counter != NULL) ? &_counter->value : &zero,             \
+                   TYPE,                                                      \
+                   0);                                                        \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_at_max(                                                 \
+        const struct dj_counter_##SFX* _counter                               \
+    )                                                                         \
+    {                                                                         \
+        const T zero = 0;                                                     \
+                                                                              \
+        return d_internal_counter_at_max##CLASS(                              \
+                   (_counter != NULL) ? &_counter->value : &zero,             \
+                   TYPE,                                                      \
+                   0);                                                        \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    struct dj_counter_ref                                                     \
+    d_counter_##SFX##_ref(                                                    \
+        struct dj_counter_##SFX* _counter                                     \
+    )                                                                         \
+    {                                                                         \
+        struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
+                                                                              \
+        ref.ops     = (_counter != NULL) ? &d_counter_plain_ops : NULL;       \
+        ref.counter = _counter;                                               \
+        ref.type    = (unsigned char)TYPE;                                    \
+                                                                              \
+        return ref;                                                           \
+    }
 
 // 3.2    Bounded
 //------------------------------------------------------------------------------
@@ -955,185 +1398,252 @@ d_counter_##SFX##_ref(struct dj_counter_##SFX* _counter)                      \
 // leaves the counter zero-filled, at 0 over the whole range, so it is never
 // left unset. A merge moves by the source's movement since its start, held in
 // the destination's bounds.
+
+// D_INTERNAL_COUNTER_BOUNDED
+//   macro: defines the bounded functions above for one row of
+// D_COUNTER_TYPES.
 #define D_INTERNAL_COUNTER_BOUNDED(SFX, T, U, TYPE, CLASS)                    \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_init(struct dj_counter_##SFX##_bounded* _counter,   \
-                               T _initial,                                    \
-                               T _lower,                                      \
-                               T _upper)                                      \
-{                                                                             \
-    if (_counter == NULL)                                                     \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_init(                                           \
+        struct dj_counter_##SFX##_bounded* _counter,                          \
+        T                                  _initial,                          \
+        T                                  _lower,                            \
+        T                                  _upper                             \
+    )                                                                         \
     {                                                                         \
-        return false;                                                         \
+        if (_counter == NULL)                                                 \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+                                                                              \
+        if ( (_lower > _upper) ||                                             \
+             (_initial < _lower) ||                                           \
+             (_initial > _upper) )                                            \
+        {                                                                     \
+            _counter->initial   = 0;                                          \
+            _counter->value     = 0;                                          \
+            _counter->lower_gap = 0;                                          \
+            _counter->upper_gap = 0;                                          \
+                                                                              \
+            return false;                                                     \
+        }                                                                     \
+                                                                              \
+        /* the bounds, biased: each gap is a distance in the unsigned type */ \
+        const U sign  = (U)d_internal_counter_sign##CLASS(TYPE);              \
+        const U most  = (U)d_internal_counter_umax##CLASS(TYPE);              \
+        const U lower = (U)((U)_lower ^ sign);                                \
+        const U upper = (U)((U)_upper ^ sign);                                \
+                                                                              \
+        _counter->initial   = _initial;                                       \
+        _counter->value     = _initial;                                       \
+        _counter->lower_gap = lower;                                          \
+        _counter->upper_gap = (U)(most - upper);                              \
+                                                                              \
+        return true;                                                          \
     }                                                                         \
                                                                               \
-    if ( (_lower > _upper) || (_initial < _lower) || (_initial > _upper) )    \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_add(                                            \
+        struct dj_counter_##SFX##_bounded* _counter,                          \
+        U                                  _amount                            \
+    )                                                                         \
     {                                                                         \
-        _counter->initial   = 0;                                              \
-        _counter->value     = 0;                                              \
-        _counter->lower_gap = 0;                                              \
-        _counter->upper_gap = 0;                                              \
-                                                                              \
-        return false;                                                         \
+        return ( (_counter != NULL) &&                                        \
+                 (d_internal_counter_add##CLASS(&_counter->value,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                _counter->lower_gap,          \
+                                                _counter->upper_gap)) );      \
     }                                                                         \
                                                                               \
-    _counter->initial   = _initial;                                           \
-    _counter->value     = _initial;                                           \
-    _counter->lower_gap = (U)((U)_lower                                       \
-                              ^ d_internal_counter_sign##CLASS(TYPE));        \
-    _counter->upper_gap = (U)(d_internal_counter_umax##CLASS(TYPE)            \
-                              - ((U)_upper                                    \
-                                 ^ d_internal_counter_sign##CLASS(TYPE)));    \
-                                                                              \
-    return true;                                                              \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_add(struct dj_counter_##SFX##_bounded* _counter,    \
-                              U                                  _amount)     \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        && d_internal_counter_add##CLASS(&_counter->value, TYPE, _amount,     \
-                                         _counter->lower_gap,                 \
-                                         _counter->upper_gap);                \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_sub(struct dj_counter_##SFX##_bounded* _counter,    \
-                              U                                  _amount)     \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        && d_internal_counter_sub##CLASS(&_counter->value, TYPE, _amount,     \
-                                         _counter->lower_gap,                 \
-                                         _counter->upper_gap);                \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_merge(                                              \
-    struct dj_counter_##SFX##_bounded*       _destination,                    \
-    const struct dj_counter_##SFX##_bounded* _source)                         \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_internal_counter_merge##CLASS(&_destination->value, TYPE,        \
-                                           &_source->value,                   \
-                                           &_source->initial,                 \
-                                           _destination->lower_gap,           \
-                                           _destination->upper_gap);          \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_merge_unbounded(                                    \
-    struct dj_counter_##SFX##_bounded* _destination,                          \
-    const struct dj_counter_##SFX*     _source)                               \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_internal_counter_merge##CLASS(&_destination->value, TYPE,        \
-                                           &_source->value,                   \
-                                           &_source->initial,                 \
-                                           _destination->lower_gap,           \
-                                           _destination->upper_gap);          \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE void                                                          \
-d_counter_##SFX##_bounded_reset(                                              \
-    struct dj_counter_##SFX##_bounded* _counter)                              \
-{                                                                             \
-    if (_counter != NULL)                                                     \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_sub(                                            \
+        struct dj_counter_##SFX##_bounded* _counter,                          \
+        U                                  _amount                            \
+    )                                                                         \
     {                                                                         \
-        _counter->value = _counter->initial;                                  \
+        return ( (_counter != NULL) &&                                        \
+                 (d_internal_counter_sub##CLASS(&_counter->value,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                _counter->lower_gap,          \
+                                                _counter->upper_gap)) );      \
     }                                                                         \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE T                                                             \
-d_counter_##SFX##_bounded_value(                                              \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    return (_counter != NULL) ? _counter->value : (T)0;                       \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_merge(                                          \
+        struct dj_counter_##SFX##_bounded*       _destination,                \
+        const struct dj_counter_##SFX##_bounded* _source                      \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_internal_counter_merge##CLASS(                            \
+                      &_destination->value,                                   \
+                      TYPE,                                                   \
+                      &_source->value,                                        \
+                      &_source->initial,                                      \
+                      _destination->lower_gap,                                \
+                      _destination->upper_gap)) );                            \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE int64_t                                                       \
-d_counter_##SFX##_bounded_delta(                                              \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    return (_counter != NULL)                                                 \
-        ? d_internal_counter_delta##CLASS(&_counter->value,                   \
-                                          &_counter->initial, TYPE)           \
-        : 0;                                                                  \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_merge_unbounded(                                \
+        struct dj_counter_##SFX##_bounded* _destination,                      \
+        const struct dj_counter_##SFX*     _source                            \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_internal_counter_merge##CLASS(                            \
+                      &_destination->value,                                   \
+                      TYPE,                                                   \
+                      &_source->value,                                        \
+                      &_source->initial,                                      \
+                      _destination->lower_gap,                                \
+                      _destination->upper_gap)) );                            \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE int                                                           \
-d_counter_##SFX##_bounded_compare(                                            \
-    const struct dj_counter_##SFX##_bounded* _a,                              \
-    const struct dj_counter_##SFX##_bounded* _b)                              \
-{                                                                             \
-    T a = (_a != NULL) ? _a->value : (T)0;                                    \
-    T b = (_b != NULL) ? _b->value : (T)0;                                    \
+    D_STATIC_INLINE                                                           \
+    void                                                                      \
+    d_counter_##SFX##_bounded_reset(                                          \
+        struct dj_counter_##SFX##_bounded* _counter                           \
+    )                                                                         \
+    {                                                                         \
+        if (_counter != NULL)                                                 \
+        {                                                                     \
+            _counter->value = _counter->initial;                              \
+        }                                                                     \
                                                                               \
-    return (a > b) - (a < b);                                                 \
-}                                                                             \
+        return;                                                               \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_at_min(                                             \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    const T zero = 0;                                                         \
+    D_STATIC_INLINE                                                           \
+    T                                                                         \
+    d_counter_##SFX##_bounded_value(                                          \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        return (_counter != NULL) ? _counter->value : (T)0;                   \
+    }                                                                         \
                                                                               \
-    return (_counter != NULL)                                                 \
-        ? d_internal_counter_at_min##CLASS(&_counter->value, TYPE,            \
-                                           _counter->lower_gap)               \
-        : d_internal_counter_at_min##CLASS(&zero, TYPE, 0);                   \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    int64_t                                                                   \
+    d_counter_##SFX##_bounded_delta(                                          \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        return (_counter != NULL)                                             \
+            ? d_internal_counter_delta##CLASS(&_counter->value,               \
+                                              &_counter->initial,             \
+                                              TYPE)                           \
+            : 0;                                                              \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_counter_##SFX##_bounded_at_max(                                             \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    const T zero = 0;                                                         \
+    D_STATIC_INLINE                                                           \
+    int                                                                       \
+    d_counter_##SFX##_bounded_compare(                                        \
                                                                               \
-    return (_counter != NULL)                                                 \
-        ? d_internal_counter_at_max##CLASS(&_counter->value, TYPE,            \
-                                           _counter->upper_gap)               \
-        : d_internal_counter_at_max##CLASS(&zero, TYPE, 0);                   \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE T                                                             \
-d_counter_##SFX##_bounded_lower(                                              \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    T bound;                                                                  \
                                                                               \
-    d_internal_counter_store##CLASS(&bound, TYPE,                             \
-                                    (_counter != NULL) ? _counter->lower_gap  \
-                                                       : (U)0);               \
                                                                               \
-    return bound;                                                             \
-}                                                                             \
+        const struct dj_counter_##SFX##_bounded* _a,                          \
+        const struct dj_counter_##SFX##_bounded* _b                           \
+    )                                                                         \
+    {                                                                         \
+        T a = (_a != NULL) ? _a->value : (T)0;                                \
+        T b = (_b != NULL) ? _b->value : (T)0;                                \
                                                                               \
-D_STATIC_INLINE T                                                             \
-d_counter_##SFX##_bounded_upper(                                              \
-    const struct dj_counter_##SFX##_bounded* _counter)                        \
-{                                                                             \
-    T bound;                                                                  \
+        return (a > b) - (a < b);                                             \
+    }                                                                         \
                                                                               \
-    d_internal_counter_store##CLASS(&bound, TYPE,                             \
-        d_internal_counter_umax##CLASS(TYPE)                                  \
-            - ((_counter != NULL) ? _counter->upper_gap : (U)0));             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_at_min(                                         \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        const T zero = 0;                                                     \
                                                                               \
-    return bound;                                                             \
-}                                                                             \
+        return (_counter != NULL)                                             \
+            ? d_internal_counter_at_min##CLASS(&_counter->value,              \
+                                               TYPE,                          \
+                                               _counter->lower_gap)           \
+            : d_internal_counter_at_min##CLASS(&zero,                         \
+                                               TYPE,                          \
+                                               0);                            \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE struct dj_counter_ref                                         \
-d_counter_##SFX##_bounded_ref(struct dj_counter_##SFX##_bounded* _counter)    \
-{                                                                             \
-    struct dj_counter_ref ref;                                                \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_counter_##SFX##_bounded_at_max(                                         \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        const T zero = 0;                                                     \
                                                                               \
-    ref.ops     = (_counter != NULL) ? &d_counter_bounded_ops : NULL;         \
-    ref.counter = _counter;                                                   \
-    ref.type    = (unsigned char)TYPE;                                        \
+        return (_counter != NULL)                                             \
+            ? d_internal_counter_at_max##CLASS(&_counter->value,              \
+                                               TYPE,                          \
+                                               _counter->upper_gap)           \
+            : d_internal_counter_at_max##CLASS(&zero,                         \
+                                               TYPE,                          \
+                                               0);                            \
+    }                                                                         \
                                                                               \
-    return ref;                                                               \
-}
+    D_STATIC_INLINE                                                           \
+    T                                                                         \
+    d_counter_##SFX##_bounded_lower(                                          \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        const U gap   = (_counter != NULL) ? _counter->lower_gap : (U)0;      \
+        T       bound = 0;                                                    \
+                                                                              \
+        d_internal_counter_store##CLASS(&bound,                               \
+                                        TYPE,                                 \
+                                        gap);                                 \
+                                                                              \
+        return bound;                                                         \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    T                                                                         \
+    d_counter_##SFX##_bounded_upper(                                          \
+        const struct dj_counter_##SFX##_bounded* _counter                     \
+    )                                                                         \
+    {                                                                         \
+        const U gap   = (_counter != NULL) ? _counter->upper_gap : (U)0;      \
+        const U most  = (U)d_internal_counter_umax##CLASS(TYPE);              \
+        T       bound = 0;                                                    \
+                                                                              \
+        d_internal_counter_store##CLASS(&bound,                               \
+                                        TYPE,                                 \
+                                        (U)(most - gap));                     \
+                                                                              \
+        return bound;                                                         \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    struct dj_counter_ref                                                     \
+    d_counter_##SFX##_bounded_ref(                                            \
+        struct dj_counter_##SFX##_bounded* _counter                           \
+    )                                                                         \
+    {                                                                         \
+        struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
+                                                                              \
+        ref.ops     = (_counter != NULL) ? &d_counter_bounded_ops : NULL;     \
+        ref.counter = _counter;                                               \
+        ref.type    = (unsigned char)TYPE;                                    \
+                                                                              \
+        return ref;                                                           \
+    }
 
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_UNBOUNDED)
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_BOUNDED)
@@ -1142,7 +1652,7 @@ D_COUNTER_TYPES(D_INTERNAL_COUNTER_BOUNDED)
 //==============================================================================
 // 4.  ANY COUNTER
 //==============================================================================
-//   Through the kind's table, with the type from the reference; each costs a
+//   through the kind's table, with the type from the reference; each costs a
 // call and a switch on the type, paid only by code that uses a reference. An
 // amount is a magnitude in 64 bits; a type narrower than that moves at most
 // to its limit, and reports the cut.

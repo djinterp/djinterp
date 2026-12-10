@@ -10,11 +10,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_listing.h"
+*     struct dj_ftp_entry entry;
+*     if (d_ftp_listing_parse(line, length, D_FTP_LISTING_AUTO, &now,
+*                             &entry) == D_FTP_LINE_ENTRY)
+*         ...
+*   once per line. `now` dates a Unix listing's year-less times. The entry's
+* fields are spans into the line.
+*
+* OPTIONS
+* -------
+*   Each call's dialect: D_FTP_LISTING_AUTO detects it per line, or the caller
+* names one, as from d_ftp_listing_detect.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_listing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -34,17 +55,17 @@ TABLE OF CONTENTS
     1.  Detection and parsing
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_LISTING_H
-#define DJINTERP_C_NET_FTP_FTP_LISTING_H 1
+#ifndef DJINTERP_C_NET_FTP_LISTING_H
+#define DJINTERP_C_NET_FTP_LISTING_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./ftp_fact.h"                // dj_ftp_time
-#include "../net_common.h"              // D_INTERNAL_NET_HAS_INT64
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./ftp_fact.h"                      // dj_ftp_time
+#include "../net_common.h"                   // D_INTERNAL_NET_HAS_INT64
+#include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -161,10 +182,12 @@ enum dj_ftp_line_result
  * @param[in] _length its length in bytes.
  * @return the dialect, or D_FTP_LISTING_AUTO when the line matches none.
  */
-enum dj_ftp_listing_format d_ftp_listing_detect(
+enum dj_ftp_listing_format
+d_ftp_listing_detect(
     const char* _line,
     size_t      _length
 );
+
 /**
  * @brief Parses one line of a directory listing.
  *
@@ -184,7 +207,8 @@ enum dj_ftp_listing_format d_ftp_listing_detect(
  * @return D_FTP_LINE_ENTRY, D_FTP_LINE_SKIP, or D_FTP_LINE_MALFORMED
  *         (including for a NULL argument).
  */
-enum dj_ftp_line_result d_ftp_listing_parse(
+enum dj_ftp_line_result
+d_ftp_listing_parse(
     const char*                _line,
     size_t                     _length,
     enum dj_ftp_listing_format _format,
@@ -200,4 +224,4 @@ D_EXTERN_C_END
     #error "ftp_listing.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_FTP_FTP_LISTING_H
+#endif  // DJINTERP_C_NET_FTP_LISTING_H

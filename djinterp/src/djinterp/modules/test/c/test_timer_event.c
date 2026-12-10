@@ -7,9 +7,13 @@
 * path:      /src/djinterp/modules/test/c/test_timer_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_timer_event.h"  // corresponding header
+// djinterp
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
+#include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // dj_timer_event
+#include "../../../../../inc/djinterp/modules/test/c/test_timer.h"  // dj_test_timer
 
 
 /*

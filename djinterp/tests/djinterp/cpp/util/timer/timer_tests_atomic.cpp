@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                 timer_tests_atomic.cpp
 *
-* The timer suite's tests for atomic_timer: its operations on the
+* The timer suite's tests for DAtomicTimer: its operations on the
 * hand-advanced test clock, and the order in which start and stop read the
 * clock and the timer's word, on a clock that can let another start or stop
 * in between.
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_atomic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"
@@ -64,7 +64,7 @@ void (*between_clock::s_hook)()           = nullptr;
 
 // DBetweenTimer
 //   type: the atomic timer under test, on the clock above.
-using DBetweenTimer = atomic_timer<between_clock, DNsec>;
+using DBetweenTimer = DAtomicTimer<between_clock, DNsec>;
 
 // g_between
 //   variable: the timer the hooks act on.
@@ -97,7 +97,7 @@ void run_150_to_200()
 
 /*
 tests_atomic_timer_operations
-  atomic_timer.
+  DAtomicTimer.
   Tests the following:
   - start, stop and elapsed act as timer's, on the test clock
   - a second start, or a stop of a stopped timer, is refused
@@ -107,8 +107,8 @@ bool tests_atomic_timer_operations()
 {
     reset_clock();
 
-    atomic_timer<test_clock, DMsec> t;
-    atomic_timer<test_clock, DMsec> other;
+    DAtomicTimer<test_clock, DMsec> t;
+    DAtomicTimer<test_clock, DMsec> other;
 
     D_TM_CHECK(t.try_start());
     D_TM_CHECK(!t.try_start());

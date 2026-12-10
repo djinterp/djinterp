@@ -4,19 +4,18 @@
 * djinterp net foundation C++ tests.
 *   Every test runs over in-memory connections: a C++ one defined here, and
 * the scripted C connection of net_tests_support.c, so each bridge is
-* driven from both of its sides. Checks are tallied here, as the SMTP facade
-* tests tally theirs.
+* driven from both of its sides. Each check goes to DTest, through
+* net_tests.hpp's D_TESTS_NET_CHECK.
 *
 *
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <cstring>  // std::memcmp, std::memcpy, std::strcmp
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -31,11 +30,14 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // bytes_of
-    //   function: a vector's first byte, or null when it has none; C++98's
-    // std::vector has no data().
+    /*
+    bytes_of
+      A vector's first byte, or null when it has none; C++98's std::vector has
+    no data().
+    */
     inline
-    net::byte* bytes_of(
+    net::byte*
+    bytes_of(
         std::vector<net::byte>& _bytes
     )
     {
@@ -43,8 +45,13 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
+    /*
+    bytes_of
+      A const vector's first byte, or null when it has none.
+    */
     inline
-    const net::byte* bytes_of(
+    const net::byte*
+    bytes_of(
         const std::vector<net::byte>& _bytes
     )
     {
@@ -52,10 +59,13 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    // pattern
-    //   function: `_size` bytes of d_tests_net_pattern's sequence.
+    /*
+    pattern
+      `_size` bytes of d_tests_net_pattern's sequence.
+    */
     static
-    std::vector<net::byte> pattern(
+    std::vector<net::byte>
+    pattern(
         std::size_t  _size,
         unsigned int _seed
     )
@@ -69,11 +79,14 @@ NS_INTERNAL
         return data;
     }
 
-    // c_frames
-    //   function: the bytes net.h's writer produces for `_payload` followed
-    // by "hi", written through the scripted C connection.
+    /*
+    c_frames
+      The bytes net.h's writer produces for `_payload` followed by "hi", written
+    through the scripted C connection.
+    */
     static
-    std::vector<net::byte> c_frames(
+    std::vector<net::byte>
+    c_frames(
         const std::vector<net::byte>& _payload
     )
     {
@@ -106,7 +119,8 @@ NS_INTERNAL
     class memory_connection : public net::connection
     {
     public:
-        explicit memory_connection(
+        explicit
+        memory_connection(
             std::size_t _limit
         )
             : net::connection(),
@@ -257,7 +271,8 @@ tests_net_vocabulary
   - every io_error is its dj_net_error, and describes itself identically
   - results, shutdown modes, and protocols convert to C and back
 */
-bool tests_net_vocabulary()
+bool
+tests_net_vocabulary()
 {
     const net::io_result  torn(3u,
                                net::io_error::connection_reset);
@@ -295,13 +310,13 @@ bool tests_net_vocabulary()
                          (net::from_c(D_NET_PROTOCOL_UDP) ==
                           net::protocol::udp) );
 
-    result = internal::check(same,
-                             "io_error is dj_net_error, value and phrase") &&
+    result = D_TESTS_NET_CHECK(same,
+                               "io_error is dj_net_error, value and phrase") &&
              result;
-    result = internal::check(results,
-                             "results convert to C and back") && result;
-    result = internal::check(modes,
-                             "modes and protocols convert to C and back") &&
+    result = D_TESTS_NET_CHECK(results,
+                               "results convert to C and back") && result;
+    result = D_TESTS_NET_CHECK(modes,
+                               "modes and protocols convert to C and back") &&
              result;
 
     return result;
@@ -316,7 +331,8 @@ tests_net_endpoints
   - endpoints convert to C records and back, and an overlong host is
     refused without touching the record
 */
-bool tests_net_endpoints()
+bool
+tests_net_endpoints()
 {
     const net::endpoint local = net::endpoint::local("/run/d.sock");
     const std::string   longest(D_NET_HOST_MAX + 1u,
@@ -361,17 +377,17 @@ bool tests_net_endpoints()
                             net::io_error::address_invalid)           &&
                            (net::from_c(record) == parsed) );
 
-    result = internal::check( ( (zoned) &&
-                                (plain) ),
-                              "text parses and formats through net.h") &&
+    result = D_TESTS_NET_CHECK( ( (zoned) &&
+                                  (plain) ),
+                                "text parses and formats through net.h") &&
              result;
-    result = internal::check(refused,
-                             "malformed text leaves the output alone") &&
+    result = D_TESTS_NET_CHECK(refused,
+                               "malformed text leaves the output alone") &&
              result;
-    result = internal::check(paths,
-                             "local() builds a bare path endpoint") && result;
-    result = internal::check(bridged,
-                             "endpoints convert to C records and back") &&
+    result = D_TESTS_NET_CHECK(paths,
+                               "local() builds a bare path endpoint") && result;
+    result = D_TESTS_NET_CHECK(bridged,
+                               "endpoints convert to C records and back") &&
              result;
 
     return result;
@@ -385,7 +401,8 @@ tests_net_bridge_from_c
   - its shutdown and endpoint queries reach the C backend's operations
   - destroying it closes the C connection and releases it
 */
-bool tests_net_bridge_from_c()
+bool
+tests_net_bridge_from_c()
 {
     dj_tests_net_mock mock   = {};
     char             text[5] = {};
@@ -428,18 +445,18 @@ bool tests_net_bridge_from_c()
                                             80u))                        &&
                              (wrapped.local_endpoint() == net::endpoint()) );
 
-        result = internal::check( ( (read) &&
-                                    (wrote) ),
-                                  "a C connection serves C++ algorithms") &&
+        result = D_TESTS_NET_CHECK( ( (read) &&
+                                      (wrote) ),
+                                    "a C connection serves C++ algorithms") &&
                  result;
-        result = internal::check(state,
-                                 "C++ queries reach the C operations") &&
+        result = D_TESTS_NET_CHECK(state,
+                                   "C++ queries reach the C operations") &&
                  result;
     }
 
-    result = internal::check( ( (!mock.open) &&
-                                (mock.destroys == 1u) ),
-                              "destruction closes and releases it") &&
+    result = D_TESTS_NET_CHECK( ( (!mock.open) &&
+                                  (mock.destroys == 1u) ),
+                                "destruction closes and releases it") &&
              result;
 
     return result;
@@ -452,7 +469,8 @@ tests_net_bridge_to_c
   - C endpoint queries report what it knows, and refuse what it does not
   - C shutdown and destroy reach its operations, closing it
 */
-bool tests_net_bridge_to_c()
+bool
+tests_net_bridge_to_c()
 {
     internal::memory_connection target(3u);
     net::c_connection_adapter   adapter(target);
@@ -491,15 +509,15 @@ bool tests_net_bridge_to_c()
 
     ::d_net_connection_destroy(adapter.get());
 
-    result = internal::check(read,
-                             "a C++ connection serves C algorithms") &&
+    result = D_TESTS_NET_CHECK(read,
+                               "a C++ connection serves C algorithms") &&
              result;
-    result = internal::check(known,
-                             "C endpoint queries report what is known") &&
+    result = D_TESTS_NET_CHECK(known,
+                               "C endpoint queries report what is known") &&
              result;
-    result = internal::check( ( (shut) &&
-                                (!target.is_open()) ),
-                              "C shutdown and destroy reach it") && result;
+    result = D_TESTS_NET_CHECK( ( (shut) &&
+                                  (!target.is_open()) ),
+                                "C shutdown and destroy reach it") && result;
 
     return result;
 }
@@ -512,7 +530,8 @@ tests_net_wire
   - the C reader takes the C++ writer's frames, and the C++ reader the C
     writer's, into every kind of result buffer
 */
-bool tests_net_wire()
+bool
+tests_net_wire()
 {
     const std::vector<net::byte> payload = internal::pattern(
                                                D_NET_IO_CHUNK + 300u,
@@ -559,13 +578,13 @@ bool tests_net_wire()
                                              text) == net::io_error::none) &&
                             (text == "hi") );
 
-    result = internal::check( ( (written) &&
-                                (identical) ),
-                              "C++ frames are the C writer's bytes") &&
+    result = D_TESTS_NET_CHECK( ( (written) &&
+                                  (identical) ),
+                                "C++ frames are the C writer's bytes") &&
              result;
-    result = internal::check( ( (c_read) &&
-                                (cpp_read) ),
-                              "each reader takes the other's frames") &&
+    result = D_TESTS_NET_CHECK( ( (c_read) &&
+                                  (cpp_read) ),
+                                "each reader takes the other's frames") &&
              result;
 
     return result;
@@ -579,7 +598,8 @@ tests_net_streams
   - pump copies one stream into another
   - zero chunks and NULL buffers are refused
 */
-bool tests_net_streams()
+bool
+tests_net_streams()
 {
     internal::memory_connection source(700u);
     internal::memory_connection sink(333u);
@@ -625,67 +645,77 @@ bool tests_net_streams()
                                             1u) ==
                           net::io_error::invalid_argument) );
 
-    result = internal::check( ( (vector_read) &&
-                                (string_read) &&
-                                (filled) ),
-                              "read_all fills every kind of buffer") &&
+    result = D_TESTS_NET_CHECK( ( (vector_read) &&
+                                  (string_read) &&
+                                  (filled) ),
+                                "read_all fills every kind of buffer") &&
              result;
-    result = internal::check( ( (pumped) &&
-                                (edges) ),
-                              "pump copies; bad requests are refused") &&
+    result = D_TESTS_NET_CHECK( ( (pumped) &&
+                                  (edges) ),
+                                "pump copies; bad requests are refused") &&
              result;
 
     return result;
 }
 
 /*
-tests_net_run_all
-  Runs every test, reporting each, and the tally.
+tests_net_spec
+  The suite as DTest runs it: a block for net.hpp's tests and one for
+net_url.hpp's, a row for each test, in the order they ran in.
 */
-bool tests_net_run_all()
+const struct dj_test_module_spec*
+tests_net_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS_NET[] =
     {
-        const char* name;
-        bool        (*run)();
+        D_TEST_CASE(tests_net_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_net_endpoints,
+                    "endpoints"),
+        D_TEST_CASE(tests_net_bridge_from_c,
+                    "bridge from C"),
+        D_TEST_CASE(tests_net_bridge_to_c,
+                    "bridge to C"),
+        D_TEST_CASE(tests_net_wire,
+                    "wire compatibility"),
+        D_TEST_CASE(tests_net_streams,
+                    "streams")
+    };
+    static const struct dj_test_case_spec ROWS_URL[] =
+    {
+        D_TEST_CASE(tests_net_url_vocabulary,
+                    "url vocabulary"),
+        D_TEST_CASE(tests_net_url_parse,
+                    "url parsing"),
+        D_TEST_CASE(tests_net_url_ownership,
+                    "url ownership"),
+        D_TEST_CASE(tests_net_url_resolution,
+                    "url resolution"),
+        D_TEST_CASE(tests_net_url_encoding,
+                    "url encoding"),
+        D_TEST_CASE(tests_net_url_endpoints,
+                    "url endpoints")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "net",
+          "net/net.hpp: vocabulary, endpoints, bridges, wire and streams",
+          ROWS_NET,
+          sizeof(ROWS_NET) / sizeof(ROWS_NET[0]) },
+        { "url",
+          "net/net_url.hpp: parsing, ownership, resolution, encoding",
+          ROWS_URL,
+          sizeof(ROWS_URL) / sizeof(ROWS_URL[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_net",
+        "net/net.hpp and net/net_url.hpp: the C++ layer's foundation",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
     };
 
-    static const entry CASES[] =
-    {
-        { "vocabulary",         tests_net_vocabulary },
-        { "endpoints",          tests_net_endpoints },
-        { "bridge from C",      tests_net_bridge_from_c },
-        { "bridge to C",        tests_net_bridge_to_c },
-        { "wire compatibility", tests_net_wire },
-        { "streams",            tests_net_streams },
-        { "url vocabulary",     tests_net_url_vocabulary },
-        { "url parsing",        tests_net_url_parse },
-        { "url ownership",      tests_net_url_ownership },
-        { "url resolution",     tests_net_url_resolution },
-        { "url encoding",       tests_net_url_encoding },
-        { "url endpoints",      tests_net_url_endpoints }
-    };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
-    {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
-
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

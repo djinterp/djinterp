@@ -9,7 +9,7 @@
 *     - is_single_tuple_arg / is_single_tuple_arg_v
 *
 *   Every compile-time predicate is enforced via a file-scope
-* `static_assert` - the test_handler / sink calls at runtime simply
+* `static_assert` - the DTestHandler / sink calls at runtime simply
 * mirror those assertions for reporting.  Edge cases under scrutiny
 * include:
 *     - empty parameter packs (where first_arg is intentionally

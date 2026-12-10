@@ -38,7 +38,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"                    // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
 #endif
 
 
@@ -57,7 +57,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -238,9 +238,9 @@ bool tests_color_convert_concepts_agree_with_the_traits();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_convert_spec()
+dt::DModuleSpec color_convert_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color_convert",
         "The conversion graph over the seven color models. Every model has an "
         "edge to and from linear RGB; arbitrary pairs are composed from those "
@@ -249,7 +249,7 @@ dt::module_spec color_convert_spec()
         "trip. Numeric expectations here were measured against the C kernels, "
         "not derived from idealised arithmetic.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatch",
                 "The two internal layers the public entry point is built "
                 "from: the to_rgb overload set that brings any model to the "
@@ -285,7 +285,7 @@ dt::module_spec color_convert_spec()
                       &tests_color_convert_dispatch_matches_the_public_entry_point },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "identity",
                 "The same-model specialisation: converting a model to itself "
                 "returns the input untouched instead of taking the lossy "
@@ -314,7 +314,7 @@ dt::module_spec color_convert_spec()
                       &tests_color_convert_identity_is_constexpr },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "hub",
                 "The five spokes that run through linear RGB, checked against "
                 "kernel-measured values in the outbound direction and by full "
@@ -371,7 +371,7 @@ dt::module_spec color_convert_spec()
                       &tests_color_convert_grey_has_no_saturation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lab",
                 "The one shortcut in the graph: XYZ <-> LAB is a direct kernel "
                 "edge rather than a detour through RGB, which matters because "
@@ -406,7 +406,7 @@ dt::module_spec color_convert_spec()
                       &tests_color_convert_lab_lightness_tracks_luminance },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "crossmodel",
                 "Pairs with no direct edge, which the graph composes from the "
                 "two hub legs. The point of these checks is that composition "
@@ -439,7 +439,7 @@ dt::module_spec color_convert_spec()
                       &tests_color_convert_routing_is_not_symmetric_in_precision },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The compile-time surface: which pairs are declared "
                 "convertible, the _v shorthand, qualifier stripping, the "

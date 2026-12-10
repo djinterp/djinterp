@@ -7,7 +7,7 @@
 * main() only configures options and hands test_kind_spec() to run_module -
 * all templating lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_kind/test_kind_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestKind/test_kind_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 
@@ -24,9 +24,9 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("test_kind_tests.pdf"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("test_kind_tests.pdf"));
 
     return dt::run_module(
         tt::test_kind_spec(),

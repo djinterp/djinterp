@@ -102,20 +102,20 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
 // ===========================================================================
 //
-//   Each returns the section's block_spec; the runner assembles them into a
-// single module_spec.  Names mirror the header's own section numbering.
+//   Each returns the section's DBlockSpec; the runner assembles them into a
+// single DModuleSpec.  Names mirror the header's own section numbering.
 
 // I.   SPEC CARRIERS      (option_generator_tests_specs.cpp)
-::djinterp::test::block_spec option_generator_specs_block();
+::djinterp::test::DBlockSpec option_generator_specs_block();
 
 // II.  STREAM PARSE       (option_generator_tests_parse.cpp)
-::djinterp::test::block_spec option_generator_parse_block();
+::djinterp::test::DBlockSpec option_generator_parse_block();
 
 // III. EMITTER            (option_generator_tests_emit.cpp)
-::djinterp::test::block_spec option_generator_emit_block();
+::djinterp::test::DBlockSpec option_generator_emit_block();
 
 // IV.  PUBLIC FRONT-END   (option_generator_tests_frontend.cpp)
-::djinterp::test::block_spec option_generator_frontend_block();
+::djinterp::test::DBlockSpec option_generator_frontend_block();
 
 
 // ===========================================================================
@@ -123,12 +123,12 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_generator_spec()
+::djinterp::test::DModuleSpec option_generator_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_generator.hpp";
     mod.descriptor =
         "flat NTTP stream -> populated option_set: specs, parse, emit, front-end";

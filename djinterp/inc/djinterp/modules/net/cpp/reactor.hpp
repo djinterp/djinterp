@@ -43,21 +43,57 @@
 * unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
 * register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/reactor.hpp"
+*     net::event_server srv;
+*     net::event_server::callbacks cb;
+*     cb.on_data = on_data;  // and on_connect, on_close
+*     srv.bind(endpoint);
+*     srv.run(cb);  // stop() from another thread
+*   or a net::reactor directly: add a descriptor with its interest and callback,
+* then run or run_once. Link dmutex.c.
+*
+* OPTIONS
+* -------
+*   Each registration's interest, an event_mask.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_ENV_NET_HAS_EPOLL is 0,
+* with no epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
+* for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  EVENT MASK
+    ----------
+2.  INTERNAL HELPERS
+    ----------------
+3.  REACTOR
+    -------
+4.  EVENT CONNECTION
+    ----------------
+5.  EVENT SERVER
+    ------------
+*/
 
 #ifndef DJINTERP_NET_REACTOR_HPP
 #define DJINTERP_NET_REACTOR_HPP 1
 
 // djinterp
-#include "../env/env_net.h"            // D_ENV_NET_HAS_EPOLL
-#include "./net_common.hpp"      // connection, io_error, endpoint
-#include "./tcp/tcp.hpp"         // socket_connection, tcp_acceptor
-#include "../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../env/env_net.h"       // D_ENV_NET_HAS_EPOLL
+#include "./net_common.hpp"       // connection, io_error, endpoint
+#include "./tcp/tcp.hpp"          // socket_connection, tcp_acceptor
+#include "../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
 // epoll is the readiness mechanism; without it there is nothing
@@ -84,7 +120,7 @@
     #include <utility>  // std::move
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"       // uint32_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // uint32_t, uint64_t
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
 
@@ -92,9 +128,10 @@ NS_DJINTERP
 NS_NET
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                            EVENT MASK                                  ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  EVENT MASK
+//==============================================================================
+
 
 // event_mask
 //   enum: the readiness conditions a reactor reports and a caller registers
@@ -113,7 +150,10 @@ struct event_mask
     };
 };
 
-D_NODISCARD inline event_mask::value operator|(
+D_NODISCARD
+inline
+event_mask::value
+operator|(
     event_mask::value _a,
     event_mask::value _b
 )
@@ -122,7 +162,10 @@ D_NODISCARD inline event_mask::value operator|(
                                           static_cast<unsigned int>(_b));
 }
 
-D_NODISCARD inline event_mask::value operator&(
+D_NODISCARD
+inline
+event_mask::value
+operator&(
     event_mask::value _a,
     event_mask::value _b
 )
@@ -132,7 +175,8 @@ D_NODISCARD inline event_mask::value operator&(
 }
 
 inline
-event_mask::value& operator|=(
+event_mask::value&
+operator|=(
     event_mask::value& _a,
     event_mask::value  _b
 )
@@ -144,7 +188,10 @@ event_mask::value& operator|=(
 
 // has_event
 //   function: whether `_flag` is set in `_mask`.
-D_NODISCARD inline bool has_event(
+D_NODISCARD
+inline
+bool
+has_event(
     event_mask::value _mask,
     event_mask::value _flag
 )
@@ -154,7 +201,10 @@ D_NODISCARD inline bool has_event(
 
 // any_event
 //   function: whether any condition is set.
-D_NODISCARD inline bool any_event(
+D_NODISCARD
+inline
+bool
+any_event(
     event_mask::value _mask
 )
 {
@@ -162,15 +212,23 @@ D_NODISCARD inline bool any_event(
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                        INTERNAL HELPERS                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  INTERNAL HELPERS
+//==============================================================================
+
 
 NS_INTERNAL
 
-    // set_nonblocking
-    //   function: sets O_NONBLOCK on a descriptor.
-    D_NODISCARD inline io_error::value set_nonblocking(
+    /**
+     * @brief Sets O_NONBLOCK on a descriptor.
+     *
+     * @param[in] _fd  the descriptor.
+     * @return io_error::none, or fcntl's errno, as net's.
+     */
+    D_NODISCARD
+    inline
+    io_error::value
+    set_nonblocking(
         int _fd
     )
     {
@@ -199,7 +257,10 @@ NS_INTERNAL
     //   function: the epoll event bits to request for an interest set. Peer
     // hangup (EPOLLRDHUP) is requested when available so half-close is seen
     // promptly.
-    D_NODISCARD inline uint32_t epoll_interest(
+    D_NODISCARD
+    inline
+    uint32_t
+    epoll_interest(
         event_mask::value _mask
     )
     {
@@ -228,7 +289,10 @@ NS_INTERNAL
 
     // epoll_to_event
     //   function: converts reported epoll bits to an event_mask.
-    D_NODISCARD inline event_mask::value epoll_to_event(
+    D_NODISCARD
+    inline
+    event_mask::value
+    epoll_to_event(
         uint32_t _bits
     )
     {
@@ -270,9 +334,10 @@ NS_INTERNAL
 NS_END  // internal
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                             REACTOR                                    ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  REACTOR
+//==============================================================================
+
 
 // reactor
 //   class: an epoll-based event loop. Descriptors are registered with an
@@ -320,7 +385,7 @@ public:
         }
 
         // register the wake eventfd directly (kept out of the entry map)
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -364,14 +429,23 @@ public:
 
     // is_valid
     //   function: whether the epoll instance was created.
-    D_NODISCARD bool is_valid() const
+    D_NODISCARD
+    bool is_valid() const
     {
         return (m_epoll >= 0);
     }
 
-    // add
-    //   function: registers a descriptor with an interest set and callback.
-    D_NODISCARD io_error::value add(
+    /**
+     * @brief Registers a descriptor with an interest set and a callback.
+     *
+     * @param[in] _fd        the descriptor.
+     * @param[in] _interest  the events wanted.
+     * @param[in] _cb        called with the descriptor and the events ready.
+     * @return io_error::none; io_error::invalid_argument without epoll, or for
+     *         a negative descriptor; or epoll's errno, as net's.
+     */
+    D_NODISCARD
+    io_error::value add(
         int               _fd,
         event_mask::value _interest,
         const callback&   _cb
@@ -384,7 +458,7 @@ public:
             return io_error::invalid_argument;
         }
 
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -410,9 +484,16 @@ public:
         return io_error::none;
     }
 
-    // modify
-    //   function: changes the interest set for a registered descriptor.
-    D_NODISCARD io_error::value modify(
+    /**
+     * @brief Changes a registered descriptor's interest set.
+     *
+     * @param[in] _fd        the descriptor.
+     * @param[in] _interest  the events wanted.
+     * @return io_error::none; io_error::invalid_argument for one not
+     *         registered; or epoll's errno, as net's.
+     */
+    D_NODISCARD
+    io_error::value modify(
         int               _fd,
         event_mask::value _interest
     )
@@ -431,7 +512,7 @@ public:
             return io_error::none;
         }
 
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -453,11 +534,17 @@ public:
         return io_error::none;
     }
 
-    // remove
-    //   function: unregisters a descriptor. The epoll deletion happens at once;
-    // the entry (and its callback) is erased after the current dispatch when
-    // called from within a callback, so a callback may safely remove its own
-    // fd.
+    /**
+     * @brief Unregisters a descriptor.
+     *
+     * @note The epoll deletion happens at once; from within a callback, the
+     *       entry and its callback go after the dispatch, so a callback may
+     *       remove its own descriptor.
+     *
+     * @param[in] _fd  the descriptor.
+     * @return io_error::none, or io_error::invalid_argument for one not
+     *         registered.
+     */
     io_error::value remove(
         int _fd
     )
@@ -489,20 +576,29 @@ public:
         return io_error::none;
     }
 
-    // run_once
-    //   function: waits up to `_timeout_ms` (-1 blocks) and dispatches ready
-    // callbacks once.
-    D_NODISCARD io_error::value run_once(
+    /**
+     * @brief Waits, and dispatches the ready callbacks once.
+     *
+     * @param[in] _timeout_ms  the longest wait; -1 blocks.
+     * @return io_error::none; io_error::interrupted for a wait a signal ended;
+     *         io_error::invalid_argument without epoll; or the poller's error.
+     */
+    D_NODISCARD
+    io_error::value run_once(
         int _timeout_ms
     )
     {
         return dispatch(_timeout_ms);
     }
 
-    // run
-    //   function: dispatches until stop(). Returns none on a clean stop, or the
-    // first fatal poller error.
-    D_NODISCARD io_error::value run()
+    /**
+     * @brief Dispatches until stop().
+     *
+     * @return io_error::none on a clean stop; io_error::invalid_argument
+     *         without epoll; or the first fatal poller error.
+     */
+    D_NODISCARD
+    io_error::value run()
     {
         // no epoll instance to wait on
         if (m_epoll < 0)
@@ -550,7 +646,8 @@ public:
 
     // is_running
     //   function: whether a run loop is active.
-    D_NODISCARD bool is_running() const
+    D_NODISCARD
+    bool is_running() const
     {
         (void)::d_mutex_lock(&m_flags);
 
@@ -563,7 +660,8 @@ public:
 
     // handle_count
     //   function: the number of registered descriptors (excluding the wake fd).
-    D_NODISCARD std::size_t handle_count() const
+    D_NODISCARD
+    std::size_t handle_count() const
     {
         return m_entries.size();
     }
@@ -572,6 +670,9 @@ private:
     D_DELETED_FN(reactor(const reactor&))
     D_DELETED_FN(reactor& operator=(const reactor&))
 
+    // entry
+    //   struct: a registered descriptor: its callback, the events it wants, and
+    // whether it has been removed while a dispatch was under way.
     struct entry
     {
         callback          cb;
@@ -582,8 +683,7 @@ private:
             : cb(),
               interest(event_mask::none),
               dead(false)
-        {
-        }
+        {}
     };
 
     // stopping, set_flags
@@ -693,10 +793,16 @@ private:
         return;
     }
 
-    // dispatch
-    //   function: one epoll_wait + callback dispatch, then process deferred
-    // removals.
-    D_NODISCARD io_error::value dispatch(
+    /**
+     * @brief Waits once, dispatches the callbacks, then processes the deferred
+     *        removals.
+     *
+     * @param[in] _timeout_ms  the longest wait; -1 blocks.
+     * @return io_error::none; io_error::interrupted for a wait a signal ended;
+     *         io_error::invalid_argument without epoll; or the poller's error.
+     */
+    D_NODISCARD
+    io_error::value dispatch(
         int _timeout_ms
     )
     {
@@ -761,9 +867,10 @@ private:
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                        EVENT CONNECTION                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  EVENT CONNECTION
+//==============================================================================
+
 
 // event_connection
 //   class: a non-blocking connection managed by an event_server. Wraps a
@@ -777,7 +884,8 @@ class event_connection
 {
 public:
     // event_connection - over a connected descriptor, which it adopts
-    explicit event_connection(
+    explicit
+    event_connection(
         socket_connection::native_handle_type _fd
     )
         : user_data(D_NULLPTR),
@@ -786,12 +894,12 @@ public:
           m_outbound(),
           m_sent(0u),
           m_closing(false)
-    {
-    }
+    {}
 
 #if (D_MOVE_ENABLED == 1)
     // event_connection - over a socket_connection, moved in (C++11)
-    explicit event_connection(
+    explicit
+    event_connection(
         socket_connection&& _socket
     )
         : user_data(D_NULLPTR),
@@ -799,33 +907,41 @@ public:
           m_outbound(),
           m_sent(0u),
           m_closing(false)
-    {
-    }
+    {}
 #endif  // D_MOVE_ENABLED
 
     // native_handle
     //   function: the underlying descriptor.
-    D_NODISCARD int native_handle() const
+    D_NODISCARD
+    int native_handle() const
     {
         return m_socket.native_handle();
     }
 
     // remote_endpoint / local_endpoint
-    D_NODISCARD endpoint remote_endpoint() const
+    D_NODISCARD
+    endpoint remote_endpoint() const
     {
         return m_socket.remote_endpoint();
     }
 
-    D_NODISCARD endpoint local_endpoint() const
+    D_NODISCARD
+    endpoint local_endpoint() const
     {
         return m_socket.local_endpoint();
     }
 
-    // send
-    //   function: sends `_length` bytes, flushing immediately where possible
-    // and queuing the rest. Returns a transport error only on a hard failure;
-    // would_block is handled by queuing, not returned.
-    D_NODISCARD io_error::value send(
+    /**
+     * @brief Sends bytes, flushing at once where it can and queuing the rest.
+     *
+     * @param[in] _data    the bytes.
+     * @param[in] _length  how many.
+     * @return io_error::none, would_block being handled by queuing;
+     *         io_error::closed for a closed connection; or a hard transport
+     *         error.
+     */
+    D_NODISCARD
+    io_error::value send(
         const void* _data,
         std::size_t _length
     )
@@ -893,7 +1009,15 @@ public:
         return io_error::none;
     }
 
-    D_NODISCARD io_error::value send(
+    /**
+     * @brief Sends a string's bytes, flushing at once where it can and queuing
+     *        the rest.
+     *
+     * @param[in] _text  the bytes.
+     * @return as send(const void*, std::size_t)'s.
+     */
+    D_NODISCARD
+    io_error::value send(
         const std::string& _text
     )
     {
@@ -901,10 +1025,14 @@ public:
                     _text.size());
     }
 
-    // flush_outbound
-    //   function: writes as much queued data as the socket accepts. Called by
-    // the server on write-readiness.
-    D_NODISCARD io_error::value flush_outbound()
+    /**
+     * @brief Writes as much queued data as the socket takes; the server calls
+     *        it on write-readiness.
+     *
+     * @return io_error::none, or the write's error.
+     */
+    D_NODISCARD
+    io_error::value flush_outbound()
     {
         // until drained, or the socket is full
         while (wants_write())
@@ -962,21 +1090,24 @@ public:
 
     // is_closing
     //   function: whether a graceful close has been requested.
-    D_NODISCARD bool is_closing() const
+    D_NODISCARD
+    bool is_closing() const
     {
         return m_closing;
     }
 
     // wants_write
     //   function: whether there is queued data still to send.
-    D_NODISCARD bool wants_write() const
+    D_NODISCARD
+    bool wants_write() const
     {
         return (m_sent < m_outbound.size());
     }
 
     // socket
     //   function: access to the underlying connection (for reads).
-    D_NODISCARD socket_connection& socket()
+    D_NODISCARD
+    socket_connection& socket()
     {
         return m_socket;
     }
@@ -995,9 +1126,10 @@ private:
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                          EVENT SERVER                                  ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  EVENT SERVER
+//==============================================================================
+
 
 // event_server
 //   class: a single-threaded, event-driven TCP server. It binds a listener,
@@ -1010,6 +1142,8 @@ private:
 class event_server
 {
 public:
+    // callbacks
+    //   struct: the server's three callbacks: on_connect, on_data and on_close.
     struct callbacks
     {
         re_std::function<void(event_connection&)> on_connect;
@@ -1025,8 +1159,7 @@ public:
           m_conns(),
           m_callbacks(),
           m_listen_fd(-1)
-    {
-    }
+    {}
 
     ~event_server()
     {
@@ -1041,15 +1174,22 @@ public:
 
     // is_valid
     //   function: whether the underlying reactor was created.
-    D_NODISCARD bool is_valid() const
+    D_NODISCARD
+    bool is_valid() const
     {
         return m_reactor.is_valid();
     }
 
-    // bind
-    //   function: binds and listens (via the TCP acceptor) and makes the
-    // listener non-blocking for the reactor.
-    D_NODISCARD io_error::value bind(
+    /**
+     * @brief Binds and listens through the TCP acceptor, and makes the listener
+     *        non-blocking.
+     *
+     * @param[in] _endpoint  the address and port.
+     * @return io_error::none; the acceptor's error; io_error::unknown with no
+     *         descriptor to listen on; or fcntl's error.
+     */
+    D_NODISCARD
+    io_error::value bind(
         const endpoint& _endpoint
     )
     {
@@ -1074,15 +1214,22 @@ public:
 
     // local_endpoint
     //   function: the bound address (resolves an ephemeral port).
-    D_NODISCARD endpoint local_endpoint() const
+    D_NODISCARD
+    endpoint local_endpoint() const
     {
         return m_acceptor.local_endpoint();
     }
 
-    // run
-    //   function: registers the listener and runs the reactor loop until
-    // stop().
-    D_NODISCARD io_error::value run(
+    /**
+     * @brief Registers the listener and runs the reactor loop until stop().
+     *
+     * @param[in] _callbacks  the server's callbacks.
+     * @return io_error::none on a clean stop; io_error::invalid_argument with
+     *         no reactor or nothing bound; or the registration's or the loop's
+     *         error.
+     */
+    D_NODISCARD
+    io_error::value run(
         const callbacks& _callbacks
     )
     {
@@ -1120,7 +1267,8 @@ public:
 
     // connection_count
     //   function: the number of live connections.
-    D_NODISCARD std::size_t connection_count() const
+    D_NODISCARD
+    std::size_t connection_count() const
     {
         return m_conns.size();
     }
@@ -1129,11 +1277,13 @@ private:
     D_DELETED_FN(event_server(const event_server&))
     D_DELETED_FN(event_server& operator=(const event_server&))
 
-    // listener_ready, connection_ready
-    //   struct: the reactor callbacks, as function objects over the server.
+    // listener_ready
+    //   struct: the listener's reactor callback, as a function object over the
+    // server.
     struct listener_ready
     {
-        explicit listener_ready(
+        explicit
+        listener_ready(
             event_server* _server
         )
             : server(_server)
@@ -1153,9 +1303,13 @@ private:
         event_server* server;
     };
 
+    // connection_ready
+    //   struct: a connection's reactor callback, as a function object over the
+    // server.
     struct connection_ready
     {
-        explicit connection_ready(
+        explicit
+        connection_ready(
             event_server* _server
         )
             : server(_server)

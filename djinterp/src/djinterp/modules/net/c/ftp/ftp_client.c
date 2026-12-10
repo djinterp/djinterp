@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -24,17 +24,17 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"   // commands
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_buffer
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"   // dj_ftp_features
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"   // dj_ftp_options
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"     // replies
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // commands
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // dj_ftp_features
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // dj_ftp_options
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // replies
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // PROT levels
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // dj_net_endpoint
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"           // d_tcp_connect
-#include "./ftp_client_internal.h"                          // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_endpoint
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // d_tcp_connect
+#include "./ftp_client_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
@@ -49,12 +49,13 @@ d_ftp_internal_client_plain_read
 count of 0 without an error, reads as CLOSED, and any error as TRANSPORT,
 kept in the connection's `failure`.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftp_internal_client_plain_read(
     struct dj_ftp_connection* _connection,
-    void*                    _buffer,
-    size_t                   _capacity,
-    size_t*                  _out_read
+    void*                     _buffer,
+    size_t                    _capacity,
+    size_t*                   _out_read
 )
 {
     const struct dj_net_io_result result =
@@ -81,11 +82,12 @@ d_ftp_internal_client_plain_write
 that has gone reads as CLOSED, one that no longer reads; a write that took
 nothing, or failed otherwise, is TRANSPORT.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftp_internal_client_plain_write(
     struct dj_ftp_connection* _connection,
-    const void*              _data,
-    size_t                   _size
+    const void*               _data,
+    size_t                    _size
 )
 {
     const unsigned char* const bytes = (const unsigned char*)_data;
@@ -132,9 +134,9 @@ enum dj_ftp_io
 d_ftp_internal_client_read(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    void*                    _buffer,
-    size_t                   _capacity,
-    size_t*                  _out_read
+    void*                     _buffer,
+    size_t                    _capacity,
+    size_t*                   _out_read
 )
 {
     // without the layer, the connection itself
@@ -163,8 +165,8 @@ enum dj_ftp_io
 d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    const void*              _data,
-    size_t                   _size
+    const void*               _data,
+    size_t                    _size
 )
 {
     // without the layer, the connection itself
@@ -251,15 +253,22 @@ d_ftp_internal_client_failure(
     return D_FTP_ERROR_TLS;
 }
 
-/*
-d_ftp_internal_client_dial_error
-  File-local: the FTP error for a failed connection attempt. A host the
-resolver rejects - a malformed address, a name that does not resolve
-(HOST_NOT_FOUND), an address this host does not have - is
-D_FTP_ERROR_RESOLVE; a host no route reaches stays `_lost`, with the exact
-cause left in `net_error`.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief The FTP error for a failed connection attempt.
+ *
+ * @param[in] _error  the transport's error.
+ * @param[in] _lost   the error for a host no route reaches.
+ * @return D_FTP_OK for none; D_FTP_ERROR_TIMED_OUT; D_FTP_ERROR_RESOLVE for a
+ *         host the resolver rejects; D_FTP_ERROR_OUT_OF_MEMORY; or `_lost`.
+ *
+ * File-local: the FTP error for a failed connection attempt. A host the
+ * resolver rejects - a malformed address, a name that does not resolve
+ * (HOST_NOT_FOUND), an address this host does not have - is
+ * D_FTP_ERROR_RESOLVE; a host no route reaches stays `_lost`, with the exact
+ * cause left in `net_error`.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_dial_error(
     enum dj_net_error _error,
     enum dj_ftp_error _lost
@@ -294,7 +303,8 @@ d_ftp_internal_client_limit
 whose width varies: 32 bits on LLP64 platforms.
 */
 D_STATIC
-long d_ftp_internal_client_limit(
+long
+d_ftp_internal_client_limit(
     uint32_t _limit_ms
 )
 {
@@ -332,8 +342,8 @@ enum dj_ftp_error
 d_ftp_internal_client_dial(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    const char*              _host,
-    uint16_t                 _port,
+    const char*               _host,
+    uint16_t                  _port,
     enum dj_ftp_error         _lost
 )
 {
@@ -349,9 +359,9 @@ d_ftp_internal_client_dial(
     options.no_delay           = true;
 
     enum dj_net_error error = d_net_endpoint_set(&where,
-                                                name,
-                                                _port,
-                                                D_NET_PROTOCOL_TCP);
+                                                 name,
+                                                 _port,
+                                                 D_NET_PROTOCOL_TCP);
 
     // a host the endpoint cannot hold makes no connection
     if (error == D_NET_OK)
@@ -429,7 +439,8 @@ d_ftp_internal_client_drop
   The layer is released before the transport it runs over, and the
 transport's error is forgotten with it.
 */
-void d_ftp_internal_client_drop(
+void
+d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     bool                      _orderly
@@ -456,14 +467,21 @@ void d_ftp_internal_client_drop(
     return;
 }
 
-/*
-d_ftp_internal_client_reset
-  File-local: closes both connections and returns the session's state to a
-new client's. The options and the context stay, and so do the last reply
-and the diagnostics, for the caller to inspect.
-*/
+/**
+ * @brief Closes both connections and returns the session's state to a new
+ *        client's.
+ *
+ * @param[in,out] _client   the client; its options, context, last reply and
+ *                          diagnostics stay.
+ * @param[in]     _orderly  whether to send the layer's close first.
+ *
+ * File-local: closes both connections and returns the session's state to a new
+ * client's. The options and the context stay, and so do the last reply and the
+ * diagnostics, for the caller to inspect.
+ */
 D_STATIC
-void d_ftp_internal_client_reset(
+void
+d_ftp_internal_client_reset(
     struct dj_ftp_client* _client,
     bool                  _orderly
 )
@@ -551,7 +569,7 @@ enum dj_ftp_error
 d_ftp_internal_client_send(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     char                line[D_FTP_CLIENT_LINE_SIZE] = { 0 };
@@ -596,12 +614,12 @@ enum dj_ftp_error
 d_ftp_internal_client_exchange(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     enum dj_ftp_error error = d_ftp_internal_client_send(_client,
-                                                        _command,
-                                                        _argument);
+                                                         _command,
+                                                         _argument);
 
     // read past preliminary replies to the final one
     while (error == D_FTP_OK)
@@ -624,7 +642,8 @@ d_ftp_internal_client_exchange(
 d_ftp_internal_client_positive
   2yz only.
 */
-bool d_ftp_internal_client_positive(
+bool
+d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client
 )
 {
@@ -653,7 +672,8 @@ d_ftp_internal_client_honoured
 what the options require.
 */
 D_STATIC
-bool d_ftp_internal_client_honoured(
+bool
+d_ftp_internal_client_honoured(
     const struct dj_ftp_client* _client
 )
 {
@@ -668,7 +688,8 @@ d_ftp_client_init
 sets what zero does not mean: closed connections, a parser over the reply
 storage, and clear data protection. A client starts plain.
 */
-void d_ftp_client_init(
+void
+d_ftp_client_init(
     struct dj_ftp_client*        _client,
     const struct dj_ftp_options* _options
 )
@@ -713,7 +734,8 @@ d_ftp_client_set_security
   Only a closed client takes a layer: one in force on a connection cannot be
 swapped under it.
 */
-void d_ftp_client_set_security(
+void
+d_ftp_client_set_security(
     struct dj_ftp_client*             _client,
     const struct dj_ftp_security_ops* _ops,
     void*                             _layer
@@ -732,12 +754,18 @@ void d_ftp_client_set_security(
     return;
 }
 
-/*
-d_ftp_internal_client_greeting
-  File-local: reads the server's greeting. 120 promises a 220 later, so it is
-waited out; anything but 220 ends the session.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Reads the server's greeting, waiting out a 120.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK on 220; the reply's refusal for anything else; or the read's
+ *         error.
+ *
+ * File-local: reads the server's greeting. 120 promises a 220 later, so it is
+ * waited out; anything but 220 ends the session.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_greeting(
     struct dj_ftp_client* _client
 )
@@ -761,17 +789,24 @@ d_ftp_internal_client_greeting(
     return d_ftp_internal_client_refusal(_client);
 }
 
-/*
-d_ftp_internal_client_upgrade
-  File-local: upgrades the control connection with AUTH and the layer's
-mechanism. Bytes received after the 234 but before the handshake are
-plaintext the server had no business sending: the shape of a STARTTLS
-command injection, where a forged reply rides in the clear behind the real
-one and a careless client reads it as protected. Such bytes already buffered
-refuse the upgrade here; ones still in flight reach the handshake first,
-where TLS's sniffing rejects them.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Upgrades the control connection with AUTH and the layer's mechanism.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK once secured; D_FTP_ERROR_SECURITY for a refused AUTH when
+ *         security is required, or for plaintext already buffered behind the
+ *         234; the layer's error; or the exchange's.
+ *
+ * File-local: upgrades the control connection with AUTH and the layer's
+ * mechanism. Bytes received after the 234 but before the handshake are
+ * plaintext the server had no business sending: the shape of a STARTTLS command
+ * injection, where a forged reply rides in the clear behind the real one and a
+ * careless client reads it as protected. Such bytes already buffered refuse the
+ * upgrade here; ones still in flight reach the handshake first, where TLS's
+ * sniffing rejects them.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_upgrade(
     struct dj_ftp_client* _client
 )
@@ -804,12 +839,18 @@ d_ftp_internal_client_upgrade(
                                         &_client->control);
 }
 
-/*
-d_ftp_internal_client_features
-  File-local: reads FEAT into `features`. A server without FEAT has no
-features to report, which is no failure; only losing the connection is.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Reads FEAT into the client's features.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, for a server without FEAT too; or the error of a lost
+ *         connection.
+ *
+ * File-local: reads FEAT into `features`. A server without FEAT has no features
+ * to report, which is no failure; only losing the connection is.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_features(
     struct dj_ftp_client* _client
 )
@@ -838,14 +879,20 @@ d_ftp_internal_client_features(
     return D_FTP_OK;
 }
 
-/*
-d_ftp_internal_client_open
-  File-local: everything a connection needs before the login: the layer
-before the first byte for implicit security, the greeting, AUTH after it
-for explicit security, and the features, read once the connection is as
-secure as it will be, so no one on the path can edit the list.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Everything a connection needs before the login: security, the
+ *        greeting, and the features.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, or the error that ended the session.
+ *
+ * File-local: everything a connection needs before the login: the layer before
+ * the first byte for implicit security, the greeting, AUTH after it for
+ * explicit security, and the features, read once the connection is as secure as
+ * it will be, so no one on the path can edit the list.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_open(
     struct dj_ftp_client* _client
 )
@@ -890,8 +937,8 @@ misconfigured one fails here instead of verifying less than asked.
 enum dj_ftp_error
 d_ftp_client_connect(
     struct dj_ftp_client* _client,
-    const char*          _host,
-    uint16_t             _port
+    const char*           _host,
+    uint16_t              _port
 )
 {
     // parameter validation
@@ -924,10 +971,10 @@ d_ftp_client_connect(
            length + 1u);
 
     enum dj_ftp_error error = d_ftp_internal_client_dial(_client,
-                                                        &_client->control,
-                                                        _host,
-                                                        port,
-                                                        D_FTP_ERROR_CONNECT);
+                                                         &_client->control,
+                                                         _host,
+                                                         port,
+                                                         D_FTP_ERROR_CONNECT);
 
     // connected: the rest of the opening, which may fail in turn
     if (error == D_FTP_OK)
@@ -946,13 +993,20 @@ d_ftp_client_connect(
     return error;
 }
 
-/*
-d_ftp_internal_client_credentials
-  File-local: USER, then PASS on 331 and ACCT on 332. A server may accept
-the user alone (230), and RFC 2228 adds 232 for a login the security
-exchange already authorized.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Sends USER, then PASS on 331 and ACCT on 332.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK on 230, or 232 after a security exchange;
+ *         D_FTP_ERROR_LOGIN_DENIED, or the reply's own error, for a refusal; or
+ *         the exchange's error.
+ *
+ * File-local: USER, then PASS on 331 and ACCT on 332. A server may accept the
+ * user alone (230), and RFC 2228 adds 232 for a login the security exchange
+ * already authorized.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_credentials(
     struct dj_ftp_client* _client
 )
@@ -1001,13 +1055,21 @@ d_ftp_internal_client_credentials(
     return (error != D_FTP_OK) ? error : D_FTP_ERROR_LOGIN_DENIED;
 }
 
-/*
-d_ftp_internal_client_protect
-  File-local: PBSZ 0, then PROT. TLS, the one mechanism a layer gives,
-protects all or nothing, so only C and P mean anything (RFC 4217 section 9). A refusal keeps the data clear, which
-only a caller who did not require security accepts.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Sends PBSZ 0, then PROT.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK; D_FTP_ERROR_UNSUPPORTED for a level TLS cannot give;
+ *         D_FTP_ERROR_SECURITY for a refusal when security is required; or the
+ *         exchange's error.
+ *
+ * File-local: PBSZ 0, then PROT. TLS, the one mechanism a layer gives, protects
+ * all or nothing, so only C and P mean anything (RFC 4217 section 9). A refusal
+ * keeps the data clear, which only a caller who did not require security
+ * accepts.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_protect(
     struct dj_ftp_client* _client
 )
@@ -1024,8 +1086,8 @@ d_ftp_internal_client_protect(
     }
 
     enum dj_ftp_error error = d_ftp_internal_client_exchange(_client,
-                                                            D_FTP_COMMAND_PBSZ,
-                                                            "0");
+                                                             D_FTP_COMMAND_PBSZ,
+                                                             "0");
 
     // PBSZ 0 is RFC 4217's precondition for PROT
     if ( (error == D_FTP_OK) &&
@@ -1057,13 +1119,20 @@ d_ftp_internal_client_protect(
                                                   : D_FTP_OK;
 }
 
-/*
-d_ftp_internal_client_clear
-  File-local: CCC. Once the server agrees, both ends close the layer: this
-end's close goes first, then the server's must arrive before anything else,
-and the transport carries plaintext from there on.
-*/
-D_STATIC enum dj_ftp_error
+/**
+ * @brief Sends CCC, and closes the layer once the server agrees.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, the control connection plaintext from there on;
+ *         D_FTP_ERROR_SECURITY for a refusal; or the exchange's or the layer's
+ *         error.
+ *
+ * File-local: CCC. Once the server agrees, both ends close the layer: this
+ * end's close goes first, then the server's must arrive before anything else,
+ * and the transport carries plaintext from there on.
+ */
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_clear(
     struct dj_ftp_client* _client
 )
@@ -1181,7 +1250,8 @@ the login, TLS, data protection, the representation type, the data
 connection - or opens a data connection, and so must go through this
 header's own functions.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ftp_internal_client_reserved(
     enum dj_ftp_command _command
 )
@@ -1226,7 +1296,7 @@ enum dj_ftp_error
 d_ftp_client_command(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     // parameter validation
@@ -1274,8 +1344,8 @@ d_ftp_client_quit(
     }
 
     enum dj_ftp_error error = d_ftp_internal_client_exchange(_client,
-                                                            D_FTP_COMMAND_QUIT,
-                                                            NULL);
+                                                             D_FTP_COMMAND_QUIT,
+                                                             NULL);
 
     // 221, or the refusal's error
     if (error == D_FTP_OK)
@@ -1293,7 +1363,8 @@ d_ftp_client_quit(
 d_ftp_client_close
   Nothing is sent: an abandoned session need not be polite.
 */
-void d_ftp_client_close(
+void
+d_ftp_client_close(
     struct dj_ftp_client* _client
 )
 {

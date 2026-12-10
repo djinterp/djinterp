@@ -74,7 +74,7 @@ bool tests_make_bus()
 
     DSubscription s = b.subscribe("t", recorder(&log));
 
-    pubsub_status st = b.publish("t", 6);
+    DPubSubStatus st = b.publish("t", 6);
 
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (b.subscriber_count("t") == 1);
@@ -135,7 +135,7 @@ bool tests_make_message()
 
     DSubscription s = b.subscribe("t", recorder(&log));
 
-    pubsub_status st = b.publish(m);
+    DPubSubStatus st = b.publish(m);
 
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (log.size() == 1 && log[0].payload == 3);

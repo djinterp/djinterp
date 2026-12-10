@@ -436,16 +436,16 @@ bool tests_write_only_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec write_only_container_spec()
+dt::DModuleSpec write_only_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "write_only_container",
         "The write_only access overlay: an append-only sink that forwards "
         "push_back, emplace_back and clear plus the value-free metadata size "
         "and empty, and nothing else - so a holder may put data in and reset, "
         "but never read it back out.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Populating the sink: the default, wrapping and emplacing "
                 "constructors, the guard that keeps the variadic form from "
@@ -481,7 +481,7 @@ dt::module_spec write_only_container_spec()
                       &tests_write_only_holds_an_independent_copy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The three published typedefs and the capability tag that "
                 "identifies this overlay to generic code.",
@@ -507,7 +507,7 @@ dt::module_spec write_only_container_spec()
                       &tests_write_only_typedefs_track_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "metadata",
                 "The two observers that survive: how many elements are "
                 "present, without revealing what any of them is.",
@@ -532,7 +532,7 @@ dt::module_spec write_only_container_spec()
                       &tests_write_only_metadata_is_constexpr },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "append",
                 "The only mutating surface: adding at the end and resetting, "
                 "with the arguments forwarded intact.",
@@ -563,7 +563,7 @@ dt::module_spec write_only_container_spec()
                       &tests_write_only_append_surface_tracks_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "seal",
                 "The central negative claim: no member through which an "
                 "element's value could be observed, and no edit that would "

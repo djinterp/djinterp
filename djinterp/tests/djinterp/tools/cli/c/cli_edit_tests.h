@@ -29,17 +29,46 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  HELP
-bool d_tests_cli_edit_help(void);
+/**
+ * @brief Tests the help.
+ *
+ * @note HELP_BACK on BACK; HELP_OUTPUT on OUTPUT.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_edit_help(void);
 
-// 2.  WHERE IT GOES
-bool d_tests_cli_edit_where(void);
+/**
+ * @brief Tests where the result goes.
+ *
+ * @note WHERE_BACK on BACK; WHERE_OUTPUT on OUTPUT.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_edit_where(void);
 
-// 3.  WRITING
-bool d_tests_cli_edit_writing(void);
+/**
+ * @brief Tests writing the result.
+ *
+ * @note WRITES in a scratch directory holding `folder`, a directory.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_edit_writing(void);
 
-// 4.  NULLS
-bool d_tests_cli_edit_nulls(void);
+/**
+ * @brief Tests every call given nothing.
+ *
+ * @note Every call given nothing: nothing added (N01); the place back, no dry
+ *       run, and the write refused, unsaid (N02).
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_edit_nulls(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_edit[];

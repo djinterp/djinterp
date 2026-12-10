@@ -387,25 +387,25 @@ struct dj_test_object* d_tests_ops_remove(void)
     idx = 0;
 
     {
-        const char*     p = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      p = d_tests_ops_name();
+        djinterp::DError ec;
 
         d_tests_ops_write(p, "data");
-        file_gone = djinterp::remove(djinterp::path(p), ec) &&
+        file_gone = djinterp::remove(djinterp::DPath(p), ec) &&
                     !ec.failed() &&
                     !d_tests_ops_exists(p);
     }
     {
-        const char*     d = "djinterp_otest_dir";
-        djinterp::error ec;
+        const char*      d = "djinterp_otest_dir";
+        djinterp::DError ec;
 
-        djinterp::create_directory(djinterp::path(d), ec);   // fixture tool
-        dir_gone = djinterp::remove(djinterp::path(d), ec) && !ec.failed();
+        djinterp::create_directory(djinterp::DPath(d), ec);   // fixture tool
+        dir_gone = djinterp::remove(djinterp::DPath(d), ec) && !ec.failed();
     }
     {
-        djinterp::error ec;
+        djinterp::DError ec;
 
-        missing_err = !djinterp::remove(djinterp::path("no_such_djinterp_ops.tmp"), ec) &&
+        missing_err = !djinterp::remove(djinterp::DPath("no_such_djinterp_ops.tmp"), ec) &&
                       (ec.value() == ENOENT);
     }
 
@@ -438,24 +438,24 @@ struct dj_test_object* d_tests_ops_remove_file(void)
     idx = 0;
 
     {
-        const char*     p = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      p = d_tests_ops_name();
+        djinterp::DError ec;
 
         d_tests_ops_write(p, "data");
-        removed = djinterp::remove_file(djinterp::path(p), ec) &&
+        removed = djinterp::remove_file(djinterp::DPath(p), ec) &&
                   !ec.failed() &&
                   !d_tests_ops_exists(p);
     }
     {
-        const char*     d = "djinterp_otest_dir2";
-        djinterp::error ec;
+        const char*      d = "djinterp_otest_dir2";
+        djinterp::DError ec;
 
-        djinterp::create_directory(djinterp::path(d), ec);
+        djinterp::create_directory(djinterp::DPath(d), ec);
         // remove_file must NOT delete a directory; the exact errno varies by
         // platform (EISDIR / EPERM), so the assertion is "failed", not a code.
-        refused_dir = !djinterp::remove_file(djinterp::path(d), ec) && ec.failed();
+        refused_dir = !djinterp::remove_file(djinterp::DPath(d), ec) && ec.failed();
 
-        djinterp::remove_directory(djinterp::path(d), ec);   // clean up the fixture
+        djinterp::remove_directory(djinterp::DPath(d), ec);   // clean up the fixture
     }
 
     items[idx++] = D_ASSERT_TRUE("removes_file",  removed,     "remove_file() deletes a file");
@@ -487,12 +487,12 @@ struct dj_test_object* d_tests_ops_rename(void)
     idx = 0;
 
     {
-        const char*     from = d_tests_ops_name();
-        const char*     to   = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      from = d_tests_ops_name();
+        const char*      to   = d_tests_ops_name();
+        djinterp::DError ec;
 
         d_tests_ops_write(from, "payload");
-        moved = djinterp::rename(djinterp::path(from), djinterp::path(to), ec) &&
+        moved = djinterp::rename(djinterp::DPath(from), djinterp::DPath(to), ec) &&
                 !ec.failed() &&
                 !d_tests_ops_exists(from) &&
                 d_tests_ops_exists(to);
@@ -501,13 +501,13 @@ struct dj_test_object* d_tests_ops_rename(void)
         (void)remove(to);
     }
     {
-        const char*     from = d_tests_ops_name();
-        const char*     to   = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      from = d_tests_ops_name();
+        const char*      to   = d_tests_ops_name();
+        djinterp::DError ec;
 
         d_tests_ops_write(from, "NEW");
         d_tests_ops_write(to,   "old contents");
-        djinterp::rename(djinterp::path(from), djinterp::path(to), ec);
+        djinterp::rename(djinterp::DPath(from), djinterp::DPath(to), ec);
         overwrote = !ec.failed() && d_tests_ops_content_is(to, "NEW");
 
         (void)remove(to);
@@ -543,12 +543,12 @@ struct dj_test_object* d_tests_ops_copy_file(void)
     idx = 0;
 
     {
-        const char*     src = d_tests_ops_name();
-        const char*     dst = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      src = d_tests_ops_name();
+        const char*      dst = d_tests_ops_name();
+        djinterp::DError ec;
 
         d_tests_ops_write(src, "the original bytes");
-        copied = djinterp::copy_file(djinterp::path(src), djinterp::path(dst), ec) &&
+        copied = djinterp::copy_file(djinterp::DPath(src), djinterp::DPath(dst), ec) &&
                  !ec.failed() &&
                  d_tests_ops_exists(src) &&
                  d_tests_ops_exists(dst);
@@ -558,11 +558,11 @@ struct dj_test_object* d_tests_ops_copy_file(void)
         (void)remove(dst);
     }
     {
-        const char*     dst = d_tests_ops_name();
-        djinterp::error ec;
+        const char*      dst = d_tests_ops_name();
+        djinterp::DError ec;
 
-        missing = !djinterp::copy_file(djinterp::path("no_such_djinterp_src.tmp"),
-                                       djinterp::path(dst), ec) &&
+        missing = !djinterp::copy_file(djinterp::DPath("no_such_djinterp_src.tmp"),
+                                       djinterp::DPath(dst), ec) &&
                   (ec.value() == ENOENT);
     }
 
@@ -596,20 +596,20 @@ struct dj_test_object* d_tests_ops_failure(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        rm_inval = !djinterp::remove(djinterp::path((const char*)0), ec) &&
+        djinterp::DError ec;
+        rm_inval = !djinterp::remove(djinterp::DPath((const char*)0), ec) &&
                    (ec.value() == EINVAL);
     }
     {
-        djinterp::error ec;
-        ren_inval = !djinterp::rename(djinterp::path((const char*)0),
-                                      djinterp::path("x.tmp"), ec) &&
+        djinterp::DError ec;
+        ren_inval = !djinterp::rename(djinterp::DPath((const char*)0),
+                                      djinterp::DPath("x.tmp"), ec) &&
                     (ec.value() == EINVAL);
     }
     {
-        djinterp::error ec;
-        cp_inval = !djinterp::copy_file(djinterp::path("x.tmp"),
-                                        djinterp::path((const char*)0), ec) &&
+        djinterp::DError ec;
+        cp_inval = !djinterp::copy_file(djinterp::DPath("x.tmp"),
+                                        djinterp::DPath((const char*)0), ec) &&
                    (ec.value() == EINVAL);
     }
 

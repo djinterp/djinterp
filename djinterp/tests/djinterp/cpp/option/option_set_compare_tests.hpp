@@ -55,7 +55,7 @@ I.    FIXTURES              (key enum / expander / value carrier + extractor)
 II.   TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-III.  BLOCK PROVIDERS        (one block_spec per section group)
+III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
       ---------------------------------------------------------
 */
 
@@ -68,7 +68,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section group)
 #include <type_traits>
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"             // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"             // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity, value carriers, value_eq
 #endif  // !DTEST_SPEC_MODE
@@ -161,10 +161,10 @@ bool value_eq_empty();
 // III. BLOCK PROVIDERS
 // ===========================================================================
 
-::djinterp::test::block_spec option_set_compare_keylist_block();
-::djinterp::test::block_spec option_set_compare_congruity_block();
-::djinterp::test::block_spec option_set_compare_carriers_block();
-::djinterp::test::block_spec option_set_compare_value_eq_block();
+::djinterp::test::DBlockSpec option_set_compare_keylist_block();
+::djinterp::test::DBlockSpec option_set_compare_congruity_block();
+::djinterp::test::DBlockSpec option_set_compare_carriers_block();
+::djinterp::test::DBlockSpec option_set_compare_value_eq_block();
 
 
 // ===========================================================================
@@ -172,12 +172,12 @@ bool value_eq_empty();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_set_compare_spec()
+::djinterp::test::DModuleSpec option_set_compare_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_set_compare.hpp";
     mod.descriptor = "key lists, key/type congruity, value carriers, parameterized value equality";
 

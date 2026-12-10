@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                counter_tests_merge.cpp
 *
-* The counter suite's compare and merge tests, for counter, atomic_counter and
-* mutex_counter, and the overflow-safe steps merge relies on.
+* The counter suite's compare and merge tests, for DCounter, DAtomicCounter and
+* DMutexCounter, and the overflow-safe steps merge relies on.
 *
 *
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -154,7 +154,7 @@ bool tests_counter_steps_never_overflow()
 
 /*
 tests_atomic_counter_compare_merge
-  atomic_counter.
+  DAtomicCounter.
   Tests the following:
   - compare orders by value
   - merge adds another atomic counter's movement, or a plain one's
@@ -162,8 +162,8 @@ tests_atomic_counter_compare_merge
 */
 bool tests_atomic_counter_compare_merge()
 {
-    atomic_counter<int64_t> dest(0, 0, 100);
-    atomic_counter<int64_t> src(2);
+    DAtomicCounter<int64_t> dest(0, 0, 100);
+    DAtomicCounter<int64_t> src(2);
     DCtr                         plain(7);
 
     src.increment(5);
@@ -186,7 +186,7 @@ bool tests_atomic_counter_compare_merge()
 
 /*
 tests_mutex_counter_compare_merge
-  mutex_counter.
+  DMutexCounter.
   Tests the following:
   - compare orders by value
   - merge adds another mutex counter's movement, or a plain one's
@@ -196,8 +196,8 @@ tests_mutex_counter_compare_merge
 */
 bool tests_mutex_counter_compare_merge()
 {
-    mutex_counter<int64_t> dest(1, 0, 50);
-    mutex_counter<int64_t> src(1);
+    DMutexCounter<int64_t> dest(1, 0, 50);
+    DMutexCounter<int64_t> src(1);
     DCtr                        plain(0);
 
     src.increment(4);

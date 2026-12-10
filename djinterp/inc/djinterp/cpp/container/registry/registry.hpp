@@ -178,7 +178,7 @@ template<typename    Record,
          typename    KeyCompare      = std::less<>,
          bool        UniqueKeys      = true,
          bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = reject_rekey,
+         typename    RekeyPolicy     = DRejectRekey,
          typename    SizeType        = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
@@ -572,7 +572,7 @@ public:
         Mutate          _mutate
     )
     {
-        return this->template update<reject_rekey>(
+        return this->template update<DRejectRekey>(
             _k, static_cast<Mutate&&>(_mutate));
     }
 
@@ -584,7 +584,7 @@ public:
         Mutate          _mutate
     )
     {
-        return this->template update<reposition_rekey>(
+        return this->template update<DRepositionRekey>(
             _k, static_cast<Mutate&&>(_mutate));
     }
 
@@ -602,7 +602,7 @@ template<typename    Record,
          typename    KeyCompare      = std::less<>,
          bool        UniqueKeys      = true,
          bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = reject_rekey,
+         typename    RekeyPolicy     = DRejectRekey,
          typename    SizeType        = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
@@ -656,7 +656,7 @@ template<typename Key,
          typename Value,
          typename KeyCompare   = std::less<>,
          bool     UniqueKeys   = true,
-         typename RekeyPolicy = reject_rekey>
+         typename RekeyPolicy = DRejectRekey>
 using DKvRegistry = DRegistry<DKvPair<Key, Value>,
                              DKvKey,
                              DKvValue,
@@ -670,7 +670,7 @@ template<typename Key,
          typename Value,
          typename KeyCompare   = std::less<>,
          bool     UniqueKeys   = true,
-         typename RekeyPolicy = reject_rekey>
+         typename RekeyPolicy = DRejectRekey>
 using kv_registry = DKvRegistry<Key, Value, KeyCompare, UniqueKeys, RekeyPolicy>;
 
 

@@ -64,7 +64,7 @@
 #include <djinterp/cpp/meta/concepts.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -652,14 +652,14 @@ bool concepts_tests_pack();
 // concepts_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 concepts_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "concepts",
         "concepts.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "shared_helper_types",
                 "SHARED HELPER TYPES",
                 {

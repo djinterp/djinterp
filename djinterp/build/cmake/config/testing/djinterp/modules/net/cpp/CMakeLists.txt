@@ -3,8 +3,9 @@
 # build/cmake/config/testing/djinterp/modules/net/cpp/CMakeLists.txt
 #
 #  Aggregate for modules/net/cpp's programs: recurses into each leaf. The
-# programs are net's C++ tests as they stand, mains over checks of their own,
-# each built at C++98 and C++20 and run by CTest on its exit status.
+# programs are net's C++ tests, each a main that runs its suite through
+# DTest's C face, built at C++98 and C++20 and run by CTest on its exit
+# status.
 #
 #    - all_djinterp_cpp_modules_net : the subtree group target.
 #

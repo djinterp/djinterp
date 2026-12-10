@@ -76,9 +76,9 @@ TABLE OF CONTENTS
          2.  D_CFG_CLI_PLUGIN_VARIABLE
          3.  D_CFG_CLI_PLUGIN_STRICT_VERSION
     5.  The shared settings file
-         1.  D_CFG_CLI_UNKNOWN_SETTINGS
-         2.  D_CFG_CLI_SHARED_REFUSALS
-         3.  D_CFG_CLI_UNKNOWN_DJIN
+         1.  D_CLI_UNKNOWN_SETTINGS_*, D_CFG_CLI_UNKNOWN_SETTINGS
+         2.  D_CLI_SHARED_REFUSALS_*, D_CFG_CLI_SHARED_REFUSALS
+         3.  D_CLI_UNKNOWN_DJIN_*, D_CFG_CLI_UNKNOWN_DJIN
          4.  D_CFG_CLI_SETTINGS_SECTIONS
     6.  Privileged runs
          1.  D_CFG_CLI_PRIVILEGED_REFUSE
@@ -247,6 +247,9 @@ TABLE OF CONTENTS
         #define D_CFG_CLI_PLUGIN_SEARCH  "$ORIGIN:$ORIGIN/../lib/$PROGRAM"
     #endif
 
+    // D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT
+    //   constant: 1 where D_CFG_CLI_PLUGIN_SEARCH is the default above, 0
+    // where the build gave its own.
     #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 1
 #else
     #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 0
@@ -281,70 +284,85 @@ TABLE OF CONTENTS
 // 1.5    The shared settings file
 //------------------------------------------------------------------------------
 // 1.5.1
-// D_CLI_UNKNOWN_SETTINGS_*, D_CFG_CLI_UNKNOWN_SETTINGS
-//   knob: the default of `cli.unknown_settings`, what a program says of a
-// line in the user's settings file - which every program shares - that
-// names no setting it has:
-//     D_CLI_UNKNOWN_SETTINGS_NONE   nothing;
-//     D_CLI_UNKNOWN_SETTINGS_TYPOS  a warning for a near miss ("did you
-//                                   mean") and for a djin's setting that
-//                                   djin does not have; nothing for a djin
-//                                   the program does not register, whose
-//                                   lines are another program's;
-//     D_CLI_UNKNOWN_SETTINGS_ALL    a warning for every such line;
-//     D_CLI_UNKNOWN_SETTINGS_ERROR  an error for every such line, and the
-//                                   run ends with 2.
-// Default D_CLI_UNKNOWN_SETTINGS_TYPOS.
+// D_CLI_UNKNOWN_SETTINGS_NONE
+//   constant: `cli.unknown_settings` as `none`: nothing is said.
 #define D_CLI_UNKNOWN_SETTINGS_NONE   0
+
+// D_CLI_UNKNOWN_SETTINGS_TYPOS
+//   constant: `cli.unknown_settings` as `typos`: a warning for a near miss
+// ("did you mean") and for a djin's setting that djin does not have;
+// nothing for a djin the program does not register, whose lines are
+// another program's.
 #define D_CLI_UNKNOWN_SETTINGS_TYPOS  1
+
+// D_CLI_UNKNOWN_SETTINGS_ALL
+//   constant: `cli.unknown_settings` as `all`: a warning for every such
+// line.
 #define D_CLI_UNKNOWN_SETTINGS_ALL    2
+
+// D_CLI_UNKNOWN_SETTINGS_ERROR
+//   constant: `cli.unknown_settings` as `error`: an error for every such
+// line, and the run ends with 2.
 #define D_CLI_UNKNOWN_SETTINGS_ERROR  3
 
+// D_CFG_CLI_UNKNOWN_SETTINGS
+//   knob: the default of `cli.unknown_settings`, what a program says of a
+// line in the user's settings file - which every program shares - that
+// names no setting it has: one of D_CLI_UNKNOWN_SETTINGS_*. Default
+// D_CLI_UNKNOWN_SETTINGS_TYPOS.
 #ifndef D_CFG_CLI_UNKNOWN_SETTINGS
     #define D_CFG_CLI_UNKNOWN_SETTINGS   D_CLI_UNKNOWN_SETTINGS_TYPOS
 #endif  // D_CFG_CLI_UNKNOWN_SETTINGS
 
 // 1.5.2
-// D_CLI_SHARED_REFUSALS_*, D_CFG_CLI_SHARED_REFUSALS
+// D_CLI_SHARED_REFUSALS_NONE
+//   constant: `cli.shared_refusals` as `none`: nothing is said.
+#define D_CLI_SHARED_REFUSALS_NONE     0
+
+// D_CLI_SHARED_REFUSALS_VERBOSE
+//   constant: `cli.shared_refusals` as `verbose`: a note, only at -v.
+#define D_CLI_SHARED_REFUSALS_VERBOSE  1
+
+// D_CLI_SHARED_REFUSALS_WARN
+//   constant: `cli.shared_refusals` as `warn`: a warning.
+#define D_CLI_SHARED_REFUSALS_WARN     2
+
+// D_CLI_SHARED_REFUSALS_ERROR
+//   constant: `cli.shared_refusals` as `error`: an error, and the run ends
+// with 2.
+#define D_CLI_SHARED_REFUSALS_ERROR    3
+
+// D_CFG_CLI_SHARED_REFUSALS
 //   knob: the default of `cli.shared_refusals`, what a program says when a
 // shared source - the user's settings file, or the environment under
 // `DJINTERP_` - sets one of its settings that refuses that source (a row's
-// refused sources):
-//     D_CLI_SHARED_REFUSALS_NONE     nothing;
-//     D_CLI_SHARED_REFUSALS_VERBOSE  a note, only at -v;
-//     D_CLI_SHARED_REFUSALS_WARN     a warning;
-//     D_CLI_SHARED_REFUSALS_ERROR    an error, and the run ends with 2.
-// The program's own prefix in the environment is always warned of, and the
-// command line always refused as an error. Default
-// D_CLI_SHARED_REFUSALS_VERBOSE.
-#define D_CLI_SHARED_REFUSALS_NONE     0
-#define D_CLI_SHARED_REFUSALS_VERBOSE  1
-#define D_CLI_SHARED_REFUSALS_WARN     2
-#define D_CLI_SHARED_REFUSALS_ERROR    3
-
+// refused sources): one of D_CLI_SHARED_REFUSALS_*. The program's own
+// prefix in the environment is always warned of, and the command line
+// always refused as an error. Default D_CLI_SHARED_REFUSALS_VERBOSE.
 #ifndef D_CFG_CLI_SHARED_REFUSALS
     #define D_CFG_CLI_SHARED_REFUSALS    D_CLI_SHARED_REFUSALS_VERBOSE
 #endif  // D_CFG_CLI_SHARED_REFUSALS
 
 // 1.5.3
-// D_CLI_UNKNOWN_DJIN_*, D_CFG_CLI_UNKNOWN_DJIN
+// D_CLI_UNKNOWN_DJIN_REASON
+//   constant: `cli.unknown_djin` as `reason`: the registry's own reason -
+// the name's first part names no djin, and the root takes it neither as a
+// name nor as a scope (option_env's D_OPTION_ENV_REASON_FRAME).
+#define D_CLI_UNKNOWN_DJIN_REASON  0
+
+// D_CLI_UNKNOWN_DJIN_LOOKUP
+//   constant: `cli.unknown_djin` as `lookup`: the kit's own lookup - no
+// djin registered here has the name's first part, whatever the root takes.
+#define D_CLI_UNKNOWN_DJIN_LOOKUP  1
+
+// D_CFG_CLI_UNKNOWN_DJIN
 //   knob: the default of `cli.unknown_djin`, how a program tells that a
 // setting's name names a djin it does not register - the line another
 // program's, which 1.5.1 says nothing of at its default - from a name it
-// should know:
-//     D_CLI_UNKNOWN_DJIN_REASON  the registry's own reason: the name's first
-//                                part names no djin, and the root takes it
-//                                neither as a name nor as a scope
-//                                (option_env's D_OPTION_ENV_REASON_FRAME);
-//     D_CLI_UNKNOWN_DJIN_LOOKUP  the kit's own lookup: no djin registered
-//                                here has the name's first part, whatever
-//                                the root takes.
-// The two differ only for a first part the root takes as a scope: REASON
-// counts such a name as one the program should know, LOOKUP as another
-// program's. Default D_CLI_UNKNOWN_DJIN_REASON.
-#define D_CLI_UNKNOWN_DJIN_REASON  0
-#define D_CLI_UNKNOWN_DJIN_LOOKUP  1
-
+// should know: one of D_CLI_UNKNOWN_DJIN_*. The two differ only for a first
+// part the root takes as a scope: REASON counts such a name as one the
+// program should know, LOOKUP as another program's. Default
+// D_CLI_UNKNOWN_DJIN_REASON.
 #ifndef D_CFG_CLI_UNKNOWN_DJIN
     #define D_CFG_CLI_UNKNOWN_DJIN       D_CLI_UNKNOWN_DJIN_REASON
 #endif  // D_CFG_CLI_UNKNOWN_DJIN
@@ -550,13 +568,21 @@ D_CFG_CLI_HELP_WIDTH - 20]"
 // 2.4    Allocation
 //------------------------------------------------------------------------------
 // 2.4.1
-// D_INTERNAL_CLI_MALLOC / D_INTERNAL_CLI_REALLOC / D_INTERNAL_CLI_FREE
+// D_INTERNAL_CLI_MALLOC
 //   resolved: the kit allocates through filesys's hooks, so that a block it
 // returns from a filesys read and one it made itself are freed alike, by
 // d_cli_free, and a host that captures filesys's allocations captures the
-// kit's.
+// kit's. Allocates through D_CFG_FILE_MALLOC.
 #define D_INTERNAL_CLI_MALLOC(_size)          D_CFG_FILE_MALLOC(_size)
-#define D_INTERNAL_CLI_REALLOC(_ptr, _size)   D_CFG_FILE_REALLOC(_ptr, _size)
+
+// D_INTERNAL_CLI_REALLOC
+//   resolved: reallocates through filesys's hook, D_CFG_FILE_REALLOC.
+#define D_INTERNAL_CLI_REALLOC(_ptr, _size)                                    \
+    D_CFG_FILE_REALLOC(_ptr,                                                   \
+                       _size)
+
+// D_INTERNAL_CLI_FREE
+//   resolved: frees through filesys's hook, D_CFG_FILE_FREE.
 #define D_INTERNAL_CLI_FREE(_ptr)             D_CFG_FILE_FREE(_ptr)
 
 // 2.5    Linkage

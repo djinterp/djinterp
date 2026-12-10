@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_removal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./buffer_common_tests.h"
+#include "./buffer_common_tests.h"  // d_tests_buffer_common_remove_element
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -24,35 +24,46 @@ d_tests_buffer_common_remove_element
   - successful removal at last element
   - count decremented after removal
 */
-bool d_tests_buffer_common_remove_element(
+bool
+d_tests_buffer_common_remove_element(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
+    d_test_suite_test(_suite,
+                      "buffer_common_remove_element");
 
-    d_test_suite_test(_suite, "buffer_common_remove_element");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL elements should fail
-    count  = 5;
-    result = D_TEST_CHECK_MSG(_suite,
-                              "remove_elem_null_elements",
-                              d_container_code(d_buffer_common_remove_element(NULL, &count, sizeof(int), 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                              "NULL elements should return false") && result;
+    size_t count = 5;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "remove_elem_null_elements",
+                               d_container_code(
+                                   d_buffer_common_remove_element(
+                                       NULL,
+                                       &count,
+                                       sizeof(int),
+                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               "NULL elements should return false");
 
     // test 2: NULL count should fail
     {
         int buf[5] = {0};
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_elem_null_count",
-                                  d_container_code(d_buffer_common_remove_element(buf, NULL, sizeof(int), 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL count should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_elem_null_count",
+                                   d_container_code(
+                                       d_buffer_common_remove_element(
+                                           buf,
+                                           NULL,
+                                           sizeof(int),
+                                           0)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL count should return false");
     }
+
+    void*  elements = NULL;
+    size_t capacity = 0;
 
     // initialize buffer
     {
@@ -61,53 +72,74 @@ bool d_tests_buffer_common_remove_element(
         elements = NULL;
         count    = 0;
         capacity = 0;
-        d_buffer_common_init_from_data(&elements, &count, &capacity,
-                                       sizeof(int), source, 5, 0);
+        d_buffer_common_init_from_data(&elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(int),
+                                       source,
+                                       5,
+                                       0);
     }
 
     if (elements)
     {
         // test 3: out-of-bounds index should fail
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_elem_oob",
-                                  d_container_code(d_buffer_common_remove_element(elements, &count, sizeof(int), 5)) == D_CONTAINER_STATUS_INDEX_RANGE,
-                                  "Out-of-bounds index should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_elem_oob",
+                                   d_container_code(
+                                       d_buffer_common_remove_element(
+                                           elements,
+                                           &count,
+                                           sizeof(int),
+                                           5)) ==
+                                   D_CONTAINER_STATUS_INDEX_RANGE,
+                                   "Out-of-bounds index should return false");
 
         // test 4: remove middle element
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_elem_middle_success",
-                                  d_container_ok(d_buffer_common_remove_element(elements, &count, sizeof(int), 2)),
-                                  "Remove at middle should succeed") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "remove_elem_middle_success",
+                      d_container_ok(d_buffer_common_remove_element(elements,
+                                                                    &count,
+                                                                    sizeof(int),
+                                                                    2)),
+                      "Remove at middle should succeed");
 
         {
             int* arr = (int*)elements;
-            bool correct = (count == 4) &&
-                           (arr[0] == 10) && (arr[1] == 20) &&
-                           (arr[2] == 40) && (arr[3] == 50);
+            bool correct = ( (count == 4) &&
+                             (arr[0] == 10) &&
+                             (arr[1] == 20) &&
+                             (arr[2] == 40) &&
+                             (arr[3] == 50) );
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "remove_elem_middle_result",
-                                      correct,
-                                      "Elements should be [10, 20, 40, 50]") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "remove_elem_middle_result",
+                                       correct,
+                                       "Elements should be [10, 20, 40, 50]");
         }
 
         // test 5: remove last element
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_elem_last_success",
-                                  d_container_ok(d_buffer_common_remove_element(elements, &count, sizeof(int), (dj_index)(count - 1))),
-                                  "Remove last should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_elem_last_success",
+                                   d_container_ok(
+                                       d_buffer_common_remove_element(
+                                           elements,
+                                           &count,
+                                           sizeof(int),
+                                           (dj_index)(count - 1))),
+                                   "Remove last should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_elem_last_count",
-                                  count == 3,
-                                  "Count should be 3") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_elem_last_count",
+                                   count == 3,
+                                   "Count should be 3");
 
         d_buffer_common_free_data(elements);
     }
 
     return result;
 }
-
 
 /*
 d_tests_buffer_common_remove_range
@@ -120,25 +152,31 @@ d_tests_buffer_common_remove_range
   - successful range removal
   - remaining elements shifted correctly
 */
-bool d_tests_buffer_common_remove_range(
+bool
+d_tests_buffer_common_remove_range(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
+    d_test_suite_test(_suite,
+                      "buffer_common_remove_range");
 
-    d_test_suite_test(_suite, "buffer_common_remove_range");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL elements should fail
-    count  = 5;
-    result = D_TEST_CHECK_MSG(_suite,
-                              "remove_range_null_elements",
-                              d_container_code(d_buffer_common_remove_range(NULL, &count, sizeof(int), 0, 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                              "NULL elements should return false") && result;
+    size_t count = 5;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "remove_range_null_elements",
+                               d_container_code(
+                                   d_buffer_common_remove_range(
+                                       NULL,
+                                       &count,
+                                       sizeof(int),
+                                       0,
+                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               "NULL elements should return false");
+
+    void*  elements = NULL;
+    size_t capacity = 0;
 
     // initialize buffer
     {
@@ -147,51 +185,79 @@ bool d_tests_buffer_common_remove_range(
         elements = NULL;
         count    = 0;
         capacity = 0;
-        d_buffer_common_init_from_data(&elements, &count, &capacity,
-                                       sizeof(int), source, 6, 0);
+        d_buffer_common_init_from_data(&elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(int),
+                                       source,
+                                       6,
+                                       0);
     }
 
     if (elements)
     {
         // test 2: invalid range (start > end)
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_range_invalid",
-                                  d_container_code(d_buffer_common_remove_range(elements, &count, sizeof(int), 3, 1)) == D_CONTAINER_STATUS_INDEX_RANGE,
-                                  "start > end should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_range_invalid",
+                                   d_container_code(
+                                       d_buffer_common_remove_range(elements,
+                                                                    &count,
+                                                                    sizeof(int),
+                                                                    3,
+                                                                    1)) ==
+                                   D_CONTAINER_STATUS_INDEX_RANGE,
+                                   "start > end should return false");
 
         // test 3: range exceeding count
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_range_exceeds",
-                                  d_container_code(d_buffer_common_remove_range(elements, &count, sizeof(int), 0, 100)) == D_CONTAINER_STATUS_INDEX_RANGE,
-                                  "Range exceeding count should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_range_exceeds",
+                                   d_container_code(
+                                       d_buffer_common_remove_range(elements,
+                                                                    &count,
+                                                                    sizeof(int),
+                                                                    0,
+                                                                    100)) ==
+                                   D_CONTAINER_STATUS_INDEX_RANGE,
+                                   "Range exceeding count should return false");
 
         // test 4: zero-length range is a no-op
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_range_zero_len",
-                                  d_container_ok(d_buffer_common_remove_range(elements, &count, sizeof(int), 2, 2)),
-                                  "Zero-length range should return true") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_range_zero_len",
+                                   d_container_ok(d_buffer_common_remove_range(
+                                                      elements,
+                                                      &count,
+                                                      sizeof(int),
+                                                      2,
+                                                      2)),
+                                   "Zero-length range should return true");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_range_zero_len_count",
-                                  count == 6,
-                                  "Count should remain 6") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_range_zero_len_count",
+                                   count == 6,
+                                   "Count should remain 6");
 
         // test 5: successful range removal [1, 4)
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "remove_range_success",
-                                  d_container_ok(d_buffer_common_remove_range(elements, &count, sizeof(int), 1, 4)),
-                                  "Remove range [1,4) should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "remove_range_success",
+                                   d_container_ok(d_buffer_common_remove_range(
+                                                      elements,
+                                                      &count,
+                                                      sizeof(int),
+                                                      1,
+                                                      4)),
+                                   "Remove range [1,4) should succeed");
 
         {
             int* arr = (int*)elements;
-            bool correct = (count == 3) &&
-                           (arr[0] == 10) && (arr[1] == 50) &&
-                           (arr[2] == 60);
+            bool correct = ( (count == 3) &&
+                             (arr[0] == 10) &&
+                             (arr[1] == 50) &&
+                             (arr[2] == 60) );
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "remove_range_result",
-                                      correct,
-                                      "Elements should be [10, 50, 60]") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "remove_range_result",
+                                       correct,
+                                       "Elements should be [10, 50, 60]");
         }
 
         d_buffer_common_free_data(elements);
@@ -199,7 +265,6 @@ bool d_tests_buffer_common_remove_range(
 
     return result;
 }
-
 
 /*
 d_tests_buffer_common_consume_front
@@ -210,25 +275,30 @@ d_tests_buffer_common_consume_front
   - zero amount is a no-op
   - successful consume shifts remaining elements
 */
-bool d_tests_buffer_common_consume_front(
+bool
+d_tests_buffer_common_consume_front(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
+    d_test_suite_test(_suite,
+                      "buffer_common_consume_front");
 
-    d_test_suite_test(_suite, "buffer_common_consume_front");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL elements should fail
-    count  = 5;
-    result = D_TEST_CHECK_MSG(_suite,
-                              "consume_front_null",
-                              d_container_code(d_buffer_common_consume_front(NULL, &count, sizeof(int), 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                              "NULL elements should return false") && result;
+    size_t count = 5;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "consume_front_null",
+                               d_container_code(
+                                   d_buffer_common_consume_front(
+                                       NULL,
+                                       &count,
+                                       sizeof(int),
+                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               "NULL elements should return false");
+
+    void*  elements = NULL;
+    size_t capacity = 0;
 
     // initialize buffer
     {
@@ -237,40 +307,60 @@ bool d_tests_buffer_common_consume_front(
         elements = NULL;
         count    = 0;
         capacity = 0;
-        d_buffer_common_init_from_data(&elements, &count, &capacity,
-                                       sizeof(int), source, 5, 0);
+        d_buffer_common_init_from_data(&elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(int),
+                                       source,
+                                       5,
+                                       0);
     }
 
     if (elements)
     {
         // test 2: amount exceeding count should fail
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "consume_front_exceeds",
-                                  d_container_code(d_buffer_common_consume_front(elements, &count, sizeof(int), 100)) == D_CONTAINER_STATUS_INDEX_RANGE,
-                                  "Amount exceeding count should return false") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "consume_front_exceeds",
+                      d_container_code(
+                          d_buffer_common_consume_front(
+                              elements,
+                              &count,
+                              sizeof(int),
+                              100)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                      "Amount exceeding count should return false");
 
         // test 3: zero amount is a no-op
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "consume_front_zero",
-                                  d_container_ok(d_buffer_common_consume_front(elements, &count, sizeof(int), 0)),
-                                  "Zero amount should return true") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "consume_front_zero",
+                                   d_container_ok(d_buffer_common_consume_front(
+                                                      elements,
+                                                      &count,
+                                                      sizeof(int),
+                                                      0)),
+                                   "Zero amount should return true");
 
         // test 4: successful consume of 2 from front
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "consume_front_success",
-                                  d_container_ok(d_buffer_common_consume_front(elements, &count, sizeof(int), 2)),
-                                  "Consume front(2) should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "consume_front_success",
+                                   d_container_ok(d_buffer_common_consume_front(
+                                                      elements,
+                                                      &count,
+                                                      sizeof(int),
+                                                      2)),
+                                   "Consume front(2) should succeed");
 
         {
             int* arr = (int*)elements;
-            bool correct = (count == 3) &&
-                           (arr[0] == 30) && (arr[1] == 40) &&
-                           (arr[2] == 50);
+            bool correct = ( (count == 3) &&
+                             (arr[0] == 30) &&
+                             (arr[1] == 40) &&
+                             (arr[2] == 50) );
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "consume_front_result",
-                                      correct,
-                                      "Elements should be [30, 40, 50]") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "consume_front_result",
+                                       correct,
+                                       "Elements should be [30, 40, 50]");
         }
 
         d_buffer_common_free_data(elements);
@@ -278,7 +368,6 @@ bool d_tests_buffer_common_consume_front(
 
     return result;
 }
-
 
 /*
 d_tests_buffer_common_consume_back
@@ -289,25 +378,30 @@ d_tests_buffer_common_consume_back
   - successful consume from back
   - front elements preserved
 */
-bool d_tests_buffer_common_consume_back(
+bool
+d_tests_buffer_common_consume_back(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void*  elements;
-    size_t count;
-    size_t capacity;
+    d_test_suite_test(_suite,
+                      "buffer_common_consume_back");
 
-    d_test_suite_test(_suite, "buffer_common_consume_back");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL elements should fail
-    count  = 5;
-    result = D_TEST_CHECK_MSG(_suite,
-                              "consume_back_null",
-                              d_container_code(d_buffer_common_consume_back(NULL, &count, sizeof(int), 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                              "NULL elements should return false") && result;
+    size_t count = 5;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "consume_back_null",
+                               d_container_code(
+                                   d_buffer_common_consume_back(
+                                       NULL,
+                                       &count,
+                                       sizeof(int),
+                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               "NULL elements should return false");
+
+    void*  elements = NULL;
+    size_t capacity = 0;
 
     // initialize buffer
     {
@@ -316,34 +410,49 @@ bool d_tests_buffer_common_consume_back(
         elements = NULL;
         count    = 0;
         capacity = 0;
-        d_buffer_common_init_from_data(&elements, &count, &capacity,
-                                       sizeof(int), source, 5, 0);
+        d_buffer_common_init_from_data(&elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(int),
+                                       source,
+                                       5,
+                                       0);
     }
 
     if (elements)
     {
         // test 2: amount exceeding count should fail
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "consume_back_exceeds",
-                                  d_container_code(d_buffer_common_consume_back(elements, &count, sizeof(int), 100)) == D_CONTAINER_STATUS_INDEX_RANGE,
-                                  "Amount exceeding count should return false") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "consume_back_exceeds",
+                      d_container_code(d_buffer_common_consume_back(elements,
+                                                                    &count,
+                                                                    sizeof(int),
+                                                                    100)) ==
+                      D_CONTAINER_STATUS_INDEX_RANGE,
+                      "Amount exceeding count should return false");
 
         // test 3: successful consume of 2 from back
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "consume_back_success",
-                                  d_container_ok(d_buffer_common_consume_back(elements, &count, sizeof(int), 2)),
-                                  "Consume back(2) should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "consume_back_success",
+                                   d_container_ok(d_buffer_common_consume_back(
+                                                      elements,
+                                                      &count,
+                                                      sizeof(int),
+                                                      2)),
+                                   "Consume back(2) should succeed");
 
         {
             int* arr = (int*)elements;
-            bool correct = (count == 3) &&
-                           (arr[0] == 10) && (arr[1] == 20) &&
-                           (arr[2] == 30);
+            bool correct = ( (count == 3) &&
+                             (arr[0] == 10) &&
+                             (arr[1] == 20) &&
+                             (arr[2] == 30) );
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "consume_back_result",
-                                      correct,
-                                      "Elements should be [10, 20, 30]") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "consume_back_result",
+                                       correct,
+                                       "Elements should be [10, 20, 30]");
         }
 
         d_buffer_common_free_data(elements);
@@ -352,25 +461,25 @@ bool d_tests_buffer_common_consume_back(
     return result;
 }
 
-
 /*
 d_tests_buffer_common_removal_all
   Aggregation function that runs all removal tests.
 */
-bool d_tests_buffer_common_removal_all(
+bool
+d_tests_buffer_common_removal_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "buffer_common_removal_all");
+    d_test_suite_block(_suite,
+                       "buffer_common_removal_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_buffer_common_remove_element(_suite) && result;
-    result = d_tests_buffer_common_remove_range(_suite) && result;
-    result = d_tests_buffer_common_consume_front(_suite) && result;
-    result = d_tests_buffer_common_consume_back(_suite) && result;
+    result &= d_tests_buffer_common_remove_element(_suite);
+    result &= d_tests_buffer_common_remove_range(_suite);
+    result &= d_tests_buffer_common_consume_front(_suite);
+    result &= d_tests_buffer_common_consume_back(_suite);
 
     return result;
 }

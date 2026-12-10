@@ -370,7 +370,7 @@ private:
         const std::string& _text
     );
     void load_sheet_into(
-        sheet              _sheet,
+        DSheet             _sheet,
         const std::string& _path
     );
     void apply_operation();
@@ -435,7 +435,7 @@ std::string session_path();
 
 // NODE_KINDS / NODE_KIND_COUNT
 //   the kinds of row the Add node window makes, as its Kind lists them:
-// each definition, in def_kind's order, then a group.
+// each definition, in DDefKind's order, then a group.
 extern const char* const NODE_KINDS[];
 const int NODE_KIND_COUNT = 7;
 

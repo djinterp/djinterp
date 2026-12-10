@@ -12,15 +12,15 @@
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
 #include <string.h>  // memchr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/config/c/http/cfg_http.h"  // limits
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"     // d_net_ascii_is_blank
-#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"               // targets, Host
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_blank
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets, Host
 
 
 /*
@@ -28,7 +28,8 @@ d_http1_view
   The bytes of a text between two offsets.
 */
 static
-struct dj_pack_text d_http1_view(
+struct dj_pack_text
+d_http1_view(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end
@@ -45,7 +46,8 @@ d_http1_find
   The offset of a byte at or after _from, or the text's length.
 */
 static
-size_t d_http1_find(
+size_t
+d_http1_find(
     struct dj_pack_text _text,
     size_t              _from,
     char                _c
@@ -61,18 +63,25 @@ size_t d_http1_find(
                 : _text.length;
 }
 
-/*
-d_http1_too_long
-  Which limit a start line past its own limit hit first. Each limit is an
-event at a byte offset: the start line's when its bytes, CR included, reach
-its limit plus two, at _line + start_line_max + 2; the head's at head_max + 1.
-Judging by offset, not by where the bytes happened to be split, is what makes
-every way of feeding a head reach the same verdict.
-*/
-static enum dj_http_error
+/**
+ * @brief Which limit a start line past its own limit hit first.
+ *
+ * @param[in] _parser  the parser.
+ * @param[in] _line    the start line's offset.
+ * @return D_HTTP_ERROR_START_LINE_TOO_LONG, or D_HTTP_ERROR_HEAD_TOO_LARGE when
+ *         the head's limit came first.
+ *
+ * Which limit a start line past its own limit hit first. Each limit is an event
+ * at a byte offset: the start line's when its bytes, CR included, reach its
+ * limit plus two, at _line + start_line_max + 2; the head's at head_max + 1.
+ * Judging by offset, not by where the bytes happened to be split, is what makes
+ * every way of feeding a head reach the same verdict.
+ */
+static
+enum dj_http_error
 d_http1_too_long(
     const struct dj_http1_parser* _parser,
-    size_t                       _line
+    size_t                        _line
 )
 {
     return (_line + _parser->start_line_max + 2u <= _parser->head_max + 1u)
@@ -80,17 +89,26 @@ d_http1_too_long(
                : D_HTTP_ERROR_HEAD_TOO_LARGE;
 }
 
-/*
-d_http1_limits_hold
-  With a line still open: INCOMPLETE while the start line, if that is the
-open line, and the head so far are within their limits; otherwise the limit
-whose offset came first.
-*/
-static enum dj_http_error
+/**
+ * @brief Judges the limits with a line still open.
+ *
+ * @param[in] _parser  the parser.
+ * @param[in] _open    the open line's length so far.
+ * @param[in] _total   the head's length so far.
+ * @return D_HTTP_ERROR_INCOMPLETE while the start line, if it is the open one,
+ *         and the head are within their limits; otherwise the error of the
+ *         limit whose offset came first.
+ *
+ * With a line still open: INCOMPLETE while the start line, if that is the open
+ * line, and the head so far are within their limits; otherwise the limit whose
+ * offset came first.
+ */
+static
+enum dj_http_error
 d_http1_limits_hold(
     const struct dj_http1_parser* _parser,
-    size_t                       _open,
-    size_t                       _total
+    size_t                        _open,
+    size_t                        _total
 )
 {
     // the start line, still open, already past its limit
@@ -105,21 +123,32 @@ d_http1_limits_hold(
                                         : D_HTTP_ERROR_INCOMPLETE;
 }
 
-/*
-d_http1_scan_line
-  One complete line, from the parser's line to the LF at _lf. Limits come
-first, judged by the offsets at which they were passed, then the CR the LF
-needs. Before the start line, an empty line is skipped when _skip allows,
-and any other line is the start line; after it, an empty line ends the
-head. INCOMPLETE means scanning goes on.
-*/
-static enum dj_http_error
+/**
+ * @brief Scans one complete line, from the parser's line to the LF.
+ *
+ * @param[in,out] _parser  the parser; advanced past the line.
+ * @param[in]     _data    the bytes so far.
+ * @param[in]     _lf      the LF's offset.
+ * @param[in]     _skip    whether empty lines before the start line are
+ *                         skipped.
+ * @param[out]    _end     the head's end, once an empty line ends it.
+ * @return D_HTTP_OK at the head's end; D_HTTP_ERROR_INCOMPLETE to go on; or a
+ *         limit's error, or D_HTTP_ERROR_LINE_ENDING for an LF without its CR.
+ *
+ * One complete line, from the parser's line to the LF at _lf. Limits come
+ * first, judged by the offsets at which they were passed, then the CR the LF
+ * needs. Before the start line, an empty line is skipped when _skip allows, and
+ * any other line is the start line; after it, an empty line ends the head.
+ * INCOMPLETE means scanning goes on.
+ */
+static
+enum dj_http_error
 d_http1_scan_line(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
-    size_t                 _lf,
-    bool                   _skip,
-    size_t*                _end
+    size_t                  _lf,
+    bool                    _skip,
+    size_t*                 _end
 )
 {
     const size_t raw = _lf - _parser->line;
@@ -173,17 +202,27 @@ d_http1_scan_line(
     return D_HTTP_ERROR_INCOMPLETE;
 }
 
-/*
-d_http1_scan
-  Finds the head's end a line at a time, from where the last call stopped;
-each complete line advances the parser, so no byte is scanned twice.
-*/
-static enum dj_http_error
+/**
+ * @brief Finds the head's end a line at a time, from where the last call
+ *        stopped.
+ *
+ * @param[in,out] _parser  the parser; advanced past each line.
+ * @param[in]     _data    the bytes so far.
+ * @param[in]     _skip    whether empty lines before the start line are
+ *                         skipped.
+ * @param[out]    _end     the head's end.
+ * @return D_HTTP_OK; D_HTTP_ERROR_INCOMPLETE; or a limit's or a line's error.
+ *
+ * Finds the head's end a line at a time, from where the last call stopped; each
+ * complete line advances the parser, so no byte is scanned twice.
+ */
+static
+enum dj_http_error
 d_http1_scan(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
-    bool                   _skip,
-    size_t*                _end
+    bool                    _skip,
+    size_t*                 _end
 )
 {
     // each complete line from where the scan stopped
@@ -200,10 +239,10 @@ d_http1_scan(
         }
 
         const enum dj_http_error verdict = d_http1_scan_line(_parser,
-                                                            _data,
-                                                            lf,
-                                                            _skip,
-                                                            _end);
+                                                             _data,
+                                                             lf,
+                                                             _skip,
+                                                             _end);
 
         // the head ended, or a line was refused
         if (verdict != D_HTTP_ERROR_INCOMPLETE)
@@ -228,7 +267,8 @@ d_http1_next_line
 Only lines the scan has seen end are read this way.
 */
 static
-struct dj_pack_text d_http1_next_line(
+struct dj_pack_text
+d_http1_next_line(
     struct dj_pack_text _data,
     size_t*             _pos
 )
@@ -237,21 +277,29 @@ struct dj_pack_text d_http1_next_line(
                                                  *_pos,
                                                  '\n');
     const struct dj_pack_text line = d_http1_view(_data,
-                                                 *_pos,
-                                                 lf - 1u);
+                                                  *_pos,
+                                                  lf - 1u);
 
     *_pos = lf + 1u;
 
     return line;
 }
 
-/*
-d_http1_parse_field
-  One field line: a token, a colon, and a value without the whitespace
-around it. A line opening with whitespace is an obsolete fold, and a bare CR
-anywhere is refused; whitespace before the colon fails the token.
-*/
-static enum dj_http_error
+/**
+ * @brief Parses one field line.
+ *
+ * @param[in]  _line   the line, without its CRLF.
+ * @param[out] _field  the name and the trimmed value; they borrow the line.
+ * @return D_HTTP_OK; D_HTTP_ERROR_OBS_FOLD for a line opening with whitespace;
+ *         D_HTTP_ERROR_LINE_ENDING for a bare CR; D_HTTP_ERROR_FIELD_NAME; or
+ *         D_HTTP_ERROR_FIELD_VALUE.
+ *
+ * One field line: a token, a colon, and a value without the whitespace around
+ * it. A line opening with whitespace is an obsolete fold, and a bare CR
+ * anywhere is refused; whitespace before the colon fails the token.
+ */
+static
+enum dj_http_error
 d_http1_parse_field(
     struct dj_pack_text    _line,
     struct dj_http1_field* _field
@@ -295,22 +343,31 @@ d_http1_parse_field(
                                                   : D_HTTP_ERROR_FIELD_VALUE;
 }
 
-/*
-d_http1_parse_fields
-  Every field line from _pos to the empty line ending the head, in order;
-each is parsed before room is sought for it, so faults are reported in the
-order the lines came.
-*/
-static enum dj_http_error
+/**
+ * @brief Parses every field line up to the empty line ending the head, in
+ *        order.
+ *
+ * @param[in]     _data    the head.
+ * @param[in]     _pos     where the first field line starts.
+ * @param[in,out] _fields  the caller's items, filled in order.
+ * @return D_HTTP_OK, or the first line's fault, in the order the lines came,
+ *         D_HTTP_ERROR_TOO_MANY_FIELDS for want of room.
+ *
+ * Every field line from _pos to the empty line ending the head, in order; each
+ * is parsed before room is sought for it, so faults are reported in the order
+ * the lines came.
+ */
+static
+enum dj_http_error
 d_http1_parse_fields(
     struct dj_pack_text     _data,
-    size_t                 _pos,
+    size_t                  _pos,
     struct dj_http1_fields* _fields
 )
 {
     size_t             pos  = _pos;
     struct dj_pack_text line = d_http1_next_line(_data,
-                                                &pos);
+                                                 &pos);
 
     _fields->count = 0u;
 
@@ -319,7 +376,7 @@ d_http1_parse_fields(
     {
         struct dj_http1_field    field  = { .name = { NULL, 0u } };
         const enum dj_http_error parsed = d_http1_parse_field(line,
-                                                             &field);
+                                                              &field);
 
         // a refused line, or no room for a good one
         if ( (parsed != D_HTTP_OK) ||
@@ -338,14 +395,20 @@ d_http1_parse_fields(
     return D_HTTP_OK;
 }
 
-/*
-d_http1_classify_target
-  RFC 9112, 3.2: CONNECT takes authority-form, a host and a port, and nothing
-else does; "*" is OPTIONS' alone; any other target is origin-form, an
-absolute path and query with no authority, or absolute-form, an absolute
-URI. A fragment never belongs.
-*/
-static enum dj_http_error
+/**
+ * @brief Classifies and checks a request's target (RFC 9112, 3.2).
+ *
+ * @param[in,out] _out  the request; takes its target form.
+ * @return D_HTTP_OK, or D_HTTP_ERROR_TARGET for a target its method may not
+ *         take, or one holding a fragment.
+ *
+ * RFC 9112, 3.2: CONNECT takes authority-form, a host and a port, and nothing
+ * else does; "*" is OPTIONS' alone; any other target is origin-form, an
+ * absolute path and query with no authority, or absolute-form, an absolute URI.
+ * A fragment never belongs.
+ */
+static
+enum dj_http_error
 d_http1_classify_target(
     struct dj_http1_request* _out
 )
@@ -396,12 +459,20 @@ d_http1_classify_target(
                                                  : D_HTTP_ERROR_TARGET;
 }
 
-/*
-d_http1_parse_request_line
-  method SP request-target SP HTTP-version, each separator one space (RFC
-9112, 3): an empty part, or a third space, is malformed.
-*/
-static enum dj_http_error
+/**
+ * @brief Parses a request line: method, target and version, one space apart.
+ *
+ * @param[in]  _line  the line.
+ * @param[out] _out   the request; its parts borrow the line.
+ * @return D_HTTP_OK; D_HTTP_ERROR_LINE_ENDING; D_HTTP_ERROR_START_LINE for an
+ *         empty part or a third space; D_HTTP_ERROR_METHOD;
+ *         D_HTTP_ERROR_VERSION; or D_HTTP_ERROR_TARGET.
+ *
+ * method SP request-target SP HTTP-version, each separator one space (RFC 9112,
+ * 3): an empty part, or a third space, is malformed.
+ */
+static
+enum dj_http_error
 d_http1_parse_request_line(
     struct dj_pack_text      _line,
     struct dj_http1_request* _out
@@ -460,12 +531,18 @@ d_http1_parse_request_line(
     return d_http1_classify_target(_out);
 }
 
-/*
-d_http1_check_host
-  HTTP/1.1 needs exactly one Host, HTTP/1.0 at most one (RFC 9112, 3.2); its
-value is an authority without userinfo, and may be empty.
-*/
-static enum dj_http_error
+/**
+ * @brief Checks a request's Host fields (RFC 9112, 3.2).
+ *
+ * @param[in] _out  the request.
+ * @return D_HTTP_OK, or D_HTTP_ERROR_HOST for a missing or repeated Host, or a
+ *         value that is not an authority without userinfo.
+ *
+ * HTTP/1.1 needs exactly one Host, HTTP/1.0 at most one (RFC 9112, 3.2); its
+ * value is an authority without userinfo, and may be empty.
+ */
+static
+enum dj_http_error
 d_http1_check_host(
     const struct dj_http1_request* _out
 )
@@ -500,13 +577,20 @@ d_http1_check_host(
                                        : D_HTTP_ERROR_HOST;
 }
 
-/*
-d_http1_parse_status_line
-  HTTP-version SP status-code SP reason-phrase (RFC 9112, 4). The version and
-code are fixed-width; an empty reason may lack the space before it; a
-reason's bytes are text, spaces, and tabs.
-*/
-static enum dj_http_error
+/**
+ * @brief Parses a status line: version, code and reason.
+ *
+ * @param[in]  _line  the line.
+ * @param[out] _out   the response; its reason borrows the line.
+ * @return D_HTTP_OK; D_HTTP_ERROR_LINE_ENDING; D_HTTP_ERROR_START_LINE;
+ *         D_HTTP_ERROR_VERSION; or D_HTTP_ERROR_STATUS.
+ *
+ * HTTP-version SP status-code SP reason-phrase (RFC 9112, 4). The version and
+ * code are fixed-width; an empty reason may lack the space before it; a
+ * reason's bytes are text, spaces, and tabs.
+ */
+static
+enum dj_http_error
 d_http1_parse_status_line(
     struct dj_pack_text       _line,
     struct dj_http1_response* _out
@@ -573,7 +657,8 @@ d_http1_parse_status_line(
 d_http1_parser_init
   cfg_http.h's limits, then an empty scan.
 */
-void d_http1_parser_init(
+void
+d_http1_parser_init(
     struct dj_http1_parser* _parser
 )
 {
@@ -594,7 +679,8 @@ void d_http1_parser_init(
 d_http1_parser_reset
   The scan forgotten; the limits kept.
 */
-void d_http1_parser_reset(
+void
+d_http1_parser_reset(
     struct dj_http1_parser* _parser
 )
 {
@@ -622,7 +708,7 @@ d_http1_parse_request(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
     struct dj_http1_request* _out,
-    size_t*                 _consumed
+    size_t*                  _consumed
 )
 {
     // parameter validation
@@ -639,9 +725,9 @@ d_http1_parse_request(
 
     size_t            end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
-                                            _data,
-                                            true,
-                                            &end);
+                                             _data,
+                                             true,
+                                             &end);
     size_t            pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
@@ -693,7 +779,7 @@ d_http1_parse_response(
     struct dj_http1_parser*   _parser,
     struct dj_pack_text       _data,
     struct dj_http1_response* _out,
-    size_t*                  _consumed
+    size_t*                   _consumed
 )
 {
     // parameter validation
@@ -710,9 +796,9 @@ d_http1_parse_response(
 
     size_t            end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
-                                            _data,
-                                            false,
-                                            &end);
+                                             _data,
+                                             false,
+                                             &end);
     size_t            pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
@@ -752,7 +838,8 @@ d_http1_parse_response(
 d_http1_fields_index
   A linear search from _from; heads hold few fields, and order matters.
 */
-size_t d_http1_fields_index(
+size_t
+d_http1_fields_index(
     const struct dj_http1_fields* _fields,
     struct dj_pack_text           _name,
     size_t                        _from

@@ -8,18 +8,23 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*
 d_tests_http
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: HTTP's reader and
+    writer
 */
-bool d_tests_http(
+bool
+d_tests_http(
     struct dj_test_suite* _suite
 )
 {
@@ -41,7 +46,8 @@ bool d_tests_http(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "http");
+    (void)d_test_suite_module(_suite,
+                              "http");
     (void)d_test_suite_describe(_suite,
                                 "HTTP's vocabulary and HTTP/1.1's parser and "
                                 "writer");

@@ -38,13 +38,13 @@ namespace
     D_CONSTEXPR
     bool every_tag()
     {
-        return ( _Pred<none_strategy_tag>::value   &&
-                 _Pred<locked_strategy_tag>::value &&
-                 _Pred<cow_strategy_tag>::value    &&
-                 _Pred<rcu_strategy_tag>::value    &&
-                 _Pred<atomic_strategy_tag>::value &&
-                 _Pred<hazard_strategy_tag>::value &&
-                 _Pred<hybrid_strategy_tag>::value );
+        return ( _Pred<DNoneStrategyTag>::value   &&
+                 _Pred<DLockedStrategyTag>::value &&
+                 _Pred<DCowStrategyTag>::value    &&
+                 _Pred<DRcuStrategyTag>::value    &&
+                 _Pred<DAtomicStrategyTag>::value &&
+                 _Pred<DHazardStrategyTag>::value &&
+                 _Pred<DHybridStrategyTag>::value );
     }
 
     // no_tag
@@ -54,13 +54,13 @@ namespace
     D_CONSTEXPR
     bool no_tag()
     {
-        return ( !_Pred<none_strategy_tag>::value   &&
-                 !_Pred<locked_strategy_tag>::value &&
-                 !_Pred<cow_strategy_tag>::value    &&
-                 !_Pred<rcu_strategy_tag>::value    &&
-                 !_Pred<atomic_strategy_tag>::value &&
-                 !_Pred<hazard_strategy_tag>::value &&
-                 !_Pred<hybrid_strategy_tag>::value );
+        return ( !_Pred<DNoneStrategyTag>::value   &&
+                 !_Pred<DLockedStrategyTag>::value &&
+                 !_Pred<DCowStrategyTag>::value    &&
+                 !_Pred<DRcuStrategyTag>::value    &&
+                 !_Pred<DAtomicStrategyTag>::value &&
+                 !_Pred<DHazardStrategyTag>::value &&
+                 !_Pred<DHybridStrategyTag>::value );
     }
 
     // is_one_byte
@@ -214,7 +214,7 @@ bool tests_tag_types_size_and_alignment()
     static_assert(one_byte, "a strategy tag must occupy exactly one byte");
 
     // the array consequence, observed rather than asserted
-    cow_strategy_tag tags[4];
+    DCowStrategyTag tags[4];
 
     return ( one_byte &&
              (sizeof(tags) == 4) );
@@ -302,13 +302,13 @@ bool tests_tag_types_are_aggregates()
 #endif
 
     // brace initialization, at every standard
-    const none_strategy_tag   n{};
-    const locked_strategy_tag l{};
-    const cow_strategy_tag    c{};
-    const rcu_strategy_tag    r{};
-    const atomic_strategy_tag a{};
-    const hazard_strategy_tag h{};
-    const hybrid_strategy_tag y{};
+    const DNoneStrategyTag   n{};
+    const DLockedStrategyTag l{};
+    const DCowStrategyTag    c{};
+    const DRcuStrategyTag    r{};
+    const DAtomicStrategyTag a{};
+    const DHazardStrategyTag h{};
+    const DHybridStrategyTag y{};
 
     const bool brace_initialized =
         ( (sizeof(n) == 1) &&
@@ -367,13 +367,13 @@ bool tests_tag_types_are_constexpr_friendly()
 {
     // the initializations ARE the assertion: a non-literal type could not
     // appear here at all
-    D_CONSTEXPR none_strategy_tag   n = make_tag<none_strategy_tag>();
-    D_CONSTEXPR locked_strategy_tag l = make_tag<locked_strategy_tag>();
-    D_CONSTEXPR cow_strategy_tag    c = make_tag<cow_strategy_tag>();
-    D_CONSTEXPR rcu_strategy_tag    r = make_tag<rcu_strategy_tag>();
-    D_CONSTEXPR atomic_strategy_tag a = make_tag<atomic_strategy_tag>();
-    D_CONSTEXPR hazard_strategy_tag h = make_tag<hazard_strategy_tag>();
-    D_CONSTEXPR hybrid_strategy_tag y = make_tag<hybrid_strategy_tag>();
+    D_CONSTEXPR DNoneStrategyTag   n = make_tag<DNoneStrategyTag>();
+    D_CONSTEXPR DLockedStrategyTag l = make_tag<DLockedStrategyTag>();
+    D_CONSTEXPR DCowStrategyTag    c = make_tag<DCowStrategyTag>();
+    D_CONSTEXPR DRcuStrategyTag    r = make_tag<DRcuStrategyTag>();
+    D_CONSTEXPR DAtomicStrategyTag a = make_tag<DAtomicStrategyTag>();
+    D_CONSTEXPR DHazardStrategyTag h = make_tag<DHazardStrategyTag>();
+    D_CONSTEXPR DHybridStrategyTag y = make_tag<DHybridStrategyTag>();
 
     const bool dispatches_at_runtime =
         ( (dispatch_on(n) == 0) &&
@@ -399,28 +399,28 @@ tests_tag_types_pass_by_value
 bool tests_tag_types_pass_by_value()
 {
     D_CONSTEXPR bool same_type_back =
-        ( std::is_same<decltype(round_trip(none_strategy_tag())),
-                       none_strategy_tag>::value   &&
-          std::is_same<decltype(round_trip(locked_strategy_tag())),
-                       locked_strategy_tag>::value &&
-          std::is_same<decltype(round_trip(cow_strategy_tag())),
-                       cow_strategy_tag>::value    &&
-          std::is_same<decltype(round_trip(rcu_strategy_tag())),
-                       rcu_strategy_tag>::value    &&
-          std::is_same<decltype(round_trip(atomic_strategy_tag())),
-                       atomic_strategy_tag>::value &&
-          std::is_same<decltype(round_trip(hazard_strategy_tag())),
-                       hazard_strategy_tag>::value &&
-          std::is_same<decltype(round_trip(hybrid_strategy_tag())),
-                       hybrid_strategy_tag>::value );
+        ( std::is_same<decltype(round_trip(DNoneStrategyTag())),
+                       DNoneStrategyTag>::value   &&
+          std::is_same<decltype(round_trip(DLockedStrategyTag())),
+                       DLockedStrategyTag>::value &&
+          std::is_same<decltype(round_trip(DCowStrategyTag())),
+                       DCowStrategyTag>::value    &&
+          std::is_same<decltype(round_trip(DRcuStrategyTag())),
+                       DRcuStrategyTag>::value    &&
+          std::is_same<decltype(round_trip(DAtomicStrategyTag())),
+                       DAtomicStrategyTag>::value &&
+          std::is_same<decltype(round_trip(DHazardStrategyTag())),
+                       DHazardStrategyTag>::value &&
+          std::is_same<decltype(round_trip(DHybridStrategyTag())),
+                       DHybridStrategyTag>::value );
 
     static_assert(same_type_back,
                   "a by-value round trip must preserve the tag's type");
 
     // and the value that comes back still selects the right overload
     const bool still_dispatches =
-        ( (dispatch_on(round_trip(rcu_strategy_tag()))    == 3) &&
-          (dispatch_on(round_trip(hybrid_strategy_tag())) == 6) );
+        ( (dispatch_on(round_trip(DRcuStrategyTag()))    == 3) &&
+          (dispatch_on(round_trip(DHybridStrategyTag())) == 6) );
 
     return (same_type_back && still_dispatches);
 }

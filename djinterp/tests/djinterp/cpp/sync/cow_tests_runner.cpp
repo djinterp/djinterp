@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  cow_tests_runner.cpp
 //   Entry point for the cow.hpp suite: registers every section's tests with
-//   report_builder, one module per section.
+//   DReportBuilder, one module per section.
 
 // djinterp
 #include "cow_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- cow.hpp Test Suite");
     rb.set_subtitle("sync : copy-on-write and immutable snapshots -- cow_ptr, "
@@ -64,7 +64,7 @@ int main()
     rb.run("including it twice is a no-op",            &tests_header_is_idempotent);
     rb.run("it CANNOT be included first (a bug)",      &tests_header_cannot_be_included_first);
     rb.run("its four djinterp dependencies are in",    &tests_header_pulls_its_dependencies);
-    rb.run("lock_guard is included but never used",    &tests_header_takes_lock_guard_but_never_uses_it);
+    rb.run("lock_guard is left out: cow names none of it", &tests_header_leaves_lock_guard_out);
     rb.run("its guards and C++11 gate are commented out", &tests_header_gates_are_commented_out);
     rb.run("it supplies <cstdint> and <mutex>",        &tests_header_provides_the_std_facilities);
     rb.run("public in djinterp, block in internal",    &tests_entities_live_in_the_djinterp_namespace);

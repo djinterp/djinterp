@@ -7,10 +7,13 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./str_interp_tests.h"                                  // d_tests_str_interp_error_string
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/str_interp.h"          // d_str_interp_error_string
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strcontains
 
 
 /******************************************************************************
@@ -31,7 +34,10 @@ d_tests_str_interp_error_string
   - ALLOCATION_FAILED string contains "allocation"
   - returns non-NULL for unknown/invalid error code
 */
-bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_error_string(
+    struct dj_test_suite* _suite
+)
 {
     const char*           s_success;
     const char*           s_null;
@@ -73,14 +79,14 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
                       (s_unknown != NULL) );
 
     // test 2: distinct strings (no two pointers are the same)
-    test_distinct = ( (s_success != s_null)       &&
-                      (s_success != s_buffer)     &&
-                      (s_success != s_not_found)  &&
-                      (s_success != s_too_many)   &&
-                      (s_success != s_alloc)      &&
-                      (s_null != s_buffer)        &&
-                      (s_null != s_not_found)     &&
-                      (s_null != s_too_many)      &&
+    test_distinct = ( (s_success != s_null)      &&
+                      (s_success != s_buffer)    &&
+                      (s_success != s_not_found) &&
+                      (s_success != s_too_many)  &&
+                      (s_success != s_alloc)     &&
+                      (s_null != s_buffer)       &&
+                      (s_null != s_not_found)    &&
+                      (s_null != s_too_many)     &&
                       (s_null != s_alloc) );
 
     // test 3: SUCCESS contains "success"
@@ -88,7 +94,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_success)
     {
         test_success_str = d_strcontains(s_success,
-                                         d_strnlen(s_success, 128),
+                                         d_strnlen(s_success,
+                                                   128),
                                          "success");
     }
 
@@ -97,7 +104,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_null)
     {
         test_null_str = d_strcontains(s_null,
-                                      d_strnlen(s_null, 128),
+                                      d_strnlen(s_null,
+                                                128),
                                       "null");
     }
 
@@ -106,7 +114,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_buffer)
     {
         test_buffer_str = d_strcontains(s_buffer,
-                                        d_strnlen(s_buffer, 128),
+                                        d_strnlen(s_buffer,
+                                                  128),
                                         "buffer");
     }
 
@@ -115,7 +124,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_not_found)
     {
         test_not_found_str = d_strcontains(s_not_found,
-                                           d_strnlen(s_not_found, 128),
+                                           d_strnlen(s_not_found,
+                                                     128),
                                            "not found");
     }
 
@@ -124,7 +134,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_too_many)
     {
         test_too_many_str = d_strcontains(s_too_many,
-                                          d_strnlen(s_too_many, 128),
+                                          d_strnlen(s_too_many,
+                                                    128),
                                           "too many");
     }
 
@@ -133,7 +144,8 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     if (s_alloc)
     {
         test_alloc_str = d_strcontains(s_alloc,
-                                       d_strnlen(s_alloc, 128),
+                                       d_strnlen(s_alloc,
+                                                 128),
                                        "allocation");
     }
 
@@ -141,11 +153,13 @@ bool d_tests_str_interp_error_string(struct dj_test_suite* _suite)
     test_unknown_str = false;
     if (s_unknown)
     {
-        test_unknown_str = (d_strnlen(s_unknown, 128) > 0);
+        test_unknown_str = (d_strnlen(s_unknown,
+                                      128) > 0);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_error_string");
+    d_test_suite_test(_suite,
+                      "d_str_interp_error_string");
 
     D_TEST_CHECK_MSG(_suite,
                      "not_null",
@@ -193,9 +207,13 @@ d_tests_str_interp_utility_all
   Tests the following:
   - d_str_interp_error_string
 */
-bool d_tests_str_interp_utility_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_utility_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Utility Functions");
+    d_test_suite_block(_suite,
+                       "Utility Functions");
 
     d_tests_str_interp_error_string(_suite);
 

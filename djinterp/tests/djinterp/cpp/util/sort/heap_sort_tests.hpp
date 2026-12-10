@@ -56,7 +56,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -208,9 +208,9 @@ bool tests_heap_sort_entry_pointer_iterators();
 // heap_sort_traits_block
 //   provider: the "traits" block of heap_sort_spec.
 inline
-dt::block_spec heap_sort_traits_block()
+dt::DBlockSpec heap_sort_traits_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "traits",
         "heap_sort_traits",
@@ -227,9 +227,9 @@ dt::block_spec heap_sort_traits_block()
 // heap_sort_sift_block
 //   provider: the "sift" block of heap_sort_spec.
 inline
-dt::block_spec heap_sort_sift_block()
+dt::DBlockSpec heap_sort_sift_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "sift",
         "heap_parent / heap_left_child / heap_larger_child / "
@@ -277,9 +277,9 @@ dt::block_spec heap_sort_sift_block()
 // heap_sort_apply_block
 //   provider: the "apply" block of heap_sort_spec.
 inline
-dt::block_spec heap_sort_apply_block()
+dt::DBlockSpec heap_sort_apply_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "apply",
         "internal::heap_sort_apply",
@@ -306,9 +306,9 @@ dt::block_spec heap_sort_apply_block()
 // heap_sort_entry_block
 //   provider: the "entry" block of heap_sort_spec.
 inline
-dt::block_spec heap_sort_entry_block()
+dt::DBlockSpec heap_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "heap_sort / heap_sort_ordered",
@@ -346,9 +346,9 @@ dt::block_spec heap_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // heap_sort_tests_runner.cpp.
 inline
-dt::module_spec heap_sort_spec()
+dt::DModuleSpec heap_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "heap_sort.hpp",
         "heap sort: the implicit-heap index arithmetic, the hole-moving "

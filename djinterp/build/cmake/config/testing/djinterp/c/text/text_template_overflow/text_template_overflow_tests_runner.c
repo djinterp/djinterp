@@ -14,6 +14,7 @@
 #include <stdio.h>  // fprintf, printf, stderr
 // djinterp
 #include "text_template_overflow_tests.h"  // d_tests_tt_overflow_all
+#include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 
 
 /*
@@ -32,7 +33,9 @@ main(
 
     d_test_suite_options_init(&options);
 
-    rc = d_test_suite_options_parse(&options, _argc, _argv);
+    rc = d_test_suite_options_parse(&options,
+                                    _argc,
+                                    _argv);
 
     if (rc != 0)
     {
@@ -43,17 +46,20 @@ main(
 
     if (!suite)
     {
-        fprintf(stderr, "fatal: could not create the test suite\n");
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(suite, &options);
+    d_test_suite_set_options(suite,
+                             &options);
     printf("== c/text/text_template overflow tests ==\n");
 
     d_tests_tt_overflow_all(suite);
 
-    rc = d_test_suite_run(suite, NULL);
+    rc = d_test_suite_run(suite,
+                          NULL);
     d_test_suite_free(suite);
 
     return rc;

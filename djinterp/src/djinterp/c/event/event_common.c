@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/event/event_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_common.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ factor` bounds the loop without the overflow `factor * factor` could hit. The
 search stops rather than wraps; when no prime at or above _n fits in a size_t
 the result is 0, which no caller can mistake for a bucket count.
 */
-size_t d_event_next_prime(
+size_t
+d_event_next_prime(
     size_t _n
 )
 {

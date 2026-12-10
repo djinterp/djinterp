@@ -264,7 +264,7 @@ bool tests_discipline_non_container()
     D_CCM_REL(DOrderRelation::greater,
               (discipline_relation<void, std_vector>::value));
     D_CCM_REL(DOrderRelation::greater,
-              (discipline_relation<fixtures::empty, DUniqueSeq>::value));
+              (discipline_relation<fixtures::DEmpty, DUniqueSeq>::value));
 
     // ...and the same statement backwards: the CONTAINER is the weaker
     D_CCM_REL(DOrderRelation::less,
@@ -296,7 +296,7 @@ bool tests_discipline_non_container()
     D_CCM_REL(DOrderRelation::equivalent,
               (discipline_relation<int, void>::value));
     D_CCM_REL(DOrderRelation::equivalent,
-              (discipline_relation<DNotAContainer, fixtures::empty>::value));
+              (discipline_relation<DNotAContainer, fixtures::DEmpty>::value));
 
     // WHAT SAVES IT, usually: a non-container cannot be traversed
     D_CCM_REL(DOrderRelation::less,

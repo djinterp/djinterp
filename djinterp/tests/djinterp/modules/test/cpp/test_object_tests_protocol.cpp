@@ -25,7 +25,7 @@ using namespace ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 // operator bool is non-explicit, so an object is implicitly bool-convertible
-static_assert(std::is_convertible<basic_test, bool>::value,
+static_assert(std::is_convertible<DBasicTest, bool>::value,
               "operator bool must be implicit");
 
 namespace
@@ -73,8 +73,8 @@ bool tests_object_bool_conversion()
 {
     bool ok = true;
 
-    basic_test pass(1, true);
-    basic_test fail(2, false);
+    DBasicTest pass(1, true);
+    DBasicTest fail(2, false);
 
     ok = D_TO_CHECK(static_cast<bool>(pass) == true)  && ok;
     ok = D_TO_CHECK(static_cast<bool>(fail) == false) && ok;
@@ -95,8 +95,8 @@ bool tests_object_bool_conversion()
     //   tracks status, because ruling 13 derives the verdict from it. Before
     // that ruling this read `== true`: the stored verdict survived a later
     // set_status. It no longer can.
-    basic_test t(1, true);
-    t.set_status(basic_test::status_failed);
+    DBasicTest t(1, true);
+    t.set_status(DBasicTest::status_failed);
     ok = D_TO_CHECK(static_cast<bool>(t) == false) && ok;
 
     return ok;
@@ -115,17 +115,17 @@ bool tests_object_status_result()
 {
     bool ok = true;
 
-    basic_test pass(1, true);
+    DBasicTest pass(1, true);
     ok = D_TO_CHECK(pass.result() == true)                      && ok;
-    ok = D_TO_CHECK(pass.status() == basic_test::status_passed) && ok;
+    ok = D_TO_CHECK(pass.status() == DBasicTest::status_passed) && ok;
 
-    basic_test fail(2, false);
+    DBasicTest fail(2, false);
     ok = D_TO_CHECK(fail.result() == false)                     && ok;
-    ok = D_TO_CHECK(fail.status() == basic_test::status_failed) && ok;
+    ok = D_TO_CHECK(fail.status() == DBasicTest::status_failed) && ok;
 
-    basic_test def;
+    DBasicTest def;
     ok = D_TO_CHECK(def.result() == false)                       && ok;
-    ok = D_TO_CHECK(def.status() == basic_test::status_pending)  && ok;
+    ok = D_TO_CHECK(def.status() == DBasicTest::status_pending)  && ok;
 
     return ok;
 }
@@ -143,7 +143,7 @@ bool tests_object_passed_failed()
 {
     bool ok = true;
 
-    basic_test t(1, true);  // passed
+    DBasicTest t(1, true);  // passed
     ok = D_TO_CHECK(t.passed() == true)  && ok;
     ok = D_TO_CHECK(t.failed() == false) && ok;
 
@@ -155,11 +155,11 @@ bool tests_object_passed_failed()
     ok = D_TO_CHECK(t.passed() == false) && ok;
     ok = D_TO_CHECK(t.failed() == false) && ok;
 
-    t.set_status(basic_test::status_pending);   // pending
+    t.set_status(DBasicTest::status_pending);   // pending
     ok = D_TO_CHECK(t.passed() == false) && ok;
     ok = D_TO_CHECK(t.failed() == false) && ok;
 
-    t.set_status(basic_test::status_error);     // error
+    t.set_status(DBasicTest::status_error);     // error
     ok = D_TO_CHECK(t.passed() == false) && ok;
     ok = D_TO_CHECK(t.failed() == false) && ok;
 
@@ -178,11 +178,11 @@ bool tests_object_type_id()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(basic_test(0).type_id()         == 0)         && ok;
-    ok = D_TO_CHECK(basic_test(123).type_id()       == 123)       && ok;
-    ok = D_TO_CHECK(basic_test(-7).type_id()        == -7)        && ok;
-    ok = D_TO_CHECK(basic_test(INT32_MIN).type_id() == INT32_MIN) && ok;
-    ok = D_TO_CHECK(basic_test(INT32_MAX).type_id() == INT32_MAX) && ok;
+    ok = D_TO_CHECK(DBasicTest(0).type_id()         == 0)         && ok;
+    ok = D_TO_CHECK(DBasicTest(123).type_id()       == 123)       && ok;
+    ok = D_TO_CHECK(DBasicTest(-7).type_id()        == -7)        && ok;
+    ok = D_TO_CHECK(DBasicTest(INT32_MIN).type_id() == INT32_MIN) && ok;
+    ok = D_TO_CHECK(DBasicTest(INT32_MAX).type_id() == INT32_MAX) && ok;
 
     return ok;
 }
@@ -201,7 +201,7 @@ bool tests_object_callable_query()
 {
     bool ok = true;
 
-    basic_test t(1, true);
+    DBasicTest t(1, true);
     ok = D_TO_CHECK(t.callable_id() == k_no_callable) && ok;
     ok = D_TO_CHECK(t.has_callable() == false)        && ok;
 

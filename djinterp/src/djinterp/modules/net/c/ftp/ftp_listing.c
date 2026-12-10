@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -18,13 +18,13 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_chomp
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"       // dj_ftp_time
-#include "./ftp_internal.h"                                  // text helpers
-#include "./ftp_listing_internal.h"                          // listing helpers
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_chomp
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // dj_ftp_time
+#include "./ftp_internal.h"                                     // text helpers
+#include "./ftp_listing_internal.h"  // listing helpers
 
 
 //==============================================================================
@@ -35,7 +35,8 @@
 d_ftp_internal_skip_blanks
   The first position at or after `_position` holding no blank.
 */
-size_t d_ftp_internal_skip_blanks(
+size_t
+d_ftp_internal_skip_blanks(
     struct dj_pack_text _line,
     size_t              _position
 )
@@ -56,7 +57,8 @@ size_t d_ftp_internal_skip_blanks(
 d_ftp_internal_token_end
   The first blank position at or after `_position`, or the end.
 */
-size_t d_ftp_internal_token_end(
+size_t
+d_ftp_internal_token_end(
     struct dj_pack_text _line,
     size_t              _position
 )
@@ -77,7 +79,8 @@ size_t d_ftp_internal_token_end(
 d_ftp_internal_span_at
   The span from `_start` to `_end` within a line.
 */
-struct dj_pack_text d_ftp_internal_span_at(
+struct dj_pack_text
+d_ftp_internal_span_at(
     struct dj_pack_text _line,
     size_t              _start,
     size_t              _end
@@ -93,7 +96,8 @@ d_ftp_internal_read_clock
   Reads "H:MM" or "HH:MM" into the time of day; writes nothing on
 failure.
 */
-bool d_ftp_internal_read_clock(
+bool
+d_ftp_internal_read_clock(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )
@@ -203,8 +207,8 @@ dialect, detecting it first when asked to.
 */
 enum dj_ftp_line_result
 d_ftp_listing_parse(
-    const char*               _line,
-    size_t                    _length,
+    const char*                _line,
+    size_t                     _length,
     enum dj_ftp_listing_format _format,
     const struct dj_ftp_time*  _now,
     struct dj_ftp_entry*       _out

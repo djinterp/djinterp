@@ -91,7 +91,7 @@ IV.   TEST DECLARATIONS
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_suite
 #endif
 
@@ -297,13 +297,13 @@ struct is_int : std::is_same<_Type, int>
 };
 
 // is_the_incomplete_fixture
-//   trait: true only for fixtures::incomplete.  Used to prove that the
+//   trait: true only for fixtures::DIncomplete.  Used to prove that the
 // _COMPLETE hostile lists really are the full lists MINUS that one fixture,
 // rather than merely shorter.  std::is_same never requires a complete type, so
 // this is askable of the fixture it is about.
 template<typename _Type>
 struct is_the_incomplete_fixture
-    : std::is_same<_Type, fixtures::incomplete>
+    : std::is_same<_Type, fixtures::DIncomplete>
 {
 };
 
@@ -744,8 +744,8 @@ D_TEST_EXPR_PROBE(p_default_expr, Type())
 D_TEST_CONSTEXPR_PROBE(p_default_ce, Type())
 
 // p_literal_expr / p_literal_ce
-//   probes: the same pair over an int-taking constructor, for fixtures::literal
-// and for DRuntimeValued.
+//   probes: the same pair over an int-taking constructor, for
+// fixtures::DLiteral and for DRuntimeValued.
 D_TEST_EXPR_PROBE(p_literal_expr, Type(7).value)
 D_TEST_CONSTEXPR_PROBE(p_literal_ce, Type(7).value)
 
@@ -758,8 +758,8 @@ D_TEST_CONSTEXPR_PROBE(p_sizeof_ce, sizeof(Type))
 
 // p_convertible_to_size
 //   probe: an expression that succeeds by CONVERSION rather than by member
-// lookup.  fixtures::greedy satisfies it and satisfies no member-shaped probe -
-// which is the separation that fixture exists to make.
+// lookup.  fixtures::DGreedy satisfies it and satisfies no member-shaped
+// probe - which is the separation that fixture exists to make.
 D_TEST_EXPR_PROBE(p_convertible_to_size,
                   static_cast<std::size_t>(std::declval<const Type&>()))
 
@@ -985,21 +985,21 @@ bool tests_declare_subsumes_shape();
 
 #ifdef DTEST_SPEC_MODE
 
-// dt: spec mode reaches module_spec / block_spec / test_spec through it.
+// dt: spec mode reaches DModuleSpec / DBlockSpec / DTestSpec through it.
 namespace dt = ::djinterp::test;
 
 // traits_spec
-//   function: the module_spec provider the umbrella runner hands to run_suite.
+//   function: the DModuleSpec provider the umbrella runner hands to run_suite.
 inline
-dt::module_spec traits_spec()
+dt::DModuleSpec traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_traits",
         "The trait-detection toolkit test_traits.hpp provides: member/type and "
         "expression probes, type-set quantifiers, bool-trait shape checks, "
         "cv-ref agreement, hostile fixtures, and the C++20 concept layer.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "probe declarators",
                 "Declaring detection probes and where they may be declared.",
                 {
@@ -1031,7 +1031,7 @@ dt::module_spec traits_spec()
                       &tests_probe_scope },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "reading a probe",
                 "Reading a probe: value companions, nothrow, value-category "
                 "yields, validity.",
@@ -1061,7 +1061,7 @@ dt::module_spec traits_spec()
                       &tests_reading_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "type-set quantifiers",
                 "Quantifying a trait over a type pack: count, all/any/none, "
                 "binding, short-circuit.",
@@ -1098,7 +1098,7 @@ dt::module_spec traits_spec()
                       &tests_quantifier_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "trait shape",
                 "Bool-trait shape: what counts as a bool trait, sinks, "
                 "predicates, well-formedness.",
@@ -1130,7 +1130,7 @@ dt::module_spec traits_spec()
                       &tests_shape_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cv-ref agreement",
                 "cv/ref handling: the disagreement report, its accessors, "
                 "invariance and tracking.",
@@ -1158,7 +1158,7 @@ dt::module_spec traits_spec()
                       &tests_cvref_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fixtures",
                 "Hostile fixtures engineered to break naive detection.",
                 {
@@ -1201,7 +1201,7 @@ dt::module_spec traits_spec()
                       &tests_hostile_list_complete },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "build-time pins",
                 "Compile-time pins fixing the toolkit's guarantees "
                 "at build time.",
@@ -1212,7 +1212,7 @@ dt::module_spec traits_spec()
                 }
             },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concept layer",
                 "The C++20 concept layer: trait/concept agreement and concept "
                 "subsumption.",

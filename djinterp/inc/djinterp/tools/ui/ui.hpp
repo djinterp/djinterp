@@ -17,9 +17,9 @@
 * ----------
 *   Include this one header for the module, `#include
 * <djinterp/tools/ui/ui.hpp>`, and name its parts as djinterp::ui::... .
-* Everything runs one pipeline: a state_source (state.hpp, or visit_source) is
-* mapped by a lens (slice_lens, heatmap_lens) under a config into a scene for
-* one frame; project_scene or layout_field turns the scene into a draw_list for
+* Everything runs one pipeline: a DStateSource (state.hpp, or DVisitSource) is
+* mapped by a lens (DSliceLens, DHeatmapLens) under a config into a scene for
+* one frame; project_scene or layout_field turns the scene into a DDrawList for
 * any 2D backend, and to_svg or field_svg writes one to a file. visualization
 * holds the three together for a frontend.
 *   The ImGui frontend is not included: include /inc/ui/frontends/imgui.hpp
@@ -55,7 +55,7 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp [ui]
-#include "./types.hpp"                 // scalar, colours, the shared types
+#include "./types.hpp"                 // DScalar, colours, the shared types
 #include "./colormap.hpp"              // colour ramps over [0, 1]
 #include "./state.hpp"                 // the state space and its sources
 #include "./config.hpp"                // a visualization's configuration

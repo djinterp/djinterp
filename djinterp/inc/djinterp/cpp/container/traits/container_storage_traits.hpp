@@ -68,12 +68,12 @@
 *   STORAGE IS NOT THE MEMORY STRATEGY.  This header classifies a container's
 * siting only. Whether that siting CONSTRAINS the container's memory strategy
 * -
-* the allocator discipline, and the memory layer's richer storage_kind that
+* the allocator discipline, and the memory layer's richer DStorageKind that
 * splits dynamic into runtime-fixed (`fixed_storage`) versus growable - is the
 * business of the memory-strategy traits, the next layer to reconcile onto
 * this
 * axis.  This module deliberately does NOT include or redefine that layer's
-* storage_kind, so it composes with memory_strategy_traits.hpp without the
+* DStorageKind, so it composes with memory_strategy_traits.hpp without the
 * redefinition clash the old container_storage_traits.hpp incurred.
 *
 *   PORTABILITY:

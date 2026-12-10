@@ -8,7 +8,7 @@
 * counterpart).  Each like-group semantic section of the module maps to one
 * .cpp translation unit, which defines its `bool()` test predicates and packages
 * them into a block via the block-provider declared here.  The runner
-* (interpolate_tests_runner.cpp) assembles the blocks into a module_spec and
+* (interpolate_tests_runner.cpp) assembles the blocks into a DModuleSpec and
 * hands it to run_module.
 *
 *     interpolate_tests_piece.cpp       -> piece_block         (I)
@@ -59,7 +59,7 @@
 #include <vector>
 // djinterp
 #include <djinterp/cpp/functional/interpolate.hpp>
-// DTest framework (spec model: module_spec / block_spec / test_spec + run_module)
+// DTest framework (spec model: DModuleSpec / DBlockSpec / DTestSpec + run_module)
 #include <djinterp/modules/test/cpp/test_common.hpp>
 #include <djinterp/modules/test/cpp/test_handler.hpp>
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
@@ -247,20 +247,20 @@ struct DRecordingSink
 //   below the tier a section needs)
 // ---------------------------------------------------------------------------
 
-dt::block_spec piece_block();        // I.    scan-event vocabulary
-dt::block_spec brace_block();        // II.i  DBraceScanner
-dt::block_spec sigil_block();        // II.ii DSigilScanner
-dt::block_spec replay_block();       // II.iii DReplayScanner
-dt::block_spec resolution_block();   // III.i resolution + or_else + factories
-dt::block_spec resolvers_block();    // III.  empty / map / lookup resolvers
-dt::block_spec composition_block();  // III.  chain / when composition
-dt::block_spec sink_block();         // IV.   DInterpStringSink
-dt::block_spec engine_block();       // V.    interpolate_into
-dt::block_spec recursive_block();    // VI.   recursive expansion
-dt::block_spec builder_block();      // VII.  the lazy interpolation functor
-dt::block_spec prepared_block();     // VIII. DPreparedInterpolation
-dt::block_spec concepts_block();     // IX.   concepts (C++20)
-dt::block_spec parity_block();       // X.    parity with the C kernel
+dt::DBlockSpec piece_block();        // I.    scan-event vocabulary
+dt::DBlockSpec brace_block();        // II.i  DBraceScanner
+dt::DBlockSpec sigil_block();        // II.ii DSigilScanner
+dt::DBlockSpec replay_block();       // II.iii DReplayScanner
+dt::DBlockSpec resolution_block();   // III.i resolution + or_else + factories
+dt::DBlockSpec resolvers_block();    // III.  empty / map / lookup resolvers
+dt::DBlockSpec composition_block();  // III.  chain / when composition
+dt::DBlockSpec sink_block();         // IV.   DInterpStringSink
+dt::DBlockSpec engine_block();       // V.    interpolate_into
+dt::DBlockSpec recursive_block();    // VI.   recursive expansion
+dt::DBlockSpec builder_block();      // VII.  the lazy interpolation functor
+dt::DBlockSpec prepared_block();     // VIII. DPreparedInterpolation
+dt::DBlockSpec concepts_block();     // IX.   concepts (C++20)
+dt::DBlockSpec parity_block();       // X.    parity with the C kernel
 
 
 NS_END  // testing

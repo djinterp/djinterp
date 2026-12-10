@@ -11,7 +11,7 @@
 *       predicates it owns.
 *
 *     - spec-provider face (DTEST_SPEC_MODE defined): the above PLUS
-*       mediator_spec(), which assembles the module_spec the runner hands to
+*       mediator_spec(), which assembles the DModuleSpec the runner hands to
 *       run_module.  Only the runner defines DTEST_SPEC_MODE, so mediator_spec()
 *       is compiled exactly once and the section TUs contribute only bodies.
 *
@@ -41,7 +41,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/mediator/mediator.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module (full-from-inc)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUG NOTES (mediator.hpp, as shipped)                     ///
@@ -212,16 +212,16 @@ bool tests_constrained_connect();
 #ifdef DTEST_SPEC_MODE
 
 // mediator_spec
-//   function: assembles the module_spec for the mediator suite - one block per
+//   function: assembles the DModuleSpec for the mediator suite - one block per
 // semantic section of mediator.hpp, one test per tests_* predicate.  Compiled
 // only in the runner TU (the sole definer of DTEST_SPEC_MODE); the section TUs
 // supply the predicate bodies these entries point at.
 inline
-::djinterp::test::module_spec mediator_spec()
+::djinterp::test::DModuleSpec mediator_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "mediator";
     m.descriptor =
@@ -230,11 +230,11 @@ inline
         "named-channel signal hub, the CRTP static mediator, the dispatch "
         "policies, the convenience factories, and the C++20 concept surface.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "configuration & mediator traits",
             "feature gates and the SFINAE protocol-detection traits.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "feature gates",
                   "D_MEDIATOR_HAS_* track the language level.",
                   &tests_feature_gates },
@@ -259,10 +259,10 @@ inline
                 { "mediator_capability",
                   "aggregate conformance struct.",
                   &tests_mediator_capability } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "classic mediator",
             "virtual mediator_base / colleague_base / concrete_mediator.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "colleague_id type",
                   "opaque id alias is size_t.",
                   &tests_colleague_id_type },
@@ -281,9 +281,9 @@ inline
                 { "colleague send unbound",
                   "send() with no mediator is a no-op.",
                   &tests_colleague_send_no_mediator } } },
-        dt::block_spec{ "event bus",
+        dt::DBlockSpec{ "event bus",
                         "type-indexed publish/subscribe over re_std::any.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "subscription_id type",
                               "opaque token alias is size_t.",
                               &tests_subscription_token_type },
@@ -317,10 +317,10 @@ inline
                             { "clear",
                               "clear removes every handler.",
                               &tests_event_bus_clear } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "variant event bus",
             "closed-set std::variant bus (C++17+).",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "subscribe + publish",
                   "typed handler fires for its alternative.",
                   &tests_variant_bus_subscribe_publish },
@@ -339,9 +339,9 @@ inline
                 { "clear",
                   "clear removes every handler.",
                   &tests_variant_bus_clear } } },
-        dt::block_spec{ "signal hub",
+        dt::DBlockSpec{ "signal hub",
                         "named-channel multicast over re_std::any.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "signal_id type",
                               "channel id alias is std::string.",
                               &tests_signal_id_type },
@@ -378,9 +378,9 @@ inline
                             { "clear",
                               "clear removes every slot.",
                               &tests_signal_hub_clear } } },
-        dt::block_spec{ "static mediator (CRTP)",
+        dt::DBlockSpec{ "static mediator (CRTP)",
                         "compile-time colleague set; zero virtual dispatch.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "static_colleague defaults",
                               "default mediator pointer is null.",
                               &tests_static_colleague_defaults },
@@ -399,9 +399,9 @@ inline
                             { "send unbound",
                               "send() with no mediator is a no-op.",
                               &tests_static_colleague_send_no_mediator } } },
-        dt::block_spec{ "dispatch policies",
+        dt::DBlockSpec{ "dispatch policies",
                         "broadcast / targeted / filtered routing strategies.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "broadcast_policy",
                               "delivers to every handler.",
                               &tests_broadcast_policy },
@@ -411,10 +411,10 @@ inline
                             { "filtered_policy",
                               "delivers only if the event passes.",
                               &tests_filtered_policy } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "factories & concept-constrained interfaces",
             "make_* helpers (C++14+) and the C++20 concept surface.",
-            std::vector<dt::test_spec>{ { "make_event_bus",
+            std::vector<dt::DTestSpec>{ { "make_event_bus",
                                           "factory yields a usable event bus.",
                                           &tests_make_event_bus },
                                         { "make_signal_hub",

@@ -40,6 +40,7 @@
 
 #if RE_STD_HAS_INT64
 
+// djinterp
 #include "../../../../../inc/djinterp/c/option/option_env.h"           // frames
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // registry
 
@@ -56,7 +57,10 @@
 // dj_internal_cli_settings_storage
 //   struct: the djin's storage: a binding per source for each of its few
 // variables, and the text their values take.
-D_OPTION_ENV_DECLARE(dj_internal_cli_settings_storage, 32u, 8u, 2048u);
+D_OPTION_ENV_DECLARE(dj_internal_cli_settings_storage,
+                     32u,
+                     8u,
+                     2048u);
 
 // D_INTERNAL_CLI_PLUGIN_REFUSED
 //   constant: the sources the plugin rows refuse. None where the caller may
@@ -109,10 +113,17 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
 #if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
     #define D_INTERNAL_CLI_SETTINGS_PRIVILEGED_ROW(_refused)                   \
         , D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_BOOL,                    \
-                                    "privileged_refuse", NULL, 0u, NULL, 0u,   \
+                                    "privileged_refuse",                       \
+                                    NULL,                                      \
+                                    0u,                                        \
+                                    NULL,                                      \
+                                    0u,                                        \
                                     NULL,                                      \
                                     (D_CFG_CLI_PRIVILEGED_REFUSE != 0) ? 1 : 0,\
-                                    INT64_MIN, INT64_MAX, 0.0, NULL,           \
+                                    INT64_MIN,                                 \
+                                    INT64_MAX,                                 \
+                                    0.0,                                       \
+                                    NULL,                                      \
                                     "D_CFG_CLI_PRIVILEGED_REFUSE",             \
                                     "whether a run with privileges its "       \
                                     "caller lacks refuses the caller the "     \
@@ -127,17 +138,26 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
 // rows refusing `_plugins`, and `cli.privileged_refuse` `_privileged`.
 #define D_INTERNAL_CLI_SETTINGS_ROWS(_plugins, _privileged)                    \
 {                                                                              \
-    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT, "plugin_search", NULL,   \
-                              0u, NULL, 0u, D_CFG_CLI_PLUGIN_SEARCH, 0,        \
-                              INT64_MIN, INT64_MAX, 0.0, NULL,                 \
+    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT,                          \
+                              "plugin_search",                                 \
+                              NULL,                                            \
+                              0u,                                              \
+                              NULL,                                            \
+                              0u,                                              \
+                              D_CFG_CLI_PLUGIN_SEARCH,                         \
+                              0,                                               \
+                              INT64_MIN,                                       \
+                              INT64_MAX,                                       \
+                              0.0,                                             \
+                              NULL,                                            \
                               "D_CFG_CLI_PLUGIN_SEARCH",                       \
                               "the directories a command's module is looked "  \
                               "for in, after the run's and plugin_path's",     \
                               (_plugins)),                                     \
     D_OPTION_ENV_BOOL_KNOB("plugin_strict_version",                            \
                            D_CFG_CLI_PLUGIN_STRICT_VERSION,                    \
-                           "whether a module of another version of the "      \
-                           "program is refused, or loaded with a warning"),   \
+                           "whether a module of another version of the "       \
+                           "program is refused, or loaded with a warning"),    \
     D_OPTION_ENV_CHOICE_KNOB("unknown_settings",                               \
                              d_internal_cli_settings_unknown_names,            \
                              D_CFG_CLI_UNKNOWN_SETTINGS,                       \
@@ -153,13 +173,21 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
     D_OPTION_ENV_CHOICE_KNOB("unknown_djin",                                   \
                              d_internal_cli_settings_djin_names,               \
                              D_CFG_CLI_UNKNOWN_DJIN,                           \
-                             "how a name for a djin not registered here is "  \
+                             "how a name for a djin not registered here is "   \
                              "told: by the registry's reason, or by the "      \
                              "kit's lookup of its first part"),                \
-    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_BOOL, "settings_sections",     \
-                              NULL, 0u, NULL, 0u, NULL,                        \
+    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_BOOL,                          \
+                              "settings_sections",                             \
+                              NULL,                                            \
+                              0u,                                              \
+                              NULL,                                            \
+                              0u,                                              \
+                              NULL,                                            \
                               (D_CFG_CLI_SETTINGS_SECTIONS != 0) ? 1 : 0,      \
-                              INT64_MIN, INT64_MAX, 0.0, NULL,                 \
+                              INT64_MIN,                                       \
+                              INT64_MAX,                                       \
+                              0.0,                                             \
+                              NULL,                                            \
                               "D_CFG_CLI_SETTINGS_SECTIONS",                   \
                               "whether the user's file is read in sections, "  \
                               "[PROGRAM] the lines for one program alone",     \
@@ -174,7 +202,8 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
 // trusts the caller with them. In either privileged run only the program
 // sets `cli.privileged_refuse`.
 static const struct dj_option_env_var d_internal_cli_settings_rows[] =
-    D_INTERNAL_CLI_SETTINGS_ROWS(D_INTERNAL_CLI_PLUGIN_REFUSED, 0u);
+    D_INTERNAL_CLI_SETTINGS_ROWS(D_INTERNAL_CLI_PLUGIN_REFUSED,
+                                 0u);
 
 static const struct dj_option_env_var d_internal_cli_settings_rows_closed[] =
     D_INTERNAL_CLI_SETTINGS_ROWS(D_OPTION_ENV_REFUSES_CALLER,
@@ -195,9 +224,19 @@ static const struct dj_option_env_var d_internal_cli_settings_rows_trusted[] =
 // PROGRAM_PLUGIN_PATH: directories looked in before the build's, refusing
 // `_refused`.
 #define D_INTERNAL_CLI_SETTINGS_PATH_ROW(_refused)                             \
-    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT, "plugin_path", NULL, 0u, \
-                              NULL, 0u, NULL, 0, INT64_MIN, INT64_MAX, 0.0,    \
-                              NULL, NULL,                                      \
+    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT,                          \
+                              "plugin_path",                                   \
+                              NULL,                                            \
+                              0u,                                              \
+                              NULL,                                            \
+                              0u,                                              \
+                              NULL,                                            \
+                              0,                                               \
+                              INT64_MIN,                                       \
+                              INT64_MAX,                                       \
+                              0.0,                                             \
+                              NULL,                                            \
+                              NULL,                                            \
                               "the directories a command's module is looked "  \
                               "for in first, separated as PATH separates "     \
                               "them",                                          \
@@ -275,12 +314,22 @@ static char   d_internal_cli_settings_refused_argument[
                   D_INTERNAL_CLI_SETTINGS_ROOM];
 static size_t d_internal_cli_settings_refused_size;
 
-/*
-d_internal_cli_settings_hold_both
-  A note kept for d_cli_settings_report, as each way of telling an unknown
-djin reads it; past the room, counted.
-*/
-static void
+/**
+ * @brief Holds a note for d_cli_settings_report, as each way of telling an
+ *        unknown djin reads it.
+ *
+ * @param[in] _kind         what the note is about, told by the registry's
+ *                          reason.
+ * @param[in] _kind_lookup  what it is about, told by looking the djin up.
+ * @param[in] _line         the file's line it is on; 0 for none.
+ * @param[in] _text         the note, told the first way.
+ * @param[in] _text_lookup  the note, told the second.
+ *
+ * Past the room, D_INTERNAL_CLI_SETTINGS_HELD notes, a note is counted, not
+ * kept.
+ */
+static
+void
 d_internal_cli_settings_hold_both(
     int         _kind,
     int         _kind_lookup,
@@ -289,8 +338,7 @@ d_internal_cli_settings_hold_both(
     const char* _text_lookup
 )
 {
-    struct dj_internal_cli_settings_note* note;
-
+    // past the room: counted, not kept
     if (d_internal_cli_settings_count >= D_INTERNAL_CLI_SETTINGS_HELD)
     {
         ++d_internal_cli_settings_past;
@@ -298,30 +346,45 @@ d_internal_cli_settings_hold_both(
         return;
     }
 
-    note          = &d_internal_cli_settings_notes[
-                        d_internal_cli_settings_count];
+    struct dj_internal_cli_settings_note* const note =
+        &d_internal_cli_settings_notes[d_internal_cli_settings_count];
     note->kind[0] = _kind;
     note->kind[1] = _kind_lookup;
     note->line    = _line;
-    (void)snprintf(note->text[0], sizeof(note->text[0]), "%s", _text);
-    (void)snprintf(note->text[1], sizeof(note->text[1]), "%s", _text_lookup);
+    (void)snprintf(note->text[0],
+                   sizeof(note->text[0]),
+                   "%s",
+                   _text);
+    (void)snprintf(note->text[1],
+                   sizeof(note->text[1]),
+                   "%s",
+                   _text_lookup);
     ++d_internal_cli_settings_count;
 
     return;
 }
 
-/*
-d_internal_cli_settings_hold
-  A note either way of telling an unknown djin reads alike.
-*/
-static void
+/**
+ * @brief Holds a note either way of telling an unknown djin reads alike.
+ *
+ * @param[in] _kind  what the note is about, a dj_internal_cli_settings_kind
+ *                   value.
+ * @param[in] _line  the file's line it is on; 0 for none.
+ * @param[in] _text  the note.
+ */
+static
+void
 d_internal_cli_settings_hold(
     int         _kind,
     long        _line,
     const char* _text
 )
 {
-    d_internal_cli_settings_hold_both(_kind, _kind, _line, _text, _text);
+    d_internal_cli_settings_hold_both(_kind,
+                                      _kind,
+                                      _line,
+                                      _text,
+                                      _text);
 
     return;
 }
@@ -332,15 +395,18 @@ d_internal_cli_settings_refusing
 program's say, where it gave one and the build declares the setting; else
 the knob.
 */
-static bool
+static
+bool
 d_internal_cli_settings_refusing(void)
 {
 #if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
+    // the program said refuse
     if (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE)
     {
         return true;
     }
 
+    // the program said trust
     if (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)
     {
         return false;
@@ -355,10 +421,10 @@ d_cli_settings_djin
   Made at the first call: the frame over its storage, named, the rows the
 run calls for declared (cfg_cli.h, 1.6).
 */
-struct dj_option_env* d_cli_settings_djin(void)
+struct dj_option_env*
+d_cli_settings_djin(void)
 {
-    const struct dj_option_env_var* rows = d_internal_cli_settings_rows;
-
+    // made already
     if (d_internal_cli_settings_made)
     {
         return &d_internal_cli_settings_frame;
@@ -370,6 +436,9 @@ struct dj_option_env* d_cli_settings_djin(void)
           ( (d_internal_cli_settings_privileged) &&
             (d_internal_cli_settings_refusing()) ) );
 
+    const struct dj_option_env_var* rows = d_internal_cli_settings_rows;
+
+    // a privileged run's rows, as it refuses the caller or trusts
     if (d_internal_cli_settings_privileged)
     {
         rows = (d_internal_cli_settings_refusing())
@@ -377,14 +446,16 @@ struct dj_option_env* d_cli_settings_djin(void)
                : d_internal_cli_settings_rows_trusted;
     }
 
-    memset(&d_internal_cli_settings_room, 0,
+    memset(&d_internal_cli_settings_room,
+           0,
            sizeof(d_internal_cli_settings_room));
     d_internal_cli_settings_made =
         ( (D_OPTION_ENV_VIEW(&d_internal_cli_settings_frame,
                              d_internal_cli_settings_room).is_ok) &&
           (d_option_env_set_name(&d_internal_cli_settings_frame,
-                                 "cli").is_ok) &&
-          (d_option_env_declare_all(&d_internal_cli_settings_frame, rows,
+                                 "cli").is_ok)                    &&
+          (d_option_env_declare_all(&d_internal_cli_settings_frame,
+                                    rows,
                                     D_INTERNAL_CLI_SETTINGS_ROW_COUNT)
                .is_ok) );
 
@@ -397,10 +468,12 @@ struct dj_option_env* d_cli_settings_djin(void)
 d_cli_settings_privileged
   Kept until the djin is made, which reads it; too late after.
 */
-bool d_cli_settings_privileged(
+bool
+d_cli_settings_privileged(
     int _say
 )
 {
+    // too late, or a say this build does not declare
     if ( (d_internal_cli_settings_made) ||
          ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 0) &&
            (_say != (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT) ) )
@@ -421,26 +494,32 @@ bool d_cli_settings_privileged(
 d_cli_settings_closed
   The build's knob, or a privileged run that refuses the caller.
 */
-bool d_cli_settings_closed(void)
+bool
+d_cli_settings_closed(void)
 {
     (void)d_cli_settings_djin();
 
     return d_internal_cli_settings_closed;
 }
 
-
 //==============================================================================
 // 2.  WHAT WENT WRONG
 //==============================================================================
 
-/*
-d_internal_cli_settings_reason
-  Why the registry's check refuses `_name` given `_value` from `_source`
-(D_OPTION_ENV_REASON_*): FRAME for a dotted name whose first part names no
-djin, and that the root takes neither as a name nor as a scope; NONE where
-the check passes.
-*/
-static int32_t
+/**
+ * @brief Asks the registry's check why it refuses a setting given a value from
+ *        a source.
+ *
+ * @param[in] _name    the setting's full name.
+ * @param[in] _size    its length.
+ * @param[in] _value   the value.
+ * @param[in] _source  the source, a D_OPTION_ENV_SOURCE_ value.
+ * @return a D_OPTION_ENV_REASON_ value: FRAME for a dotted name whose first
+ *         part names no djin, and that the root takes neither as a name nor as
+ *         a scope; NONE where the check passes.
+ */
+static
+int32_t
 d_internal_cli_settings_reason(
     const char* _name,
     size_t      _size,
@@ -448,19 +527,29 @@ d_internal_cli_settings_reason(
     int32_t     _source
 )
 {
-    struct dj_option_env_checked checked;
-    struct dj_option_result      result;
+    struct dj_option_env_checked checked = {0};
 
-    memset(&checked, 0, sizeof(checked));
+    memset(&checked,
+           0,
+           sizeof(checked));
     checked.size   = (uint32_t)sizeof(checked);
     checked.reason = (int32_t)D_OPTION_ENV_REASON_NONE;
 
+    struct dj_option_result result = {0};
+
+    // no name, or one the check passes
     if ( (_name == NULL) ||
          (d_option_env_registry_check_from(
-              d_option_env_registry(), _name, _size,
+              d_option_env_registry(),
+              _name,
+              _size,
               (_value != NULL) ? _value : "",
               (_value != NULL) ? strlen(_value) : 0u,
-              _source, NULL, 0u, &result, &checked) != (size_t)-1) )
+              _source,
+              NULL,
+              0u,
+              &result,
+              &checked) != (size_t)-1) )
     {
         return (int32_t)D_OPTION_ENV_REASON_NONE;
     }
@@ -473,7 +562,8 @@ d_internal_cli_settings_choice_of
   A choice of the kit's djin, by name: `_fallback`, its knob, before the
 settings are started or where the djin has no such row.
 */
-static int64_t
+static
+int64_t
 d_internal_cli_settings_choice_of(
     const char* _name,
     int64_t     _fallback
@@ -484,20 +574,26 @@ d_internal_cli_settings_flag
   A bool of the kit's djin, by name: `_fallback`, its knob, before the
 settings are started or where the djin has no such row.
 */
-static bool
+static
+bool
 d_internal_cli_settings_flag(
     const char* _name,
     bool        _fallback
 );
 
-/*
-d_internal_cli_settings_foreign
-  Whether `_name` (of `_size` bytes) names a djin not registered here, as
-`_way` tells it (cfg_cli.h, 1.5.3): the registry's reason FRAME; or no djin
-here having its first part. A name with no '.' names a root setting, never
-a djin.
-*/
-static bool
+/**
+ * @brief Tells whether a name names a djin not registered here.
+ *
+ * @param[in] _name   the setting's full name.
+ * @param[in] _size   its length.
+ * @param[in] _value  the value it was given.
+ * @param[in] _way    how an unknown djin is told (cfg_cli.h, 1.5.3).
+ * @return true for the registry's reason FRAME, or for no djin here having the
+ *         name's first part, as `_way` says; false for a name with no '.',
+ *         which names a root setting, never a djin.
+ */
+static
+bool
 d_internal_cli_settings_foreign(
     const char* _name,
     size_t      _size,
@@ -506,30 +602,40 @@ d_internal_cli_settings_foreign(
 )
 {
     const char* const dot = (_name != NULL)
-                            ? (const char*)memchr(_name, '.', _size)
+                            ? (const char*)memchr(_name,
+                                                  '.',
+                                                  _size)
                             : NULL;
 
+    // no '.': a root setting
     if (dot == NULL)
     {
         return false;
     }
 
+    // by lookup: no djin here has the first part
     if (_way == D_CLI_UNKNOWN_DJIN_LOOKUP)
     {
-        return (d_option_env_registry_find(d_option_env_registry(), _name,
+        return (d_option_env_registry_find(d_option_env_registry(),
+                                           _name,
                                            (size_t)(dot - _name)) == NULL);
     }
 
-    return (d_internal_cli_settings_reason(_name, _size, _value,
+    return (d_internal_cli_settings_reason(_name,
+                                           _size,
+                                           _value,
                                            (int32_t)D_OPTION_ENV_SOURCE_FILE)
             == (int32_t)D_OPTION_ENV_REASON_FRAME);
 }
 
-/*
-d_internal_cli_settings_source_word
-  How a source is named where a setting refuses it.
-*/
-static const char*
+/**
+ * @brief Names a source where a setting refuses it.
+ *
+ * @param[in] _source  the source, a D_OPTION_ENV_SOURCE_ value.
+ * @return the source's words, a static string.
+ */
+static
+const char*
 d_internal_cli_settings_source_word(
     int32_t _source
 )
@@ -541,13 +647,24 @@ d_internal_cli_settings_source_word(
              : "the user's settings file";
 }
 
-/*
-d_internal_cli_settings_why_by
-  d_cli_settings_why for a setting given from `_source`, an unknown djin
-told `_way`: a refusal because the setting does not take that source says
-so; a policy that refuses the value, that the build does.
-*/
-static void
+/**
+ * @brief Says why a setting given from a source was refused, as
+ *        d_cli_settings_why does, an unknown djin told as `_way` says.
+ *
+ * @param[in]  _status    the registry's status for the setting.
+ * @param[in]  _name      the setting's full name.
+ * @param[in]  _size      its length.
+ * @param[in]  _value     the value it was given.
+ * @param[in]  _source    the source, a D_OPTION_ENV_SOURCE_ value.
+ * @param[in]  _way       how an unknown djin is told (cfg_cli.h, 1.5.3).
+ * @param[out] _buffer    receives the reason.
+ * @param[in]  _capacity  the buffer's size.
+ *
+ * A refusal because the setting does not take that source says so; a policy
+ * that refuses the value, that the build does.
+ */
+static
+void
 d_internal_cli_settings_why_by(
     int32_t     _status,
     const char* _name,
@@ -559,71 +676,100 @@ d_internal_cli_settings_why_by(
     size_t      _capacity
 )
 {
-    char   near[D_INTERNAL_CLI_SETTINGS_ROOM];
-    size_t found = 0u;
-    int    shown = (_size < (size_t)D_INTERNAL_CLI_SETTINGS_ROOM)
+    char      near[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+    size_t    found = 0u;
+    const int shown = (_size < (size_t)D_INTERNAL_CLI_SETTINGS_ROOM)
                    ? (int)_size
                    : (int)D_INTERNAL_CLI_SETTINGS_ROOM;
 
+    // a name no setting has: near one, a djin's, or no djin's
     if (_status == (int32_t)D_OPTION_STATUS_KEY_ABSENT)
     {
         found = d_option_env_registry_suggest(d_option_env_registry(),
-                                              _name, _size,
-                                              near, sizeof(near));
+                                              _name,
+                                              _size,
+                                              near,
+                                              sizeof(near));
 
         // no djin by the first part, and none near: the djin is said
         if ( (found == 0u) &&
-             (d_internal_cli_settings_foreign(_name, _size, _value, _way)) )
+             (d_internal_cli_settings_foreign(_name,
+                                              _size,
+                                              _value,
+                                              _way)) )
         {
-            (void)snprintf(_buffer, _capacity, "no djin is named '%.*s'",
-                           (int)((const char*)memchr(_name, '.', _size) -
-                                 _name), _name);
+            (void)snprintf(_buffer,
+                           _capacity,
+                           "no djin is named '%.*s'",
+                           (int)((const char*)memchr(_name,
+                                                     '.',
+                                                     _size) -
+                                 _name),
+                           _name);
 
             return;
         }
 
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        ( (found > 0u) &&
                          (found < sizeof(near)) )
                        ? "no setting is named '%.*s'; did you mean '%s'?"
                        : "no setting is named '%.*s'%s",
-                       shown, _name,
+                       shown,
+                       _name,
                        ( (found > 0u) &&
                          (found < sizeof(near)) ) ? near : "");
     }
     else if ( (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED) &&
-              (d_internal_cli_settings_reason(_name, _size, _value,
+              (d_internal_cli_settings_reason(_name,
+                                              _size,
+                                              _value,
                                               _source) ==
                (int32_t)D_OPTION_ENV_REASON_SOURCE) )
     {
-        (void)snprintf(_buffer, _capacity, "'%.*s' is not taken from %s",
-                       shown, _name,
+        (void)snprintf(_buffer,
+                       _capacity,
+                       "'%.*s' is not taken from %s",
+                       shown,
+                       _name,
                        d_internal_cli_settings_source_word(_source));
     }
     else if (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED)
     {
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        "'%.*s' cannot be '%s' in this build",
-                       shown, _name, (_value != NULL) ? _value : "");
+                       shown,
+                       _name,
+                       (_value != NULL) ? _value : "");
     }
     else if (_value != NULL)
     {
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        "'%s' is not a value '%.*s' takes",
-                       _value, shown, _name);
+                       _value,
+                       shown,
+                       _name);
     }
     else if (_status == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT)
     {
         // text with no '=' where a statement was to be
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        "'%.*s' is not a statement: NAME = VALUE",
-                       shown, _name);
+                       shown,
+                       _name);
     }
     else
     {
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        "'%.*s' cannot be set so (%s)",
-                       shown, _name, d_option_status_name(_status));
+                       shown,
+                       _name,
+                       d_option_status_name((enum dj_option_status)_status));
     }
 
     return;
@@ -633,7 +779,8 @@ d_internal_cli_settings_why_by(
 d_cli_settings_why
   As the user's file gives it, an unknown djin told as the run says now.
 */
-void d_cli_settings_why(
+void
+d_cli_settings_why(
     int32_t     _status,
     const char* _name,
     size_t      _size,
@@ -643,10 +790,15 @@ void d_cli_settings_why(
 )
 {
     d_internal_cli_settings_why_by(
-        _status, _name, _size, _value, (int32_t)D_OPTION_ENV_SOURCE_FILE,
+        _status,
+        _name,
+        _size,
+        _value,
+        (int32_t)D_OPTION_ENV_SOURCE_FILE,
         d_internal_cli_settings_choice_of("unknown_djin",
                                           D_CFG_CLI_UNKNOWN_DJIN),
-        _buffer, _capacity);
+        _buffer,
+        _capacity);
 
     return;
 }
@@ -655,18 +807,20 @@ void d_cli_settings_why(
 d_cli_settings_foreign
   As the user's file's lines are told: the run's `cli.unknown_djin`.
 */
-bool d_cli_settings_foreign(
+bool
+d_cli_settings_foreign(
     const char* _name,
     size_t      _size,
     const char* _value
 )
 {
     return d_internal_cli_settings_foreign(
-        _name, _size, _value,
-        d_internal_cli_settings_choice_of("unknown_djin",
-                                          D_CFG_CLI_UNKNOWN_DJIN));
+               _name,
+               _size,
+               _value,
+               d_internal_cli_settings_choice_of("unknown_djin",
+                                                 D_CFG_CLI_UNKNOWN_DJIN));
 }
-
 
 //==============================================================================
 // 3.  THE USER'S FILE
@@ -676,7 +830,8 @@ bool d_cli_settings_foreign(
 d_cli_settings_file
   The XDG directory, or the home's .config; APPDATA on Windows.
 */
-size_t d_cli_settings_file(
+size_t
+d_cli_settings_file(
     char*  _buffer,
     size_t _capacity
 )
@@ -685,30 +840,44 @@ size_t d_cli_settings_file(
     int   length = -1;
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    if ( (d_cli_internal_getenv("APPDATA", &base) == 0) &&
-         (base != NULL) &&
+    // APPDATA, where it is set
+    if ( (d_cli_internal_getenv("APPDATA",
+                                &base) == 0) &&
+         (base != NULL)                      &&
          (base[0] != '\0') )
     {
-        length = snprintf(_buffer, _capacity, "%s\\djinterp\\settings", base);
+        length = snprintf(_buffer,
+                          _capacity,
+                          "%s\\djinterp\\settings",
+                          base);
     }
 #else
-    if ( (d_cli_internal_getenv("XDG_CONFIG_HOME", &base) == 0) &&
-         (base != NULL) &&
+    // XDG_CONFIG_HOME, where it is an absolute path
+    if ( (d_cli_internal_getenv("XDG_CONFIG_HOME",
+                                &base) == 0) &&
+         (base != NULL)                      &&
          (base[0] == '/') )
     {
-        length = snprintf(_buffer, _capacity, "%s/djinterp/settings", base);
+        length = snprintf(_buffer,
+                          _capacity,
+                          "%s/djinterp/settings",
+                          base);
     }
     else
     {
         D_INTERNAL_CLI_FREE(base);
         base = NULL;
 
-        if ( (d_cli_internal_getenv("HOME", &base) == 0) &&
-             (base != NULL) &&
+        // else the home's .config
+        if ( (d_cli_internal_getenv("HOME",
+                                    &base) == 0) &&
+             (base != NULL)                      &&
              (base[0] != '\0') )
         {
-            length = snprintf(_buffer, _capacity,
-                              "%s/.config/djinterp/settings", base);
+            length = snprintf(_buffer,
+                              _capacity,
+                              "%s/.config/djinterp/settings",
+                              base);
         }
     }
 #endif
@@ -718,13 +887,21 @@ size_t d_cli_settings_file(
     return (length > 0) ? (size_t)length : 0u;
 }
 
-/*
-d_internal_cli_settings_name_at
-  The name of the statement at `_at` of a script: from its first character
-not a space to before its '=' or its end, spaces after it left off. A '-'
-that unbinds is part of it, as the statement wrote it.
-*/
-static size_t
+/**
+ * @brief Finds the name of a script's statement.
+ *
+ * @param[in]  _script  the script.
+ * @param[in]  _at      where the statement begins.
+ * @param[in]  _end     where it ends.
+ * @param[out] _name    receives where the name begins.
+ * @return the name's length.
+ *
+ * From the statement's first character not a space to before its '=' or its
+ * end, spaces after it left off. A '-' that unbinds is part of it, as the
+ * statement wrote it.
+ */
+static
+size_t
 d_internal_cli_settings_name_at(
     const char*  _script,
     size_t       _at,
@@ -733,8 +910,8 @@ d_internal_cli_settings_name_at(
 )
 {
     size_t from = _at;
-    size_t to;
 
+    // past the blanks before the name
     while ( (from < _end) &&
             ( (_script[from] == ' ') ||
               (_script[from] == '\t') ) )
@@ -742,14 +919,16 @@ d_internal_cli_settings_name_at(
         ++from;
     }
 
-    to = from;
+    size_t to = from;
 
+    // on to the '=' or the end
     while ( (to < _end) &&
             (_script[to] != '=') )
     {
         ++to;
     }
 
+    // back over the blanks before it
     while ( (to > from) &&
             ( (_script[to - 1u] == ' ') ||
               (_script[to - 1u] == '\t') ) )
@@ -762,13 +941,20 @@ d_internal_cli_settings_name_at(
     return to - from;
 }
 
-/*
-d_internal_cli_settings_value_at
-  The value of the statement from `_at` to `_end`, after its '=', spaces
-at either end left off, into `_buffer`, cut short to its room; NULL for a
-statement with no '='.
-*/
-static const char*
+/**
+ * @brief Reads the value of the statement from `_at` to `_end`: the text after
+ *        its '=', spaces at either end left off.
+ *
+ * @param[in]  _script    the script.
+ * @param[in]  _at        where the statement begins.
+ * @param[in]  _end       where it ends.
+ * @param[out] _buffer    receives the value, ended by a NUL, cut short to its
+                          room.
+ * @param[in]  _capacity  the room at `_buffer`.
+ * @return `_buffer`, or NULL for a statement with no '='.
+ */
+static
+const char*
 d_internal_cli_settings_value_at(
     const char* _script,
     size_t      _at,
@@ -777,18 +963,20 @@ d_internal_cli_settings_value_at(
     size_t      _capacity
 )
 {
-    const char* const equals = (const char*)memchr(_script + _at, '=',
+    const char* const equals = (const char*)memchr(_script + _at,
+                                                   '=',
                                                    _end - _at);
-    size_t            from;
-    size_t            to   = _end;
 
+    // no '=': no value
     if (equals == NULL)
     {
         return NULL;
     }
 
-    from = (size_t)(equals - _script) + 1u;
+    size_t from = (size_t)(equals - _script) + 1u;
+    size_t to   = _end;
 
+    // past the blanks after the '='
     while ( (from < to) &&
             ( (_script[from] == ' ') ||
               (_script[from] == '\t') ) )
@@ -796,33 +984,45 @@ d_internal_cli_settings_value_at(
         ++from;
     }
 
+    // back over the blanks at the end
     while ( (to > from) &&
-            ( (_script[to - 1u] == ' ') ||
+            ( (_script[to - 1u] == ' ')  ||
               (_script[to - 1u] == '\t') ||
               (_script[to - 1u] == '\r') ) )
     {
         --to;
     }
 
+    // cut short to the room
     if ((to - from) >= _capacity)
     {
         to = from + _capacity - 1u;
     }
 
-    memcpy(_buffer, _script + from, to - from);
+    memcpy(_buffer,
+           _script + from,
+           to - from);
     _buffer[to - from] = '\0';
 
     return _buffer;
 }
 
-/*
-d_internal_cli_settings_kind_of
-  What a statement's failure is about: a name no setting here has, from a
-djin not registered here as `_way` tells it, or near one or a djin's that
-is, the two kinds `cli.unknown_settings` tells apart (cfg_cli.h, 1.5.1); a
-source the setting refuses; or a value it does not take.
-*/
-static int
+/**
+ * @brief Tells what a statement's failure is about.
+ *
+ * @param[in] _status  the registry's status for the statement.
+ * @param[in] _name    the setting's name.
+ * @param[in] _size    its length.
+ * @param[in] _value   the value it was given.
+ * @param[in] _way     how an unknown djin is told (cfg_cli.h, 1.5.3).
+ * @return a dj_internal_cli_settings_kind value: a name no setting here has -
+ *         from a djin not registered here, as `_way` tells it, or near one or a
+ *         djin's that is, the two kinds `cli.unknown_settings` tells apart
+ *         (cfg_cli.h, 1.5.1); a source the setting refuses; or a value it does
+ *         not take.
+ */
+static
+int
 d_internal_cli_settings_kind_of(
     int32_t     _status,
     const char* _name,
@@ -831,26 +1031,34 @@ d_internal_cli_settings_kind_of(
     int64_t     _way
 )
 {
-    char near[D_INTERNAL_CLI_SETTINGS_ROOM];
+    char near[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
 
     // a djin not registered here, where no name is near
     if (_status == (int32_t)D_OPTION_STATUS_KEY_ABSENT)
     {
-        const size_t found = d_option_env_registry_suggest(
-                                 d_option_env_registry(), _name, _size,
-                                 near, sizeof(near));
+        const size_t found =
+            d_option_env_registry_suggest(d_option_env_registry(),
+                                          _name,
+                                          _size,
+                                          near,
+                                          sizeof(near));
 
         return ( (found == 0u) &&
-                 (d_internal_cli_settings_foreign(_name, _size, _value,
+                 (d_internal_cli_settings_foreign(_name,
+                                                  _size,
+                                                  _value,
                                                   _way)) )
                ? (int)D_INTERNAL_CLI_HELD_FOREIGN
                : (int)D_INTERNAL_CLI_HELD_UNKNOWN;
     }
 
+    // a value from a source the setting refuses
     if ( (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED) &&
-         (_value != NULL) &&
-         (d_internal_cli_settings_reason(
-              _name, _size, _value, (int32_t)D_OPTION_ENV_SOURCE_FILE) ==
+         (_value != NULL)                                      &&
+         (d_internal_cli_settings_reason(_name,
+                                         _size,
+                                         _value,
+                                         (int32_t)D_OPTION_ENV_SOURCE_FILE) ==
           (int32_t)D_OPTION_ENV_REASON_SOURCE) )
     {
         return (int)D_INTERNAL_CLI_HELD_SHARED;
@@ -859,41 +1067,54 @@ d_internal_cli_settings_kind_of(
     return (int)D_INTERNAL_CLI_HELD_VALUE;
 }
 
-/*
-d_internal_cli_settings_header
-  The section header at `_at`, which holds a '[', into `_header`: where its
-line ends, and what its brackets hold; a `size` of 0 where the line is not
-`[NAME]` or `[*]`, blanks and a comment after it allowed, NAME of letters,
-digits, '_', '-' and '.'.
-*/
-static void
+/**
+ * @brief Reads the section header at a place in the file.
+ *
+ * @param[in]  _text    the file's text.
+ * @param[in]  _at      where the header's '[' is.
+ * @param[out] _header  receives where its line ends and what its brackets hold.
+ *
+ * Its `size` is 0 where the line is not `[NAME]` or `[*]`, blanks and a comment
+ * after it allowed, NAME of letters, digits, '_', '-' and '.'.
+ */
+static
+void
 d_internal_cli_settings_header(
     const char*                    _text,
     size_t                         _at,
     struct dj_cli_settings_header* _header
 )
 {
-    size_t end   = _at;
-    size_t close = _at + 1u;
-    bool   good  = true;
+    size_t end = _at;
 
+    // on to the line's end
     while ( (_text[end] != '\0') &&
             (_text[end] != '\n') )
     {
         ++end;
     }
 
+    size_t close = _at + 1u;
+    bool   good  = true;
+
+    // the name up to the ']', each character one a name takes
     while ( (close < end) &&
             (_text[close] != ']') )
     {
         const char c = _text[close];
 
         good = ( (good) &&
-                 ( ( (c >= 'a') && (c <= 'z') ) ||
-                   ( (c >= 'A') && (c <= 'Z') ) ||
-                   ( (c >= '0') && (c <= '9') ) ||
-                   (c == '_') || (c == '-') || (c == '.') ||
-                   ( (c == '*') && (close == _at + 1u) &&
+                 ( ( (c >= 'a') &&
+                     (c <= 'z') ) ||
+                   ( (c >= 'A') &&
+                     (c <= 'Z') ) ||
+                   ( (c >= '0') &&
+                     (c <= '9') ) ||
+                   (c == '_')     ||
+                   (c == '-')     ||
+                   (c == '.')     ||
+                   ( (c == '*')          &&
+                     (close == _at + 1u) &&
                      (_text[close + 1u] == ']') ) ) );
         ++close;
     }
@@ -901,19 +1122,26 @@ d_internal_cli_settings_header(
     _header->at   = _at;
     _header->end  = end;
     _header->name = _text + _at + 1u;
-    _header->size = ( (good) && (close < end) && (close > _at + 1u) )
+    _header->size = ( (good)        &&
+                      (close < end) &&
+                      (close > _at + 1u) )
                     ? (close - _at - 1u)
                     : 0u;
 
     // after the ']', only blanks and a comment
-    for (size_t at = close + 1u; (_header->size > 0u) && (at < end); ++at)
+    for (size_t at = close + 1u;
+         ( (_header->size > 0u) &&
+           (at < end) );
+         ++at)
     {
+        // a comment ends the line
         if (_text[at] == '#')
         {
             break;
         }
 
-        if ( (_text[at] != ' ') &&
+        // anything else but a blank
+        if ( (_text[at] != ' ')  &&
              (_text[at] != '\t') &&
              (_text[at] != '\r') )
         {
@@ -924,12 +1152,107 @@ d_internal_cli_settings_header(
     return;
 }
 
-/*
-d_internal_cli_settings_load
-  The file's statements, through the registry, from FILE: at each failure,
-its line held and the rest read on, from where the failing statement ends.
-*/
-static void
+/**
+ * @brief Holds a failing statement of the user's file.
+ *
+ * @param[in] _script  the file's text.
+ * @param[in] _at      where the statement begins.
+ * @param[in] _end     where it ends.
+ * @param[in] _line    the line it is on.
+ * @param[in] _done    the registry's result for it.
+ *
+ * Held both ways an unknown djin can be told, the run's end to choose; or,
+ * where it is a section's header in a file read without sections, held as that.
+ */
+static
+void
+d_internal_cli_settings_hold_failure(
+    const char*                    _script,
+    size_t                         _at,
+    size_t                         _end,
+    long                           _line,
+    const struct dj_option_result* _done
+)
+{
+    const char*       name = NULL;
+    const size_t      size = d_internal_cli_settings_name_at(_script,
+                                                             _at,
+                                                             _end,
+                                                             &name);
+    char              value[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+    const char* const given = d_internal_cli_settings_value_at(_script,
+                                                               _at,
+                                                               _end,
+                                                               value,
+                                                               sizeof(value));
+    const int32_t     status = d_option_result_status(_done);
+    char              why[2][D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+    int               kind[2] = {0};
+
+    // each way of telling an unknown djin, the run's end to choose
+    for (int way = 0; way < 2; ++way)
+    {
+        d_internal_cli_settings_why_by(status,
+                                       name,
+                                       size,
+                                       given,
+                                       (int32_t)D_OPTION_ENV_SOURCE_FILE,
+                                       (int64_t)way,
+                                       why[way],
+                                       sizeof(why[way]));
+        kind[way] = d_internal_cli_settings_kind_of(status,
+                                                    name,
+                                                    size,
+                                                    given,
+                                                    (int64_t)way);
+    }
+
+    struct dj_cli_settings_header header = {0};
+
+    // a header, in a file read without sections
+    if (_script[_at] == '[')
+    {
+        d_internal_cli_settings_header(_script,
+                                       _at,
+                                       &header);
+    }
+
+    // a header, where the file is read without sections
+    if (header.size > 0u)
+    {
+        (void)snprintf(why[0],
+                       sizeof(why[0]),
+                       "'%.*s' is a section's "
+                       "header, and this run reads the file without "
+                       "sections (cli.settings_sections)",
+                       (int)(header.size + 2u),
+                       _script + _at);
+        (void)memcpy(why[1],
+                     why[0],
+                     sizeof(why[1]));
+        kind[0] = (int)D_INTERNAL_CLI_HELD_VALUE;
+        kind[1] = kind[0];
+    }
+
+    d_internal_cli_settings_hold_both(kind[0],
+                                      kind[1],
+                                      _line,
+                                      why[0],
+                                      why[1]);
+
+    return;
+}
+
+/**
+ * @brief Reads the user's file's statements through the registry, from FILE.
+ *
+ * @param[in] _script  the file's text.
+ *
+ * At each failure, its line is held and the rest read on, from where the
+ * failing statement ends.
+ */
+static
+void
 d_internal_cli_settings_load(
     const char* _script
 )
@@ -938,29 +1261,23 @@ d_internal_cli_settings_load(
     long   line    = 1;
     size_t counted = 0u;
 
+    // each run of statements, from where the last failure ended
     while (_script[offset] != '\0')
     {
-        struct dj_cli_settings_header header;
         size_t                        failed = 0u;
-        const struct dj_option_result done   = d_option_env_registry_load(
-                                                   d_option_env_registry(),
-                                                   _script + offset,
-                                                   D_OPTION_ENV_SOURCE_FILE,
-                                                   &failed);
-        size_t                        at     = offset + failed;
-        size_t                        end;
-        const char*                   name   = NULL;
-        size_t                        size;
-        char                          value[D_INTERNAL_CLI_SETTINGS_ROOM];
-        char                          why[2][D_INTERNAL_CLI_SETTINGS_ROOM];
-        const char*                   given;
-        int                           kind[2];
-        int32_t                       status;
+        const struct dj_option_result done   =
+            d_option_env_registry_load(d_option_env_registry(),
+                                       _script + offset,
+                                       D_OPTION_ENV_SOURCE_FILE,
+                                       &failed);
 
+        // the rest read
         if (done.is_ok)
         {
             break;
         }
+
+        const size_t at = offset + failed;
 
         // the failing statement's line
         for (; counted < at; ++counted)
@@ -968,45 +1285,14 @@ d_internal_cli_settings_load(
             line += (_script[counted] == '\n') ? 1 : 0;
         }
 
-        end  = d_option_env_statement_end(_script, at);
-        size = d_internal_cli_settings_name_at(_script, at, end, &name);
+        const size_t end = d_option_env_statement_end(_script,
+                                                      at);
 
-        given  = d_internal_cli_settings_value_at(_script, at, end, value,
-                                                  sizeof(value));
-        status = d_option_result_status(&done);
-
-        // each way of telling an unknown djin, the run's end to choose
-        for (int way = 0; way < 2; ++way)
-        {
-            d_internal_cli_settings_why_by(status, name, size, given,
-                                           (int32_t)D_OPTION_ENV_SOURCE_FILE,
-                                           (int64_t)way, why[way],
-                                           sizeof(why[way]));
-            kind[way] = d_internal_cli_settings_kind_of(status, name, size,
-                                                        given, (int64_t)way);
-        }
-
-        // a header, in a file read without sections
-        header.size = 0u;
-
-        if (_script[at] == '[')
-        {
-            d_internal_cli_settings_header(_script, at, &header);
-        }
-
-        if (header.size > 0u)
-        {
-            (void)snprintf(why[0], sizeof(why[0]), "'%.*s' is a section's "
-                           "header, and this run reads the file without "
-                           "sections (cli.settings_sections)",
-                           (int)(header.size + 2u), _script + at);
-            (void)memcpy(why[1], why[0], sizeof(why[1]));
-            kind[0] = (int)D_INTERNAL_CLI_HELD_VALUE;
-            kind[1] = kind[0];
-        }
-
-        d_internal_cli_settings_hold_both(kind[0], kind[1], line, why[0],
-                                          why[1]);
+        d_internal_cli_settings_hold_failure(_script,
+                                             at,
+                                             end,
+                                             line,
+                                             &done);
 
         // on from the end of the one that failed, and never back
         offset = (end > at) ? end : (at + 1u);
@@ -1015,18 +1301,24 @@ d_internal_cli_settings_load(
     return;
 }
 
-/*
-d_internal_cli_settings_blank
-  The text from `_from` to `_to` made blanks, its line breaks kept, so that
-the statements after it are found on the lines they were written on.
-*/
-static void
+/**
+ * @brief Makes a span of text blanks, its line breaks kept.
+ *
+ * @param[in,out] _text  the text.
+ * @param[in]     _from  where the span begins.
+ * @param[in]     _to    where it ends.
+ *
+ * So the statements after it are found on the lines they were written on.
+ */
+static
+void
 d_internal_cli_settings_blank(
     char*  _text,
     size_t _from,
     size_t _to
 )
 {
+    // each character but a line break, a blank
     for (size_t at = _from; at < _to; ++at)
     {
         _text[at] = (_text[at] == '\n') ? '\n' : ' ';
@@ -1035,27 +1327,38 @@ d_internal_cli_settings_blank(
     return;
 }
 
-bool d_cli_settings_next_header(
+/*
+d_cli_settings_next_header
+  A walk from `_from` over what lies between statements - blanks, line breaks,
+';' and comments - and over each statement, by the option core's statement end,
+to the first '[' a statement could begin with.
+*/
+bool
+d_cli_settings_next_header(
     const char*                    _text,
     size_t                         _from,
     struct dj_cli_settings_header* _header
 )
 {
-    size_t at = _from;
-
+    // parameter validation
     if ( (_text == NULL) ||
          (_header == NULL) )
     {
         return false;
     }
 
+    size_t at = _from;
+
+    // each character from `_from`
     while (_text[at] != '\0')
     {
         const char c = _text[at];
-        size_t     end;
 
         // between statements: blanks, line breaks, ';' and comments
-        if ( (c == ' ') || (c == '\t') || (c == '\r') || (c == '\n') ||
+        if ( (c == ' ')  ||
+             (c == '\t') ||
+             (c == '\r') ||
+             (c == '\n') ||
              (c == ';') )
         {
             ++at;
@@ -1063,16 +1366,21 @@ bool d_cli_settings_next_header(
             continue;
         }
 
+        // a header
         if (c == '[')
         {
-            d_internal_cli_settings_header(_text, at, _header);
+            d_internal_cli_settings_header(_text,
+                                           at,
+                                           _header);
 
             return true;
         }
 
-        end = (c == '#') ? (at + strcspn(_text + at, "\n"))
-                         : d_option_env_statement_end(_text, at);
-        at  = (end > at) ? end : (at + 1u);
+        const size_t end = (c == '#') ? (at + strcspn(_text + at,
+                                                      "\n"))
+                                      : d_option_env_statement_end(_text,
+                                                                   at);
+        at = (end > at) ? end : (at + 1u);
     }
 
     _header->at   = at;
@@ -1083,126 +1391,174 @@ bool d_cli_settings_next_header(
     return false;
 }
 
-bool d_cli_settings_sectioned(void)
+/*
+d_cli_settings_sectioned
+  `cli.settings_sections` in force, or the knob before the settings are started.
+*/
+bool
+d_cli_settings_sectioned(void)
 {
     return d_internal_cli_settings_flag(
-        "settings_sections", (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1));
+               "settings_sections",
+               (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1));
 }
 
-/*
-d_internal_cli_settings_sections
-  The user's file read in sections (cfg_cli.h, 1.5.4): each header, and the
-text of each section another program's, made blanks; a header the kit cannot
-read held as a note, the lines after it no program's until the next.
-*/
-static void
+/**
+ * @brief Reads the user's file in sections (cfg_cli.h, 1.5.4).
+ *
+ * @param[in,out] _text     the file's text: each header, and each section
+ *                          another program's, made blanks.
+ * @param[in]     _program  the program's name.
+ *
+ * A header the kit cannot read is held as a note, and the lines after it are no
+ * program's until the next.
+ */
+static
+void
 d_internal_cli_settings_sections(
     char*       _text,
     const char* _program
 )
 {
-    struct dj_cli_settings_header header;
-    size_t                        at    = 0u;
-    bool                          mine  = true;
-    bool                          found = true;
-    long                          line  = 1;
-    size_t                        count = 0u;
+    struct dj_cli_settings_header header = {0};
+    size_t                        at     = 0u;
+    bool                          mine   = true;
+    bool                          found  = true;
+    long                          line   = 1;
+    size_t                        count  = 0u;
 
+    // each header, and the text before it
     while (found)
     {
-        char said[D_INTERNAL_CLI_SETTINGS_ROOM];
+        found = d_cli_settings_next_header(_text,
+                                           at,
+                                           &header);
 
-        found = d_cli_settings_next_header(_text, at, &header);
-
+        // the text since the last header another program's: blanked
         if (!mine)
         {
-            d_internal_cli_settings_blank(_text, at, header.at);
+            d_internal_cli_settings_blank(_text,
+                                          at,
+                                          header.at);
         }
 
+        // no header left
         if (!found)
         {
             break;
         }
 
-        mine = (header.size > 0u) &&
-               (d_cli_settings_section_reads(header.name, header.size,
-                                             _program));
+        mine = ( (header.size > 0u) &&
+                 (d_cli_settings_section_reads(header.name,
+                                               header.size,
+                                               _program)) );
 
+        char said[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+
+        // a header the kit cannot read: held at its line
         if (header.size == 0u)
         {
+            // its line, counted on from the last
             for (; count < header.at; ++count)
             {
                 line += (_text[count] == '\n') ? 1 : 0;
             }
 
-            (void)snprintf(said, sizeof(said),
+            (void)snprintf(said,
+                           sizeof(said),
                            "'%.*s' is not a section's header: [PROGRAM] or "
-                           "[*]", (int)(header.end - header.at),
+                           "[*]",
+                           (int)(header.end - header.at),
                            _text + header.at);
-            d_internal_cli_settings_hold(
-                (int)D_INTERNAL_CLI_HELD_UNKNOWN, line, said);
+            d_internal_cli_settings_hold((int)D_INTERNAL_CLI_HELD_UNKNOWN,
+                                         line,
+                                         said);
         }
 
-        d_internal_cli_settings_blank(_text, header.at, header.end);
+        d_internal_cli_settings_blank(_text,
+                                      header.at,
+                                      header.end);
         at = header.end;
     }
 
     return;
 }
 
-/*
-d_internal_cli_settings_read_file
-  The user's file, read whole: one not there, or that the system names no
-home for, is nothing; one that cannot be read otherwise is said, and passed
-over. Read in sections where `cli.settings_sections` says so.
-*/
-static int
+/**
+ * @brief Reads the user's settings file whole into the registry.
+ *
+ * @param[in] _program  the program, which says what cannot be read.
+ * @return D_CLI_EXIT_OK, also for a file not there, one the system names no
+ *         home for, and one that cannot be read, which is said and passed over;
+ *         D_CLI_EXIT_TROUBLE where there is no memory to read it.
+ *
+ * Read in sections where `cli.settings_sections` says so.
+ */
+static
+int
 d_internal_cli_settings_read_file(
     const struct dj_cli_program* _program
 )
 {
-    char   path[D_INTERNAL_CLI_SETTINGS_ROOM];
-    char   reason[D_INTERNAL_CLI_ERROR_TEXT];
-    char*  text   = NULL;
-    size_t length = 0u;
-    size_t named  = d_cli_settings_file(path, sizeof(path));
-    int    failed;
+    char         path[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+    const size_t named = d_cli_settings_file(path,
+                                             sizeof(path));
 
+    // no home for the file: nothing to read
     if ( (named == 0u) ||
          (named >= sizeof(path)) )
     {
         return D_CLI_EXIT_OK;
     }
 
-    failed = d_cli_read_file(path, &text, &length);
+    char*     text   = NULL;
+    size_t    length = 0u;
+    const int failed = d_cli_read_file(path,
+                                       &text,
+                                       &length);
 
+    // no memory to read it
     if (failed == ENOMEM)
     {
-        d_cli_report(_program, (int)D_CLI_SEVERITY_ERROR, "out of memory");
+        d_cli_report(_program,
+                     (int)D_CLI_SEVERITY_ERROR,
+                     "out of memory");
 
         return D_CLI_EXIT_TROUBLE;
     }
 
-    if ( (failed != 0) &&
+    char reason[D_INTERNAL_CLI_ERROR_TEXT] = {0};
+
+    // a file there that cannot be read: said, and passed over
+    if ( (failed != 0)      &&
          (failed != ENOENT) &&
          (failed != ENOTDIR) )
     {
-        d_cli_report(_program, (int)D_CLI_SEVERITY_WARNING,
-                     "cannot read '%s': %s", path,
-                     d_cli_internal_error_text(failed, reason,
+        d_cli_report(_program,
+                     (int)D_CLI_SEVERITY_WARNING,
+                     "cannot read '%s': %s",
+                     path,
+                     d_cli_internal_error_text(failed,
+                                               reason,
                                                sizeof(reason)));
     }
 
+    // read: its path kept for the notes, and its statements loaded
     if (failed == 0)
     {
         (void)snprintf(d_internal_cli_settings_path,
-                       sizeof(d_internal_cli_settings_path), "%s", path);
+                       sizeof(d_internal_cli_settings_path),
+                       "%s",
+                       path);
 
+        // in sections, as cli.settings_sections says
         if (d_internal_cli_settings_flag(
-                "settings_sections", (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1)))
+                "settings_sections",
+                (D_INTERNAL_CLI_SETTINGS_SECTIONS == 1)))
         {
             d_internal_cli_settings_sections(
-                text, (_program != NULL) ? _program->name : NULL);
+                text,
+                (_program != NULL) ? _program->name : NULL);
         }
 
         d_internal_cli_settings_load(text);
@@ -1213,17 +1569,22 @@ d_internal_cli_settings_read_file(
     return D_CLI_EXIT_OK;
 }
 
-
 //==============================================================================
 // 4.  A RUN'S SETTINGS
 //==============================================================================
 
-/*
-d_internal_cli_settings_prefix
-  The program's own prefix: its name upper-cased, each '-' an '_', and an
-'_' after it; empty when it does not fit.
-*/
-static void
+/**
+ * @brief Writes the program's own prefix.
+ *
+ * @param[in]  _name      the program's name.
+ * @param[out] _buffer    receives the prefix.
+ * @param[in]  _capacity  the buffer's size.
+ *
+ * Its name upper-cased, each '-' an '_', and an '_' after it; empty when it
+ * does not fit.
+ */
+static
+void
 d_internal_cli_settings_prefix(
     const char* _name,
     char*       _buffer,
@@ -1232,8 +1593,10 @@ d_internal_cli_settings_prefix(
 {
     size_t at = 0u;
 
+    // the name upper-cased, while the room holds it
     for (const char* each = (_name != NULL) ? _name : "";
-         (*each != '\0') && ((at + 2u) < _capacity);
+         ( (*each != '\0') &&
+           ((at + 2u) < _capacity) );
          ++each)
     {
         _buffer[at++] = ( (*each >= 'a') &&
@@ -1245,6 +1608,7 @@ d_internal_cli_settings_prefix(
     _buffer[at++] = '_';
     _buffer[at]   = '\0';
 
+    // no name, or one cut short: none
     if ( (_name == NULL) ||
          (at != strlen(_name) + 1u) )
     {
@@ -1254,27 +1618,28 @@ d_internal_cli_settings_prefix(
     return;
 }
 
-// d_internal_cli_settings_shared, _own
+// CLI_SETTINGS_SHARED, CLI_SETTINGS_OWN
 //   constants: which prefix an import's report is told of, as its context.
-static const int d_internal_cli_settings_shared = 1;
-static const int d_internal_cli_settings_own    = 0;
+static const int CLI_SETTINGS_SHARED = 1;
+static const int CLI_SETTINGS_OWN    = 0;
 
-/*
-d_internal_cli_settings_reported
-  An import's report: a value the environment set that a setting refused,
-held, a refused source by the prefix it came under; an empty one passed
-over.
-*/
-static void
+/**
+ * @brief Takes an import's report, as the registry's import calls it.
+ *
+ * @param[in] _context  an int: nonzero where the variable came under the
+ *                      shared prefix, 0 under the program's own.
+ * @param[in] _report   the report.
+ *
+ * A value the environment set that a setting refused is held, a refused source
+ * by the prefix it came under; an empty report is passed over.
+ */
+static
+void
 d_internal_cli_settings_reported(
     void*                              _context,
     const struct dj_option_env_report* _report
 )
 {
-    const bool shared = (*(const int*)_context != 0);
-    char       why[D_INTERNAL_CLI_SETTINGS_ROOM * 2u];
-    char       said[D_INTERNAL_CLI_SETTINGS_ROOM];
-
     // a variable set empty is taken as one not set, as `NAME= program`
     // means, and is not said
     if ( (_report->value == NULL) ||
@@ -1283,25 +1648,42 @@ d_internal_cli_settings_reported(
         return;
     }
 
+    const bool shared = (*(const int*)_context != 0);
+    char       why[D_INTERNAL_CLI_SETTINGS_ROOM * 2u] = {0};
+
+    // a variable for a setting that refuses the environment
     if (_report->reason == (int32_t)D_OPTION_ENV_REASON_SOURCE)
     {
-        (void)snprintf(why, sizeof(why),
+        (void)snprintf(why,
+                       sizeof(why),
                        "%s: '%s' is not taken from the environment",
-                       _report->variable, _report->setting);
-        d_internal_cli_settings_hold(
-            (shared) ? (int)D_INTERNAL_CLI_HELD_SHARED
-                     : (int)D_INTERNAL_CLI_HELD_OWN,
-            0L, why);
+                       _report->variable,
+                       _report->setting);
+        d_internal_cli_settings_hold((shared) ? (int)D_INTERNAL_CLI_HELD_SHARED
+                                              : (int)D_INTERNAL_CLI_HELD_OWN,
+                                     0L,
+                                     why);
 
         return;
     }
 
+    char said[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+
     // the words a file's statement is said with, after the variable's name
     d_cli_settings_why(d_option_result_status(&_report->result),
-                       _report->setting, strlen(_report->setting),
-                       _report->value, said, sizeof(said));
-    (void)snprintf(why, sizeof(why), "%s: %s", _report->variable, said);
-    d_internal_cli_settings_hold((int)D_INTERNAL_CLI_HELD_VALUE, 0L, why);
+                       _report->setting,
+                       strlen(_report->setting),
+                       _report->value,
+                       said,
+                       sizeof(said));
+    (void)snprintf(why,
+                   sizeof(why),
+                   "%s: %s",
+                   _report->variable,
+                   said);
+    d_internal_cli_settings_hold((int)D_INTERNAL_CLI_HELD_VALUE,
+                                 0L,
+                                 why);
 
     return;
 }
@@ -1313,19 +1695,21 @@ in a privileged run that trusts the caller with the plugin settings, a
 note that says so, and whose word it is: the program's, or the build's
 (cfg_cli.h, 1.6).
 */
-static void
+static
+void
 d_internal_cli_settings_privileged_said(void)
 {
 #if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
+    // the program's say, where it gave one
     if (d_internal_cli_settings_say != (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT)
     {
-        (void)d_option_env_registry_load(
-                  d_option_env_registry(),
-                  (d_internal_cli_settings_say ==
-                   (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE)
-                  ? "cli.privileged_refuse = true"
-                  : "cli.privileged_refuse = false",
-                  D_OPTION_ENV_SOURCE_PROGRAM, NULL);
+        (void)d_option_env_registry_load(d_option_env_registry(),
+                                         (d_internal_cli_settings_say ==
+                                          (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE)
+                                         ? "cli.privileged_refuse = true"
+                                         : "cli.privileged_refuse = false",
+                                         D_OPTION_ENV_SOURCE_PROGRAM,
+                                         NULL);
     }
 #endif
 
@@ -1335,7 +1719,8 @@ d_internal_cli_settings_privileged_said(void)
          (!d_internal_cli_settings_closed) )
     {
         d_internal_cli_settings_hold(
-            (int)D_INTERNAL_CLI_HELD_PRIVILEGED, 0L,
+            (int)D_INTERNAL_CLI_HELD_PRIVILEGED,
+            0L,
             (d_internal_cli_settings_say ==
              (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)
             ? "running with privileges its caller lacks, and taking the "
@@ -1348,35 +1733,42 @@ d_internal_cli_settings_privileged_said(void)
     return;
 }
 
-/*
-d_internal_cli_settings_path_declare
-  The root's `plugin_path` declared as `_row` says. Where a start before
-this one, in the same process, declared the kit's other row, this one takes
-its place: the two differ in the sources they refuse alone, and the root
-keeps every declaration it is given (option_env.h, 2.1.2). A row of
-another's by that name is left as it is.
-*/
-static void
+/**
+ * @brief Declares the root's `plugin_path` as a row says.
+ *
+ * @param[in,out] _root  the registry's root.
+ * @param[in]     _row   the kit's row for it.
+ *
+ * Where a start before this one, in the same process, declared the kit's other
+ * row, this one takes its place: the two differ in the sources they refuse
+ * alone, and the root keeps every declaration it is given (option_env.h,
+ * 2.1.2). A row of another's by that name is left as it is.
+ */
+static
+void
 d_internal_cli_settings_path_declare(
     struct dj_option_env*           _root,
     const struct dj_option_env_var* _row
 )
 {
-    const struct dj_option_result found = d_option_env_find(
-                                              _root, "plugin_path", 11u);
-    uint32_t                      index;
+    const struct dj_option_result found = d_option_env_find(_root,
+                                                            "plugin_path",
+                                                            11u);
 
+    // no plugin_path yet: this row's
     if (!found.is_ok)
     {
-        (void)d_option_env_declare(_root, _row);
+        (void)d_option_env_declare(_root,
+                                   _row);
 
         return;
     }
 
-    index = D_OPTION_ENV_ID_INDEX(found.payload.value);
+    const uint32_t index = D_OPTION_ENV_ID_INDEX(found.payload.value);
 
-    if ( (_root->depth == 0u) &&
-         (index < _root->var_count) &&
+    // the kit's other row, from a start before: replaced
+    if ( (_root->depth == 0u)         &&
+         (index < _root->var_count)   &&
          (_root->vars[index] != _row) &&
          ( (_root->vars[index] == &d_internal_cli_settings_path_row) ||
            (_root->vars[index] == &d_internal_cli_settings_path_row_closed) ) )
@@ -1395,26 +1787,29 @@ privileged run, the environment under the shared prefix and then the
 program's own, and the user's file, in its sections, each failure held for
 d_cli_settings_report.
 */
-int d_cli_settings_start(
+int
+d_cli_settings_start(
     const struct dj_cli_program* _program
 )
 {
-    struct dj_option_env_registry* const registry = d_option_env_registry();
-    struct dj_option_env* const          djin     = d_cli_settings_djin();
-    char                                 prefix[D_INTERNAL_CLI_SETTINGS_ROOM];
-
+    // started already
     if (d_internal_cli_settings_started)
     {
         return D_CLI_EXIT_OK;
     }
 
     d_internal_cli_settings_started = true;
+    struct dj_option_env_registry* const registry = d_option_env_registry();
+    struct dj_option_env* const          djin     = d_cli_settings_djin();
 
     // registered once a process, a second program's start finding it
     if ( (djin != NULL) &&
-         (d_option_env_registry_find(registry, "cli", 3u) == NULL) )
+         (d_option_env_registry_find(registry,
+                                     "cli",
+                                     3u) == NULL) )
     {
-        (void)d_option_env_registry_add(registry, djin);
+        (void)d_option_env_registry_add(registry,
+                                        djin);
     }
 
     d_internal_cli_settings_path_declare(
@@ -1425,63 +1820,86 @@ int d_cli_settings_start(
         : &d_internal_cli_settings_path_row);
     d_internal_cli_settings_privileged_said();
 
+    char prefix[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+
     // the shared prefix, then the program's own, whose binding wins
     d_internal_cli_settings_prefix((_program != NULL) ? _program->name
                                                       : NULL,
-                                   prefix, sizeof(prefix));
+                                   prefix,
+                                   sizeof(prefix));
     (void)d_option_env_registry_import_each(
-              registry, "DJINTERP_", d_internal_cli_settings_reported,
-              (void*)&d_internal_cli_settings_shared);
+              registry,
+              "DJINTERP_",
+              d_internal_cli_settings_reported,
+              (void*)&CLI_SETTINGS_SHARED);
 
+    // the program's own prefix, where it has one not the shared one
     if ( (prefix[0] != '\0') &&
-         (strcmp(prefix, "DJINTERP_") != 0) )
+         (strcmp(prefix,
+                 "DJINTERP_") != 0) )
     {
         (void)d_option_env_registry_import_each(
-                  registry, prefix, d_internal_cli_settings_reported,
-                  (void*)&d_internal_cli_settings_own);
+                  registry,
+                  prefix,
+                  d_internal_cli_settings_reported,
+                  (void*)&CLI_SETTINGS_OWN);
     }
 
     return d_internal_cli_settings_read_file(_program);
 }
 
-/*
-d_internal_cli_settings_shaped
-  Whether an argument is shaped as a setting: `--set`, or a long option
-whose name - after `no-`, before `=` - holds a '.'. No option of the
-kit's is either (R5).
-*/
-static bool
+/**
+ * @brief Tells whether an argument is shaped as a setting.
+ *
+ * @param[in] _argument  the argument.
+ * @return true for `--set`, or a long option whose name - after `no-`, before
+ *         `=` - holds a '.'. No option of the kit's is either (R5).
+ */
+static
+bool
 d_internal_cli_settings_shaped(
     const char* _argument
 )
 {
-    const char* name;
-    size_t      size;
-
-    if ( (strncmp(_argument, "--", 2u) != 0) ||
+    // not a long option, or "--" alone
+    if ( (strncmp(_argument,
+                  "--",
+                  2u) != 0) ||
          (_argument[2] == '\0') )
     {
         return false;
     }
 
-    if (strcmp(_argument, "--set") == 0)
+    // --set names its setting in the next argument
+    if (strcmp(_argument,
+               "--set") == 0)
     {
         return true;
     }
 
-    name = _argument + 2;
-    size = strcspn(name, "=");
+    const char* const name = _argument + 2;
+    const size_t      size = strcspn(name,
+                                     "=");
 
-    return (memchr(name, '.', size) != NULL);
+    return (memchr(name,
+                   '.',
+                   size) != NULL);
 }
 
-/*
-d_internal_cli_settings_words
-  What is wrong with a setting the command line named badly, as the kit says
-it: the option as typed, and why. `_argv[_at]` is the option offered;
-`--set` names its setting in the argument after it.
-*/
-static void
+/**
+ * @brief Says what is wrong with a setting the command line named badly, as the
+ *        kit says it: the option as typed, and why.
+ *
+ * @param[in]  _argc      the command line's count.
+ * @param[in]  _argv      its arguments.
+ * @param[in]  _at        the option offered; `--set` names its setting in the
+ *                        argument after it.
+ * @param[in]  _status    the registry's status for it.
+ * @param[out] _buffer    receives the words.
+ * @param[in]  _capacity  the buffer's size.
+ */
+static
+void
 d_internal_cli_settings_words(
     int                _argc,
     const char* const* _argv,
@@ -1491,58 +1909,79 @@ d_internal_cli_settings_words(
     size_t             _capacity
 )
 {
-    const bool  set   = (strcmp(_argv[_at], "--set") == 0);
-    const char* text  = (!set) ? (_argv[_at] + 2)
-                               : (_at + 1 < _argc) ? _argv[_at + 1]
-                                                   : NULL;
-    const char* value = "true";
-    size_t      size;
-    char        why[D_INTERNAL_CLI_SETTINGS_ROOM];
+    const bool  set  = (strcmp(_argv[_at],
+                               "--set") == 0);
+    const char* text = (!set) ? (_argv[_at] + 2)
+                              : (_at + 1 < _argc) ? _argv[_at + 1]
+                                                  : NULL;
 
     // --set with no NAME=VALUE after it
     if ( (text == NULL) ||
          ( (set) &&
-           (strchr(text, '=') == NULL) ) )
+           (strchr(text,
+                   '=') == NULL) ) )
     {
-        (void)snprintf(_buffer, _capacity, "--set: NAME=VALUE is required");
+        (void)snprintf(_buffer,
+                       _capacity,
+                       "--set: NAME=VALUE is required");
 
         return;
     }
 
+    const char* value = "true";
+
     // a bool's --no-NAME names NAME
-    if ( (!set) &&
-         (strncmp(text, "no-", 3u) == 0) &&
-         (strchr(text, '=') == NULL) )
+    if ( (!set)             &&
+         (strncmp(text,
+                  "no-",
+                  3u) == 0) &&
+         (strchr(text,
+                 '=') == NULL) )
     {
         text  += 3;
-        value  = "false";
+        value = "false";
     }
 
-    size = strcspn(text, "=");
+    const size_t size = strcspn(text,
+                                "=");
 
     // --NAME or --no-NAME, which only a bool takes: the registry refuses
     // either, for a setting of another kind, as an argument it cannot take
-    if ( (!set) &&
+    if ( (!set)               &&
          (text[size] == '\0') &&
          (_status == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) )
     {
-        (void)snprintf(_buffer, _capacity,
+        (void)snprintf(_buffer,
+                       _capacity,
                        "%s: '%s' is not a bool: give it a value, as "
                        "--%s=VALUE",
-                       _argv[_at], text, text);
+                       _argv[_at],
+                       text,
+                       text);
 
         return;
     }
 
+    char why[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
+
     // a bool's form checked as the value it gives
     d_internal_cli_settings_why_by(
-        _status, text, size, (text[size] == '=') ? (text + size + 1u) : value,
+        _status,
+        text,
+        size,
+        (text[size] == '=') ? (text + size + 1u) : value,
         (int32_t)D_OPTION_ENV_SOURCE_COMMAND_LINE,
         d_internal_cli_settings_choice_of("unknown_djin",
                                           D_CFG_CLI_UNKNOWN_DJIN),
-        why, sizeof(why));
-    (void)snprintf(_buffer, _capacity, "%.*s: %s",
-                   (int)strcspn(_argv[_at], "="), _argv[_at], why);
+        why,
+        sizeof(why));
+    (void)snprintf(_buffer,
+                   _capacity,
+                   "%.*s: %s",
+                   (int)strcspn(_argv[_at],
+                                "="),
+                   _argv[_at],
+                   why);
 
     return;
 }
@@ -1554,7 +1993,8 @@ so that `--out` goes on to become `--output`; one that is goes to the
 registry, which takes it with the argument `--set` names, or refuses it,
 the refusal's words kept for d_cli_settings_refused.
 */
-int d_cli_settings_hook(
+int
+d_cli_settings_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -1562,38 +2002,44 @@ int d_cli_settings_hook(
     int32_t*     _status
 )
 {
-    struct dj_option_env_registry* const registry =
-        (_ctx != NULL) ? (struct dj_option_env_registry*)_ctx
-                       : d_option_env_registry();
-    struct dj_option_result              result   = d_option_ok(0u);
-    int32_t                              taken;
-    int                                  first;
-
+    // parameter validation, and an argument not shaped as a setting
     if ( (_argv == NULL) ||
-         (_at == NULL) ||
-         (*_at < 1) ||
+         (_at == NULL)   ||
+         (*_at < 1)      ||
          (*_at >= _argc) ||
          (!d_internal_cli_settings_shaped(_argv[*_at])) )
     {
         return 0;
     }
 
-    first = *_at;
-    taken = d_option_env_registry_take_option(registry, _argc, _argv, _at,
-                                              &result);
+    const int                            first    = *_at;
+    struct dj_option_env_registry* const registry =
+        (_ctx != NULL) ? (struct dj_option_env_registry*)_ctx
+                       : d_option_env_registry();
+
+    struct dj_option_result result = d_option_ok(0u);
+    const int32_t           taken  = d_option_env_registry_take_option(registry,
+                                                                       _argc,
+                                                                       _argv,
+                                                                       _at,
+                                                                       &result);
 
     // refused: said once the parse has ended, by the option as typed
     if (taken < 0)
     {
-        d_internal_cli_settings_words(_argc, (const char* const*)_argv,
-                                      first, d_option_result_status(&result),
+        d_internal_cli_settings_words(_argc,
+                                      (const char* const*)_argv,
+                                      first,
+                                      d_option_result_status(&result),
                                       d_internal_cli_settings_refusal,
                                       sizeof(d_internal_cli_settings_refusal));
         (void)snprintf(d_internal_cli_settings_refused_argument,
                        sizeof(d_internal_cli_settings_refused_argument),
-                       "%s", _argv[first]);
+                       "%s",
+                       _argv[first]);
         d_internal_cli_settings_refused_size = strlen(_argv[first]);
 
+        // the refusal's status, where the parser asks for it
         if (_status != NULL)
         {
             *_status = d_option_result_status(&result);
@@ -1609,7 +2055,8 @@ d_cli_settings_refused
 parser's message is the argument as typed - said as a usage error from
 the command the parse failed in, and let go of.
 */
-int d_cli_settings_refused(
+int
+d_cli_settings_refused(
     const struct dj_cli_program* _program
 )
 {
@@ -1621,59 +2068,69 @@ int d_cli_settings_refused(
                                                 : NULL;
     const size_t                      kept    =
         strlen(d_internal_cli_settings_refused_argument);
-    const struct dj_arg_command*      command;
-    bool                              ours;
 
-    ours = ( (message != NULL) &&
-             (d_internal_cli_settings_refused_size > 0u) &&
-             (parser->error.status == (int)D_ARG_ERROR_SETTING) &&
-             (strlen(message) == d_internal_cli_settings_refused_size) &&
-             (strncmp(message, d_internal_cli_settings_refused_argument,
-                      kept) == 0) );
+    const bool ours =
+        ( (message != NULL)                                         &&
+          (d_internal_cli_settings_refused_size > 0u)               &&
+          (parser->error.status == (int)D_ARG_ERROR_SETTING)        &&
+          (strlen(message) == d_internal_cli_settings_refused_size) &&
+          (strncmp(message,
+                   d_internal_cli_settings_refused_argument,
+                   kept) == 0) );
 
     d_internal_cli_settings_refused_size = 0u;
 
+    // the parse's error is not the hook's
     if (!ours)
     {
         return D_CLI_EXIT_OK;
     }
 
-    command = parser->error.command;
+    const struct dj_arg_command* const command = parser->error.command;
 
     return d_cli_usage_error(_program,
                              (command != &parser->command) ? command : NULL,
-                             "%s", d_internal_cli_settings_refusal);
+                             "%s",
+                             d_internal_cli_settings_refusal);
 }
-
 
 //==============================================================================
 // 5.  WHAT THE KIT READS
 //==============================================================================
 
-/*
-d_internal_cli_settings_text
-  A text variable of the kit's djin, or of the registry's root, by name:
-`_fallback` before the settings are started or where it is not declared.
-*/
-static const char*
+/**
+ * @brief Reads a text variable of the kit's djin, or of the registry's root, by
+ *        name.
+ *
+ * @param[in] _frame     the kit's djin, or the root.
+ * @param[in] _name      the variable's name.
+ * @param[in] _fallback  the text to give before the settings are started, or
+ *                       where it is not declared.
+ * @return the variable's text; `_fallback` before the settings are started, or
+ *         where it is not declared.
+ */
+static
+const char*
 d_internal_cli_settings_text(
     struct dj_option_env* _frame,
     const char*           _name,
     const char*           _fallback
 )
 {
-    struct dj_option_result found;
-
+    // before the start, or no frame
     if ( (!d_internal_cli_settings_started) ||
          (_frame == NULL) )
     {
         return _fallback;
     }
 
-    found = d_option_env_find(_frame, _name, strlen(_name));
+    const struct dj_option_result found = d_option_env_find(_frame,
+                                                            _name,
+                                                            strlen(_name));
 
     return (found.is_ok)
-           ? d_option_env_text(_frame, D_OPTION_ENV_GLOBAL,
+           ? d_option_env_text(_frame,
+                               D_OPTION_ENV_GLOBAL,
                                (uint32_t)found.payload.value)
            : _fallback;
 }
@@ -1682,11 +2139,13 @@ d_internal_cli_settings_text(
 d_cli_settings_plugin_search
   `cli.plugin_search`, or the knob.
 */
-const char* d_cli_settings_plugin_search(void)
+const char*
+d_cli_settings_plugin_search(void)
 {
-    const char* const search = d_internal_cli_settings_text(
-                                   d_cli_settings_djin(), "plugin_search",
-                                   D_CFG_CLI_PLUGIN_SEARCH);
+    const char* const search =
+        d_internal_cli_settings_text(d_cli_settings_djin(),
+                                     "plugin_search",
+                                     D_CFG_CLI_PLUGIN_SEARCH);
 
     return (search != NULL) ? search : "";
 }
@@ -1695,11 +2154,13 @@ const char* d_cli_settings_plugin_search(void)
 d_cli_settings_plugin_path
   The root's `plugin_path`.
 */
-const char* d_cli_settings_plugin_path(void)
+const char*
+d_cli_settings_plugin_path(void)
 {
     return d_internal_cli_settings_text(
                d_option_env_registry_frame(d_option_env_registry()),
-               "plugin_path", NULL);
+               "plugin_path",
+               NULL);
 }
 
 /*
@@ -1707,24 +2168,31 @@ d_cli_settings_plugin_strict_version
   A binding from the file, the environment or the command line stands above
 the program's own say, as each source stands above PROGRAM.
 */
-bool d_cli_settings_plugin_strict_version(
+bool
+d_cli_settings_plugin_strict_version(
     int _program_says
 )
 {
-    struct dj_option_env* const djin = d_cli_settings_djin();
-    struct dj_option_result     found;
+    struct dj_option_env* const djin  = d_cli_settings_djin();
+    struct dj_option_result     found = {0};
 
+    // started: a binding above the program's own stands
     if ( (d_internal_cli_settings_started) &&
          (djin != NULL) )
     {
-        found = d_option_env_find(djin, "plugin_strict_version", 21u);
+        found = d_option_env_find(djin,
+                                  "plugin_strict_version",
+                                  21u);
 
+        // bound from the file, the environment or the command line
         if ( (found.is_ok) &&
-             (d_option_env_source(djin, D_OPTION_ENV_GLOBAL,
+             (d_option_env_source(djin,
+                                  D_OPTION_ENV_GLOBAL,
                                   (uint32_t)found.payload.value) >
               (int32_t)D_OPTION_ENV_SOURCE_PROGRAM) )
         {
-            return d_option_env_bool(djin, D_OPTION_ENV_GLOBAL,
+            return d_option_env_bool(djin,
+                                     D_OPTION_ENV_GLOBAL,
                                      (uint32_t)found.payload.value);
         }
     }
@@ -1740,24 +2208,28 @@ bool d_cli_settings_plugin_strict_version(
 d_internal_cli_settings_choice_of
   As declared above: the binding in force once the settings are started.
 */
-static int64_t
+static
+int64_t
 d_internal_cli_settings_choice_of(
     const char* _name,
     int64_t     _fallback
 )
 {
     struct dj_option_env* const djin = d_cli_settings_djin();
-    struct dj_option_result     found;
 
+    // before the start, or no djin
     if ( (!d_internal_cli_settings_started) ||
          (djin == NULL) )
     {
         return _fallback;
     }
 
-    found = d_option_env_find(djin, _name, strlen(_name));
+    const struct dj_option_result found = d_option_env_find(djin,
+                                                            _name,
+                                                            strlen(_name));
 
-    return (found.is_ok) ? d_option_env_int(djin, D_OPTION_ENV_GLOBAL,
+    return (found.is_ok) ? d_option_env_int(djin,
+                                            D_OPTION_ENV_GLOBAL,
                                             (uint32_t)found.payload.value)
                          : _fallback;
 }
@@ -1766,34 +2238,44 @@ d_internal_cli_settings_choice_of(
 d_internal_cli_settings_flag
   As declared above: the binding in force once the settings are started.
 */
-static bool
+static
+bool
 d_internal_cli_settings_flag(
     const char* _name,
     bool        _fallback
 )
 {
     struct dj_option_env* const djin = d_cli_settings_djin();
-    struct dj_option_result     found;
 
+    // before the start, or no djin
     if ( (!d_internal_cli_settings_started) ||
          (djin == NULL) )
     {
         return _fallback;
     }
 
-    found = d_option_env_find(djin, _name, strlen(_name));
+    const struct dj_option_result found = d_option_env_find(djin,
+                                                            _name,
+                                                            strlen(_name));
 
-    return (found.is_ok) ? d_option_env_bool(djin, D_OPTION_ENV_GLOBAL,
+    return (found.is_ok) ? d_option_env_bool(djin,
+                                             D_OPTION_ENV_GLOBAL,
                                              (uint32_t)found.payload.value)
                          : _fallback;
 }
 
-/*
-d_internal_cli_settings_severity
-  How a held note is said, by its kind and the two settings: a severity, or
--1 for not at all.
-*/
-static int
+/**
+ * @brief Tells how a held note is said, by its kind and the two settings.
+ *
+ * @param[in] _kind      what the note is about, a dj_internal_cli_settings_kind
+ *                       value.
+ * @param[in] _unknown   `cli.unknown_settings`'s value.
+ * @param[in] _refusals  `cli.shared_refusals`'s value.
+ * @param[in] _verbose   whether the run is verbose.
+ * @return a dj_cli_severity value; -1 for not at all.
+ */
+static
+int
 d_internal_cli_settings_severity(
     int     _kind,
     int64_t _unknown,
@@ -1834,17 +2316,20 @@ d_internal_cli_settings_in_order
   The held notes in the order a reader meets them: the environment's and
 the run's first, as held, then the file's by line, as held within a line.
 */
-static void
+static
+void
 d_internal_cli_settings_in_order(void)
 {
     struct dj_internal_cli_settings_note* const notes =
         d_internal_cli_settings_notes;
 
+    // an insertion sort: stable, so a line's notes keep their order
     for (size_t i = 1u; i < d_internal_cli_settings_count; ++i)
     {
-        struct dj_internal_cli_settings_note held = notes[i];
-        size_t                               at   = i;
+        const struct dj_internal_cli_settings_note held = notes[i];
+        size_t                                     at   = i;
 
+        // back past each note on a later line
         while ( (at > 0u) &&
                 (notes[at - 1u].line > held.line) )
         {
@@ -1863,24 +2348,28 @@ d_cli_settings_report
   Each held note, as the two settings now say - the command line's among
 them - once; an error among them makes the run's trouble.
 */
-int d_cli_settings_report(
+int
+d_cli_settings_report(
     const struct dj_cli_program* _program
 )
 {
-    const int64_t unknown  = d_internal_cli_settings_choice_of(
-                                 "unknown_settings",
-                                 D_CFG_CLI_UNKNOWN_SETTINGS);
-    const int64_t refusals = d_internal_cli_settings_choice_of(
-                                 "shared_refusals",
-                                 D_CFG_CLI_SHARED_REFUSALS);
+    const int64_t unknown  =
+        d_internal_cli_settings_choice_of("unknown_settings",
+                                          D_CFG_CLI_UNKNOWN_SETTINGS);
+    const int64_t refusals =
+        d_internal_cli_settings_choice_of("shared_refusals",
+                                          D_CFG_CLI_SHARED_REFUSALS);
     const int     way      = (d_internal_cli_settings_choice_of(
-                                  "unknown_djin", D_CFG_CLI_UNKNOWN_DJIN) ==
+                                  "unknown_djin",
+                                  D_CFG_CLI_UNKNOWN_DJIN) ==
                               D_CLI_UNKNOWN_DJIN_LOOKUP) ? 1 : 0;
     const bool    verbose  = (d_cli_program_verbosity(_program) > 0);
-    int           status   = D_CLI_EXIT_OK;
 
     d_internal_cli_settings_in_order();
 
+    int status = D_CLI_EXIT_OK;
+
+    // each held note, as the settings now say
     for (size_t i = 0u; i < d_internal_cli_settings_count; ++i)
     {
         const struct dj_internal_cli_settings_note* const note =
@@ -1891,27 +2380,39 @@ int d_cli_settings_report(
                                                               verbose);
 
         status = (severity == (int)D_CLI_SEVERITY_ERROR) ? D_CLI_EXIT_TROUBLE
-                                                        : status;
+                                                         : status;
 
+        // one the settings say nothing of
         if (severity < 0)
         {
             continue;
         }
 
+        // a file's note at its line; else the run's
         if (note->line > 0L)
         {
-            d_cli_report_at(_program, severity, d_internal_cli_settings_path,
-                            note->line, 0L, "%s", note->text[way]);
+            d_cli_report_at(_program,
+                            severity,
+                            d_internal_cli_settings_path,
+                            note->line,
+                            0L,
+                            "%s",
+                            note->text[way]);
         }
         else
         {
-            d_cli_report(_program, severity, "%s", note->text[way]);
+            d_cli_report(_program,
+                         severity,
+                         "%s",
+                         note->text[way]);
         }
     }
 
+    // the notes past the room, counted
     if (d_internal_cli_settings_past > 0u)
     {
-        d_cli_report(_program, (int)D_CLI_SEVERITY_NOTE,
+        d_cli_report(_program,
+                     (int)D_CLI_SEVERITY_NOTE,
                      "%lu more failures in the settings were not kept",
                      (unsigned long)d_internal_cli_settings_past);
     }
@@ -1931,10 +2432,12 @@ d_cli_settings_reset
 every binding gone, the program's say on a privileged run forgotten, and
 the start due again.
 */
-void d_cli_settings_reset(void)
+void
+d_cli_settings_reset(void)
 {
     struct dj_option_env_registry* const registry = d_option_env_registry();
 
+    // the djin made: off the list
     if (d_internal_cli_settings_made)
     {
         (void)d_option_env_registry_remove(registry,
@@ -1954,7 +2457,13 @@ void d_cli_settings_reset(void)
     return;
 }
 
-void d_cli_settings_pretend_privileged(
+/*
+d_cli_settings_pretend_privileged
+  The pretence passed to the system layer, which answers
+d_cli_internal_privileged with it.
+*/
+void
+d_cli_settings_pretend_privileged(
     int _answer
 )
 {
@@ -1973,12 +2482,22 @@ void d_cli_settings_pretend_privileged(
 //==============================================================================
 //   No registry: the knobs, as built; nothing taken off a command line.
 
-struct dj_option_env* d_cli_settings_djin(void)
+/*
+d_cli_settings_djin
+  Without the option core: no frame.
+*/
+struct dj_option_env*
+d_cli_settings_djin(void)
 {
     return NULL;
 }
 
-bool d_cli_settings_privileged(
+/*
+d_cli_settings_privileged
+  Without the option core: no run is taken as privileged.
+*/
+bool
+d_cli_settings_privileged(
     int _say
 )
 {
@@ -1987,12 +2506,23 @@ bool d_cli_settings_privileged(
     return false;
 }
 
-bool d_cli_settings_closed(void)
+/*
+d_cli_settings_closed
+  Without the option core: closed where the build reads no plugin variable, as
+with the core.
+*/
+bool
+d_cli_settings_closed(void)
 {
     return (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0);
 }
 
-bool d_cli_settings_next_header(
+/*
+d_cli_settings_next_header
+  Without the option core: no header; `_header` says the text's end is `_from`.
+*/
+bool
+d_cli_settings_next_header(
     const char*                    _text,
     size_t                         _from,
     struct dj_cli_settings_header* _header
@@ -2000,6 +2530,7 @@ bool d_cli_settings_next_header(
 {
     (void)_text;
 
+    // parameter validation
     if (_header != NULL)
     {
         _header->at   = _from;
@@ -2011,12 +2542,22 @@ bool d_cli_settings_next_header(
     return false;
 }
 
-bool d_cli_settings_sectioned(void)
+/*
+d_cli_settings_sectioned
+  Without the option core: never in sections.
+*/
+bool
+d_cli_settings_sectioned(void)
 {
     return false;
 }
 
-int d_cli_settings_start(
+/*
+d_cli_settings_start
+  Without the option core: nothing to start.
+*/
+int
+d_cli_settings_start(
     const struct dj_cli_program* _program
 )
 {
@@ -2025,7 +2566,12 @@ int d_cli_settings_start(
     return D_CLI_EXIT_OK;
 }
 
-int d_cli_settings_hook(
+/*
+d_cli_settings_hook
+  Without the option core: no argument is a setting.
+*/
+int
+d_cli_settings_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -2042,7 +2588,12 @@ int d_cli_settings_hook(
     return 0;
 }
 
-int d_cli_settings_refused(
+/*
+d_cli_settings_refused
+  Without the option core: nothing refused.
+*/
+int
+d_cli_settings_refused(
     const struct dj_cli_program* _program
 )
 {
@@ -2051,7 +2602,12 @@ int d_cli_settings_refused(
     return D_CLI_EXIT_OK;
 }
 
-size_t d_cli_settings_file(
+/*
+d_cli_settings_file
+  Without the option core: no settings file.
+*/
+size_t
+d_cli_settings_file(
     char*  _buffer,
     size_t _capacity
 )
@@ -2062,7 +2618,12 @@ size_t d_cli_settings_file(
     return 0u;
 }
 
-void d_cli_settings_why(
+/*
+d_cli_settings_why
+  Without the option core: that the name cannot be set, without why.
+*/
+void
+d_cli_settings_why(
     int32_t     _status,
     const char* _name,
     size_t      _size,
@@ -2074,13 +2635,21 @@ void d_cli_settings_why(
     (void)_status;
     (void)_value;
 
-    (void)snprintf(_buffer, _capacity, "'%.*s' cannot be set",
-                   (int)_size, _name);
+    (void)snprintf(_buffer,
+                   _capacity,
+                   "'%.*s' cannot be set",
+                   (int)_size,
+                   _name);
 
     return;
 }
 
-bool d_cli_settings_foreign(
+/*
+d_cli_settings_foreign
+  Without the option core: no name is another program's.
+*/
+bool
+d_cli_settings_foreign(
     const char* _name,
     size_t      _size,
     const char* _value
@@ -2093,17 +2662,32 @@ bool d_cli_settings_foreign(
     return false;
 }
 
-const char* d_cli_settings_plugin_search(void)
+/*
+d_cli_settings_plugin_search
+  Without the option core: the knob, as built.
+*/
+const char*
+d_cli_settings_plugin_search(void)
 {
     return D_CFG_CLI_PLUGIN_SEARCH;
 }
 
-const char* d_cli_settings_plugin_path(void)
+/*
+d_cli_settings_plugin_path
+  Without the option core: no program path.
+*/
+const char*
+d_cli_settings_plugin_path(void)
 {
     return NULL;
 }
 
-bool d_cli_settings_plugin_strict_version(
+/*
+d_cli_settings_plugin_strict_version
+  Without the option core: the program's say, else the knob.
+*/
+bool
+d_cli_settings_plugin_strict_version(
     int _program_says
 )
 {
@@ -2114,7 +2698,12 @@ bool d_cli_settings_plugin_strict_version(
              : (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1);
 }
 
-int d_cli_settings_report(
+/*
+d_cli_settings_report
+  Without the option core: nothing to report.
+*/
+int
+d_cli_settings_report(
     const struct dj_cli_program* _program
 )
 {
@@ -2126,12 +2715,23 @@ int d_cli_settings_report(
 #if defined(D_TESTING)
 #if (D_TESTING == 1)
 
-void d_cli_settings_reset(void)
+/*
+d_cli_settings_reset
+  Without the option core: nothing to reset.
+*/
+void
+d_cli_settings_reset(void)
 {
     return;
 }
 
-void d_cli_settings_pretend_privileged(
+/*
+d_cli_settings_pretend_privileged
+  Without the option core: the pretence passed to the system layer, as with the
+core.
+*/
+void
+d_cli_settings_pretend_privileged(
     int _answer
 )
 {
@@ -2145,38 +2745,50 @@ void d_cli_settings_pretend_privileged(
 
 #endif  // RE_STD_HAS_INT64
 
-
 //==============================================================================
 // IN EVERY BUILD
 //==============================================================================
 
-bool d_cli_settings_section_reads(
+/*
+d_cli_settings_section_reads
+  `*` reads for every program; any other name for the program of that name,
+compared without regard to ASCII case, as a file system without it would compare
+them.
+*/
+bool
+d_cli_settings_section_reads(
     const char* _name,
     size_t      _size,
     const char* _program
 )
 {
+    // *: every program
     if ( (_name != NULL) &&
-         (_size == 1u) &&
+         (_size == 1u)   &&
          (_name[0] == '*') )
     {
         return true;
     }
 
-    if ( (_name == NULL) ||
+    // no name or no program, or lengths that differ
+    if ( (_name == NULL)    ||
          (_program == NULL) ||
          (strlen(_program) != _size) )
     {
         return false;
     }
 
+    // each character, without regard to ASCII case
     for (size_t i = 0u; i < _size; ++i)
     {
-        const char a = ( (_name[i] >= 'A') && (_name[i] <= 'Z') )
+        const char a = ( (_name[i] >= 'A') &&
+                         (_name[i] <= 'Z') )
                        ? (char)(_name[i] - 'A' + 'a') : _name[i];
-        const char b = ( (_program[i] >= 'A') && (_program[i] <= 'Z') )
+        const char b = ( (_program[i] >= 'A') &&
+                         (_program[i] <= 'Z') )
                        ? (char)(_program[i] - 'A' + 'a') : _program[i];
 
+        // one that differs
         if (a != b)
         {
             return false;

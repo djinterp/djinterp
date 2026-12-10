@@ -13,6 +13,7 @@
 
 // djinterp
 #include "dvalue_alloc_tests.h"  // d_tests_dvalue_alloc_spec
+#include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 
 
 /*

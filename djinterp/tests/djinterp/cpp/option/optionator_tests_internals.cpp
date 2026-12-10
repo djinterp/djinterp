@@ -25,9 +25,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec optionator_internals_block()
+::djinterp::test::DBlockSpec optionator_internals_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "IV.  pipeline internals";
     block.descriptor = "identity_xform + normalize_options";
 

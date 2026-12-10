@@ -9,7 +9,7 @@
 * DCountingThunk whose counter stays at zero); that repeated composition
 * accumulates by wrapping the whole current thunk, so nested short-circuit
 * flows through a chain and mixed and/or folds left in call order; and the two
-* edges in compose_with's own branching - composing an unbound or sentinel id
+* edges in m_compose_with's own branching - composing an unbound or sentinel id
 * is a silent no-op, while composing onto an empty row binds the clause alone
 * (the branch that avoids calling the empty std::function, which would throw).
 * A final case grows the table past a reallocation to confirm a composed thunk,
@@ -246,7 +246,7 @@ bool tests_compose_mixed_and_or()
 
 // tests_compose_unbound_is_noop
 //   composing onto an id that names no row - the sentinel, or an out-of-range
-// id - changes nothing (compose_with returns without touching storage).
+// id - changes nothing (m_compose_with returns without touching storage).
 bool tests_compose_unbound_is_noop()
 {
     bool ok = true;

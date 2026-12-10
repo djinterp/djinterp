@@ -42,12 +42,13 @@ help the program lays out, the program, its commands that change a file,
 its operands that name no file, the modules it loads, then the settings it
 keeps.
 */
-int main(
+int
+main(
     int    _argc,
     char** _argv
 )
 {
-    const struct dj_test_block_spec blocks[] =
+    const struct dj_test_block_spec  blocks[]                          =
     {
         d_tests_cli_io_block,
         d_tests_cli_format_block,
@@ -57,7 +58,7 @@ int main(
         d_tests_cli_plugin_block,
         d_tests_cli_settings_block
     };
-    const struct dj_test_module_spec module =
+    const struct dj_test_module_spec module                            =
     {
         "cli",
         "the command-line kit, called from C",
@@ -66,10 +67,9 @@ int main(
         NULL,
         NULL
     };
-    const struct dj_test_module_spec* const modules[] = { &module };
-    char*                                   words[D_TESTS_CLI_RUNNER_MAX + 1];
-    int                                     count     = 0;
-    const char* const                       probes    =
+    char*                            words[D_TESTS_CLI_RUNNER_MAX + 1] = {0};
+    int                              count                             = 0;
+    const char* const                probes                            =
         d_tests_cli_take_modules(_argc,
                                  _argv,
                                  words,
@@ -79,6 +79,8 @@ int main(
     (void)d_tests_cli_setenv("NO_COLOR",
                              "1");
     d_tests_cli_plugin_modules(probes);
+
+    const struct dj_test_module_spec* const modules[] = { &module };
 
     return d_test_run_modules(count,
                               words,

@@ -1,22 +1,42 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                  color.h
 *
-*   Umbrella header for the djinterp color module (C). Including this single
-* header pulls in every color model, the shared conversion kernel, and the
-* cross-model operations defined below. C translation units should include
-* this; C++ translation units should include color.hpp, which includes this
-* and adds the C++ models and the conversion facade.
+* Umbrella header for the djinterp color module (C).
+*   Including this single header pulls in every color model, the shared
+* conversion kernel, and the cross-model operations defined below. C translation
+* units should include this; C++ translation units should include color.hpp,
+* which includes this and adds the C++ models and the conversion facade.
 *
 *   The operations here are the ones that span more than one color space:
-* HSL-mediated saturation/brightness/hue manipulation of RGB, and the
-* CIEDE2000 perceptual difference metric (which lives in L*a*b*). They are
-* kept out of color_convert.h so that header stays a pure conversion kernel.
+* HSL-mediated saturation/brightness/hue manipulation of RGB, and the CIEDE2000
+* perceptual difference metric (which lives in L*a*b*). They are kept out of
+* color_convert.h so that header stays a pure conversion kernel.
+*
+* HOW TO USE
+* ----------
+*   Include it from C for the whole module: every model, the conversions and the
+* operations here. d_color_rgb_adjust_saturation, _adjust_brightness and
+* d_color_rgb_rotate_hue edit a color through HSL; d_color_delta_e measures the
+* perceptual difference of two L*a*b* colors, and d_color_rgb_delta_e of two RGB
+* ones.
+*
+* OPTIONS
+* -------
+*   None at run time: every function takes its color and its operands by value
+* and returns the result.
+*
+* CONFIGURATION
+* -------------
+*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
+* that includes the module and the color_*.c files are not needed; undefined
+* (the default), the functions are inline and each .c emits the one external
+* definition C linking needs.
 *
 *
 * path:      /inc/djinterp/c/util/color/color.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -24,26 +44,16 @@ TABLE OF CONTENTS
 =================
 1.  CONSTANTS
     ---------
-    a. D_COLOR_PI
-2.  RGB MANIPULATION (HSL-mediated)
+2.  RGB MANIPULATION (HSL-MEDIATED)
     -------------------------------
-    a. d_color_rgb_adjust_saturation
-    b. d_color_rgb_adjust_brightness
-    c.    d_color_rgb_rotate_hue
 3.  PERCEPTUAL DIFFERENCE
     ---------------------
-    a. d_internal_color_de_hue_delta
-    b. d_internal_color_de_hue_mean
-    c. d_internal_color_de_hue_weight
-    d. d_internal_color_de_rotation
-    e. d_color_delta_e        (CIEDE2000, on L*a*b*)
-    f. d_color_rgb_delta_e    (convenience, via L*a*b*)
 */
 
 #ifndef DJINTERP_C_UTIL_COLOR_H
 #define DJINTERP_C_UTIL_COLOR_H 1
 
-// FLOOR, FOR NOW: its C++ face is empty below C++11, rather than an
+// the floor, for now: its C++ face is empty below C++11, rather than an
 // error (README rule 5). The owner's ruling: compile at every level first;
 // port to C++98 only where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
@@ -51,17 +61,17 @@ TABLE OF CONTENTS
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
 
 // std
-#include <math.h>              // sqrtf, atan2f, sinf, cosf, expf
+#include <math.h>  // sqrtf, atan2f, sinf, cosf, expf
 // djinterp
-#include "../../djinterp.h"    // framework root
-#include "./color_common.h"    // D_COLOR_FN, D_COLOR_EPSILON, d_color_fabsf
-#include "./color_rgb.h"       // struct dj_color_rgb
-#include "./color_cmyk.h"      // struct dj_color_cmyk
-#include "./color_hsv.h"       // struct dj_color_hsv
-#include "./color_hsl.h"       // struct dj_color_hsl
-#include "./color_lab.h"       // struct dj_color_lab
-#include "./color_ycbcr.h"     // struct dj_color_ycbcr
-#include "./color_convert.h"   // d_color_convert_*
+#include "../../djinterp.h"   // framework root
+#include "./color_common.h"   // D_COLOR_FN, D_COLOR_EPSILON, d_color_fabsf
+#include "./color_rgb.h"      // struct dj_color_rgb
+#include "./color_cmyk.h"     // struct dj_color_cmyk
+#include "./color_hsv.h"      // struct dj_color_hsv
+#include "./color_hsl.h"      // struct dj_color_hsl
+#include "./color_lab.h"      // struct dj_color_lab
+#include "./color_ycbcr.h"    // struct dj_color_ycbcr
+#include "./color_convert.h"  // d_color_convert_*
 
 
 D_COLOR_NS_OPEN
@@ -76,22 +86,20 @@ D_COLOR_NS_OPEN
 
 
 //==============================================================================
-// 2.  RGB MANIPULATION (HSL-mediated)
+// 2.  RGB MANIPULATION (HSL-MEDIATED)
 //==============================================================================
 
-/*
-d_color_rgb_adjust_saturation
-  Scales an RGB color's saturation in HSL space.
-
-Parameter(s):
-  _rgb:    source color.
-  _amount: saturation multiplier (1.0 = unchanged, 0.0 = grayscale,
-           > 1.0 = more saturated).
-Return:
-  A dj_color_rgb with adjusted saturation.
-*/
+/**
+ * @brief Scales an RGB color's saturation in HSL space.
+ *
+ * @param[in] _rgb     source color.
+ * @param[in] _amount  saturation multiplier (1.0 = unchanged, 0.0 = grayscale,
+ *                     > 1.0 = more saturated).
+ * @return a dj_color_rgb with adjusted saturation.
+ */
 D_COLOR_FN
-struct dj_color_rgb d_color_rgb_adjust_saturation(
+struct dj_color_rgb
+d_color_rgb_adjust_saturation(
     struct dj_color_rgb _rgb,
     float               _amount
 )
@@ -103,19 +111,17 @@ struct dj_color_rgb d_color_rgb_adjust_saturation(
     return d_color_convert_hsl_to_rgb(hsl);
 }
 
-/*
-d_color_rgb_adjust_brightness
-  Scales an RGB color's lightness in HSL space.
-
-Parameter(s):
-  _rgb:    source color.
-  _amount: brightness multiplier (1.0 = unchanged, 0.0 = black,
-           > 1.0 = brighter).
-Return:
-  A dj_color_rgb with adjusted brightness.
-*/
+/**
+ * @brief Scales an RGB color's lightness in HSL space.
+ *
+ * @param[in] _rgb     source color.
+ * @param[in] _amount  brightness multiplier (1.0 = unchanged, 0.0 = black, >
+ *                     1.0 = brighter).
+ * @return a dj_color_rgb with adjusted brightness.
+ */
 D_COLOR_FN
-struct dj_color_rgb d_color_rgb_adjust_brightness(
+struct dj_color_rgb
+d_color_rgb_adjust_brightness(
     struct dj_color_rgb _rgb,
     float               _amount
 )
@@ -127,25 +133,24 @@ struct dj_color_rgb d_color_rgb_adjust_brightness(
     return d_color_convert_hsl_to_rgb(hsl);
 }
 
-/*
-d_color_rgb_rotate_hue
-  Rotates an RGB color's hue by a signed number of degrees in HSL space.
-
-Parameter(s):
-  _rgb:     source color.
-  _degrees: hue rotation in degrees (positive or negative).
-Return:
-  A dj_color_rgb with rotated hue.
-*/
+/**
+ * @brief Rotates an RGB color's hue by a signed number of degrees in HSL space.
+ *
+ * @param[in] _rgb      source color.
+ * @param[in] _degrees  hue rotation in degrees (positive or negative).
+ * @return a dj_color_rgb with rotated hue.
+ */
 D_COLOR_FN
-struct dj_color_rgb d_color_rgb_rotate_hue(
+struct dj_color_rgb
+d_color_rgb_rotate_hue(
     struct dj_color_rgb _rgb,
     float               _degrees
 )
 {
     struct dj_color_hsl hsl = d_color_convert_rgb_to_hsl(_rgb);
 
-    hsl.h = d_color_fmodf(hsl.h + _degrees, 360.0f);
+    hsl.h = d_color_fmodf(hsl.h + _degrees,
+                          360.0f);
 
     if (hsl.h < 0.0f)
     {
@@ -160,21 +165,22 @@ struct dj_color_rgb d_color_rgb_rotate_hue(
 // 3.  PERCEPTUAL DIFFERENCE
 //==============================================================================
 
-/*
-d_internal_color_de_hue_delta
-  CIEDE2000's hue-angle difference, h2' - h1' taken the short way round the
-  circle, in degrees. 0 when either color is achromatic (C1'C2' = 0), whose
-  hue is undefined.
-
-Parameter(s):
-  _h1:   the first color's hue angle h1', in [0, 360).
-  _h2:   the second color's hue angle h2', in [0, 360).
-  _c1c2: the product of the two adjusted chromas, C1'C2'.
-Return:
-  The difference, in [-180, 180].
-*/
+/**
+ * @brief CIEDE2000's hue-angle difference, h2' - h1' taken the short way round
+ *        the
+ *
+ * @param[in] _h1    the first color's hue angle h1', in [0, 360).
+ * @param[in] _h2    the second color's hue angle h2', in [0, 360).
+ * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
+ * @return the difference, in [-180, 180].
+ *
+ * circle, in degrees. 0 when either color is achromatic (C1'C2' = 0), whose
+ *
+ * hue is undefined.
+ */
 D_COLOR_FN
-float d_internal_color_de_hue_delta(
+float
+d_internal_color_de_hue_delta(
     float _h1,
     float _h2,
     float _c1c2
@@ -194,22 +200,24 @@ float d_internal_color_de_hue_delta(
                        : (_h2 - _h1 + 360.0f);
 }
 
-/*
-d_internal_color_de_hue_mean
-  CIEDE2000's mean hue angle, taken on the short arc between the two. When
-  either color is achromatic it is the sum of the two angles, which is the
-  other color's hue (or 0 when both are achromatic), as the formula
-  specifies.
-
-Parameter(s):
-  _h1:   the first color's hue angle h1', in [0, 360).
-  _h2:   the second color's hue angle h2', in [0, 360).
-  _c1c2: the product of the two adjusted chromas, C1'C2'.
-Return:
-  The mean hue angle, in degrees.
-*/
+/**
+ * @brief CIEDE2000's mean hue angle, taken on the short arc between the two.
+ *        When
+ *
+ * @param[in] _h1    the first color's hue angle h1', in [0, 360).
+ * @param[in] _h2    the second color's hue angle h2', in [0, 360).
+ * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
+ * @return the mean hue angle, in degrees.
+ *
+ * either color is achromatic it is the sum of the two angles, which is the
+ *
+ * other color's hue (or 0 when both are achromatic), as the formula
+ *
+ * specifies.
+ */
 D_COLOR_FN
-float d_internal_color_de_hue_mean(
+float
+d_internal_color_de_hue_mean(
     float _h1,
     float _h2,
     float _c1c2
@@ -229,17 +237,16 @@ float d_internal_color_de_hue_mean(
                                 : ((_h1 + _h2 - 360.0f) * 0.5f);
 }
 
-/*
-d_internal_color_de_hue_weight
-  CIEDE2000's T, the periodic term in the hue weighting S_H. Runtime-only.
-
-Parameter(s):
-  _h_mean: the mean hue angle, in degrees.
-Return:
-  T.
-*/
+/**
+ * @brief CIEDE2000's T, the periodic term in the hue weighting S_H.
+ *        Runtime-only.
+ *
+ * @param[in] _h_mean  the mean hue angle, in degrees.
+ * @return T.
+ */
 D_COLOR_FN_RT
-float d_internal_color_de_hue_weight(
+float
+d_internal_color_de_hue_weight(
     float _h_mean
 )
 {
@@ -250,22 +257,24 @@ float d_internal_color_de_hue_weight(
          - 0.20f * cosf((4.0f * _h_mean - 63.0f) * D_COLOR_PI / 180.0f);
 }
 
-/*
-d_internal_color_de_rotation
-  CIEDE2000's rotation term R_T = -sin(2 * dtheta) * R_C, which corrects
-  the interaction of chroma and hue differences in the blue region.
-  R_C = 2 * sqrt(C'^7 / (C'^7 + 25^7)) is computed from the mean of the
-  ADJUSTED chromas, C1' and C2'; the mean of the unadjusted chromas belongs
-  only to G. Runtime-only.
-
-Parameter(s):
-  _h_mean:       the mean hue angle, in degrees.
-  _c_prime_mean: the mean adjusted chroma, (C1' + C2') / 2.
-Return:
-  R_T.
-*/
+/**
+ * @brief CIEDE2000's rotation term R_T = -sin(2 * dtheta) * R_C, which corrects
+ *
+ * @param[in] _h_mean        the mean hue angle, in degrees.
+ * @param[in] _c_prime_mean  the mean adjusted chroma, (C1' + C2') / 2.
+ * @return R_T.
+ *
+ * the interaction of chroma and hue differences in the blue region.
+ *
+ * R_C = 2 * sqrt(C'^7 / (C'^7 + 25^7)) is computed from the mean of the
+ *
+ * ADJUSTED chromas, C1' and C2'; the mean of the unadjusted chromas belongs
+ *
+ * only to G. Runtime-only.
+ */
 D_COLOR_FN_RT
-float d_internal_color_de_rotation(
+float
+d_internal_color_de_rotation(
     float _h_mean,
     float _c_prime_mean
 )
@@ -279,24 +288,29 @@ float d_internal_color_de_rotation(
            sinf(60.0f * expf(-spread * spread) * D_COLOR_PI / 180.0f);
 }
 
-/*
-d_color_delta_e
-  CIEDE2000 perceptual color difference between two L*a*b* colors, with the
-  parametric factors k_L = k_C = k_H = 1. Symmetric in its arguments. The
-  implementation follows Sharma, Wu and Dalal, "The CIEDE2000
-  Color-Difference Formula: Implementation Notes, Supplementary Test Data,
-  and Mathematical Observations", Color Research and Application 30(1),
-  2005, and reproduces that paper's 34 test pairs to four decimal places.
-  Runtime-only (uses sqrt, atan2, sin, cos and exp).
-
-Parameter(s):
-  _lab1: first color.
-  _lab2: second color.
-Return:
-  The Delta E 2000 value (0 = identical; larger = more different).
-*/
+/**
+ * @brief CIEDE2000 perceptual color difference between two L*a*b* colors, with
+ *        the
+ *
+ * @param[in] _lab1  first color.
+ * @param[in] _lab2  second color.
+ * @return the Delta E 2000 value (0 = identical; larger = more different).
+ *
+ * parametric factors k_L = k_C = k_H = 1. Symmetric in its arguments. The
+ *
+ * implementation follows Sharma, Wu and Dalal, "The CIEDE2000
+ *
+ * Color-Difference Formula: Implementation Notes, Supplementary Test Data,
+ *
+ * and Mathematical Observations", Color Research and Application 30(1),
+ *
+ * 2005, and reproduces that paper's 34 test pairs to four decimal places.
+ *
+ * Runtime-only (uses sqrt, atan2, sin, cos and exp).
+ */
 D_COLOR_FN_RT
-float d_color_delta_e(
+float
+d_color_delta_e(
     struct dj_color_lab _lab1,
     struct dj_color_lab _lab2
 )
@@ -313,8 +327,10 @@ float d_color_delta_e(
     float c1_prime     = sqrtf(a1_prime * a1_prime + _lab1.b * _lab1.b);
     float c2_prime     = sqrtf(a2_prime * a2_prime + _lab2.b * _lab2.b);
     float c_prime_mean = (c1_prime + c2_prime) * 0.5f;
-    float h1_prime = atan2f(_lab1.b, a1_prime) * 180.0f / D_COLOR_PI;
-    float h2_prime = atan2f(_lab2.b, a2_prime) * 180.0f / D_COLOR_PI;
+    float h1_prime = atan2f(_lab1.b,
+                            a1_prime) * 180.0f / D_COLOR_PI;
+    float h2_prime = atan2f(_lab2.b,
+                            a2_prime) * 180.0f / D_COLOR_PI;
     float h_mean   = 0.0f;
     float l_dev    = 0.0f;
     float d_l      = 0.0f;
@@ -349,31 +365,29 @@ float d_color_delta_e(
                   d_internal_color_de_hue_weight(h_mean));
 
     return sqrtf(d_l * d_l + d_c * d_c + d_h * d_h +
-                 d_internal_color_de_rotation(h_mean, c_prime_mean) *
+                 d_internal_color_de_rotation(h_mean,
+                                              c_prime_mean) *
                      d_c * d_h);
 }
 
-/*
-d_color_rgb_delta_e
-  CIEDE2000 difference between two linear RGB colors (converts to L*a*b*
-  first). Runtime-only.
-
-Parameter(s):
-  _rgb1: first color.
-  _rgb2: second color.
-Return:
-  The Delta E 2000 value.
-*/
+/**
+ * @brief CIEDE2000 difference between two linear RGB colors (converts to L*a*b*
+ *
+ * @param[in] _rgb1  first color.
+ * @param[in] _rgb2  second color.
+ * @return the Delta E 2000 value.
+ *
+ * first). Runtime-only.
+ */
 D_COLOR_FN_RT
-float d_color_rgb_delta_e(
+float
+d_color_rgb_delta_e(
     struct dj_color_rgb _rgb1,
     struct dj_color_rgb _rgb2
 )
 {
-    return d_color_delta_e(
-        d_color_convert_rgb_to_lab(_rgb1),
-        d_color_convert_rgb_to_lab(_rgb2)
-    );
+    return d_color_delta_e(d_color_convert_rgb_to_lab(_rgb1),
+                           d_color_convert_rgb_to_lab(_rgb2));
 }
 
 

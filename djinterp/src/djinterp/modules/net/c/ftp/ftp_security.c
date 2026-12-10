@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_security.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // corresponding header
 // std
@@ -26,7 +26,7 @@ d_ftp_protection_from_code
 */
 bool
 d_ftp_protection_from_code(
-    char                   _code,
+    char                    _code,
     enum dj_ftp_protection* _out
 )
 {

@@ -199,7 +199,7 @@ const char* d_tests_rec_root(void)
 
 static
 void d_tests_rec_touch(
-    const djinterp::path& _p
+    const djinterp::DPath& _p
 )
 {
     FILE* f = d_tests_sa_fopen(_p.c_str(), "wb");
@@ -219,9 +219,9 @@ struct DWalkRecorder
     const char* deep_target;
 
     void operator()(
-        const djinterp::path& _p,
-        unsigned              _depth,
-        bool                  _is_dir
+        const djinterp::DPath& _p,
+        unsigned               _depth,
+        bool                   _is_dir
     ) const
     {
         ++(*count);
@@ -257,16 +257,16 @@ struct dj_test_object* d_tests_rec_walk(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        djinterp::path  root(d_tests_rec_root());
-        djinterp::path  sub1 = root / djinterp::path("sub1");
-        djinterp::path  sub2 = sub1 / djinterp::path("sub2");
-        djinterp::path  deep = sub2 / djinterp::path("file_c.txt");
+        djinterp::DError ec;
+        djinterp::DPath  root(d_tests_rec_root());
+        djinterp::DPath  sub1 = root / djinterp::DPath("sub1");
+        djinterp::DPath  sub2 = sub1 / djinterp::DPath("sub2");
+        djinterp::DPath  deep = sub2 / djinterp::DPath("file_c.txt");
 
         djinterp::create_directory(root, ec);
-        d_tests_rec_touch(root / djinterp::path("file_a.txt"));
+        d_tests_rec_touch(root / djinterp::DPath("file_a.txt"));
         djinterp::create_directory(sub1, ec);
-        d_tests_rec_touch(sub1 / djinterp::path("file_b.txt"));
+        d_tests_rec_touch(sub1 / djinterp::DPath("file_b.txt"));
         djinterp::create_directory(sub2, ec);
         d_tests_rec_touch(deep);
 
@@ -313,15 +313,15 @@ struct dj_test_object* d_tests_rec_nofollow(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        djinterp::path  root(d_tests_rec_root());
-        djinterp::path  realdir = root / djinterp::path("realdir");
-        djinterp::path  alink   = root / djinterp::path("alink");
+        djinterp::DError ec;
+        djinterp::DPath  root(d_tests_rec_root());
+        djinterp::DPath  realdir = root / djinterp::DPath("realdir");
+        djinterp::DPath  alink   = root / djinterp::DPath("alink");
 
         djinterp::create_directory(root, ec);
         djinterp::create_directory(realdir, ec);
-        d_tests_rec_touch(realdir / djinterp::path("inside.txt"));
-        djinterp::create_symlink(djinterp::path("realdir"), alink, ec);   // link -> realdir
+        d_tests_rec_touch(realdir / djinterp::DPath("inside.txt"));
+        djinterp::create_symlink(djinterp::DPath("realdir"), alink, ec);   // link -> realdir
 
         unsigned      max_depth  = 0;
         bool          found_deep = false;
@@ -363,20 +363,20 @@ struct dj_test_object* d_tests_rec_remove_all(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        djinterp::path  root(d_tests_rec_root());
-        djinterp::path  sub = root / djinterp::path("sub");
+        djinterp::DError ec;
+        djinterp::DPath  root(d_tests_rec_root());
+        djinterp::DPath  sub = root / djinterp::DPath("sub");
 
         djinterp::create_directory(root, ec);
-        d_tests_rec_touch(root / djinterp::path("f1.txt"));
+        d_tests_rec_touch(root / djinterp::DPath("f1.txt"));
         djinterp::create_directory(sub, ec);
-        d_tests_rec_touch(sub / djinterp::path("f2.txt"));
+        d_tests_rec_touch(sub / djinterp::DPath("f2.txt"));
 
         removed = djinterp::remove_all(root, ec) && !ec.failed();
 
-        djinterp::error    probe;
-        djinterp::file_status st = djinterp::symlink_status(root, probe);
-        gone = (st.type() == djinterp::file_status::type_not_found);
+        djinterp::DError    probe;
+        djinterp::DFileStatus st = djinterp::symlink_status(root, probe);
+        gone = (st.type() == djinterp::DFileStatus::type_not_found);
     }
 
     items[idx++] = D_ASSERT_TRUE("remove_all_ok", removed, "remove_all reports success");
@@ -407,19 +407,19 @@ struct dj_test_object* d_tests_rec_remove_edges(void)
     idx = 0;
 
     {
-        djinterp::error ec;
-        absent_ok = djinterp::remove_all(djinterp::path("djinterp_rtest_absent"), ec) && !ec.failed();
+        djinterp::DError ec;
+        absent_ok = djinterp::remove_all(djinterp::DPath("djinterp_rtest_absent"), ec) && !ec.failed();
     }
     {
-        djinterp::error ec;
-        djinterp::path  f(d_tests_rec_root());   // a plain file this time
+        djinterp::DError ec;
+        djinterp::DPath  f(d_tests_rec_root());   // a plain file this time
         d_tests_rec_touch(f);
 
         bool rm = djinterp::remove_all(f, ec) && !ec.failed();
 
-        djinterp::error       probe;
-        djinterp::file_status st = djinterp::symlink_status(f, probe);
-        file_gone = rm && (st.type() == djinterp::file_status::type_not_found);
+        djinterp::DError      probe;
+        djinterp::DFileStatus st = djinterp::symlink_status(f, probe);
+        file_gone = rm && (st.type() == djinterp::DFileStatus::type_not_found);
     }
 
     items[idx++] = D_ASSERT_TRUE("absent_is_success", absent_ok, "removing an absent path is success");
@@ -448,14 +448,14 @@ struct dj_test_object* d_tests_rec_failure(void)
     idx = 0;
 
     {
-        djinterp::error count_ec;
-        int             n = 0;
-        unsigned        d = 0;
-        bool            fd = false;
-        DWalkRecorder   rec;
-        rec.count = &n; rec.max_depth = &d; rec.found_deep = &fd; rec.deep_target = "";
+        djinterp::DError count_ec;
+        int              n = 0;
+        unsigned         d = 0;
+        bool             fd = false;
+        DWalkRecorder    rec;
+        rec.count = &n;  rec.max_depth = &d; rec.found_deep = &fd; rec.deep_target = "";
 
-        bool r = djinterp::walk(djinterp::path("/no/such/djinterp/root"), rec, count_ec);
+        bool r = djinterp::walk(djinterp::DPath("/no/such/djinterp/root"), rec, count_ec);
         walk_missing = !r && (count_ec.value() == ENOENT);
     }
 

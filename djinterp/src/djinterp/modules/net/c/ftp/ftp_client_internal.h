@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -33,10 +33,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"     // dj_ftp_client
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"    // dj_ftp_command
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // dj_ftp_client
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // dj_ftp_command
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 
@@ -67,30 +67,50 @@ D_EXTERN_C_BEGIN
 // D_FTP_ERROR_TLS with the layer's status kept in `security_status` - a
 // secured stream ending without its close counts as lost, not as TLS, on
 // the control connection alone, whose replies frame themselves.
-enum dj_ftp_io d_ftp_internal_client_read(
+enum dj_ftp_io
+d_ftp_internal_client_read(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     void*                     _buffer,
     size_t                    _capacity,
     size_t*                   _out_read
 );
-enum dj_ftp_io d_ftp_internal_client_write(
+
+enum dj_ftp_io
+d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     const void*               _data,
     size_t                    _size
 );
-enum dj_ftp_io d_ftp_internal_client_shutdown(
+
+enum dj_ftp_io
+d_ftp_internal_client_shutdown(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-enum dj_ftp_error d_ftp_internal_client_failure(
+
+/**
+ * @brief Turns a failed outcome of the connection calls into an FTP error.
+ *
+ * @note The transport's error goes into `failure` and `net_error` first. A
+ *       secured stream ending without its close counts as lost, not TLS, on the
+ *       control connection alone, whose replies frame themselves.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  one of its connections.
+ * @param[in]     _io          the failed outcome.
+ * @param[in]     _lost        the error for a stream that ended or broke.
+ * @return D_FTP_ERROR_TIMED_OUT; `_lost`; or D_FTP_ERROR_TLS, with the layer's
+ *         status in `security_status`.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_failure(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     enum dj_ftp_io            _io,
     enum dj_ftp_error         _lost
 );
-
 
 // 1.2    Lifetime
 //------------------------------------------------------------------------------
@@ -107,22 +127,62 @@ enum dj_ftp_error d_ftp_internal_client_failure(
 // security behind on failure: D_FTP_ERROR_TLS with the layer's status in
 // `security_status`, or D_FTP_ERROR_TIMED_OUT. d_ftp_internal_client_drop()
 // closes a connection, sending the layer's close first when `_orderly`.
-enum dj_net_error d_ftp_internal_client_bound(
+/**
+ * @brief Bounds a connection's reads and writes.
+ *
+ * @note The control connection is bounded by response_timeout_ms, a data
+ *       connection by idle_timeout_ms; 0 is no limit.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  one of its connections.
+ * @return D_NET_OK, or the transport's error.
+ */
+enum dj_net_error
+d_ftp_internal_client_bound(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-enum dj_ftp_error d_ftp_internal_client_dial(
+
+/**
+ * @brief Connects a closed connection to a host and port, bounded by
+ *        connect_timeout_ms.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  one of its connections.
+ * @param[in]     _host        the host.
+ * @param[in]     _port        the port.
+ * @param[in]     _lost        the error for a host no route reaches.
+ * @return D_FTP_OK; D_FTP_ERROR_RESOLVE; D_FTP_ERROR_TIMED_OUT;
+ *         D_FTP_ERROR_OUT_OF_MEMORY; or `_lost`, the transport's error kept in
+ *         `net_error`.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_dial(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     const char*               _host,
     uint16_t                  _port,
     enum dj_ftp_error         _lost
 );
-enum dj_ftp_error d_ftp_internal_client_secure(
+
+/**
+ * @brief Secures a connection with the client's layer, naming the server's
+ *        host.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  one of its connections.
+ * @return D_FTP_OK; D_FTP_ERROR_TLS, with the layer's status in
+ *         `security_status`; or D_FTP_ERROR_TIMED_OUT. A failure leaves no
+ *         security behind.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_secure(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-void d_ftp_internal_client_drop(
+
+void
+d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     bool                      _orderly
@@ -145,23 +205,64 @@ void d_ftp_internal_client_drop(
 // d_ftp_internal_client_refusal() the error for a reply that did not give
 // what was asked: its own, or D_FTP_ERROR_UNEXPECTED_REPLY for the wrong
 // positive one.
-enum dj_ftp_error d_ftp_internal_client_reply(
+/**
+ * @brief Reads the next whole reply into `reply`.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, or the error of a read that failed or a reply that is
+ *         malformed.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_reply(
     struct dj_ftp_client* _client
 );
-enum dj_ftp_error d_ftp_internal_client_send(
+
+/**
+ * @brief Writes one command line.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _command   the command.
+ * @param[in]     _argument  its argument, or NULL.
+ * @return D_FTP_OK, or the error of a line that cannot be formatted or written.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_send(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
-enum dj_ftp_error d_ftp_internal_client_exchange(
+
+/**
+ * @brief Sends a command and reads past preliminary replies to the final one,
+ *        for the caller to judge.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _command   the command.
+ * @param[in]     _argument  its argument, or NULL.
+ * @return D_FTP_OK whatever the reply; an error only when the send or a read
+ *         fails.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_exchange(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
-bool d_ftp_internal_client_positive(
+
+bool
+d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client
 );
-enum dj_ftp_error d_ftp_internal_client_refusal(
+
+/**
+ * @brief The error for a last reply that did not give what was asked.
+ *
+ * @param[in] _client  the client.
+ * @return the reply's own error, or D_FTP_ERROR_UNEXPECTED_REPLY for the wrong
+ *         positive one.
+ */
+enum dj_ftp_error
+d_ftp_internal_client_refusal(
     const struct dj_ftp_client* _client
 );
 

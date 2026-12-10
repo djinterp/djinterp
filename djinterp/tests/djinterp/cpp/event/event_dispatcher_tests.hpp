@@ -296,7 +296,7 @@ bool tests_concepts_composite();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required, which is what lets the
 //  aggregate runner include every suite header in one TU.
 // =========================================================================
@@ -304,15 +304,15 @@ bool tests_concepts_composite();
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec event_dispatcher_spec()
+dt::DModuleSpec event_dispatcher_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "event_dispatcher",
         "Event front end: the deferred event_queue, the dispatcher "
         "facade (immediate and deferred), the fused drive, and the "
         "dispatcher traits and concepts.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "queue",
                 "The deferred event_queue: enqueue, process, delivery-time binding.",
                 {
@@ -345,7 +345,7 @@ dt::module_spec event_dispatcher_spec()
                       &tests_queue_heterogeneous },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatcher_dispatch",
                 "The dispatcher facade: the immediate surface.",
                 {
@@ -372,7 +372,7 @@ dt::module_spec event_dispatcher_spec()
                       &tests_dispatcher_component_access },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatcher_defer",
                 "The dispatcher facade: the deferred surface and integration.",
                 {
@@ -393,7 +393,7 @@ dt::module_spec event_dispatcher_spec()
                       &tests_dispatcher_fire_vs_queue },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "drive",
                 "The fused drive over a trace.",
                 {
@@ -414,7 +414,7 @@ dt::module_spec event_dispatcher_spec()
                       &tests_drive_coherence_with_run },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "event_dispatcher_traits and typed-capability detection.",
                 {
@@ -435,7 +435,7 @@ dt::module_spec event_dispatcher_spec()
                       &tests_traits_typed_bind_fire_queue },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 dispatcher concept layer.",
                 {

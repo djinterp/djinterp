@@ -65,7 +65,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/container_filter_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -296,15 +296,15 @@ bool tests_filter_variable_templates();
 // container_filter_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_filter_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_filter_traits",
         "whether a container may be FILTERED - reduced to the sub-container "
         "of elements satisfying a...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "capability",
                 "Capability",
                 {
@@ -324,7 +324,7 @@ container_filter_traits_spec()
                       &tests_has_native_filter },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "strategy",
                 "Strategy",
                 {
@@ -340,7 +340,7 @@ container_filter_traits_spec()
                       &tests_container_filter_strategy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stage",
                 "Stage",
                 {
@@ -355,7 +355,7 @@ container_filter_traits_spec()
                       &tests_filter_stage_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "preservation",
                 "Preservation",
                 {
@@ -376,7 +376,7 @@ container_filter_traits_spec()
                       &tests_filter_preserves_capacity_bounds },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "result_type",
                 "Result type",
                 {
@@ -387,7 +387,7 @@ container_filter_traits_spec()
                       &tests_filter_result_type },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

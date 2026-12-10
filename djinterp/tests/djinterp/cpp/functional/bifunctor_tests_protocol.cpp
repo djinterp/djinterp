@@ -271,83 +271,83 @@ bool tests_concept_bifunctor()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec bifunctor_protocol_block()
+dt::DBlockSpec bifunctor_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0+I. protocol & traits";
     block.descriptor =
         "is_bifunctor / first_type / second_type / concept across instances";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: std::pair",
         "shipped pair instance is detected",
         &tests_is_bifunctor_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: kv_pair",
         "shipped kv_pair instance is detected",
         &tests_is_bifunctor_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: custom two",
         "user-defined bifunctor is detected",
         &tests_is_bifunctor_custom });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: int",
         "is_bifunctor<int> is false",
         &tests_is_bifunctor_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: std::string",
         "is_bifunctor<string> is false",
         &tests_is_bifunctor_string_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: container",
         "a one-parameter container is not a bifunctor",
         &tests_is_bifunctor_container_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor: cv/ref decay",
         "const/ref/rvalue/volatile bifunctors still detected",
         &tests_is_bifunctor_cvref_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first/second_type: std::pair",
         "both parameter types recovered",
         &tests_first_second_type_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first/second_type: kv_pair",
         "both parameter types recovered",
         &tests_first_second_type_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first/second_type: custom two",
         "both parameter types recovered",
         &tests_first_second_type_custom });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "first/second_type: cv/ref decay",
         "parameter-type traits decay their argument",
         &tests_first_second_type_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "parameter types: present vs absent",
         "trait parameter types exist for bifunctors, absent otherwise",
         &tests_bi_types_present_absent });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_bifunctor_v shorthand",
         "is_bifunctor_v agrees with is_bifunctor<>::value (C++14+)",
         &tests_is_bifunctor_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Bifunctor concept",
         "Bifunctor satisfied by instances + custom, not by int (C++20)",
         &tests_concept_bifunctor });

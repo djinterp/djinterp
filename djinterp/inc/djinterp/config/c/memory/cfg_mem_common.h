@@ -40,11 +40,26 @@
 *             D_INTERNAL_MEM_TRAIT_DETECTORS
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
+* HOW TO USE
+* ----------
+*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
+* mem_common.h includes this one. A preset (D_CFG_MEM_PRESET_MINIMAL, _DEBUG or
+* _FULL) or D_CFG_MEM_ALL sets many at once; a knob given itself wins.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
+* them and are not set from outside.
+*
 *
 * path:      /inc/djinterp/config/c/memory/cfg_mem_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -76,7 +91,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_MEMORY_CFG_MEM_COMMON_H 1
 
 // (0) root first: helpers, user overrides, testing flag and preset.
-#include "../../cfg_common.h"
+#include "../../cfg_common.h"  // D_CFG_* helpers, user overrides
 
 
 // ---------------------------------------------------------------------------
@@ -104,7 +119,9 @@ TABLE OF CONTENTS
 // by default - when the user defines it, each child knob whose own value is
 // unset falls back to it. Set it to 0 for the smallest allocator that still
 // allocates, or 1 to opt every optional feature in. Individual knobs always
-// outrank it.
+// outrank it, and so do the presets: a knob the user left unset takes
+// D_CFG_MEM_PRESET_MINIMAL's value first, then D_CFG_MEM_PRESET_DEBUG's, then
+// this fallback, then its own default.
 
 // D_CFG_MEM_PRESET_MINIMAL
 //   brief: 1 selects the freestanding profile - no accounting, no poisoning,
@@ -114,6 +131,14 @@ TABLE OF CONTENTS
 // guarded #defines rather than a forced block, so an explicit knob still wins.
 #ifndef D_CFG_MEM_PRESET_MINIMAL
 #   define D_CFG_MEM_PRESET_MINIMAL 0
+#endif  // D_CFG_MEM_PRESET_MINIMAL
+
+// D_INTERNAL_MEM_PRESET_FROM_TESTING
+//   brief: defined when D_CFG_MEM_PRESET_DEBUG below is on only because
+// D_CFG_TESTING is, so the preset turns on the knobs that move no field and
+// leaves the others to the build.
+#if !defined(D_CFG_MEM_PRESET_DEBUG) && D_CFG_IS_ON(D_CFG_TESTING)
+#   define D_INTERNAL_MEM_PRESET_FROM_TESTING 1
 #endif
 
 // D_CFG_MEM_PRESET_DEBUG
@@ -128,11 +153,10 @@ TABLE OF CONTENTS
 #ifndef D_CFG_MEM_PRESET_DEBUG
 #   if D_CFG_IS_ON(D_CFG_TESTING)
 #       define D_CFG_MEM_PRESET_DEBUG 1
-#       define D_INTERNAL_MEM_PRESET_FROM_TESTING 1
 #   else
 #       define D_CFG_MEM_PRESET_DEBUG 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_PRESET_DEBUG
 
 // D_CFG_MEM_PRESET_FULL
 //   brief: 1 opts every optional memory feature in, including the ones that
@@ -140,52 +164,22 @@ TABLE OF CONTENTS
 // also the widest test target.
 #ifndef D_CFG_MEM_PRESET_FULL
 #   define D_CFG_MEM_PRESET_FULL 0
-#endif
+#endif  // D_CFG_MEM_PRESET_FULL
 
-#if D_CFG_IS_ON(D_CFG_MEM_PRESET_MINIMAL)
-#   ifndef D_CFG_MEM_STATS
-#       define D_CFG_MEM_STATS 0
-#   endif
-#   ifndef D_CFG_MEM_POISON
-#       define D_CFG_MEM_POISON 0
-#   endif
-#   ifndef D_CFG_MEM_REDZONE
-#       define D_CFG_MEM_REDZONE 0
-#   endif
-#   ifndef D_CFG_MEM_ZERO_ON_ALLOC
-#       define D_CFG_MEM_ZERO_ON_ALLOC 0
-#   endif
-#endif  // D_CFG_MEM_PRESET_MINIMAL
-
-#if D_CFG_IS_ON(D_CFG_MEM_PRESET_DEBUG)
-#   ifndef D_INTERNAL_MEM_PRESET_FROM_TESTING
-        // the field knobs: only for a preset the whole build chose
-#       ifndef D_CFG_MEM_STATS
-#           define D_CFG_MEM_STATS 1
-#       endif
-#       ifndef D_CFG_MEM_STATS_PEAK
-#           define D_CFG_MEM_STATS_PEAK 1
-#       endif
-#       ifndef D_CFG_MEM_REDZONE
-#           define D_CFG_MEM_REDZONE 1
-#       endif
-#   endif
-#   ifndef D_CFG_MEM_POISON
-#       define D_CFG_MEM_POISON 1
-#   endif
-#endif  // D_CFG_MEM_PRESET_DEBUG
-
-#if D_CFG_IS_ON(D_CFG_MEM_PRESET_FULL)
-#   ifndef D_CFG_MEM_ALL
+// D_CFG_MEM_ALL
+//   brief: under D_CFG_MEM_PRESET_FULL, 1 when the user left it undefined;
+// otherwise as the user wrote it, or undefined.
+#ifndef D_CFG_MEM_ALL
+#   if D_CFG_IS_ON(D_CFG_MEM_PRESET_FULL)
 #       define D_CFG_MEM_ALL 1
 #   endif
-#endif  // D_CFG_MEM_PRESET_FULL
+#endif  // D_CFG_MEM_ALL
 
 
 //==============================================================================
 // 2.  COUNTER WIDTH (the byte-budget knob)
 //==============================================================================
-//   Every allocator in this subframework counts bytes and slots in one type,
+// every allocator in this subframework counts bytes and slots in one type,
 // dj_mem_size. Making that type narrower than size_t is the single largest
 // lever on struct size: an arena carries five counters, a pool carries seven,
 // and a slab carries them once per size class. On LP64 the 32-bit setting
@@ -197,14 +191,19 @@ TABLE OF CONTENTS
 // compile the same setting, so it cannot break parity - but it DOES change
 // the wire layout, which is why layout assertions key off it.
 
-// D_CFG_MEM_SIZE_NATIVE / _32 / _64
-//   brief: the three admissible values of D_CFG_MEM_SIZE_BITS. NATIVE (0)
-// tracks size_t, which is the only setting that can address whatever the
-// platform can address. 32 and 64 pin the width, at the cost of capping any
-// single allocator at 4 GiB (32) or of paying eight bytes per counter on a
-// 32-bit target (64).
+// D_CFG_MEM_SIZE_NATIVE
+//   brief: D_CFG_MEM_SIZE_BITS's value that tracks size_t, the only setting
+// that can address whatever the platform can address.
 #define D_CFG_MEM_SIZE_NATIVE   0
+
+// D_CFG_MEM_SIZE_32
+//   brief: D_CFG_MEM_SIZE_BITS's 32-bit width, which caps any single
+// allocator at 4 GiB.
 #define D_CFG_MEM_SIZE_32       32
+
+// D_CFG_MEM_SIZE_64
+//   brief: D_CFG_MEM_SIZE_BITS's 64-bit width, which pays eight bytes per
+// counter on a 32-bit target.
 #define D_CFG_MEM_SIZE_64       64
 
 // D_CFG_MEM_SIZE_BITS
@@ -213,7 +212,7 @@ TABLE OF CONTENTS
 // narrow setting is a deliberate act.
 #ifndef D_CFG_MEM_SIZE_BITS
 #   define D_CFG_MEM_SIZE_BITS  D_CFG_MEM_SIZE_NATIVE
-#endif
+#endif  // D_CFG_MEM_SIZE_BITS
 
 #if !D_CFG_IS_INT_LITERAL(D_CFG_MEM_SIZE_BITS)
     #error "D_CFG_MEM_SIZE_BITS must name one of its values; a misspelled "    \
@@ -234,7 +233,7 @@ TABLE OF CONTENTS
 // that recovers the last few bytes of a densely packed arena.
 #ifndef D_CFG_MEM_DEFAULT_ALIGN
 #   define D_CFG_MEM_DEFAULT_ALIGN 0
-#endif
+#endif  // D_CFG_MEM_DEFAULT_ALIGN
 
 // D_CFG_MEM_MIN_ALIGN
 //   brief: the alignment floor. Every request is raised to at least this,
@@ -245,7 +244,7 @@ TABLE OF CONTENTS
 // why it is not the default.
 #ifndef D_CFG_MEM_MIN_ALIGN
 #   define D_CFG_MEM_MIN_ALIGN 1
-#endif
+#endif  // D_CFG_MEM_MIN_ALIGN
 
 // D_CFG_MEM_MAX_ALIGN
 //   brief: the largest alignment any module will honour, as a power of two.
@@ -255,7 +254,7 @@ TABLE OF CONTENTS
 // (a page), which covers every over-aligned type in practice.
 #ifndef D_CFG_MEM_MAX_ALIGN
 #   define D_CFG_MEM_MAX_ALIGN 4096
-#endif
+#endif  // D_CFG_MEM_MAX_ALIGN
 
 
 //==============================================================================
@@ -270,12 +269,17 @@ TABLE OF CONTENTS
 // (djinterp's CMake option DJINTERP_MEM_TALLY), since a release build should
 // not pay for a diagnostic it never reads.
 #ifndef D_CFG_MEM_STATS
-#   ifdef D_CFG_MEM_ALL
+#   if D_CFG_IS_ON(D_CFG_MEM_PRESET_MINIMAL)
+#       define D_CFG_MEM_STATS 0
+#   elif ( D_CFG_IS_ON(D_CFG_MEM_PRESET_DEBUG) &&                             \
+           !defined(D_INTERNAL_MEM_PRESET_FROM_TESTING) )
+#       define D_CFG_MEM_STATS 1
+#   elif defined(D_CFG_MEM_ALL)
 #       define D_CFG_MEM_STATS D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_STATS 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_STATS
 
 // D_CFG_MEM_STATS_PEAK
 //   brief: 1 adds the high-water fields (peak live bytes, peak live count) to
@@ -283,12 +287,15 @@ TABLE OF CONTENTS
 // compare-and-store on the allocation hot path where the running totals cost
 // only an add, and a caller sampling totals periodically does not need one.
 #ifndef D_CFG_MEM_STATS_PEAK
-#   ifdef D_CFG_MEM_ALL
+#   if ( D_CFG_IS_ON(D_CFG_MEM_PRESET_DEBUG) &&                               \
+         !defined(D_INTERNAL_MEM_PRESET_FROM_TESTING) )
+#       define D_CFG_MEM_STATS_PEAK 1
+#   elif defined(D_CFG_MEM_ALL)
 #       define D_CFG_MEM_STATS_PEAK D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_STATS_PEAK 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_STATS_PEAK
 
 
 //==============================================================================
@@ -302,27 +309,34 @@ TABLE OF CONTENTS
 // knobs. Its value is that a read of uninitialised or freed memory produces a
 // recognisable value rather than a plausible one.
 #ifndef D_CFG_MEM_POISON
-#   ifdef D_CFG_MEM_ALL
+#   if D_CFG_IS_ON(D_CFG_MEM_PRESET_MINIMAL)
+#       define D_CFG_MEM_POISON 0
+#   elif D_CFG_IS_ON(D_CFG_MEM_PRESET_DEBUG)
+#       define D_CFG_MEM_POISON 1
+#   elif defined(D_CFG_MEM_ALL)
 #       define D_CFG_MEM_POISON D_CFG_MEM_ALL
 #   elif D_CFG_IS_ON(D_CFG_TESTING)
 #       define D_CFG_MEM_POISON 1
 #   else
 #       define D_CFG_MEM_POISON 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_POISON
 
-// D_CFG_MEM_POISON_ALLOC_BYTE / D_CFG_MEM_POISON_FREE_BYTE
-//   brief: the two fill bytes. The defaults follow the MSVC debug-heap
-// convention (0xCD for "clean memory", 0xDD for "dead memory") because those
-// values are already recognised on sight by anyone who has debugged a heap,
-// and because as pointers they land in unmapped space on every mainstream
-// target.
+// D_CFG_MEM_POISON_ALLOC_BYTE
+//   brief: the byte a block is filled with when it is handed out. The
+// default, and D_CFG_MEM_POISON_FREE_BYTE's, follow the MSVC debug heap (0xCD
+// for "clean memory", 0xDD for "dead memory"): anyone who has debugged a heap
+// knows them on sight, and as pointers they land in unmapped space on every
+// mainstream target.
 #ifndef D_CFG_MEM_POISON_ALLOC_BYTE
 #   define D_CFG_MEM_POISON_ALLOC_BYTE 0xCD
-#endif
+#endif  // D_CFG_MEM_POISON_ALLOC_BYTE
+
+// D_CFG_MEM_POISON_FREE_BYTE
+//   brief: the byte a block is filled with when it is given back.
 #ifndef D_CFG_MEM_POISON_FREE_BYTE
 #   define D_CFG_MEM_POISON_FREE_BYTE  0xDD
-#endif
+#endif  // D_CFG_MEM_POISON_FREE_BYTE
 
 // D_CFG_MEM_REDZONE
 //   brief: 1 pads every vended block with a guard band on each side, filled
@@ -331,12 +345,17 @@ TABLE OF CONTENTS
 // an arena's capacity in objects moves with it. Off by default outside the
 // debug preset for exactly that reason.
 #ifndef D_CFG_MEM_REDZONE
-#   ifdef D_CFG_MEM_ALL
+#   if D_CFG_IS_ON(D_CFG_MEM_PRESET_MINIMAL)
+#       define D_CFG_MEM_REDZONE 0
+#   elif ( D_CFG_IS_ON(D_CFG_MEM_PRESET_DEBUG) &&                             \
+           !defined(D_INTERNAL_MEM_PRESET_FROM_TESTING) )
+#       define D_CFG_MEM_REDZONE 1
+#   elif defined(D_CFG_MEM_ALL)
 #       define D_CFG_MEM_REDZONE D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_REDZONE 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_REDZONE
 
 // D_CFG_MEM_REDZONE_BYTES
 //   brief: the width of ONE guard band, in bytes; a block therefore grows by
@@ -345,14 +364,14 @@ TABLE OF CONTENTS
 // small slot. Rounded up to the block's alignment in use.
 #ifndef D_CFG_MEM_REDZONE_BYTES
 #   define D_CFG_MEM_REDZONE_BYTES 8
-#endif
+#endif  // D_CFG_MEM_REDZONE_BYTES
 
 // D_CFG_MEM_REDZONE_BYTE
 //   brief: the guard fill byte. Distinct from both poison bytes so that a
 // dump distinguishes "wrote past the end" from "read uninitialised".
 #ifndef D_CFG_MEM_REDZONE_BYTE
 #   define D_CFG_MEM_REDZONE_BYTE 0xAB
-#endif
+#endif  // D_CFG_MEM_REDZONE_BYTE
 
 // D_CFG_MEM_ZERO_ON_ALLOC
 //   brief: 1 zeroes every vended block. Mutually exclusive with poisoning in
@@ -361,12 +380,14 @@ TABLE OF CONTENTS
 // no module has to. Off by default: a caller that needs zeroed memory can ask
 // for it per call, and one that does not should not pay for a memset.
 #ifndef D_CFG_MEM_ZERO_ON_ALLOC
-#   ifdef D_CFG_MEM_ALL
+#   if D_CFG_IS_ON(D_CFG_MEM_PRESET_MINIMAL)
+#       define D_CFG_MEM_ZERO_ON_ALLOC 0
+#   elif defined(D_CFG_MEM_ALL)
 #       define D_CFG_MEM_ZERO_ON_ALLOC D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_ZERO_ON_ALLOC 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_ZERO_ON_ALLOC
 
 
 //==============================================================================
@@ -384,7 +405,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_MEM_STRICT_ARGS 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_STRICT_ARGS
 
 // D_CFG_MEM_ASSERT_LAYOUT
 //   brief: 1 emits the sizeof/offsetof assertions that make layout drift a
@@ -397,8 +418,8 @@ TABLE OF CONTENTS
 #       define D_CFG_MEM_ASSERT_LAYOUT D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_ASSERT_LAYOUT 1
-#   endif
-#endif
+#   endif  // D_CFG_MEM_ALL
+#endif  // D_CFG_MEM_ASSERT_LAYOUT
 
 // D_CFG_MEM_ASSERT_SIZES_OFF_LP64
 //   brief: 1 asserts the exact struct sizes even where the data model is not
@@ -408,7 +429,7 @@ TABLE OF CONTENTS
 // independent.
 #ifndef D_CFG_MEM_ASSERT_SIZES_OFF_LP64
 #   define D_CFG_MEM_ASSERT_SIZES_OFF_LP64 0
-#endif
+#endif  // D_CFG_MEM_ASSERT_SIZES_OFF_LP64
 
 
 //==============================================================================
@@ -424,7 +445,7 @@ TABLE OF CONTENTS
 // question the same way on purpose.
 #ifndef D_CFG_MEM_HEADER_ONLY
 #   define D_CFG_MEM_HEADER_ONLY 0
-#endif
+#endif  // D_CFG_MEM_HEADER_ONLY
 
 
 //==============================================================================
@@ -445,7 +466,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_MEM_USE_CONCEPTS 0
 #   endif
-#endif
+#endif  // D_CFG_MEM_USE_CONCEPTS
 
 // D_CFG_MEM_TRAIT_DETECTORS
 //   brief: 1 compiles the structural detection traits that let a caller
@@ -456,8 +477,8 @@ TABLE OF CONTENTS
 #       define D_CFG_MEM_TRAIT_DETECTORS D_CFG_MEM_ALL
 #   else
 #       define D_CFG_MEM_TRAIT_DETECTORS 1
-#   endif
-#endif
+#   endif  // D_CFG_MEM_ALL
+#endif  // D_CFG_MEM_TRAIT_DETECTORS
 
 
 //==============================================================================
@@ -577,20 +598,25 @@ TABLE OF CONTENTS
 // allocate path.
 #define D_INTERNAL_MEM_ZERO           D_CFG_NORM(D_CFG_MEM_ZERO_ON_ALLOC)
 
-// D_INTERNAL_MEM_POISON / _POISON_ALLOC / _POISON_FREE
-//   brief: 1 when vended and released bytes should be filled with the poison
-// values; _ALLOC and _FREE are the two edges apart. Resolved AGAINST zeroing
-// here rather than in five modules: zeroing is a contract the caller may rely
-// on, poisoning is a diagnostic, so where both are asked for the contract wins
-// on the allocate edge. The release edge is unaffected - released bytes have
-// no contract - so poisoning on free survives, which is where most of its
-// value is.
+// D_INTERNAL_MEM_POISON_ALLOC
+//   brief: 1 when handed-out bytes should be filled with the poison value.
+// Resolved against zeroing here rather than in five modules: zeroing is a
+// contract the caller may rely on, poisoning is a diagnostic, so where both
+// are asked for the contract wins on the allocate edge.
 #if D_CFG_IS_ON(D_CFG_MEM_POISON) && D_CFG_IS_OFF(D_CFG_MEM_ZERO_ON_ALLOC)
 #   define D_INTERNAL_MEM_POISON_ALLOC 1
 #else
 #   define D_INTERNAL_MEM_POISON_ALLOC 0
 #endif
+
+// D_INTERNAL_MEM_POISON_FREE
+//   brief: 1 when released bytes should be filled with the poison value.
+// Released bytes carry no contract, so zeroing never overrides it, and this
+// edge is where most of poisoning's value is.
 #define D_INTERNAL_MEM_POISON_FREE    D_CFG_NORM(D_CFG_MEM_POISON)
+
+// D_INTERNAL_MEM_POISON
+//   brief: 1 when poisoning is on at all, on either edge.
 #define D_INTERNAL_MEM_POISON         D_CFG_NORM(D_CFG_MEM_POISON)
 
 // D_INTERNAL_MEM_REDZONE
@@ -607,9 +633,12 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_MEM_REDZONE_BYTES ((dj_mem_size)0)
 #endif
 
-// D_INTERNAL_MEM_MIN_ALIGN / D_INTERNAL_MEM_MAX_ALIGN
-//   brief: the resolved alignment floor and ceiling, as dj_mem_size values.
+// D_INTERNAL_MEM_MIN_ALIGN
+//   brief: the resolved alignment floor, as a dj_mem_size.
 #define D_INTERNAL_MEM_MIN_ALIGN      ((dj_mem_size)(D_CFG_MEM_MIN_ALIGN))
+
+// D_INTERNAL_MEM_MAX_ALIGN
+//   brief: the resolved alignment ceiling, as a dj_mem_size.
 #define D_INTERNAL_MEM_MAX_ALIGN      ((dj_mem_size)(D_CFG_MEM_MAX_ALIGN))
 
 // D_INTERNAL_MEM_DEFAULT_ALIGN_CFG

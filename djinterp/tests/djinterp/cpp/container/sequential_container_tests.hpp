@@ -63,7 +63,7 @@
 #include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"                 // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
 #endif
 
 
@@ -75,7 +75,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); unconditional so the spec
-// provider can name dt::module_spec in spec mode.
+// provider can name dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -308,16 +308,16 @@ bool tests_sequential_algorithms_gating();
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec sequential_container_spec()
+dt::DModuleSpec sequential_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "sequential_container",
         "The legacy order-preserving base superseded by "
         "ordered_container.hpp: "
         "the is_sequential_container verdict and DSequentialKind classifier, "
         "the sequential_base CRTP operations, and the free order algorithms.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "the is_sequential_container verdict (iterable and no hasher) "
                 "and the DSequentialKind storage classifier.",
@@ -353,7 +353,7 @@ dt::module_spec sequential_container_spec()
                       &tests_sequential_kind_v_matches },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "base",
                 "the sequential_base CRTP order operations over a vector- and "
                 "an array-backed derived container.",
@@ -408,7 +408,7 @@ dt::module_spec sequential_container_spec()
                       &tests_sequential_storage_agnostic },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "algorithms",
                 "the free order algorithms and the enable_if guard admitting "
                 "sequential containers.",

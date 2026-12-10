@@ -111,7 +111,7 @@ V.    spec provider         (metadata_concepts_spec)
 #include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 
@@ -120,7 +120,7 @@ NS_TESTING
 
 // dt
 //   alias: the framework namespace.  Unconditional - the spec provider needs
-// dt::module_spec in spec mode, and the fixtures need nothing from it.
+// dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
 
@@ -397,16 +397,16 @@ bool tests_metadata_concepts_reexports();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::module_spec metadata_concepts_spec()
+dt::DModuleSpec metadata_concepts_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "metadata_concepts",
         "C++20 concept restatement of the metadata protocol traits: twelve "
         "concepts carrying the twelve trait names in the djinterp::concepts "
         "sub-namespace, each an independent requires-expression rather than "
         "a wrapper over the trait, plus re-exports of the `_t` aliases.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The twelve concepts in their own right - each shape "
                 "detected independently, the mirrored name families, and "
@@ -430,7 +430,7 @@ dt::module_spec metadata_concepts_spec()
                       &tests_metadata_concepts_edge_shapes },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "agreement",
                 "The central claim: every concept answers exactly as the "
                 "trait of the same name, across ordinary fixtures, "
@@ -455,7 +455,7 @@ dt::module_spec metadata_concepts_spec()
                       &tests_metadata_concepts_agreement_qualified },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "constraints",
                 "What a concept provides that a bool cannot: use on a "
                 "signature, the subsumption partial order, and the type "

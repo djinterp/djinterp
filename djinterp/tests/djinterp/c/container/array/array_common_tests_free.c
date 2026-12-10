@@ -17,17 +17,17 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_free.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
-#include "./array_common_tests.h"
+#include "./array_common_tests.h"  // d_tests_array_common_free_elements_arr
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * CLEANUP/FREE FUNCTION TESTS
- *****************************************************************************/
+//==============================================================================
+// 1.  CLEANUP/FREE FUNCTION TESTS
+//==============================================================================
 
 /*
 d_tests_array_common_free_elements_arr
@@ -36,29 +36,27 @@ d_tests_array_common_free_elements_arr
   - freeing allocated array
   - handling NULL pointer safely (should not crash)
 */
-bool d_tests_array_common_free_elements_arr(
+bool
+d_tests_array_common_free_elements_arr(
     struct dj_test_suite* _suite
 )
 {
-    bool test_result;
-    int* elements;
-
     // validate parameters
     if (!_suite)
     {
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_free_elements_arr");
+    d_test_suite_test(_suite,
+                      "array_common_free_elements_arr");
 
-    test_result = true;
-    elements    = NULL;
+    bool test_result = true;
 
     //=========================================================================
-    // Test 1: Free allocated array
+    // test 1: Free allocated array
     //   Allocate memory, then free it - should not crash or leak
     //=========================================================================
-    elements = (int*)malloc(5 * sizeof(int));
+    int* elements = (int*)malloc(5 * sizeof(int));
 
     if (elements)
     {
@@ -79,14 +77,15 @@ bool d_tests_array_common_free_elements_arr(
     }
     else
     {
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "test allocation succeeded",
-                                        false,
-                                        "test allocation failed - cannot test free");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "test allocation succeeded",
+                           false,
+                           "test allocation failed - cannot test free");
     }
 
     //=========================================================================
-    // Test 2: Handle NULL pointer safely
+    // test 2: Handle NULL pointer safely
     //   Should not crash when passed NULL
     //=========================================================================
     d_array_common_free_elements_arr(NULL);
@@ -97,7 +96,7 @@ bool d_tests_array_common_free_elements_arr(
                                     "crashed with NULL pointer");
 
     //=========================================================================
-    // Test 3: Free larger allocation
+    // test 3: Free larger allocation
     //   Test with larger memory block
     //=========================================================================
     elements = (int*)malloc(1000 * sizeof(int));
@@ -131,29 +130,25 @@ bool d_tests_array_common_free_elements_arr(
  *   - Test 2: Handle NULL elements parameter
  *   - Test 3: Handle zero count with non-NULL elements
  */
-static bool
+static
+bool
 d_internal_tests_array_common_free_elements_deep_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool   test_result;
-    void** elements;
-    size_t i;
-
-    test_result = true;
-    elements    = NULL;
+    bool test_result = true;
 
     //=========================================================================
-    // Test 1: Deep free array of pointers
+    // test 1: Deep free array of pointers
     //   Allocate array of pointers, each pointing to allocated int
     //   Deep free should free each int AND the array itself
     //=========================================================================
-    elements = (void**)malloc(3 * sizeof(void*));
+    void** elements = (void**)malloc(3 * sizeof(void*));
 
     if (elements)
     {
         // allocate individual elements
-        for (i = 0; i < 3; i++)
+        for (size_t i = 0; i < 3; i++)
         {
             elements[i] = malloc(sizeof(int));
 
@@ -164,7 +159,9 @@ d_internal_tests_array_common_free_elements_deep_part1(
         }
 
         // deep free using helper function
-        d_array_common_free_elements_deep(3, elements, d_test_free_int_ptr);
+        d_array_common_free_elements_deep(3,
+                                          elements,
+                                          d_test_free_int_ptr);
         elements = NULL;  // array itself is also freed
 
         test_result &= D_TEST_CHECK_MSG(_suite,
@@ -174,17 +171,20 @@ d_internal_tests_array_common_free_elements_deep_part1(
     }
     else
     {
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "test allocation succeeded",
-                                        false,
-                                        "test allocation failed - cannot test deep free");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "test allocation succeeded",
+                           false,
+                           "test allocation failed - cannot test deep free");
     }
 
     //=========================================================================
-    // Test 2: Handle NULL elements parameter
+    // test 2: Handle NULL elements parameter
     //   Should not crash when elements is NULL
     //=========================================================================
-    d_array_common_free_elements_deep(0, NULL, NULL);
+    d_array_common_free_elements_deep(0,
+                                      NULL,
+                                      NULL);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements parameter safely",
@@ -192,10 +192,12 @@ d_internal_tests_array_common_free_elements_deep_part1(
                                     "crashed with NULL elements");
 
     //=========================================================================
-    // Test 3: Handle zero count with non-NULL elements
+    // test 3: Handle zero count with non-NULL elements
     //   Should not crash, should not attempt to free anything
     //=========================================================================
-    d_array_common_free_elements_deep(0, (void**)1, d_test_free_int_ptr);
+    d_array_common_free_elements_deep(0,
+                                      (void**)1,
+                                      d_test_free_int_ptr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero count safely",
@@ -204,7 +206,6 @@ d_internal_tests_array_common_free_elements_deep_part1(
 
     return test_result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_array_common_free_elements_deep.
@@ -219,23 +220,20 @@ d_internal_tests_array_common_free_elements_deep_part1(
  * Sections:
  *   - Test 4: Handle NULL free function
  */
-static bool
+static
+bool
 d_internal_tests_array_common_free_elements_deep_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool   test_result;
-    void** elements;
-
-    test_result = true;
-    elements    = NULL;
+    bool test_result = true;
 
     //=========================================================================
-    // Test 4: Handle NULL free function
+    // test 4: Handle NULL free function
     //   Should not free individual elements (no-op for elements)
     //   Note: this means we need to manually clean up
     //=========================================================================
-    elements = (void**)malloc(2 * sizeof(void*));
+    void** elements = (void**)malloc(2 * sizeof(void*));
 
     if (elements)
     {
@@ -253,15 +251,17 @@ d_internal_tests_array_common_free_elements_deep_part2(
         }
 
         // call with NULL free function - should be a no-op for elements
-        d_array_common_free_elements_deep(2, elements, NULL);
+        d_array_common_free_elements_deep(2,
+                                          elements,
+                                          NULL);
 
-        // Note: The function may or may not free the array itself when
+        // note: The function may or may not free the array itself when
         // free_fn is NULL. Based on implementation, it returns early.
         // We need to verify by checking if we need manual cleanup.
         // Since the function returns early when free_fn is NULL,
         // we need to manually clean up.
 
-        // Manual cleanup since free_fn was NULL
+        // manual cleanup since free_fn was NULL
         if (elements[0])
         {
             free(elements[0]);
@@ -275,15 +275,15 @@ d_internal_tests_array_common_free_elements_deep_part2(
         free(elements);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "handles NULL free function (no-op for elements)",
-                                        true,
-                                        "crashed with NULL free function");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "handles NULL free function (no-op for elements)",
+                           true,
+                           "crashed with NULL free function");
     }
 
     return test_result;
 }
-
 
 /**
  * @brief Part 3 of d_tests_array_common_free_elements_deep.
@@ -299,23 +299,19 @@ d_internal_tests_array_common_free_elements_deep_part2(
  *   - Test 5: Deep free with some NULL elements in array
  *   - Test 6: Deep free larger array
  */
-static bool
+static
+bool
 d_internal_tests_array_common_free_elements_deep_part3(
     struct dj_test_suite* _suite
 )
 {
-    bool   test_result;
-    void** elements;
-    size_t i;
-
-    test_result = true;
-    elements    = NULL;
+    bool test_result = true;
 
     //=========================================================================
-    // Test 5: Deep free with some NULL elements in array
+    // test 5: Deep free with some NULL elements in array
     //   Array has mix of valid pointers and NULLs
     //=========================================================================
-    elements = (void**)malloc(4 * sizeof(void*));
+    void** elements = (void**)malloc(4 * sizeof(void*));
 
     if (elements)
     {
@@ -335,24 +331,27 @@ d_internal_tests_array_common_free_elements_deep_part3(
         }
 
         // should handle NULL elements gracefully
-        d_array_common_free_elements_deep(4, elements, d_test_free_int_ptr);
+        d_array_common_free_elements_deep(4,
+                                          elements,
+                                          d_test_free_int_ptr);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "handles array with NULL elements gracefully",
-                                        true,
-                                        "crashed with NULL elements in array");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "handles array with NULL elements gracefully",
+                           true,
+                           "crashed with NULL elements in array");
     }
 
     //=========================================================================
-    // Test 6: Deep free larger array
+    // test 6: Deep free larger array
     //   Test with more elements
     //=========================================================================
     elements = (void**)malloc(10 * sizeof(void*));
 
     if (elements)
     {
-        for (i = 0; i < 10; i++)
+        for (size_t i = 0; i < 10; i++)
         {
             elements[i] = malloc(sizeof(int));
 
@@ -362,18 +361,20 @@ d_internal_tests_array_common_free_elements_deep_part3(
             }
         }
 
-        d_array_common_free_elements_deep(10, elements, d_test_free_int_ptr);
+        d_array_common_free_elements_deep(10,
+                                          elements,
+                                          d_test_free_int_ptr);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(_suite,
-                                        "handles larger array deep free correctly",
-                                        true,
-                                        "failed with larger array");
+        test_result &= D_TEST_CHECK_MSG(
+                           _suite,
+                           "handles larger array deep free correctly",
+                           true,
+                           "failed with larger array");
     }
 
     return test_result;
 }
-
 
 /*
 d_tests_array_common_free_elements_deep
@@ -384,11 +385,11 @@ d_tests_array_common_free_elements_deep
   - handling zero count safely
   - handling NULL free function
 */
-bool d_tests_array_common_free_elements_deep(
+bool
+d_tests_array_common_free_elements_deep(
     struct dj_test_suite* _suite
 )
 {
-    bool test_result;
 
     // validate parameters
     if (!_suite)
@@ -396,9 +397,10 @@ bool d_tests_array_common_free_elements_deep(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_free_elements_deep");
+    d_test_suite_test(_suite,
+                      "array_common_free_elements_deep");
 
-    test_result = true;
+    bool test_result = true;
     test_result &=
         d_internal_tests_array_common_free_elements_deep_part1(_suite);
     test_result &=
@@ -409,10 +411,9 @@ bool d_tests_array_common_free_elements_deep(
     return test_result;
 }
 
-
-/******************************************************************************
- * CLEANUP TEST GROUP RUNNER
- *****************************************************************************/
+//==============================================================================
+// 2.  CLEANUP TEST GROUP RUNNER
+//==============================================================================
 
 /*
 d_tests_array_common_run_free_tests
@@ -425,11 +426,11 @@ Return:
   - true, if all cleanup tests passed, or
   - false, if any test failed.
 */
-bool d_tests_array_common_run_free_tests(
+bool
+d_tests_array_common_run_free_tests(
     struct dj_test_suite* _suite
 )
 {
-    bool overall_result;
 
     // validate parameters
     if (!_suite)
@@ -437,9 +438,10 @@ bool d_tests_array_common_run_free_tests(
         return false;
     }
 
-    d_test_suite_block(_suite, "array_common_run_free_tests");
+    d_test_suite_block(_suite,
+                       "array_common_run_free_tests");
 
-    overall_result = true;
+    bool overall_result = true;
 
     printf("\n----------------------------------------\n");
     printf("Running Cleanup/Free Function Tests\n");

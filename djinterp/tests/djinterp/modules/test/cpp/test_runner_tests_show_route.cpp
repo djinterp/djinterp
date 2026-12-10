@@ -40,9 +40,9 @@ bool tests_show_all()
     r.options().show           = dt::DTestShow::all;
     r.options().format_summary = "SUMMARY {total}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
-    t.push_back(make_leaf(dt::test_status::failed, "b"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+    t.push_back(make_leaf(dt::DTestStatus::failed, "b"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -65,10 +65,10 @@ bool tests_show_failures_only()
     r.options().show           = dt::DTestShow::failures_only;
     r.options().format_summary = "SUMMARY {total}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "aaa"));
-    t.push_back(make_leaf(dt::test_status::failed, "bbb"));
-    t.push_back(make_leaf(dt::test_status::error,  "ccc"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "aaa"));
+    t.push_back(make_leaf(dt::DTestStatus::failed, "bbb"));
+    t.push_back(make_leaf(dt::DTestStatus::error,  "ccc"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -91,10 +91,10 @@ bool tests_show_failures_and_skipped()
     r.set_console(oss);
     r.options().show = dt::DTestShow::failures_and_skipped;
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed,  "aaa"));
-    t.push_back(make_leaf(dt::test_status::failed,  "bbb"));
-    t.push_back(make_leaf(dt::test_status::skipped, "ddd"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed,  "aaa"));
+    t.push_back(make_leaf(dt::DTestStatus::failed,  "bbb"));
+    t.push_back(make_leaf(dt::DTestStatus::skipped, "ddd"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -117,10 +117,10 @@ bool tests_show_summary_only()
     r.options().show           = dt::DTestShow::summary_only;
     r.options().format_summary = "SUMMARY {total}";
 
-    std::vector<dt::basic_test> t;
+    std::vector<dt::DBasicTest> t;
     t.push_back(make_interior("MOD"));
-    t.push_back(make_leaf(dt::test_status::passed, "aaa"));
-    t.push_back(make_leaf(dt::test_status::failed, "bbb"));
+    t.push_back(make_leaf(dt::DTestStatus::passed, "aaa"));
+    t.push_back(make_leaf(dt::DTestStatus::failed, "bbb"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -144,9 +144,9 @@ bool tests_show_silent()
     r.options().show           = dt::DTestShow::silent;
     r.options().format_summary = "SUMMARY {total}";
 
-    std::vector<dt::basic_test> t;
+    std::vector<dt::DBasicTest> t;
     t.push_back(make_interior("MOD"));
-    t.push_back(make_leaf(dt::test_status::passed, "aaa"));
+    t.push_back(make_leaf(dt::DTestStatus::passed, "aaa"));
     r.run(t);
 
     ok = D_TR_CHECK(oss.str().empty()) && ok;
@@ -172,8 +172,8 @@ bool tests_route_file_stream()
     r.options().pack        = dt::DTestOutputPack::none;
     r.options().format_test = "LEAF {name}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     const std::string body = slurp(path);
@@ -202,8 +202,8 @@ bool tests_route_console_and_file()
     r.options().pack        = dt::DTestOutputPack::none;
     r.options().format_test = "LEAF {name}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     const std::string body = slurp(path);
@@ -228,8 +228,8 @@ bool tests_route_no_output_path()
     r.options().output_path = "";
     r.options().format_test = "LEAF {name}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);   // must complete without a file to open
 
     // file-only sink, no console output
@@ -255,8 +255,8 @@ bool tests_route_pack_compress()
     r.options().pack        = dt::DTestOutputPack::compress;
     r.options().format_test = "LEAF {name}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     const std::string body = slurp(path);
@@ -284,8 +284,8 @@ bool tests_route_pack_archive_fallback()
     r.options().pack        = dt::DTestOutputPack::archive;
     r.options().format_test = "LEAF {name}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     const std::string body = slurp(path);
@@ -303,27 +303,27 @@ bool tests_free_run_tests()
     bool ok = true;
 
     {   // explicit (silent) options -> no output, all-passed exit 0
-        dt::test_option_set opts;
+        dt::DTestOptionSet opts;
         opts.show = dt::DTestShow::silent;
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed, "a"));
-        t.push_back(make_leaf(dt::test_status::passed, "b"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+        t.push_back(make_leaf(dt::DTestStatus::passed, "b"));
         const int code = dt::run_tests(t, opts);
         ok = D_TR_CHECK(code == 0) && ok;
     }
     {   // explicit (silent) options -> a failure yields exit 1
-        dt::test_option_set opts;
+        dt::DTestOptionSet opts;
         opts.show = dt::DTestShow::silent;
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::failed, "a"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::failed, "a"));
         const int code = dt::run_tests(t, opts);
         ok = D_TR_CHECK(code == 1) && ok;
     }
     {  // default-options overload writes to std::cout; redirect it while we run
         std::ostringstream sink;
         std::streambuf* saved = std::cout.rdbuf(sink.rdbuf());
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed, "a"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
         const int code = dt::run_tests(t);
         std::cout.rdbuf(saved);
         ok = D_TR_CHECK(code == 0) && ok;

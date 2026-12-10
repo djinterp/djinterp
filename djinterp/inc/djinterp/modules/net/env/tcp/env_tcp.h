@@ -11,11 +11,28 @@
 * every flag here would read as absent; it refuses to compile in that case
 * rather than disable TCP silently.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_TCP_AVAILABLE says
+* whether tcp.c has a socket backend, D_ENV_TCP_BACKEND which, and the
+* D_ENV_TCP_HAS_* flags what it offers.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from env_net.h's answers.
+* cfg_tcp.h's D_CFG_TCP is derived from them.
+*
 *
 * path:      /inc/djinterp/modules/net/env/tcp/env_tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

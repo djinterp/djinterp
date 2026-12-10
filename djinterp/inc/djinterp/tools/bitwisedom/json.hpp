@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   parse_json reads text into a json_value, or says where it stopped;
+*   parse_json reads text into a DJsonValue, or says where it stopped;
 * write_json writes one back, its members in their order. set and push build a
 * value member by member.
 *
@@ -37,7 +37,11 @@ TABLE OF CONTENTS
 =================
 1.  THE VALUE
     ---------
-    1.  json_value, json_member
+    1.  DJsonValue
+         1.  DJsonType
+         2.  DJsonMember
+         3.  DJsonValue
+         4.  DJsonMember
 2.  READING AND WRITING
     -------------------
     1.  parse_json, write_json
@@ -57,7 +61,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./bits.hpp"  // u64, i64
+#include "./bits.hpp"  // DU64, DI64
 
 
 namespace bitwisedom
@@ -69,12 +73,12 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    json_value
+// 1.1    DJsonValue
 //------------------------------------------------------------------------------
 // 1.1.1
-// json_type
+// DJsonType
 //   enum: the six kinds of JSON value.
-enum class json_type : int
+enum class DJsonType : int
 {
     null = 0,
     boolean,
@@ -85,73 +89,174 @@ enum class json_type : int
 };
 
 // 1.1.2
-// json_member
-//   struct: one member of an object, declared ahead so json_value can hold
+// DJsonMember
+//   struct: one member of an object, declared ahead so DJsonValue can hold
 // a vector of them; defined below it.
-struct json_member;
+struct DJsonMember;
 
 // 1.1.3
-// json_value
+// DJsonValue
 //   struct: one JSON value. `text` is a string's contents or a number's
 // spelling; `items` an array's elements; `members` an object's, in order.
-struct json_value
+struct DJsonValue
 {
-    json_type                type = json_type::null;
+    DJsonType                type = DJsonType::null;
     bool                     flag = false;
     std::string              text;
-    std::vector<json_value>  items;
-    std::vector<json_member> members;
+    std::vector<DJsonValue>  items;
+    std::vector<DJsonMember> members;
 
-    // makers - one per kind
-    D_NODISCARD static json_value boolean(
+    /**
+     * @brief Makes a boolean value.
+     *
+     * @param[in] _flag  the flag.
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue boolean(
         bool _flag
     );
-    D_NODISCARD static json_value number(
-        i64 _number
+
+    /**
+     * @brief Makes a number, written in decimal.
+     *
+     * @param[in] _number  the number.
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue number(
+        DI64 _number
     );
-    D_NODISCARD static json_value real(
+
+    /**
+     * @brief Makes a number, written in six significant digits.
+     *
+     * @param[in] _number  the number.
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue real(
         double _number
     );
-    D_NODISCARD static json_value string(
+
+    /**
+     * @brief Makes a string value.
+     *
+     * @param[in] _text  the text.
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue string(
         const std::string& _text
     );
-    D_NODISCARD static json_value array();
-    D_NODISCARD static json_value object();
 
-    // members - find returns nullptr for a missing key or a non-object
-    D_NODISCARD const json_value* find(
+    /**
+     * @brief Makes an empty array.
+     *
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue array();
+
+    /**
+     * @brief Makes an empty object.
+     *
+     * @return the value.
+     */
+    D_NODISCARD
+    static
+    DJsonValue object();
+
+    /**
+     * @brief Finds an object's member.
+     *
+     * @param[in] _key  the member's key.
+     * @return the member; nullptr for a missing key or a non-object.
+     */
+    D_NODISCARD
+    const DJsonValue* find(
         const std::string& _key
     ) const;
+
+    /**
+     * @brief Sets an object's member: one put again keeps its place and takes
+     *        the later value; a new one goes last.
+     *
+     * @param[in] _key    the member's key.
+     * @param[in] _value  its value.
+     */
     void set(
         const std::string& _key,
-        json_value         _value
-    );
-    void push(
-        json_value _value
+        DJsonValue         _value
     );
 
-    // readers - each returns _fallback for the wrong kind or a bad number
-    D_NODISCARD bool as_bool(
+    /**
+     * @brief Adds an item to an array, last.
+     *
+     * @param[in] _value  the item.
+     */
+    void push(
+        DJsonValue _value
+    );
+
+    /**
+     * @brief Reads a boolean.
+     *
+     * @param[in] _fallback  what any other kind reads as.
+     * @return the flag, or the fallback.
+     */
+    D_NODISCARD
+    bool as_bool(
         bool _fallback
     ) const;
-    D_NODISCARD i64 as_int(
-        i64 _fallback
+
+    /**
+     * @brief Reads a number as an integer.
+     *
+     * @param[in] _fallback  what any other kind, or a number that is no
+     *                       integer, reads as.
+     * @return the integer, or the fallback.
+     */
+    D_NODISCARD
+    DI64 as_int(
+        DI64 _fallback
     ) const;
-    D_NODISCARD double as_real(
+
+    /**
+     * @brief Reads a number as a real, with strtod.
+     *
+     * @param[in] _fallback  what any other kind reads as.
+     * @return the real, or the fallback.
+     */
+    D_NODISCARD
+    double as_real(
         double _fallback
     ) const;
-    D_NODISCARD std::string as_string(
+
+    /**
+     * @brief Reads a string's text.
+     *
+     * @param[in] _fallback  what any other kind reads as.
+     * @return the text, or the fallback.
+     */
+    D_NODISCARD
+    std::string as_string(
         const std::string& _fallback
     ) const;
 };
 
 // 1.1.4
-// json_member
+// DJsonMember
 //   struct: a member's name and its value.
-struct json_member
+struct DJsonMember
 {
     std::string key;
-    json_value  value;
+    DJsonValue  value;
 };
 
 
@@ -171,13 +276,27 @@ struct json_member
  * @param[out] _error  what is wrong, with its line and column, when not.
  * @return `true` if the text was one JSON value.
  */
-D_NODISCARD bool parse_json(
+D_NODISCARD
+bool
+parse_json(
     std::string_view _text,
-    json_value&      _value,
+    DJsonValue&      _value,
     std::string&     _error
 );
-D_NODISCARD std::string write_json(
-    const json_value& _value
+
+/**
+ * @brief Writes a JSON value as text.
+ *
+ * @param[in] _value  the value.
+ * @return the text, ending in a newline: a scalar, or an array of scalars, on
+ *         one line; an array or an object on one line where it fits in 80
+ *         columns, and otherwise an item or a member to a line, indented four
+ *         spaces a level.
+ */
+D_NODISCARD
+std::string
+write_json(
+    const DJsonValue& _value
 );
 
 

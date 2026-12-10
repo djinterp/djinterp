@@ -192,50 +192,50 @@ bool tests_kv_key_only_eq_key_map()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec bifunctor_instances_block()
+dt::DBlockSpec bifunctor_instances_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "III. instances (std::pair, kv_pair)";
     block.descriptor =
         "direct trait bimap, markers, result types, kv key-only equality";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: direct bimap",
         "instance bimap maps both components",
         &tests_pair_direct_bimap });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: result via make_pair",
         "std::pair over mapped decayed types",
         &tests_pair_direct_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: markers",
         "is_specialized / first_type / second_type",
         &tests_pair_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: direct bimap",
         "instance bimap maps key and value (field-level)",
         &tests_kv_direct_bimap });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: result rebuilt",
         "kv_pair over mapped decayed types",
         &tests_kv_direct_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: markers",
         "is_specialized / first_type / second_type",
         &tests_kv_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: value-map preserves ==",
         "key-only equality - mapped value still equal",
         &tests_kv_key_only_eq_value_map });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv_pair: key-map breaks ==",
         "key-only equality - mapped key not equal",
         &tests_kv_key_only_eq_key_map });

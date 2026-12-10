@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 
@@ -23,13 +23,17 @@ struct dj_tests_net_case
     bool        (*run)(struct dj_test_suite* _suite);
 };
 
-
 /*
 d_tests_net
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: net's foundation, its
+    errors, results, endpoints, connections, the algorithms over them, framing
+    and URLs
 */
-bool d_tests_net(
+bool
+d_tests_net(
     struct dj_test_suite* _suite
 )
 {
@@ -66,7 +70,8 @@ bool d_tests_net(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "net");
+    (void)d_test_suite_module(_suite,
+                              "net");
     (void)d_test_suite_describe(_suite,
                                 "net's foundation: errors, results, "
                                 "endpoints, connections, the algorithms over "

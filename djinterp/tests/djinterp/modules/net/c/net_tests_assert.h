@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_ASSERT_H
@@ -44,7 +44,8 @@ D_EXTERN_C_BEGIN
  * @param[in]     _line       the caller's line.
  * @return `_condition`.
  */
-bool d_tests_net_assert(
+bool
+d_tests_net_assert(
     bool                  _condition,
     const char*           _test_name,
     const char*           _message,

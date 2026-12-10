@@ -8,23 +8,69 @@
 *   PORTABILITY:
 *   C99 / C++11, the framework floors.
 *
+* HOW TO USE
+* ----------
+*   Include table_overlay.h for the restrictions a table wears:
+* d_table_overlay_wears tests one, d_table_overlay_key names it, and
+* d_table_overlay_meet combines two.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/c/container/table/table_overlay.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_C_CONTAINER_TABLE_TABLE_OVERLAY_H
-#define DJINTERP_C_CONTAINER_TABLE_TABLE_OVERLAY_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  TABLE OVERLAY
+    -------------
+    1.  The overlay: a table as a restriction bundle
+         1.  D_TABLE_RESTRICTION_MULTIPLICITY
+         2.  D_TABLE_RESTRICTION_CAPACITY
+         3.  D_TABLE_RESTRICTION_DOMAIN
+         4.  D_TABLE_RESTRICTION_SORTED
+         5.  D_TABLE_RESTRICTION_KEYED
+         6.  d_table_compare_fn
+         7.  dj_table_overlay
+         8.  dj_table_overlay
+         9.  d_table_overlay_wears
+         10. d_table_overlay_capacity_of
+         11. d_table_overlay_in_domain
+         12. d_table_overlay_key
+    2.  Operations (cont.)
+         1.  d_table_overlay_admits_row
+         2.  d_table_overlay_holds
+         3.  d_table_overlay_meet
+         4.  d_table_overlay_stronger_than
+         5.  d_table_overlay_push_row
+*/
+
+#ifndef DJINTERP_C_CONTAINER_TABLE_OVERLAY_H
+#define DJINTERP_C_CONTAINER_TABLE_OVERLAY_H 1
 
 // djinterp
-#include "./table_layout.h"
+#include "./table_layout.h"  // d_table_region_make, d_table_region_make2
 
 D_EXTERN_C_BEGIN
 
 
-// VI.   The overlay: a table as a restriction bundle
+//==============================================================================
+// 1.  TABLE OVERLAY
+//==============================================================================
+
+
+// 1.1    The overlay: a table as a restriction bundle
+//------------------------------------------------------------------------------
 //   containers.tex, "Overlays: containers as restriction bundles", fixes a
 // FINITE vocabulary of restrictions and a composition law over them, so the
 // bundle is core and not one container type per combination:
@@ -56,21 +102,41 @@ D_EXTERN_C_BEGIN
 // a locale, an epsilon, or a key table without global mutable state.  The hooks
 // below take a context and are otherwise the same idea.
 
-// restriction identifiers
-//   macro: the bitmask positions of the five restrictions. A bundle is the set
-// of restrictions it declares, so `present` is that set and nothing else.
-#define D_TABLE_RESTRICTION_MULTIPLICITY    0x01u   // mu_m^E
-#define D_TABLE_RESTRICTION_CAPACITY        0x02u   // gamma_kappa
-#define D_TABLE_RESTRICTION_DOMAIN          0x04u   // delta_I
-#define D_TABLE_RESTRICTION_SORTED          0x08u   // sigma
-#define D_TABLE_RESTRICTION_KEYED           0x10u   // eta
+// 1.1.1
+// D_TABLE_RESTRICTION_MULTIPLICITY
+//   constant: the bit of the multiplicity restriction (mu_m^E). A bundle is the
+// set of restrictions it declares, so its `present` mask is that set and
+// nothing else.
+#define D_TABLE_RESTRICTION_MULTIPLICITY    0x01u
 
+// 1.1.2
+// D_TABLE_RESTRICTION_CAPACITY
+//   constant: the bit of the capacity restriction (gamma_kappa).
+#define D_TABLE_RESTRICTION_CAPACITY        0x02u
+
+// 1.1.3
+// D_TABLE_RESTRICTION_DOMAIN
+//   constant: the bit of the domain restriction (delta_I).
+#define D_TABLE_RESTRICTION_DOMAIN          0x04u
+
+// 1.1.4
+// D_TABLE_RESTRICTION_SORTED
+//   constant: the bit of the sorted restriction (sigma).
+#define D_TABLE_RESTRICTION_SORTED          0x08u
+
+// 1.1.5
+// D_TABLE_RESTRICTION_KEYED
+//   constant: the bit of the keyed restriction (eta).
+#define D_TABLE_RESTRICTION_KEYED           0x10u
+
+// 1.1.6
 // d_table_compare_fn
 //   type: comp_tau over two cells, returning negative, zero or positive. The
 // context is the caller's and is passed through untouched. (A function-pointer
 // member, not an enum or a bool, so the struct's layout is the same in both
 // dialects.)
 
+// 1.1.7
 // dj_table_overlay
 //   struct: the restriction bundle a table wears. Every field is inert unless
 // its bit is set in `present`, so the empty bundle is a zeroed struct and is
@@ -91,10 +157,19 @@ struct dj_table_overlay
     void*                   context;        // passed to both hooks untouched
 };
 
-// d_table_overlay_none
-//   function: the empty overlay - the top of the strength order, worn by
-// every table. A zeroed bundle, so a caller may also just memset one.
-D_NODISCARD D_INLINE struct dj_table_overlay d_table_overlay_none(void)
+// 1.1.8
+/**
+ * @brief The empty overlay - the top of the strength order, worn by every
+ *        table.
+ *
+ * @note A zeroed bundle, so a caller may also just memset one.
+ *
+ * @return the overlay.
+ */
+D_NODISCARD
+D_INLINE
+struct dj_table_overlay
+d_table_overlay_none(void)
 {
     struct dj_table_overlay result;
 
@@ -110,58 +185,190 @@ D_NODISCARD D_INLINE struct dj_table_overlay d_table_overlay_none(void)
     return result;
 }
 
-// d_table_overlay_wears
-//   function: whether the bundle declares a given restriction.
-int d_table_overlay_wears(
+// 1.1.9
+/**
+ * @brief Whether the bundle declares a given restriction.
+ *
+ * @param[in] _overlay      the restriction bundle to interrogate.
+ * @param[in] _restriction  one D_TABLE_RESTRICTION_* bit.
+ * @return Nonzero when the bundle declares that restriction, 0 when it does
+ *         not.
+ */
+int
+d_table_overlay_wears(
     const struct dj_table_overlay* _overlay,
     uint32_t                       _restriction
 );
 
-// d_table_overlay_capacity_of
-//   function: kappa, or the largest representable extent when the bundle
-// declares no capacity - an undeclared ceiling does not bind.
-size_t d_table_overlay_capacity_of(
+// 1.1.10
+/**
+ * @brief The bundle's capacity, kappa, or the largest representable extent
+ *        when it declares none: an undeclared ceiling does not bind.
+ *
+ * @param[in] _overlay  the restriction bundle to interrogate.
+ * @return The declared capacity, or the largest representable extent when the
+ *         bundle declares none - an undeclared ceiling does not bind.
+ */
+size_t
+d_table_overlay_capacity_of(
     const struct dj_table_overlay* _overlay
 );
 
-// d_table_overlay_in_domain
-//   function: whether a cell lies in <I> - delta_I applied to one value.
-// Vacuously true when the restriction is absent, and also when the bundle
-// carries no comparator, since an unreadable restriction is not a failed one.
-int d_table_overlay_in_domain(
+// 1.1.11
+/**
+ * @brief Whether a cell lies in <I> - delta_I applied to one value. Vacuously
+ *        true when the restriction is absent, and also when the bundle carries
+ *        no comparator, since an unreadable restriction is not a failed one.
+ *
+ * @param[in] _overlay  the restriction bundle to consult.
+ * @param[in] _cell     the candidate cell value.
+ * @return Nonzero when the value is admissible. An undeclared or uncheckable
+ *         restriction admits every value.
+ */
+int
+d_table_overlay_in_domain(
     const struct dj_table_overlay* _overlay,
     const void*                    _cell
 );
 
-// d_table_overlay_key
-//   function: eta's projection of a cell, or the cell itself when the bundle
-// is not keyed - an unkeyed duplicate-equivalence is over whole values.
-const void* d_table_overlay_key(
+// 1.1.12
+/**
+ * @brief The projection eta gives a cell, or the cell itself when the bundle
+ *        is not keyed - an unkeyed duplicate-equivalence is over whole
+ *        values.
+ *
+ * @param[in] _overlay  the restriction bundle to consult.
+ * @param[in] _cell     the cell to take the key of.
+ * @return The cell's key under the bundle's key function, or the cell itself
+ *         when the bundle declares no keying.
+ */
+const void*
+d_table_overlay_key(
     const struct dj_table_overlay* _overlay,
     const void*                    _cell
 );
 
-
-// II.   operations (cont.)
-enum dj_table_status d_table_overlay_admits_row(
+// 1.2    Operations (cont.)
+//------------------------------------------------------------------------------
+// 1.2.1
+/**
+ * @brief Asks whether appending _row would leave the table still wearing
+ *        _overlay - the PRESERVATION question, asked before the mutation rather
+ *        than after it. This is what distinguishes an overlay from an
+ *        assertion: the restriction is kept, not merely tested.
+ *
+ * @note Only the restrictions an append can break are consulted. Capacity can
+ *       be broken by a row; the domain can be broken by a cell; sortedness can
+ *       be broken at the seam between the last row and the new one;
+ *       multiplicity can be broken by a repeated key. A restriction whose
+ *       comparator is absent is not checked.
+ *
+ * @param[in] _table    the table the row would join.
+ * @param[in] _overlay  the bundle it must continue to wear.
+ * @param[in] _row      the cells of the candidate row.
+ * @param[in] _width    the number of cells in _row.
+ * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
+ *         if the row may be admitted, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
+ *         a required argument was null, or - D_TABLE_STATUS_SHAPE, if the row's
+ *         width disagrees with the table's, or - D_TABLE_STATUS_CAPACITY, if
+ *         the row would pass kappa, or - D_TABLE_STATUS_DOMAIN, if a cell lies
+ *         outside <I>, or the row would break sortedness or the multiplicity
+ *         bound.
+ */
+enum dj_table_status
+d_table_overlay_admits_row(
     const struct dj_table*         _table,
     const struct dj_table_overlay* _overlay,
     const void*                    _row,
     size_t                         _width
 );
-enum dj_table_status d_table_overlay_holds(
+
+// 1.2.2
+/**
+ * @brief Asks whether a table already wears a bundle - the membership question,
+ *        over a container that exists. Where admits_row looks at one seam, this
+ *        walks the whole container, so it is the predicate a test asserts and
+ *        not one an append calls.
+ *
+ * @param[in] _table    the table to inspect.
+ * @param[in] _overlay  the bundle to check it against.
+ * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
+ *         if the table wears the bundle, or - D_TABLE_STATUS_INVALID_ARGUMENT,
+ *         if a required argument was null, or - D_TABLE_STATUS_CAPACITY, if |c|
+ *         exceeds kappa, or - D_TABLE_STATUS_DOMAIN, if a cell leaves <I>, or
+ *         the rows are out of order, or a key recurs more often than the bound
+ *         allows.
+ */
+enum dj_table_status
+d_table_overlay_holds(
     const struct dj_table*         _table,
     const struct dj_table_overlay* _overlay
 );
-struct dj_table_overlay d_table_overlay_meet(
+
+// 1.2.3
+/**
+ * @brief Composes two bundles: O1 /\ O2 = R1 u R2, the union of their
+ *        restrictions. Where both declare the same restriction the STRONGER
+ *        parameter wins, since the extension of a meet is the intersection and
+ *        a meet may only shrink it - the smaller capacity, the smaller
+ *        multiplicity, and the tighter interval.
+ *
+ * @note The comparator and the projection are taken from whichever bundle
+ *       supplies one; two bundles that disagree about comp_tau are comparing
+ *       different things and their meet is not meaningful, which is the
+ *       caller's error to avoid.
+ *
+ * @param[in] _a  one bundle; may be null, read as the empty overlay.
+ * @param[in] _b  the other bundle; may be null, read as the empty overlay.
+ * @return The composed bundle.
+ */
+struct dj_table_overlay
+d_table_overlay_meet(
     const struct dj_table_overlay* _a,
     const struct dj_table_overlay* _b
 );
-int d_table_overlay_stronger_than(
+
+// 1.2.4
+/**
+ * @brief Compares two bundles under the strength order: O1 <= O2 exactly when
+ *        O1 admits no more containers than O2. A bundle is at least as strong
+ *        as another when it declares every restriction the other does, with a
+ *        parameter no weaker.
+ *
+ * @note Only the parameters the framework can compare without a value
+ *       comparator are read; a domain interval is treated as no-weaker when the
+ *       restriction is present, since deciding otherwise would need comp_tau
+ *       and a caller that cares can call d_table_overlay_meet and compare the
+ *       result.
+ *
+ * @param[in] _a  the candidate stronger bundle.
+ * @param[in] _b  the candidate weaker bundle.
+ * @return An integer value corresponding to either: - 1, if _a is at least as
+ *         strong as _b, or - 0, otherwise.
+ */
+int
+d_table_overlay_stronger_than(
     const struct dj_table_overlay* _a,
     const struct dj_table_overlay* _b
 );
-enum dj_table_status d_table_overlay_push_row(
+
+// 1.2.5
+/**
+ * @brief Appends a row only when doing so preserves the bundle. The overlay is
+ *        KEPT, not merely tested: a row that would break a restriction is
+ *        refused and the container is left exactly as it was.
+ *
+ * @param[in,out] _table    the table to append to.
+ * @param[in]     _overlay  the bundle it must continue to wear.
+ * @param[in]     _row      the cells of the new row.
+ * @param[in]     _width    the number of cells in _row.
+ * @param[in]     _alloc    the caller's storage strategy.
+ * @return A dj_table_status value: the refusal from d_table_overlay_admits_row
+ *         when the bundle would break, otherwise the result of
+ *         d_table_push_row.
+ */
+enum dj_table_status
+d_table_overlay_push_row(
     struct dj_table*               _table,
     const struct dj_table_overlay* _overlay,
     const void*                    _row,
@@ -171,5 +378,4 @@ enum dj_table_status d_table_overlay_push_row(
 
 D_EXTERN_C_END
 
-
-#endif  // DJINTERP_C_CONTAINER_TABLE_TABLE_OVERLAY_H
+#endif  // DJINTERP_C_CONTAINER_TABLE_OVERLAY_H

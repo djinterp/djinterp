@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std
@@ -22,12 +22,12 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"                   // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"           // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"   // the FTP client
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // the FTP client
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // dj_ftp_options
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_error
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"          // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -41,7 +41,8 @@ d_ftps_internal_session
   File-local: the session over `_connection`, which is the client's control
 connection or its data connection.
 */
-D_STATIC struct dj_tls_session*
+D_STATIC
+struct dj_tls_session*
 d_ftps_internal_session(
     struct dj_ftps_client*          _client,
     const struct dj_ftp_connection* _connection
@@ -55,7 +56,8 @@ d_ftps_internal_session(
 d_ftps_internal_io
   File-local: the kernel's status as the FTP client reads one.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftps_internal_io(
     enum dj_tls_error _status
 )
@@ -81,7 +83,8 @@ d_ftps_internal_honours
 a client's plan that verifies the chain, or pins, when verify_peer is set,
 and the host name too when verify_host is.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ftps_internal_honours(
     const void*                  _layer,
     const struct dj_ftp_options* _options
@@ -116,7 +119,8 @@ SNI; a data connection's is offered the control session to resume. A
 failure keeps the transport's error in the connection's `failure` and
 leaves no session behind.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftps_internal_secure(
     void*                           _layer,
     struct dj_ftp_connection*       _connection,
@@ -167,7 +171,8 @@ d_ftps_internal_secure(
 d_ftps_internal_read
   File-local: reads through the connection's session.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftps_internal_read(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
@@ -194,7 +199,8 @@ d_ftps_internal_read(
 d_ftps_internal_write
   File-local: writes all of `_data` through the connection's session.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftps_internal_write(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
@@ -216,11 +222,20 @@ d_ftps_internal_write(
     return d_ftps_internal_io(status);
 }
 
-/*
-d_ftps_internal_shutdown
-  File-local: sends close_notify on the connection's session.
-*/
-D_STATIC enum dj_ftp_io
+/**
+ * @brief Sends close_notify on the connection's TLS session: the layer's
+ *        shutdown.
+ *
+ * @param[in]     _layer       the layer's context, the FTPS client.
+ * @param[in,out] _connection  the connection whose session ends.
+ * @param[out]    _status      the TLS kernel's status, for a failure's
+ *                             diagnosis.
+ * @return D_FTP_IO_OK, or the I/O outcome the TLS status maps to.
+ *
+ * File-local: sends close_notify on the connection's session.
+ */
+D_STATIC
+enum dj_ftp_io
 d_ftps_internal_shutdown(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
@@ -241,7 +256,8 @@ d_ftps_internal_shutdown(
 d_ftps_internal_drop
   File-local: releases the connection's session, saying nothing.
 */
-D_STATIC void
+D_STATIC
+void
 d_ftps_internal_drop(
     void*                     _layer,
     struct dj_ftp_connection* _connection
@@ -258,7 +274,8 @@ d_ftps_internal_drop(
 d_ftps_internal_transport_error
   File-local: what the session's transport last reported.
 */
-D_STATIC enum dj_net_error
+D_STATIC
+enum dj_net_error
 d_ftps_internal_transport_error(
     const void*                     _layer,
     const struct dj_ftp_connection* _connection
@@ -287,7 +304,6 @@ static const struct dj_ftp_security_ops g_ftps_tls =
     d_ftps_internal_transport_error
 };
 
-
 //==============================================================================
 // 2.  CLIENT
 //==============================================================================
@@ -297,7 +313,8 @@ d_ftps_client_tls_config
   The kernel's client defaults already verify the chain and the host name
 against the system trust store; only what the options turn off changes.
 */
-void d_ftps_client_tls_config(
+void
+d_ftps_client_tls_config(
     const struct dj_ftp_options* _options,
     struct dj_tls_config*        _config
 )
@@ -325,7 +342,8 @@ d_ftps_client_init
   Zeroes the whole client, sessions included, then prepares its FTP client
 and gives it this module's layer over the client itself.
 */
-void d_ftps_client_init(
+void
+d_ftps_client_init(
     struct dj_ftps_client*       _client,
     const struct dj_ftp_options* _options,
     const struct dj_tls_context* _tls

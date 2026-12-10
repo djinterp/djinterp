@@ -1,101 +1,152 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                          option_set.hpp
 *
-*   The option_set<> core type plus the structural machinery needed to
-* CONSTRUCT one safely.
+*   The option_set<> core type, and the structural machinery that builds
+* one safely: expand_option, the per-entry ::expanded_t customization point;
+* flatten_tuples_t, a type-level tuple_cat; run_set_checks, the static
+* assertions that every entry is an option, of one key type, its key
+* unique; and option_set, the type callers name. The queries over an
+* instantiated set - is_option_set, its key_type, contains and find - and
+* their C++20 concept analogs live here too, folded in from the former
+* option_set_traits.hpp and option_set_concepts.hpp. The concepts, and the
+* one constrained query that needs a requires-clause, option_set_key_type,
+* compile only where the toolchain has concepts; the rest of the header
+* serves down to its own floor.
 *
-*   STRICTNESS CHANGE (2026.05.27):
-*   Previously, option_set accepted any "keyed" type (one exposing
-* ::key and ::key_type).  The new contract is stricter: every entry,
-* after expansion through ::expanded_t, must be an option<...> per
-* is_option_v.  Multi-expanders (types exposing ::expanded_t) must
-* therefore expand to a tuple of option<>s - or to an empty tuple,
-* which is the right shape for passthrough markers (see
-* meta/passthrough.hpp and option_passthrough.hpp).
+*   Its contract was made stricter on 2026.05.27. option_set accepted any
+* "keyed" type before, one exposing ::key and ::key_type; now every entry,
+* after expansion through ::expanded_t, must be an option<...> by
+* is_option_v. A multi-expander, a type exposing ::expanded_t, must expand
+* to a tuple of option<>s, or to an empty tuple, the right shape for a
+* passthrough marker (meta/passthrough.hpp and option_passthrough.hpp). The
+* loose is_keyed contract is retired: a custom option-like type meets
+* is_option_v, by specializing the trait or, more idiomatically, by being
+* some option<K, ...> specialization.
 *
-*   The loose `is_keyed` contract has been retired entirely.  If a
-* user wants to use a custom option-like type with option_set, that
-* type must satisfy is_option_v (either by specializing the trait or,
-* more idiomatically, by being some option<K, ...> specialization).
+*   It depends on option.hpp, for option<> and is_option_v, and on
+* util/lookup, for value_pack_unique, contains_key and find_by_key. It does
+* not depend on option_factory.hpp: it speaks only of option<>
+* instantiations already made.
 *
-*   What this header provides:
-*     - expand_option      : the per-entry ::expanded_t customization
-*                            point (preserved from earlier design).
-*     - flatten_tuples_t   : type-level tuple_cat.
-*     - run_set_checks     : the all-options + uniformity + uniqueness
-*                            static_asserts.
-*     - option_set         : the user-facing type.
+* HOW TO USE
+* ----------
+*   option_set<option<k::a>, option<k::b, field<int>>> names a set;
+* option_set_contains<S, k::a>::value asks whether it holds a key; an
+* instance of a set with field<T> slots reads and writes them with get<>
+* and set<>.
 *
-*   Queries OVER an instantiated set (is_option_set, key_type, contains,
-* find) and their C++20 concept analogs now live in this header too
-* (folded in from the former option_set_traits.hpp / option_set_concepts.hpp).
-* The concepts - and the one constrained query that needs a requires-clause
-* (option_set_key_type) - compile only where the toolchain supports
-* concepts; the rest of the header remains usable down to its prior
-* standard level.
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
 *
-*   This header depends on option.hpp (for option<> and is_option_v) and
-* util/lookup (for value_pack_unique / contains_key / find_by_key).  It
-* does NOT depend on option_factory.hpp - it speaks only in terms of
-* already-constructed option<> instantiations.
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; the concepts from C++20. Below C++17, the
+* header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    expand_option              (structural per-entry expansion)
-      -----------------------------------------------------------
-
-II.   flatten helpers            (tuple_cat at the type level)
-      --------------------------------------------------------
-
-III.  set checks                 (all-options + uniformity + uniqueness)
-      ------------------------------------------------------------------
-
-IV.   option_set                 (type-level pack form)
-      -------------------------------------------------
-
-V.    field marker + values      (field<>, value-carrying option_set)
-      ---------------------------------------------------------------
-
-VI.   queries                    (is_option_set, key_type, contains, find)
-      --------------------------------------------------------------------
-
-VII.  concepts                   (C++20 analogs)
-      ------------------------------------------
+1.  EXPANSION
+    ---------
+    1.  Expansion
+         1.  expand_option
+         2.  expand_option<...>
+              1.  expand_option_t
+2.  FLATTENING
+    ----------
+    1.  Flattening
+         1.  flatten_tuples_t
+3.  SET CHECKS
+    ----------
+    1.  Set checks
+         1.  are_all_options
+         2.  are_all_options<...>
+         3.  all_same_type
+         4.  all_same_type<...>
+         5.  all_same_type<...>
+         6.  run_set_checks
+         7.  run_set_checks<...>
+4.  THE OPTION SET
+    --------------
+    1.  The pack
+         1.  DOptionSetPack
+5.  FIELDS AND VALUES
+    -----------------
+    1.  Fields and values
+         1.  field
+         2.  unit
+         3.  DUnaryOption
+         4.  option_field
+         5.  option_field<...>
+         6.  store_values
+         7.  store_values<...>
+         8.  os_slot
+         9.  os_slot<...>
+         10. option_field_t
+6.  QUERIES
+    -------
+    1.  Queries
+         1.  is_option_set
+         2.  is_option_set<...>
+              1.  is_option_set_v
+         3.  option_set_key_type
+         4.  option_set_key_type<...>
+              1.  option_set_key_type_t
+         5.  option_set_contains
+         6.  option_set_contains<...>
+              1.  option_set_contains_v
+         7.  option_set_find
+         8.  option_set_find<...>
+              1.  option_set_find_t
+7.  CONCEPTS
+    --------
+    1.  Concepts
+         1.  Keyed
+         2.  OptionSet
+         3.  OptionSetContains
+         4.  OptionSetFindable
+         5.  OptionSetNonEmpty
 */
 
 #ifndef DJINTERP_OPTION_SET_HPP
 #define DJINTERP_OPTION_SET_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_element_t, std::tuple_size, std::tuple_cat
+#include <type_traits>  // std::is_same, std::void_t, std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/type_utility.hpp"  // clean_t
-#include "../util/lookup/lookup.hpp"    // contains_key, find_by_key
-#include "./option.hpp"                 // option<>, is_option_v
+#include "../djinterp.hpp"            // framework root
+#include "../meta/type_utility.hpp"   // clean_t
+#include "../util/lookup/lookup.hpp"  // contains_key, find_by_key
+#include "./option.hpp"               // option<>, is_option_v
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   expand_option
-// ===========================================================================
+
+//==============================================================================
+// 1.  EXPANSION
+//==============================================================================
+
+
+// 1.1    Expansion
+//------------------------------------------------------------------------------
+// 1.1.1
 // expand_option
 //   trait: yields std::tuple<...> for ONE user-supplied entry.
 //   Default specialization: an entry is its own expansion
@@ -111,7 +162,7 @@ NS_DJINTERP
 // option types are rejected by run_set_checks below.  An empty
 // tuple is acceptable (passthrough markers use this).
 //
-// Example multi-expander (passthrough, contributes nothing):
+// An example multi-expander, a passthrough that contributes nothing:
 //   struct my_section_marker : DPassthroughMarker
 //   {
 //       using expanded_t = std::tuple<>;
@@ -123,69 +174,94 @@ struct expand_option
     using type = std::tuple<Entry>;
 };
 
+// 1.1.2
+// expand_option<...>
+//   trait: an entry exposing ::expanded_t: that tuple.
 template<typename Entry>
 struct expand_option<Entry, std::void_t<typename Entry::expanded_t>>
 {
     using type = typename Entry::expanded_t;
 };
 
+// 1.1.2.1
+// expand_option_t
+//   type: expand_option's result.
 template<typename Entry>
 using expand_option_t = typename expand_option<Entry>::type;
 
 
-// ===========================================================================
-// II.  flatten helpers
-// ===========================================================================
+//==============================================================================
+// 2.  FLATTENING
+//==============================================================================
 
+
+// 2.1    Flattening
+//------------------------------------------------------------------------------
+// 2.1.1
 // flatten_tuples_t
 //   trait: tuple_cat-style flattening at the type level.
 template<typename... Tuples>
 using flatten_tuples_t = decltype(std::tuple_cat(std::declval<Tuples>()...));
 
 
-// ===========================================================================
-// III. set checks
-// ===========================================================================
+//==============================================================================
+// 3.  SET CHECKS
+//==============================================================================
+
 
 NS_INTERNAL
 
+// 3.1    Set checks
+//------------------------------------------------------------------------------
+    // 3.1.1
     // are_all_options
-    //   helper: true iff every type in the pack satisfies
+    //   trait: true iff every type in the pack satisfies
     // is_option_v.  This is the strict contract option_set
     // enforces post-expansion.
     template<typename...>
     struct are_all_options : std::true_type
     {};
 
+    // 3.1.2
+    // are_all_options<...>
+    //   trait: the first is an option, and so is each of the rest.
     template<typename    First,
              typename... Rest>
-    struct are_all_options<First, Rest...>
-        : std::integral_constant<bool,
-            ( is_option_v<First> &&
-              are_all_options<Rest...>::value )>
+    struct are_all_options<First, Rest...> :
+        std::integral_constant<bool,
+            ( (is_option_v<First>) &&
+              (are_all_options<Rest...>::value) )>
     {};
 
+    // 3.1.3
     // all_same_type
-    //   helper: every type in the pack is identical.
+    //   trait: every type in the pack is identical.
     template<typename...>
     struct all_same_type : std::true_type
     {};
 
+    // 3.1.4
+    // all_same_type<...>
+    //   trait: one type: true.
     template<typename First>
     struct all_same_type<First> : std::true_type
     {};
 
+    // 3.1.5
+    // all_same_type<...>
+    //   trait: the first two the same, and so the rest.
     template<typename    First,
              typename    Second,
              typename... Rest>
-    struct all_same_type<First, Second, Rest...>
-        : std::integral_constant<bool,
-            ( std::is_same<First, Second>::value &&
-              all_same_type<Second, Rest...>::value )>
+    struct all_same_type<First, Second, Rest...> :
+        std::integral_constant<bool,
+            ( (std::is_same<First, Second>::value) &&
+              (all_same_type<Second, Rest...>::value) )>
     {};
 
+    // 3.1.6
     // run_set_checks
-    //   helper: instantiated by option_set on its flat
+    //   trait: instantiated by option_set on its flat
     // (post-expansion) tuple to fire the strict-option +
     // uniformity + uniqueness static_asserts.  Exposes
     // ::value so callers can force instantiation by depending
@@ -193,40 +269,46 @@ NS_INTERNAL
     template<typename Tuple>
     struct run_set_checks;
 
-    // empty flat tuple (e.g. an option_set of passthroughs only)
+    // run_set_checks<std::tuple<>>
+    //   trait: an empty flat tuple, an option_set of passthroughs only, say:
+    // true.
     template<>
     struct run_set_checks<std::tuple<>>
     {
         static D_CONSTEXPR bool value = true;
     };
 
+    // 3.1.7
+    // run_set_checks<...>
+    //   trait: a set with options: each check asserted.
     template<typename    First,
              typename... Rest>
     struct run_set_checks<std::tuple<First, Rest...>>
     {
-        static_assert(are_all_options<First, Rest...>::value,
-            "option_set: every entry (after expansion through "
-            "::expanded_t) must be an option<...> instantiation "
-            "per is_option_v.  The previous structural "
-            "'is_keyed' contract is no longer accepted.  Custom "
-            "option-like types must satisfy is_option_v - see "
-            "option.hpp.  Multi-expanders must produce a "
-            "std::tuple of option<>s (or an empty tuple for "
-            "passthrough markers).");
+        D_STATIC_ASSERT((are_all_options<First,
+                        Rest...>::value),
+                        "option_set: every entry (after expansion through "
+                        "::expanded_t) must be an option<...> instantiation "
+                        "per is_option_v.  The previous structural "
+                        "'is_keyed' contract is no longer accepted.  Custom "
+                        "option-like types must satisfy is_option_v - see "
+                        "option.hpp.  Multi-expanders must produce a "
+                        "std::tuple of option<>s (or an empty tuple for "
+                        "passthrough markers).");
 
-        static_assert(all_same_type<typename First::key_type,
-                                    typename Rest::key_type...>::value,
-            "option_set: all options (after expansion) must "
-            "share the same key_type.  Use a single enum / "
-            "class / scope for every key in the set.");
+        D_STATIC_ASSERT((all_same_type<typename First::key_type,
+                        typename Rest::key_type...>::value),
+                        "option_set: all options (after expansion) must "
+                        "share the same key_type.  Use a single enum / "
+                        "class / scope for every key in the set.");
 
-        static_assert(value_pack_unique<First::key,
-                                        Rest::key...>::value,
-            "option_set: all keys (after expansion) must be "
-            "unique.  Multi-expanding entries (those exposing "
-            "::expanded_t) emit ALL of their inner keys - any "
-            "collision with a directly-declared key, or among "
-            "expansions, is caught here.");
+        D_STATIC_ASSERT((value_pack_unique<First::key,
+                        Rest::key...>::value),
+                        "option_set: all keys (after expansion) must be "
+                        "unique.  Multi-expanding entries (those exposing "
+                        "::expanded_t) emit ALL of their inner keys - any "
+                        "collision with a directly-declared key, or among "
+                        "expansions, is caught here.");
 
         static D_CONSTEXPR bool value = true;
     };
@@ -234,12 +316,19 @@ NS_INTERNAL
 NS_END  // internal
 
 
-// ===========================================================================
-// IV.  option_set
-// ===========================================================================
+//==============================================================================
+// 4.  THE OPTION SET
+//==============================================================================
+
 
 NS_INTERNAL
 
+// 4.1    The pack
+//------------------------------------------------------------------------------
+// 4.1.1
+// DOptionSetPack
+//   struct: an option set's entries, expanded, flattened and checked: the
+// pack option_set is built over.
 template<typename... Entries>
 struct DOptionSetPack
 {
@@ -253,17 +342,18 @@ private:
     // 3. force the checks to fire by depending on ::value.
     //    Accessing the member instantiates run_set_checks,
     //    which runs the nested static_asserts.
-    static_assert(internal::run_set_checks<flat_tuple>::value,
-        "internal: run_set_checks did not return true (see "
-        "preceding assertion for the real diagnostic).");
+    D_STATIC_ASSERT(internal::run_set_checks<flat_tuple>::value,
+                    "internal: run_set_checks did not return true (see "
+                    "preceding assertion for the real diagnostic).");
 
 public:
     // size
-    //   value: number of options AFTER expansion.
+    //   constant: number of options AFTER expansion.
     static D_CONSTEXPR std::size_t size =
         std::tuple_size<flat_tuple>::value;
 
     // empty
+    //   constant: true where no option is left after expansion.
     static D_CONSTEXPR bool empty = (size == 0);
 
     // flat_options_t
@@ -280,9 +370,10 @@ public:
 NS_END  // internal
 
 
-// ===========================================================================
-// V.   FIELD MARKER + value-carrying option_set
-// ===========================================================================
+//==============================================================================
+// 5.  FIELDS AND VALUES
+//==============================================================================
+// The field marker and the value-carrying option_set.
 //
 //   option_set is BOTH faces of a configuration in ONE type:
 //     - a pure TYPE-LEVEL SCHEMA when its options carry compile-time payloads
@@ -297,8 +388,12 @@ NS_END  // internal
 //   re-derived.  The value-carrying face is the construction target of
 //   option_generator.hpp (the flat one-statement authoring front-end).
 
+
+// 5.1    Fields and values
+//------------------------------------------------------------------------------
+// 5.1.1
 // field
-//   marker: as an option's first arg, field<T> declares "this key's slot stores
+//   trait: as an option's first arg, field<T> declares "this key's slot stores
 // a runtime T".  Sibling of carrier.hpp's val_t<V> (a compile-time value);
 // field<T> carries a runtime value's TYPE.
 template<typename Type>
@@ -307,14 +402,15 @@ struct field
     using type = Type;
 };
 
+// 5.1.2
 // unit
 //   type: the empty slot for a key that contributes no runtime value - a
 // presence-only (unary) key, or a compile-time val_t<> schema option.  get<> /
 // set<> reject a unit slot, directing the caller to contains<>.
 struct unit
-{
-};
+{};
 
+// 5.1.3
 // DUnaryOption
 //   type: a presence-only flag - sugar for option<Key, field<unit> >.  Keeps
 // the option<->slot 1:1 mapping (an empty unit slot); query it with
@@ -325,6 +421,7 @@ using DUnaryOption = option<Key, field<unit> >;
 
 NS_INTERNAL
 
+    // 5.1.4
     // option_field
     //   trait: the runtime field type bound to an option - its first arg read
     // as field<T> (-> T); unit otherwise (a val_t<> schema option, a unary
@@ -337,6 +434,9 @@ NS_INTERNAL
         using type = unit;
     };
 
+    // 5.1.5
+    // option_field<...>
+    //   trait: an option whose first arg is field<Type>: a slot storing a Type.
     template<auto        Key,
              typename    Type,
              typename... Rest>
@@ -345,18 +445,24 @@ NS_INTERNAL
         using type = Type;
     };
 
+    // 5.1.6
     // store_values
-    //   trait: tuple<option...> -> tuple<option_field<option>::type...> over the
-    // normalized (post-expansion) flat option list.  All-unit for a pure schema.
+    //   trait: tuple<option...> -> tuple<option_field<option>::type...> over
+    // the normalized (post-expansion) flat option list.  All-unit for a pure
+    // schema.
     template<typename Flat>
     struct store_values;
 
+    // 5.1.7
+    // store_values<...>
+    //   trait: the options' slots as a std::tuple.
     template<typename... Opts>
     struct store_values<std::tuple<Opts...> >
     {
         using type = std::tuple<typename option_field<Opts>::type...>;
     };
 
+    // 5.1.8
     // os_slot
     //   trait: key -> slot index over a flat option tuple, via find_by_key (the
     // same primitive option_set_find uses) - not a re-rolled scan.
@@ -364,6 +470,9 @@ NS_INTERNAL
              typename Flat>
     struct os_slot;
 
+    // 5.1.9
+    // os_slot<...>
+    //   trait: the slot's index among the options.
     template<auto        Key,
              typename... Opts>
     struct os_slot<Key, std::tuple<Opts...> >
@@ -375,6 +484,7 @@ NS_INTERNAL
 NS_END  // internal
 
 
+// 5.1.10
 // option_field_t
 //   type: the runtime field type bound to an option (its value's type); unit
 // when the option carries no runtime value.
@@ -384,17 +494,17 @@ using option_field_t = typename internal::option_field<Opt>::type;
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-// option_set  (public: the type-level engine PLUS the value-carrying face)
-//   Inherits the contract / size / flat_options_t / option_at from
-// internal::DOptionSetPack and adds a values_type derived from the options'
-// field<T> markers (all-unit, hence storage-free, for a pure schema), a
-// values-constructor, and key-addressed get<> / set<> / contains<>.  key_type
-// is inferred per option from its key (option<Key,...>::key_type ==
-// decltype(Key)); the head option's key_type is available via
-// option_set_key_type (Section VI).
+// option_set
+//   struct: the type callers name: the type-level engine and the
+// value-carrying face. It inherits the contract, size, flat_options_t and
+// option_at from internal::DOptionSetPack, and adds a values_type derived
+// from the options' field<T> markers (all unit, and so without storage, for
+// a pure schema), a values constructor, and get<>, set<> and contains<> by
+// key. key_type is inferred per option from its key (option<Key,
+// ...>::key_type is decltype(Key)); the head option's key_type is
+// option_set_key_type's (section 6).
 template<typename... Entries>
-struct option_set
-    : internal::DOptionSetPack<Entries...>
+struct option_set : internal::DOptionSetPack<Entries...>
 {
 private:
     using base = internal::DOptionSetPack<Entries...>;
@@ -412,27 +522,36 @@ public:
     using values_type =
         typename internal::store_values<typename base::flat_options_t>::type;
 
-    // option_set ()
-    //   constructor: default - every field value-initialized (a schema's
-    // all-unit values cost nothing).
+    /**
+     * @brief Default - every field value-initialized (a schema's all-unit
+     *        values cost nothing).
+     */
     D_CONSTEXPR
     option_set() = default;
 
-    // option_set (values)
-    //   constructor: seed the fields in slot order.  Guarded to the non-empty
-    // set so it does not collide with the default constructor.  This is the
-    // construct-with-values path DOptionGenerator drives; it assumes the
-    // entries ARE the flat options (no multi-expanders), as generated instances
-    // are.
-    D_CONSTEXPR explicit option_set(
+    /**
+     * @brief Seed the fields in slot order.  Guarded to the non-empty set so it
+     *        does not collide with the default constructor.  This is the
+     *        construct-with-values path DOptionGenerator drives; it assumes the
+     *        entries ARE the flat options (no multi-expanders), as generated
+     *        instances are.
+     *
+     * @param[in] _values  the values of the set's valued options, in order.
+     */
+    D_CONSTEXPR
+    explicit
+    option_set(
         option_field_t<Entries>... _values
     )
         requires (sizeof...(Entries) > 0)
         : m_values{ static_cast<option_field_t<Entries>&&>(_values)... }
     {}
 
-    // contains
-    //   function: whether Key is one of the set's keys (compile time).
+    /**
+     * @brief Whether Key is one of the set's keys (compile time).
+     *
+     * @return true if the set holds the key.
+     */
     template<auto Key>
     static D_CONSTEXPR bool
     contains()
@@ -441,17 +560,23 @@ public:
         return internal::os_slot<Key, typename base::flat_options_t>::found;
     }
 
-    // get
-    //   function: a reference to the field bound to Key, at its exact declared
-    // type.  Rejected for a unit slot (a unary or compile-time-only option).
+    /**
+     * @brief A reference to the field bound to Key, at its exact declared type.
+     *        Rejected for a unit slot (a unary or compile-time-only option).
+     *
+     * @return the slot's value.
+     */
     template<auto Key>
-    D_NODISCARD D_CONSTEXPR auto& get()
+    D_NODISCARD
+    D_CONSTEXPR
+    auto& get()
     {
-        static_assert(contains<Key>(),
-            "option_set::get: Key is not one of this set's keys.");
-        static_assert(
-            !std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
-                          unit>::value,
+        D_STATIC_ASSERT(contains<Key>(),
+                        "option_set::get: Key is not one of this set's keys.");
+        D_STATIC_ASSERT(
+            (!std::is_same<std::tuple_element_t<slot_of<Key>,
+            values_type>,
+            unit>::value),
             "option_set::get: Key carries no runtime value (a unary flag or a "
             "compile-time val_t<> option); query it with contains<Key>().");
 
@@ -459,21 +584,28 @@ public:
     }
 
     template<auto Key>
-    D_NODISCARD D_CONSTEXPR const auto& get() const
+    D_NODISCARD
+    D_CONSTEXPR
+    const auto& get() const
     {
-        static_assert(contains<Key>(),
-            "option_set::get: Key is not one of this set's keys.");
-        static_assert(
-            !std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
-                          unit>::value,
+        D_STATIC_ASSERT(contains<Key>(),
+                        "option_set::get: Key is not one of this set's keys.");
+        D_STATIC_ASSERT(
+            (!std::is_same<std::tuple_element_t<slot_of<Key>,
+            values_type>,
+            unit>::value),
             "option_set::get: Key carries no runtime value (a unary flag or a "
             "compile-time val_t<> option); query it with contains<Key>().");
 
         return std::get<slot_of<Key> >(m_values);
     }
 
-    // set
-    //   function: assign the field bound to Key.  Rejected for a unit slot.
+    /**
+     * @brief Assign the field bound to Key.  Rejected for a unit slot.
+     *
+     * @param[in] _value  the value; an integer is stored as long, a floating
+     *                    value as double, a string literal as a string.
+     */
     template<auto     Key,
              typename Value>
     D_CONSTEXPR
@@ -481,11 +613,12 @@ public:
         const Value& _value
     )
     {
-        static_assert(contains<Key>(),
-            "option_set::set: Key is not one of this set's keys.");
-        static_assert(
-            !std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
-                          unit>::value,
+        D_STATIC_ASSERT(contains<Key>(),
+                        "option_set::set: Key is not one of this set's keys.");
+        D_STATIC_ASSERT(
+            (!std::is_same<std::tuple_element_t<slot_of<Key>,
+            values_type>,
+            unit>::value),
             "option_set::set: Key carries no runtime value.");
 
         std::get<slot_of<Key> >(m_values) = _value;
@@ -493,8 +626,11 @@ public:
         return;
     }
 
-    // values
-    //   accessor: the underlying slot tuple.
+    /**
+     * @brief The underlying slot tuple.
+     *
+     * @return the stored values.
+     */
     D_NODISCARD D_CONSTEXPR const values_type&
     values() const
     D_NOEXCEPT
@@ -506,20 +642,22 @@ private:
     values_type m_values{};
 };
 
-#else  // pre-C++20: type-level-only option_set (the value-carrying face needs
-       // the requires-guarded constructor and is unavailable here)
+#else
+// below C++20, option_set is the type-level engine only: the value-carrying
+// face needs the constructor its requires-clause guards
 
+// option_set
+//   struct: the type callers name, the type-level engine alone.
 template<typename... Entries>
-struct option_set
-    : internal::DOptionSetPack<Entries...>
+struct option_set : internal::DOptionSetPack<Entries...>
 {};
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 
-// ===========================================================================
-// VI.  queries
-// ===========================================================================
+//==============================================================================
+// 6.  QUERIES
+//==============================================================================
 //
 //   Trait machinery OVER an instantiated option_set<> (folded in from the
 // former option_set_traits.hpp).  The set-CONSTRUCTION machinery above
@@ -527,21 +665,32 @@ struct option_set
 // these are for querying an already-built set.  Comparison / equality /
 // value-extraction traits remain in option_set_compare.hpp.
 
+
+// 6.1    Queries
+//------------------------------------------------------------------------------
+// 6.1.1
 // is_option_set
 //   trait: true iff Type is some option_set<...> specialization.
 template<typename Type>
 struct is_option_set : std::false_type
 {};
 
+// 6.1.2
+// is_option_set<...>
+//   trait: an option_set: true.
 template<typename... Options>
 struct is_option_set<option_set<Options...>> : std::true_type
 {};
 
+// 6.1.2.1
+// is_option_set_v
+//   constant: is_option_set's value.
 template<typename Type>
 D_CONSTEXPR bool is_option_set_v = is_option_set<clean_t<Type>>::value;
 
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
+// 6.1.3
 // option_set_key_type
 //   trait: extracts the key_type of a non-empty option_set from the head
 // of its normalized option tuple.  Uses a constrained partial
@@ -550,6 +699,9 @@ D_CONSTEXPR bool is_option_set_v = is_option_set<clean_t<Type>>::value;
 template<typename Set>
 struct option_set_key_type;
 
+// 6.1.4
+// option_set_key_type<...>
+//   trait: an option_set: its options' key_type.
 template<typename... Options>
     requires (option_set<Options...>::size > 0)
 struct option_set_key_type<option_set<Options...>>
@@ -561,29 +713,42 @@ public:
     using type = typename head_option::key_type;
 };
 
+// 6.1.4.1
+// option_set_key_type_t
+//   type: option_set_key_type's result.
 template<typename Set>
 using option_set_key_type_t = typename option_set_key_type<Set>::type;
 #endif  // C++20 (constrained option_set_key_type)
 
 
+// 6.1.5
 // option_set_contains
 //   trait: true iff the set has an option with key Key.  Walks the
 // flat (post-expansion) tuple.
-template<typename Set, auto Key>
+template<typename Set,
+         auto     Key>
 struct option_set_contains;
 
-template<typename... Options, auto Key>
+// 6.1.6
+// option_set_contains<...>
+//   trait: an option_set: whether a flat option has the key.
+template<typename... Options,
+         auto        Key>
 struct option_set_contains<option_set<Options...>, Key>
 {
 private:
     using flat = typename option_set<Options...>::flat_options_t;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename Tuple>
     struct apply;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename... Opts>
-    struct apply<std::tuple<Opts...>>
-        : std::integral_constant<bool,
+    struct apply<std::tuple<Opts...>> :
+        std::integral_constant<bool,
             contains_key<Key, Opts...>::value>
     {};
 
@@ -591,25 +756,39 @@ public:
     static constexpr bool value = apply<flat>::value;
 };
 
-template<typename Set, auto Key>
+// 6.1.6.1
+// option_set_contains_v
+//   constant: option_set_contains's value.
+template<typename Set,
+         auto     Key>
 D_CONSTEXPR bool option_set_contains_v =
     option_set_contains<Set, Key>::value;
 
 
+// 6.1.7
 // option_set_find
 //   trait: yields the option with key Key, or DLookupNotFound.
-template<typename Set, auto Key>
+template<typename Set,
+         auto     Key>
 struct option_set_find;
 
-template<typename... Options, auto Key>
+// 6.1.8
+// option_set_find<...>
+//   trait: an option_set: the flat option with the key.
+template<typename... Options,
+         auto        Key>
 struct option_set_find<option_set<Options...>, Key>
 {
 private:
     using flat = typename option_set<Options...>::flat_options_t;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename Tuple>
     struct apply;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename... Opts>
     struct apply<std::tuple<Opts...>>
     {
@@ -625,21 +804,30 @@ public:
     static constexpr std::size_t index = apply<flat>::index;
 };
 
-template<typename Set, auto Key>
+// 6.1.8.1
+// option_set_find_t
+//   type: option_set_find's result.
+template<typename Set,
+         auto     Key>
 using option_set_find_t = typename option_set_find<Set, Key>::type;
 
 
-// ===========================================================================
-// VII. concepts   (C++20 analogs)
-// ===========================================================================
+//==============================================================================
+// 7.  CONCEPTS
+//==============================================================================
+// The C++20 analogs, where concepts compile.
 //
 //   Concept analogs of the query machinery above (folded in from the
 // former option_set_concepts.hpp), compiled only where the toolchain
 // provides concepts.  Pre-C++20 they are simply absent and the traits
 // remain the portable path.
 
+
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
+// 7.1    Concepts
+//------------------------------------------------------------------------------
+// 7.1.1
 // Keyed
 //   concept: satisfied iff Type exposes the keyed shape - a nested
 // ::key_type alias and a static ::key member.  This is a standalone
@@ -654,12 +842,14 @@ concept Keyed = requires
     Type::key;
 };
 
+// 7.1.2
 // OptionSet
 //   concept: satisfied iff Type is some option_set<...> specialization.
 // Parallels is_option_set_v.
 template<typename Type>
 concept OptionSet = is_option_set_v<Type>;
 
+// 7.1.3
 // OptionSetContains
 //   concept: satisfied iff Set is an option_set that contains the key
 // Key.  Parameterized over the NTTP key for use in requires-clauses.
@@ -679,6 +869,7 @@ concept OptionSetContains =
     };
 
 
+// 7.1.4
 // OptionSetFindable
 //   concept: satisfied iff Set is an option_set and the find trait
 // reports `found` for Key.  Functionally identical to
@@ -694,6 +885,7 @@ concept OptionSetFindable =
     };
 
 
+// 7.1.5
 // OptionSetNonEmpty
 //   concept: satisfied iff Set is a non-empty option_set.  Pairs
 // naturally with option_set_key_type_t (which requires non-emptiness for

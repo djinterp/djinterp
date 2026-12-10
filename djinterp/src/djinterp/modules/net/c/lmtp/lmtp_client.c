@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_client.h"  // corresponding header
 // std
@@ -24,7 +24,6 @@
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 //==============================================================================
 // 1.  SETUP
 //==============================================================================
@@ -36,7 +35,8 @@ taken when offered rather than required - LMTP runs between programs on
 one host or one trusted network (RFC 2033 section 5), where a server that
 offers no STARTTLS is the common case, not a downgrade.
 */
-void d_lmtp_client_options_init(
+void
+d_lmtp_client_options_init(
     struct dj_smtp_client_options* _options
 )
 {
@@ -58,7 +58,8 @@ void d_lmtp_client_options_init(
 d_lmtp_client_init
   A closed kernel client, in LMTP's dialect.
 */
-void d_lmtp_client_init(
+void
+d_lmtp_client_init(
     struct dj_lmtp_client* _client
 )
 {
@@ -73,7 +74,6 @@ void d_lmtp_client_init(
 
     return;
 }
-
 
 //==============================================================================
 // 2.  SESSIONS
@@ -102,7 +102,7 @@ d_lmtp_client_connect(
     options.dialect = D_SMTP_DIALECT_LMTP;
 
     const enum dj_smtp_error result = d_smtp_client_connect(&_client->smtp,
-                                                           &options);
+                                                            &options);
 
     // a closed client is still an LMTP one
     _client->smtp.dialect = D_SMTP_DIALECT_LMTP;
@@ -154,7 +154,6 @@ d_lmtp_client_attach(
 
     return result;
 }
-
 
 //==============================================================================
 // 3.  TRANSACTIONS
@@ -233,6 +232,5 @@ d_lmtp_client_data(
                                       _capacity,
                                       _count);
 }
-
 
 #endif  // D_INTERNAL_NET_HAS_INT64

@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -213,9 +213,12 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
+#include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
 #if D_INTERNAL_TEST_SUITE_MACHINE
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry
@@ -548,11 +551,17 @@ typedef bool (*fn_test_case)(void);
 
 // 2.3.2
 // dj_test_case_spec
-//   struct: one test of a spec, a row of C++'s test_spec: its name (the
+//   struct: one test of a spec, a row of C++'s DTestSpec: its name (the
 // function's), a one-clause descriptor of what it verifies, the function,
 // and its own time limit, a trailing member that a row leaves 0, the run's.
-// A block and a module take trailing hooks the same way: every table
-// written before them still compiles, with none.
+// A block and a module take trailing hooks the same way.
+//   A row that leaves trailing members out still compiles and means what it
+// did: each member left out is 0 or NULL. But under -Wextra, GCC and Clang
+// warn on such a row (-Wmissing-field-initializers), in C and in C++, once
+// for each member it leaves out. So a table in a build that turns -Wextra
+// on gives every member: D_TEST_CASE and D_TEST_CASE_TIMEOUT write a test's
+// row in full where its name is its function's; a row written by hand gives
+// 0u for the time limit, and a block's or module's row NULL for each hook.
 struct dj_test_case_spec
 {
     const char*   name;
@@ -1942,7 +1951,10 @@ d_test_suite_check_array_at(
 #define D_TEST_REQUIRE_ARRAY_EQ(_a, _b, _count)                               \
     do                                                                        \
     {                                                                         \
-        if (!D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count))                     \
+        if (!D_TEST_CHECK_ARRAY_EQ(NULL,                                      \
+                                   _a,                                        \
+                                   _b,                                        \
+                                   _count))                                   \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
@@ -1955,7 +1967,11 @@ d_test_suite_check_array_at(
 #define D_TEST_REQUIRE_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                     \
     do                                                                        \
     {                                                                         \
-        if (!D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp))           \
+        if (!D_TEST_CHECK_ARRAY_EQ_CMP(NULL,                                  \
+                                       _a,                                    \
+                                       _b,                                    \
+                                       _count,                                \
+                                       _cmp))                                 \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
@@ -1966,14 +1982,21 @@ d_test_suite_check_array_at(
 //   macro: D_TEST_REQUIRE_ARRAY_EQ that goes on after a failure, as
 // D_TEST_EXPECT does. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ(_a, _b, _count)                                \
-    D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count)
+    D_TEST_CHECK_ARRAY_EQ(NULL,                                               \
+                          _a,                                                 \
+                          _b,                                                 \
+                          _count)
 
 // 4.2.10
 // D_TEST_EXPECT_ARRAY_EQ_CMP
 //   macro: D_TEST_EXPECT_ARRAY_EQ by a comparator, as
 // D_TEST_CHECK_ARRAY_EQ_CMP compares. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                      \
-    D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp)
+    D_TEST_CHECK_ARRAY_EQ_CMP(NULL,                                           \
+                              _a,                                             \
+                              _b,                                             \
+                              _count,                                         \
+                              _cmp)
 
 // 4.3    Spec rows
 //------------------------------------------------------------------------------
@@ -1981,7 +2004,7 @@ d_test_suite_check_array_at(
 // D_TEST_CASE
 //   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0 }, so a
 // row's name is always its function's and its time limit the run's. C's
-// dj_test_case_spec and C++'s test_spec (test_defaults.hpp) have the same
+// dj_test_case_spec and C++'s DTestSpec (test_defaults.hpp) have the same
 // four fields in the same order, so it writes a row of either; a C++ table
 // reaches it by including this header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \

@@ -109,11 +109,12 @@ D_EXTERN_C_BEGIN
  *        one byte, none of them a space, a tab, a CR, an LF, `>` or NUL, no
  *        `--`, and no `-` last.
  *
- * @param[in] _name   the name's first byte; NULL is no name.
- * @param[in] _length its bytes.
+ * @param[in] _name    the name's first byte; NULL is no name.
+ * @param[in] _length  its bytes.
  * @return `true` if it is a name a marker can hold.
  */
-bool d_text_region_name_ok(
+bool
+d_text_region_name_ok(
     const char* _name,
     size_t      _length
 );
@@ -121,19 +122,43 @@ bool d_text_region_name_ok(
 
 // 2.2    Markers
 //------------------------------------------------------------------------------
-// d_text_region_begin and d_text_region_end write a marker and its line
-// ending - "<!-- dawk:begin NAME -->\n" and "<!-- dawk:end NAME -->\n" - as
-// snprintf writes: into `_out`, terminated, when `_capacity` holds it and its
+// d_text_region_begin and d_text_region_end write a marker and its line ending
+// - "<!-- dawk:begin NAME -->\n" and "<!-- dawk:end NAME -->\n" - as snprintf
+// writes: into `_out`, terminated, when `_capacity` holds it and its
 // terminator, and otherwise nothing; `_out` may be NULL when `_capacity` is
-// 0. Each gives the marker's length, without the terminator, whether or not
+// zero. Each gives the marker's length, without the terminator, whether or not
 // it was written, and 0 for a name d_text_region_name_ok refuses.
-size_t d_text_region_begin(
+/**
+ * @brief Writes a region's begin marker and its line ending, "<!-- dawk:begin
+ *        NAME -->\n".
+ *
+ * @param[in]  _name      the region's name.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _out       the buffer; may be NULL when _capacity is 0.
+ * @param[in]  _capacity  its size in bytes.
+ * @return the marker's length, without the terminator, whether or not it was
+ *         written; 0 for a name d_text_region_name_ok refuses.
+ */
+size_t
+d_text_region_begin(
     const char* _name,
     size_t      _length,
     char*       _out,
     size_t      _capacity
 );
-size_t d_text_region_end(
+
+/**
+ * @brief Writes a region's end marker and its line ending, "<!-- dawk:end NAME
+ *        -->\n".
+ *
+ * @param[in]  _name      the region's name.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _out       the buffer; may be NULL when _capacity is 0.
+ * @param[in]  _capacity  its size in bytes.
+ * @return as d_text_region_begin.
+ */
+size_t
+d_text_region_end(
     const char* _name,
     size_t      _length,
     char*       _out,
@@ -151,17 +176,18 @@ size_t d_text_region_end(
  *        line in it that reads as a marker would end the region early, so
  *        a caller that cannot rule that out writes its text escaped.
  *
- * @param[in]  _name        the region's name.
- * @param[in]  _name_length its bytes.
- * @param[in]  _text        the region's text; NULL when `_text_length` is 0.
- * @param[in]  _text_length its bytes.
- * @param[out] _out_length  receives the region's length; 0 when there is
- *                          none. May be NULL.
+ * @param[in]  _name         the region's name.
+ * @param[in]  _name_length  its bytes.
+ * @param[in]  _text         the region's text; NULL when `_text_length` is 0.
+ * @param[in]  _text_length  its bytes.
+ * @param[out] _out_length   receives the region's length; 0 when there is none.
+ *                           May be NULL.
  * @return the region, terminated, for the caller to free; NULL for a name
  *         d_text_region_name_ok refuses, NULL text with a length, or no
  *         memory, which includes a region too long for a size_t.
  */
-char* d_text_region_write(
+char*
+d_text_region_write(
     const char* _name,
     size_t      _name_length,
     const char* _text,

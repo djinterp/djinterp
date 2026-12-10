@@ -187,32 +187,32 @@ bool tests_ap_map_type_change()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec free_applicative_block()
+dt::DBlockSpec free_applicative_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "V applicative stratum";
     block.descriptor = "ap_pure / ap_lift / ap_apply / ap_map";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_pure", "inject a value, no consumption", &tests_ap_pure });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_lift", "wrap an atom", &tests_ap_lift });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_apply: pure", "apply f to arg", &tests_ap_apply_pure });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_apply: parsed arg", "apply f to a parsed value", &tests_ap_apply_over_parsed_arg });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_apply: sequence", "run pf then pa, thread residual", &tests_ap_apply_sequence_consumes });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_apply: short-circuit pf", "function-parser failure", &tests_ap_apply_shortcircuit_pf });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_apply: short-circuit pa", "argument-parser failure", &tests_ap_apply_shortcircuit_pa });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_map: transform", "map the produced value", &tests_ap_map_transform });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_map: short-circuit", "failure propagates", &tests_ap_map_shortcircuit });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_map: type change", "char -> int", &tests_ap_map_type_change });
 
     return block;

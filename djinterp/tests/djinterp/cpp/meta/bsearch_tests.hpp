@@ -105,7 +105,7 @@
 #include "../../../../inc/djinterp/cpp/meta/bsearch.hpp"                          // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -117,7 +117,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
-// because the spec provider (spec mode) needs dt::module_spec too.
+// because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -399,9 +399,9 @@ bool tests_robustness_distinct_needles_distinct_results();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::module_spec bsearch_spec()
+dt::DModuleSpec bsearch_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "bsearch",
         "The compile-time binary-search engine over a typename pack. The needle "
         "never appears in the engine's signature: the caller injects the order "
@@ -417,7 +417,7 @@ dt::module_spec bsearch_spec()
         "position, the full family of misses, needle-agnostic ordering "
         "including duplicate-key landing, and behaviour at scale.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "guard",
                 "pack_element_or / pack_element_or_t: the bounds-guarded indexed "
                 "accessor that fronts the engine's miss path. What it returns on "
@@ -451,7 +451,7 @@ dt::module_spec bsearch_spec()
                       &tests_guard_independent_of_pack_contents },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "hits",
                 "bsearch_by locating a needle that is present: single-element "
                 "packs, first / last / middle, every position across odd and "
@@ -496,7 +496,7 @@ dt::module_spec bsearch_spec()
                       &tests_hits_index_is_a_constant_expression },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "misses",
                 "bsearch_by when the needle is absent: the empty pack, a needle "
                 "below all / above all keys, needles in the interior gaps, "
@@ -539,7 +539,7 @@ dt::module_spec bsearch_spec()
                       &tests_misses_alias_yields_not_found },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "ordering",
                 "The engine's needle-agnosticism - the property that makes one "
                 "engine serve every order. A descending pack, a type needle "
@@ -585,7 +585,7 @@ dt::module_spec bsearch_spec()
                       &tests_ordering_needle_absent_from_engine_signature },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "robustness",
                 "Behaviour at scale and the shape of the result surface: a wide "
                 "sorted pack exercising several bisection levels, members used "

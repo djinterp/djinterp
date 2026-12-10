@@ -8,8 +8,8 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]             sync_common_tests_ownership.cpp
-//   Section I: the ownership bases and their macro forms.  noncopyable
-// deletes copy but KEEPS move; nonmovable deletes both and pins the type at
+//   Section I: the ownership bases and their macro forms.  DNoncopyable
+// deletes copy but KEEPS move; DNonmovable deletes both and pins the type at
 // its address.  The macros must say exactly the same thing from inside a class
 // body - and the interesting failure mode is silent: a bare deleted copy
 // constructor suppresses the implicit move, so a naive D_NONCOPYABLE would
@@ -28,9 +28,9 @@ NS_TESTING
 
 /*
 tests_noncopyable_blocks_copying
-  inheriting noncopyable removes the copy operations.
+  inheriting DNoncopyable removes the copy operations.
   Tests the following:
-  - a type derived from noncopyable is neither copy-constructible nor
+  - a type derived from DNoncopyable is neither copy-constructible nor
     copy-assignable
   This is the whole purpose of the base: one line replacing two deleted
   members, so a unique resource cannot be duplicated by accident.
@@ -42,7 +42,7 @@ bool tests_noncopyable_blocks_copying()
           !std::is_copy_assignable<derived_noncopyable>::value );
 
     static_assert(!std::is_copy_constructible<derived_noncopyable>::value,
-                  "noncopyable must delete copy construction");
+                  "DNoncopyable must delete copy construction");
 
     return no_copy;
 }
@@ -51,8 +51,8 @@ bool tests_noncopyable_blocks_copying()
 tests_noncopyable_preserves_moving
   ... while leaving the move operations intact.
   Tests the following:
-  - a type derived from noncopyable IS move-constructible and move-assignable
-  This is the distinction from nonmovable, and it is easy to lose: had the
+  - a type derived from DNoncopyable IS move-constructible and move-assignable
+  This is the distinction from DNonmovable, and it is easy to lose: had the
   base merely deleted the copy members without defaulting the move ones, the
   deleted copy constructor would have suppressed the implicit move and made
   every derived type immovable.  A unique-resource type that can still be
@@ -65,16 +65,16 @@ bool tests_noncopyable_preserves_moving()
           std::is_move_assignable<derived_noncopyable>::value );
 
     static_assert(std::is_move_constructible<derived_noncopyable>::value,
-                  "noncopyable must preserve move construction");
+                  "DNoncopyable must preserve move construction");
 
     return moves;
 }
 
 /*
 tests_nonmovable_blocks_copying
-  inheriting nonmovable removes the copy operations too.
+  inheriting DNonmovable removes the copy operations too.
   Tests the following:
-  - a type derived from nonmovable is neither copy-constructible nor
+  - a type derived from DNonmovable is neither copy-constructible nor
     copy-assignable
 */
 bool tests_nonmovable_blocks_copying()
@@ -84,7 +84,7 @@ bool tests_nonmovable_blocks_copying()
           !std::is_copy_assignable<derived_nonmovable>::value );
 
     static_assert(!std::is_copy_constructible<derived_nonmovable>::value,
-                  "nonmovable must delete copy construction");
+                  "DNonmovable must delete copy construction");
 
     return no_copy;
 }
@@ -93,7 +93,7 @@ bool tests_nonmovable_blocks_copying()
 tests_nonmovable_blocks_moving
   ... and the move operations as well, pinning the object.
   Tests the following:
-  - a type derived from nonmovable is neither move-constructible nor
+  - a type derived from DNonmovable is neither move-constructible nor
     move-assignable
   This is the contract for anything others hold a pointer or reference INTO -
   a mutex, an epoch slot, a registry - where relocating the object would leave
@@ -107,14 +107,14 @@ bool tests_nonmovable_blocks_moving()
           !std::is_move_assignable<derived_nonmovable>::value );
 
     static_assert(!std::is_move_constructible<derived_nonmovable>::value,
-                  "nonmovable must delete move construction");
+                  "DNonmovable must delete move construction");
 
     return no_move;
 }
 
 /*
 tests_macro_noncopyable_matches_the_base
-  D_NONCOPYABLE says exactly what the noncopyable base says.
+  D_NONCOPYABLE says exactly what the DNoncopyable base says.
   Tests the following:
   - a type using the macro is not copyable, and IS movable
   - each of those four trait answers equals the base's answer, term by term
@@ -148,7 +148,7 @@ bool tests_macro_noncopyable_matches_the_base()
 
 /*
 tests_macro_nonmovable_matches_the_base
-  D_NONMOVABLE says exactly what the nonmovable base says.
+  D_NONMOVABLE says exactly what the DNonmovable base says.
   Tests the following:
   - a type using the macro is neither copyable nor movable
   - each of those four trait answers equals the base's answer, term by term
@@ -191,8 +191,8 @@ tests_bases_are_empty_and_cost_nothing
 bool tests_bases_are_empty_and_cost_nothing()
 {
     const bool bases_empty =
-        ( std::is_empty<noncopyable>::value &&
-          std::is_empty<nonmovable>::value );
+        ( std::is_empty<DNoncopyable>::value &&
+          std::is_empty<DNonmovable>::value );
 
     const bool no_growth =
         ( (sizeof(derived_noncopyable) == sizeof(plain_probe)) &&
@@ -205,17 +205,17 @@ bool tests_bases_are_empty_and_cost_nothing()
 tests_bases_are_not_standalone_objects
   the bases are for inheriting, not instantiating.
   Tests the following:
-  - neither noncopyable nor nonmovable is default-constructible as a
+  - neither DNoncopyable nor DNonmovable is default-constructible as a
     standalone object, because its special members are protected
   - a DERIVED type is default-constructible, which is what those protected
     members exist to allow
-  Declaring a bare `noncopyable x;` is meaningless; the compiler should say so.
+  Declaring a bare `DNoncopyable x;` is meaningless; the compiler should say so.
 */
 bool tests_bases_are_not_standalone_objects()
 {
     const bool not_standalone =
-        ( !std::is_default_constructible<noncopyable>::value &&
-          !std::is_default_constructible<nonmovable>::value );
+        ( !std::is_default_constructible<DNoncopyable>::value &&
+          !std::is_default_constructible<DNonmovable>::value );
 
     const bool derived_is_constructible =
         ( std::is_default_constructible<derived_noncopyable>::value &&

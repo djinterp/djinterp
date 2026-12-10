@@ -10,15 +10,8 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// POSIX.1-2008 for dmutex.h's threads under a strict C compiler; the
-// feature-test macro must precede every include, so it sits ahead of the
-// suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./lmtp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool
@@ -26,11 +19,11 @@
 #include <string.h>   // memcpy, strcmp, strlen
 #include <time.h>     // clock, time
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"          // TCP
-#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"    // D_ENV_TCP_HAS_UNIX
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
-#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // TCP
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"          // threads
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"    // d_dir_temp
 
 
 // dj_tests_lmtp_server
@@ -53,7 +46,8 @@ d_tests_lmtp_serve_thread
 closes it.
 */
 static
-dj_thread_result_t d_tests_lmtp_serve_thread(
+dj_thread_result_t
+d_tests_lmtp_serve_thread(
     void* _server
 )
 {
@@ -63,8 +57,8 @@ dj_thread_result_t d_tests_lmtp_serve_thread(
     d_tcp_connection_init(&connection);
 
     const enum dj_net_error accepted = d_tcp_accept_wait(&server->listener,
-                                                        &connection,
-                                                        10000L);
+                                                         &connection,
+                                                         10000L);
 
     // a connection that never came is the session's end
     if (accepted != D_NET_OK)
@@ -89,7 +83,8 @@ unix-domain socket's path - in LMTP or, without `_lmtp`, SMTP, and starts
 the server thread; false, with nothing left open, when either fails.
 */
 static
-bool d_tests_lmtp_server_start(
+bool
+d_tests_lmtp_server_start(
     struct dj_tests_lmtp_server*  _server,
     const struct dj_net_endpoint* _endpoint,
     bool                          _lmtp,
@@ -144,7 +139,8 @@ d_tests_lmtp_server_stop
 unix-domain socket's path.
 */
 static
-void d_tests_lmtp_server_stop(
+void
+d_tests_lmtp_server_stop(
     struct dj_tests_lmtp_server* _server,
     dj_thread_t                  _thread
 )
@@ -162,7 +158,8 @@ d_tests_lmtp_round
 reject, full and carol, and quit; the client is left closed, its reply
 kept.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_tests_lmtp_round(
     struct dj_lmtp_client*               _client,
     const struct dj_smtp_client_options* _options,
@@ -180,7 +177,7 @@ d_tests_lmtp_round(
         .recipient_count = 4u
     };
     enum dj_smtp_error result = d_lmtp_client_connect(_client,
-                                                     _options);
+                                                      _options);
 
     if (result == D_SMTP_OK)
     {
@@ -208,7 +205,8 @@ test handler does: bob and carol delivered, reject refused at RCPT, full
 refused after the data, and the message intact.
 */
 static
-bool d_tests_lmtp_delivered(
+bool
+d_tests_lmtp_delivered(
     const struct dj_smtp_send_report*     _report,
     const struct dj_tests_lmtp_mailboxes* _boxes
 )
@@ -237,7 +235,8 @@ d_tests_lmtp_options
   LMTP's options, in plaintext, as client.example, with ten-second limits.
 */
 static
-void d_tests_lmtp_options(
+void
+d_tests_lmtp_options(
     struct dj_smtp_client_options* _options
 )
 {
@@ -252,26 +251,28 @@ void d_tests_lmtp_options(
 
 /*
 d_tests_lmtp_loopback_tcp
+  Loopback, TCP.
   Tests the following:
   - an LMTP client and server over loopback TCP, on a port of the system's
   - the report and the server agree on each recipient: two delivered, one
     refused at RCPT, one refused after the data
   - the message arrives with transparency undone and CRLF line endings
 */
-bool d_tests_lmtp_loopback_tcp(
+bool
+d_tests_lmtp_loopback_tcp(
     struct dj_test_suite* _suite
 )
 {
     const char* const               TEST        = "LMTP loopback (TCP)";
-    struct dj_tests_lmtp_server     server;
+    struct dj_tests_lmtp_server     server      = {0};
     struct dj_net_endpoint          endpoint    = { .port = 0 };
-    struct dj_smtp_client_options   options;
-    struct dj_lmtp_client           client;
+    struct dj_smtp_client_options   options     = {0};
+    struct dj_lmtp_client           client      = {0};
     struct dj_smtp_recipient_status rcpt[4]     = { { .code = 0u } };
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    dj_thread_t                     thread;
+    dj_thread_t                     thread      = {0};
 
     if (!d_tcp_available())
     {
@@ -302,8 +303,8 @@ bool d_tests_lmtp_loopback_tcp(
     options.port = server.port;
 
     const enum dj_smtp_error sent = d_tests_lmtp_round(&client,
-                                                      &options,
-                                                      &report);
+                                                       &options,
+                                                       &report);
 
     d_tests_lmtp_server_stop(&server,
                              thread);
@@ -324,7 +325,8 @@ temporary files, made unlikely to be another run's by the time and the
 clock; false when it does not fit, or in a socket's 100 bytes.
 */
 static
-bool d_tests_lmtp_socket_path(
+bool
+d_tests_lmtp_socket_path(
     char*  _out,
     size_t _capacity
 )
@@ -350,28 +352,30 @@ bool d_tests_lmtp_socket_path(
 
 /*
 d_tests_lmtp_loopback_unix
+  Loopback, unix-domain.
   Tests the following:
   - the same round over a unix-domain socket: the options' `local` makes
     `host` its path, and no port is asked for
   - with no fully qualified name to give, LHLO names "localhost", or the
     machine's name: the session opens either way
 */
-bool d_tests_lmtp_loopback_unix(
+bool
+d_tests_lmtp_loopback_unix(
     struct dj_test_suite* _suite
 )
 {
 #if (D_ENV_TCP_HAS_UNIX == 1)
     const char* const               TEST        = "LMTP loopback (unix)";
-    struct dj_tests_lmtp_server     server;
+    struct dj_tests_lmtp_server     server      = {0};
     struct dj_net_endpoint          endpoint    = { .port = 0 };
-    struct dj_smtp_client_options   options;
-    struct dj_lmtp_client           client;
+    struct dj_smtp_client_options   options     = {0};
+    struct dj_lmtp_client           client      = {0};
     struct dj_smtp_recipient_status rcpt[4]     = { { .code = 0u } };
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    char                            path[128]   = { 0 };
-    dj_thread_t                     thread;
+    char                            path[128] = { 0 };
+    dj_thread_t                     thread    = {0};
 
     if ( (!d_tcp_available()) ||
          (!d_tests_lmtp_socket_path(path,
@@ -405,8 +409,8 @@ bool d_tests_lmtp_loopback_unix(
     options.local = true;
 
     const enum dj_smtp_error sent = d_tests_lmtp_round(&client,
-                                                      &options,
-                                                      &report);
+                                                       &options,
+                                                       &report);
 
     // the identity this end chose, and the round's
     options.helo_domain = NULL;
@@ -429,23 +433,25 @@ bool d_tests_lmtp_loopback_unix(
                                   &thread))
     {
         const enum dj_smtp_error again = d_tests_lmtp_round(&client,
-                                                           &options,
-                                                           &report);
+                                                            &options,
+                                                            &report);
 
         d_tests_lmtp_server_stop(&server,
                                  thread);
 
-        return D_TESTS_NET_ASSERT( ( (again == D_SMTP_OK) &&
-                                     (server.boxes.domain[0] != '\0') ),
-                                   TEST,
-                                   "LHLO names an identity of its own",
-                                   _suite) && held;
+        return ( (D_TESTS_NET_ASSERT( ( (again == D_SMTP_OK) &&
+                                        (server.boxes.domain[0] != '\0') ),
+                                      TEST,
+                                      "LHLO names an identity of its own",
+                                      _suite)) &&
+                 (held) );
     }
 
-    return D_TESTS_NET_ASSERT(false,
-                              TEST,
-                              "the socket's server starts again",
-                              _suite) && held;
+    return ( (D_TESTS_NET_ASSERT(false,
+                                 TEST,
+                                 "the socket's server starts again",
+                                 _suite)) &&
+             (held) );
 #else
     return d_test_suite_skip(_suite,
                              "no unix-domain sockets here");
@@ -454,21 +460,23 @@ bool d_tests_lmtp_loopback_unix(
 
 /*
 d_tests_lmtp_loopback_smtp_server
+  Loopback, an SMTP server.
   Tests the following:
   - an LMTP client against an SMTP server: LHLO is refused, and the
     connect is, with the server's 500 in the client's reply
   - no HELO follows: the server saw no greeting it accepted
 */
-bool d_tests_lmtp_loopback_smtp_server(
+bool
+d_tests_lmtp_loopback_smtp_server(
     struct dj_test_suite* _suite
 )
 {
     const char* const             TEST     = "LMTP client, SMTP server";
-    struct dj_tests_lmtp_server   server;
+    struct dj_tests_lmtp_server   server   = {0};
     struct dj_net_endpoint        endpoint = { .port = 0 };
-    struct dj_smtp_client_options options;
-    struct dj_lmtp_client         client;
-    dj_thread_t                   thread;
+    struct dj_smtp_client_options options  = {0};
+    struct dj_lmtp_client         client   = {0};
+    dj_thread_t                   thread   = {0};
 
     if (!d_tcp_available())
     {
@@ -499,7 +507,7 @@ bool d_tests_lmtp_loopback_smtp_server(
     options.port = server.port;
 
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
-                                                           &options);
+                                                            &options);
 
     d_smtp_client_close(&client.smtp);
     d_tests_lmtp_server_stop(&server,

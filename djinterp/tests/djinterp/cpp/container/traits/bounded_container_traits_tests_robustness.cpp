@@ -309,7 +309,7 @@ bool tests_incomplete_type()
 {
     bool ok = true;
 
-    using incomplete = ::djinterp::test::fixtures::incomplete;
+    using incomplete = ::djinterp::test::fixtures::DIncomplete;
 
     D_BCT_CHECK(!has_fixed_extent_signal<incomplete>::value);
     D_BCT_CHECK(!has_tuple_size_signal<incomplete>::value);

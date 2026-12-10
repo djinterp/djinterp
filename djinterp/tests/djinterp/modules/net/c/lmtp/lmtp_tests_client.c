@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -26,9 +26,9 @@ static const char* const RECIPIENTS[] = { "bob@example.com",
                                           "nobody@example.com",
                                           "full@example.com" };
 
-// GREETING
+// D_TESTS_LMTP_GREETING
 //   constant: an LMTP server's greeting and its LHLO reply, with PIPELINING.
-#define GREETING                                                               \
+#define D_TESTS_LMTP_GREETING                                                  \
     "220 lmtp.example LMTP ready\r\n"                                          \
     "250-lmtp.example\r\n250-PIPELINING\r\n250-ENHANCEDSTATUSCODES\r\n"        \
     "250 8BITMIME\r\n"
@@ -38,7 +38,8 @@ d_tests_lmtp_envelope
   An envelope from alice to `_count` of RECIPIENTS.
 */
 static
-struct dj_smtp_envelope d_tests_lmtp_envelope(
+struct dj_smtp_envelope
+d_tests_lmtp_envelope(
     size_t _count
 )
 {
@@ -52,6 +53,7 @@ struct dj_smtp_envelope d_tests_lmtp_envelope(
 
 /*
 d_tests_lmtp_client_pipelined
+  Client, pipelined.
   Tests the following:
   - LHLO, never EHLO, opens the session
   - MAIL, three RCPTs and DATA leave in one write
@@ -60,7 +62,8 @@ d_tests_lmtp_client_pipelined
     refused at RCPT, and full's 452, with its enhanced status
   - one delivered is success, and the session goes on to QUIT
 */
-bool d_tests_lmtp_client_pipelined(
+bool
+d_tests_lmtp_client_pipelined(
     struct dj_test_suite* _suite
 )
 {
@@ -71,9 +74,9 @@ bool d_tests_lmtp_client_pipelined(
     struct dj_smtp_recipient_status delivery[3]   = { { .code = 0u } };
     struct dj_smtp_send_report      report        = { .recipients = rcpt,
                                                      .deliveries = delivery };
-    struct dj_lmtp_client           client;
-    struct dj_tests_net_peer*       peer          = d_tests_lmtp_peer(
-        GREETING
+    struct dj_lmtp_client           client = {0};
+    struct dj_tests_net_peer*       peer   = d_tests_lmtp_peer(
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n550 5.1.1 No such user\r\n"
         "250 2.1.5 OK\r\n354 OK\r\n"
         "250 2.0.0 <bob@example.com> Saved\r\n"
@@ -154,24 +157,26 @@ bool d_tests_lmtp_client_pipelined(
 
 /*
 d_tests_lmtp_client_refused
+  Client, every one refused.
   Tests the following:
   - with every recipient refused after the data, the send is refused, the
     last refusal left in the client's reply
   - the session stays in step: the transaction is over, and QUIT follows
 */
-bool d_tests_lmtp_client_refused(
+bool
+d_tests_lmtp_client_refused(
     struct dj_test_suite* _suite
 )
 {
     const char* const               TEST        = "dj_lmtp_client (refused)";
     static const char* const        PAIR[]      = { "bob@example.com",
                                                     "carol@example.com" };
-    struct dj_smtp_envelope         two         = d_tests_lmtp_envelope(1u);
-    struct dj_smtp_recipient_status pair[2]     = { { .code = 0u } };
-    struct dj_smtp_send_report      report      = { .deliveries = pair };
-    struct dj_lmtp_client           client;
-    struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
-        GREETING
+    struct dj_smtp_envelope         two     = d_tests_lmtp_envelope(1u);
+    struct dj_smtp_recipient_status pair[2] = { { .code = 0u } };
+    struct dj_smtp_send_report      report  = { .deliveries = pair };
+    struct dj_lmtp_client           client  = {0};
+    struct dj_tests_net_peer*       peer    = d_tests_lmtp_peer(
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
         "452 4.2.2 Mailbox full\r\n550 5.7.1 Refused\r\n"
         "221 2.0.0 Bye\r\n");
@@ -221,12 +226,14 @@ bool d_tests_lmtp_client_refused(
 
 /*
 d_tests_lmtp_client_hang_up
+  Client, hung up on.
   Tests the following:
   - a server that hangs up after one of two final replies: the one that
     came is kept and counted, the other is 0, a temporary failure (RFC 2033
     section 5), and the send reports the connection closed
 */
-bool d_tests_lmtp_client_hang_up(
+bool
+d_tests_lmtp_client_hang_up(
     struct dj_test_suite* _suite
 )
 {
@@ -236,9 +243,9 @@ bool d_tests_lmtp_client_hang_up(
     struct dj_smtp_envelope         envelope    = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status delivery[2] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
-        GREETING
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
         "250 2.0.0 <bob@example.com> Saved\r\n");
     enum dj_smtp_error              sent        = D_SMTP_OK;
@@ -283,18 +290,20 @@ bool d_tests_lmtp_client_hang_up(
 
 /*
 d_tests_lmtp_client_no_helo
+  Client, no HELO.
   Tests the following:
   - an LMTP client whose LHLO is refused says nothing after it: an LMTP
     server never accepts HELO
   - an SMTP client on the same refusal falls back to HELO, as before
 */
-bool d_tests_lmtp_client_no_helo(
+bool
+d_tests_lmtp_client_no_helo(
     struct dj_test_suite* _suite
 )
 {
     const char* const         TEST   = "dj_lmtp_client (no HELO)";
-    struct dj_lmtp_client     client;
-    struct dj_smtp_client     smtp;
+    struct dj_lmtp_client     client = {0};
+    struct dj_smtp_client     smtp   = {0};
     struct dj_tests_net_peer* lmtp   = d_tests_lmtp_peer(
         "220 lmtp.example LMTP ready\r\n500 5.5.1 Unknown command\r\n");
     struct dj_tests_net_peer* esmtp  = d_tests_lmtp_peer(
@@ -357,11 +366,13 @@ bool d_tests_lmtp_client_no_helo(
 
 /*
 d_tests_lmtp_client_serial
+  Client, serial.
   Tests the following:
   - without PIPELINING, one command at a time, and still a reply for each
     recipient after the data
 */
-bool d_tests_lmtp_client_serial(
+bool
+d_tests_lmtp_client_serial(
     struct dj_test_suite* _suite
 )
 {
@@ -371,7 +382,7 @@ bool d_tests_lmtp_client_serial(
     struct dj_smtp_envelope         envelope    = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status delivery[2] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
         "220 lmtp.example LMTP ready\r\n250 lmtp.example\r\n"
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
@@ -425,22 +436,24 @@ bool d_tests_lmtp_client_serial(
 
 /*
 d_tests_lmtp_client_data
+  Client, data.
   Tests the following:
   - a transaction the caller opens with MAIL and RCPT: d_lmtp_client_data
     keeps each final reply in order, and counts them
   - d_smtp_client_data on an LMTP client reads every final reply too, so
     the session stays in step for the next transaction and QUIT
 */
-bool d_tests_lmtp_client_data(
+bool
+d_tests_lmtp_client_data(
     struct dj_test_suite* _suite
 )
 {
     const char* const               TEST       = "dj_lmtp_client (data)";
     const struct dj_smtp_envelope   envelope   = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status replies[3] = { { .code = 0u } };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client     = {0};
     struct dj_tests_net_peer*       peer       = d_tests_lmtp_peer(
-        GREETING
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n550 5.1.1 No\r\n250 2.1.5 OK\r\n"
         "354 OK\r\n250 2.0.0 a\r\n550 5.2.1 b\r\n"
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
@@ -512,6 +525,7 @@ bool d_tests_lmtp_client_data(
 
 /*
 d_tests_lmtp_client_guards
+  Client, guards.
   Tests the following:
   - LMTP's options: its dialect, no port, STARTTLS when offered, TCP
   - port 0 and port 25 are refused before anything connects, by
@@ -519,15 +533,16 @@ d_tests_lmtp_client_guards
     the enum does not list
   - send and data refuse a client that does not speak LMTP, and NULL
 */
-bool d_tests_lmtp_client_guards(
+bool
+d_tests_lmtp_client_guards(
     struct dj_test_suite* _suite
 )
 {
     const char* const             TEST     = "dj_lmtp_client (guards)";
     const struct dj_smtp_envelope envelope = d_tests_lmtp_envelope(1u);
-    struct dj_smtp_client_options options;
-    struct dj_lmtp_client         client;
-    struct dj_smtp_client         smtp;
+    struct dj_smtp_client_options options  = {0};
+    struct dj_lmtp_client         client   = {0};
+    struct dj_smtp_client         smtp     = {0};
     size_t                        count    = 9u;
     bool                          result   = true;
 
@@ -623,13 +638,15 @@ bool d_tests_lmtp_client_guards(
 
 /*
 d_tests_lmtp_smtp_deliveries
+  SMTP's deliveries.
   Tests the following:
   - in SMTP, the report's deliveries hold the one reply to the data for
     every recipient accepted, and 0 for the one refused
   - a refused final reply is every accepted recipient's, and refuses the
     send
 */
-bool d_tests_lmtp_smtp_deliveries(
+bool
+d_tests_lmtp_smtp_deliveries(
     struct dj_test_suite* _suite
 )
 {
@@ -637,7 +654,7 @@ bool d_tests_lmtp_smtp_deliveries(
     const struct dj_smtp_envelope   envelope    = d_tests_lmtp_envelope(3u);
     struct dj_smtp_recipient_status delivery[3] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_smtp_client           client;
+    struct dj_smtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
         "220 mail.example ESMTP\r\n"
         "250-mail.example\r\n250-PIPELINING\r\n250 ENHANCEDSTATUSCODES\r\n"

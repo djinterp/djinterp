@@ -20,7 +20,7 @@ NS_TESTING
 // session's current counters WITHOUT walking the tree.  Each test below sets
 // the counters directly, moves the session out of idle (so run(handler) takes
 // the early-return path), and inspects the returned verdict.  A fresh
-// default-constructed test_handler is supplied to satisfy the signature; its
+// default-constructed DTestHandler is supplied to satisfy the signature; its
 // walk is never invoked.
 
 
@@ -28,18 +28,18 @@ NS_TESTING
 tests_session_current_verdict_empty
   Verifies the verdict is empty when nothing has been observed.
   Tests the following:
-  - total == 0 -> session_verdict::empty
+  - total == 0 -> DSessionVerdict::empty
 */
 bool tests_session_current_verdict_empty()
 {
     session_type  s;
-    test_handler  h;
+    DTestHandler  h;
 
     s.run();   // idle -> running (so the next run(handler) early-returns)
 
-    const session_verdict v = s.run(h);
+    const DSessionVerdict v = s.run(h);
 
-    return (v == session_verdict::empty);
+    return (v == DSessionVerdict::empty);
 }
 
 /*
@@ -47,19 +47,19 @@ tests_session_current_verdict_failed_on_failed
   Verifies a non-zero failed count yields a failed verdict (first operand of
   the failure guard).
   Tests the following:
-  - failed > 0 -> session_verdict::failed
+  - failed > 0 -> DSessionVerdict::failed
 */
 bool tests_session_current_verdict_failed_on_failed()
 {
     session_type  s;
-    test_handler  h;
+    DTestHandler  h;
 
     s.failed().increment(2);
     s.run();
 
-    const session_verdict v = s.run(h);
+    const DSessionVerdict v = s.run(h);
 
-    return (v == session_verdict::failed);
+    return (v == DSessionVerdict::failed);
 }
 
 /*
@@ -67,19 +67,19 @@ tests_session_current_verdict_failed_on_error
   Verifies a non-zero error count yields a failed verdict (second operand of
   the failure guard, with failed == 0).
   Tests the following:
-  - errors > 0 (and failed == 0) -> session_verdict::failed
+  - errors > 0 (and failed == 0) -> DSessionVerdict::failed
 */
 bool tests_session_current_verdict_failed_on_error()
 {
     session_type  s;
-    test_handler  h;
+    DTestHandler  h;
 
     s.errors().increment(1);
     s.run();
 
-    const session_verdict v = s.run(h);
+    const DSessionVerdict v = s.run(h);
 
-    return (v == session_verdict::failed);
+    return (v == DSessionVerdict::failed);
 }
 
 /*
@@ -87,19 +87,19 @@ tests_session_current_verdict_pending
   Verifies a non-zero pending count (with no failures or errors) yields a
   pending verdict.
   Tests the following:
-  - pending > 0, failed == 0, errors == 0 -> session_verdict::pending
+  - pending > 0, failed == 0, errors == 0 -> DSessionVerdict::pending
 */
 bool tests_session_current_verdict_pending()
 {
     session_type  s;
-    test_handler  h;
+    DTestHandler  h;
 
     s.pending().increment(3);
     s.run();
 
-    const session_verdict v = s.run(h);
+    const DSessionVerdict v = s.run(h);
 
-    return (v == session_verdict::pending);
+    return (v == DSessionVerdict::pending);
 }
 
 /*
@@ -112,14 +112,14 @@ tests_session_current_verdict_passed
 bool tests_session_current_verdict_passed()
 {
     session_type  s;
-    test_handler  h;
+    DTestHandler  h;
 
     s.passed().increment(4);
     s.run();
 
-    const session_verdict v = s.run(h);
+    const DSessionVerdict v = s.run(h);
 
-    return (v == session_verdict::passed);
+    return (v == DSessionVerdict::passed);
 }
 
 

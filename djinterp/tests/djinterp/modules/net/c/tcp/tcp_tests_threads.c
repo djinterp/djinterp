@@ -11,18 +11,10 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// POSIX.1-2008 under a strict C compiler, for the threads dmutex.h declares;
-// a feature-test macro must precede every include, so it sits ahead of the
-// suite's header. Windows needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./tcp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>   // memcmp, memset
@@ -70,7 +62,8 @@ d_tests_tcp_pattern
 misplaced or dropped byte cannot compare equal.
 */
 static
-void d_tests_tcp_pattern(
+void
+d_tests_tcp_pattern(
     unsigned char* _bytes,
     size_t         _size
 )
@@ -90,7 +83,8 @@ d_tests_tcp_writer
 reader sees as the end of the stream.
 */
 static
-dj_thread_result_t d_tests_tcp_writer(
+dj_thread_result_t
+d_tests_tcp_writer(
     void* _argument
 )
 {
@@ -111,7 +105,8 @@ d_tests_tcp_reader
   Reads exactly the peer's size into its bytes.
 */
 static
-dj_thread_result_t d_tests_tcp_reader(
+dj_thread_result_t
+d_tests_tcp_reader(
     void* _argument
 )
 {
@@ -130,7 +125,8 @@ d_tests_tcp_framer
   Writes one frame of each size in FRAME_SIZES, then closes.
 */
 static
-dj_thread_result_t d_tests_tcp_framer(
+dj_thread_result_t
+d_tests_tcp_framer(
     void* _argument
 )
 {
@@ -140,7 +136,8 @@ dj_thread_result_t d_tests_tcp_framer(
     peer->outcome = D_NET_OK;
 
     // each frame in turn, stopping at a failure
-    for (size_t i = 0u; (i < count) && (peer->outcome == D_NET_OK);
+    for (size_t i = 0u; ( (i < count)                 &&
+                          (peer->outcome == D_NET_OK) );
          ++i)
     {
         peer->outcome = d_net_write_frame(&peer->connection->base,
@@ -159,7 +156,8 @@ d_tests_tcp_waiting
   Blocks in accept until a connection comes or the listener closes.
 */
 static
-dj_thread_result_t d_tests_tcp_waiting(
+dj_thread_result_t
+d_tests_tcp_waiting(
     void* _argument
 )
 {
@@ -173,21 +171,23 @@ dj_thread_result_t d_tests_tcp_waiting(
 
 /*
 d_tests_tcp_accept_wake
+  Accept wake.
   Tests the following:
   - an accept blocked in one thread returns D_NET_ERROR_CLOSED when another
     thread closes the listener: the wake pipe's purpose
   - accepting on the closed listener then reports closed at once
 */
-bool d_tests_tcp_accept_wake(
+bool
+d_tests_tcp_accept_wake(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "a close wakes a blocked accept";
+    const char* const         TEST      = "a close wakes a blocked accept";
     struct dj_tcp_listener     listener = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint     where    = { .port = 0u };
     struct dj_tests_tcp_waiter waiter   = { .listener = &listener };
-    dj_thread_t               thread;
-    bool                      result   = true;
+    dj_thread_t               thread    = {0};
+    bool                      result    = true;
 
     d_tcp_listener_init(&listener);
     waiter.outcome = D_NET_ERROR_UNKNOWN;
@@ -230,22 +230,24 @@ bool d_tests_tcp_accept_wake(
 
 /*
 d_tests_tcp_bulk
+  Bulk transfers.
   Tests the following:
   - d_net_write_all and d_net_read_exactly move 1 MiB across a socket, the
     writer on its own thread, byte for byte
   - one byte more reads as the stream ending too soon
 */
-bool d_tests_tcp_bulk(
+bool
+d_tests_tcp_bulk(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "bulk transfers";
+    const char* const       TEST    = "bulk transfers";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer writer = { .bytes = g_sent };
-    size_t                  read   = 0u;
-    size_t                  extra  = 0u;
-    dj_thread_t             thread;
-    bool                    result = true;
+    size_t                  read    = 0u;
+    size_t                  extra   = 0u;
+    dj_thread_t             thread  = {0};
+    bool                    result  = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -304,7 +306,8 @@ d_tests_tcp_read_frames
 the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
 */
 static
-bool d_tests_tcp_read_frames(
+bool
+d_tests_tcp_read_frames(
     struct dj_tcp_connection* _connection
 )
 {
@@ -313,7 +316,8 @@ bool d_tests_tcp_read_frames(
     bool         good   = true;
 
     // each frame, as the framer sent it
-    for (size_t i = 0u; (i < count) && (good); ++i)
+    for (size_t i = 0u; ( (i < count) &&
+                          (good) ); ++i)
     {
         good = ( (d_net_read_frame(&_connection->base,
                                    g_received,
@@ -334,20 +338,22 @@ bool d_tests_tcp_read_frames(
 
 /*
 d_tests_tcp_frames
+  Frames.
   Tests the following:
   - frames of 0, 1, 1000, and 70000 bytes cross a socket intact, the
     framer on its own thread
   - after the framer closes, the next frame reports D_NET_ERROR_CLOSED
 */
-bool d_tests_tcp_frames(
+bool
+d_tests_tcp_frames(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "frames over TCP";
+    const char* const       TEST    = "frames over TCP";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer framer = { .bytes = g_sent };
-    dj_thread_t             thread;
-    bool                    result = true;
+    dj_thread_t             thread  = {0};
+    bool                    result  = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -381,23 +387,25 @@ bool d_tests_tcp_frames(
 
 /*
 d_tests_tcp_pump
+  Pumping.
   Tests the following:
   - d_net_pump relays 256 KiB from one TCP connection into another until
     the source ends, with a writer and a reader on threads of their own
   - the relay counts every byte, and the far end receives them in order
 */
-bool d_tests_tcp_pump(
+bool
+d_tests_tcp_pump(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "pumping between sockets";
-    struct dj_tests_tcp_pair in     = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_pair out    = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer writer = { .bytes = g_sent };
-    struct dj_tests_tcp_peer reader = { .bytes = g_received };
-    size_t                  total  = 0u;
-    dj_thread_t             threads[2];
-    bool                    result = true;
+    const char* const       TEST       = "pumping between sockets";
+    struct dj_tests_tcp_pair in        = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_pair out       = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_peer writer    = { .bytes = g_sent };
+    struct dj_tests_tcp_peer reader    = { .bytes = g_received };
+    size_t                  total      = 0u;
+    dj_thread_t             threads[2] = {0};
+    bool                    result     = true;
 
     d_tests_tcp_pattern(g_sent,
                         PUMP_SIZE);

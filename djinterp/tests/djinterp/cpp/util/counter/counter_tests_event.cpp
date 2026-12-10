@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                counter_tests_event.cpp
 *
-* The counter suite's event tests: counter_handler, bound on a real
+* The counter suite's event tests: DCounterHandler, bound on a real
 * DEventDispatcher, for each operation and each of the three counters.
 *
 *
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -142,15 +142,15 @@ bool tests_counter_event_unbind()
 tests_counter_event_other_counters
   The thread-safe counters.
   Tests the following:
-  - atomic_counter and mutex_counter bind as counter does
+  - DAtomicCounter and DMutexCounter bind as DCounter does
   - one event moves all three at once
 */
 bool tests_counter_event_other_counters()
 {
     DEventDispatcher             dispatcher;
     DCtr                         plain(0);
-    atomic_counter<int64_t> atomic(0);
-    mutex_counter<int64_t>  guarded(0);
+    DAtomicCounter<int64_t> atomic(0);
+    DMutexCounter<int64_t>  guarded(0);
 
     (void)dispatcher.bind<DEvCtrAmount>(
         make_counter_handler(plain,

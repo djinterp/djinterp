@@ -1,25 +1,26 @@
 /*******************************************************************************
 * djinterp [c][text]                                               text_intern.c
 *
-*   Text interning: an arena of names, each terminated, with its offset,
-* length and hash, and an open-addressed bucket array mapping a hash to a
-* symbol. The buckets double before they pass two thirds full, where linear
-* probing starts to cluster, and a rehash reads no text: every symbol lands
-* where its stored hash says.
+* Text interning: an arena of names, each terminated, with its offset, length
+* and hash, and an open-addressed bucket array mapping a hash to a symbol.
+*   The buckets double before they pass two thirds full, where linear probing
+* starts to cluster, and a rehash reads no text: every symbol lands where its
+* stored hash says.
 *
 *
 * path:      /src/djinterp/c/text/text_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_intern.h"  // corresponding
-                                                          // header
+#include "../../../../inc/djinterp/c/text/text_intern.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcpy, memcmp
 // djinterp
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, UINT32_MAX
 
 
 // dj_text_intern
@@ -39,12 +40,15 @@ struct dj_text_intern
     size_t    bucket_mask;    // the bucket count less one; 0 before any
 };
 
-
-/*
-d_internal_text_intern_hash
-  FNV-1a over a counted string.
-*/
-static uint32_t
+/**
+ * @brief FNV-1a over a counted string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length in bytes.
+ * @return the hash.
+ */
+static
+uint32_t
 d_internal_text_intern_hash(
     const char* _text,
     size_t      _length
@@ -62,12 +66,17 @@ d_internal_text_intern_hash(
     return hash;
 }
 
-/*
-d_internal_text_intern_rehash
-  Doubles the bucket array (64 to start) and reinserts every symbol by its
-stored hash. False, with the table as it was, when the array cannot grow.
-*/
-static bool
+/**
+ * @brief Doubles the bucket array (64 to start) and reinserts every symbol by
+ *        its stored hash.
+ *
+ * @param[in,out] _table  the table.
+ * @return true, or false when the array cannot grow.
+ *
+ * False, with the table as it was, when the array cannot grow.
+ */
+static
+bool
 d_internal_text_intern_rehash(
     struct dj_text_intern* _table
 )
@@ -78,12 +87,16 @@ d_internal_text_intern_rehash(
     uint32_t* grown;
 
     if ( (_table->bucket_mask != 0u) &&
-         (d_ckd_mul(&buckets, _table->bucket_mask + 1u, 2u)) )
+         (d_ckd_mul(&buckets,
+                    _table->bucket_mask + 1u,
+                    2u)) )
     {
         return false;
     }
 
-    if (d_ckd_mul(&bytes, buckets, sizeof(uint32_t)))
+    if (d_ckd_mul(&bytes,
+                  buckets,
+                  sizeof(uint32_t)))
     {
         return false;
     }
@@ -120,12 +133,19 @@ d_internal_text_intern_rehash(
     return true;
 }
 
-/*
-d_internal_text_intern_slot
-  A name's bucket slot: its symbol's, or the empty one it would take. The
-table must have buckets.
-*/
-static size_t
+/**
+ * @brief A name's bucket slot: its symbol's, or the empty one it would take.
+ *
+ * @param[in] _table   the table.
+ * @param[in] _text    the name.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _hash    its hash.
+ * @return the slot's index.
+ *
+ * The table must have buckets.
+ */
+static
+size_t
 d_internal_text_intern_slot(
     const struct dj_text_intern* _table,
     const char*                  _text,
@@ -156,12 +176,17 @@ d_internal_text_intern_slot(
     return slot;
 }
 
-/*
-d_internal_text_intern_reserve
-  Room for one more symbol in the per-symbol arrays. Each array is kept as
-soon as it has grown, so a failure part way leaves the table whole.
-*/
-static bool
+/**
+ * @brief Room for one more symbol in the per-symbol arrays.
+ *
+ * @param[in,out] _table  the table.
+ * @return true, or false without memory.
+ *
+ * Each array is kept as soon as it has grown, so a failure part way leaves the
+ * table whole.
+ */
+static
+bool
 d_internal_text_intern_reserve(
     struct dj_text_intern* _table
 )
@@ -176,13 +201,18 @@ d_internal_text_intern_reserve(
     }
 
     if ( ( (_table->capacity != 0u) &&
-           (d_ckd_mul(&grown, _table->capacity, 2u)) ) ||
-         (d_ckd_mul(&bytes, grown, sizeof(uint32_t))) )
+           (d_ckd_mul(&grown,
+                      _table->capacity,
+                      2u)) ) ||
+         (d_ckd_mul(&bytes,
+                    grown,
+                    sizeof(uint32_t))) )
     {
         return false;
     }
 
-    array = (uint32_t*)realloc(_table->offsets, bytes);
+    array = (uint32_t*)realloc(_table->offsets,
+                               bytes);
 
     if (!array)
     {
@@ -190,7 +220,8 @@ d_internal_text_intern_reserve(
     }
 
     _table->offsets = array;
-    array           = (uint32_t*)realloc(_table->lengths, bytes);
+    array           = (uint32_t*)realloc(_table->lengths,
+                                         bytes);
 
     if (!array)
     {
@@ -198,7 +229,8 @@ d_internal_text_intern_reserve(
     }
 
     _table->lengths = array;
-    array           = (uint32_t*)realloc(_table->hashes, bytes);
+    array           = (uint32_t*)realloc(_table->hashes,
+                                         bytes);
 
     if (!array)
     {
@@ -211,11 +243,15 @@ d_internal_text_intern_reserve(
     return true;
 }
 
-/*
-d_internal_text_intern_room
-  Room in the arena for _needed more bytes.
-*/
-static bool
+/**
+ * @brief Room in the arena for _needed more bytes.
+ *
+ * @param[in,out] _table   the table.
+ * @param[in]     _needed  how many bytes.
+ * @return true, or false without memory.
+ */
+static
+bool
 d_internal_text_intern_room(
     struct dj_text_intern* _table,
     size_t                 _needed
@@ -225,7 +261,9 @@ d_internal_text_intern_room(
     size_t grown;
     char*  text;
 
-    if (d_ckd_add(&wanted, _table->text_used, _needed))
+    if (d_ckd_add(&wanted,
+                  _table->text_used,
+                  _needed))
     {
         return false;
     }
@@ -239,7 +277,9 @@ d_internal_text_intern_room(
 
     while (grown < wanted)
     {
-        if (d_ckd_mul(&grown, grown, 2u))
+        if (d_ckd_mul(&grown,
+                      grown,
+                      2u))
         {
             grown = wanted;
 
@@ -247,7 +287,8 @@ d_internal_text_intern_room(
         }
     }
 
-    text = (char*)realloc(_table->text, grown);
+    text = (char*)realloc(_table->text,
+                          grown);
 
     if (!text)
     {
@@ -260,7 +301,6 @@ d_internal_text_intern_room(
     return true;
 }
 
-
 /*
 d_text_intern_new
   An empty table, allocated zeroed.
@@ -268,7 +308,8 @@ d_text_intern_new
 struct dj_text_intern*
 d_text_intern_new(void)
 {
-    return (struct dj_text_intern*)calloc(1u, sizeof(struct dj_text_intern));
+    return (struct dj_text_intern*)calloc(1u,
+                                          sizeof(struct dj_text_intern));
 }
 
 /*
@@ -328,8 +369,12 @@ d_text_intern_add(
         return D_TEXT_INTERN_NONE;
     }
 
-    hash = d_internal_text_intern_hash(_text, _length);
-    slot = d_internal_text_intern_slot(_table, _text, _length, hash);
+    hash = d_internal_text_intern_hash(_text,
+                                       _length);
+    slot = d_internal_text_intern_slot(_table,
+                                       _text,
+                                       _length,
+                                       hash);
 
     if (_table->buckets[slot] != D_TEXT_INTERN_NONE)
     {
@@ -338,9 +383,11 @@ d_text_intern_add(
 
     // a new name: its number, its offset and its length must fit 32 bits
     if ( (_table->count >= (size_t)(D_TEXT_INTERN_NONE - 1u)) ||
-         (_length >= (size_t)UINT32_MAX)                     ||
-         (_table->text_used > (size_t)UINT32_MAX)            ||
-         (d_ckd_add(&needed, _length, 1u)) )
+         (_length >= (size_t)UINT32_MAX)                      ||
+         (_table->text_used > (size_t)UINT32_MAX)             ||
+         (d_ckd_add(&needed,
+                    _length,
+                    1u)) )
     {
         return D_TEXT_INTERN_NONE;
     }
@@ -353,11 +400,15 @@ d_text_intern_add(
             return D_TEXT_INTERN_NONE;
         }
 
-        slot = d_internal_text_intern_slot(_table, _text, _length, hash);
+        slot = d_internal_text_intern_slot(_table,
+                                           _text,
+                                           _length,
+                                           hash);
     }
 
     if ( (!d_internal_text_intern_reserve(_table)) ||
-         (!d_internal_text_intern_room(_table, needed)) )
+         (!d_internal_text_intern_room(_table,
+                                       needed)) )
     {
         return D_TEXT_INTERN_NONE;
     }
@@ -366,7 +417,9 @@ d_text_intern_add(
 
     if (_length > 0u)
     {
-        memcpy(_table->text + _table->text_used, _text, _length);
+        memcpy(_table->text + _table->text_used,
+               _text,
+               _length);
     }
 
     _table->text[_table->text_used + _length] = '\0';
@@ -391,8 +444,8 @@ d_text_intern_find(
     size_t                       _length
 )
 {
-    if ( (!_table)                    ||
-         (!_text)                     ||
+    if ( (!_table) ||
+         (!_text)  ||
          (_table->bucket_mask == 0u) )
     {
         return D_TEXT_INTERN_NONE;
@@ -402,7 +455,8 @@ d_text_intern_find(
                                _table,
                                _text,
                                _length,
-                               d_internal_text_intern_hash(_text, _length))];
+                               d_internal_text_intern_hash(_text,
+                                                           _length))];
 }
 
 /*

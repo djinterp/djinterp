@@ -80,7 +80,7 @@ VII.  Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -755,15 +755,15 @@ bool tests_stage_companions();
 // observational_comparison_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 observational_comparison_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "observational_comparison_traits",
         "SFINAE structural traits for OBSERVATIONAL comparison - through "
         "which of a container's interface...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "probes",
                 "Interface-operation probes",
                 {
@@ -816,7 +816,7 @@ observational_comparison_traits_spec()
                       &tests_probe_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "level_algebra",
                 "The observational level",
                 {
@@ -853,7 +853,7 @@ observational_comparison_traits_spec()
                       &tests_level_algebra_out_of_range },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "level_of",
                 "The level one type resolves",
                 {
@@ -882,7 +882,7 @@ observational_comparison_traits_spec()
                       &tests_observational_level_of_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "shared_level",
                 "The shared-interface principle",
                 {
@@ -907,7 +907,7 @@ observational_comparison_traits_spec()
                       &tests_shared_level_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stage",
                 "Stage of a comparison",
                 {

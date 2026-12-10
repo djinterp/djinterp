@@ -2,21 +2,23 @@
 * djinterp [c][utility]                                            pdf_metrics.c
 *
 * Glyph and string widths for the standard-14 faces.
-*   The ten tabulated faces' advances were extracted from pdf_metrics.hpp by
-* a script that asserts 256 values per face; the four Courier faces are
-* computed. Strings are summed in integer per-mille-em units and scaled once,
-* as pdf_metrics.h specifies.
+*   The ten tabulated faces' advances were extracted from pdf_metrics.hpp by a
+* script that asserts 256 values per face; the four Courier faces are computed.
+* Strings are summed in integer per-mille-em units and scaled once, as
+* pdf_metrics.h specifies.
 *
 *
 * path:      /src/djinterp/c/util/pdf/pdf_metrics.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_metrics.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // memcpy, strlen
+// djinterp
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // D_PDF_FONT_HELVETICA
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -382,8 +384,13 @@ static const short d_internal_pdf_zapf_dingbats_w[256] =
      967,  888,  831,  873,  927,  970,  918,    0   // 0xF8
 };
 
-
-const short* d_pdf_width_table_for(
+/*
+d_pdf_width_table_for
+  A switch from each of the ten proportional faces to its table; the Courier
+faces and any other value have none.
+*/
+const short*
+d_pdf_width_table_for(
     int32_t _font
 )
 {
@@ -414,14 +421,19 @@ const short* d_pdf_width_table_for(
     }
 }
 
-/*
-d_internal_pdf_advance
-  One byte's advance: the table's entry, or Courier's rule - nothing for the
-control range below 0x20, D_PDF_COURIER_ADVANCE otherwise - for Courier and
-any face without a table.
-*/
+/**
+ * @brief One byte's advance: the table's entry, or Courier's rule - nothing for
+ *        the control range below 0x20, D_PDF_COURIER_ADVANCE otherwise - for
+ *        Courier and any face without a table.
+ *
+ * @param[in] _table  the face's widths; NULL for Courier and any face without a
+ *                    table.
+ * @param[in] _code   the byte.
+ * @return the advance, in per-mille-em.
+ */
 static
-long d_internal_pdf_advance(
+long
+d_internal_pdf_advance(
     const short*  _table,
     unsigned char _code
 )
@@ -438,7 +450,8 @@ long d_internal_pdf_advance(
 d_pdf_glyph_advance_em
   A code outside 0..255 names no byte, and has no advance.
 */
-int32_t d_pdf_glyph_advance_em(
+int32_t
+d_pdf_glyph_advance_em(
     int32_t _font,
     int32_t _code
 )
@@ -453,16 +466,28 @@ int32_t d_pdf_glyph_advance_em(
                                            (unsigned char)_code);
 }
 
-double d_pdf_glyph_width(
+/*
+d_pdf_glyph_width
+  d_pdf_glyph_advance_em, scaled from thousandths of an em to the size.
+*/
+double
+d_pdf_glyph_width(
     int32_t _font,
     int32_t _code,
     double  _size
 )
 {
-    return (double)d_pdf_glyph_advance_em(_font, _code) * _size / 1000.0;
+    return (double)d_pdf_glyph_advance_em(_font,
+                                          _code) * _size / 1000.0;
 }
 
-double d_pdf_text_width(
+/*
+d_pdf_text_width
+  Sums the bytes' advances in per-mille-em and scales once, so the sum is exact
+and only the last step rounds.
+*/
+double
+d_pdf_text_width(
     int32_t     _font,
     const char* _text,
     size_t      _length,
@@ -481,20 +506,29 @@ double d_pdf_text_width(
     // sum in per-mille-em, scale once
     for (size_t i = 0u; i < _length; ++i)
     {
-        total += d_internal_pdf_advance(table, (unsigned char)_text[i]);
+        total += d_internal_pdf_advance(table,
+                                        (unsigned char)_text[i]);
     }
 
     return (double)total * _size / 1000.0;
 }
 
-double d_pdf_text_width_z(
+/*
+d_pdf_text_width_z
+  d_pdf_text_width over strlen(_text).
+*/
+double
+d_pdf_text_width_z(
     int32_t     _font,
     const char* _text,
     double      _size
 )
 {
     return (_text != NULL)
-        ? d_pdf_text_width(_font, _text, strlen(_text), _size)
+        ? d_pdf_text_width(_font,
+                           _text,
+                           strlen(_text),
+                           _size)
         : 0.0;
 }
 
@@ -509,7 +543,8 @@ that a prefix meets exactly: a differential over 5,600 random strings found
 difference in widths, advances or wrapping. This is the accurate side of the
 divergence pdf_metrics.h records for the width model.
 */
-size_t d_pdf_fit_char_count(
+size_t
+d_pdf_fit_char_count(
     int32_t     _font,
     const char* _text,
     size_t      _length,
@@ -530,7 +565,8 @@ size_t d_pdf_fit_char_count(
     for (size_t i = 0u; i < _length; ++i)
     {
         const long next = total +
-            d_internal_pdf_advance(table, (unsigned char)_text[i]);
+            d_internal_pdf_advance(table,
+                                   (unsigned char)_text[i]);
 
         if (((double)next * _size / 1000.0) > _max_width)
         {
@@ -551,7 +587,8 @@ fit. The return is the result's length. It is written, NUL-terminated, only
 when `_out` has room for all of it (`_out_capacity` greater than the length);
 otherwise nothing is written and the length says how much room to give.
 */
-size_t d_pdf_truncate_ellipsis(
+size_t
+d_pdf_truncate_ellipsis(
     int32_t     _font,
     const char* _text,
     size_t      _length,
@@ -568,12 +605,19 @@ size_t d_pdf_truncate_ellipsis(
 
     // the text, when it fits whole
     if ( (_text != NULL) &&
-         (d_pdf_text_width(_font, _text, _length, _size) <= _max_width) )
+         (d_pdf_text_width(_font,
+                           _text,
+                           _length,
+                           _size) <= _max_width) )
     {
         keep = _length;
     }
+
     // a prefix and the ellipsis, when the ellipsis itself fits
-    else if (d_pdf_text_width(_font, ellipsis, dots, _size) <= _max_width)
+    else if (d_pdf_text_width(_font,
+                              ellipsis,
+                              dots,
+                              _size) <= _max_width)
     {
         keep = d_pdf_fit_char_count(_font,
                                     _text,
@@ -593,22 +637,32 @@ size_t d_pdf_truncate_ellipsis(
     {
         if (keep > 0u)
         {
-            memcpy(_out, _text, keep);
+            memcpy(_out,
+                   _text,
+                   keep);
         }
 
-        memcpy(_out + keep, ellipsis, tail);
+        memcpy(_out + keep,
+               ellipsis,
+               tail);
         _out[keep + tail] = '\0';
     }
 
     return keep + tail;
 }
 
-/*
-d_internal_pdf_emit
-  Records one line if there is room, and counts it either way.
-*/
+/**
+ * @brief Records one line if there is room, and counts it either way.
+ *
+ * @param[out]    _out           the lines; may be NULL.
+ * @param[in]     _out_capacity  how many _out holds.
+ * @param[in,out] _count         the lines counted; moved on by one.
+ * @param[in]     _begin         where the line starts.
+ * @param[in]     _length        its length in bytes.
+ */
 static
-void d_internal_pdf_emit(
+void
+d_internal_pdf_emit(
     struct dj_pdf_wrap_line* _out,
     size_t                   _out_capacity,
     size_t*                  _count,
@@ -628,6 +682,135 @@ void d_internal_pdf_emit(
     return;
 }
 
+/**
+ * @brief Where the word that starts at _pos ends: at the next space or
+ *        newline, or at the end of the text.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _pos     where the word starts.
+ * @return the index of the byte after the word.
+ */
+static
+size_t
+d_internal_pdf_word_end(
+    const char* _text,
+    size_t      _length,
+    size_t      _pos
+)
+{
+    size_t end = _pos;
+
+    while ( (end < _length)     &&
+            (_text[end] != ' ') &&
+            (_text[end] != '\n') )
+    {
+        ++end;
+    }
+
+    return end;
+}
+
+/**
+ * @brief Records a word too wide for any line as lines of its own, each
+ *        piece as wide as fits and at least one byte.
+ *
+ * @param[in]     _font          the face, an enum dj_pdf_base_font value.
+ * @param[in]     _word          the word.
+ * @param[in]     _length        its length in bytes.
+ * @param[in]     _size          the font size, in points.
+ * @param[in]     _max_width     the width available, in points.
+ * @param[out]    _out           the lines; may be NULL.
+ * @param[in]     _out_capacity  how many _out holds.
+ * @param[in,out] _count         the lines counted; moved on by each piece.
+ *
+ * d_pdf_fit_char_count gives each piece's length; a first byte wider than
+ * the whole width is a piece by itself, so the walk always moves on.
+ */
+static
+void
+d_internal_pdf_emit_pieces(
+    int32_t                  _font,
+    const char*              _word,
+    size_t                   _length,
+    double                   _size,
+    double                   _max_width,
+    struct dj_pdf_wrap_line* _out,
+    size_t                   _out_capacity,
+    size_t*                  _count
+)
+{
+    for (size_t at = 0u; at < _length;)
+    {
+        size_t fit = d_pdf_fit_char_count(_font,
+                                          _word + at,
+                                          _length - at,
+                                          _size,
+                                          _max_width);
+
+        if (fit == 0u)
+        {
+            fit = 1u;
+        }
+
+        d_internal_pdf_emit(_out,
+                            _out_capacity,
+                            _count,
+                            _word + at,
+                            fit);
+        at += fit;
+    }
+
+    return;
+}
+
+/**
+ * @brief Records what a wrap leaves at the end of the text: the last line,
+ *        and the one empty line of an empty text.
+ *
+ * @param[out]    _out           the lines; may be NULL.
+ * @param[in]     _out_capacity  how many _out holds.
+ * @param[in,out] _count         the lines counted; moved on by each line.
+ * @param[in]     _text          the text.
+ * @param[in]     _has_line      non-zero when a line is still open.
+ * @param[in]     _line_begin    where it starts.
+ * @param[in]     _line_end      where it ends.
+ */
+static
+void
+d_internal_pdf_emit_last(
+    struct dj_pdf_wrap_line* _out,
+    size_t                   _out_capacity,
+    size_t*                  _count,
+    const char*              _text,
+    int                      _has_line,
+    size_t                   _line_begin,
+    size_t                   _line_end
+)
+{
+    // what remains is the last line
+    if (_has_line)
+    {
+        d_internal_pdf_emit(_out,
+                            _out_capacity,
+                            _count,
+                            _text + _line_begin,
+                            _line_end - _line_begin);
+    }
+
+    // an empty text is one empty line
+    if (*_count == 0u)
+    {
+        d_internal_pdf_emit(_out,
+                            _out_capacity,
+                            _count,
+                            _text,
+                            0u);
+    }
+
+    return;
+}
+
 /*
 d_pdf_wrap_to_width
   The C++ wrap, producing spans instead of strings. Words are split at each
@@ -643,7 +826,8 @@ line starts it, so the spaces before it go with the line before.
 empty line); the first `_out_capacity` of them are written to `_out`, which
 may be NULL to count.
 */
-size_t d_pdf_wrap_to_width(
+size_t
+d_pdf_wrap_to_width(
     int32_t                  _font,
     const char*              _text,
     size_t                   _length,
@@ -664,42 +848,39 @@ size_t d_pdf_wrap_to_width(
     // one word per pass: text[pos, end), ended by a space, newline or end
     for (;;)
     {
-        size_t end = pos;
+        const size_t end = d_internal_pdf_word_end(text,
+                                                   length,
+                                                   pos);
 
-        while ( (end < length) &&
-                (text[end] != ' ') &&
-                (text[end] != '\n') )
-        {
-            ++end;
-        }
-
-        const int at_newline = ( (end < length) && (text[end] == '\n') );
+        const int at_newline = ( (end < length) &&
+                                 (text[end] == '\n') );
 
         // a word too wide for any line is broken into pieces of its own
-        if (d_pdf_text_width(_font, text + pos, end - pos, _size) > _max_width)
+        if (d_pdf_text_width(_font,
+                             text + pos,
+                             end - pos,
+                             _size) > _max_width)
         {
             if (has_line)
             {
-                d_internal_pdf_emit(_out, _out_capacity, &count,
-                                    text + line_begin, line_end - line_begin);
+                d_internal_pdf_emit(_out,
+                                    _out_capacity,
+                                    &count,
+                                    text + line_begin,
+                                    line_end - line_begin);
                 has_line = 0;
             }
 
-            for (size_t at = pos; at < end;)
-            {
-                size_t fit = d_pdf_fit_char_count(_font, text + at, end - at,
-                                                  _size, _max_width);
-
-                if (fit == 0u)
-                {
-                    fit = 1u;
-                }
-
-                d_internal_pdf_emit(_out, _out_capacity, &count,
-                                    text + at, fit);
-                at += fit;
-            }
+            d_internal_pdf_emit_pieces(_font,
+                                       text + pos,
+                                       end - pos,
+                                       _size,
+                                       _max_width,
+                                       _out,
+                                       _out_capacity,
+                                       &count);
         }
+
         // otherwise it starts the line, or joins it while the line still fits
         else if (!has_line)
         {
@@ -707,11 +888,16 @@ size_t d_pdf_wrap_to_width(
             line_end   = end;
             has_line   = (end > pos);
         }
-        else if (d_pdf_text_width(_font, text + line_begin, end - line_begin,
+        else if (d_pdf_text_width(_font,
+                                  text + line_begin,
+                                  end - line_begin,
                                   _size) > _max_width)
         {
-            d_internal_pdf_emit(_out, _out_capacity, &count,
-                                text + line_begin, line_end - line_begin);
+            d_internal_pdf_emit(_out,
+                                _out_capacity,
+                                &count,
+                                text + line_begin,
+                                line_end - line_begin);
             line_begin = pos;
             line_end   = end;
             has_line   = (end > pos);
@@ -724,7 +910,9 @@ size_t d_pdf_wrap_to_width(
         // a newline ends the line, even an empty one
         if (at_newline)
         {
-            d_internal_pdf_emit(_out, _out_capacity, &count,
+            d_internal_pdf_emit(_out,
+                                _out_capacity,
+                                &count,
                                 text + (has_line ? line_begin : pos),
                                 has_line ? (line_end - line_begin) : 0u);
             has_line = 0;
@@ -738,18 +926,13 @@ size_t d_pdf_wrap_to_width(
         pos = end + 1u;
     }
 
-    // what remains is the last line
-    if (has_line)
-    {
-        d_internal_pdf_emit(_out, _out_capacity, &count,
-                            text + line_begin, line_end - line_begin);
-    }
-
-    // an empty text is one empty line
-    if (count == 0u)
-    {
-        d_internal_pdf_emit(_out, _out_capacity, &count, text, 0u);
-    }
+    d_internal_pdf_emit_last(_out,
+                             _out_capacity,
+                             &count,
+                             text,
+                             has_line,
+                             line_begin,
+                             line_end);
 
     return count;
 }

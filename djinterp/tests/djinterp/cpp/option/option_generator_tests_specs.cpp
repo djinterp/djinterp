@@ -24,9 +24,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec option_generator_specs_block()
+::djinterp::test::DBlockSpec option_generator_specs_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "I.  spec carriers";
     block.descriptor = "kv_spec / k_spec option_t + initial(), first_arg_type";
 

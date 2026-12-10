@@ -150,9 +150,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/literal.h"                              // literal_to_value
-#include "../../../../cpp/functional/maybe.hpp"           // maybe, just
-#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
+#include "../../c/number/literal.h"                          // literal_to_value
+#include "../../../../cpp/functional/maybe.hpp"              // maybe, just
+#include "../../../parse/cpp/expression/expression_ops.hpp"  // evaluate
 // parse_expression
 #include "../../../parse/cpp/expression/expression_parse.hpp"
 #include "../math_common.hpp"                             // NS_MATH

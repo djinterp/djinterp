@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_ycbcr.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
 #endif
 
 
@@ -47,7 +47,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -185,9 +185,9 @@ bool tests_color_ycbcr_clamp_agrees_with_kernel();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_ycbcr_spec()
+dt::DModuleSpec color_ycbcr_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color_ycbcr",
         "The C++ ergonomic layer for the YCbCr luma/chroma model "
         "(full-range ITU-R BT.601). `ycbcr` derives from the shared-kernel "
@@ -196,7 +196,7 @@ dt::module_spec color_ycbcr_spec()
         "an ASYMMETRIC domain: luma on [0, 1] but both chroma channels on "
         "the signed interval [-0.5, 0.5].",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "The three constructors, the no-added-state guarantee over "
                 "the kernel POD, and the type identity that enrols ycbcr in "
@@ -236,7 +236,7 @@ dt::module_spec color_ycbcr_spec()
                       &tests_color_ycbcr_model_type_identity },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "comparison",
                 "operator== as exact channel equality: reflexivity, symmetry, "
                 "per-channel discrimination, floating-point exactness, and "
@@ -270,7 +270,7 @@ dt::module_spec color_ycbcr_spec()
                       &tests_color_ycbcr_inequality_is_the_negation_of_equality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "validation",
                 "is_valid over the asymmetric domain: luma on the closed unit "
                 "interval, chroma on the signed [-0.5, 0.5], with the "
@@ -309,7 +309,7 @@ dt::module_spec color_ycbcr_spec()
                       &tests_color_ycbcr_is_valid_agrees_with_kernel },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "clamping",
                 "clamp as the per-channel projection onto the asymmetric "
                 "domain: luma onto [0, 1] and chroma onto [-0.5, 0.5], with "

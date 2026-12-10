@@ -1,19 +1,18 @@
 /*******************************************************************************
 * djinterp [c][event]                                             event_common.h
 *
-* Event foundations - the shared C core (tier 0):
-*   The alphabet layer of the event system, declared once in C and compiled by
-* both languages. Defines the erasure key set K, the verdict set
-* P = {pass, consume}, the payload block A_e, the occurrence pair (e, a), and
-* the two identity scalars (event key kappa-image, handler id). Every layout in
-* this file is asserted; the C++ face wraps these declarations and adds no
-* members.
+*   Event foundations - the shared C core (tier 0): the alphabet layer of the
+* event system, declared once in C and compiled by both languages. Defines the
+* erasure key set K, the verdict set P = {pass, consume}, the payload block A_e,
+* the occurrence pair (e, a), and the two identity scalars (event key
+* kappa-image, handler id). Every layout in this file is asserted; the C++ face
+* wraps these declarations and adds no members.
 *
-*   This header carries NO dependency on the C++ face and NO dependency on an
+*   This header carries no dependency on the C++ face and no dependency on an
 * allocator. It is compilable at the C99 floor.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   alphabet   Sigma            - the open set of declared event summands
+*   Formal correspondence ("Definition of an Event"): alphabet   Sigma
+* - the open set of declared event summands
 *   event type e                - one summand, named by a dj_event_key
 *   erasure    kappa : T_e -> K - d_event_key_of_name / the declared key
 *   key set    K                - dj_event_key (uint64_t)
@@ -23,7 +22,7 @@
 *                                    of handler sequencing (event_handler_
 *                                    common.h)
 *
-* OPEN (AGENT_README.md section 9, questions 1 and 3) - do not treat as
+* Open (AGENT_README.md section 9, questions 1 and 3) - do not treat as
 * settled:
 *   The C++ face derived kappa from the address of a per-type static
 * (event_table.hpp internal::type_key). That value is session-local: it differs
@@ -34,14 +33,30 @@
 * choice between session-local handles and content-derived hashes is listed as
 * an open question and belongs in the note, not here.
 *
-* PORTABLE ACROSS:
-*   C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23, C++26
+*   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
+* C++26
+*
+* HOW TO USE
+* ----------
+*   Include event.h rather than this header. It defines the identity scalars,
+* the verdicts, the payload view and the erasure kappa, and D_EVENT_DECLARE,
+* which declares an event's payload block, arity, name and key.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs of cfg_event_common.h it reads - the key policy, the namespace,
+* the arity ceiling, layout assertions and strict arguments - each described
+* where it is defined.
 *
 *
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -51,14 +66,14 @@ TABLE OF CONTENTS
     ----------------
 2.  THE VERDICT SET P
     -----------------
-3.  THE PAYLOAD A_e
-    ---------------
-4.  THE ERASURE kappa
+3.  THE PAYLOAD
+    -----------
+4.  THE ERASURE KAPPA
     -----------------
-5.  DECLARING A SUMMAND OF Sigma
+5.  DECLARING A SUMMAND OF SIGMA
     ----------------------------
-6.  SIZING CONSTANTS - moved
-    ------------------------
+6.  SIZING CONSTANTS, MOVED
+    -----------------------
 7.  STATUS CODES
     ------------
 8.  LAYOUT ASSERTIONS
@@ -69,11 +84,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_EVENT_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
-#include "../djinterp.h"
-#include "../dmacro.h"
-#include "../../config/c/event/cfg_event_common.h"
+#include "../djinterp.h"                            // framework root
+#include "../dmacro.h"                              // D_FOR_EACH_INDEXED
+#include "../../config/c/event/cfg_event_common.h"  // the knobs, resolved
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -91,6 +106,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  IDENTITY SCALARS
 //==============================================================================
+
 
 // dj_event_key
 //   type: the image of the erasure kappa : T_e -> K. Names one summand of the
@@ -132,10 +148,11 @@ typedef dj_event_key dj_event_id;
 //==============================================================================
 // 2.  THE VERDICT SET P
 //==============================================================================
-// Values are pinned and members that store a verdict are declared int32_t,
+// values are pinned and members that store a verdict are declared int32_t,
 // following the pattern established by the archive/compress core: an enum's
 // underlying type is implementation-defined in C, and a byte-determinate
 // record may not depend on that choice.
+
 
 // dj_verdict
 //   enum: the two-point verdict set P returned by every handler step. `pass`
@@ -154,11 +171,17 @@ enum dj_verdict
 #define D_VERDICT_IS_CONSUMED(_v)                                              \
     ( (int32_t)(_v) == (int32_t)D_VERDICT_CONSUME )
 
-// d_verdict_consumed
-//   function: true if the verdict code halts propagation. The function form
-// exists for use as a value; the macro exists for use in a hot loop.
+/**
+ * @brief Whether a verdict code halts propagation.
+ *
+ * @param[in] _verdict  the verdict, D_VERDICT_*.
+ * @return true when it does.
+ *
+ * The function form exists for use as a value; the macro, for a hot loop.
+ */
 D_STATIC_INLINE
-bool d_verdict_consumed(
+bool
+d_verdict_consumed(
     int32_t _verdict
 )
 {
@@ -167,13 +190,14 @@ bool d_verdict_consumed(
 
 
 //==============================================================================
-// 3.  THE PAYLOAD A_e
+// 3.  THE PAYLOAD
 //==============================================================================
-// The core never interprets payload bytes. Its only obligation is the fibre
+// the core never interprets payload bytes. Its only obligation is the fibre
 // condition: an erased payload is touched only by code selected by its own
 // key, which holds because bind and dispatch key by the same kappa. The size
 // is carried because the queue must copy the payload by value in order to
 // defer it, and a byte copy is the only copy available in C.
+
 
 // dj_event_payload
 //   struct: a view of one occurrence's payload block. `data` is borrowed and
@@ -203,21 +227,28 @@ struct dj_event_occurrence
 // D_EVENT_PAYLOAD_EMPTY
 //   macro: initializer for the empty payload (arity 0, no bytes). The correct
 // argument for an event declared with no value domains.
-#define D_EVENT_PAYLOAD_EMPTY                                                 \
-    {                                                                         \
-        NULL, (size_t)0, (uint32_t)0, (uint32_t)0                             \
+#define D_EVENT_PAYLOAD_EMPTY                                                  \
+    {                                                                          \
+        NULL, (size_t)0, (uint32_t)0, (uint32_t)0                              \
     }
 
-// d_event_payload_make
-//   function: builds a payload view over a caller-owned block.
+/**
+ * @brief Builds a payload view over a caller-owned block.
+ *
+ * @param[in] _data   the block, borrowed.
+ * @param[in] _size   the block's bytes; 0 for an empty payload.
+ * @param[in] _arity  the value domains the block carries.
+ * @return the view, its flags 0.
+ */
 D_STATIC_INLINE
-struct dj_event_payload d_event_payload_make(
+struct dj_event_payload
+d_event_payload_make(
     void*    _data,
     size_t   _size,
     uint32_t _arity
 )
 {
-    struct dj_event_payload payload;
+    struct dj_event_payload payload;  // filled below before it is read
 
     payload.data  = _data;
     payload.size  = _size;
@@ -227,15 +258,21 @@ struct dj_event_payload d_event_payload_make(
     return payload;
 }
 
-// d_event_occurrence_make
-//   function: builds an occurrence from a key and a payload view.
+/**
+ * @brief Builds an occurrence from a key and a payload view.
+ *
+ * @param[in] _key      the event's key.
+ * @param[in] _payload  the payload view.
+ * @return the occurrence.
+ */
 D_STATIC_INLINE
-struct dj_event_occurrence d_event_occurrence_make(
+struct dj_event_occurrence
+d_event_occurrence_make(
     dj_event_key            _key,
     struct dj_event_payload _payload
 )
 {
-    struct dj_event_occurrence occurrence;
+    struct dj_event_occurrence occurrence;  // filled below before it is read
 
     occurrence.key     = _key;
     occurrence.payload = _payload;
@@ -245,48 +282,56 @@ struct dj_event_occurrence d_event_occurrence_make(
 
 
 //==============================================================================
-// 4.  THE ERASURE kappa
+// 4.  THE ERASURE KAPPA
 //==============================================================================
 // A content-derived key: FNV-1a-64 over the declared event name. Deterministic
 // across runs, translation units, languages, and byte orders, which the
 // address-of-static form is not. Collision-bearing, which is the acknowledged
 // cost of question 3 in AGENT_README.md section 9.
 
+
 // D_INTERNAL_EVENT_U64
 //   macro (internal): the uint64_t whose high and low 32-bit halves are _hi
 // and _lo. A 64-bit literal is `long long` wherever `long` has 32 bits, and
 // ISO C++98 has no `long long`; two unsigned long halves are the same value
 // at every level.
-#define D_INTERNAL_EVENT_U64(_hi, _lo)                                        \
+#define D_INTERNAL_EVENT_U64(_hi, _lo)                                         \
     ( ((uint64_t)(_hi) << 32) | (uint64_t)(_lo) )
 
-// D_EVENT_FNV1A64_OFFSET / D_EVENT_FNV1A64_PRIME
-//   constant: the FNV-1a 64-bit basis (14695981039346656037) and prime
-// (1099511628211).
-#define D_EVENT_FNV1A64_OFFSET                                                \
-    D_INTERNAL_EVENT_U64(0xcbf29ce4UL, 0x84222325UL)
-#define D_EVENT_FNV1A64_PRIME                                                 \
-    D_INTERNAL_EVENT_U64(0x00000100UL, 0x000001b3UL)
+// D_EVENT_FNV1A64_OFFSET
+//   constant: the FNV-1a 64-bit basis (14695981039346656037).
+#define D_EVENT_FNV1A64_OFFSET                                                 \
+    D_INTERNAL_EVENT_U64(0xcbf29ce4UL,                                         \
+                         0x84222325UL)
 
-// d_event_key_of_name
-//   function: kappa for a named event summand - FNV-1a-64 over the name's
-// bytes. Never returns D_EVENT_KEY_NONE: a name that hashes to zero is
-// remapped to 1, so the reserved value stays reserved.
+// D_EVENT_FNV1A64_PRIME
+//   constant: the FNV-1a 64-bit prime (1099511628211).
+#define D_EVENT_FNV1A64_PRIME                                                  \
+    D_INTERNAL_EVENT_U64(0x00000100UL,                                         \
+                         0x000001b3UL)
+
+/**
+ * @brief Kappa for a named event summand: FNV-1a-64 over the name's bytes.
+ *
+ * @param[in] _name  the event's name.
+ * @return the key; never D_EVENT_KEY_NONE.
+ *
+ * A name that hashes to zero is remapped to 1, so the reserved value stays
+ * reserved.
+ */
 D_STATIC_INLINE
-dj_event_key d_event_key_of_name(
+dj_event_key
+d_event_key_of_name(
     const char* _name
 )
 {
-    uint64_t hash;
-    size_t   i;
-
     if (!_name)
     {
         return D_EVENT_KEY_NONE;
     }
 
-    hash = D_EVENT_FNV1A64_OFFSET;
-    i    = 0u;
+    uint64_t hash = D_EVENT_FNV1A64_OFFSET;
+    size_t i = 0u;
 
     while (_name[i] != '\0')
     {
@@ -299,48 +344,64 @@ dj_event_key d_event_key_of_name(
     return (dj_event_key)((hash == 0u) ? 1u : hash);
 }
 
-// d_event_key_hash
-//   function: maps a key onto a bucket index. Mixes the key VALUE rather than
-// its bytes, so the bucket assignment is identical on big- and little-endian
-// hosts - a byte-wise hash makes cross-key iteration order platform
-// dependent, and iteration order is observable in a statistics dump.
+/**
+ * @brief Maps a key onto a bucket index.
+ *
+ * @param[in] _key           the event's key.
+ * @param[in] _bucket_count  the buckets.
+ * @return the bucket's index.
+ *
+ * It mixes the key's value rather than its bytes, so the bucket assignment is
+ * identical on big- and little-endian hosts: a byte-wise hash makes cross-key
+ * iteration order platform dependent, and iteration order is observable in a
+ * statistics dump.
+ */
 D_STATIC_INLINE
-size_t d_event_key_hash(
+size_t
+d_event_key_hash(
     dj_event_key _key,
     size_t       _bucket_count
 )
 {
-    uint64_t mixed;
-
     if (_bucket_count == 0u)
     {
         return 0u;
     }
 
     // splitmix64 finalizer: full avalanche, endian independent, no table
-    mixed = _key + D_INTERNAL_EVENT_U64(0x9E3779B9UL, 0x7F4A7C15UL);
+    uint64_t mixed = _key + D_INTERNAL_EVENT_U64(0x9E3779B9UL,
+                                                 0x7F4A7C15UL);
     mixed = (mixed ^ (mixed >> 30))
-            * D_INTERNAL_EVENT_U64(0xBF58476DUL, 0x1CE4E5B9UL);
+            * D_INTERNAL_EVENT_U64(0xBF58476DUL,
+                                   0x1CE4E5B9UL);
     mixed = (mixed ^ (mixed >> 27))
-            * D_INTERNAL_EVENT_U64(0x94D049BBUL, 0x133111EBUL);
+            * D_INTERNAL_EVENT_U64(0x94D049BBUL,
+                                   0x133111EBUL);
     mixed =  mixed ^ (mixed >> 31);
 
     return (size_t)(mixed % (uint64_t)_bucket_count);
 }
 
-// d_event_next_prime
-//   function: the smallest prime greater than or equal to _n, used to size a
-// bucket array. Carried over from the pre-core table unchanged.
-size_t d_event_next_prime(
+/**
+ * @brief The smallest prime greater than or equal to _n, used to size a bucket
+ *        array.
+ *
+ * @note Carried over from the pre-core table unchanged.
+ *
+ * @param[in] _n  the number to start from.
+ * @return the least prime at or above the number.
+ */
+size_t
+d_event_next_prime(
     size_t _n
 );
 
 
 //==============================================================================
-// 5.  DECLARING A SUMMAND OF Sigma
+// 5.  DECLARING A SUMMAND OF SIGMA
 //==============================================================================
-//   These macros live in tier 0, not in either face, because what they
-// generate IS A LAYOUT - the packed block that carries A_e - and a layout is
+//   these macros live in tier 0, not in either face, because what they
+// generate is A layout - the packed block that carries A_e - and a layout is
 // declared once and compiled by both languages. The C face and the C++ face
 // both expand the same macro, so an event declared in one language has the
 // same block, the same field offsets, the same arity, and the same key in the
@@ -352,7 +413,8 @@ size_t d_event_next_prime(
 // fields backwards - and the standard fixes no order at all, so there is no
 // correct C reader to write. A generated aggregate has none of that freedom.
 
-//   The tier below is SELECTED IN CONFIG, not here. cfg_event_common.h owns
+
+//   the tier below is selected in config, not here. cfg_event_common.h owns
 // the detection (it probes dmacro's generated D_INTERNAL_INC_ table rather
 // than the macro that consumes it) and publishes the answer as
 // D_INTERNAL_EVENT_ITERATION_DMACRO. This header only reads it - config
@@ -376,89 +438,240 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
     // D_INTERNAL_EVENT_ARITY
     //   macro: number of value domains, via dmacro's counter.
-    #define D_INTERNAL_EVENT_ARITY(...)                                       \
+    #define D_INTERNAL_EVENT_ARITY(...)                                        \
         D_VARG_COUNT(__VA_ARGS__)
 
 
     // D_INTERNAL_EVENT_FIELD
     //   macro: expands one value domain into a member of the packed block.
-    #define D_INTERNAL_EVENT_FIELD(_index, _type)                             \
-        _type D_CONCAT(_field_, _index);
+    #define D_INTERNAL_EVENT_FIELD(_index, _type)                              \
+        _type D_CONCAT(_field_,                                                \
+                       _index);
 
     // D_INTERNAL_EVENT_FIELDS
     //   macro: expands every value domain, via dmacro's indexed iteration.
-    #define D_INTERNAL_EVENT_FIELDS(...)                                      \
-        D_FOR_EACH_INDEXED(D_INTERNAL_EVENT_FIELD, __VA_ARGS__)
+    #define D_INTERNAL_EVENT_FIELDS(...)                                       \
+        D_FOR_EACH_INDEXED(D_INTERNAL_EVENT_FIELD,                             \
+                           __VA_ARGS__)
 
 #else
 
     // D_INTERNAL_EVENT_ARITY_PICK
     //   macro: positional selector for the fallback counter and expander.
-    #define D_INTERNAL_EVENT_ARITY_PICK(                                      \
-        _1,  _2,  _3,  _4,  _5,  _6,                                          \
-        _7,  _8,  _9, _10, _11, _12, _N, ...) _N
+    #define D_INTERNAL_EVENT_ARITY_PICK(                                       \
+        _1,                                                                    \
+        _2,                                                                    \
+        _3,                                                                    \
+        _4,                                                                    \
+        _5,                                                                    \
+        _6,                                                                    \
+        _7,                                                                    \
+        _8,                                                                    \
+        _9,                                                                    \
+        _10,                                                                   \
+        _11,                                                                   \
+        _12,                                                                   \
+        _N,                                                                    \
+        ...) _N
 
     // D_INTERNAL_EVENT_ARITY
     //   macro: number of value domains, counted locally.
-    #define D_INTERNAL_EVENT_ARITY(...)                                       \
-        D_INTERNAL_EVENT_ARITY_PICK(__VA_ARGS__,                              \
-            12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
+    #define D_INTERNAL_EVENT_ARITY(...)                                        \
+        D_INTERNAL_EVENT_ARITY_PICK(__VA_ARGS__,                               \
+                                    12,                                        \
+                                    11,                                        \
+                                    10,                                        \
+                                    9,                                         \
+                                    8,                                         \
+                                    7,                                         \
+                                    6,                                         \
+                                    5,                                         \
+                                    4,                                         \
+                                    3,                                         \
+                                    2,                                         \
+                                    1)
 
 
-    // D_INTERNAL_EVENT_FIELDS_n
-    //   macro: expands n value domains into n members. Members are named
-    // _field_0, _field_1, ... in declaration order - positionally, because
-    // A_e IS a position-indexed product, and naming the positions after their
-    // meaning would put meaning into the notation.
-    #define D_INTERNAL_EVENT_FIELDS_1(_t0)                                    \
+    // D_INTERNAL_EVENT_FIELDS_1
+    //   macro: expands one value domain into one member. Each of the family
+    // expands n domains into n members, named _field_0, _field_1, ... in
+    // declaration order - positionally, because A_e is a position-indexed
+    // product, and naming the positions after their meaning would put meaning
+    // into the notation.
+    #define D_INTERNAL_EVENT_FIELDS_1(_t0)                                     \
         _t0 _field_0;
-    #define D_INTERNAL_EVENT_FIELDS_2(_t0, _t1)                               \
+
+    // D_INTERNAL_EVENT_FIELDS_2
+    //   macro: expands 2 value domains into 2 members.
+    #define D_INTERNAL_EVENT_FIELDS_2(_t0, _t1)                                \
         D_INTERNAL_EVENT_FIELDS_1(_t0)   _t1  _field_1;
-    #define D_INTERNAL_EVENT_FIELDS_3(_t0, _t1, _t2)                          \
-        D_INTERNAL_EVENT_FIELDS_2(_t0, _t1)   _t2  _field_2;
-    #define D_INTERNAL_EVENT_FIELDS_4(_t0, _t1, _t2, _t3)                     \
-        D_INTERNAL_EVENT_FIELDS_3(_t0, _t1, _t2)   _t3  _field_3;
-    #define D_INTERNAL_EVENT_FIELDS_5(_t0, _t1, _t2, _t3, _t4)                \
-        D_INTERNAL_EVENT_FIELDS_4(_t0, _t1, _t2, _t3)   _t4  _field_4;
-    #define D_INTERNAL_EVENT_FIELDS_6(_t0, _t1, _t2, _t3, _t4, _t5)           \
-        D_INTERNAL_EVENT_FIELDS_5(_t0, _t1, _t2, _t3, _t4)   _t5  _field_5;
-    #define D_INTERNAL_EVENT_FIELDS_7(_t0, _t1, _t2, _t3, _t4, _t5, _t6)      \
-        D_INTERNAL_EVENT_FIELDS_6(_t0, _t1, _t2, _t3, _t4, _t5)  _t6 _field_6;
-    #define D_INTERNAL_EVENT_FIELDS_8(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7) \
-        D_INTERNAL_EVENT_FIELDS_7(_t0, _t1, _t2, _t3, _t4, _t5, _t6)          \
+
+    // D_INTERNAL_EVENT_FIELDS_3
+    //   macro: expands 3 value domains into 3 members.
+    #define D_INTERNAL_EVENT_FIELDS_3(_t0, _t1, _t2)                           \
+        D_INTERNAL_EVENT_FIELDS_2(_t0,                                         \
+                                  _t1)   _t2  _field_2;
+
+    // D_INTERNAL_EVENT_FIELDS_4
+    //   macro: expands 4 value domains into 4 members.
+    #define D_INTERNAL_EVENT_FIELDS_4(_t0, _t1, _t2, _t3)                      \
+        D_INTERNAL_EVENT_FIELDS_3(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2)   _t3  _field_3;
+
+    // D_INTERNAL_EVENT_FIELDS_5
+    //   macro: expands 5 value domains into 5 members.
+    #define D_INTERNAL_EVENT_FIELDS_5(_t0, _t1, _t2, _t3, _t4)                 \
+        D_INTERNAL_EVENT_FIELDS_4(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3)   _t4  _field_4;
+
+    // D_INTERNAL_EVENT_FIELDS_6
+    //   macro: expands 6 value domains into 6 members.
+    #define D_INTERNAL_EVENT_FIELDS_6(_t0, _t1, _t2, _t3, _t4, _t5)            \
+        D_INTERNAL_EVENT_FIELDS_5(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3,                                         \
+                                  _t4)   _t5  _field_5;
+
+    // D_INTERNAL_EVENT_FIELDS_7
+    //   macro: expands 7 value domains into 7 members.
+    #define D_INTERNAL_EVENT_FIELDS_7(_t0, _t1, _t2, _t3, _t4, _t5, _t6)       \
+        D_INTERNAL_EVENT_FIELDS_6(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3,                                         \
+                                  _t4,                                         \
+                                  _t5)  _t6 _field_6;
+
+    // D_INTERNAL_EVENT_FIELDS_8
+    //   macro: expands 8 value domains into 8 members.
+    #define D_INTERNAL_EVENT_FIELDS_8(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7)  \
+        D_INTERNAL_EVENT_FIELDS_7(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3,                                         \
+                                  _t4,                                         \
+                                  _t5,                                         \
+                                  _t6)                                         \
         _t7 _field_7;
-    #define D_INTERNAL_EVENT_FIELDS_9(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7, \
-                                      _t8)                                    \
-        D_INTERNAL_EVENT_FIELDS_8(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7)     \
+
+    // D_INTERNAL_EVENT_FIELDS_9
+    //   macro: expands 9 value domains into 9 members.
+    #define D_INTERNAL_EVENT_FIELDS_9(_t0,                                     \
+                                      _t1,                                     \
+                                      _t2,                                     \
+                                      _t3,                                     \
+                                      _t4,                                     \
+                                      _t5,                                     \
+                                      _t6,                                     \
+                                      _t7,                                     \
+                                      _t8)                                     \
+        D_INTERNAL_EVENT_FIELDS_8(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3,                                         \
+                                  _t4,                                         \
+                                  _t5,                                         \
+                                  _t6,                                         \
+                                  _t7)                                         \
         _t8 _field_8;
-    #define D_INTERNAL_EVENT_FIELDS_10(_t0, _t1, _t2, _t3, _t4, _t5, _t6,     \
-                                       _t7, _t8, _t9)                         \
-        D_INTERNAL_EVENT_FIELDS_9(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7,     \
-                                  _t8)                                        \
+
+    // D_INTERNAL_EVENT_FIELDS_10
+    //   macro: expands 10 value domains into 10 members.
+    #define D_INTERNAL_EVENT_FIELDS_10(_t0,                                    \
+                                       _t1,                                    \
+                                       _t2,                                    \
+                                       _t3,                                    \
+                                       _t4,                                    \
+                                       _t5,                                    \
+                                       _t6,                                    \
+                                       _t7,                                    \
+                                       _t8,                                    \
+                                       _t9)                                    \
+        D_INTERNAL_EVENT_FIELDS_9(_t0,                                         \
+                                  _t1,                                         \
+                                  _t2,                                         \
+                                  _t3,                                         \
+                                  _t4,                                         \
+                                  _t5,                                         \
+                                  _t6,                                         \
+                                  _t7,                                         \
+                                  _t8)                                         \
         _t9 _field_9;
-    #define D_INTERNAL_EVENT_FIELDS_11(_t0, _t1, _t2, _t3, _t4, _t5, _t6,     \
-                                       _t7, _t8, _t9, _t10)                   \
-        D_INTERNAL_EVENT_FIELDS_10(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7,    \
-                                   _t8, _t9)                                  \
+
+    // D_INTERNAL_EVENT_FIELDS_11
+    //   macro: expands 11 value domains into 11 members.
+    #define D_INTERNAL_EVENT_FIELDS_11(_t0,                                    \
+                                       _t1,                                    \
+                                       _t2,                                    \
+                                       _t3,                                    \
+                                       _t4,                                    \
+                                       _t5,                                    \
+                                       _t6,                                    \
+                                       _t7,                                    \
+                                       _t8,                                    \
+                                       _t9,                                    \
+                                       _t10)                                   \
+        D_INTERNAL_EVENT_FIELDS_10(_t0,                                        \
+                                   _t1,                                        \
+                                   _t2,                                        \
+                                   _t3,                                        \
+                                   _t4,                                        \
+                                   _t5,                                        \
+                                   _t6,                                        \
+                                   _t7,                                        \
+                                   _t8,                                        \
+                                   _t9)                                        \
         _t10 _field_10;
-    #define D_INTERNAL_EVENT_FIELDS_12(_t0, _t1, _t2, _t3, _t4, _t5, _t6,     \
-                                       _t7, _t8, _t9, _t10, _t11)             \
-        D_INTERNAL_EVENT_FIELDS_11(_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7,    \
-                                   _t8, _t9, _t10)                            \
+
+    // D_INTERNAL_EVENT_FIELDS_12
+    //   macro: expands 12 value domains into 12 members.
+    #define D_INTERNAL_EVENT_FIELDS_12(_t0,                                    \
+                                       _t1,                                    \
+                                       _t2,                                    \
+                                       _t3,                                    \
+                                       _t4,                                    \
+                                       _t5,                                    \
+                                       _t6,                                    \
+                                       _t7,                                    \
+                                       _t8,                                    \
+                                       _t9,                                    \
+                                       _t10,                                   \
+                                       _t11)                                   \
+        D_INTERNAL_EVENT_FIELDS_11(_t0,                                        \
+                                   _t1,                                        \
+                                   _t2,                                        \
+                                   _t3,                                        \
+                                   _t4,                                        \
+                                   _t5,                                        \
+                                   _t6,                                        \
+                                   _t7,                                        \
+                                   _t8,                                        \
+                                   _t9,                                        \
+                                   _t10)                                       \
         _t11 _field_11;
 
     // D_INTERNAL_EVENT_FIELDS
     //   macro: selects the expander for the given number of value domains.
     // The selector is positional, so no arithmetic and no token pasting on a
     // computed value is involved.
-    #define D_INTERNAL_EVENT_FIELDS(...)                                      \
-        D_INTERNAL_EVENT_ARITY_PICK(__VA_ARGS__,                              \
-            D_INTERNAL_EVENT_FIELDS_12, D_INTERNAL_EVENT_FIELDS_11,           \
-            D_INTERNAL_EVENT_FIELDS_10, D_INTERNAL_EVENT_FIELDS_9,            \
-            D_INTERNAL_EVENT_FIELDS_8,  D_INTERNAL_EVENT_FIELDS_7,            \
-            D_INTERNAL_EVENT_FIELDS_6,  D_INTERNAL_EVENT_FIELDS_5,            \
-            D_INTERNAL_EVENT_FIELDS_4,  D_INTERNAL_EVENT_FIELDS_3,            \
-            D_INTERNAL_EVENT_FIELDS_2,  D_INTERNAL_EVENT_FIELDS_1)(__VA_ARGS__)
+    #define D_INTERNAL_EVENT_FIELDS(...)                                       \
+        D_INTERNAL_EVENT_ARITY_PICK(__VA_ARGS__,                               \
+                                    D_INTERNAL_EVENT_FIELDS_12,                \
+                                    D_INTERNAL_EVENT_FIELDS_11,                \
+                                    D_INTERNAL_EVENT_FIELDS_10,                \
+                                    D_INTERNAL_EVENT_FIELDS_9,                 \
+                                    D_INTERNAL_EVENT_FIELDS_8,                 \
+                                    D_INTERNAL_EVENT_FIELDS_7,                 \
+                                    D_INTERNAL_EVENT_FIELDS_6,                 \
+                                    D_INTERNAL_EVENT_FIELDS_5,                 \
+                                    D_INTERNAL_EVENT_FIELDS_4,                 \
+                                    D_INTERNAL_EVENT_FIELDS_3,                 \
+                                    D_INTERNAL_EVENT_FIELDS_2,                 \
+                                    D_INTERNAL_EVENT_FIELDS_1)(__VA_ARGS__)
 
 #endif  // D_INTERNAL_EVENT_ITERATION_DMACRO
 
@@ -487,10 +700,10 @@ D_ENV_PP_VARIADIC_QUIET_END
 // this as OPEN, and an open question is answered with a knob, not a fait
 // accompli in a header.
 #if (D_INTERNAL_EVENT_KEY_FROM_NAME == 1)
-    #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                  \
+    #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                   \
         d_event_key_of_name(D_INTERNAL_EVENT_NAME_OF(_name))
 #else
-    #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                  \
+    #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                   \
         d_event_key_of_name(D_INTERNAL_EVENT_NAME_OF(_name))
 #endif
 
@@ -498,14 +711,15 @@ D_ENV_PP_VARIADIC_QUIET_END
 //   macro: an event's full name: D_EVENT_NAMESPACE, as it stands where the
 // event is declared, then its own. Both must be string literals; anything
 // else fails to compile.
-#define D_INTERNAL_EVENT_NAME_OF(_name)                                       \
+#define D_INTERNAL_EVENT_NAME_OF(_name)                                        \
     ("" D_EVENT_NAMESPACE _name "")
 
 // D_EVENT_PAYLOAD_TYPE
 //   macro: the packed payload block type of a declared summand. Spelled
 // `struct ...` in full, so that being a struct stays visible in C.
-#define D_EVENT_PAYLOAD_TYPE(_name)                                           \
-    struct D_CONCAT(d_event_payload_, _name)
+#define D_EVENT_PAYLOAD_TYPE(_name)                                            \
+    struct D_CONCAT(d_event_payload_,                                          \
+                    _name)
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 // D_EVENT_DECLARE
@@ -519,40 +733,46 @@ D_ENV_PP_VARIADIC_QUIET_END
 //     D_EVENT_PAYLOAD_TYPE(on_resize) block = { 800, 600 };
 //     D_EVENT_FIRE(&dispatcher, on_resize, &block);
 D_ENV_PP_VARIADIC_QUIET_BEGIN
-#define D_EVENT_DECLARE(_id, _name, ...)                                      \
-    D_EVENT_PAYLOAD_TYPE(_id)                                                 \
-    {                                                                         \
-        D_INTERNAL_EVENT_FIELDS(__VA_ARGS__)                                  \
-    };                                                                        \
-                                                                              \
-    enum                                                                      \
-    {                                                                         \
-        D_CONCAT(d_event_arity_, _id) =                                       \
-            (int)D_INTERNAL_EVENT_ARITY(__VA_ARGS__)                          \
-    };                                                                        \
-                                                                              \
-    D_STATIC_INLINE const char*                                               \
-    D_CONCAT(d_event_name_, _id)(void)                                        \
-    {                                                                         \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                               \
-    }                                                                         \
-                                                                              \
-    D_STATIC_INLINE dj_event_key                                              \
-    D_CONCAT(d_event_key_, _id)(void)                                         \
-    {                                                                         \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                              \
-    }                                                                         \
-                                                                              \
-    D_STATIC_INLINE struct dj_event_payload                                   \
-    D_CONCAT(d_event_view_, _id)(D_EVENT_PAYLOAD_TYPE(_id)* _block)           \
-    {                                                                         \
-        return d_event_payload_make(                                          \
-            (void*)_block,                                                    \
-            sizeof(D_EVENT_PAYLOAD_TYPE(_id)),                                \
-            (uint32_t)D_CONCAT(d_event_arity_, _id));                         \
-    }                                                                         \
-                                                                              \
-    typedef int D_CONCAT(d_event_declared_, _id)
+#define D_EVENT_DECLARE(_id, _name, ...)                                       \
+    D_EVENT_PAYLOAD_TYPE(_id)                                                  \
+    {                                                                          \
+        D_INTERNAL_EVENT_FIELDS(__VA_ARGS__)                                   \
+    };                                                                         \
+                                                                               \
+    enum                                                                       \
+    {                                                                          \
+        D_CONCAT(d_event_arity_,                                               \
+                 _id) =                                                        \
+            (int)D_INTERNAL_EVENT_ARITY(__VA_ARGS__)                           \
+    };                                                                         \
+                                                                               \
+    D_STATIC_INLINE const char*                                                \
+    D_CONCAT(d_event_name_,                                                    \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
+    }                                                                          \
+                                                                               \
+    D_STATIC_INLINE dj_event_key                                               \
+    D_CONCAT(d_event_key_,                                                     \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
+    }                                                                          \
+                                                                               \
+    D_STATIC_INLINE struct dj_event_payload                                    \
+    D_CONCAT(d_event_view_,                                                    \
+             _id)(D_EVENT_PAYLOAD_TYPE(_id)* _block)                           \
+    {                                                                          \
+        return d_event_payload_make(                                           \
+            (void*)_block,                                                     \
+            sizeof(D_EVENT_PAYLOAD_TYPE(_id)),                                 \
+            (uint32_t)D_CONCAT(d_event_arity_,                                 \
+                               _id));                                          \
+    }                                                                          \
+                                                                               \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
 D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
@@ -563,25 +783,29 @@ D_ENV_PP_VARIADIC_QUIET_END
 // wire. An empty occurrence is spelled with a NULL data pointer and size 0.
 // Usage:
 //     D_EVENT_DECLARE_EMPTY(on_close, "ui.close");
-#define D_EVENT_DECLARE_EMPTY(_id, _name)                                     \
-    enum                                                                      \
-    {                                                                         \
-        D_CONCAT(d_event_arity_, _id) = 0                                     \
-    };                                                                        \
-                                                                              \
-    D_STATIC_INLINE const char*                                               \
-    D_CONCAT(d_event_name_, _id)(void)                                        \
-    {                                                                         \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                               \
-    }                                                                         \
-                                                                              \
-    D_STATIC_INLINE dj_event_key                                              \
-    D_CONCAT(d_event_key_, _id)(void)                                         \
-    {                                                                         \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                              \
-    }                                                                         \
-                                                                              \
-    typedef int D_CONCAT(d_event_declared_, _id)
+#define D_EVENT_DECLARE_EMPTY(_id, _name)                                      \
+    enum                                                                       \
+    {                                                                          \
+        D_CONCAT(d_event_arity_,                                               \
+                 _id) = 0                                                      \
+    };                                                                         \
+                                                                               \
+    D_STATIC_INLINE const char*                                                \
+    D_CONCAT(d_event_name_,                                                    \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
+    }                                                                          \
+                                                                               \
+    D_STATIC_INLINE dj_event_key                                               \
+    D_CONCAT(d_event_key_,                                                     \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
+    }                                                                          \
+                                                                               \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
 
 #if D_CFG_EVENT_NAME_FROM_TYPE
 // D_EVENT_DECLARE_BY_ID, D_EVENT_DECLARE_EMPTY_BY_ID
@@ -592,28 +816,50 @@ D_ENV_PP_VARIADIC_QUIET_END
 //     D_EVENT_DECLARE_BY_ID(on_resize, int, int);      // "on_resize"
     #if D_ENV_PP_HAS_VARIADIC_MACROS
         D_ENV_PP_VARIADIC_QUIET_BEGIN
-        #define D_EVENT_DECLARE_BY_ID(_id, ...)                               \
-            D_EVENT_DECLARE(_id, #_id, __VA_ARGS__)
+
+        // D_EVENT_DECLARE_BY_ID
+        //   macro: D_EVENT_DECLARE, the name the id's text.
+        #define D_EVENT_DECLARE_BY_ID(_id, ...)                                \
+            D_EVENT_DECLARE(_id,                                               \
+                            #_id,                                              \
+                            __VA_ARGS__)
         D_ENV_PP_VARIADIC_QUIET_END
     #endif
-    #define D_EVENT_DECLARE_EMPTY_BY_ID(_id)                                  \
-        D_EVENT_DECLARE_EMPTY(_id, #_id)
+
+    // D_EVENT_DECLARE_EMPTY_BY_ID
+    //   macro: D_EVENT_DECLARE_EMPTY, the name the id's text.
+    #define D_EVENT_DECLARE_EMPTY_BY_ID(_id)                                   \
+        D_EVENT_DECLARE_EMPTY(_id,                                             \
+                              #_id)
 #endif
 
-// D_EVENT_KEY / D_EVENT_NAME / D_EVENT_ARITY / D_EVENT_PAYLOAD
-//   macro: accessors for a declared summand.
-#define D_EVENT_KEY(_name)          D_CONCAT(d_event_key_, _name)()
-#define D_EVENT_NAME(_name)         D_CONCAT(d_event_name_, _name)()
-#define D_EVENT_ARITY(_name)                                                  \
-    ((uint32_t)D_CONCAT(d_event_arity_, _name))
-#define D_EVENT_PAYLOAD(_name, _block)                                        \
-    D_CONCAT(d_event_view_, _name)(_block)
+// D_EVENT_KEY
+//   macro: a declared summand's key.
+#define D_EVENT_KEY(_name)          D_CONCAT(d_event_key_,                     \
+                                             _name)()
+
+// D_EVENT_NAME
+//   macro: a declared summand's name.
+#define D_EVENT_NAME(_name)         D_CONCAT(d_event_name_,                    \
+                                             _name)()
+
+// D_EVENT_ARITY
+//   macro: a declared summand's arity.
+#define D_EVENT_ARITY(_name)                                                   \
+    ((uint32_t)D_CONCAT(d_event_arity_,                                        \
+                        _name))
+
+// D_EVENT_PAYLOAD
+//   macro: a declared summand's typed view of a payload block.
+#define D_EVENT_PAYLOAD(_name, _block)                                         \
+    D_CONCAT(d_event_view_,                                                    \
+             _name)(_block)
 
 
 //==============================================================================
-// 6.  SIZING CONSTANTS - moved
+// 6.  SIZING CONSTANTS, MOVED
 //==============================================================================
-//   The table and queue capacities, the rehash threshold, and the growth
+//   the table and queue capacities, the rehash threshold, and the growth
 // factor used to be literal constants here. They are now knobs, and they live
 // with the module that owns them:
 //     D_EVENT_TABLE_DEFAULT_CAPACITY, _DEFAULT_BUCKETS, _LOAD_FACTOR_NUM,
@@ -624,6 +870,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // living in a module header is a default nobody can override without editing
 // the tree, which is the situation the dconfig cascade exists to end.
 
+
 //==============================================================================
 // 7.  STATUS CODES
 //==============================================================================
@@ -631,6 +878,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // reported differently (AGENT_README.md section 10). D_EVENT_ERR_CAPACITY is
 // mechanical: the arena is full. D_EVENT_ERR_KEY is formal: the key names no
 // summand of the alphabet in force.
+
 
 // dj_event_status
 //   enum: outcome of a table or queue operation. Pinned values; stored as
@@ -653,22 +901,29 @@ enum dj_event_status
 // reported. One spelling, two policies, no per-function #if - the same shape
 // as memory's D_MEM_REQUIRE.
 #if (D_INTERNAL_EVENT_STRICT_ARGS == 1)
-#   include <assert.h>
-#   define D_EVENT_STRICT_ARG()                                               \
+    // std
+    #include <assert.h>  // assert
+
+    // D_EVENT_STRICT_ARG
+    //   macro: asserts, so a malformed call stops at the caller.
+    #define D_EVENT_STRICT_ARG()                                               \
         assert(!"a required argument was NULL (D_CFG_EVENT_STRICT_ARGS)")
 #else
-#   define D_EVENT_STRICT_ARG() ((void)0)
+    // D_EVENT_STRICT_ARG
+    //   macro: nothing; the call is reported.
+    #define D_EVENT_STRICT_ARG()  ((void)0)
 #endif
 
 
 //==============================================================================
 // 8.  LAYOUT ASSERTIONS
 //==============================================================================
-// One declaration, asserted in both dialects. The assertions are gated on the
+// one declaration, asserted in both dialects. The assertions are gated on the
 // 64-bit data model rather than being unconditional: on a tier where the model
 // differs the sizes differ legitimately, and a hard failure there would breach
 // "degrade, never error". The offsets are asserted unconditionally because
 // they are model independent.
+
 
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
@@ -685,9 +940,11 @@ D_STATIC_ASSERT(sizeof(dj_event_key) == 8,
                 "dj_event_key must be exactly 64 bits (wire format)");
 D_STATIC_ASSERT(sizeof(dj_handler_id) == 8,
                 "dj_handler_id must be exactly 64 bits (wire format)");
-D_STATIC_ASSERT(offsetof(struct dj_event_payload, data) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_payload,
+                         data) == 0,
                 "dj_event_payload field drift");
-D_STATIC_ASSERT(offsetof(struct dj_event_occurrence, key) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_occurrence,
+                         key) == 0,
                 "dj_event_occurrence field drift");
 D_STATIC_ASSERT((int)D_VERDICT_PASS == 0,
                 "verdict pass must be 0 (pinned; wire format)");

@@ -8,9 +8,9 @@
 * writes, in text,
 *     2026-11-13T15:04:05.123Z warning net.connect_timeout: connecting to
 *     db1 took over 500 ms host=db1 timeout_ms=500
-* and the same record as JSON lines or OTLP/JSON, with OpenTelemetry's names.
+* and the same record as JSON lines or otlp/JSON, with OpenTelemetry's names.
 *
-*   A CODE SAYS WHAT HAPPENED. Each module keeps a table of its codes beside
+*   A code says what happened. Each module keeps a table of its codes beside
 * it - a number, a name, a class, a grade, a template and the facts the
 * template names - written once as a macro of rows (section 2.4); the codes'
 * constants and their table come from it. The class says what kind of fault
@@ -18,38 +18,60 @@
 * which sets the record's level (D_CFG_LOG_GRADE_LEVEL, log.grade_<grade>).
 * Text may be reworded; a code's meaning may not.
 *
-*   A FACT KEEPS ITS KEY, AND OTLP MAY NAME IT AS OPENTELEMETRY DOES. A module
+*   A fact keeps its key, and otlp may name it as opentelemetry does. A module
 * may give its facts OpenTelemetry's names in a second macro of rows beside
 * its codes, sqlstate as db.response.status_code (D_LOG_CODES_DEFINE_NAMED).
-* Text and JSON lines write the keys; the OTLP writer writes the names, and
+* Text and JSON lines write the keys; the otlp writer writes the names, and
 * any other key under its module, db.vendor.message (the log's decision 92,
 * log.otlp_names).
 *
-*   THE LEVEL CHECK COMES FIRST, AND COSTS A CACHED READ. A record below the
+*   The level check comes first, and costs a cached read. A record below the
 * threshold - log.<module>.level, else log.level, else D_CFG_LOG_LEVEL -
 * builds nothing; one below D_CFG_LOG_LEVEL_MIN is not even compiled. Facts
 * are collected on the caller's stack through desc's collecting machine, up
 * to log.facts_max and log.depth_max; past them, counted. The body is the
 * code's template written from the facts. Nothing allocates.
 *
-*   A WRITER IS A MACHINE: begin, record, end, flush, which a program may
-* replace (d_log_set_writer). Text, JSON lines and OTLP/JSON are built in.
+*   A writer is a machine: begin, record, end, flush, which a program may
+* replace (d_log_set_writer). Text, JSON lines and otlp/JSON are built in.
 * The destination is a stream: standard error, a file, or none
 * (log.destination), or a program's own (d_log_set_stream). With
 * D_CFG_LOG_THREADSAFE a lock keeps records whole; call d_log_init before
 * the program starts its threads.
 *
-*   The log's djin, "log", holds its settings (section 5.2); each has a knob,
-* an environment variable and a command-line option. Each module whose codes
-* are registered is a scope of it, so log.net.level sets net's alone.
-*
 *   On the option core's 64-bit floor, as option_env.h is.
+*
+* HOW TO USE
+* ----------
+*   Include log.h for the log. A module writes its codes as a table of rows
+* (section 2.4), declares them in its header with D_LOG_CODES_DECLARE, defines
+* them in one source with D_LOG_CODES_DEFINE, and registers the table with
+* d_log_module_add. A record is D_LOG(module, code, facts...), or d_log_open,
+* its facts through d_log_sink, and d_log_close. A program registers the log's
+* djin (d_log_register) and calls d_log_init before it starts its threads.
+*
+* OPTIONS
+* -------
+*   The log's djin, "log", holds its settings (section 5.2): log.level and
+* log.<module>.level, log.levels, log.format, log.destination, log.code_style,
+* log.facts_max, log.depth_max, log.nesting, the grades' levels, log.time,
+* log.service, log.real_digits, log.otlp_names, log.json_utf8 and the writers'
+* switches. Each has a knob, an environment variable and a command-line option.
+* Each module whose codes are registered is a scope of it, so log.net.level sets
+* net's alone.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_LOG_* knobs of cfg_log.h, each described where it is defined: what
+* a build has (D_CFG_LOG_ENABLED, D_CFG_LOG_LEVELS, D_CFG_LOG_CODES,
+* D_CFG_LOG_FORMATS, D_CFG_LOG_OPTIONS, D_CFG_LOG_THREADSAFE), each option's
+* default, and the room a record takes.
 *
 *
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -57,28 +79,27 @@ TABLE OF CONTENTS
 =================
 1.  LEVELS
     ------
-    1.  D_LOG_TRACE .. D_LOG_FATAL
-    2.  dj_log_level
-    3.  Finding and adding levels
+    1.  The levels
+    2.  Finding and adding levels
 2.  CODES
     -----
-    1.  dj_log_class
-    2.  dj_log_grade
-    3.  dj_log_code, dj_log_fact_name, dj_log_module
+    1.  Classes
+    2.  Grades
+    3.  Codes and modules
     4.  Code tables
     5.  Finding codes
 3.  RECORDS
     -------
     1.  Facts
-    2.  dj_log_record
+    2.  The record
     3.  Writing a record
-    4.  D_LOG
+    4.  A record in one statement
 4.  WRITERS
     -------
-    1.  D_LOG_FORMAT_*, D_LOG_OTLP_NAMES_*, D_LOG_JSON_UTF8_*
-    2.  dj_log_settings
-    3.  dj_log_entry
-    4.  dj_log_writer
+    1.  Formats and their choices
+    2.  Settings
+    3.  Entries
+    4.  Writers
     5.  The built-in writers
 5.  THE LOG
     -------
@@ -93,12 +114,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../djinterp.h"                           // framework root
-#include "../desc/desc_machines.h"                 // facts, collecting
-#include "../option/option_env_registry.h"         // the djin
-#include "../text/ostream_template.h"              // values
-#include "../util/ostream/ostream.h"               // struct dj_ostream
-#include "../../config/c/log/cfg_log.h"            // D_CFG_LOG_*
+#include "../djinterp.h"                    // framework root
+#include "../desc/desc_machines.h"          // facts, collecting
+#include "../option/option_env_registry.h"  // the djin
+#include "../text/ostream_template.h"       // values
+#include "../util/ostream/ostream.h"        // struct dj_ostream
+#include "../../config/c/log/cfg_log.h"     // D_CFG_LOG_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint64_t
 
@@ -112,19 +133,40 @@ D_EXTERN_C_BEGIN
 // 1.  LEVELS
 //==============================================================================
 
-// 1.1
-// D_LOG_TRACE .. D_LOG_FATAL
-//   constants: the seven levels built in, by severity on OpenTelemetry's
-// scale of 1 to 24, so a threshold is one comparison.
-#define D_LOG_TRACE    1u
-#define D_LOG_DEBUG    5u
-#define D_LOG_INFO     9u
-#define D_LOG_NOTICE  10u
-#define D_LOG_WARNING 13u
-#define D_LOG_ERROR   17u
-#define D_LOG_FATAL   21u
 
-// 1.2
+// 1.1    The levels
+//------------------------------------------------------------------------------
+//   the seven levels built in, by severity on OpenTelemetry's scale of 1 to
+// 24, so a threshold is one comparison.
+
+// D_LOG_TRACE
+//   constant: severity 1: the finest: each step a program takes.
+#define D_LOG_TRACE  1u
+
+// D_LOG_DEBUG
+//   constant: severity 5: what a developer reads.
+#define D_LOG_DEBUG  5u
+
+// D_LOG_INFO
+//   constant: severity 9: what an operator reads: the threshold by default.
+#define D_LOG_INFO  9u
+
+// D_LOG_NOTICE
+//   constant: severity 10: something normal but worth noting.
+#define D_LOG_NOTICE  10u
+
+// D_LOG_WARNING
+//   constant: severity 13: something that may need a look.
+#define D_LOG_WARNING  13u
+
+// D_LOG_ERROR
+//   constant: severity 17: something failed.
+#define D_LOG_ERROR  17u
+
+// D_LOG_FATAL
+//   constant: severity 21: the program cannot go on.
+#define D_LOG_FATAL  21u
+
 // dj_log_level
 //   struct: a level: its name and its severity.
 struct dj_log_level
@@ -133,7 +175,7 @@ struct dj_log_level
     uint32_t    severity;
 };
 
-// 1.3    Finding and adding levels
+// 1.2    Finding and adding levels
 //------------------------------------------------------------------------------
 /**
  * @brief A level's severity by its name, ignoring case, or a severity
@@ -143,8 +185,11 @@ struct dj_log_level
  * @param[in] _size  its length.
  * @return the severity, 1 to 24; 0 for a name that is none.
  */
-uint32_t d_log_level_find(const char* _name,
-                          size_t      _size);
+uint32_t
+d_log_level_find(
+    const char* _name,
+    size_t      _size
+);
 
 /**
  * @brief The name a record of a severity is written with: the level at it,
@@ -153,7 +198,10 @@ uint32_t d_log_level_find(const char* _name,
  * @param[in] _severity  the severity.
  * @return the name; "unset" below every level.
  */
-const char* d_log_level_name(uint32_t _severity);
+const char*
+d_log_level_name(
+    uint32_t _severity
+);
 
 /**
  * @brief Adds a level while the program runs, with D_CFG_LOG_LEVELS 3. The
@@ -165,24 +213,23 @@ const char* d_log_level_name(uint32_t _severity);
  *         or severity, a name already at another severity, no room
  *         (D_CFG_LOG_LEVELS_MAX), or a build without the registry.
  */
-int d_log_level_add(const char* _name,
-                    uint32_t    _severity);
+int
+d_log_level_add(
+    const char* _name,
+    uint32_t    _severity
+);
 
 
 //==============================================================================
 // 2.  CODES
 //==============================================================================
 
-// 2.1
-// dj_log_class
-//   enum: what kind of fault a code is, from one vocabulary across modules,
-// so a reader treats every module's out-of-range index alike: the
-// containers' table of 11-04, the syntax family, and the classes the log's
-// decisions 57, 58, 66, 78 and 81 add. Each is written by its dotted name
-// (d_log_class_name). A class is part of a code's meaning, fixed when it
-// compiles and kept by the manifest; the tree's tables use only this
-// vocabulary. A program's own tables may add classes of their own, by
-// D_CFG_LOG_CLASSES_EXTRA (cfg_log.h), after these.
+
+// 2.1    Classes
+//------------------------------------------------------------------------------
+// D_LOG_CLASSES
+//   macro: the vocabulary of classes, a row X(ID, "dotted.name") each, in
+// order; dj_log_class and the classes' names are made from it.
 #define D_LOG_CLASSES(X)                                                       \
     X(NONE,                 "none")                                            \
     X(ACCESS_DENIED,        "access.denied")                                   \
@@ -239,8 +286,19 @@ int d_log_level_add(const char* _name,
     X(FORMAT_TRUNCATED,     "format.truncated")                                \
     X(FORMAT_CHECKSUM,      "format.checksum")
 
+// D_INTERNAL_LOG_CLASS_ENUM
+//   macro: a class's row as its enumerator, D_LOG_CLASS_<ID>.
 #define D_INTERNAL_LOG_CLASS_ENUM(id, name)  D_LOG_CLASS_##id,
 
+// dj_log_class
+//   enum: what kind of fault a code is, from one vocabulary across modules,
+// so a reader treats every module's out-of-range index alike: the
+// containers' table of 11-04, the syntax family, and the classes the log's
+// decisions 57, 58, 66, 78 and 81 add. Each is written by its dotted name
+// (d_log_class_name). A class is part of a code's meaning, fixed when it
+// compiles and kept by the manifest; the tree's tables use only this
+// vocabulary. A program's own tables may add classes of their own, by
+// D_CFG_LOG_CLASSES_EXTRA (cfg_log.h), after these.
 enum dj_log_class
 {
     D_LOG_CLASSES(D_INTERNAL_LOG_CLASS_ENUM)
@@ -248,7 +306,8 @@ enum dj_log_class
     D_LOG_CLASS_COUNT
 };
 
-// 2.2
+// 2.2    Grades
+//------------------------------------------------------------------------------
 // dj_log_grade
 //   enum: what the event did, which sets its record's level.
 enum dj_log_grade
@@ -263,16 +322,17 @@ enum dj_log_grade
     D_LOG_GRADE_COUNT    = 7
 };
 
-// 2.3
-// dj_log_code, dj_log_fact_name, dj_log_module
-//   structs: one code; one of a module's facts and OpenTelemetry's name for
-// it; and the table a module's codes, and its facts' names, are in. A
-// code's full name is "module.name"; with D_CFG_LOG_CODES 0 its name,
+// 2.3    Codes and modules
+//------------------------------------------------------------------------------
+//   A code's full name is "module.name"; with D_CFG_LOG_CODES 0 its name,
 // template and facts are null, and it is written "module:number". A number
 // is the value the module's own enum gives the code, sign and all (the
 // log's decision 76): "db:-6".
 struct dj_log_module;
 
+// dj_log_code
+//   struct: one code: its table, name, template, facts, number, class and
+// grade.
 struct dj_log_code
 {
     const struct dj_log_module* module;    // its table
@@ -286,12 +346,16 @@ struct dj_log_code
     uint16_t                    grade;     // enum dj_log_grade
 };
 
+// dj_log_fact_name
+//   struct: one of a module's facts and OpenTelemetry's name for it.
 struct dj_log_fact_name
 {
     const char* key;   // the fact's key, as templates name it: "sqlstate"
     const char* name;  // OpenTelemetry's: "db.response.status_code"
 };
 
+// dj_log_module
+//   struct: the table a module's codes, and its facts' names, are in.
 struct dj_log_module
 {
     const char*                      name;        // "net", "parse.expr"
@@ -340,50 +404,81 @@ struct dj_log_module
     #define D_LOG_TEXT(text)  NULL
 #endif
 
-#define D_INTERNAL_LOG_DECLARE_ROW(m, number, name, class_, grade, text,      \
-                                   facts)                                     \
-    extern const struct dj_log_code d_log_code_##m##_##name;                  \
+// D_INTERNAL_LOG_DECLARE_ROW
+//   macro: a code's row as its declaration and its grade's constant, for
+// D_LOG_CODES_DECLARE.
+#define D_INTERNAL_LOG_DECLARE_ROW(m,                                          \
+                                   number,                                     \
+                                   name,                                       \
+                                   class_,                                     \
+                                   grade,                                      \
+                                   text,                                       \
+                                   facts)                                      \
+    extern const struct dj_log_code d_log_code_##m##_##name;                   \
     enum { d_log_grade_##m##_##name = D_LOG_GRADE_##grade };
 
-#define D_INTERNAL_LOG_DEFINE_ROW(m, number, name, class_, grade, text,       \
-                                  facts)                                      \
-    const struct dj_log_code d_log_code_##m##_##name =                        \
-    {                                                                         \
-        &d_log_module_##m, D_LOG_TEXT(#name), D_LOG_TEXT(text),               \
-        D_LOG_TEXT(#facts), (int32_t)(number),                                \
-        (uint16_t)D_LOG_CLASS_##class_, (uint16_t)D_LOG_GRADE_##grade         \
+// D_INTERNAL_LOG_DEFINE_ROW
+//   macro: a code's row as its definition, for D_LOG_CODES_DEFINE.
+#define D_INTERNAL_LOG_DEFINE_ROW(m,                                           \
+                                  number,                                      \
+                                  name,                                        \
+                                  class_,                                      \
+                                  grade,                                       \
+                                  text,                                        \
+                                  facts)                                       \
+    const struct dj_log_code d_log_code_##m##_##name =                         \
+    {                                                                          \
+        &d_log_module_##m, D_LOG_TEXT(#name), D_LOG_TEXT(text),                \
+        D_LOG_TEXT(#facts), (int32_t)(number),                                 \
+        (uint16_t)D_LOG_CLASS_##class_, (uint16_t)D_LOG_GRADE_##grade          \
     };
 
-#define D_INTERNAL_LOG_POINTER_ROW(m, number, name, class_, grade, text,      \
-                                   facts)                                     \
+// D_INTERNAL_LOG_POINTER_ROW
+//   macro: a code's row as a pointer to it, a row of the module's table.
+#define D_INTERNAL_LOG_POINTER_ROW(m,                                          \
+                                   number,                                     \
+                                   name,                                       \
+                                   class_,                                     \
+                                   grade,                                      \
+                                   text,                                       \
+                                   facts)                                      \
     &d_log_code_##m##_##name,
 
-#define D_INTERNAL_LOG_NAME_ROW(m, key, name)                                 \
+// D_INTERNAL_LOG_NAME_ROW
+//   macro: a name's row as a row of the module's table of names.
+#define D_INTERNAL_LOG_NAME_ROW(m, key, name)                                  \
     { #key, (name) },
 
-#define D_INTERNAL_LOG_CODES_ROWS(m, table)                                   \
-    table(D_INTERNAL_LOG_DEFINE_ROW, m)                                       \
-    static const struct dj_log_code* const d_internal_log_codes_##m[] =       \
-    {                                                                         \
-        table(D_INTERNAL_LOG_POINTER_ROW, m)                                  \
+// D_INTERNAL_LOG_CODES_ROWS
+//   macro: a module's codes defined, and its table of pointers to them.
+#define D_INTERNAL_LOG_CODES_ROWS(m, table)                                    \
+    table(D_INTERNAL_LOG_DEFINE_ROW,                                           \
+          m)                                                                   \
+    static const struct dj_log_code* const d_internal_log_codes_##m[] =        \
+    {                                                                          \
+        table(D_INTERNAL_LOG_POINTER_ROW,                                      \
+              m)                                                               \
     };
 
 // D_LOG_CODES_DECLARE
 //   macro: a module's codes and its table, declared, in its header.
-#define D_LOG_CODES_DECLARE(m, table)                                         \
-    extern const struct dj_log_module d_log_module_##m;                       \
-    table(D_INTERNAL_LOG_DECLARE_ROW, m)
+#define D_LOG_CODES_DECLARE(m, table)                                          \
+    extern const struct dj_log_module d_log_module_##m;                        \
+    table(D_INTERNAL_LOG_DECLARE_ROW,                                          \
+          m)
 
 // D_LOG_CODES_DEFINE
 //   macro: a module's codes and its table, defined, in one source; `name`
 // is the module's name as text ("parse.expr" for m parse_expr).
-#define D_LOG_CODES_DEFINE(m, name, table)                                    \
-    D_INTERNAL_LOG_CODES_ROWS(m, table)                                       \
-    const struct dj_log_module d_log_module_##m =                             \
-    {                                                                         \
-        (name), d_internal_log_codes_##m,                                     \
-        sizeof(d_internal_log_codes_##m) / sizeof(d_internal_log_codes_##m[0]),\
-        NULL, 0u                                                              \
+#define D_LOG_CODES_DEFINE(m, name, table)                                     \
+    D_INTERNAL_LOG_CODES_ROWS(m,                                               \
+                              table)                                           \
+    const struct dj_log_module d_log_module_##m =                              \
+    {                                                                          \
+        (name), d_internal_log_codes_##m,                                      \
+        sizeof(d_internal_log_codes_##m) /                                     \
+            sizeof(d_internal_log_codes_##m[0]),                               \
+        NULL, 0u                                                               \
     };
 
 // D_LOG_CODES_DEFINE_NAMED
@@ -391,18 +486,21 @@ struct dj_log_module
 // facts, `names` a macro of rows X(m, key, "name") (section 2.4). Each key
 // and each name is given once; d_log_module_add refuses a table that gives
 // one twice, or one empty.
-#define D_LOG_CODES_DEFINE_NAMED(m, name, table, names)                       \
-    D_INTERNAL_LOG_CODES_ROWS(m, table)                                       \
-    static const struct dj_log_fact_name d_internal_log_names_##m[] =         \
-    {                                                                         \
-        names(D_INTERNAL_LOG_NAME_ROW, m)                                     \
-    };                                                                        \
-    const struct dj_log_module d_log_module_##m =                             \
-    {                                                                         \
-        (name), d_internal_log_codes_##m,                                     \
-        sizeof(d_internal_log_codes_##m) / sizeof(d_internal_log_codes_##m[0]),\
-        d_internal_log_names_##m,                                             \
-        sizeof(d_internal_log_names_##m) / sizeof(d_internal_log_names_##m[0])\
+#define D_LOG_CODES_DEFINE_NAMED(m, name, table, names)                        \
+    D_INTERNAL_LOG_CODES_ROWS(m,                                               \
+                              table)                                           \
+    static const struct dj_log_fact_name d_internal_log_names_##m[] =          \
+    {                                                                          \
+        names(D_INTERNAL_LOG_NAME_ROW,                                         \
+              m)                                                               \
+    };                                                                         \
+    const struct dj_log_module d_log_module_##m =                              \
+    {                                                                          \
+        (name), d_internal_log_codes_##m,                                      \
+        sizeof(d_internal_log_codes_##m) /                                     \
+            sizeof(d_internal_log_codes_##m[0]),                               \
+        d_internal_log_names_##m,                                              \
+        sizeof(d_internal_log_names_##m) / sizeof(d_internal_log_names_##m[0]) \
     };
 
 // 2.5    Finding codes
@@ -421,7 +519,10 @@ struct dj_log_module
  *         a module name whose scope would make two of the log's settings
  *         one environment name (option_env's decision 47).
  */
-int d_log_module_add(const struct dj_log_module* _module);
+int
+d_log_module_add(
+    const struct dj_log_module* _module
+);
 
 /**
  * @brief OpenTelemetry's name for one of a module's facts, as its table
@@ -434,9 +535,12 @@ int d_log_module_add(const struct dj_log_module* _module);
  * @return the name; null when the table names none for the key, or for a
  *         null module or key.
  */
-const char* d_log_fact_otel_name(const struct dj_log_module* _module,
-                                 const char*                 _key,
-                                 size_t                      _size);
+const char*
+d_log_fact_otel_name(
+    const struct dj_log_module* _module,
+    const char*                 _key,
+    size_t                      _size
+);
 
 /**
  * @brief A registered module's code, by the module's name and the code's
@@ -447,9 +551,12 @@ const char* d_log_fact_otel_name(const struct dj_log_module* _module,
  * @param[in] _number  the code's number.
  * @return the code; null when there is none.
  */
-const struct dj_log_code* d_log_code_find(const char* _module,
-                                          size_t      _size,
-                                          int32_t     _number);
+const struct dj_log_code*
+d_log_code_find(
+    const char* _module,
+    size_t      _size,
+    int32_t     _number
+);
 
 /**
  * @brief A code's event key: FNV-1a 64 over its full name, "net.connect_
@@ -459,7 +566,10 @@ const struct dj_log_code* d_log_code_find(const char* _module,
  * @param[in] _code  the code.
  * @return the key; 0 for a null code.
  */
-uint64_t d_log_code_key(const struct dj_log_code* _code);
+uint64_t
+d_log_code_key(
+    const struct dj_log_code* _code
+);
 
 /**
  * @brief Checks a module's templates: each code's compiles against its list
@@ -473,41 +583,91 @@ uint64_t d_log_code_key(const struct dj_log_code* _code);
  *         built (D_CFG_LOG_CODES 0); the first failure's status otherwise;
  *         D_OSTREAM_TEMPLATE_INVALID for a null or bad table.
  */
-int32_t d_log_module_check(const struct dj_log_module*       _module,
-                           const struct dj_log_code**        _bad,
-                           struct dj_ostream_template_error* _error);
+int32_t
+d_log_module_check(
+    const struct dj_log_module*       _module,
+    const struct dj_log_code**        _bad,
+    struct dj_ostream_template_error* _error
+);
 
-// a class's and a grade's names: "position.index", "rejected"; "?" for none
-const char* d_log_class_name(uint32_t _class);
-const char* d_log_grade_name(uint32_t _grade);
+/**
+ * @brief A class's dotted name: "position.index".
+ *
+ * @param[in] _class  the class, enum dj_log_class.
+ * @return the name, static text; "?" for a class that is none.
+ */
+const char*
+d_log_class_name(
+    uint32_t _class
+);
+
+/**
+ * @brief A grade's name: "rejected".
+ *
+ * @param[in] _grade  the grade, enum dj_log_grade.
+ * @return the name, static text; "?" for a grade that is none.
+ */
+const char*
+d_log_grade_name(
+    uint32_t _grade
+);
 
 
 //==============================================================================
 // 3.  RECORDS
 //==============================================================================
 
+
 // 3.1    Facts
 //------------------------------------------------------------------------------
 //   A record's own facts, written where D_LOG is: each a struct
 // dj_desc_fact, on the state layer, observed. Text is borrowed until the
 // record is written.
+
+// D_LOG_FACT
+//   macro: a fact of a key and a value, struct dj_ostream_value.
 #define D_LOG_FACT(key, value)                                                 \
     { (key), NULL, (value), 0u, (uint16_t)D_DESC_LAYER_STATE, 0u,              \
       (uint8_t)D_DESC_TRUTH_OBSERVED }
-#define D_LOG_FACT_TEXT(key, text)                                             \
-    D_LOG_FACT((key), d_ostream_value_text(text))
-#define D_LOG_FACT_INT(key, integer)                                           \
-    D_LOG_FACT((key), d_ostream_value_int64((int64_t)(integer)))
-#define D_LOG_FACT_UINT(key, integer)                                          \
-    D_LOG_FACT((key), d_ostream_value_uint64((uint64_t)(integer)))
-#define D_LOG_FACT_SIZE(key, size)                                             \
-    D_LOG_FACT((key), d_ostream_value_size((size_t)(size)))
-#define D_LOG_FACT_REAL(key, real)                                             \
-    D_LOG_FACT((key), d_ostream_value_real((double)(real)))
-#define D_LOG_FACT_BOOL(key, flag)                                             \
-    D_LOG_FACT((key), d_ostream_value_bool((flag) ? 1 : 0))
 
-// 3.2
+// D_LOG_FACT_TEXT
+//   macro: a fact of text, borrowed.
+#define D_LOG_FACT_TEXT(key, text)                                             \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_text(text))
+
+// D_LOG_FACT_INT
+//   macro: a fact of a signed integer.
+#define D_LOG_FACT_INT(key, integer)                                           \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_int64((int64_t)(integer)))
+
+// D_LOG_FACT_UINT
+//   macro: a fact of an unsigned integer.
+#define D_LOG_FACT_UINT(key, integer)                                          \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_uint64((uint64_t)(integer)))
+
+// D_LOG_FACT_SIZE
+//   macro: a fact of a size.
+#define D_LOG_FACT_SIZE(key, size)                                             \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_size((size_t)(size)))
+
+// D_LOG_FACT_REAL
+//   macro: a fact of a real.
+#define D_LOG_FACT_REAL(key, real)                                             \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_real((double)(real)))
+
+// D_LOG_FACT_BOOL
+//   macro: a fact of a bool.
+#define D_LOG_FACT_BOOL(key, flag)                                             \
+    D_LOG_FACT((key),                                                          \
+               d_ostream_value_bool((flag) ? 1 : 0))
+
+// 3.2    The record
+//------------------------------------------------------------------------------
 // dj_log_record
 //   struct: a record being made, on the caller's stack: its code, its
 // level, and its facts, collected. Opened by d_log_open, written by
@@ -534,8 +694,11 @@ struct dj_log_record
  *                       options say.
  * @return 1 or 0.
  */
-int d_log_wants(const struct dj_log_code* _code,
-                uint32_t                  _severity);
+int
+d_log_wants(
+    const struct dj_log_code* _code,
+    uint32_t                  _severity
+);
 
 /**
  * @brief Opens a record, if the log wants it, and takes its time, when
@@ -550,12 +713,23 @@ int d_log_wants(const struct dj_log_code* _code,
  * @return 1 when opened, and d_log_close must be called; 0 when the log
  *         does not want it, and nothing more is needed.
  */
-int d_log_open(struct dj_log_record*     _record,
-               const struct dj_log_code* _code,
-               uint32_t                  _severity);
+int
+d_log_open(
+    struct dj_log_record*     _record,
+    const struct dj_log_code* _code,
+    uint32_t                  _severity
+);
 
-// the open record's sink, for its facts
-struct dj_desc_sink* d_log_sink(struct dj_log_record* _record);
+/**
+ * @brief The open record's sink, for its facts.
+ *
+ * @param[in,out] _record  the record.
+ * @return the sink; null for a record that is not open or is null.
+ */
+struct dj_desc_sink*
+d_log_sink(
+    struct dj_log_record* _record
+);
 
 /**
  * @brief Writes an open record: its body from its code's template and its
@@ -571,7 +745,10 @@ struct dj_desc_sink* d_log_sink(struct dj_log_record* _record);
  * @return 0 when written; 1 when the destination failed, or the record was
  *         refused, counted in d_log_failures.
  */
-int d_log_close(struct dj_log_record* _record);
+int
+d_log_close(
+    struct dj_log_record* _record
+);
 
 /**
  * @brief A record of flat facts, in one call: d_log_open, each fact, and
@@ -584,46 +761,69 @@ int d_log_close(struct dj_log_record* _record);
  * @param[in] _count     how many.
  * @return 0 when written or not wanted; 1 when the destination failed.
  */
-int d_log_emit(const struct dj_log_code*  _code,
-               uint32_t                   _severity,
-               const struct dj_desc_fact* _facts,
-               size_t                     _count);
+int
+d_log_emit(
+    const struct dj_log_code*  _code,
+    uint32_t                   _severity,
+    const struct dj_desc_fact* _facts,
+    size_t                     _count
+);
 
-// records the destination refused, and records not written whole
-uint64_t d_log_failures(void);
+/**
+ * @brief How many records the destination refused, or did not take whole.
+ *
+ * @return the count, since the program started.
+ */
+uint64_t
+d_log_failures(void);
 
-// 3.4
-// D_LOG
-//   macro: one record of a code, at its grade's level, with flat facts:
-// D_LOG(net, connect_timeout, D_LOG_FACT_TEXT("host", host)). The module's
-// codes must be declared (D_LOG_CODES_DECLARE). A record whose level is
-// below D_CFG_LOG_LEVEL_MIN compiles to nothing; one below the threshold
-// builds nothing. It needs variadic macros: C99, or C++11; elsewhere call
-// d_log_emit. The variadic definitions are the header's own, so the warning
-// a strict build gives for each is quieted here, and only here.
+// 3.4    A record in one statement
+//------------------------------------------------------------------------------
+//   D_LOG needs variadic macros: C99, or C++11; elsewhere call d_log_emit.
+// The variadic definitions are the header's own, so the warning a strict
+// build gives for each is quieted here, and only here.
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 #if D_CFG_LOG_ENABLED &&                                                       \
     ( D_ENV_LANG_IS_CPP11_OR_HIGHER ||                                         \
       (!defined(__cplusplus) && D_ENV_LANG_IS_C99_OR_HIGHER) )
+    // D_LOG
+    //   macro: one record of a code, at its grade's level, with flat facts:
+    // D_LOG(net, connect_timeout, D_LOG_FACT_TEXT("host", host)). The
+    // module's codes must be declared (D_LOG_CODES_DECLARE). A record whose
+    // level is below D_CFG_LOG_LEVEL_MIN compiles to nothing; one below the
+    // threshold builds nothing.
     #define D_LOG(m, ...)                                                      \
-        D_INTERNAL_LOG(m, __VA_ARGS__, D_INTERNAL_LOG_END)
-    #define D_INTERNAL_LOG_END  D_LOG_FACT(NULL, d_ostream_value_none())
+        D_INTERNAL_LOG(m,                                                      \
+                       __VA_ARGS__,                                            \
+                       D_INTERNAL_LOG_END)
+    // D_INTERNAL_LOG_END
+    //   macro: the fact that ends D_LOG's list, keyless, not counted.
+    #define D_INTERNAL_LOG_END  D_LOG_FACT(NULL,                               \
+                                           d_ostream_value_none())
+    // D_INTERNAL_LOG
+    //   macro: D_LOG's body: the level checks, then d_log_emit over the
+    // facts on the stack.
     #define D_INTERNAL_LOG(m, code, ...)                                       \
         do                                                                     \
         {                                                                      \
             if ( (D_CFG_LOG_GRADE_LEVEL(d_log_grade_##m##_##code) >=           \
                   D_CFG_LOG_LEVEL_MIN) &&                                      \
-                 (d_log_wants(&d_log_code_##m##_##code, 0u) != 0) )            \
+                 (d_log_wants(&d_log_code_##m##_##code,                        \
+                              0u) != 0) )                                      \
             {                                                                  \
                 const struct dj_desc_fact d_log_facts_[] = { __VA_ARGS__ };    \
                                                                                \
-                (void)d_log_emit(&d_log_code_##m##_##code, 0u, d_log_facts_,   \
+                (void)d_log_emit(&d_log_code_##m##_##code,                     \
+                                 0u,                                           \
+                                 d_log_facts_,                                 \
                                  (sizeof(d_log_facts_) /                       \
                                   sizeof(d_log_facts_[0])) - 1u);              \
             }                                                                  \
         }                                                                      \
         while (0)
 #elif !D_CFG_LOG_ENABLED
+    // D_LOG
+    //   macro: nothing, where the log is not built.
     #define D_LOG(m, ...)  do { } while (0)
 #endif
 D_ENV_PP_VARIADIC_QUIET_END
@@ -633,35 +833,59 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 4.  WRITERS
 //==============================================================================
 
-// 4.1
-// D_LOG_FORMAT_*
-//   constants: the built-in writers, log.format's values; also the bits of
+
+// 4.1    Formats and their choices
+//------------------------------------------------------------------------------
+//   the built-in writers are log.format's values, and the bits of
 // D_CFG_LOG_FORMATS, 1 << format.
+
+// D_LOG_FORMAT_TEXT
+//   constant: text, one line a record.
 #define D_LOG_FORMAT_TEXT  0u
+
+// D_LOG_FORMAT_JSON
+//   constant: JSON lines, with OpenTelemetry's data model's names.
 #define D_LOG_FORMAT_JSON  1u
+
+// D_LOG_FORMAT_OTLP
+//   constant: OTLP/JSON, an ExportLogsServiceRequest a line.
 #define D_LOG_FORMAT_OTLP  2u
 
-// D_LOG_OTLP_NAMES_*
-//   constants: what the OTLP writer writes a record's facts under,
-// log.otlp_names' values (the log's decision 92): each its own key; the
-// name its module's table gives it, else its key; or the name, else its key
-// under its module, "db.vendor.message". Only a record's own facts are
-// named; a fact within another keeps its key, in that one's list.
+//   what the otlp writer writes a record's facts under, log.otlp_names'
+// values (the log's decision 92). Only a record's own facts are named; a
+// fact within another keeps its key, in that one's list.
+
+// D_LOG_OTLP_NAMES_KEYS
+//   constant: each fact under its own key.
 #define D_LOG_OTLP_NAMES_KEYS    0u
+
+// D_LOG_OTLP_NAMES_OTEL
+//   constant: the name its module's table gives it, else its key.
 #define D_LOG_OTLP_NAMES_OTEL    1u
+
+// D_LOG_OTLP_NAMES_SCOPED
+//   constant: the name, else its key under its module, "db.vendor.message".
 #define D_LOG_OTLP_NAMES_SCOPED  2u
 
-// D_LOG_JSON_UTF8_*
-//   constants: what JSON lines and OTLP do with a text that isn't valid
-// UTF-8, log.json_utf8's values (the log's decision 52): as the stream says,
-// else the build; replace each invalid run with U+FFFD; or refuse the
-// record, which is then not written, is counted in d_log_failures, and
-// leaves the stream as it was. Text lines write the bytes as they are.
+//   what JSON lines and otlp do with a text that isn't valid UTF-8,
+// log.json_utf8's values (the log's decision 52). Text lines write the
+// bytes as they are.
+
+// D_LOG_JSON_UTF8_STREAM
+//   constant: as the stream says, else the build.
 #define D_LOG_JSON_UTF8_STREAM   0u
+
+// D_LOG_JSON_UTF8_REPLACE
+//   constant: each invalid run becomes U+FFFD.
 #define D_LOG_JSON_UTF8_REPLACE  1u
+
+// D_LOG_JSON_UTF8_REFUSE
+//   constant: the record is refused: not written, counted in d_log_failures,
+// and the stream left as it was.
 #define D_LOG_JSON_UTF8_REFUSE   2u
 
-// 4.2
+// 4.2    Settings
+//------------------------------------------------------------------------------
 // dj_log_settings
 //   struct: what the log's options say for a record, read once for it: what
 // a writer writes by.
@@ -686,7 +910,8 @@ struct dj_log_settings
     uint32_t    json_utf8;        // D_LOG_JSON_UTF8_*
 };
 
-// 4.3
+// 4.3    Entries
+//------------------------------------------------------------------------------
 // dj_log_entry
 //   struct: a record as a writer is given it.
 struct dj_log_entry
@@ -703,7 +928,8 @@ struct dj_log_entry
     const struct dj_log_settings*       settings;
 };
 
-// 4.4
+// 4.4    Writers
+//------------------------------------------------------------------------------
 // dj_log_writer
 //   struct: a writer's operations, each of which may be null; each returns
 // 0 to go on. begin and end bound a run of records (OTLP's batch); a record
@@ -720,16 +946,36 @@ struct dj_log_writer
 
 // 4.5    The built-in writers
 //------------------------------------------------------------------------------
-//   Each is null where D_CFG_LOG_FORMATS leaves it out. Their context is
+//   each is null where D_CFG_LOG_FORMATS leaves it out. Their context is
 // unused: pass null.
 
-// one line a record: time, level, code, body, then the facts as key=value
-const struct dj_log_writer* d_log_writer_text(void);
-// one JSON object a line, with OpenTelemetry's data model's names
-const struct dj_log_writer* d_log_writer_json(void);
-// one OTLP/JSON ExportLogsServiceRequest a line, as the specification's
-// JSON encoding has it: what a collector's file receiver reads
-const struct dj_log_writer* d_log_writer_otlp(void);
+/**
+ * @brief The text writer: one line a record: time, level, code, body, then the
+ *        facts as key=value.
+ *
+ * @return the writer; null where D_CFG_LOG_FORMATS leaves it out.
+ */
+const struct dj_log_writer*
+d_log_writer_text(void);
+
+/**
+ * @brief The JSON lines writer: one JSON object a line, with OpenTelemetry's
+ *        data model's names.
+ *
+ * @return the writer; null where D_CFG_LOG_FORMATS leaves it out.
+ */
+const struct dj_log_writer*
+d_log_writer_json(void);
+
+/**
+ * @brief The OTLP writer: one OTLP/JSON ExportLogsServiceRequest a line, as
+ *        the specification's JSON encoding has it: what a collector's file
+ *        receiver reads.
+ *
+ * @return the writer; null where D_CFG_LOG_FORMATS leaves it out.
+ */
+const struct dj_log_writer*
+d_log_writer_otlp(void);
 
 /**
  * @brief Writes a time as RFC 3339: UTC with "Z", or local with its offset,
@@ -739,14 +985,18 @@ const struct dj_log_writer* d_log_writer_otlp(void);
  * @param[in]     _time  ns since 1970, UTC.
  * @param[in]     _how   0 to 7.
  */
-void d_log_write_time(struct dj_ostream* _os,
-                      uint64_t           _time,
-                      uint32_t           _how);
+void
+d_log_write_time(
+    struct dj_ostream* _os,
+    uint64_t           _time,
+    uint32_t           _how
+);
 
 
 //==============================================================================
 // 5.  THE LOG
 //==============================================================================
+
 
 // 5.1    Setting up
 //------------------------------------------------------------------------------
@@ -761,47 +1011,120 @@ void d_log_write_time(struct dj_ostream* _os,
  * @return 0; -1 when the destination could not be opened, the log then
  *         writing to standard error.
  */
-int d_log_init(void);
+int
+d_log_init(void);
 
 /**
  * @brief Flushes the destination and ends the writer's run; closes a file
  *        the log opened.
  */
-void d_log_shutdown(void);
+void
+d_log_shutdown(void);
 
 // 5.2    The djin
 //------------------------------------------------------------------------------
-// D_LOG_VAR_*
-//   constants: the djin's variables, by their place among its declarations.
-#define D_LOG_VAR_LEVEL            0u
-#define D_LOG_VAR_LEVELS           1u
-#define D_LOG_VAR_FORMAT           2u
-#define D_LOG_VAR_DESTINATION      3u
-#define D_LOG_VAR_CODE_STYLE       4u
-#define D_LOG_VAR_FACTS_MAX        5u
-#define D_LOG_VAR_DEPTH_MAX        6u
-#define D_LOG_VAR_NESTING          7u
-#define D_LOG_VAR_GRADE_OK         8u   // .. D_LOG_VAR_GRADE_OK + 6, broken
-#define D_LOG_VAR_SEVERITY_NUMBER 15u
-#define D_LOG_VAR_SCOPE           16u
-#define D_LOG_VAR_RESOURCE        17u
-#define D_LOG_VAR_CONTEXT         18u
-#define D_LOG_VAR_OBSERVED_TIME   19u
-#define D_LOG_VAR_DROPPED_COUNT   20u
-#define D_LOG_VAR_TIME            21u
-#define D_LOG_VAR_JSON_INTEGERS   22u
+//   the djin's variables, by their place among its declarations.
+
+// D_LOG_VAR_LEVEL
+//   constant: log.level, the threshold.
+#define D_LOG_VAR_LEVEL  0u
+
+// D_LOG_VAR_LEVELS
+//   constant: log.levels, a program's levels as name=severity pairs.
+#define D_LOG_VAR_LEVELS  1u
+
+// D_LOG_VAR_FORMAT
+//   constant: log.format, the writer.
+#define D_LOG_VAR_FORMAT  2u
+
+// D_LOG_VAR_DESTINATION
+//   constant: log.destination, where records go.
+#define D_LOG_VAR_DESTINATION  3u
+
+// D_LOG_VAR_CODE_STYLE
+//   constant: log.code_style, a code by name, number or both.
+#define D_LOG_VAR_CODE_STYLE  4u
+
+// D_LOG_VAR_FACTS_MAX
+//   constant: log.facts_max, the facts a record keeps.
+#define D_LOG_VAR_FACTS_MAX  5u
+
+// D_LOG_VAR_DEPTH_MAX
+//   constant: log.depth_max, how deep a record's facts nest.
+#define D_LOG_VAR_DEPTH_MAX  6u
+
+// D_LOG_VAR_NESTING
+//   constant: log.nesting, nested facts nested or dotted.
+#define D_LOG_VAR_NESTING  7u
+
+// D_LOG_VAR_GRADE_OK
+//   constant: log.grade_ok, the first of the grades' seven levels, ok to
+// broken, in order.
+#define D_LOG_VAR_GRADE_OK  8u
+
+// D_LOG_VAR_SEVERITY_NUMBER
+//   constant: log.severity_number.
+#define D_LOG_VAR_SEVERITY_NUMBER  15u
+
+// D_LOG_VAR_SCOPE
+//   constant: log.scope, the module as the scope.
+#define D_LOG_VAR_SCOPE  16u
+
+// D_LOG_VAR_RESOURCE
+//   constant: log.resource.
+#define D_LOG_VAR_RESOURCE  17u
+
+// D_LOG_VAR_CONTEXT
+//   constant: log.context, trace and span ids.
+#define D_LOG_VAR_CONTEXT  18u
+
+// D_LOG_VAR_OBSERVED_TIME
+//   constant: log.observed_time.
+#define D_LOG_VAR_OBSERVED_TIME  19u
+
+// D_LOG_VAR_DROPPED_COUNT
+//   constant: log.dropped_count.
+#define D_LOG_VAR_DROPPED_COUNT  20u
+
+// D_LOG_VAR_TIME
+//   constant: log.time, the time's form.
+#define D_LOG_VAR_TIME  21u
+
+// D_LOG_VAR_JSON_INTEGERS
+//   constant: log.json_integers, numbers or strings.
+#define D_LOG_VAR_JSON_INTEGERS  22u
+
+// D_LOG_VAR_JSON_NONFINITE
+//   constant: log.json_nonfinite, null or strings.
 #define D_LOG_VAR_JSON_NONFINITE  23u
-#define D_LOG_VAR_SERVICE         24u
-#define D_LOG_VAR_REAL_DIGITS     25u
-#define D_LOG_VAR_OTLP_NAMES      26u
-#define D_LOG_VAR_JSON_UTF8       27u
-#define D_LOG_VARS                28u
+
+// D_LOG_VAR_SERVICE
+//   constant: log.service, the resource's service.name.
+#define D_LOG_VAR_SERVICE  24u
+
+// D_LOG_VAR_REAL_DIGITS
+//   constant: log.real_digits.
+#define D_LOG_VAR_REAL_DIGITS  25u
+
+// D_LOG_VAR_OTLP_NAMES
+//   constant: log.otlp_names.
+#define D_LOG_VAR_OTLP_NAMES  26u
+
+// D_LOG_VAR_JSON_UTF8
+//   constant: log.json_utf8.
+#define D_LOG_VAR_JSON_UTF8  27u
+
+// D_LOG_VARS
+//   constant: the number of the djin's variables.
+#define D_LOG_VARS  28u
 
 /**
- * @brief The log's djin: its frame, static, ready before the program runs;
- *        null where D_CFG_LOG_OPTIONS leaves it out.
+ * @brief The log's djin: its frame, static, ready before the program runs.
+ *
+ * @return the frame; null where D_CFG_LOG_OPTIONS leaves it out.
  */
-struct dj_option_env* d_log_djin(void);
+struct dj_option_env*
+d_log_djin(void);
 
 /**
  * @brief Registers the log's djin, so the registry's settings reach it.
@@ -813,8 +1136,10 @@ struct dj_option_env* d_log_djin(void);
  * @param[in,out] _registry  the registry; null for the program's.
  * @return as d_option_env_registry_add; INVALID_ARGUMENT without the djin.
  */
-struct dj_option_result d_log_register(
-                            struct dj_option_env_registry* _registry);
+struct dj_option_result
+d_log_register(
+    struct dj_option_env_registry* _registry
+);
 
 /**
  * @brief What the options say for a module's records.
@@ -822,16 +1147,24 @@ struct dj_option_result d_log_register(
  * @param[out] _settings  the settings.
  * @param[in]  _module    the module, whose scope applies; null for none.
  */
-void d_log_settings(struct dj_log_settings*     _settings,
-                    const struct dj_log_module* _module);
+void
+d_log_settings(
+    struct dj_log_settings*     _settings,
+    const struct dj_log_module* _module
+);
 
 // 5.3    Destinations, writers and the clock
 //------------------------------------------------------------------------------
 /**
  * @brief Writes to a program's own stream instead of log.destination's,
- *        until set back with null. The stream is borrowed.
+ *        until set back with null.
+ *
+ * @param[in] _os  the stream, borrowed; null for log.destination's.
  */
-void d_log_set_stream(struct dj_ostream* _os);
+void
+d_log_set_stream(
+    struct dj_ostream* _os
+);
 
 /**
  * @brief Writes with a program's own writer instead of log.format's, until
@@ -841,9 +1174,15 @@ void d_log_set_stream(struct dj_ostream* _os);
  *       a record (d_ostream_utf8). A record is refused whole only by the
  *       log's own writers; a program's writer that writes invalid UTF-8
  *       under refuse fails the stream, as the stream's rule is.
+ *
+ * @param[in] _writer   the writer, borrowed; null for log.format's.
+ * @param[in] _context  passed to each of its operations.
  */
-void d_log_set_writer(const struct dj_log_writer* _writer,
-                      void*                       _context);
+void
+d_log_set_writer(
+    const struct dj_log_writer* _writer,
+    void*                       _context
+);
 
 // fn_log_clock
 //   function pointer: the time now, in ns since 1970, UTC.
@@ -852,9 +1191,15 @@ typedef uint64_t (*fn_log_clock)(void* _context);
 /**
  * @brief Takes the time from a program's own clock - a test fixes it -
  *        until set back with null.
+ *
+ * @param[in] _clock    the clock; null for the system's.
+ * @param[in] _context  passed to the clock.
  */
-void d_log_set_clock(fn_log_clock _clock,
-                     void*        _context);
+void
+d_log_set_clock(
+    fn_log_clock _clock,
+    void*        _context
+);
 
 
 D_EXTERN_C_END

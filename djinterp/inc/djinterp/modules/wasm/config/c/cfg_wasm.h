@@ -41,22 +41,16 @@
 * path:      /inc/djinterp/modules/wasm/config/c/cfg_wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_WASM_CFG_WASM_H
 #define DJINTERP_CONFIG_C_WASM_CFG_WASM_H 1
 
 // djinterp
-#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h"  // D_CFG_* helpers, user overrides
 
 
-// D_CFG_WASM_LIBC
-//   brief: the C library a module is built on. D_CFG_WASM_LIBC_OWN (0, the
-// default) is the small one in modules/wasm/c/libc, with the host as the only
-// system; D_CFG_WASM_LIBC_WASI (1) is wasi-sdk's libc and libc++, for C++
-// and for a host that speaks WASI. The kit's flags choose the library; this
-// says which, to djinterp's C.
 // D_CFG_WASM_LIBC_OWN
 //   constant: D_CFG_WASM_LIBC's value for the small library.
 #define D_CFG_WASM_LIBC_OWN  0
@@ -65,6 +59,12 @@
 //   constant: D_CFG_WASM_LIBC's value for wasi-sdk's libc.
 #define D_CFG_WASM_LIBC_WASI 1
 
+// D_CFG_WASM_LIBC
+//   brief: the C library a module is built on. D_CFG_WASM_LIBC_OWN (0, the
+// default) is the small one in modules/wasm/c/libc, with the host as the only
+// system; D_CFG_WASM_LIBC_WASI (1) is wasi-sdk's libc and libc++, for C++
+// and for a host that speaks WASI. The kit's flags choose the library; this
+// says which, to djinterp's C.
 #ifndef D_CFG_WASM_LIBC
 #   define D_CFG_WASM_LIBC D_CFG_WASM_LIBC_OWN
 #endif  // D_CFG_WASM_LIBC
@@ -74,12 +74,6 @@
 #   error "D_CFG_WASM_LIBC must be D_CFG_WASM_LIBC_OWN or D_CFG_WASM_LIBC_WASI"
 #endif
 
-// D_CFG_WASM_REALS
-//   brief: where a real becomes text, and text a real. D_CFG_WASM_REALS_C
-// (0, the default): in the small library, exactly, as glibc gives them.
-// D_CFG_WASM_REALS_HOST (1): through the host's gt_host_format_real and
-// gt_host_strtod, as modules built before did. The library's build takes it
-// with -D, as its internal.h reads it.
 // D_CFG_WASM_REALS_C
 //   constant: D_CFG_WASM_REALS's value for the small library's conversions.
 #define D_CFG_WASM_REALS_C    0
@@ -88,6 +82,12 @@
 //   constant: D_CFG_WASM_REALS's value for the host's conversions.
 #define D_CFG_WASM_REALS_HOST 1
 
+// D_CFG_WASM_REALS
+//   brief: where a real becomes text, and text a real. D_CFG_WASM_REALS_C
+// (0, the default): in the small library, exactly, as glibc gives them.
+// D_CFG_WASM_REALS_HOST (1): through the host's gt_host_format_real and
+// gt_host_strtod, as modules built before did. The library's build takes it
+// with -D, as its internal.h reads it.
 #ifndef D_CFG_WASM_REALS
 #   define D_CFG_WASM_REALS D_CFG_WASM_REALS_C
 #endif  // D_CFG_WASM_REALS

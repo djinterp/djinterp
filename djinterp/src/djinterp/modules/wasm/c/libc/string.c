@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/string.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include <string.h>  // corresponding header
@@ -458,7 +458,7 @@ strerror(
     int _errno
 )
 {
-    static char unknown[32];
+    static char unknown[32];  // filled before it is read
 
     for (size_t i = 0; i < sizeof(g_errors) / sizeof(g_errors[0]); ++i)
     {

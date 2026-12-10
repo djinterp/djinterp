@@ -81,7 +81,7 @@ bool tests_list_retire_defaults_the_tag_to_zero()
 
     std::uint64_t observed = 999;
     list.reclaim_if(
-        [&observed](const DReclaimList<int>::entry& _entry)
+        [&observed](const DReclaimList<int>::DEntry& _entry)
         {
             observed = _entry.tag;
             return true;
@@ -106,7 +106,7 @@ bool tests_list_retire_records_the_tag()
 
     std::uint64_t observed = 0;
     list.reclaim_if(
-        [&observed](const DReclaimList<int>::entry& _entry)
+        [&observed](const DReclaimList<int>::DEntry& _entry)
         {
             observed = _entry.tag;
             return true;
@@ -140,7 +140,7 @@ bool tests_list_retire_accepts_a_custom_deleter()
                 4);
 
     list.reclaim_if(
-        [&seen_tag](const DReclaimList<int>::entry& _entry)
+        [&seen_tag](const DReclaimList<int>::DEntry& _entry)
         {
             seen_tag = _entry.tag;
             return true;
@@ -261,7 +261,7 @@ tests_list_is_move_only
     holding the same raw pointers would double-free
   - it IS move-constructible, so a container can hold one by value and still
     be moved
-  This is the noncopyable base's contract, inherited rather than hand-written.
+  This is the DNoncopyable base's contract, inherited rather than hand-written.
 */
 bool tests_list_is_move_only()
 {
@@ -331,7 +331,7 @@ bool tests_list_entry_exposes_pointer_and_tag()
     std::uint64_t seen_tag = 0;
 
     list.reclaim_if(
-        [&seen_ptr, &seen_tag](const DReclaimList<int>::entry& _entry)
+        [&seen_ptr, &seen_tag](const DReclaimList<int>::DEntry& _entry)
         {
             seen_ptr = _entry.ptr;
             seen_tag = _entry.tag;

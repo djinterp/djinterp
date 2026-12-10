@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_key.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // corresponding header
 // std
@@ -22,13 +22,13 @@
 #include <stdlib.h>   // arc4random_buf where it exists
 #include <string.h>   // memchr, memcpy
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes
-#include "../../../../../../inc/djinterp/modules/net/env/ssh/env_ssh.h" // D_ENV_SSH_RANDOM_*
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
+#include "../../../../../../inc/djinterp/modules/net/env/ssh/env_ssh.h"  // D_ENV_SSH_RANDOM_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_encode
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_compute
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // dj_ssh_reader
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_reader
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
@@ -161,12 +161,18 @@ d_ssh_fingerprint(
 
 #if (D_ENV_SSH_RANDOM_SOURCE == D_ENV_SSH_RANDOM_GETRANDOM)
 
-/*
-d_ssh_internal_random_fill
-  File-local: getrandom, retried across signals and short reads. Flag 0 draws
-from the kernel's CSPRNG and blocks only until it is first seeded.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Fills a buffer from the system's secure random source: getrandom.
+ *
+ * @param[out] _buffer  filled with random bytes.
+ * @param[in]  _size    how many.
+ * @return D_SSH_OK, or D_SSH_ERROR_TRANSPORT when getrandom fails.
+ *
+ * File-local: getrandom, retried across signals and short reads. Flag 0 draws
+ * from the kernel's CSPRNG and blocks only until it is first seeded.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -199,12 +205,18 @@ d_ssh_internal_random_fill(
 
 #elif (D_ENV_SSH_RANDOM_SOURCE == D_ENV_SSH_RANDOM_ARC4RANDOM)
 
-/*
-d_ssh_internal_random_fill
-  File-local: arc4random_buf, which cannot fail on the platforms that select
-it.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Fills a buffer from the system's secure random source: arc4random_buf.
+ *
+ * @param[out] _buffer  filled with random bytes.
+ * @param[in]  _size    how many.
+ * @return D_SSH_OK; it cannot fail.
+ *
+ * File-local: arc4random_buf, which cannot fail on the platforms that select
+ * it.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -218,12 +230,19 @@ d_ssh_internal_random_fill(
 
 #elif (D_ENV_SSH_RANDOM_SOURCE == D_ENV_SSH_RANDOM_BCRYPT)
 
-/*
-d_ssh_internal_random_fill
-  File-local: CNG's system-preferred RNG, in pieces no longer than a ULONG
-can count.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Fills a buffer from the system's secure random source: CNG's preferred
+ *        RNG.
+ *
+ * @param[out] _buffer  filled with random bytes.
+ * @param[in]  _size    how many.
+ * @return D_SSH_OK, or D_SSH_ERROR_TRANSPORT when CNG fails.
+ *
+ * File-local: CNG's system-preferred RNG, in pieces no longer than a ULONG can
+ * count.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -257,12 +276,19 @@ d_ssh_internal_random_fill(
 
 #elif (D_ENV_SSH_RANDOM_SOURCE == D_ENV_SSH_RANDOM_DEV_URANDOM)
 
-/*
-d_ssh_internal_random_fill
-  File-local: reads /dev/urandom, the last resort on POSIX-like systems with
-no dedicated call.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Fills a buffer from the system's secure random source: /dev/urandom.
+ *
+ * @param[out] _buffer  filled with random bytes.
+ * @param[in]  _size    how many.
+ * @return D_SSH_OK, or D_SSH_ERROR_TRANSPORT when /dev/urandom cannot be
+ *         opened, read whole, or closed.
+ *
+ * File-local: reads /dev/urandom, the last resort on POSIX-like systems with no
+ * dedicated call.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -288,11 +314,17 @@ d_ssh_internal_random_fill(
 
 #else
 
-/*
-d_ssh_internal_random_fill
-  File-local: no secure source is known here, and nothing weaker will do.
-*/
-D_STATIC enum dj_ssh_error
+/**
+ * @brief Fills a buffer from the system's secure random source: here, none.
+ *
+ * @param[out] _buffer  filled with random bytes.
+ * @param[in]  _size    how many.
+ * @return D_SSH_ERROR_UNSUPPORTED, always.
+ *
+ * File-local: no secure source is known here, and nothing weaker will do.
+ */
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size

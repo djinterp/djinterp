@@ -96,8 +96,8 @@ bool tests_classification_signature_fields()
 
     // a concrete cross-check on the atomic row
     using at_c = DContainerConcurrencyClass<DTagAtomic>;
-    D_CS_CHECK(at_c::write_progress == concurrency_progress::lock_free);
-    D_CS_CHECK(at_c::reclamation    == reclamation_obligation::none);
+    D_CS_CHECK(at_c::write_progress == DConcurrencyProgress::lock_free);
+    D_CS_CHECK(at_c::reclamation    == DReclamationObligation::none);
     return true;
 }
 

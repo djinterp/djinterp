@@ -1,25 +1,24 @@
 /*******************************************************************************
 * djinterp [c][event]                                       event_table_common.h
 *
-* The erased store - the shared C core (tier 0):
-*   Type-erased handler storage: the realization of erasure. The table maps
-* each key kappa(e) to an insertion-ordered WORD of handler entries, and
-* carries the mask m that switches individual letters on and off without
-* removing them. It provides bind, unbind, enable, disable, lookup, ordered
-* iteration, statistics, pointwise merge, and clearing.
+*   The erased store - the shared C core (tier 0): type-erased handler storage:
+* the realization of erasure. The table maps each key kappa(e) to an
+* insertion-ordered word of handler entries, and carries the mask m that
+* switches individual letters on and off without removing them. It provides
+* bind, unbind, enable, disable, lookup, ordered iteration, statistics,
+* pointwise merge, and clearing.
 *
-*   This replaces the pre-core C hash table AND backs the C++ DEventTable. The
-* two were not the same object: the C table was a MAP (insert replaced the
+*   This replaces the pre-core C hash table and backs the C++ DEventTable. The
+* two were not the same object: the C table was a map (insert replaced the
 * listener bound to a key, so multiplicity was 1) while the C++ table was an
-* ordered MULTIMAP (bind appended a letter to a word). The word is the object
+* ordered multimap (bind appended a letter to a word). The word is the object
 * the note defines, so the word is what the core provides; the C map behaviour
 * is not recoverable from it and is not preserved. Call sites that relied on
 * rebinding a key to replace its handler must now unbind first.
 *
-* STORAGE MODEL:
-*   Entries live in one flat arena and chain by 32-bit INDEX, not by pointer,
-* so a table is relocatable, memcpy-able, and fwrite-able (AGENT_README.md
-* section 8). Two forms are provided:
+*   Storage model: entries live in one flat arena and chain by 32-bit index, not
+* by pointer, so a table is relocatable, memcpy-able, and fwrite-able
+* (AGENT_README.md section 8). Two forms are provided:
 *     fixed     - caller supplies the arena and bucket arrays; no allocation,
 *                  so the whole module is usable before the C container
 *                  substrate exists.
@@ -27,8 +26,8 @@
 *   Both satisfy the same contract; only D_EVENT_ERR_CAPACITY distinguishes
 * them, and only when the fixed form is full.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   erasure  kappa : T_e -> K   - the key stored on each entry
+*   Formal correspondence ("Definition of an Event"): erasure  kappa : T_e -> K
+* - the key stored on each entry
 *   word     rho_e              - the per-key chain, in bind order
 *   mask     m : L -> {on,off}  - dj_event_entry::enabled
 *   bind / unbind               - d_event_table_bind / _unbind
@@ -39,53 +38,68 @@
 *                                  selected by its own key, because bind and
 *                                  dispatch key by the same kappa
 *
-* PORTABLE ACROSS:
-*   C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23, C++26
+*   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
+* C++26
+*
+* HOW TO USE
+* ----------
+*   Include event.h rather than this header. The table stores each key's word of
+* handlers, with their masks, fixed over caller storage or allocating.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs of cfg_event_table.h - allocation, the default capacities, the
+* rehash policy and the optional operations - each described where it is
+* defined.
 *
 *
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  RESOLVED CONFIGURATION
+1.  RESOLVED CONFIGURATION
     ----------------------
-1.  THE ENTRY (one letter of a word)
-    --------------------------------
-2.  THE TABLE
+2.  THE ENTRY, ONE LETTER OF A WORD
+    -------------------------------
+3.  THE TABLE
     ---------
-3.  CREATION AND DESTRUCTION
+4.  CREATION AND DESTRUCTION
     ------------------------
-4.  BIND AND UNBIND
+5.  BIND AND UNBIND
     ---------------
-5.  THE MASK
+6.  THE MASK
     --------
-6.  WORD ACCESS
+7.  WORD ACCESS
     -----------
-7.  COUNTS AND ORDERED ITERATION
+8.  COUNTS AND ORDERED ITERATION
     ----------------------------
-8.  MERGE
+9.  MERGE
     -----
-9.  STATISTICS AND MAINTENANCE
-    --------------------------
-10. LAYOUT ASSERTIONS
-    -----------------
+10.  STATISTICS AND MAINTENANCE
+     --------------------------
+11.  LAYOUT ASSERTIONS
+     -----------------
 */
 
 #ifndef DJINTERP_C_EVENT_TABLE_COMMON_H
 #define DJINTERP_C_EVENT_TABLE_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
-#include "../djinterp.h"
-#include "../../config/c/event/cfg_event_table.h"
-#include "./event_common.h"
-#include "./event_handler_common.h"
+#include "../djinterp.h"                           // framework root
+#include "../../config/c/event/cfg_event_table.h"  // the table's knobs
+#include "./event_common.h"                        // keys, payloads, verdicts
+#include "./event_handler_common.h"                // dj_event_step
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
@@ -101,25 +115,32 @@ D_EXTERN_C_BEGIN
 
 
 //==============================================================================
-// 0.  RESOLVED CONFIGURATION
+// 1.  RESOLVED CONFIGURATION
 //==============================================================================
-//   Reads only. Every value below is resolved in cfg_event_table.h; this
+//   reads only. Every value below is resolved in cfg_event_table.h; this
 // header re-publishes them under the module's own names so that call sites
 // read as intent rather than as plumbing.
 
-// D_EVENT_TABLE_DEFAULT_CAPACITY / D_EVENT_TABLE_DEFAULT_BUCKETS
-//   constant: the capacities an allocating table falls back to when given 0.
+
+// D_EVENT_TABLE_DEFAULT_CAPACITY
+//   constant: the entries an allocating table falls back to when given 0.
 #define D_EVENT_TABLE_DEFAULT_CAPACITY                                        \
     ((size_t)D_INTERNAL_EVENT_TABLE_DEFAULT_CAPACITY)
+
+// D_EVENT_TABLE_DEFAULT_BUCKETS
+//   constant: the buckets an allocating table falls back to when given 0.
 #define D_EVENT_TABLE_DEFAULT_BUCKETS                                         \
     ((size_t)D_INTERNAL_EVENT_TABLE_DEFAULT_BUCKETS)
 
-// D_EVENT_TABLE_LOAD_FACTOR_NUM / _DEN
-//   constant: the rehash threshold as an exact rational, so that both
-// languages take the decision at the same entry count. A double literal would
-// make the threshold depend on rounding, and a rehash that fires at a
-// different moment in C than in C++ changes iteration order.
+// D_EVENT_TABLE_LOAD_FACTOR_NUM
+//   constant: the rehash threshold's numerator. The threshold is an exact
+// rational, so that both languages take the decision at the same entry
+// count: a double literal would make it depend on rounding, and a rehash that
+// fires at a different moment in C than in C++ changes iteration order.
 #define D_EVENT_TABLE_LOAD_FACTOR_NUM   D_INTERNAL_EVENT_TABLE_LOAD_NUM
+
+// D_EVENT_TABLE_LOAD_FACTOR_DEN
+//   constant: the rehash threshold's denominator.
 #define D_EVENT_TABLE_LOAD_FACTOR_DEN   D_INTERNAL_EVENT_TABLE_LOAD_DEN
 
 // D_EVENT_TABLE_GROWTH_FACTOR
@@ -128,8 +149,9 @@ D_EXTERN_C_BEGIN
 
 
 //==============================================================================
-// 1.  THE ENTRY (one letter of a word)
+// 2.  THE ENTRY, ONE LETTER OF A WORD
 //==============================================================================
+
 
 // dj_event_entry
 //   struct: one bound handler. `next` is the index of the following entry in
@@ -150,8 +172,9 @@ struct dj_event_entry
 
 
 //==============================================================================
-// 2.  THE TABLE
+// 3.  THE TABLE
 //==============================================================================
+
 
 // D_EVENT_TABLE_FLAG_OWNS_STORAGE
 //   constant: set when the table allocated its own arena and must free it.
@@ -209,17 +232,31 @@ struct dj_event_table_stats
 
 
 //==============================================================================
-// 3.  CREATION AND DESTRUCTION
+// 4.  CREATION AND DESTRUCTION
 //==============================================================================
 
-// d_event_table_init_fixed
-//   function: initializes a table over caller-provided storage. No allocation
-// occurs and none ever will: the table is marked fixed and returns
-// D_EVENT_ERR_CAPACITY when the arena fills.
-//   `_entries` must hold `_capacity` entries; `_bucket_head` and
-// `_bucket_tail` must each hold `_bucket_count` indices.
-// returns: D_EVENT_OK, or D_EVENT_ERR_NULL on a missing argument.
-int d_event_table_init_fixed(
+
+/**
+ * @brief Initializes a table over caller-provided storage.
+ *
+ * @note No allocation occurs and none ever will: the table is marked fixed and
+ *       returns D_EVENT_ERR_CAPACITY when the arena fills.
+ * @note `_entries` must hold `_capacity` entries; `_bucket_head` and
+ *       `_bucket_tail` must each hold `_bucket_count` indices.
+ *
+ * @param[in,out] _table         the table.
+ * @param[in,out] _entries       the entries' storage, the caller's.
+ * @param[in]     _capacity      the entries _entries holds.
+ * @param[in,out] _bucket_head   each bucket's first entry, the caller's
+ *                               storage.
+ * @param[in,out] _bucket_tail   each bucket's last entry, the caller's
+ *                               storage.
+ * @param[in]     _bucket_count  the buckets _bucket_head and _bucket_tail
+ *                               hold.
+ * @return D_EVENT_OK, or D_EVENT_ERR_NULL on a missing argument.
+ */
+int
+d_event_table_init_fixed(
     struct dj_event_table* _table,
     struct dj_event_entry* _entries,
     size_t                 _capacity,
@@ -230,12 +267,19 @@ int d_event_table_init_fixed(
 
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
 
-// d_event_table_init
-//   function: initializes an allocating table with the given capacities. A
-// zero argument selects the corresponding D_EVENT_TABLE_DEFAULT_*; the bucket
-// count is rounded up to the next prime.
-// returns: D_EVENT_OK, or D_EVENT_ERR_ALLOC / D_EVENT_ERR_NULL.
-int d_event_table_init(
+/**
+ * @brief Initializes an allocating table with the given capacities.
+ *
+ * @note A zero argument selects the corresponding D_EVENT_TABLE_DEFAULT_*; the
+ *       bucket count is rounded up to the next prime.
+ *
+ * @param[in,out] _table         the table.
+ * @param[in]     _capacity      the entries it holds; 0 for the default.
+ * @param[in]     _bucket_count  the buckets; 0 for the default.
+ * @return D_EVENT_OK, or D_EVENT_ERR_ALLOC / D_EVENT_ERR_NULL.
+ */
+int
+d_event_table_init(
     struct dj_event_table* _table,
     size_t                 _capacity,
     size_t                 _bucket_count
@@ -243,45 +287,72 @@ int d_event_table_init(
 
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
-// d_event_table_dispose
-//   function: releases every entry's state through its state_free hook and,
-// if the table owns its storage, frees the arena. Safe on a zeroed table and
-// safe to call twice.
-void d_event_table_dispose(
+/**
+ * @brief Releases every entry's state through its state_free hook and, if the
+ *        table owns its storage, frees the arena.
+ *
+ * @note Safe on a zeroed table and safe to call twice.
+ *
+ * @param[in,out] _table  the table.
+ */
+void
+d_event_table_dispose(
     struct dj_event_table* _table
 );
 
-// d_event_table_clear
-//   function: removes every entry, running each state_free hook, and returns
-// the table to the empty state. Storage and capacity are retained.
-//   The empty table is the identity of merge.
-void d_event_table_clear(
+/**
+ * @brief Removes every entry, running each state_free hook, and returns the
+ *        table to the empty state.
+ *
+ * @note Storage and capacity are retained.
+ * @note The empty table is the identity of merge.
+ *
+ * @param[in,out] _table  the table.
+ */
+void
+d_event_table_clear(
     struct dj_event_table* _table
 );
 
-// d_event_table_clear_key
-//   function: removes every entry bound to one key.
-// returns: the number of entries removed.
-size_t d_event_table_clear_key(
+/**
+ * @brief Removes every entry bound to one key.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _key    the event's key.
+ * @return the number of entries removed.
+ */
+size_t
+d_event_table_clear_key(
     struct dj_event_table* _table,
     dj_event_key           _key
 );
 
 
 //==============================================================================
-// 4.  BIND AND UNBIND
+// 5.  BIND AND UNBIND
 //==============================================================================
 
-// d_event_table_bind
-//   function: appends a letter to the word for `_key`. The entry is enabled
-// on bind. `_state_free`, when non-NULL, is called on the step's state when
-// the entry is unbound, cleared, or the table is disposed - which is how the
-// C++ face gives the core ownership of a heap-promoted closure without adding
-// a member to its wrapper.
-//   `_id_out` may be NULL.
-// returns: D_EVENT_OK, D_EVENT_ERR_NULL, D_EVENT_ERR_CAPACITY (fixed arena
-// full), or D_EVENT_ERR_ALLOC.
-int d_event_table_bind(
+
+/**
+ * @brief Appends a letter to the word for `_key`.
+ *
+ * @note The entry is enabled on bind. `_state_free`, when non-NULL, is called
+ *       on the step's state when the entry is unbound, cleared, or the table
+ *       is disposed - which is how the C++ face gives the core ownership of a
+ *       heap-promoted closure without adding a member to its wrapper.
+ * @note `_id_out` may be NULL.
+ *
+ * @param[in,out] _table       the table.
+ * @param[in]     _key         the event's key.
+ * @param[in]     _step        the handler's step.
+ * @param[in]     _state_free  frees the step's state when the handler goes;
+ *                             null for none.
+ * @param[out]    _id_out      the handler's id; null when not wanted.
+ * @return D_EVENT_OK, D_EVENT_ERR_NULL, D_EVENT_ERR_CAPACITY (fixed arena
+ *         full), or D_EVENT_ERR_ALLOC.
+ */
+int
+d_event_table_bind(
     struct dj_event_table* _table,
     dj_event_key           _key,
     struct dj_event_step   _step,
@@ -289,134 +360,222 @@ int d_event_table_bind(
     dj_handler_id*         _id_out
 );
 
-// d_event_table_unbind
-//   function: removes the letter named by `_id` from whichever word holds it,
-// running its state_free hook.
-// returns: D_EVENT_OK or D_EVENT_ERR_NOT_FOUND.
-int d_event_table_unbind(
+/**
+ * @brief Removes the letter named by `_id` from whichever word holds it,
+ *        running its state_free hook.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _id     the handler's id.
+ * @return D_EVENT_OK or D_EVENT_ERR_NOT_FOUND.
+ */
+int
+d_event_table_unbind(
     struct dj_event_table* _table,
     dj_handler_id          _id
 );
 
 
 //==============================================================================
-// 5.  THE MASK
+// 6.  THE MASK
 //==============================================================================
 // A masked-off letter remains in the word and acts as skip during dispatch.
 // Because skip is the monoid unit, masking cannot change the verdict of a
 // word that would otherwise pass - which is the algebraic content of the
 // mask and the property its conformance test must assert.
 
-// d_event_table_enable
-//   function: flips the mask on for `_id`.
-// returns: D_EVENT_OK if the entry was found AND was previously disabled;
-// D_EVENT_ERR_STATE if it was found but already enabled;
-// D_EVENT_ERR_NOT_FOUND otherwise.
-//   The three-way result is deliberate: the pre-core C and C++ forms
-// disagreed here (C returned true for an already-enabled listener, C++
-// returned false), and reporting "already in that state" as either success or
-// absence loses information one of the two call sites needs.
-int d_event_table_enable(
+
+/**
+ * @brief Flips the mask on for `_id`.
+ *
+ * @note The three-way result is deliberate: the pre-core C and C++ forms
+ *       disagreed here (C returned true for an already-enabled listener, C++
+ *       returned false), and reporting "already in that state" as either
+ *       success or absence loses information one of the two call sites needs.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _id     the handler's id.
+ * @return D_EVENT_OK if the entry was found and was previously disabled;
+ *         D_EVENT_ERR_STATE if it was found but already enabled;
+ *         D_EVENT_ERR_NOT_FOUND otherwise.
+ */
+int
+d_event_table_enable(
     struct dj_event_table* _table,
     dj_handler_id          _id
 );
 
-// d_event_table_disable
-//   function: flips the mask off for `_id`. Result convention as for
-// d_event_table_enable.
-int d_event_table_disable(
+/**
+ * @brief Flips the mask off for `_id`.
+ *
+ * @note Result convention as for d_event_table_enable.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _id     the handler's id.
+ * @return D_EVENT_OK if the entry was found and was enabled; D_EVENT_ERR_STATE
+ *         if it was found but already disabled; D_EVENT_ERR_NOT_FOUND
+ *         otherwise.
+ */
+int
+d_event_table_disable(
     struct dj_event_table* _table,
     dj_handler_id          _id
 );
 
-// d_event_table_is_enabled
-//   function: true if the entry exists and its mask is on.
-bool d_event_table_is_enabled(
+/**
+ * @brief True if the entry exists and its mask is on.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _id     the handler's id.
+ * @return true when the entry exists and its mask is on.
+ */
+bool
+d_event_table_is_enabled(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 );
 
-// d_event_table_contains
-//   function: true if an entry with `_id` exists in any word.
-bool d_event_table_contains(
+/**
+ * @brief True if an entry with `_id` exists in any word.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _id     the handler's id.
+ * @return true when an entry with the id exists.
+ */
+bool
+d_event_table_contains(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 );
 
 
 //==============================================================================
-// 6.  WORD ACCESS
+// 7.  WORD ACCESS
 //==============================================================================
-// Access is by index rather than by pointer so that a bind occurring during
+// access is by index rather than by pointer so that a bind occurring during
 // iteration cannot invalidate a caller's cursor by reallocating the arena.
 
-// d_event_table_first
-//   function: index of the first entry of the word for `_key`, or
-// D_EVENT_INDEX_NONE if the word is empty.
-uint32_t d_event_table_first(
+
+/**
+ * @brief Index of the first entry of the word for `_key`, or
+ *        D_EVENT_INDEX_NONE if the word is empty.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _key    the event's key.
+ * @return the first entry's index; D_EVENT_INDEX_NONE for an empty word.
+ */
+uint32_t
+d_event_table_first(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 );
 
-// d_event_table_next
-//   function: index of the next entry of the same word after `_index`, or
-// D_EVENT_INDEX_NONE at the end. Entries of other keys sharing the bucket are
-// skipped.
-uint32_t d_event_table_next(
+/**
+ * @brief Index of the next entry of the same word after `_index`, or
+ *        D_EVENT_INDEX_NONE at the end.
+ *
+ * @note Entries of other keys sharing the bucket are skipped.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _key    the event's key.
+ * @param[in] _index  an entry's place in the table.
+ * @return the next entry's index; D_EVENT_INDEX_NONE at the end.
+ */
+uint32_t
+d_event_table_next(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
     uint32_t                     _index
 );
 
-// d_event_table_at
-//   function: the entry at `_index`, or NULL if the index is out of range or
-// names a free slot.
-const struct dj_event_entry* d_event_table_at(
+/**
+ * @brief The entry at `_index`, or NULL if the index is out of range or names
+ *        a free slot.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _index  an entry's place in the table.
+ * @return the entry; null for an index out of range or a free slot.
+ */
+const struct dj_event_entry*
+d_event_table_at(
     const struct dj_event_table* _table,
     uint32_t                     _index
 );
 
-// d_event_table_find
-//   function: the entry named by `_id`, or NULL.
-const struct dj_event_entry* d_event_table_find(
+/**
+ * @brief The entry named by `_id`, or NULL.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _id     the handler's id.
+ * @return the entry; null for none.
+ */
+const struct dj_event_entry*
+d_event_table_find(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 );
 
 
 //==============================================================================
-// 7.  COUNTS AND ORDERED ITERATION
+// 8.  COUNTS AND ORDERED ITERATION
 //==============================================================================
 
-// d_event_table_count
-//   function: total live entries across every word.
-size_t d_event_table_count(
+
+/**
+ * @brief Total live entries across every word.
+ *
+ * @param[in] _table  the table.
+ * @return the live entries.
+ */
+size_t
+d_event_table_count(
     const struct dj_event_table* _table
 );
 
-// d_event_table_enabled_count
-//   function: live entries whose mask is on.
-size_t d_event_table_enabled_count(
+/**
+ * @brief Live entries whose mask is on.
+ *
+ * @param[in] _table  the table.
+ * @return the live entries whose mask is on.
+ */
+size_t
+d_event_table_enabled_count(
     const struct dj_event_table* _table
 );
 
-// d_event_table_count_for
-//   function: length of the word for `_key`.
-size_t d_event_table_count_for(
+/**
+ * @brief Length of the word for `_key`.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _key    the event's key.
+ * @return the word's length.
+ */
+size_t
+d_event_table_count_for(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 );
 
-// d_event_table_has_entries_for
-//   function: true if the word for `_key` is non-empty.
-bool d_event_table_has_entries_for(
+/**
+ * @brief True if the word for `_key` is non-empty.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _key    the event's key.
+ * @return true when the word is not empty.
+ */
+bool
+d_event_table_has_entries_for(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 );
 
-// d_event_table_key_count
-//   function: number of distinct keys with a non-empty word.
-size_t d_event_table_key_count(
+/**
+ * @brief Number of distinct keys with a non-empty word.
+ *
+ * @param[in] _table  the table.
+ * @return the keys whose word is not empty.
+ */
+size_t
+d_event_table_key_count(
     const struct dj_event_table* _table
 );
 
@@ -426,25 +585,39 @@ size_t d_event_table_key_count(
 typedef bool (*fn_event_entry_visitor)(const struct dj_event_entry* _entry,
                                        void*                       _context);
 
-// d_event_table_for_each
-//   function: visits every live entry in ASCENDING HANDLER ID ORDER, i.e. in
-// global bind order.
-//   The ordering is not an incidental choice. Bucket order depends on the
-// hash and the capacity, so it differs between two tables holding the same
-// bindings and would make any dump non-comparable - and a dump that is not
-// comparable cannot serve the parity law. Bind order is the one total order
-// both languages agree on without coordination.
-// returns: the number of entries visited.
-size_t d_event_table_for_each(
+/**
+ * @brief Visits every live entry in ascending handler ID order, i.e.
+ *
+ * @note In global bind order.
+ * @note The ordering is not an incidental choice. Bucket order depends on the
+ *       hash and the capacity, so it differs between two tables holding the
+ *       same bindings and would make any dump non-comparable - and a dump that
+ *       is not comparable cannot serve the parity law. Bind order is the one
+ *       total order both languages agree on without coordination.
+ *
+ * @param[in] _table    the table.
+ * @param[in] _visitor  called with each entry.
+ * @param[in] _context  passed to the visitor.
+ * @return the number of entries visited.
+ */
+size_t
+d_event_table_for_each(
     const struct dj_event_table* _table,
     fn_event_entry_visitor       _visitor,
     void*                        _context
 );
 
-// d_event_table_for_each_key
-//   function: visits the word for one key, in word order.
-// returns: the number of entries visited.
-size_t d_event_table_for_each_key(
+/**
+ * @brief Visits the word for one key, in word order.
+ *
+ * @param[in] _table    the table.
+ * @param[in] _key      the event's key.
+ * @param[in] _visitor  called with each entry.
+ * @param[in] _context  passed to the visitor.
+ * @return the number of entries visited.
+ */
+size_t
+d_event_table_for_each_key(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
     fn_event_entry_visitor       _visitor,
@@ -453,25 +626,34 @@ size_t d_event_table_for_each_key(
 
 
 //==============================================================================
-// 8.  MERGE
+// 9.  MERGE
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_TABLE_MERGE == 1)
 
-// d_event_table_merge
-//   function: appends every entry of `_other` into `_table`, key by key, with
-// this table's entries first - the pointwise concatenation rho (+) rho'. The
-// merged entries receive FRESH ids from this table's id space, so ids from
-// `_other` do not survive; the mask travels with each letter.
-//   The merged entries borrow their state: `state_free` is NOT copied, since
-// two tables must not both own one state block. `_other` remains valid and
-// unchanged.
-//   `_merged_out` may be NULL.
-// returns: D_EVENT_OK, D_EVENT_ERR_NULL, or D_EVENT_ERR_CAPACITY. On
-// D_EVENT_ERR_CAPACITY the merge is PARTIAL and `_merged_out` reports how far
-// it got; merge is not transactional, because rolling back would require the
-// allocation the fixed form exists to avoid.
-int d_event_table_merge(
+/**
+ * @brief Appends every entry of `_other` into `_table`, key by key, with this
+ *        table's entries first - the pointwise concatenation rho (+) rho'.
+ *
+ * @note The merged entries receive fresh ids from this table's id space, so
+ *       ids from `_other` do not survive; the mask travels with each letter.
+ * @note The merged entries borrow their state: `state_free` is not copied,
+ *       since two tables must not both own one state block. `_other` remains
+ *       valid and unchanged.
+ * @note `_merged_out` may be NULL.
+ *
+ * @param[in,out] _table       the table.
+ * @param[in]     _other       the one merged in, left as it was.
+ * @param[out]    _merged_out  how many entries were merged; null when not
+ *                             wanted.
+ * @return D_EVENT_OK, D_EVENT_ERR_NULL, or D_EVENT_ERR_CAPACITY. On
+ *         D_EVENT_ERR_CAPACITY the merge is partial and `_merged_out` reports
+ *         how far it got; merge is not transactional, because rolling back
+ *         would require the allocation the fixed form exists to avoid.
+ */
+int
+d_event_table_merge(
     struct dj_event_table*       _table,
     const struct dj_event_table* _other,
     size_t*                      _merged_out
@@ -482,63 +664,98 @@ int d_event_table_merge(
 
 
 //==============================================================================
-// 9.  STATISTICS AND MAINTENANCE
+// 10.  STATISTICS AND MAINTENANCE
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_TABLE_STATS == 1)
 
-// d_event_table_get_stats
-//   function: computes a metrics snapshot. Safe on a zeroed table, which
-// yields an all-zero record.
-struct dj_event_table_stats d_event_table_get_stats(
+/**
+ * @brief Computes a metrics snapshot.
+ *
+ * @note Safe on a zeroed table, which yields an all-zero record.
+ *
+ * @param[in] _table  the table.
+ * @return the snapshot.
+ */
+struct dj_event_table_stats
+d_event_table_get_stats(
     const struct dj_event_table* _table
 );
 
 #endif  // D_INTERNAL_EVENT_TABLE_STATS
 
-// d_event_table_load_factor
-//   function: live entries divided by bucket count; 0.0 when there are no
-// buckets.
-//   NOT gated on D_CFG_EVENT_TABLE_STATS: the load factor is what the rehash
-// policy tests, not something it reports, so a build with instrumentation
-// compiled out still needs it.
-double d_event_table_load_factor(
+/**
+ * @brief Live entries divided by bucket count.
+ *
+ * @note 0.0 when there are no buckets.
+ * @note Not gated on D_CFG_EVENT_TABLE_STATS: the load factor is what the
+ *       rehash policy tests, not something it reports, so a build with
+ *       instrumentation compiled out still needs it.
+ *
+ * @param[in] _table  the table.
+ * @return the live entries over the buckets; 0.0 without buckets.
+ */
+double
+d_event_table_load_factor(
     const struct dj_event_table* _table
 );
 
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
 
-// d_event_table_rehash
-//   function: rebuilds the bucket arrays at `_bucket_count` buckets, rounded
-// up to the next prime. Word order is preserved. A no-op on a fixed table,
-// which returns D_EVENT_ERR_STATE.
-// returns: D_EVENT_OK, D_EVENT_ERR_ALLOC, or D_EVENT_ERR_STATE.
-int d_event_table_rehash(
+/**
+ * @brief Rebuilds the bucket arrays at `_bucket_count` buckets, rounded up to
+ *        the next prime.
+ *
+ * @note Word order is preserved. A no-op on a fixed table, which returns
+ *       D_EVENT_ERR_STATE.
+ *
+ * @param[in,out] _table         the table.
+ * @param[in]     _bucket_count  the buckets to have.
+ * @return D_EVENT_OK, D_EVENT_ERR_ALLOC, or D_EVENT_ERR_STATE.
+ */
+int
+d_event_table_rehash(
     struct dj_event_table* _table,
     size_t                 _bucket_count
 );
 
-// d_event_table_reserve
-//   function: grows the entry arena to hold at least `_capacity` entries.
-// A no-op on a fixed table, which returns D_EVENT_ERR_STATE.
-int d_event_table_reserve(
+/**
+ * @brief Grows the entry arena to hold at least `_capacity` entries.
+ *
+ * @note A no-op on a fixed table, which returns D_EVENT_ERR_STATE.
+ *
+ * @param[in,out] _table     the table.
+ * @param[in]     _capacity  the entries it must hold.
+ * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null table; D_EVENT_ERR_STATE on
+ *         a fixed table; D_EVENT_ERR_CAPACITY past the index range;
+ *         D_EVENT_ERR_ALLOC when it cannot grow.
+ */
+int
+d_event_table_reserve(
     struct dj_event_table* _table,
     size_t                 _capacity
 );
 
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
-// d_event_table_footprint
-//   function: the table's total byte footprint including owned storage -
-// the runtime `sizeof` that goals section 4 requires of every type.
-size_t d_event_table_footprint(
+/**
+ * @brief The table's total byte footprint including owned storage - the
+ *        runtime `sizeof` that goals section 4 requires of every type.
+ *
+ * @param[in] _table  the table.
+ * @return the bytes, owned storage included.
+ */
+size_t
+d_event_table_footprint(
     const struct dj_event_table* _table
 );
 
 
 //==============================================================================
-// 10. LAYOUT ASSERTIONS
+// 11.  LAYOUT ASSERTIONS
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
@@ -550,18 +767,22 @@ size_t d_event_table_footprint(
     D_STATIC_ASSERT(sizeof(struct dj_event_table_stats) == 64,
                     "dj_event_table_stats layout drift");
 #endif
-    D_STATIC_ASSERT(offsetof(struct dj_event_entry, step) == 16,
+    D_STATIC_ASSERT(offsetof(struct dj_event_entry,
+                             step) == 16,
                     "dj_event_entry field drift");
-    D_STATIC_ASSERT(offsetof(struct dj_event_table, count) == 40,
+    D_STATIC_ASSERT(offsetof(struct dj_event_table,
+                             count) == 40,
                     "dj_event_table field drift");
 
 #endif  // D_INTERNAL_EVENT_ASSERT_SIZES
 
 #if (D_INTERNAL_EVENT_ASSERT_LAYOUT == 1)
 
-D_STATIC_ASSERT(offsetof(struct dj_event_entry, id) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_entry,
+                         id) == 0,
                 "dj_event_entry field drift");
-D_STATIC_ASSERT(offsetof(struct dj_event_table, entries) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_table,
+                         entries) == 0,
                 "dj_event_table field drift");
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT

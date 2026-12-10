@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/option/option_env_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -52,7 +52,8 @@
  * So a value read from the environment cannot move a terminal's cursor or
  * retitle its window.
  */
-static void
+static
+void
 d_internal_option_env_report_text(
     struct dj_ostream* _os,
     const char*        _text,
@@ -95,7 +96,8 @@ d_internal_option_env_report_text(
  * @param[in,out] _os    the stream.
  * @param[in]     _text  the text; nothing is written for null.
  */
-static void
+static
+void
 d_internal_option_env_report_cstr(
     struct dj_ostream* _os,
     const char*        _text
@@ -120,7 +122,8 @@ d_internal_option_env_report_cstr(
  * The reason's stock words stand in when the name has no first part, or one no
  * djin's name can be.
  */
-static void
+static
+void
 d_internal_option_env_report_djin(
     struct dj_ostream* _os,
     const char*        _setting
@@ -157,7 +160,8 @@ d_internal_option_env_report_djin(
  * @param[in]     _first  written before the first name.
  * @param[in]     _next   written before each later one.
  */
-static void
+static
+void
 d_internal_option_env_report_names(
     struct dj_ostream*              _os,
     const struct dj_option_env_var* _decl,
@@ -184,7 +188,8 @@ d_internal_option_env_report_names(
  * @param[in]     _report  the report.
  * @param[in]     _decl    the row it names.
  */
-static void
+static
+void
 d_internal_option_env_report_why(
     struct dj_ostream*                 _os,
     const struct dj_option_env_report* _report,
@@ -271,7 +276,8 @@ d_internal_option_env_report_why(
  * @param[in,out] _os      the stream.
  * @param[in]     _report  the report.
  */
-static void
+static
+void
 d_internal_option_env_report_line(
     struct dj_ostream*                 _os,
     const struct dj_option_env_report* _report

@@ -4,8 +4,10 @@
 #
 #  Leaf for the SFTP client's C++ face (modules/net/cpp/sftp), at C++98
 # and C++20 (cpp_net_tests.cmake):
-#    - cpp_net_sftp_tests: sftp::client over the in-process server of
-#      the C layer; libssh2 is linked where CMake finds it.
+#    - cpp_net_sftp_tests: sftp::client over a stream that fails, and
+#      against OpenSSH's sftp-server, run as a child; where it is not
+#      installed, that test is skipped. libssh2 is linked where CMake
+#      finds it.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================

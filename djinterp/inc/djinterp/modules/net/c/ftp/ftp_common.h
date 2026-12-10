@@ -8,11 +8,27 @@
 * return spans (dj_pack_text) into caller memory, and writers fill caller
 * buffers, leaving them unchanged on failure.
 *
+* HOW TO USE
+* ----------
+*   Included by each FTP module, for the ports, dj_ftp_buffer and dj_ftp_error.
+* A writer's buffer is set up once:
+*     char storage[512];
+*     struct dj_ftp_buffer b;
+*     d_ftp_buffer_init(&b, storage, sizeof(storage));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -39,16 +55,16 @@ TABLE OF CONTENTS
     2.  Errors
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_COMMON_H
-#define DJINTERP_C_NET_FTP_FTP_COMMON_H 1
+#ifndef DJINTERP_C_NET_FTP_COMMON_H
+#define DJINTERP_C_NET_FTP_COMMON_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "../codec/codec_line.h"       // d_net_line_next, for listings
-#include "../net_common.h"             // dj_net_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "../codec/codec_line.h"             // d_net_line_next, for listings
+#include "../net_common.h"                   // dj_net_error
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -190,7 +206,8 @@ enum dj_ftp_error
  *                       rejects.
  * @param[in]  _capacity the size of `_storage` in bytes.
  */
-void d_ftp_buffer_init(
+void
+d_ftp_buffer_init(
     struct dj_ftp_buffer* _buffer,
     char*                 _storage,
     size_t                _capacity
@@ -204,9 +221,11 @@ void d_ftp_buffer_init(
  * @param[in] _error the error.
  * @return the description; never NULL.
  */
-const char* d_ftp_error_string(
+const char*
+d_ftp_error_string(
     enum dj_ftp_error _error
 );
+
 /**
  * @brief Maps an error onto dj_net_error, by the rules net.h gives with it.
  *
@@ -214,9 +233,11 @@ const char* d_ftp_error_string(
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-enum dj_net_error d_ftp_error_to_net(
+enum dj_net_error
+d_ftp_error_to_net(
     enum dj_ftp_error _error
 );
+
 /**
  * @brief Gives the error a connection's dj_net_error is here, by net.h's
  *        rules the other way.
@@ -233,7 +254,8 @@ enum dj_net_error d_ftp_error_to_net(
  * @param[in] _error the connection's error.
  * @return the FTP error it is.
  */
-enum dj_ftp_error d_ftp_error_from_net(
+enum dj_ftp_error
+d_ftp_error_from_net(
     enum dj_net_error _error
 );
 
@@ -241,4 +263,4 @@ enum dj_ftp_error d_ftp_error_from_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_COMMON_H
+#endif  // DJINTERP_C_NET_FTP_COMMON_H

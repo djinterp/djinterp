@@ -1,47 +1,80 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            sort_common.h
 *
-*   The C sort subsystem's shared base.
-* Everything here is vocabulary the algorithms have in common: how an ordering
+* The C sort subsystem's shared base.
+*   Everything here is vocabulary the algorithms have in common: how an ordering
 * is expressed, how a call reports failure, and how one element is reached and
-* compared.  No algorithm lives here, and nothing here knows which algorithms
+* compared. No algorithm lives here, and nothing here knows which algorithms
 * exist.
 *
-*   DIRECTION IS A PARAMETER, NOT A PROPERTY OF THE ORDERING.
-* A comparator answers "how do these two relate"; ascending or descending is
-* the caller's question about a particular call.  Keeping them separate means
-* one comparator serves both directions without being copied or rebuilt, and
-* d_sort_precedes applies the direction once, by exchanging its operands, so no
-* algorithm needs a second code path for descending.
+*   Direction is A parameter, not A property of the ordering. A comparator
+* answers "how do these two relate"; ascending or descending is the caller's
+* question about a particular call. Keeping them separate means one comparator
+* serves both directions without being copied or rebuilt, and d_sort_precedes
+* applies the direction once, by exchanging its operands, so no algorithm needs
+* a second code path for descending.
 *
-*   THREE-WAY, NOT A PREDICATE.
-* dj_sort_compare_fn is identical in signature to the framework's
-* fn_function_comparator (functional/functional_common.h), so a comparator
-* written for either is accepted by the other.  When the functional layer is in
-* the build this typedef should become an alias for it; it is spelled out here
-* so the sort subsystem builds standalone.
+*   Three-way, not A predicate. Dj_sort_compare_fn is identical in signature to
+* the framework's fn_function_comparator (functional/functional_common.h), so a
+* comparator written for either is accepted by the other. When the functional
+* layer is in the build this typedef should become an alias for it; it is
+* spelled out here so the sort subsystem builds standalone.
 *
-*   NOTHING IS ALLOCATED, BY ANYONE.
-* No function in the C sort subsystem calls malloc.  In-place algorithms need
-* no storage beyond an exchange temporary, which lives on the stack; an
-* algorithm needing scratch takes the buffer from its caller and reports
-* D_SORT_STATUS_BUFFER_TOO_SMALL rather than allocating one.
+*   Nothing is allocated, by anyone. No function in the C sort subsystem calls
+* malloc. In-place algorithms need no storage beyond an exchange temporary,
+* which lives on the stack; an algorithm needing scratch takes the buffer from
+* its caller and reports D_SORT_STATUS_BUFFER_TOO_SMALL rather than allocating
+* one.
+*
+* HOW TO USE
+* ----------
+*   Make an ordering with d_sort_comparator_make(compare, context) and pass it,
+* with a direction, to any driver: d_bubble_sort, d_insertion_sort,
+* d_selection_sort or d_merge_sort. d_sort_verify checks a request the way every
+* driver does first, and d_sort_is_sorted checks a result. A status at or above
+* D_SORT_STATUS_MECHANICAL_FLOOR says the machinery ran short and the call may
+* be retried with more; below it, the request was wrong.
+*
+* OPTIONS
+* -------
+*   Each call's comparator, with its context, and its direction, enum
+* dj_sort_order; there is no program-wide setting.
+*
+* CONFIGURATION
+* -------------
+*   None: the sort subsystem has no knobs, and nothing in it allocates.
 *
 *
 * path:      /inc/djinterp/c/util/sort/sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.07
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_UTIL_SORT_SORT_COMMON_H
-#define DJINTERP_C_UTIL_SORT_SORT_COMMON_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  STATUS
+    ------
+2.  ORDERING
+    --------
+3.  ORDERING CONSTRUCTION
+    ---------------------
+4.  REQUEST VALIDATION
+    ------------------
+5.  RANGE PREDICATES
+    ----------------
+6.  ELEMENT ACCESS
+    --------------
+*/
+
+#ifndef DJINTERP_C_UTIL_SORT_COMMON_H
+#define DJINTERP_C_UTIL_SORT_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"
-#include "../swap.h"
+#include "../../djinterp.h"  // framework root
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
 
@@ -49,7 +82,10 @@
 D_EXTERN_C_BEGIN
 
 
-// I.     status
+//==============================================================================
+// 1.  STATUS
+//==============================================================================
+
 
 // dj_sort_status
 //   enum: the outcome of a sort call. Values are pinned and must not be
@@ -84,7 +120,10 @@ enum dj_sort_status
     ( (_status) >= D_SORT_STATUS_MECHANICAL_FLOOR )
 
 
-// II.    ordering
+//==============================================================================
+// 2.  ORDERING
+//==============================================================================
+
 
 // dj_sort_order
 //   enum: the direction a sort arranges its range in. NONE is treated as
@@ -117,22 +156,70 @@ struct dj_sort_comparator
 };
 
 
-// III.   ordering construction
-struct dj_sort_comparator d_sort_comparator_make(
+//==============================================================================
+// 3.  ORDERING CONSTRUCTION
+//==============================================================================
+
+
+/**
+ * @brief Builds an ordering from a comparison and the context it reads.
+ *
+ * @param[in] _compare  the three-way comparison; must be non-NULL to be
+ *                      usable.
+ * @param[in] _context  passed to `_compare` unchanged; may be NULL.
+ * @return the ordering, by value.
+ */
+struct dj_sort_comparator
+d_sort_comparator_make(
     dj_sort_compare_fn _compare,
     void*              _context
 );
 
-// IV.    request validation
-enum dj_sort_status d_sort_verify(
+
+//==============================================================================
+// 4.  REQUEST VALIDATION
+//==============================================================================
+
+
+/**
+ * @brief The request check every entry point performs first, factored out so
+ *        that all of them report the same status for the same mistake.
+ *
+ * @param[in] _base        the range; may be NULL only when `_count` is 0.
+ * @param[in] _count       element count.
+ * @param[in] _elem_size   element width in bytes.
+ * @param[in] _comparator  the ordering.
+ * @return D_SORT_STATUS_OK when the request is well formed, otherwise the
+ *         formal status describing what is wrong with it.
+ */
+enum dj_sort_status
+d_sort_verify(
     const void*                      _base,
     size_t                           _count,
     size_t                           _elem_size,
     const struct dj_sort_comparator* _comparator
 );
 
-// V.     range predicates
-bool d_sort_is_sorted(
+
+//==============================================================================
+// 5.  RANGE PREDICATES
+//==============================================================================
+
+
+/**
+ * @brief Whether the range is arranged in the requested order.
+ *
+ * @param[in] _base        the range; may be NULL only when `_count` is 0.
+ * @param[in] _count       element count.
+ * @param[in] _elem_size   element width in bytes; must be non-zero.
+ * @param[in] _comparator  the ordering; must be non-NULL with a non-NULL
+ *                         compare.
+ * @param[in] _order       the direction; NONE behaves as ascending.
+ * @return true when the range is ordered, and true for a malformed request,
+ *         since an unsortable range is not an unsorted one.
+ */
+bool
+d_sort_is_sorted(
     const void*                      _base,
     size_t                           _count,
     size_t                           _elem_size,
@@ -141,22 +228,23 @@ bool d_sort_is_sorted(
 );
 
 
-// VI.    element access
+//==============================================================================
+// 6.  ELEMENT ACCESS
+//==============================================================================
 
-/*
-d_sort_at
-  The address of element `_index` in a range of `_elem_size`-byte elements
-based at `_base`.
 
-Parameter(s):
-  _base:         the range; never NULL.
-  _index:        element index; must be within the range.
-  _elem_size: element width in bytes.
-Return:
-  the address of the element.
-*/
+/**
+ * @brief The address of element `_index` in a range of `_elem_size`-byte
+ *        elements based at `_base`.
+ *
+ * @param[in,out] _base       the range; never NULL.
+ * @param[in]     _index      element index; must be within the range.
+ * @param[in]     _elem_size  element width in bytes.
+ * @return the address of the element.
+ */
 D_STATIC_INLINE
-void* d_sort_at(
+void*
+d_sort_at(
     void*  _base,
     size_t _index,
     size_t _elem_size
@@ -165,19 +253,17 @@ void* d_sort_at(
     return (void*)( ((char*)_base) + (_index * _elem_size) );
 }
 
-/*
-d_sort_at_const
-  d_sort_at over a range the caller only reads.
-
-Parameter(s):
-  _base:         the range; never NULL.
-  _index:        element index; must be within the range.
-  _elem_size: element width in bytes.
-Return:
-  the address of the element.
-*/
+/**
+ * @brief D_sort_at over a range the caller only reads.
+ *
+ * @param[in] _base       the range; never NULL.
+ * @param[in] _index      element index; must be within the range.
+ * @param[in] _elem_size  element width in bytes.
+ * @return the address of the element.
+ */
 D_STATIC_INLINE
-const void* d_sort_at_const(
+const void*
+d_sort_at_const(
     const void* _base,
     size_t      _index,
     size_t      _elem_size
@@ -186,31 +272,32 @@ const void* d_sort_at_const(
     return (const void*)( ((const char*)_base) + (_index * _elem_size) );
 }
 
-/*
-d_sort_precedes
-  Whether `_first` strictly precedes `_second` under the ordering, in the
-requested direction.
-  Descending asks the same question with the operands exchanged, which is the
-whole cost of direction: every algorithm asks only this, and none of them
-contains a second code path for it.
-  STRICT is the operative word. Returning false for equivalent elements is what
-makes a stable algorithm stable, so no caller should relax it.
-
-Parameter(s):
-  _comparator: the ordering; must be non-NULL with a non-NULL compare.
-  _order:      the direction; NONE behaves as ascending.
-  _first:      left operand; never NULL.
-  _second:     right operand; never NULL.
-Return:
-  true when `_first` strictly precedes `_second` in the requested direction.
-*/
-D_STATIC_INLINE bool
-d_sort_precedes
-(
+/**
+ * @brief Whether `_first` strictly precedes `_second` under the ordering, in
+ *        the requested direction.
+ *
+ * @param[in] _comparator  the ordering; must be non-NULL with a non-NULL
+ *                         compare.
+ * @param[in] _order       the direction; NONE behaves as ascending.
+ * @param[in] _first       left operand; never NULL.
+ * @param[in] _second      right operand; never NULL.
+ * @return true when `_first` strictly precedes `_second` in the requested
+ *         direction.
+ *
+ * Descending asks the same question with the operands exchanged, which is the
+ * whole cost of direction: every algorithm asks only this, and none of them
+ * contains a second code path for it.
+ *
+ * STRICT is the operative word. Returning false for equivalent elements is what
+ * makes a stable algorithm stable, so no caller should relax it.
+ */
+D_STATIC_INLINE
+bool
+d_sort_precedes(
     const struct dj_sort_comparator* _comparator,
     enum dj_sort_order               _order,
-    const void*                     _first,
-    const void*                     _second
+    const void*                      _first,
+    const void*                      _second
 )
 {
     if (_order == D_SORT_ORDER_DESCENDING)
@@ -229,4 +316,4 @@ d_sort_precedes
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_SORT_SORT_COMMON_H
+#endif  // DJINTERP_C_UTIL_SORT_COMMON_H

@@ -12,11 +12,25 @@
 *                 D_INTERNAL_EVENT_HANDLER_GUARD
 *   requires: cfg_common.h; cfg_event_common.h
 *
+* HOW TO USE
+* ----------
+*   event.h includes it, through the module's headers. A build sets a knob by
+* defining it before the first include, or on the command line; each knob left
+* undefined takes the default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Every knob the targets list, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/event/cfg_event_handler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -35,13 +49,14 @@ TABLE OF CONTENTS
 
 // djinterp
 // (0) root first, then the subframework root (aggregate and presets).
-#include "../../cfg_common.h"
-#include "cfg_event_common.h"
+#include "../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF, D_CFG_NORM
+#include "cfg_event_common.h"  // the knobs, resolved
 
 
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
+
 
 // D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
 //   brief: 1 compiles the adapter that presents a plain fn_callback as an
@@ -53,8 +68,8 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
 
 // D_CFG_EVENT_HANDLER_SEQ
 //   brief: 1 compiles the explicit sequencing combinator (d_event_step_seq
@@ -66,8 +81,8 @@ TABLE OF CONTENTS
 #       define D_CFG_EVENT_HANDLER_SEQ D_CFG_EVENT_ALL
 #   else
 #       define D_CFG_EVENT_HANDLER_SEQ 1
-#   endif
-#endif
+#   endif  // D_CFG_EVENT_ALL
+#endif  // D_CFG_EVENT_HANDLER_SEQ
 
 // D_CFG_EVENT_HANDLER_ALLOW_VOID
 //   brief: 1 accepts a void-returning callable as an always-pass handler,
@@ -76,7 +91,7 @@ TABLE OF CONTENTS
 // compile error. Does not affect C, where the return type is spelled out.
 #ifndef D_CFG_EVENT_HANDLER_ALLOW_VOID
 #   define D_CFG_EVENT_HANDLER_ALLOW_VOID 1
-#endif
+#endif  // D_CFG_EVENT_HANDLER_ALLOW_VOID
 
 // D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
 //   brief: 1 wraps the C++ erased shim in a catch-all that converts an
@@ -88,20 +103,21 @@ TABLE OF CONTENTS
 // well-defined for you.
 #ifndef D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
 #   define D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS 0
-#endif
+#endif  // D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS
 
 // D_CFG_EVENT_HANDLER_GUARD_VERDICT
 //   brief: the verdict a guarded shim reports when a handler throws -
 // 0 (pass, the default) lets the remaining word run, 1 (consume) stops it.
-// Only consulted when D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS is 1.
+// only consulted when D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS is 1.
 #ifndef D_CFG_EVENT_HANDLER_GUARD_VERDICT
 #   define D_CFG_EVENT_HANDLER_GUARD_VERDICT 0
-#endif
+#endif  // D_CFG_EVENT_HANDLER_GUARD_VERDICT
 
 
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
+
 
 #if !D_CFG_IS_ON(D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER) &&                     \
     !D_CFG_IS_OFF(D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER)
@@ -128,6 +144,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  DERIVED VALUES
 //==============================================================================
+
 
 // D_INTERNAL_EVENT_HANDLER_ADAPTER
 //   brief: 1 when event_handler_common.h should declare the fn_callback

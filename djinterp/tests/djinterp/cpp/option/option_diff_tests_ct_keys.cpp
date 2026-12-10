@@ -49,9 +49,9 @@ template<auto... _Keys>
 using kl = ::djinterp::DKeyList<_Keys...>;
 
 
-::djinterp::test::block_spec option_diff_ct_keys_block()
+::djinterp::test::DBlockSpec option_diff_ct_keys_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "A.II  compile-time key-level diff";
     block.descriptor = "added / removed / common keys + A.I key-list primitives";
 

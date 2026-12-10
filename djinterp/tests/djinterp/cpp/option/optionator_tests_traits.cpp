@@ -24,9 +24,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec optionator_traits_block()
+::djinterp::test::DBlockSpec optionator_traits_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "VII.  traits & concepts";
     block.descriptor = "is_optionator / is_option_chain / concepts";
 

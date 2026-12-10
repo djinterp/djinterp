@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #ifndef DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H
 #define DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H 1
@@ -93,7 +93,8 @@ extern const char HELLO[];
  * @param[in]  _config  how it behaves.
  * @return 1 when it serves, 0 when it could not start.
  */
-int d_tests_ftps_server_start(
+int
+d_tests_ftps_server_start(
     struct dj_tests_ftps_server*       _server,
     struct dj_tests_ftps_server_config _config
 );
@@ -103,7 +104,8 @@ int d_tests_ftps_server_start(
  *
  * @param[in,out] _server  a started server.
  */
-void d_tests_ftps_server_stop(
+void
+d_tests_ftps_server_stop(
     struct dj_tests_ftps_server* _server
 );
 
