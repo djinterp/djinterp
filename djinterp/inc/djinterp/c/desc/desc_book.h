@@ -13,7 +13,9 @@
 * existing strings kept at their indexes) and as an inline string where it
 * has none, keeping the cell's style; a row with a cell set is written again,
 * without its `spans` hint; every other row, every other part of the
-* worksheet and every other part of the file is written as it was read.
+* worksheet and every other part of the file is written as it was read. A tab
+* added (DS42 B) is a worksheet part of its own, with the line, relationship
+* and content type that name it.
 *
 * HOW TO USE
 * ----------
@@ -51,7 +53,7 @@ TABLE OF CONTENTS
     1.  Opening, saving and freeing
 2.  ITS TABS
     --------
-    1.  Opening a tab
+    1.  Opening and adding a tab
     2.  Reading
     3.  Writing
 */
@@ -142,7 +144,7 @@ d_desc_book_free(
 // 2.  ITS TABS
 //==============================================================================
 
-// 2.1    Opening a tab
+// 2.1    Opening and adding a tab
 //------------------------------------------------------------------------------
 
 /**
@@ -157,6 +159,30 @@ d_desc_book_free(
  */
 struct dj_desc_tab*
 d_desc_book_tab(
+    struct dj_desc_book* _book,
+    const char*          _name,
+    char*                _why,
+    size_t               _why_capacity
+);
+
+/**
+ * @brief Adds a tab to the workbook, empty, after its others (DS42 B): a
+ *        worksheet part, its <sheet> in the workbook part, its relationship
+ *        and its content type, each as the workbook writes those it has; or
+ *        gives the tab where the workbook has one of that name.
+ *
+ * @param[in,out] _book          the workbook.
+ * @param[in]     _name          the tab's name: 1 to 31 characters, none of
+ *                               []:*?/\, no apostrophe first or last, not
+ *                               "History", and no tab's name in another case.
+ * @param[out]    _why           why it could not be added; may be NULL.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return the tab, which the workbook owns; NULL for a name Excel would not
+ *         take, a package with no relationships or content types to add to,
+ *         or no memory, after which the workbook is to be freed unsaved.
+ */
+struct dj_desc_tab*
+d_desc_book_add_tab(
     struct dj_desc_book* _book,
     const char*          _name,
     char*                _why,

@@ -51,6 +51,19 @@ include("${DJINTERP_ROOT}/build/cmake/djinterp/log_codes.cmake")
 #-------------------------------------------------------------------------------
 set(_djinterp_sources "${DJINTERP_ROOT}/src/djinterp")
 
+# the Sheet's parts are DEFLATE'd: zlib where the build finds it; the codecs
+# a workbook never meets are off, so nothing else is linked, in the program
+# and the tests made on its sources
+find_package(ZLIB)
+add_compile_definitions(D_CFG_COMPRESS_CODEC_BZIP2=0
+                        D_CFG_COMPRESS_CODEC_LZMA=0
+                        D_CFG_COMPRESS_CODEC_ZSTD=0
+                        D_CFG_COMPRESS_CODEC_LZ4=0
+                        D_CFG_COMPRESS_CODEC_BROTLI=0)
+if(NOT ZLIB_FOUND)
+    add_compile_definitions(D_CFG_COMPRESS_CODEC_DEFLATE=0)
+endif()
+
 add_executable(djinterp
     "${_djinterp_sources}/tools/djinterp/djinterp_main.c"
     "${_djinterp_sources}/tools/djinterp/djinterp_commands.c"
@@ -90,6 +103,13 @@ add_executable(djinterp
     # what the form reads through: desc's session and English, the text and
     # memory under them, and parsegen, which makes desc's parsers
     "${_djinterp_sources}/c/util/dvalue.c"
+    # the review Sheet the form's batch run reads and writes (DS40 A), and
+    # the archive and compress modules it goes through
+    "${_djinterp_sources}/c/desc/desc_book.c"
+    "${_djinterp_sources}/c/util/archive/archive_common.c"
+    "${_djinterp_sources}/c/util/compress/compress_common.c"
+    "${_djinterp_sources}/env/util/archive/env_archive.c"
+    "${_djinterp_sources}/env/util/compress/env_compress.c"
     "${_djinterp_sources}/c/desc/desc_djin.c"
     "${_djinterp_sources}/c/desc/desc_elicit.c"
     "${_djinterp_sources}/c/desc/desc_en_elicit_data.c"
@@ -137,6 +157,10 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/parsegen/c/analysis.c")
 find_package(Threads)
 target_link_libraries(djinterp PRIVATE djinterp::cli)
+
+if(ZLIB_FOUND)
+    target_link_libraries(djinterp PRIVATE ZLIB::ZLIB)
+endif()
 
 if(Threads_FOUND)
     target_link_libraries(djinterp PRIVATE Threads::Threads)
@@ -222,6 +246,9 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         "${DJINTERP_ROOT}/tests/djinterp/modules/interp/c/djin_desc_tests.c"
         ${_dtest})
     target_link_libraries(djinterp_djin_desc_tests PRIVATE djinterp::cli)
+    if(ZLIB_FOUND)
+        target_link_libraries(djinterp_djin_desc_tests PRIVATE ZLIB::ZLIB)
+    endif()
     if(Threads_FOUND)
         target_link_libraries(djinterp_djin_desc_tests PRIVATE Threads::Threads)
     endif()
@@ -239,28 +266,13 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     endif()
     add_test(NAME djinterp_djin_desc COMMAND djinterp_djin_desc_tests)
 
-    # desc's workbook (DS40 A), on the archive and compress modules, DEFLATE
-    # by zlib where the build finds it; the codecs a workbook never meets
-    # are off, so nothing else is linked
-    find_package(ZLIB)
-    set(_book_codecs D_CFG_COMPRESS_CODEC_BZIP2=0 D_CFG_COMPRESS_CODEC_LZMA=0
-                     D_CFG_COMPRESS_CODEC_ZSTD=0 D_CFG_COMPRESS_CODEC_LZ4=0
-                     D_CFG_COMPRESS_CODEC_BROTLI=0)
-    if(NOT ZLIB_FOUND)
-        list(APPEND _book_codecs D_CFG_COMPRESS_CODEC_DEFLATE=0)
-    endif()
+    # desc's workbook (DS40 A, DS42 B), on the program's sources, which
+    # hold the archive and compress modules
     add_executable(djinterp_desc_book_tests
         ${_program_sources}
-        "${_djinterp_sources}/c/desc/desc_book.c"
-        "${_djinterp_sources}/c/util/archive/archive_common.c"
-        "${_djinterp_sources}/c/util/compress/compress_common.c"
-        "${_djinterp_sources}/env/util/archive/env_archive.c"
-        "${_djinterp_sources}/env/util/compress/env_compress.c"
         "${DJINTERP_ROOT}/tests/djinterp/c/desc/desc_book_tests.c"
         ${_dtest})
     target_link_libraries(djinterp_desc_book_tests PRIVATE djinterp::cli)
-    target_compile_definitions(djinterp_desc_book_tests PRIVATE
-                               ${_book_codecs})
     if(ZLIB_FOUND)
         target_link_libraries(djinterp_desc_book_tests PRIVATE ZLIB::ZLIB)
     endif()
@@ -513,7 +525,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         MATCHES "^desc form\n  ask about a word, and settle its lexicon line\n$")
     djinterp_program_test(djinterp_desc_form_help plain
         COMMAND desc form --help STATUS 0
-        MATCHES "^Usage: djinterp desc form [[]OPTION[]][.][.][.] WORD\n.*--category=CATEGORY")
+        MATCHES "^Usage: djinterp desc form [[]OPTION[]][.][.][.] [[]WORD[]]\n.*--category=CATEGORY.*--sheet=FILE")
     djinterp_program_test(djinterp_desc_form_noun plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_box.txt"
@@ -535,7 +547,59 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         MATCHES "^djinterp: error: desc form: 'thing' is not a category: verb, noun, adjective or adverb\n$")
     djinterp_program_test(djinterp_desc_form_word plain
         COMMAND desc form --category=noun STATUS 2
-        MATCHES "^djinterp: error: desc form: WORD is required\n")
+        MATCHES "^djinterp: error: desc form: a word and its category, each shorter than 64 bytes, or --sheet\n$")
+
+    # its batch run over a review Sheet (DS34 A, DS42 B), each Sheet made
+    # from text parts: one with no Verbs tab, which the run makes and sets
+    # up, every verb waiting at its first question; one with a Verbs tab, a
+    # verb settled and its review row written back to the Words tab, one
+    # waiting at an answer not taken; that Sheet run again, and its strings
+    # read; and what --sheet refuses
+    set(_sheets "${CMAKE_CURRENT_BINARY_DIR}/sheets")
+    set(_make_sheet "${_answers}/sheet/make_sheet.cmake")
+
+    add_test(NAME djinterp_desc_sheet_make
+             COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/new.xlsx"
+                     -P "${_make_sheet}")
+    add_test(NAME djinterp_desc_sheet_make_verbs
+             COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/verbs.xlsx"
+                     -DVERBS=ON -P "${_make_sheet}")
+    set_tests_properties(djinterp_desc_sheet_make
+                         djinterp_desc_sheet_make_verbs PROPERTIES
+        FIXTURES_SETUP djinterp_desc_sheets)
+    djinterp_program_test(djinterp_desc_sheet_setup plain
+        COMMAND desc form "--sheet=${_sheets}/new.xlsx" STATUS 1
+        NEEDS djinterp_desc_sheets
+        MATCHES "^verbs: 2, 0 settled, 2 waiting for answers [(]their Next[)]\n$")
+    djinterp_program_test(djinterp_desc_sheet_run plain
+        COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
+        NEEDS djinterp_desc_sheets SETUP djinterp_desc_sheet_ran
+        MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\n$")
+    djinterp_program_test(djinterp_desc_sheet_again plain
+        COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
+        NEEDS djinterp_desc_sheet_ran SETUP djinterp_desc_sheet_again
+        MATCHES "^verbs: 2, 1 settled, 1 waiting")
+    add_test(NAME djinterp_desc_sheet_open
+             COMMAND "${CMAKE_COMMAND}" -E chdir "${_sheets}"
+                     "${CMAKE_COMMAND}" -E tar xf verbs.xlsx)
+    set_tests_properties(djinterp_desc_sheet_open PROPERTIES
+        FIXTURES_REQUIRED djinterp_desc_sheet_again
+        FIXTURES_SETUP    djinterp_desc_sheet_opened)
+    add_test(NAME djinterp_desc_sheet_strings
+             COMMAND "${CMAKE_COMMAND}" -E cat
+                     "${_sheets}/xl/sharedStrings.xml")
+    set_tests_properties(djinterp_desc_sheet_strings PROPERTIES
+        FIXTURES_REQUIRED djinterp_desc_sheet_opened
+        PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">Form line</t></si>.*<si><t xml:space=\"preserve\">verb carry frame=obj[?] gloss=&quot;hold while moving&quot;</t></si>")
+    djinterp_program_test(djinterp_desc_sheet_word plain
+        COMMAND desc form carry --sheet=any.xlsx STATUS 2
+        MATCHES "^djinterp: error: desc form: --sheet asks about the Sheet's verbs: no word with it, and no category but verb\n$")
+    djinterp_program_test(djinterp_desc_sheet_missing plain
+        COMMAND desc form "--sheet=${_sheets}/nosuch.xlsx" STATUS 2
+        MATCHES "^djinterp: error: desc form: .*nosuch[.]xlsx: No such file or directory\n$")
+    djinterp_program_test(djinterp_desc_sheet_not_zip plain
+        COMMAND desc form "--sheet=${_answers}/desc_form_box.txt" STATUS 2
+        MATCHES "^djinterp: error: desc form: .*desc_form_box[.]txt: not a zip archive this build reads")
 
     # an output that refuses what a command writes, said with its reason
     if(EXISTS "/dev/full")

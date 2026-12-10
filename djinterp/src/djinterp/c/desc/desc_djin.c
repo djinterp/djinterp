@@ -21,8 +21,9 @@
 // std
 #include <stdio.h>   // fgets, getc, snprintf, stdin
 #include <stdlib.h>  // free, malloc
-#include <string.h>  // memcpy, strcmp, strlen
+#include <string.h>  // memcpy, strchr, strcmp, strerror, strlen, strstr
 // djinterp
+#include "../../../../inc/djinterp/c/desc/desc_book.h"  // the Sheet
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // the form
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
 #include "../../../../inc/djinterp/c/desc/desc_lexicon.h"  // categories
@@ -31,6 +32,7 @@
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // reports
 
 
@@ -39,8 +41,9 @@ TABLE OF CONTENTS
 =================
 1.  WRITING AND READING
 2.  ASKING
-3.  THE COMMAND
-4.  THE RECORD
+3.  THE BATCH RUN
+4.  THE COMMAND
+5.  THE RECORD
 */
 
 //==============================================================================
@@ -54,6 +57,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_DJIN_WHY
 //   constant: the room for why a form was not made, or an answer not taken.
 #define D_INTERNAL_DESC_DJIN_WHY    256u
+
+#if D_CFG_DESC_ENGLISH
 
 /**
  * @brief Writes a text to the call's standard output.
@@ -73,6 +78,8 @@ d_internal_desc_djin_put(
                         _text,
                         strlen(_text)) == 1) ? 1 : 0;
 }
+
+#endif  // D_CFG_DESC_ENGLISH
 
 /**
  * @brief Copies an operand's or an option's one value, ended.
@@ -155,6 +162,8 @@ d_internal_desc_djin_category(
 
     return 0u;
 }
+
+#if D_CFG_DESC_ENGLISH
 
 /**
  * @brief Reads an answer, a line of standard input, its line's end dropped.
@@ -421,8 +430,693 @@ d_internal_desc_djin_ask_all(
 }
 
 
+#endif  // D_CFG_DESC_ENGLISH
+
+
 //==============================================================================
-// 3.  THE COMMAND
+// 3.  THE BATCH RUN
+//==============================================================================
+
+#if D_CFG_DESC_ENGLISH
+
+/**
+ * @brief Copies a string.
+ *
+ * @param[in] _text  the string.
+ * @return the copy, malloc'd; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_djin_copy(
+    const char* _text
+)
+{
+    const size_t size = strlen(_text) + 1u;
+    char* const  copy = (char*)malloc(size);
+
+    if (copy != NULL)
+    {
+        memcpy(copy,
+               _text,
+               size);
+    }
+
+    return copy;
+}
+
+// D_INTERNAL_DESC_DJIN_NAMES
+//   constant: the most questions the form can ask of a verb, columns of the
+// Verbs tab.
+#define D_INTERNAL_DESC_DJIN_NAMES  160u
+
+// D_INTERNAL_DESC_DJIN_TALLY
+//   constant: the most phrases the run tallies verbs' refusals of.
+#define D_INTERNAL_DESC_DJIN_TALLY  64u
+
+// D_INTERNAL_DESC_DJIN_NONE
+//   constant: no column or row.
+#define D_INTERNAL_DESC_DJIN_NONE   ((size_t)-1)
+
+// dj_internal_desc_djin_batch
+//   struct: a batch run over the review Sheet (DS34 A, DS42 B): the session
+// and the workbook; the Words tab and its Word and Category columns; the
+// Verbs tab and its Word, Next and Line columns; what the rows came to; and
+// the tally of the phrases settled verbs refuse (DS37 A).
+struct dj_internal_desc_djin_batch
+{
+    struct dj_desc*      session;
+    struct dj_desc_book* book;
+    struct dj_desc_tab*  words;
+    size_t               word;
+    size_t               category;
+    struct dj_desc_tab*  verbs;
+    size_t               verb;
+    size_t               next;
+    size_t               line;
+    size_t               rows;
+    size_t               settled;
+    size_t               waiting;
+    char                 tally_names[D_INTERNAL_DESC_DJIN_TALLY][24];
+    size_t               tally_counts[D_INTERNAL_DESC_DJIN_TALLY];
+    size_t               tally_count;
+};
+
+/**
+ * @brief A column of a tab by its heading in row 0, made at the tab's end
+ *        where it has none.
+ *
+ * @param[in,out] _tab      the tab.
+ * @param[in]     _heading  the heading.
+ * @return the column; D_INTERNAL_DESC_DJIN_NONE for no memory.
+ */
+static
+size_t
+d_internal_desc_djin_heading(
+    struct dj_desc_tab* _tab,
+    const char*         _heading
+)
+{
+    size_t column = d_desc_tab_column(_tab,
+                                      _heading);
+
+    if (column == D_INTERNAL_DESC_DJIN_NONE)
+    {
+        column = d_desc_tab_columns(_tab);
+
+        if (d_desc_tab_set(_tab,
+                           0u,
+                           column,
+                           _heading) != 0)
+        {
+            return D_INTERNAL_DESC_DJIN_NONE;
+        }
+    }
+
+    return column;
+}
+
+/**
+ * @brief The row of a tab whose cell in a column is a text, past row 0.
+ *
+ * @param[in] _tab     the tab.
+ * @param[in] _column  the column.
+ * @param[in] _text    the text.
+ * @param[in] _also    a second column that must hold _also_text, or
+ *                     D_INTERNAL_DESC_DJIN_NONE.
+ * @param[in] _also_text  its text.
+ * @return the row; D_INTERNAL_DESC_DJIN_NONE for none.
+ */
+static
+size_t
+d_internal_desc_djin_find(
+    const struct dj_desc_tab* _tab,
+    size_t                    _column,
+    const char*               _text,
+    size_t                    _also,
+    const char*               _also_text
+)
+{
+    for (size_t r = 1u; r < d_desc_tab_rows(_tab); ++r)
+    {
+        if ( (strcmp(d_desc_tab_cell(_tab, r, _column), _text) == 0) &&
+             ( (_also == D_INTERNAL_DESC_DJIN_NONE) ||
+               (strcmp(d_desc_tab_cell(_tab, r, _also), _also_text) == 0) ) )
+        {
+            return r;
+        }
+    }
+
+    return D_INTERNAL_DESC_DJIN_NONE;
+}
+
+/**
+ * @brief The Verbs tab's columns: Word, one a question the form can ask of a
+ *        verb, as a form on the first verb lists them (d_desc_elicit_names),
+ *        then Next and Line; each made where the tab has none.
+ *
+ * @param[in,out] _batch  the run; its Verbs columns set.
+ * @param[in]     _first  a verb to make the form on.
+ * @return 0; -1 for a form that could not be made, or no memory.
+ */
+static
+int
+d_internal_desc_djin_columns(
+    struct dj_internal_desc_djin_batch* _batch,
+    const char*                         _first
+)
+{
+    char (*names)[D_DESC_ELICIT_NAME] = (char (*)[D_DESC_ELICIT_NAME])
+        calloc(D_INTERNAL_DESC_DJIN_NAMES, D_DESC_ELICIT_NAME);
+    struct dj_desc_elicit* const form = d_desc_elicit_new(_batch->session,
+        dj_desc_en_elicit, D_DESC_CATEGORY_VERB, _first, NULL, 0u);
+    const size_t count = (form != NULL)
+        ? d_desc_elicit_names(form, names, (names != NULL)
+                                               ? D_INTERNAL_DESC_DJIN_NAMES
+                                               : 0u)
+        : 0u;
+    int held = ( (names != NULL) &&
+                 (form != NULL) &&
+                 (count <= D_INTERNAL_DESC_DJIN_NAMES) ) ? 0 : -1;
+
+    _batch->verb = (held == 0)
+        ? d_internal_desc_djin_heading(_batch->verbs, "Word")
+        : D_INTERNAL_DESC_DJIN_NONE;
+
+    for (size_t i = 0u; ( (held == 0) && (i < count) ); ++i)
+    {
+        held = (d_internal_desc_djin_heading(_batch->verbs, names[i]) ==
+                D_INTERNAL_DESC_DJIN_NONE) ? -1 : 0;
+    }
+
+    _batch->next = (held == 0)
+        ? d_internal_desc_djin_heading(_batch->verbs, "Next")
+        : D_INTERNAL_DESC_DJIN_NONE;
+    _batch->line = (held == 0)
+        ? d_internal_desc_djin_heading(_batch->verbs, "Line")
+        : D_INTERNAL_DESC_DJIN_NONE;
+    d_desc_elicit_free(form);
+    free(names);
+
+    return ( (held == 0) &&
+             (_batch->verb != D_INTERNAL_DESC_DJIN_NONE) &&
+             (_batch->next != D_INTERNAL_DESC_DJIN_NONE) &&
+             (_batch->line != D_INTERNAL_DESC_DJIN_NONE) ) ? 0 : -1;
+}
+
+/**
+ * @brief Sets the run up: the Words tab and its columns; the Verbs tab, made
+ *        where the Sheet has none (DS42 B); its columns; and a row for each
+ *        verb of the Words tab it has no row for, in the Words tab's order.
+ *
+ * @param[in,out] _batch  the run, its session and workbook open.
+ * @param[out]    _why    why not.
+ * @param[in]     _cap    _why's size.
+ * @return 0; -1 for no Words tab or its columns, no verb, or a tab or form
+ *         that could not be made.
+ */
+static
+int
+d_internal_desc_djin_setup(
+    struct dj_internal_desc_djin_batch* _batch,
+    char*                               _why,
+    size_t                              _cap
+)
+{
+    size_t first = D_INTERNAL_DESC_DJIN_NONE;
+
+    _batch->words    = d_desc_book_tab(_batch->book, "Words", _why, _cap);
+    _batch->word     = d_desc_tab_column(_batch->words, "Word");
+    _batch->category = d_desc_tab_column(_batch->words, "Category");
+    first            = ( (_batch->word != D_INTERNAL_DESC_DJIN_NONE) &&
+                         (_batch->category != D_INTERNAL_DESC_DJIN_NONE) )
+        ? d_internal_desc_djin_find(_batch->words, _batch->category, "verb",
+                                    D_INTERNAL_DESC_DJIN_NONE, NULL)
+        : D_INTERNAL_DESC_DJIN_NONE;
+
+    if (first == D_INTERNAL_DESC_DJIN_NONE)
+    {
+        (void)snprintf(_why, _cap, "the Sheet has no Words tab with Word "
+                       "and Category columns and a verb");
+
+        return -1;
+    }
+
+    _batch->verbs = d_desc_book_add_tab(_batch->book, "Verbs", _why, _cap);
+
+    if ( (_batch->verbs == NULL) ||
+         (d_internal_desc_djin_columns(_batch,
+              d_desc_tab_cell(_batch->words, first, _batch->word)) != 0) )
+    {
+        (void)snprintf(_why, _cap, "the Verbs tab could not be set up");
+
+        return -1;
+    }
+
+    // a row for each verb the Verbs tab has none for
+    for (size_t r = 1u; r < d_desc_tab_rows(_batch->words); ++r)
+    {
+        const char* const word = d_desc_tab_cell(_batch->words, r,
+                                                 _batch->word);
+
+        if ( (strcmp(d_desc_tab_cell(_batch->words, r, _batch->category),
+                     "verb") == 0) &&
+             (word[0] != '\0') &&
+             (d_internal_desc_djin_find(_batch->verbs, _batch->verb, word,
+                                        D_INTERNAL_DESC_DJIN_NONE, NULL) ==
+              D_INTERNAL_DESC_DJIN_NONE) &&
+             (d_desc_tab_set(_batch->verbs,
+                             (d_desc_tab_rows(_batch->verbs) > 0u)
+                                 ? d_desc_tab_rows(_batch->verbs) : 1u,
+                             _batch->verb, word) != 0) )
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Writes a question for the Next column: why it is there, its name and
+ *        prompt, and its choices numbered and named, a line each.
+ *
+ * @param[in] _why       why it is asked: "", or why the last answer was not
+ *                       taken.
+ * @param[in] _question  the question.
+ * @return the text, malloc'd; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_djin_next_text(
+    const char*                           _why,
+    const struct dj_desc_elicit_question* _question
+)
+{
+    const size_t room = strlen(_why) + D_DESC_ELICIT_NAME +
+                        D_DESC_ELICIT_TEXT + 64u + _question->count *
+                        (D_DESC_ELICIT_NAME + D_DESC_ELICIT_TEXT + 16u);
+    char* const  text = (char*)malloc(room);
+    size_t       used = 0u;
+
+    if (text == NULL)
+    {
+        return NULL;
+    }
+
+    used = (size_t)snprintf(text, room, "%s%s%s: %s", _why,
+                            (_why[0] != '\0') ? "\n" : "", _question->name,
+                            _question->prompt);
+
+    for (size_t i = 0u; ( (i < _question->count) && (used < room) ); ++i)
+    {
+        used += (size_t)snprintf(text + used, room - used, "\n%u. %s (%s)",
+                                 (unsigned)(i + 1u), _question->choices[i],
+                                 _question->choice_names[i]);
+    }
+
+    return text;
+}
+
+/**
+ * @brief Tallies the phrases a settled line refuses: each word of its
+ *        refuses="..." counted.
+ *
+ * @param[in,out] _batch  the run.
+ * @param[in]     _line   the lexicon line.
+ */
+static
+void
+d_internal_desc_djin_tally(
+    struct dj_internal_desc_djin_batch* _batch,
+    const char*                         _line
+)
+{
+    const char* at = strstr(_line, "refuses=\"");
+
+    at = (at != NULL) ? at + 9 : NULL;
+
+    // each phrase, to the closing quote
+    while ( (at != NULL) &&
+            (*at != '"') &&
+            (*at != '\0') )
+    {
+        size_t length = 0u;
+        size_t t      = 0u;
+
+        while ( (at[length] != ' ') &&
+                (at[length] != '"') &&
+                (at[length] != '\0') )
+        {
+            ++length;
+        }
+
+        while ( (t < _batch->tally_count) &&
+                ( (strlen(_batch->tally_names[t]) != length) ||
+                  (memcmp(_batch->tally_names[t], at, length) != 0) ) )
+        {
+            ++t;
+        }
+
+        if ( (t == _batch->tally_count) &&
+             (t < D_INTERNAL_DESC_DJIN_TALLY) &&
+             (length < sizeof(_batch->tally_names[0])) )
+        {
+            memcpy(_batch->tally_names[t], at, length);
+            _batch->tally_names[t][length] = '\0';
+            _batch->tally_counts[t]        = 0u;
+            ++_batch->tally_count;
+        }
+
+        _batch->tally_counts[t] += (t < _batch->tally_count) ? 1u : 0u;
+        at                      += length + ((at[length] == ' ') ? 1u : 0u);
+    }
+}
+
+/**
+ * @brief A settled verb written back: its line in the Verbs tab, Next
+ *        emptied, and its review row's line and findings in the Words tab's
+ *        Form line and Form found columns, at the verb's row there.
+ *
+ * @param[in,out] _batch  the run.
+ * @param[in]     _row    the Verbs row.
+ * @param[in]     _form   the settled form.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_djin_settle(
+    struct dj_internal_desc_djin_batch* _batch,
+    size_t                              _row,
+    const struct dj_desc_elicit*        _form
+)
+{
+    char         probe[1] = { 0 };
+    const size_t line_n   = d_desc_elicit_line(_form, probe, sizeof(probe));
+    const size_t row_n    = d_desc_elicit_row(_form, probe, sizeof(probe));
+    char* const  line     = (char*)malloc(line_n + 1u);
+    char* const  review   = (char*)malloc(row_n + 1u);
+    char*        found    = NULL;
+    size_t       at       = D_INTERNAL_DESC_DJIN_NONE;
+    int          held     = ( (line != NULL) && (review != NULL) ) ? 0 : -1;
+
+    if (held == 0)
+    {
+        (void)d_desc_elicit_line(_form, line, line_n + 1u);
+        (void)d_desc_elicit_row(_form, review, row_n + 1u);
+        found = strstr(review, "found\t");
+        found = ( (found != NULL) &&
+                  ( (found == review) || (found[-1] == '\n') ) ) ? found + 6
+                                                                 : NULL;
+
+        // the findings: their line, ended where it ends
+        if ( (found != NULL) &&
+             (strchr(found, '\n') != NULL) )
+        {
+            *strchr(found, '\n') = '\0';
+        }
+
+        at    = d_internal_desc_djin_find(_batch->words, _batch->word,
+                    d_desc_tab_cell(_batch->verbs, _row, _batch->verb),
+                    _batch->category, "verb");
+        held  = ( (d_desc_tab_set(_batch->verbs, _row, _batch->line,
+                                  line) == 0) &&
+                  (d_desc_tab_set(_batch->verbs, _row, _batch->next,
+                                  "") == 0) ) ? 0 : -1;
+    }
+
+    // the review row, where the Words tab has the verb
+    if ( (held == 0) &&
+         (at != D_INTERNAL_DESC_DJIN_NONE) )
+    {
+        held = ( (d_desc_tab_set(_batch->words, at,
+                      d_internal_desc_djin_heading(_batch->words,
+                                                   "Form line"),
+                      line) == 0) &&
+                 (d_desc_tab_set(_batch->words, at,
+                      d_internal_desc_djin_heading(_batch->words,
+                                                   "Form found"),
+                      (found != NULL) ? found : "") == 0) ) ? 0 : -1;
+    }
+
+    if (held == 0)
+    {
+        d_internal_desc_djin_tally(_batch, line);
+        ++_batch->settled;
+    }
+
+    free(line);
+    free(review);
+
+    return held;
+}
+
+/**
+ * @brief Writes a verb's Next, its Line emptied: the run waits on it.
+ *
+ * @param[in,out] _batch  the run.
+ * @param[in]     _row    the Verbs row.
+ * @param[in]     _next   what to write, malloc'd and freed here; NULL for no
+ *                        memory.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_djin_wait(
+    struct dj_internal_desc_djin_batch* _batch,
+    size_t                              _row,
+    char*                               _next
+)
+{
+    const int held = ( (_next != NULL) &&
+                       (d_desc_tab_set(_batch->verbs, _row, _batch->next,
+                                       _next) == 0) &&
+                       (d_desc_tab_set(_batch->verbs, _row, _batch->line,
+                                       "") == 0) ) ? 0 : -1;
+
+    free(_next);
+    ++_batch->waiting;
+
+    return held;
+}
+
+/**
+ * @brief Asks a verb's form from its row: each question's answer is the cell
+ *        under its name, a column made where the tab has none; the row waits
+ *        at a question with no answer, at an answer not taken, or at a
+ *        question asked again (the check's answers and its own disagree).
+ *
+ * @param[in,out] _batch  the run.
+ * @param[in]     _row    the Verbs row.
+ * @param[in,out] _form   the verb's form.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_djin_drive(
+    struct dj_internal_desc_djin_batch* _batch,
+    size_t                              _row,
+    struct dj_desc_elicit*              _form
+)
+{
+    struct dj_desc_elicit_question question = { 0 };
+    char   asked[D_INTERNAL_DESC_DJIN_NAMES][D_DESC_ELICIT_NAME];
+    char   why[D_INTERNAL_DESC_DJIN_WHY + 32u] = { 0 };
+    size_t count = 0u;
+    int    next  = d_desc_elicit_next(_form, &question);
+
+    while (next == 1)
+    {
+        const size_t column = d_internal_desc_djin_heading(_batch->verbs,
+                                                           question.name);
+        const char*  answer = d_desc_tab_cell(_batch->verbs, _row, column);
+        int          again  = 0;
+
+        for (size_t i = 0u; ( (i < count) && (again == 0) ); ++i)
+        {
+            again = (strcmp(asked[i], question.name) == 0) ? 1 : 0;
+        }
+
+        if ( (column == D_INTERNAL_DESC_DJIN_NONE) ||
+             (answer[0] == '\0') ||
+             (again != 0) ||
+             (count == D_INTERNAL_DESC_DJIN_NAMES) )
+        {
+            return d_internal_desc_djin_wait(_batch, _row,
+                d_internal_desc_djin_next_text((again != 0)
+                    ? "asked again: the check's answers and this one "
+                      "disagree" : "", &question));
+        }
+
+        (void)snprintf(asked[count++], D_DESC_ELICIT_NAME, "%s",
+                       question.name);
+        (void)snprintf(why, sizeof(why), "not taken: ");
+
+        if (d_desc_elicit_answer(_form, answer, why + 11,
+                                 sizeof(why) - 11u) != 0)
+        {
+            return d_internal_desc_djin_wait(_batch, _row,
+                d_internal_desc_djin_next_text(why, &question));
+        }
+
+        next = d_desc_elicit_next(_form, &question);
+    }
+
+    return (next == 0)
+        ? d_internal_desc_djin_settle(_batch, _row, _form)
+        : d_internal_desc_djin_wait(_batch, _row,
+              d_internal_desc_djin_copy("the form could not check the "
+                                        "word"));
+}
+
+/**
+ * @brief Asks each verb of the Verbs tab, from its row.
+ *
+ * @param[in,out] _batch  the run, set up.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_djin_rows(
+    struct dj_internal_desc_djin_batch* _batch
+)
+{
+    int held = 0;
+
+    for (size_t r = 1u; ( (held == 0) && (r < d_desc_tab_rows(_batch->verbs)) );
+         ++r)
+    {
+        char                   why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+        char                   word[D_DESC_ELICIT_NAME]      = { 0 };
+        struct dj_desc_elicit* form                          = NULL;
+
+        (void)snprintf(word, sizeof(word), "%s",
+                       d_desc_tab_cell(_batch->verbs, r, _batch->verb));
+
+        if (word[0] == '\0')
+        {
+            continue;
+        }
+
+        ++_batch->rows;
+        form = d_desc_elicit_new(_batch->session, dj_desc_en_elicit,
+                                 D_DESC_CATEGORY_VERB, word, why,
+                                 sizeof(why));
+        held = (form != NULL)
+            ? d_internal_desc_djin_drive(_batch, r, form)
+            : d_internal_desc_djin_wait(_batch, r,
+                                        d_internal_desc_djin_copy(why));
+        d_desc_elicit_free(form);
+    }
+
+    return held;
+}
+
+/**
+ * @brief Writes what a batch run came to: its rows, settled and waiting, and
+ *        how many settled verbs refuse each phrase (DS37 A's tally).
+ *
+ * @param[in] _call   the call.
+ * @param[in] _batch  the run.
+ * @return 1 if the output took it all, else 0.
+ */
+static
+int
+d_internal_desc_djin_report(
+    const struct dj_djin_call*                _call,
+    const struct dj_internal_desc_djin_batch* _batch
+)
+{
+    char line[128] = { 0 };
+    int  held      = 1;
+
+    (void)snprintf(line, sizeof(line), "verbs: %lu, %lu settled, %lu waiting "
+                   "for answers (their Next)\n",
+                   (unsigned long)_batch->rows,
+                   (unsigned long)_batch->settled,
+                   (unsigned long)_batch->waiting);
+    held = d_internal_desc_djin_put(_call, line);
+    held = ( (held != 0) &&
+             (_batch->tally_count > 0u) )
+        ? d_internal_desc_djin_put(_call, "refused, by the settled verbs:")
+        : held;
+
+    for (size_t t = 0u; ( (held != 0) && (t < _batch->tally_count) ); ++t)
+    {
+        (void)snprintf(line, sizeof(line), " %s %lu",
+                       _batch->tally_names[t],
+                       (unsigned long)_batch->tally_counts[t]);
+        held = d_internal_desc_djin_put(_call, line);
+    }
+
+    return ( (held != 0) &&
+             (_batch->tally_count > 0u) ) ? d_internal_desc_djin_put(_call,
+                                                                     "\n")
+                                          : held;
+}
+
+/**
+ * @brief The batch run over the review Sheet (DS34 A): the Sheet read, set up
+ *        (the Verbs tab, its columns and rows), each verb asked from its row,
+ *        and the Sheet written whole over itself.
+ *
+ * @param[in] _call  the call.
+ * @param[in] _path  the Sheet's file.
+ * @return D_CLI_EXIT_OK when every verb is settled; D_CLI_EXIT_NO when some
+ *         wait for answers; D_CLI_EXIT_TROUBLE for a Sheet that could not be
+ *         read, set up or written, or no memory, said.
+ */
+static
+int
+d_internal_desc_djin_sheet(
+    const struct dj_djin_call* _call,
+    const char*                _path
+)
+{
+    struct dj_internal_desc_djin_batch batch = { 0 };
+    char   why[D_INTERNAL_DESC_DJIN_WHY]     = { 0 };
+    char*  bytes = NULL;
+    size_t size  = 0u;
+    void*  out   = NULL;
+    int    error = d_cli_read_file(_path, &bytes, &size);
+    int    held  = (error == 0) ? 0 : -1;
+
+    (void)snprintf(why, sizeof(why), "%s", (error != 0) ? strerror(error)
+                                                         : "");
+    batch.book    = (held == 0) ? d_desc_book_open(bytes, size, why,
+                                                   sizeof(why)) : NULL;
+    batch.session = (batch.book != NULL) ? d_desc_new(&dj_desc_en) : NULL;
+    d_cli_free(bytes);
+    held = ( (batch.session != NULL) &&
+             (d_internal_desc_djin_setup(&batch, why, sizeof(why)) == 0) &&
+             (d_internal_desc_djin_rows(&batch) == 0) &&
+             (d_desc_book_save(batch.book, &out, &size, why,
+                               sizeof(why)) == 0) ) ? 0 : -1;
+    error = (held == 0) ? d_cli_write_file(_path, out, size) : 0;
+    held  = (error != 0) ? -1 : held;
+
+    if (held != 0)
+    {
+        d_cli_report(_call->program, D_CLI_SEVERITY_ERROR,
+                     "desc form: %s: %s", _path,
+                     (error != 0) ? strerror(error)
+                     : (why[0] != '\0') ? why : "no memory");
+    }
+
+    held = ( (held == 0) &&
+             (d_internal_desc_djin_report(_call, &batch) == 0) ) ? -1 : held;
+    free(out);
+    d_desc_free(batch.session);
+    d_desc_book_free(batch.book);
+
+    return (held != 0) ? D_CLI_EXIT_TROUBLE
+         : (batch.waiting > 0u) ? D_CLI_EXIT_NO
+                                : D_CLI_EXIT_OK;
+}
+
+#endif  // D_CFG_DESC_ENGLISH
+
+//==============================================================================
+// 4.  THE COMMAND
 //==============================================================================
 
 /**
@@ -450,24 +1144,80 @@ d_internal_desc_djin_form_define(
                                  D_DESC_DJIN_CATEGORY,
                                  "the word's category: verb, noun, "
                                  "adjective or adverb");
+    struct dj_arg_option* const sheet    =
+        d_arg_command_add_option(_command,
+                                 D_DESC_DJIN_SHEET,
+                                 "the review Sheet, an .xlsx file: ask each "
+                                 "verb of its Verbs tab from its row, the "
+                                 "tab made where it has none, and write "
+                                 "the Sheet back");
 
     (void)_program;
 
-    // both added
+    // each added
     if ( (word == NULL) ||
-         (category == NULL) )
+         (category == NULL) ||
+         (sheet == NULL) )
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
-    d_arg_option_set_required(word,
-                              true);
-    d_arg_option_set_required(category,
-                              true);
+    d_arg_option_set_expected_range(word,
+                                    0,
+                                    1);
     (void)d_arg_option_set_type_name(category,
                                      "CATEGORY");
+    (void)d_arg_option_set_type_name(sheet,
+                                     "FILE");
 
     return D_ARG_OK;
+}
+
+/**
+ * @brief The command's run on the review Sheet: its checks, then the batch
+ *        run.
+ *
+ * @param[in] _call      the call.
+ * @param[in] _path      the Sheet's file.
+ * @param[in] _has_word  whether a word was given too.
+ * @param[in] _named     the category given, or NULL.
+ * @return as d_internal_desc_djin_sheet; D_CLI_EXIT_TROUBLE for a word given
+ *         with it, a category but verb, or a build without English, said.
+ */
+static
+int
+d_internal_desc_djin_sheet_run(
+    const struct dj_djin_call* _call,
+    const char*                _path,
+    int                        _has_word,
+    const char*                _named
+)
+{
+    if ( (_has_word != 0) ||
+         ( (_named != NULL) &&
+           (d_internal_desc_djin_category(_named) !=
+            D_DESC_CATEGORY_VERB) ) )
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: --sheet asks about the Sheet's verbs: no "
+                     "word with it, and no category but verb");
+
+        return D_CLI_EXIT_TROUBLE;
+    }
+
+#if D_CFG_DESC_ENGLISH
+    return d_internal_desc_djin_sheet(_call,
+                                      _path);
+#else
+    (void)_path;
+    d_cli_report(_call->program,
+                 D_CLI_SEVERITY_ERROR,
+                 "desc form: this build has no English to ask in "
+                 "(D_CFG_DESC_ENGLISH)");
+
+    return D_CLI_EXIT_TROUBLE;
+#endif  // D_CFG_DESC_ENGLISH
 }
 
 /**
@@ -487,23 +1237,39 @@ d_internal_desc_djin_form_run(
 {
     char     word[D_DESC_ELICIT_NAME]  = { 0 };
     char     named[D_DESC_ELICIT_NAME] = { 0 };
+    char     sheet[1024]               = { 0 };
     char     why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
     unsigned category = 0u;
+    const int has_word  = d_internal_desc_djin_value(_call->parsed,
+                                                     D_DESC_DJIN_WORD,
+                                                     word,
+                                                     sizeof(word));
+    const int has_named = d_internal_desc_djin_value(_call->parsed,
+                                                     D_DESC_DJIN_CATEGORY,
+                                                     named,
+                                                     sizeof(named));
+
+    // the Sheet's run: verbs alone, and no word of its own
+    if (d_internal_desc_djin_value(_call->parsed,
+                                   D_DESC_DJIN_SHEET,
+                                   sheet,
+                                   sizeof(sheet)) != 0)
+    {
+        return d_internal_desc_djin_sheet_run(_call,
+                                              sheet,
+                                              has_word,
+                                              (has_named != 0) ? named
+                                                               : NULL);
+    }
 
     // the word, and its category by name
-    if ( (d_internal_desc_djin_value(_call->parsed,
-                                     D_DESC_DJIN_WORD,
-                                     word,
-                                     sizeof(word)) == 0) ||
-         (d_internal_desc_djin_value(_call->parsed,
-                                     D_DESC_DJIN_CATEGORY,
-                                     named,
-                                     sizeof(named)) == 0) )
+    if ( (has_word == 0) ||
+         (has_named == 0) )
     {
         d_cli_report(_call->program,
                      D_CLI_SEVERITY_ERROR,
                      "desc form: a word and its category, each shorter "
-                     "than %u bytes",
+                     "than %u bytes, or --sheet",
                      (unsigned)D_DESC_ELICIT_NAME);
 
         return D_CLI_EXIT_TROUBLE;
@@ -568,7 +1334,7 @@ d_internal_desc_djin_form_run(
 
 
 //==============================================================================
-// 4.  THE RECORD
+// 5.  THE RECORD
 //==============================================================================
 
 // dj_internal_desc_djin_commands

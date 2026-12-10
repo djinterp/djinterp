@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // its API
 // std
@@ -5878,4 +5878,175 @@ d_desc_elicit_gloss(
                                               _gloss,
                                               _word,
                                               _capacity);
+}
+
+/**
+ * @brief Adds a question's name to a list, once.
+ *
+ * @param[out]    _names     the list.
+ * @param[in]     _capacity  its room.
+ * @param[in,out] _count     how many it names; counted past the room.
+ * @param[in]     _name      the name.
+ */
+static
+void
+d_internal_desc_elicit_list_name(
+    char         (*_names)[D_DESC_ELICIT_NAME],
+    size_t         _capacity,
+    size_t*        _count,
+    const char*    _name
+)
+{
+    for (size_t i = 0; ( (i < *_count) && (i < _capacity) ); ++i)
+    {
+        if (strcmp(_names[i],
+                   _name) == 0)
+        {
+            return;
+        }
+    }
+
+    if (*_count < _capacity)
+    {
+        (void)snprintf(_names[*_count],
+                       D_DESC_ELICIT_NAME,
+                       "%s",
+                       _name);
+    }
+
+    ++*_count;
+}
+
+/**
+ * @brief Adds an ask's questions to a list: CATEGORY.form's one a form,
+ *        CATEGORY.role's one a preposition (the word's own, then those any
+ *        verb may take), CATEGORY.adjuncts's one a group and "other" where a
+ *        preposition is in none; any other ask, its own name.
+ *
+ * @param[in]     _form      the form.
+ * @param[in]     _ask       the ask.
+ * @param[out]    _names     the list.
+ * @param[in]     _capacity  its room.
+ * @param[in,out] _count     how many it names.
+ */
+static
+void
+d_internal_desc_elicit_ask_names(
+    const struct dj_desc_elicit*        _form,
+    const struct dj_internal_desc_pair* _ask,
+    char                              (*_names)[D_DESC_ELICIT_NAME],
+    size_t                              _capacity,
+    size_t*                             _count
+)
+{
+    const char* const prefix = _form->kind->prefix;
+    const size_t      length = strlen(prefix);
+    const char* const rest   = _ask->name.at + length + 1u;
+    const size_t      n      = _ask->name.n - length - 1u;
+    char              name[D_DESC_ELICIT_NAME] = { 0 };
+
+    // CATEGORY.form: a question a form of the category
+    if ( (n == 4u) &&
+         (memcmp(rest, "form", 4u) == 0) )
+    {
+        for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
+        {
+            if (dj_internal_desc_elicit_forms[f].category ==
+                _form->kind->category)
+            {
+                (void)snprintf(name, sizeof(name), "%s.form.%s", prefix,
+                               dj_internal_desc_elicit_forms[f].name);
+                d_internal_desc_elicit_list_name(_names, _capacity, _count,
+                                                 name);
+            }
+        }
+    }
+    // CATEGORY.role: a question a preposition
+    else if ( (n == 4u) &&
+              (memcmp(rest, "role", 4u) == 0) )
+    {
+        for (size_t p = 0; p < _form->prep_count + _form->free_count; ++p)
+        {
+            (void)snprintf(name, sizeof(name), "%s.role.%s", prefix,
+                           (p < _form->prep_count)
+                               ? _form->preps[p]
+                               : _form->free_[p - _form->prep_count]);
+            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+        }
+    }
+    // CATEGORY.adjuncts: a question a group, and one for those in none
+    else if ( (n == 8u) &&
+              (memcmp(rest, "adjuncts", 8u) == 0) )
+    {
+        const size_t groups = _form->q.counts[D_INTERNAL_DESC_ELICIT_GROUP];
+        int          other  = 0;
+
+        for (size_t g = 0; g < groups; ++g)
+        {
+            const struct dj_internal_desc_pair* const group =
+                &_form->q.tables[D_INTERNAL_DESC_ELICIT_GROUP][g];
+
+            (void)snprintf(name, sizeof(name), "%s.adjuncts.%.*s", prefix,
+                           (int)group->name.n, group->name.at);
+            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+        }
+
+        for (size_t i = 0; i < _form->free_count; ++i)
+        {
+            other = other ||
+                    !d_internal_desc_elicit_in_group(_form, _form->free_[i]);
+        }
+
+        if (other)
+        {
+            (void)snprintf(name, sizeof(name), "%s.adjuncts.other", prefix);
+            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+        }
+    }
+    else
+    {
+        (void)snprintf(name, sizeof(name), "%.*s", (int)_ask->name.n,
+                       _ask->name.at);
+        d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+    }
+}
+
+/*
+d_desc_elicit_names
+  The category's asks in their lines' order, each by
+d_internal_desc_elicit_ask_names.
+*/
+size_t
+d_desc_elicit_names(
+    const struct dj_desc_elicit* _form,
+    char                       (*_names)[D_DESC_ELICIT_NAME],
+    size_t                       _capacity
+)
+{
+    size_t count = 0;
+
+    if (_form == NULL)
+    {
+        return 0;
+    }
+
+    for (size_t a = 0; a < _form->q.counts[D_INTERNAL_DESC_ELICIT_ASK]; ++a)
+    {
+        const struct dj_internal_desc_pair* const ask =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_ASK][a];
+        const size_t length = strlen(_form->kind->prefix);
+
+        // an ask of the form's category: "verb." and more
+        if ( (ask->name.n > length + 1u) &&
+             (memcmp(ask->name.at,
+                     _form->kind->prefix,
+                     length) == 0) &&
+             (ask->name.at[length] == '.') )
+        {
+            d_internal_desc_elicit_ask_names(_form, ask, _names, _capacity,
+                                             &count);
+        }
+    }
+
+    return count;
 }

@@ -29,7 +29,7 @@
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, malloc, realloc, strtoul
 #include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strcmp,
-                     // strlen, strrchr, strstr
+                     // strlen, strncmp, strpbrk, strrchr, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
 
@@ -44,7 +44,8 @@ TABLE OF CONTENTS
 5.  A TAB'S ROWS
 6.  THE WORKBOOK
 7.  READING AND WRITING CELLS
-8.  SAVING
+8.  ADDING A TAB
+9.  SAVING
 */
 
 //==============================================================================
@@ -806,6 +807,8 @@ struct dj_desc_book
     long                     shared_references;
     struct dj_desc_tab**     tabs;
     size_t                   tab_count;
+    char**                   owned;
+    size_t                   owned_count;
 };
 
 /**
@@ -1867,6 +1870,12 @@ d_desc_book_free(
         free(_book->shared[s]);
     }
 
+    for (size_t o = 0u; o < _book->owned_count; ++o)
+    {
+        free(_book->owned[o]);
+    }
+
+    free(_book->owned);
     free(_book->tabs);
     free(_book->shared);
     free(_book->entries);
@@ -2365,7 +2374,787 @@ d_desc_tab_set(
 
 
 //==============================================================================
-// 8.  SAVING
+// 8.  ADDING A TAB
+//==============================================================================
+
+// D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE
+//   constant: a worksheet relationship's type where the workbook has none to
+// copy (transitional SpreadsheetML).
+#define D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE                                    \
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"    \
+    "worksheet"
+
+// D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT
+//   constant: a worksheet part's content type, where the package has none to
+// copy.
+#define D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT                                 \
+    "application/vnd.openxmlformats-officedocument.spreadsheetml."            \
+    "worksheet+xml"
+
+/**
+ * @brief Keeps a text the workbook owns from now on, freed with it.
+ *
+ * @param[in,out] _book  the workbook.
+ * @param[in]     _text  the text; freed where it cannot be kept.
+ * @return the text; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_book_own(
+    struct dj_desc_book* _book,
+    char*                _text
+)
+{
+    char** const grown = (_text != NULL)
+        ? (char**)realloc(_book->owned,
+                          (_book->owned_count + 1u) * sizeof(char*))
+        : NULL;
+
+    if (grown == NULL)
+    {
+        free(_text);
+
+        return NULL;
+    }
+
+    _book->owned                        = grown;
+    _book->owned[_book->owned_count++] = _text;
+
+    return _text;
+}
+
+/**
+ * @brief Whether a tab's name is one Excel takes: 1 to 31 characters, none
+ *        of []:*?/\, not starting or ending with an apostrophe, and not
+ *        "History", which Excel keeps.
+ *
+ * @param[in] _name  the name, UTF-8.
+ * @return 1 when it is; 0 when not.
+ */
+static
+int
+d_internal_desc_book_tab_name(
+    const char* _name
+)
+{
+    const size_t size       = strlen(_name);
+    size_t       characters = 0u;
+
+    for (size_t i = 0u; i < size; ++i)
+    {
+        characters += ((_name[i] & 0xC0) != 0x80) ? 1u : 0u;
+    }
+
+    return ( (characters >= 1u) &&
+             (characters <= 31u) &&
+             (strpbrk(_name, "[]:*?/\\") == NULL) &&
+             (_name[0] != '\'') &&
+             (_name[size - 1u] != '\'') &&
+             (strcmp(_name, "History") != 0) ) ? 1 : 0;
+}
+
+/**
+ * @brief The largest number in an attribute's values across a part's tags of
+ *        a local name, after a prefix: rId7 gives 7 for "Id" and "rId".
+ *
+ * @param[in] _xml     the part.
+ * @param[in] _size    its length.
+ * @param[in] _local   the tags' local name.
+ * @param[in] _name    the attribute's local name.
+ * @param[in] _prefix  the text before the number: "rId", or "".
+ * @return the number; 0 for none.
+ */
+static
+unsigned long
+d_internal_desc_book_largest(
+    const char* _xml,
+    size_t      _size,
+    const char* _local,
+    const char* _name,
+    const char* _prefix
+)
+{
+    struct dj_internal_desc_book_text value   = { NULL, 0u, 0u };
+    unsigned long                     largest = 0ul;
+    size_t                            at      = 0u;
+
+    while ( (at = d_internal_desc_book_find(_xml, at, _size, _local, 0)) !=
+            D_INTERNAL_DESC_BOOK_NONE )
+    {
+        const size_t end = d_internal_desc_book_tag_end(_xml, at, _size);
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        if ( (d_internal_desc_book_attribute(_xml, at, end, _name, &value) ==
+              1) &&
+             (strncmp(value.data, _prefix, strlen(_prefix)) == 0) )
+        {
+            const unsigned long n = strtoul(value.data + strlen(_prefix),
+                                            NULL, 10);
+
+            largest = (n > largest) ? n : largest;
+        }
+
+        at = end;
+    }
+
+    free(value.data);
+
+    return largest;
+}
+
+/**
+ * @brief An attribute's value on the first tag of a local name whose other
+ *        attribute ends in a text: the Type of a worksheet's relationship,
+ *        the ContentType of a worksheet's Override.
+ *
+ * @param[in]  _xml    the part.
+ * @param[in]  _size   its length.
+ * @param[in]  _local  the tags' local name.
+ * @param[in]  _key    the attribute that must end in _end.
+ * @param[in]  _end    the ending: "/worksheet", "worksheet+xml".
+ * @param[in]  _name   the attribute to give.
+ * @param[out] _out    its value; emptied first.
+ * @return 1 when found; 0 when not; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_like(
+    const char*                        _xml,
+    size_t                             _size,
+    const char*                        _local,
+    const char*                        _key,
+    const char*                        _end,
+    const char*                        _name,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    struct dj_internal_desc_book_text key   = { NULL, 0u, 0u };
+    size_t                            at    = 0u;
+    int                               found = 0;
+
+    while ( (found == 0) &&
+            ( (at = d_internal_desc_book_find(_xml, at, _size, _local, 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end = d_internal_desc_book_tag_end(_xml, at, _size);
+        int          has = 0;
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        has = d_internal_desc_book_attribute(_xml, at, end, _key, &key);
+
+        if ( (has == 1) &&
+             (key.length >= strlen(_end)) &&
+             (strcmp(key.data + key.length - strlen(_end), _end) == 0) )
+        {
+            found = d_internal_desc_book_attribute(_xml, at, end, _name,
+                                                   _out);
+        }
+
+        found = (has < 0) ? -1 : found;
+        at    = end;
+    }
+
+    free(key.data);
+
+    return found;
+}
+
+/**
+ * @brief A part with a line put inside an element of a local name that its
+ *        start tag closes (`<Types xmlns="..."/>`): the tag opened, the line,
+ *        and its end tag, in the element's prefix.
+ *
+ * @param[in,out] _book   the workbook; the part's text replaced, and owned.
+ * @param[in]     _part   the part.
+ * @param[in]     _local  the element's local name.
+ * @param[in]     _line   the line, from its tag's name on.
+ * @return 0; -1 for no such element, one its start tag does not close, or no
+ *         memory.
+ */
+static
+int
+d_internal_desc_book_open_up(
+    struct dj_desc_book* _book,
+    size_t               _part,
+    const char*          _local,
+    const char*          _line
+)
+{
+    struct dj_archive_entry* const entry = &_book->entries[_part];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    const size_t at    = d_internal_desc_book_find(xml, 0u, size, _local, 0);
+    const size_t end   = (at != D_INTERNAL_DESC_BOOK_NONE)
+        ? d_internal_desc_book_tag_end(xml, at, size)
+        : D_INTERNAL_DESC_BOOK_NONE;
+    size_t       name  = at + 1u;
+    size_t       colon = 0u;
+    int          held  = 0;
+    char*        text  = NULL;
+    struct dj_internal_desc_book_text out = { NULL, 0u, 0u };
+
+    if ( (end == D_INTERNAL_DESC_BOOK_NONE) ||
+         (xml[end - 2u] != '/') )
+    {
+        return -1;
+    }
+
+    // the element's name, and its prefix's length with its ':'
+    while (strchr(" \t\r\n/>", xml[name]) == NULL)
+    {
+        colon = (xml[name] == ':') ? name - at : colon;
+        ++name;
+    }
+
+    held = d_internal_desc_book_add(&out, xml, end - 2u);
+    held = (held == 0) ? d_internal_desc_book_put(&out, "><") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out, xml + at + 1u, colon)
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, _line) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, "</") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out, xml + at + 1u,
+                                                  name - at - 1u)
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, ">") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out, xml + end,
+                                                  size - end)
+                       : held;
+    text = (held == 0) ? d_internal_desc_book_own(_book, out.data) : NULL;
+
+    if (text == NULL)
+    {
+        free((held != 0) ? out.data : NULL);
+
+        return -1;
+    }
+
+    entry->data.data = text;
+    entry->data.size = out.length;
+
+    return 0;
+}
+
+/**
+ * @brief A part with a line put before the end tag of its element of a local
+ *        name, in that element's prefix: the new tab's <sheet> before
+ *        </sheets>, its relationship before </Relationships>.
+ *
+ * @param[in,out] _book   the workbook; the part's text replaced, and owned.
+ * @param[in]     _part   the part.
+ * @param[in]     _local  the element's local name.
+ * @param[in]     _line   the line, from its tag's name on ("sheet name=...");
+ *                        the end tag's prefix is put before it.
+ * @return 0; -1 for no such end tag, or no memory.
+ */
+static
+int
+d_internal_desc_book_insert(
+    struct dj_desc_book* _book,
+    size_t               _part,
+    const char*          _local,
+    const char*          _line
+)
+{
+    struct dj_archive_entry* const entry = &_book->entries[_part];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    const size_t close = d_internal_desc_book_find(xml, 0u, size, _local, 1);
+    size_t       name  = close + 2u;
+    int          held  = 0;
+    char*        text  = NULL;
+    struct dj_internal_desc_book_text out = { NULL, 0u, 0u };
+
+    if (close == D_INTERNAL_DESC_BOOK_NONE)
+    {
+        return d_internal_desc_book_open_up(_book, _part, _local, _line);
+    }
+
+    // the end tag's prefix: up to its ':', where it has one
+    while ( (name < size) &&
+            (xml[name] != ':') &&
+            (xml[name] != '>') )
+    {
+        ++name;
+    }
+
+    held = d_internal_desc_book_add(&out, xml, close);
+    held = (held == 0) ? d_internal_desc_book_put(&out, "<") : held;
+    held = ( (held == 0) &&
+             (xml[name] == ':') )
+        ? d_internal_desc_book_add(&out, xml + close + 2u,
+                                   name - close - 1u)
+        : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, _line) : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out, xml + close,
+                                                  size - close)
+                       : held;
+    text = (held == 0) ? d_internal_desc_book_own(_book, out.data) : NULL;
+
+    if (text == NULL)
+    {
+        free((held != 0) ? out.data : NULL);
+
+        return -1;
+    }
+
+    entry->data.data = text;
+    entry->data.size = out.length;
+
+    return 0;
+}
+
+/**
+ * @brief The prefix a workbook gives its sheets' relationship ids: "r" for
+ *        `r:id`.
+ *
+ * @param[in]  _xml       the workbook part.
+ * @param[in]  _size      its length.
+ * @param[out] _out       the prefix.
+ * @param[in]  _capacity  _out's size.
+ * @return 0; -1 for a workbook with no sheet that names one.
+ */
+static
+int
+d_internal_desc_book_id_prefix(
+    const char* _xml,
+    size_t      _size,
+    char*       _out,
+    size_t      _capacity
+)
+{
+    const size_t at  = d_internal_desc_book_find(_xml, 0u, _size, "sheet", 0);
+    const size_t end = (at != D_INTERNAL_DESC_BOOK_NONE)
+        ? d_internal_desc_book_tag_end(_xml, at, _size)
+        : D_INTERNAL_DESC_BOOK_NONE;
+
+    // ":id=" in the tag, and the name before it
+    for (size_t i = at; ( (end != D_INTERNAL_DESC_BOOK_NONE) &&
+                          (i + 4u < end) ); ++i)
+    {
+        if (memcmp(_xml + i, ":id=", 4u) == 0)
+        {
+            size_t start = i;
+
+            while ( (start > at) &&
+                    (strchr(" \t\r\n", _xml[start - 1u]) == NULL) )
+            {
+                --start;
+            }
+
+            if (i - start + 1u > _capacity)
+            {
+                return -1;
+            }
+
+            memcpy(_out, _xml + start, i - start);
+            _out[i - start] = '\0';
+
+            return 0;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief Whether the workbook names a tab as a name, its case set aside, as
+ *        Excel compares tabs' names.
+ *
+ * @param[in] _book  the workbook.
+ * @param[in] _name  the name.
+ * @return 1 when it does; 0 when not; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_named(
+    const struct dj_desc_book* _book,
+    const char*                _name
+)
+{
+    const struct dj_archive_entry* const entry =
+        &_book->entries[_book->workbook];
+    const char*  xml   = (const char*)entry->data.data;
+    const size_t size  = entry->data.size;
+    size_t       at    = 0u;
+    int          found = 0;
+    struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
+
+    while ( (found == 0) &&
+            ( (at = d_internal_desc_book_find(xml, at, size, "sheet", 0)) !=
+              D_INTERNAL_DESC_BOOK_NONE ) )
+    {
+        const size_t end  = d_internal_desc_book_tag_end(xml, at, size);
+        int          held = 0;
+
+        if (end == D_INTERNAL_DESC_BOOK_NONE)
+        {
+            break;
+        }
+
+        held  = d_internal_desc_book_attribute(xml, at, end, "name", &value);
+        found = (held < 0) ? -1 : 0;
+
+        // the same letters, ASCII's case set aside
+        if ( (held == 1) &&
+             (value.length == strlen(_name)) )
+        {
+            found = 1;
+
+            for (size_t i = 0u; ( (found == 1) && (i < value.length) ); ++i)
+            {
+                const char a = value.data[i];
+                const char b = _name[i];
+
+                found = ( (a == b) ||
+                          ( (a >= 'A') && (a <= 'Z') && (a + 32 == b) ) ||
+                          ( (b >= 'A') && (b <= 'Z') && (b + 32 == a) ) )
+                    ? 1 : 0;
+            }
+        }
+
+        at = end;
+    }
+
+    free(value.data);
+
+    return found;
+}
+
+/**
+ * @brief Adds the new worksheet's part to the archive's list: its name and
+ *        text owned by the workbook, its mode and time the workbook part's.
+ *
+ * @param[in,out] _book  the workbook.
+ * @param[in]     _name  the part's name.
+ * @param[in]     _ns    SpreadsheetML's namespace, as the workbook gives it.
+ * @return the part's index; D_INTERNAL_DESC_BOOK_NONE for no memory.
+ */
+static
+size_t
+d_internal_desc_book_new_part(
+    struct dj_desc_book* _book,
+    const char*          _name,
+    const char*          _ns
+)
+{
+    struct dj_internal_desc_book_text text = { NULL, 0u, 0u };
+    struct dj_archive_entry* const    grown =
+        (struct dj_archive_entry*)realloc(_book->entries,
+            (_book->count + 1u) * sizeof(struct dj_archive_entry));
+    char* name = NULL;
+    int   held = (grown != NULL) ? 0 : -1;
+
+    _book->entries = (grown != NULL) ? grown : _book->entries;
+    held = (held == 0) ? d_internal_desc_book_put(&text,
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+        "<worksheet xmlns=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&text, _ns) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&text,
+        "\"><dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId="
+        "\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"
+        "<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" "
+        "bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/></worksheet>") : held;
+    name = (held == 0)
+        ? d_internal_desc_book_own(_book,
+                                   d_internal_desc_book_copy(_name,
+                                                             strlen(_name)))
+        : NULL;
+
+    if ( (name == NULL) ||
+         (d_internal_desc_book_own(_book, text.data) == NULL) )
+    {
+        free((name == NULL) ? text.data : NULL);
+
+        return D_INTERNAL_DESC_BOOK_NONE;
+    }
+
+    {
+        struct dj_archive_entry entry = _book->entries[_book->workbook];
+
+        entry.name.data             = name;
+        entry.name.length           = strlen(name);
+        entry.data.data             = text.data;
+        entry.data.size             = text.length;
+        entry.is_directory          = 0;
+        _book->entries[_book->count] = entry;
+    }
+
+    return _book->count++;
+}
+
+/**
+ * @brief Whether the workbook can take a tab of a name: one Excel takes, that
+ *        the workbook has not in any case, with relationships and content
+ *        types to add to and a prefix for its relationship's id.
+ *
+ * @param[in]  _book       the workbook.
+ * @param[in]  _name       the name.
+ * @param[out] _relations  the workbook's relationships part.
+ * @param[out] _types      the content types part.
+ * @param[out] _prefix     the id's prefix, "r".
+ * @param[in]  _capacity   _prefix's size.
+ * @return 0 when it can; -1 when not.
+ */
+static
+int
+d_internal_desc_book_can_add(
+    const struct dj_desc_book* _book,
+    const char*                _name,
+    size_t*                    _relations,
+    size_t*                    _types,
+    char*                      _prefix,
+    size_t                     _capacity
+)
+{
+    const struct dj_archive_entry* const book =
+        &_book->entries[_book->workbook];
+    char rels[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+
+    (void)d_internal_desc_book_rels((const char*)book->name.data,
+                                    book->name.length, rels, sizeof(rels));
+    *_relations = d_internal_desc_book_part(_book, rels);
+    *_types     = d_internal_desc_book_part(_book, "[Content_Types].xml");
+
+    return ( (d_internal_desc_book_tab_name(_name) == 0) ||
+             (d_internal_desc_book_named(_book, _name) != 0) ||
+             (*_relations == D_INTERNAL_DESC_BOOK_NONE) ||
+             (*_types == D_INTERNAL_DESC_BOOK_NONE) ||
+             (d_internal_desc_book_id_prefix((const char*)book->data.data,
+                                             book->data.size, _prefix,
+                                             _capacity) != 0) ) ? -1 : 0;
+}
+
+/**
+ * @brief The kinds a new worksheet takes from the package's own: its
+ *        relationship's type, its content type, and SpreadsheetML's namespace
+ *        as the workbook part gives it; each left empty where none is.
+ *
+ * @param[in]  _book       the workbook.
+ * @param[in]  _relations  the workbook's relationships part.
+ * @param[in]  _types      the content types part.
+ * @param[out] _type       the relationship's type.
+ * @param[out] _kind       the content type.
+ * @param[out] _ns         the namespace.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_kinds(
+    const struct dj_desc_book*         _book,
+    size_t                             _relations,
+    size_t                             _types,
+    struct dj_internal_desc_book_text* _type,
+    struct dj_internal_desc_book_text* _kind,
+    struct dj_internal_desc_book_text* _ns
+)
+{
+    const struct dj_archive_entry* const book =
+        &_book->entries[_book->workbook];
+    const char* const xml  = (const char*)book->data.data;
+    const size_t      root = d_internal_desc_book_find(xml, 0u,
+                                                       book->data.size,
+                                                       "workbook", 0);
+
+    return ( (d_internal_desc_book_like(
+                  (const char*)_book->entries[_relations].data.data,
+                  _book->entries[_relations].data.size, "Relationship",
+                  "Type", "/worksheet", "Type", _type) < 0) ||
+             (d_internal_desc_book_like(
+                  (const char*)_book->entries[_types].data.data,
+                  _book->entries[_types].data.size, "Override",
+                  "ContentType", "worksheet+xml", "ContentType", _kind) <
+              0) ||
+             ( (root != D_INTERNAL_DESC_BOOK_NONE) &&
+               (d_internal_desc_book_attribute(xml, root, book->data.size,
+                                               "xmlns", _ns) < 0) ) ) ? -1
+                                                                      : 0;
+}
+
+/**
+ * @brief The new worksheet's relationship and its content type: a line in
+ *        the workbook's relationships, its target from the workbook's folder,
+ *        and an Override in the package's content types.
+ *
+ * @param[in,out] _book       the workbook.
+ * @param[in]     _relations  the workbook's relationships part.
+ * @param[in]     _types      the content types part.
+ * @param[in]     _id         the relationship's id, rId7.
+ * @param[in]     _part       the worksheet part's name.
+ * @param[in]     _type       the relationship's type.
+ * @param[in]     _kind       the part's content type.
+ * @return 0; -1 for no memory, or a part with no end tag to put a line
+ *         before.
+ */
+static
+int
+d_internal_desc_book_relate(
+    struct dj_desc_book* _book,
+    size_t               _relations,
+    size_t               _types,
+    const char*          _id,
+    const char*          _part,
+    const char*          _type,
+    const char*          _kind
+)
+{
+    struct dj_internal_desc_book_text line = { NULL, 0u, 0u };
+    const size_t folder = strlen(_book->folder);
+    int          held   = d_internal_desc_book_put(&line,
+                                                   "Relationship Id=\"");
+
+    held = (held == 0) ? d_internal_desc_book_put(&line, _id) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line, "\" Type=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line, _type) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line, "\" Target=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line, _part + folder)
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line, "\"/>") : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book, _relations,
+                                                     "Relationships",
+                                                     line.data)
+                       : held;
+    line.length = 0u;
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "Override PartName=\"/")
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line, _part) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "\" ContentType=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line, _kind) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line, "\"/>") : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book, _types, "Types",
+                                                     line.data)
+                       : held;
+    free(line.data);
+
+    return held;
+}
+
+/*
+d_desc_book_add_tab
+  The tab as it is where the workbook has it; else, a name Excel takes and
+the workbook has not in any case: a worksheet part, named after the smallest
+number no part has, its <sheet> in the workbook after the others, its
+relationship and its content type, each in the way the workbook writes the
+ones it has; then the tab opened as any is.
+*/
+struct dj_desc_tab*
+d_desc_book_add_tab(
+    struct dj_desc_book* _book,
+    const char*          _name,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    char   part[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    char   prefix[32]                      = { 0 };
+    char   line[160]                       = { 0 };
+    char   id[32]                          = { 0 };
+    size_t found                           = D_INTERNAL_DESC_BOOK_NONE;
+    size_t types                           = D_INTERNAL_DESC_BOOK_NONE;
+    size_t relations                       = D_INTERNAL_DESC_BOOK_NONE;
+    unsigned long number                   = 1ul;
+    struct dj_internal_desc_book_text type = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text kind = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text ns   = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text out  = { NULL, 0u, 0u };
+    const struct dj_archive_entry*    book = NULL;
+    int    held                            = 0;
+
+    if ( (_book == NULL) ||
+         (_name == NULL) )
+    {
+        return NULL;
+    }
+
+    // a tab the workbook has
+    if (d_internal_desc_book_sheet_part(_book, _name, &found) == 1)
+    {
+        return d_desc_book_tab(_book, _name, _why, _why_capacity);
+    }
+
+    book = &_book->entries[_book->workbook];
+
+    if (d_internal_desc_book_can_add(_book, _name, &relations, &types,
+                                     prefix, sizeof(prefix)) != 0)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+            "the workbook cannot take a tab named", _name);
+
+        return NULL;
+    }
+
+    // the part: the smallest worksheets/sheetN.xml no part has
+    do
+    {
+        (void)snprintf(part, sizeof(part), "%.400sworksheets/sheet%lu.xml",
+                       _book->folder, number++);
+    }
+    while (d_internal_desc_book_part(_book, part) !=
+           D_INTERNAL_DESC_BOOK_NONE);
+
+    // the types and namespace the package's own parts use
+    held = d_internal_desc_book_kinds(_book, relations, types, &type, &kind,
+                                      &ns);
+
+    // the workbook's <sheet>, the relationship, the content type, the part
+    (void)snprintf(line, sizeof(line), "%lu",
+                   d_internal_desc_book_largest((const char*)book->data.data,
+                       book->data.size, "sheet", "sheetId", "") + 1ul);
+    held = (held == 0) ? d_internal_desc_book_put(&out, "sheet name=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&out, _name) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, "\" sheetId=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out, line) : held;
+    (void)snprintf(id, sizeof(id), "rId%lu",
+                   d_internal_desc_book_largest(
+                       (const char*)_book->entries[relations].data.data,
+                       _book->entries[relations].data.size, "Relationship",
+                       "Id", "rId") + 1ul);
+    (void)snprintf(line, sizeof(line), "\" %s:id=\"%s\"/>", prefix, id);
+    held = (held == 0) ? d_internal_desc_book_put(&out, line) : held;
+    held = (held == 0) ? d_internal_desc_book_relate(_book, relations, types,
+                             id, part,
+                             (type.length > 0u) ? type.data
+                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE,
+                             (kind.length > 0u) ? kind.data
+                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT)
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book, _book->workbook,
+                                                     "sheets", out.data)
+                       : held;
+    held = ( (held == 0) &&
+             (d_internal_desc_book_new_part(_book, part,
+                  (ns.length > 0u) ? ns.data
+                      : "http://schemas.openxmlformats.org/spreadsheetml/"
+                        "2006/main") == D_INTERNAL_DESC_BOOK_NONE) ) ? -1
+                                                                    : held;
+    free(type.data);
+    free(kind.data);
+    free(ns.data);
+    free(out.data);
+
+    if (held != 0)
+    {
+        d_internal_desc_book_why(_why, _why_capacity,
+                                 "no memory for the tab", _name);
+
+        return NULL;
+    }
+
+    return d_desc_book_tab(_book, _name, _why, _why_capacity);
+}
+
+
+//==============================================================================
+// 9.  SAVING
 //==============================================================================
 
 /**

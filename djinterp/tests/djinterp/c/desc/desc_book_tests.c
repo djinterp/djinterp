@@ -11,7 +11,8 @@
 * written to - a cell replaced, a cell added to a row, a row added - saved,
 * and opened again: what was set reads back, what was not reads as it did,
 * every part not written is the same bytes, and the shared strings' counts
-* are right. A worksheet with no rows, and what the unit refuses, after.
+* are right. A worksheet with no rows, a tab added (DS42 B), and what the
+* unit refuses, after.
 *   Built and run by the djinterp program's leaf, which links the archive
 * and compress modules and zlib.
 *
@@ -618,6 +619,98 @@ d_tests_desc_book_excel(void)
     return held;
 }
 
+/**
+ * @brief Adds a tab to the Excel package, and sets a cell in it.
+ *
+ * @param[in,out] _book  the workbook.
+ * @return true when added and set, and every name Excel would not take
+ *         refused.
+ */
+static
+bool
+d_tests_desc_book_add_set(
+    struct dj_desc_book* _book
+)
+{
+    struct dj_desc_tab* const tab = d_desc_book_add_tab(_book, "Nouns", NULL,
+                                                        0u);
+
+    return ( (tab != NULL) &&
+             (d_desc_book_add_tab(_book, "Nouns", NULL, 0u) == tab) &&
+             (d_desc_book_add_tab(_book, "nouns", NULL, 0u) == NULL) &&
+             (d_desc_book_add_tab(_book, "a:b", NULL, 0u) == NULL) &&
+             (d_desc_book_add_tab(_book, "History", NULL, 0u) == NULL) &&
+             (d_desc_book_add_tab(_book, "", NULL, 0u) == NULL) &&
+             (d_desc_book_add_tab(_book, "a name longer than thirty-one "
+                                         "characters", NULL, 0u) == NULL) &&
+             (d_desc_tab_set(tab, 0u, 0u, "Word") == 0) &&
+             (d_desc_tab_set(tab, 1u, 0u, "box") == 0) );
+}
+
+/*
+d_tests_desc_book_add
+  A tab added (DS42 B): its part, its line in the workbook, its relationship
+and content type, each as the package writes its own; read back; the tabs
+already there unchanged.
+*/
+static
+bool
+d_tests_desc_book_add(void)
+{
+    void*                      zip   = NULL;
+    size_t                     size  = 0u;
+    struct dj_desc_book* const book  =
+        d_tests_desc_book_round(dj_tests_desc_book_excel,
+                                D_TESTS_DESC_BOOK_COUNT(
+                                    dj_tests_desc_book_excel),
+                                d_tests_desc_book_add_set, &zip, &size);
+    struct dj_desc_tab* const  nouns = d_desc_book_tab(book, "Nouns", NULL,
+                                                       0u);
+    char* const                part  = d_tests_desc_book_read(zip, size,
+                                           "xl/worksheets/sheet3.xml");
+    char* const                work  = d_tests_desc_book_read(zip, size,
+                                           "xl/workbook.xml");
+    char* const                rels  = d_tests_desc_book_read(zip, size,
+                                           "xl/_rels/workbook.xml.rels");
+    char* const                types = d_tests_desc_book_read(zip, size,
+                                           "[Content_Types].xml");
+    bool                       held  = true;
+
+    held = D_TEST_EXPECT( (nouns != NULL) && (part != NULL) ) && held;
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(nouns, 1u, 0u)),
+                              d_test_text_cstr("box")) && held;
+    held = D_TEST_EXPECT( (work != NULL) &&
+                          (strstr(work, "<sheet name=\"Nouns\" sheetId=\"3\" "
+                                        "r:id=\"rId6\"/></sheets>") !=
+                           NULL) ) && held;
+    held = D_TEST_EXPECT( (rels != NULL) &&
+                          (strstr(rels, "<Relationship Id=\"rId6\" Type=\""
+                                        "http://schemas.openxmlformats.org/"
+                                        "officeDocument/2006/relationships/"
+                                        "worksheet\" Target=\"worksheets/"
+                                        "sheet3.xml\"/></Relationships>") !=
+                           NULL) ) && held;
+    held = D_TEST_EXPECT( (types != NULL) &&
+                          (strstr(types, "<Override PartName=\"/xl/"
+                                         "worksheets/sheet3.xml\" "
+                                         "ContentType=\"application/vnd."
+                                         "openxmlformats-officedocument."
+                                         "spreadsheetml.worksheet+xml\"/>"
+                                         "</Types>") != NULL) ) && held;
+    held = D_TEST_EXPECT(d_tests_desc_book_same(zip, size,
+                             "xl/worksheets/sheet2.xml",
+                             dj_tests_desc_book_excel[5].text)) && held;
+
+    free(part);
+    free(work);
+    free(rels);
+    free(types);
+    free(zip);
+    d_desc_book_free(book);
+
+    return held;
+}
+
 /*
 d_tests_desc_book_refusals
   Bytes that are no zip, a tab the workbook has not, cells past the
@@ -679,6 +772,9 @@ static const struct dj_test_case_spec dj_tests_desc_book_cases[] =
     { "desc_book_excel",
       "a package as Excel writes one, and an empty worksheet",
       d_tests_desc_book_excel, 0 },
+    { "desc_book_add",
+      "a tab added, as the package writes its own",
+      d_tests_desc_book_add, 0 },
     { "desc_book_refusals",
       "what the workbook refuses",
       d_tests_desc_book_refusals, 0 }

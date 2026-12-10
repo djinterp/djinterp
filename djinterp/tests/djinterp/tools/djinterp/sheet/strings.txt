@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="8" uniqueCount="7"><si><t>Word</t></si><si><t>Category</t></si><si><t>carry</t></si><si><t>verb</t></si><si><t>box</t></si><si><t>noun</t></si><si><t>die</t></si></sst>

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/desc/desc_elicit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -320,6 +320,24 @@ d_desc_elicit_gloss(
     size_t                _capacity
 );
 
+
+/**
+ * @brief The names of every question a form on a word of its category can
+ *        ask, in its language's order: CATEGORY.form's one a form, the role
+ *        question one a preposition the form asks about, the adjuncts' one a
+ *        group; the batch run's columns (DS42 B).
+ *
+ * @param[in]  _form      a form, on any word of the category.
+ * @param[out] _names     the names; may be NULL when _capacity is 0.
+ * @param[in]  _capacity  how many _names holds.
+ * @return how many names there are, though _names held fewer; 0 for no form.
+ */
+size_t
+d_desc_elicit_names(
+    const struct dj_desc_elicit* _form,
+    char                       (*_names)[D_DESC_ELICIT_NAME],
+    size_t                       _capacity
+);
 
 D_EXTERN_C_END
 

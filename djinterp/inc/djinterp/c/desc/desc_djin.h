@@ -24,6 +24,16 @@
 *   An answer is yes or no, choices by number or name (several, with spaces,
 * where a question takes more than one), none, or the words a question asks
 * for. A blank line or the end of the input ends the form unsettled.
+*   `form --sheet=FILE`: the batch run over the review Sheet (DS34 A, DS42
+* B). Where the Sheet has no Verbs tab, the run makes it; it gives the tab a
+* Word column, a column for each question the form can ask of a verb, and
+* Next and Line, and a row for each verb of the Words tab it has none for.
+* Each row's verb is then asked from its cells, an answer as the command
+* line takes one: where every question is answered, Line gets the lexicon
+* line and the Words tab's Form line and Form found columns the review row;
+* else Next gets the question still to answer, its choices spelled out. The
+* Sheet is written back whole, and the run says how many verbs settled, how
+* many wait, and how many settled verbs refuse each phrase.
 *
 * CONFIGURATION
 * -------------
@@ -74,6 +84,11 @@ D_EXTERN_C_BEGIN
 //   constant: the form's option naming the word's category: verb, noun,
 // adjective or adverb.
 #define D_DESC_DJIN_CATEGORY "--category"
+
+// D_DESC_DJIN_SHEET
+//   constant: the form's option naming the review Sheet, for its batch run
+// over the Sheet's verbs (DS34 A, DS42 B).
+#define D_DESC_DJIN_SHEET "--sheet"
 
 // 1.2    The record
 //------------------------------------------------------------------------------
