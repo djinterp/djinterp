@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -81,8 +81,8 @@ TABLE OF CONTENTS
          1.  add_read_commands / add_edit_commands / add_row_commands
 */
 
-#ifndef BITWISEDOM_CLI_CLI_INTERNAL_HPP
-#define BITWISEDOM_CLI_CLI_INTERNAL_HPP 1
+#ifndef DJINTERP_TOOLS_BITWISEDOM_CLI_CLI_INTERNAL_HPP
+#define DJINTERP_TOOLS_BITWISEDOM_CLI_CLI_INTERNAL_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
@@ -746,4 +746,4 @@ add_row_commands(
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // BITWISEDOM_CLI_CLI_INTERNAL_HPP
+#endif  // DJINTERP_TOOLS_BITWISEDOM_CLI_CLI_INTERNAL_HPP
