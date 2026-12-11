@@ -9,11 +9,10 @@
 * former event_traits.hpp and event_concepts.hpp; the concepts compile only
 * where C++20's do, and the traits serve every level from C++11.
 *
-*   In the note's terms: an event type e with payload A_e is a tag with a
-* nested payload_type, a std::tuple of its value domains (args_type, the
-* legacy spelling, is still read); the alphabet Sigma is the open set of
-* declared tags; the verdict set P is enum class verdict, consume the left
-* zero of handler sequencing (event_handler.hpp); and D_EVENT and
+*   In the note's terms: an event type e with payload A_e is a tag with a nested
+* payload_type, a std::tuple of its value domains; the alphabet Sigma is the
+* open set of declared tags; the verdict set P is enum class DVerdict, consume
+* the left zero of handler sequencing (event_handler.hpp); and D_EVENT and
 * D_EVENT_EMPTY each declare one summand of the alphabet.
 *
 *   Internally it gives a C++11 index_sequence where the standard's is
@@ -25,8 +24,8 @@
 * ----------
 *   D_EVENT(DOnResize, "ui.resize", int, int) declares an event and its
 * payload; event_traits<DOnResize> gives its payload_type, arity and name;
-* a handler returns verdict::pass to let dispatch go on, or
-* verdict::consume to stop it.
+* a handler returns DVerdict::pass to let dispatch go on, or
+* DVerdict::consume to stop it.
 *
 * OPTIONS
 * -------
@@ -42,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -61,18 +60,15 @@ TABLE OF CONTENTS
 2.  VERDICT
     -------
     1.  The verdict set
-         1.  verdict
+         1.  DVerdict
          2.  consumed
 3.  EVENT TAG DETECTION
     -------------------
     1.  The payload
          1.  has_payload_type
          2.  has_payload_type<Event, ...>
-         3.  has_args_type
-         4.  has_args_type<Event, ...>
-         5.  has_event_payload
-         6.  event_payload
-         7.  event_payload<Event, false>
+         3.  has_event_payload
+         4.  event_payload
     2.  The name and the tuple
          1.  has_event_name
          2.  has_event_name<Event, ...>
@@ -211,13 +207,13 @@ NS_END  // internal
 // 2.1    The verdict set
 //------------------------------------------------------------------------------
 // 2.1.1
-// verdict
+// DVerdict
 //   enum: the two-point verdict set P = {pass, consume} returned by every
 // handler step. `pass` lets dispatch continue to the next handler in the
 // effective word; `consume` cuts off the remainder for the current
 // occurrence. In the handler monoid (handler.hpp) `consume` is the left
 // zero and the unit `skip` always yields `pass`.
-enum class verdict
+enum class DVerdict
 {
     pass,
     consume
@@ -226,18 +222,18 @@ enum class verdict
 // 2.1.2
 /**
  * @brief Whether a verdict halts propagation: whether it is
- *        verdict::consume. For readable dispatch loops.
+ *        DVerdict::consume. For readable dispatch loops.
  *
  * @param[in] _v  the verdict.
- * @return true for verdict::consume, false for verdict::pass.
+ * @return true for DVerdict::consume, false for DVerdict::pass.
  */
 inline
 bool
 consumed(
-    verdict _v
+    DVerdict _v
 )
 {
-    return (_v == verdict::consume);
+    return (_v == DVerdict::consume);
 }
 
 
@@ -273,59 +269,21 @@ NS_INTERNAL
     };
 
     // 3.1.3
-    // has_args_type
-    //   trait: detects if Event has a nested `args_type` typedef (the
-    // legacy spelling of the payload, retained for backward compatibility).
-    template<typename Event,
-             typename = void>
-    struct has_args_type
-    {
-        static constexpr bool value = false;
-    };
-
-    // 3.1.4
-    // has_args_type<Event, ...>
-    //   trait: the case where Event has a nested `args_type`.
-    template<typename Event>
-    struct has_args_type<Event,
-        decltype(static_cast<void>(
-            std::declval<typename clean_t<Event>::args_type>()
-        ))>
-    {
-        static constexpr bool value = true;
-    };
-
-    // 3.1.5
     // has_event_payload
-    //   trait: true if Event declares a payload under either the canonical
-    // `payload_type` spelling or the legacy `args_type` spelling.
+    //   trait: true if Event declares a payload, a nested `payload_type`.
     template<typename Event>
     struct has_event_payload
     {
-        static constexpr bool value =
-            ( (has_payload_type<Event>::value) ||
-              (has_args_type<Event>::value) );
+        static constexpr bool value = has_payload_type<Event>::value;
     };
 
-    // 3.1.6
+    // 3.1.4
     // event_payload
-    //   trait: selects the event's payload tuple, preferring the canonical
-    // `payload_type` and falling back to the legacy `args_type`; the primary
-    // template is the canonical spelling's.
-    template<typename Event,
-             bool     HasPayload = has_payload_type<Event>::value>
+    //   trait: the event's payload tuple, its nested `payload_type`.
+    template<typename Event>
     struct event_payload
     {
         using type = typename clean_t<Event>::payload_type;
-    };
-
-    // 3.1.7
-    // event_payload<Event, false>
-    //   trait: used when only the legacy `args_type` spelling is present.
-    template<typename Event>
-    struct event_payload<Event, false>
-    {
-        using type = typename clean_t<Event>::args_type;
     };
 
 // 3.2    The name and the tuple
@@ -445,15 +403,13 @@ NS_END  // internal
 // event_traits
 //   trait: compile-time introspection for event tag types: the event's
 // payload tuple A_e, its arity, and its name. Event must define a nested
-// `payload_type` (or legacy `args_type`) that is a std::tuple
-// specialization.
+// `payload_type` that is a std::tuple specialization.
 template<typename Event>
 struct event_traits
 {
     D_STATIC_ASSERT(internal::has_event_payload<Event>::value,
                     "Event type must define a nested `payload_type` (a "
-                    "std::tuple of its payload value types). The legacy "
-                    "spelling `args_type` is also accepted.");
+                    "std::tuple of its payload value types).");
 
     // payload_type
     //   type: the tuple of payload value domains for this event (A_e).
@@ -463,11 +419,6 @@ struct event_traits
     D_STATIC_ASSERT(internal::is_tuple<payload_type>::value,
                     "Event `payload_type` must be a std::tuple "
                     "specialization.");
-
-    // args_type
-    //   type: legacy alias for payload_type, retained for backward
-    // compatibility with code written against the pre-refactor vocabulary.
-    using args_type = payload_type;
 
     // arity
     //   constant: number of value domains the payload carries.
@@ -579,8 +530,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 6.1.1
 // is_event
 //   concept: constrains types that satisfy the event tag requirements:
-// a nested payload (payload_type or legacy args_type) that is a std::tuple
-// specialization.
+// a nested payload_type that is a std::tuple specialization.
 template<typename Event>
 concept is_event =
     ( (internal::has_event_payload<Event>::value) &&

@@ -15,7 +15,7 @@
 *   In the companion note's terms: the erasure kappa is
 * internal::type_key<Event>(), the key set K std::size_t, an event type's
 * word rho_e a bucket of DHandlerEntry, and the mask m : L -> {on, off} an
-* entry's `enabled`; bind and unbind are insert and remove, enable and
+* entry's `m_enabled`; bind and unbind are insert and remove, enable and
 * disable flip the mask, and the merge rho (+) rho' is merge, pointwise
 * concatenation with the empty table its identity. The fibre condition holds
 * because bind and dispatch key by the same kappa: an erased entry touches
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -177,15 +177,15 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 1.2.1
     // DHandlerEntry
-    //   struct: type-erased handler slot with mask support. The `invoke`
+    //   struct: type-erased handler slot with mask support. The `m_invoke`
     // callable expects a void* pointing to the event's payload tuple
     // (the std::tuple of payload value domains) constructed by the dispatch
     // site in the registry, and returns the handler's verdict.
     struct DHandlerEntry
     {
-        DHandlerId                       id;
-        std::function<verdict(void*)>    invoke;
-        bool                             enabled;
+        DHandlerId                     m_id;
+        std::function<DVerdict(void*)> m_invoke;
+        bool                           m_enabled;
     };
 
 NS_END  // internal
@@ -203,14 +203,14 @@ NS_END  // internal
 // interface adapted for the std::unordered_map backing store.
 struct DEventTableStats
 {
-    std::size_t total_buckets;
-    std::size_t used_buckets;
-    std::size_t total_entries;
-    std::size_t enabled_entries;
-    std::size_t event_type_count;
-    std::size_t max_entries_per_type;
-    double      average_entries_per_type;
-    double      load_factor;
+    std::size_t m_total_buckets;
+    std::size_t m_used_buckets;
+    std::size_t m_total_entries;
+    std::size_t m_enabled_entries;
+    std::size_t m_event_type_count;
+    std::size_t m_max_entries_per_type;
+    double      m_average_entries_per_type;
+    double      m_load_factor;
 };
 
 
@@ -254,17 +254,17 @@ public:
      * @return the DHandlerId assigned to the new entry.
      */
     DHandlerId insert(
-        std::size_t                   _type_key,
-        std::function<verdict(void*)> _invoke
+        std::size_t                    _type_key,
+        std::function<DVerdict(void*)> _invoke
     )
     {
         DHandlerId hid = {};
         entry_type entry = {};
 
-        hid.value     = m_next_id++;
-        entry.id      = hid;
-        entry.invoke  = std::move(_invoke);
-        entry.enabled = true;
+        hid.m_value     = m_next_id++;
+        entry.m_id      = hid;
+        entry.m_invoke  = std::move(_invoke);
+        entry.m_enabled = true;
 
         m_table[_type_key].push_back(std::move(entry));
         ++m_total_count;
@@ -294,9 +294,9 @@ public:
                  it != entries.end();
                  ++it)
             {
-                if (it->id == _id)
+                if (it->m_id == _id)
                 {
-                    if (it->enabled)
+                    if (it->m_enabled)
                     {
                         --m_enabled_count;
                     }
@@ -325,15 +325,15 @@ public:
         DHandlerId _id
     )
     {
-        entry_type* entry = find_entry(_id);
+        entry_type* entry = m_find_entry(_id);
 
         if ( (!entry) ||
-             (entry->enabled) )
+             (entry->m_enabled) )
         {
             return false;
         }
 
-        entry->enabled = true;
+        entry->m_enabled = true;
         ++m_enabled_count;
 
         return true;
@@ -351,15 +351,15 @@ public:
         DHandlerId _id
     )
     {
-        entry_type* entry = find_entry(_id);
+        entry_type* entry = m_find_entry(_id);
 
         if ( (!entry) ||
-             (!entry->enabled) )
+             (!entry->m_enabled) )
         {
             return false;
         }
 
-        entry->enabled = false;
+        entry->m_enabled = false;
         --m_enabled_count;
 
         return true;
@@ -378,14 +378,14 @@ public:
         DHandlerId _id
     ) const
     {
-        const entry_type* entry = find_entry_const(_id);
+        const entry_type* entry = m_find_entry_const(_id);
 
         if (!entry)
         {
             return false;
         }
 
-        return entry->enabled;
+        return entry->m_enabled;
     }
 
     /**
@@ -398,7 +398,7 @@ public:
         DHandlerId _id
     ) const
     {
-        return (find_entry_const(_id) != nullptr);
+        return (m_find_entry_const(_id) != nullptr);
     }
 
     // bucket access
@@ -589,12 +589,12 @@ public:
 
             for (const auto& src : kv.second)
             {
-                bool       was_enabled = src.enabled;
+                bool       was_enabled = src.m_enabled;
                 entry_type entry = {};
 
-                entry.id.value = m_next_id++;
-                entry.invoke   = src.invoke;   // std::function is copyable
-                entry.enabled  = was_enabled;
+                entry.m_id.m_value = m_next_id++;
+                entry.m_invoke     = src.m_invoke;  // std::function is copyable
+                entry.m_enabled    = was_enabled;
 
                 dst.push_back(std::move(entry));
 
@@ -623,12 +623,12 @@ public:
     {
         DEventTableStats stats = {};
 
-        stats.total_buckets        = m_table.bucket_count();
-        stats.used_buckets         = 0;
-        stats.total_entries        = m_total_count;
-        stats.enabled_entries      = m_enabled_count;
-        stats.event_type_count     = m_table.size();
-        stats.max_entries_per_type = 0;
+        stats.m_total_buckets        = m_table.bucket_count();
+        stats.m_used_buckets         = 0;
+        stats.m_total_entries        = m_total_count;
+        stats.m_enabled_entries      = m_enabled_count;
+        stats.m_event_type_count     = m_table.size();
+        stats.m_max_entries_per_type = 0;
 
         // compute used buckets (unordered_map buckets with >=1 map entry,
         // not to be confused with our event type buckets)
@@ -636,7 +636,7 @@ public:
         {
             if (m_table.bucket_size(i) > 0)
             {
-                ++stats.used_buckets;
+                ++stats.m_used_buckets;
             }
         }
 
@@ -645,25 +645,25 @@ public:
         {
             std::size_t sz = kv.second.size();
 
-            if (sz > stats.max_entries_per_type)
+            if (sz > stats.m_max_entries_per_type)
             {
-                stats.max_entries_per_type = sz;
+                stats.m_max_entries_per_type = sz;
             }
         }
 
         // average entries per event type
         if (m_table.empty())
         {
-            stats.average_entries_per_type = 0.0;
+            stats.m_average_entries_per_type = 0.0;
         }
         else
         {
-            stats.average_entries_per_type =
+            stats.m_average_entries_per_type =
                 static_cast<double>(m_total_count) /
                 static_cast<double>(m_table.size());
         }
 
-        stats.load_factor = m_table.load_factor();
+        stats.m_load_factor = m_table.load_factor();
 
         return stats;
     }
@@ -698,7 +698,7 @@ public:
             // adjust counts before erasing
             for (const auto& entry : it->second)
             {
-                if (entry.enabled)
+                if (entry.m_enabled)
                 {
                     --m_enabled_count;
                 }
@@ -719,7 +719,7 @@ private:
      * @param[in] _id  the handler's id.
      * @return the entry, or nullptr where no handler has that id.
      */
-    entry_type* find_entry(
+    entry_type* m_find_entry(
         DHandlerId _id
     )
     {
@@ -727,7 +727,7 @@ private:
         {
             for (auto& entry : kv.second)
             {
-                if (entry.id == _id)
+                if (entry.m_id == _id)
                 {
                     return &entry;
                 }
@@ -743,7 +743,7 @@ private:
      * @param[in] _id  the handler's id.
      * @return the entry, or nullptr where no handler has that id.
      */
-    const entry_type* find_entry_const(
+    const entry_type* m_find_entry_const(
         DHandlerId _id
     ) const
     {
@@ -751,7 +751,7 @@ private:
         {
             for (const auto& entry : kv.second)
             {
-                if (entry.id == _id)
+                if (entry.m_id == _id)
                 {
                     return &entry;
                 }
@@ -796,7 +796,7 @@ NS_INTERNAL
             std::is_same<
                 decltype(std::declval<Table&>().insert(
                     std::declval<std::size_t>(),
-                    std::declval<std::function<verdict(void*)>>())),
+                    std::declval<std::function<DVerdict(void*)>>())),
                 DHandlerId
             >::value
         >::type>

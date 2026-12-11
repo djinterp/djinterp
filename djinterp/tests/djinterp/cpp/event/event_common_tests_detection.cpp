@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [cpp][event]                         event_common_tests_detection.cpp
 *
-*   Section III - EVENT TAG DETECTION.  Covers the internal detection traits
-* that classify a candidate event tag: has_payload_type / has_args_type (the
-* canonical and legacy payload spellings), has_event_payload (either), the
-* event_payload picker (canonical preferred, legacy fallback), has_event_name
-* (a static name() returning const char*), and is_tuple.  Each trait is probed
+*   Section III - EVENT TAG DETECTION. Covers the internal detection traits that
+* classify a candidate event tag: has_payload_type (the payload's spelling),
+* has_event_payload, the event_payload picker, has_event_name (a static name()
+* returning const char*), and is_tuple. A tag with only an args_type, the
+* spelling the payload no longer takes, is not an event. Each trait is probed
 * with a positive case, a negative case, and - where it matters - a
 * cv/reference-qualified case to confirm clean_t strips qualifiers.
 *
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,7 @@ bool tests_has_payload_type()
     ok = D_EC_CHECK(internal::has_payload_type<DEvEmpty>::value) && ok;
     ok = D_EC_CHECK(internal::has_payload_type<DEvBoth>::value) && ok;
 
-    // negative: legacy-only and non-event tags have no `payload_type`.
+    // negative: args_type-only and non-event tags have no `payload_type`.
     ok = D_EC_CHECK(!internal::has_payload_type<DEvLegacy>::value) && ok;
     ok = D_EC_CHECK(!internal::has_payload_type<DEvPlain>::value) && ok;
 
@@ -45,39 +45,18 @@ bool tests_has_payload_type()
     return ok;
 }
 
-// tests_has_args_type
-bool tests_has_args_type()
-{
-    bool ok = true;
-
-    // positive: the legacy `args_type` spelling is present.
-    ok = D_EC_CHECK(internal::has_args_type<DEvLegacy>::value) && ok;
-    ok = D_EC_CHECK(internal::has_args_type<DEvBoth>::value) && ok;
-
-    // negative: canonical-only and non-event tags have no `args_type`.
-    ok = D_EC_CHECK(!internal::has_args_type<DEvUnary>::value) && ok;
-    ok = D_EC_CHECK(!internal::has_args_type<DEvPlain>::value) && ok;
-
-    // cv/reference qualifiers are stripped before detection.
-    ok = D_EC_CHECK(
-        internal::has_args_type<volatile DEvLegacy>::value
-    ) && ok;
-
-    return ok;
-}
-
 // tests_has_event_payload
 bool tests_has_event_payload()
 {
     bool ok = true;
 
-    // a payload under either spelling satisfies has_event_payload.
+    // a payload_type satisfies has_event_payload.
     ok = D_EC_CHECK(internal::has_event_payload<DEvUnary>::value) && ok;
-    ok = D_EC_CHECK(internal::has_event_payload<DEvLegacy>::value) && ok;
     ok = D_EC_CHECK(internal::has_event_payload<DEvBoth>::value) && ok;
     ok = D_EC_CHECK(internal::has_event_payload<DEvEmpty>::value) && ok;
 
-    // a tag with neither spelling does not.
+    // a tag with only an args_type, or with neither, does not.
+    ok = D_EC_CHECK(!internal::has_event_payload<DEvLegacy>::value) && ok;
     ok = D_EC_CHECK(!internal::has_event_payload<DEvPlain>::value) && ok;
 
     return ok;
@@ -88,7 +67,7 @@ bool tests_event_payload_select()
 {
     bool ok = true;
 
-    // canonical spelling selected when present.
+    // the payload_type is the payload.
     ok = D_EC_CHECK(
         (std::is_same<
             internal::event_payload<DEvUnary>::type,
@@ -96,15 +75,7 @@ bool tests_event_payload_select()
         >::value)
     ) && ok;
 
-    // legacy spelling selected when canonical is absent.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            internal::event_payload<DEvLegacy>::type,
-            std::tuple<int, char>
-        >::value)
-    ) && ok;
-
-    // canonical preferred over legacy when both are present.
+    // an args_type beside the payload_type is not read.
     ok = D_EC_CHECK(
         (std::is_same<
             internal::event_payload<DEvBoth>::type,

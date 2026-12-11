@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_dispatcher_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -66,20 +66,20 @@ bool tests_dispatcher_fire_immediate()
 
     // no handler -> (0, pass).
     DDispatchResult r0 = d.fire<DEvInt>(1);
-    ok = D_ED_CHECK(r0.invoked == 0u) && ok;
+    ok = D_ED_CHECK(r0.m_invoked == 0u) && ok;
     ok = D_ED_CHECK(!r0.consumed()) && ok;
 
     // a bound handler fires immediately and receives the payload.
     int sink = 0;
     DHandlerId a = d.bind<DEvInt>(DSumming{&sink});
     DDispatchResult r = d.fire<DEvInt>(5);
-    ok = D_ED_CHECK(r.invoked == 1u) && ok;
+    ok = D_ED_CHECK(r.m_invoked == 1u) && ok;
     ok = D_ED_CHECK(sink == 5) && ok;
 
     // disabling masks it out of fire.
     d.disable(a);
     DDispatchResult r2 = d.fire<DEvInt>(9);
-    ok = D_ED_CHECK(r2.invoked == 0u) && ok;
+    ok = D_ED_CHECK(r2.m_invoked == 0u) && ok;
     ok = D_ED_CHECK(sink == 5) && ok;           // unchanged
 
     // a consuming handler reports consume.
@@ -87,7 +87,7 @@ bool tests_dispatcher_fire_immediate()
     int n = 0;
     d2.bind<DEvInt>(consumer{&n});
     DDispatchResult rc = d2.fire<DEvInt>(0);
-    ok = D_ED_CHECK(rc.invoked == 1u) && ok;
+    ok = D_ED_CHECK(rc.m_invoked == 1u) && ok;
     ok = D_ED_CHECK(rc.consumed()) && ok;
 
     return ok;
@@ -104,11 +104,11 @@ bool tests_dispatcher_run()
     d.bind<DEvInt>(DSumming{&sink});
 
     int data[] = { 1, 2, 3 };
-    run_result r = d.run<DEvInt>(data, data + 3);
+    DRunResult r = d.run<DEvInt>(data, data + 3);
 
-    ok = D_ED_CHECK(r.occurrences == 3u) && ok;
-    ok = D_ED_CHECK(r.handlers_invoked == 3u) && ok;
-    ok = D_ED_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ED_CHECK(r.m_occurrences == 3u) && ok;
+    ok = D_ED_CHECK(r.m_handlers_invoked == 3u) && ok;
+    ok = D_ED_CHECK(r.m_consumed_count == 0u) && ok;
     ok = D_ED_CHECK(sink == 6) && ok;
 
     return ok;
@@ -129,8 +129,8 @@ bool tests_dispatcher_compile()
     ok = D_ED_CHECK(step.size() == 2u) && ok;
 
     log.clear();
-    verdict v = step(0);
-    ok = D_ED_CHECK(v == verdict::pass) && ok;
+    DVerdict v = step(0);
+    ok = D_ED_CHECK(v == DVerdict::pass) && ok;
     ok = D_ED_CHECK(log.size() == 2u && log[0] == 1 && log[1] == 2) && ok;
 
     return ok;

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_management.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -55,7 +55,7 @@ bool tests_enable_disable()
 
     DEventRegistry reg;
     std::vector<int> log;
-    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
+    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
 
     // disable flips the mask (reflected in is_enabled and enabled_count) and
     // removes the handler from dispatch.
@@ -63,7 +63,7 @@ bool tests_enable_disable()
     ok = D_ER_CHECK(!reg.is_enabled(a)) && ok;
     ok = D_ER_CHECK(reg.enabled_count() == 0u) && ok;
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 0u) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 0u) && ok;
 
     // a second disable is a no-op reported false.
     ok = D_ER_CHECK(!reg.disable(a)) && ok;
@@ -91,7 +91,7 @@ bool tests_is_enabled_contains()
 
     // an unknown id is neither contained nor enabled.
     DHandlerId bogus;
-    bogus.value = 4242;
+    bogus.m_value = 4242;
     ok = D_ER_CHECK(!reg.contains(bogus)) && ok;
     ok = D_ER_CHECK(!reg.is_enabled(bogus)) && ok;
 

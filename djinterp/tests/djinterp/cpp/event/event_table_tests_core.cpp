@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -49,9 +49,9 @@ bool tests_insert_ids_increasing()
     DHandlerId b = t.insert(KEY_A, &ret_pass);
     DHandlerId c = t.insert(KEY_B, &ret_pass);
 
-    ok = D_ET_CHECK(a.value == 1u) && ok;
-    ok = D_ET_CHECK(b.value == 2u) && ok;
-    ok = D_ET_CHECK(c.value == 3u) && ok;
+    ok = D_ET_CHECK(a.m_value == 1u) && ok;
+    ok = D_ET_CHECK(b.m_value == 2u) && ok;
+    ok = D_ET_CHECK(c.m_value == 3u) && ok;
     ok = D_ET_CHECK(a.is_valid() && b.is_valid() && c.is_valid()) && ok;
 
     return ok;
@@ -104,7 +104,7 @@ bool tests_remove_basic()
 
     // removing an id that never existed returns false.
     DHandlerId bogus;
-    bogus.value = 999;
+    bogus.m_value = 999;
     ok = D_ET_CHECK(!t.remove(bogus)) && ok;
     ok = D_ET_CHECK(t.total_count() == 1u) && ok;
 
@@ -143,8 +143,8 @@ bool tests_id_non_reuse()
     t.remove(a);
     DHandlerId b = t.insert(KEY_A, &ret_pass);
 
-    ok = D_ET_CHECK(b.value != a.value) && ok;
-    ok = D_ET_CHECK(b.value == 2u) && ok;
+    ok = D_ET_CHECK(b.m_value != a.m_value) && ok;
+    ok = D_ET_CHECK(b.m_value == 2u) && ok;
 
     return ok;
 }
@@ -190,7 +190,7 @@ bool tests_enable_disable_idempotent_and_missing()
 
     // enable/disable of an unknown id both return false and touch nothing.
     DHandlerId bogus;
-    bogus.value = 12345;
+    bogus.m_value = 12345;
     ok = D_ET_CHECK(!t.enable(bogus)) && ok;
     ok = D_ET_CHECK(!t.disable(bogus)) && ok;
     ok = D_ET_CHECK(t.enabled_count() == 0u) && ok;
@@ -216,7 +216,7 @@ bool tests_is_enabled_states()
 
     // unknown id -> false.
     DHandlerId bogus;
-    bogus.value = 4;
+    bogus.m_value = 4;
     ok = D_ET_CHECK(!t.is_enabled(bogus)) && ok;
 
     return ok;
@@ -235,7 +235,7 @@ bool tests_contains_states()
     ok = D_ET_CHECK(t.contains(a)) && ok;
 
     DHandlerId bogus;
-    bogus.value = 77;
+    bogus.m_value = 77;
     ok = D_ET_CHECK(!t.contains(bogus)) && ok;
 
     t.disable(a);

@@ -2,16 +2,15 @@
 * djinterp [cpp][event]                            event_common_tests_traits.cpp
 *
 *   Section IV - EVENT TRAITS.  Covers event_traits<_Event>: the payload_type
-* it exposes, the args_type alias that mirrors it, the arity drawn from the
-* payload tuple (0 through 4), the has_name flag, the has_args flag, and the
-* behaviour on legacy-spelled and dual-spelled tags (legacy resolves, both
-* prefers the canonical payload).
+* it exposes, the arity drawn from the payload tuple (0 through 4), the
+* has_name flag, the has_args flag, and a tag with an args_type beside its
+* payload_type, which is not read.
 *
 *
 * path:      /tests/djinterp/cpp/event/event_common_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -39,28 +38,6 @@ bool tests_event_traits_payload_type()
         (std::is_same<
             event_traits<DEvEmpty>::payload_type,
             std::tuple<>
-        >::value)
-    ) && ok;
-
-    return ok;
-}
-
-// tests_event_traits_args_alias
-bool tests_event_traits_args_alias()
-{
-    bool ok = true;
-
-    // args_type is a legacy alias that always equals payload_type.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvBinary>::args_type,
-            event_traits<DEvBinary>::payload_type
-        >::value)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvBinary>::args_type,
-            std::tuple<int, double>
         >::value)
     ) && ok;
 
@@ -111,24 +88,13 @@ bool tests_event_traits_has_args()
     return ok;
 }
 
-// tests_event_traits_legacy_and_both
-bool tests_event_traits_legacy_and_both()
+// tests_event_traits_both
+bool tests_event_traits_both()
 {
     bool ok = true;
 
-    // a legacy-spelled tag resolves its payload through args_type.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            event_traits<DEvLegacy>::payload_type,
-            std::tuple<int, char>
-        >::value)
-    ) && ok;
-    ok = D_EC_CHECK(event_traits<DEvLegacy>::arity == 2u) && ok;
-
-    // a legacy-only tag carries no name() member.
-    ok = D_EC_CHECK(!event_traits<DEvLegacy>::has_name) && ok;
-
-    // a dual-spelled tag prefers the canonical payload over the legacy one.
+    // a tag with an args_type beside its payload_type: the payload_type is
+    // the payload.
     ok = D_EC_CHECK(
         (std::is_same<
             event_traits<DEvBoth>::payload_type,

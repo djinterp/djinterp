@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_handler_id.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -27,9 +27,9 @@ bool tests_handler_id_relational()
     DHandlerId a;
     DHandlerId b;
     DHandlerId c;
-    a.value = 7;
-    b.value = 7;
-    c.value = 9;
+    a.m_value = 7;
+    b.m_value = 7;
+    c.m_value = 9;
 
     // equality compares the underlying value.
     ok = D_EH_CHECK(a == b) && ok;
@@ -48,10 +48,10 @@ bool tests_handler_id_validity()
     bool ok = true;
 
     DHandlerId real;
-    real.value = 1;
+    real.m_value = 1;
 
     DHandlerId zero;
-    zero.value = 0;
+    zero.m_value = 0;
 
     // any non-zero id refers to a real handler; zero does not.
     ok = D_EH_CHECK(real.is_valid()) && ok;
@@ -68,7 +68,7 @@ bool tests_handler_id_null()
     DHandlerId n = DHandlerId::null();
 
     // the null sentinel carries value 0 and is not valid.
-    ok = D_EH_CHECK(n.value == 0u) && ok;
+    ok = D_EH_CHECK(n.m_value == 0u) && ok;
     ok = D_EH_CHECK(!n.is_valid()) && ok;
 
     // two null sentinels compare equal.
@@ -83,16 +83,16 @@ bool tests_handler_id_value_semantics()
     bool ok = true;
 
     DHandlerId a;
-    a.value = 42;
+    a.m_value = 42;
 
     // copy-construction preserves the value...
     DHandlerId b(a);
     ok = D_EH_CHECK(b == a) && ok;
-    ok = D_EH_CHECK(b.value == 42u) && ok;
+    ok = D_EH_CHECK(b.m_value == 42u) && ok;
 
     // ...as does copy-assignment.
     DHandlerId c;
-    c.value = 1;
+    c.m_value = 1;
     c = a;
     ok = D_EH_CHECK(c == a) && ok;
 

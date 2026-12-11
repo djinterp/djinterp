@@ -37,7 +37,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_TABLE_TESTS_
@@ -108,19 +108,19 @@ enum DTableKey : std::size_t
 // was stored (and copied, after merge) faithfully.  The void* payload pointer
 // is unused by these handlers.
 inline
-verdict ret_pass(
+DVerdict ret_pass(
     void*
 )
 {
-    return verdict::pass;
+    return DVerdict::pass;
 }
 
 inline
-verdict ret_consume(
+DVerdict ret_consume(
     void*
 )
 {
-    return verdict::consume;
+    return DVerdict::consume;
 }
 
 // =========================================================================
@@ -171,7 +171,7 @@ struct DEnabledVisitCounter
         const internal::DHandlerEntry& _e
     ) const
     {
-        if (n && _e.enabled)
+        if (n && _e.m_enabled)
         {
             ++*n;
         }
@@ -215,7 +215,7 @@ struct DCoreTable
 {
     DHandlerId insert(
         std::size_t,
-        std::function<verdict(void*)>
+        std::function<DVerdict(void*)>
     )
     {
         return DHandlerId::null();
@@ -240,7 +240,7 @@ struct DAlmostTable
 {
     DHandlerId insert(
         std::size_t,
-        std::function<verdict(void*)>
+        std::function<DVerdict(void*)>
     )
     {
         return DHandlerId::null();
@@ -264,7 +264,7 @@ struct DWrongInsertTable
 {
     int insert(
         std::size_t,
-        std::function<verdict(void*)>
+        std::function<DVerdict(void*)>
     )
     {
         return 0;

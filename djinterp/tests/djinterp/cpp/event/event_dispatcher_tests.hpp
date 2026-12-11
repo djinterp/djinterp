@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_DISPATCHER_TESTS_
@@ -109,7 +109,7 @@ struct DSumming
 {
     int* sink;
 
-    verdict operator()(
+    DVerdict operator()(
         int _x
     ) const
     {
@@ -118,7 +118,7 @@ struct DSumming
             *sink += _x;
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -128,7 +128,7 @@ struct consumer
 {
     int* n;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -137,7 +137,7 @@ struct consumer
             ++*n;
         }
 
-        return verdict::consume;
+        return DVerdict::consume;
     }
 };
 
@@ -148,7 +148,7 @@ struct DTwoSum
 {
     int* sink;
 
-    verdict operator()(
+    DVerdict operator()(
         int _x,
         int _y
     ) const
@@ -158,7 +158,7 @@ struct DTwoSum
             *sink += (_x + _y);
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -169,7 +169,7 @@ struct DOrderRec
     std::vector<int>* log;
     int               id;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -178,7 +178,7 @@ struct DOrderRec
             log->push_back(id);
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -190,7 +190,7 @@ struct DReenqueue
 {
     DEventQueue* q;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -199,7 +199,7 @@ struct DReenqueue
             q->enqueue<DEvInt>(0);
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 

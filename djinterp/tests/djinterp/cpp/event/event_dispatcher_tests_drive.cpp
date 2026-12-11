@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_drive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -33,11 +33,11 @@ bool tests_drive_result_fields()
     // the drive aggregate is a plain pair; each field reads back what was
     // written.
     DDriveResult r;
-    r.occurrences    = 7;
-    r.consumed_count = 2;
+    r.m_occurrences    = 7;
+    r.m_consumed_count = 2;
 
-    ok = D_ED_CHECK(r.occurrences == 7u) && ok;
-    ok = D_ED_CHECK(r.consumed_count == 2u) && ok;
+    ok = D_ED_CHECK(r.m_occurrences == 7u) && ok;
+    ok = D_ED_CHECK(r.m_consumed_count == 2u) && ok;
 
     return ok;
 }
@@ -56,8 +56,8 @@ bool tests_drive_empty_trace()
     std::vector<int> trace;
     DDriveResult r = drive(step, trace.begin(), trace.end());
 
-    ok = D_ED_CHECK(r.occurrences == 0u) && ok;
-    ok = D_ED_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ED_CHECK(r.m_occurrences == 0u) && ok;
+    ok = D_ED_CHECK(r.m_consumed_count == 0u) && ok;
     ok = D_ED_CHECK(sink == 0) && ok;
 
     return ok;
@@ -76,8 +76,8 @@ bool tests_drive_counts_and_consumed()
 
     int data[] = { 1, 2, 3, 4 };
     DDriveResult r = drive(step, data, data + 4);
-    ok = D_ED_CHECK(r.occurrences == 4u) && ok;
-    ok = D_ED_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ED_CHECK(r.m_occurrences == 4u) && ok;
+    ok = D_ED_CHECK(r.m_consumed_count == 0u) && ok;
     ok = D_ED_CHECK(sink == 10) && ok;
 
     // a consuming handler makes every occurrence consume.
@@ -86,8 +86,8 @@ bool tests_drive_counts_and_consumed()
     dc.bind<DEvInt>(consumer{&n});
     DFusedStep<DEvInt> step_c = dc.compile<DEvInt>();
     DDriveResult rc = drive(step_c, data, data + 4);
-    ok = D_ED_CHECK(rc.occurrences == 4u) && ok;
-    ok = D_ED_CHECK(rc.consumed_count == 4u) && ok;
+    ok = D_ED_CHECK(rc.m_occurrences == 4u) && ok;
+    ok = D_ED_CHECK(rc.m_consumed_count == 4u) && ok;
 
     return ok;
 }
@@ -105,8 +105,8 @@ bool tests_drive_empty_step()
 
     int data[] = { 1, 2, 3 };
     DDriveResult r = drive(empty_step, data, data + 3);
-    ok = D_ED_CHECK(r.occurrences == 3u) && ok;
-    ok = D_ED_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ED_CHECK(r.m_occurrences == 3u) && ok;
+    ok = D_ED_CHECK(r.m_consumed_count == 0u) && ok;
 
     return ok;
 }
@@ -133,11 +133,11 @@ bool tests_drive_coherence_with_run()
     int sr = 0;
     dr2.bind<DEvInt>(DSumming{&sr});
     dr2.bind<DEvInt>(consumer{0});
-    run_result rr = dr2.run<DEvInt>(data, data + 3);
+    DRunResult rr = dr2.run<DEvInt>(data, data + 3);
 
-    ok = D_ED_CHECK(dr.occurrences == rr.occurrences) && ok;
-    ok = D_ED_CHECK(dr.consumed_count == rr.consumed_count) && ok;
-    ok = D_ED_CHECK(dr.consumed_count == 3u) && ok;   // each occurrence consumed
+    ok = D_ED_CHECK(dr.m_occurrences == rr.m_occurrences) && ok;
+    ok = D_ED_CHECK(dr.m_consumed_count == rr.m_consumed_count) && ok;
+    ok = D_ED_CHECK(dr.m_consumed_count == 3u) && ok;   // each occurrence consumed
     ok = D_ED_CHECK(sd == sr) && ok;                  // identical side effects
     ok = D_ED_CHECK(sd == 6) && ok;                   // 1 + 2 + 3 (summing runs first)
 

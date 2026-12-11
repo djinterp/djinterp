@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -205,14 +205,14 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 1.2.1
     // DErasedEvent
-    //   struct: a type-erased queued occurrence. `type_key` records the
-    // originating event type (kappa) for inspection; `replay` re-dispatches
+    //   struct: a type-erased queued occurrence. `m_type_key` records the
+    // originating event type (kappa) for inspection; `m_replay` re-dispatches
     // the captured payload against whatever registry is supplied at
     // processing time.
     struct DErasedEvent
     {
-        std::size_t                          type_key;
-        std::function<void(DEventRegistry&)> replay;
+        std::size_t                          m_type_key;
+        std::function<void(DEventRegistry&)> m_replay;
     };
 
 NS_END  // internal
@@ -268,8 +268,8 @@ public:
             std::forward<Args>(_args)...);
 
         internal::DErasedEvent ev;
-        ev.type_key = internal::type_key<clean_t<Event>>();
-        ev.replay =
+        ev.m_type_key = internal::type_key<clean_t<Event>>();
+        ev.m_replay =
             [payload_ptr](DEventRegistry& _reg)
             {
                 internal::dispatch_tuple<Event>(_reg, *payload_ptr);
@@ -331,7 +331,7 @@ public:
         // never this batch
         for (std::size_t i = 0; i < batch.size(); ++i)
         {
-            batch[i].replay(_registry);
+            batch[i].m_replay(_registry);
         }
 
         return limit;
@@ -571,7 +571,7 @@ public:
      */
     template<typename Event,
              typename InputIt>
-    run_result run(
+    DRunResult run(
         InputIt _first,
         InputIt _last
     )
@@ -745,8 +745,8 @@ private:
 // erased dispatch's role); only occurrence and consume counts are reported.
 struct DDriveResult
 {
-    std::size_t occurrences;
-    std::size_t consumed_count;
+    std::size_t m_occurrences;
+    std::size_t m_consumed_count;
 };
 
 // 4.1.2
@@ -760,7 +760,7 @@ struct DDriveResult
  *        unbind, enable or disable between the snapshot and the runs - the
  *        fused and erased paths agree. With step = dispatcher.compile<E>(),
  *        drive(step, first, last) and run<E>(first, last) report the same
- *        occurrences and the same consumed_count, with identical handler
+ *        m_occurrences and the same m_consumed_count, with identical handler
  *        side effects in identical order: the operational form of the
  *        fused/erased coherence proposition, and the contract any fused
  *        build must keep.
@@ -782,19 +782,19 @@ drive(
     using payload_t = typename DFusedStep<Event>::payload_type;
 
     DDriveResult agg;
-    agg.occurrences    = 0;
-    agg.consumed_count = 0;
+    agg.m_occurrences    = 0;
+    agg.m_consumed_count = 0;
 
     for (; _first != _last; ++_first)
     {
         payload_t payload(*_first);
-        verdict   outcome = _step.run_one(payload);
+        DVerdict  outcome = _step.run_one(payload);
 
-        ++agg.occurrences;
+        ++agg.m_occurrences;
 
         if (consumed(outcome))
         {
-            ++agg.consumed_count;
+            ++agg.m_consumed_count;
         }
     }
 

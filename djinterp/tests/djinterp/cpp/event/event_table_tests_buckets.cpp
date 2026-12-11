@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_buckets.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -62,12 +62,12 @@ bool tests_entries_for_present_contents()
         ok = D_ET_CHECK(lst->size() == 2u) && ok;
         // insertion order: a (id 1, enabled, pass) then b (id 2, disabled,
         // consume).
-        ok = D_ET_CHECK((*lst)[0].id.value == 1u) && ok;
-        ok = D_ET_CHECK((*lst)[0].enabled) && ok;
-        ok = D_ET_CHECK((*lst)[0].invoke(nullptr) == verdict::pass) && ok;
-        ok = D_ET_CHECK((*lst)[1].id.value == 2u) && ok;
-        ok = D_ET_CHECK(!(*lst)[1].enabled) && ok;
-        ok = D_ET_CHECK((*lst)[1].invoke(nullptr) == verdict::consume) && ok;
+        ok = D_ET_CHECK((*lst)[0].m_id.m_value == 1u) && ok;
+        ok = D_ET_CHECK((*lst)[0].m_enabled) && ok;
+        ok = D_ET_CHECK((*lst)[0].m_invoke(nullptr) == DVerdict::pass) && ok;
+        ok = D_ET_CHECK((*lst)[1].m_id.m_value == 2u) && ok;
+        ok = D_ET_CHECK(!(*lst)[1].m_enabled) && ok;
+        ok = D_ET_CHECK((*lst)[1].m_invoke(nullptr) == DVerdict::consume) && ok;
     }
 
     // the mutable overload finds the same bucket.

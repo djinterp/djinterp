@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_bind_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -38,7 +38,7 @@ bool tests_bind_returns_valid_id_and_registers()
 
     // a successful bind yields a valid id and registers the handler under the
     // event's key, advancing the counts and typed queries.
-    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
+    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
     ok = D_ER_CHECK(a.is_valid()) && ok;
     ok = D_ER_CHECK(reg.contains(a)) && ok;
     ok = D_ER_CHECK(reg.is_enabled(a)) && ok;
@@ -60,13 +60,13 @@ bool tests_bind_distinct_ids()
     std::vector<int> log;
 
     // each bind hands out a distinct id, even within the same event bucket.
-    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    DHandlerId b = reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
+    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    DHandlerId b = reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
     DHandlerId c = reg.bind<DEvTwo>(DBinaryRec{0, 0});
 
-    ok = D_ER_CHECK(a.value != b.value) && ok;
-    ok = D_ER_CHECK(b.value != c.value) && ok;
-    ok = D_ER_CHECK(a.value != c.value) && ok;
+    ok = D_ER_CHECK(a.m_value != b.m_value) && ok;
+    ok = D_ER_CHECK(b.m_value != c.m_value) && ok;
+    ok = D_ER_CHECK(a.m_value != c.m_value) && ok;
     ok = D_ER_CHECK(reg.handler_count() == 3u) && ok;
 
     return ok;
@@ -82,8 +82,8 @@ bool tests_dispatch_no_handlers()
     DEventRegistry reg;
     DDispatchResult r = reg.dispatch<DEvInt>(7);
 
-    ok = D_ER_CHECK(r.invoked == 0u) && ok;
-    ok = D_ER_CHECK(r.outcome == verdict::pass) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 0u) && ok;
+    ok = D_ER_CHECK(r.m_outcome == DVerdict::pass) && ok;
     ok = D_ER_CHECK(!r.consumed()) && ok;
 
     return ok;
@@ -96,11 +96,11 @@ bool tests_dispatch_single_pass()
 
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
 
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 1u) && ok;
-    ok = D_ER_CHECK(r.outcome == verdict::pass) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 1u) && ok;
+    ok = D_ER_CHECK(r.m_outcome == DVerdict::pass) && ok;
     ok = D_ER_CHECK(log.size() == 1u && log[0] == 1) && ok;
 
     return ok;
@@ -113,11 +113,11 @@ bool tests_dispatch_single_consume()
 
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::consume});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::consume});
 
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 1u) && ok;
-    ok = D_ER_CHECK(r.outcome == verdict::consume) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 1u) && ok;
+    ok = D_ER_CHECK(r.m_outcome == DVerdict::consume) && ok;
     ok = D_ER_CHECK(r.consumed()) && ok;
 
     return ok;
@@ -131,12 +131,12 @@ bool tests_dispatch_order_and_count()
     // three all-pass handlers run in insertion order; all are counted.
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 3, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
 
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 3u) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 3u) && ok;
     ok = D_ER_CHECK(!r.consumed()) && ok;
     ok = D_ER_CHECK(log.size() == 3u) && ok;
     if (log.size() == 3u)
@@ -156,12 +156,12 @@ bool tests_dispatch_consume_short_circuit()
     // counted.
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::consume});
-    reg.bind<DEvInt>(DUnaryRec{&log, 3, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::consume});
+    reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
 
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 2u) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 2u) && ok;
     ok = D_ER_CHECK(r.consumed()) && ok;
     ok = D_ER_CHECK(log.size() == 2u) && ok;
     if (log.size() == 2u)
@@ -181,19 +181,19 @@ bool tests_dispatch_disabled_masked()
     // counted, while the remaining enabled handler runs.
     DEventRegistry reg;
     std::vector<int> log;
-    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
+    DHandlerId a = reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
     reg.disable(a);
 
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 1u) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 1u) && ok;
     ok = D_ER_CHECK(log.size() == 1u && log[0] == 2) && ok;
 
     // re-enabling restores it to the fold.
     reg.enable(a);
     log.clear();
     DDispatchResult r2 = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r2.invoked == 2u) && ok;
+    ok = D_ER_CHECK(r2.m_invoked == 2u) && ok;
 
     return ok;
 }
@@ -233,8 +233,8 @@ bool tests_dispatch_void_handler_and_nullary()
     int vn = 0;
     reg.bind<DEvInt>(void_h{&vn});
     DDispatchResult r = reg.dispatch<DEvInt>(0);
-    ok = D_ER_CHECK(r.invoked == 1u) && ok;
-    ok = D_ER_CHECK(r.outcome == verdict::pass) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 1u) && ok;
+    ok = D_ER_CHECK(r.m_outcome == DVerdict::pass) && ok;
     ok = D_ER_CHECK(vn == 1) && ok;
 
     // an empty-payload event dispatches with no arguments.
@@ -242,7 +242,7 @@ bool tests_dispatch_void_handler_and_nullary()
     int nn = 0;
     reg2.bind<DEvNone>(DNullaryRec{&nn});
     DDispatchResult r2 = reg2.dispatch<DEvNone>();
-    ok = D_ER_CHECK(r2.invoked == 1u) && ok;
+    ok = D_ER_CHECK(r2.m_invoked == 1u) && ok;
     ok = D_ER_CHECK(nn == 1) && ok;
 
     return ok;
@@ -257,7 +257,7 @@ bool tests_dispatch_multi_event_isolation_and_cvref()
     std::vector<int> log;
     int a = 0;
     int b = 0;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
     reg.bind<DEvTwo>(DBinaryRec{&a, &b});
 
     // two distinct event types, isolated by key.
@@ -265,14 +265,14 @@ bool tests_dispatch_multi_event_isolation_and_cvref()
 
     // dispatching DEvInt fires only DEvInt's handler (not DEvTwo's).
     DDispatchResult r = reg.dispatch<DEvInt>(9);
-    ok = D_ER_CHECK(r.invoked == 1u) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 1u) && ok;
     ok = D_ER_CHECK(a == 0 && b == 0) && ok;   // DEvTwo handler untouched
 
     // a cv/ref-qualified event spelling normalizes (clean_t) to the same key,
     // so it reaches the same handler and the same typed query bucket.
     log.clear();
     DDispatchResult r2 = reg.dispatch<const DEvInt&>(3);
-    ok = D_ER_CHECK(r2.invoked == 1u) && ok;
+    ok = D_ER_CHECK(r2.m_invoked == 1u) && ok;
     ok = D_ER_CHECK(log.size() == 1u && log[0] == 1) && ok;
     ok = D_ER_CHECK(reg.handler_count_for<const DEvInt&>() == 1u) && ok;
     ok = D_ER_CHECK(reg.has_handlers_for<DEvInt&>()) && ok;

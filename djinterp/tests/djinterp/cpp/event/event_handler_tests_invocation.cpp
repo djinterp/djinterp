@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_invocation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -33,9 +33,9 @@ bool tests_invoke_normalized_void()
     int      calls = 0;
     DRecVoid h{&calls};
 
-    verdict v = internal::invoke_normalized(h, 5);
+    DVerdict v = internal::invoke_normalized(h, 5);
 
-    ok = D_EH_CHECK(v == verdict::pass) && ok;
+    ok = D_EH_CHECK(v == DVerdict::pass) && ok;
     ok = D_EH_CHECK(calls == 1) && ok;
 
     return ok;
@@ -51,9 +51,9 @@ bool tests_invoke_normalized_verdict()
     DHPassUnary    hp;
     DHConsumeUnary hc;
 
-    ok = D_EH_CHECK(internal::invoke_normalized(hp, 1) == verdict::pass) && ok;
+    ok = D_EH_CHECK(internal::invoke_normalized(hp, 1) == DVerdict::pass) && ok;
     ok = D_EH_CHECK(
-        internal::invoke_normalized(hc, 1) == verdict::consume
+        internal::invoke_normalized(hc, 1) == DVerdict::consume
     ) && ok;
 
     return ok;
@@ -78,19 +78,19 @@ bool tests_apply_handler_arities()
 
     ok = D_EH_CHECK(
         internal::apply_handler(hn, t0, internal::make_index_sequence<0>{})
-            == verdict::pass
+            == DVerdict::pass
     ) && ok;
     ok = D_EH_CHECK(
         internal::apply_handler(hu, t1, internal::make_index_sequence<1>{})
-            == verdict::pass
+            == DVerdict::pass
     ) && ok;
     ok = D_EH_CHECK(
         internal::apply_handler(hb, t2, internal::make_index_sequence<2>{})
-            == verdict::pass
+            == DVerdict::pass
     ) && ok;
     ok = D_EH_CHECK(
         internal::apply_handler(ht, t3, internal::make_index_sequence<3>{})
-            == verdict::pass
+            == DVerdict::pass
     ) && ok;
 
     return ok;
@@ -110,7 +110,7 @@ bool tests_apply_handler_void_normalization()
 
     ok = D_EH_CHECK(
         internal::apply_handler(hv, t1, internal::make_index_sequence<1>{})
-            == verdict::pass
+            == DVerdict::pass
     ) && ok;
     ok = D_EH_CHECK(calls == 1) && ok;
 
@@ -118,7 +118,7 @@ bool tests_apply_handler_void_normalization()
     DHConsumeUnary hc;
     ok = D_EH_CHECK(
         internal::apply_handler(hc, t1, internal::make_index_sequence<1>{})
-            == verdict::consume
+            == DVerdict::consume
     ) && ok;
 
     return ok;

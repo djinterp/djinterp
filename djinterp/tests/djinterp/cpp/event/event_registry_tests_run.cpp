@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -36,11 +36,11 @@ bool tests_run_empty_trace()
 
     // an empty trace yields a fully-zero aggregate and invokes nothing.
     std::vector<int> trace;
-    run_result r = reg.run<DEvInt>(trace.begin(), trace.end());
+    DRunResult r = reg.run<DEvInt>(trace.begin(), trace.end());
 
-    ok = D_ER_CHECK(r.occurrences == 0u) && ok;
-    ok = D_ER_CHECK(r.handlers_invoked == 0u) && ok;
-    ok = D_ER_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ER_CHECK(r.m_occurrences == 0u) && ok;
+    ok = D_ER_CHECK(r.m_handlers_invoked == 0u) && ok;
+    ok = D_ER_CHECK(r.m_consumed_count == 0u) && ok;
     ok = D_ER_CHECK(sink == 0) && ok;
 
     return ok;
@@ -58,11 +58,11 @@ bool tests_run_counts_pass()
     reg.bind<DEvInt>(DSumming{&sink});
 
     int data[] = { 1, 2, 3, 4 };
-    run_result r = reg.run<DEvInt>(data, data + 4);
+    DRunResult r = reg.run<DEvInt>(data, data + 4);
 
-    ok = D_ER_CHECK(r.occurrences == 4u) && ok;
-    ok = D_ER_CHECK(r.handlers_invoked == 4u) && ok;
-    ok = D_ER_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ER_CHECK(r.m_occurrences == 4u) && ok;
+    ok = D_ER_CHECK(r.m_handlers_invoked == 4u) && ok;
+    ok = D_ER_CHECK(r.m_consumed_count == 0u) && ok;
     ok = D_ER_CHECK(sink == 10) && ok;   // 1+2+3+4
 
     return ok;
@@ -75,14 +75,14 @@ bool tests_run_consumed_count()
 
     // a consuming handler ends every occurrence in a consume.
     DEventRegistry reg;
-    reg.bind<DEvInt>(DUnaryRec{0, 1, verdict::consume});
+    reg.bind<DEvInt>(DUnaryRec{0, 1, DVerdict::consume});
 
     int data[] = { 1, 2, 3 };
-    run_result r = reg.run<DEvInt>(data, data + 3);
+    DRunResult r = reg.run<DEvInt>(data, data + 3);
 
-    ok = D_ER_CHECK(r.occurrences == 3u) && ok;
-    ok = D_ER_CHECK(r.handlers_invoked == 3u) && ok;   // one per occurrence
-    ok = D_ER_CHECK(r.consumed_count == 3u) && ok;
+    ok = D_ER_CHECK(r.m_occurrences == 3u) && ok;
+    ok = D_ER_CHECK(r.m_handlers_invoked == 3u) && ok;   // one per occurrence
+    ok = D_ER_CHECK(r.m_consumed_count == 3u) && ok;
 
     return ok;
 }
@@ -97,11 +97,11 @@ bool tests_run_no_handlers()
     DEventRegistry reg;
 
     int data[] = { 1, 2, 3, 4, 5 };
-    run_result r = reg.run<DEvInt>(data, data + 5);
+    DRunResult r = reg.run<DEvInt>(data, data + 5);
 
-    ok = D_ER_CHECK(r.occurrences == 5u) && ok;
-    ok = D_ER_CHECK(r.handlers_invoked == 0u) && ok;
-    ok = D_ER_CHECK(r.consumed_count == 0u) && ok;
+    ok = D_ER_CHECK(r.m_occurrences == 5u) && ok;
+    ok = D_ER_CHECK(r.m_handlers_invoked == 0u) && ok;
+    ok = D_ER_CHECK(r.m_consumed_count == 0u) && ok;
 
     return ok;
 }
@@ -114,16 +114,16 @@ bool tests_run_short_circuit_accumulation()
     // first handler passes, second consumes, third would run but is cut off;
     // so each occurrence contributes exactly two invocations and one consume.
     DEventRegistry reg;
-    reg.bind<DEvInt>(DUnaryRec{0, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{0, 2, verdict::consume});
-    reg.bind<DEvInt>(DUnaryRec{0, 3, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{0, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{0, 2, DVerdict::consume});
+    reg.bind<DEvInt>(DUnaryRec{0, 3, DVerdict::pass});
 
     int data[] = { 10, 20, 30 };
-    run_result r = reg.run<DEvInt>(data, data + 3);
+    DRunResult r = reg.run<DEvInt>(data, data + 3);
 
-    ok = D_ER_CHECK(r.occurrences == 3u) && ok;
-    ok = D_ER_CHECK(r.handlers_invoked == 6u) && ok;   // 2 per occurrence * 3
-    ok = D_ER_CHECK(r.consumed_count == 3u) && ok;
+    ok = D_ER_CHECK(r.m_occurrences == 3u) && ok;
+    ok = D_ER_CHECK(r.m_handlers_invoked == 6u) && ok;   // 2 per occurrence * 3
+    ok = D_ER_CHECK(r.m_consumed_count == 3u) && ok;
 
     return ok;
 }

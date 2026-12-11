@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_compile.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -34,7 +34,7 @@ bool tests_compile_empty()
     DFusedStep<DEvInt> fs = reg.compile<DEvInt>();
 
     ok = D_ER_CHECK(fs.size() == 0u) && ok;
-    ok = D_ER_CHECK(fs(0) == verdict::pass) && ok;
+    ok = D_ER_CHECK(fs(0) == DVerdict::pass) && ok;
 
     return ok;
 }
@@ -48,16 +48,16 @@ bool tests_compile_size_and_fold()
     // order; with all passing the outcome is pass.
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 3, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
 
     DFusedStep<DEvInt> fs = reg.compile<DEvInt>();
     ok = D_ER_CHECK(fs.size() == 3u) && ok;
 
     log.clear();
-    verdict v = fs(0);
-    ok = D_ER_CHECK(v == verdict::pass) && ok;
+    DVerdict v = fs(0);
+    ok = D_ER_CHECK(v == DVerdict::pass) && ok;
     ok = D_ER_CHECK(log.size() == 3u) && ok;
     if (log.size() == 3u)
     {
@@ -67,11 +67,11 @@ bool tests_compile_size_and_fold()
     // a consuming letter short-circuits the fused fold too.
     DEventRegistry reg2;
     std::vector<int> log2;
-    reg2.bind<DEvInt>(DUnaryRec{&log2, 1, verdict::consume});
-    reg2.bind<DEvInt>(DUnaryRec{&log2, 2, verdict::pass});
+    reg2.bind<DEvInt>(DUnaryRec{&log2, 1, DVerdict::consume});
+    reg2.bind<DEvInt>(DUnaryRec{&log2, 2, DVerdict::pass});
     DFusedStep<DEvInt> fs2 = reg2.compile<DEvInt>();
-    verdict v2 = fs2(0);
-    ok = D_ER_CHECK(v2 == verdict::consume) && ok;
+    DVerdict v2 = fs2(0);
+    ok = D_ER_CHECK(v2 == DVerdict::consume) && ok;
     ok = D_ER_CHECK(log2.size() == 1u && log2[0] == 1) && ok;
 
     return ok;
@@ -86,9 +86,9 @@ bool tests_compile_masks_disabled()
     // the two enabled letters (1 and 3) are fused.
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    DHandlerId b = reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 3, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    DHandlerId b = reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
     reg.disable(b);
 
     DFusedStep<DEvInt> fs = reg.compile<DEvInt>();
@@ -114,8 +114,8 @@ bool tests_compile_snapshot_independent()
     // after compile() do not change it.
     DEventRegistry reg;
     std::vector<int> log;
-    reg.bind<DEvInt>(DUnaryRec{&log, 1, verdict::pass});
-    reg.bind<DEvInt>(DUnaryRec{&log, 2, verdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 1, DVerdict::pass});
+    reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
 
     DFusedStep<DEvInt> fs = reg.compile<DEvInt>();
     ok = D_ER_CHECK(fs.size() == 2u) && ok;
@@ -127,8 +127,8 @@ bool tests_compile_snapshot_independent()
     // the fused step is unaffected: same size, still folds the original word.
     ok = D_ER_CHECK(fs.size() == 2u) && ok;
     log.clear();
-    verdict v = fs(0);
-    ok = D_ER_CHECK(v == verdict::pass) && ok;
+    DVerdict v = fs(0);
+    ok = D_ER_CHECK(v == DVerdict::pass) && ok;
     ok = D_ER_CHECK(log.size() == 2u && log[0] == 1 && log[1] == 2) && ok;
 
     return ok;

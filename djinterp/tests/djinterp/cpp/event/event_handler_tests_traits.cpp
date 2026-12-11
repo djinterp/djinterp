@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -67,7 +67,7 @@ bool tests_handler_traits_return_type()
     ) && ok;
     ok = D_EH_CHECK(
         (std::is_same<
-            handler_traits<DHPassUnary, DEvUnary>::return_type, verdict
+            handler_traits<DHPassUnary, DEvUnary>::return_type, DVerdict
         >::value)
     ) && ok;
     ok = D_EH_CHECK(

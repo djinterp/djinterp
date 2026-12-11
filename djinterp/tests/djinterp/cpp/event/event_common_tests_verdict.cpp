@@ -4,13 +4,13 @@
 *   Section II - VERDICT (the set P).  Covers the `verdict` enum class and the
 * `consumed` query: the enumerator values, the scoped-enum type properties,
 * and the agreement between `consumed` and a direct comparison against
-* verdict::consume.
+* DVerdict::consume.
 *
 *
 * path:      /tests/djinterp/cpp/event/event_common_tests_verdict.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -27,9 +27,9 @@ bool tests_verdict_enumerators()
 
     // the verdict set P is a two-point set ordered {pass, consume}; the
     // underlying values are the default 0 and 1 respectively.
-    ok = D_EC_CHECK(static_cast<int>(verdict::pass) == 0) && ok;
-    ok = D_EC_CHECK(static_cast<int>(verdict::consume) == 1) && ok;
-    ok = D_EC_CHECK(verdict::pass != verdict::consume) && ok;
+    ok = D_EC_CHECK(static_cast<int>(DVerdict::pass) == 0) && ok;
+    ok = D_EC_CHECK(static_cast<int>(DVerdict::consume) == 1) && ok;
+    ok = D_EC_CHECK(DVerdict::pass != DVerdict::consume) && ok;
 
     return ok;
 }
@@ -41,12 +41,12 @@ bool tests_verdict_type_properties()
 
     // verdict is a scoped enumeration: an enum that does NOT implicitly
     // convert to its underlying integer type.
-    ok = D_EC_CHECK(std::is_enum<verdict>::value) && ok;
-    ok = D_EC_CHECK(!std::is_convertible<verdict, int>::value) && ok;
+    ok = D_EC_CHECK(std::is_enum<DVerdict>::value) && ok;
+    ok = D_EC_CHECK(!std::is_convertible<DVerdict, int>::value) && ok;
 
     // an unspecified fixed underlying type defaults to int.
     ok = D_EC_CHECK(
-        (std::is_same<std::underlying_type<verdict>::type, int>::value)
+        (std::is_same<std::underlying_type<DVerdict>::type, int>::value)
     ) && ok;
 
     return ok;
@@ -58,8 +58,8 @@ bool tests_consumed_values()
     bool ok = true;
 
     // consumed is true exactly when the verdict halts propagation.
-    ok = D_EC_CHECK(consumed(verdict::consume)) && ok;
-    ok = D_EC_CHECK(!consumed(verdict::pass)) && ok;
+    ok = D_EC_CHECK(consumed(DVerdict::consume)) && ok;
+    ok = D_EC_CHECK(!consumed(DVerdict::pass)) && ok;
 
     return ok;
 }
@@ -71,12 +71,12 @@ bool tests_consumed_consistency()
 
     // consumed(_v) must agree with the direct comparison (_v == consume)
     // for every point of the verdict set.
-    const verdict pass_v    = verdict::pass;
-    const verdict consume_v = verdict::consume;
+    const DVerdict pass_v    = DVerdict::pass;
+    const DVerdict consume_v = DVerdict::consume;
 
-    ok = D_EC_CHECK(consumed(pass_v) == (pass_v == verdict::consume)) && ok;
+    ok = D_EC_CHECK(consumed(pass_v) == (pass_v == DVerdict::consume)) && ok;
     ok = D_EC_CHECK(
-        consumed(consume_v) == (consume_v == verdict::consume)
+        consumed(consume_v) == (consume_v == DVerdict::consume)
     ) && ok;
 
     return ok;

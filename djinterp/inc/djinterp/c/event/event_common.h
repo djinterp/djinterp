@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -117,14 +117,6 @@ typedef uint64_t dj_event_key;
 //   type: the named letter of a registry word - the handle returned by bind
 // and consumed by unbind, enable, and disable. Zero is the null sentinel.
 typedef uint64_t dj_handler_id;
-
-// dj_event_id
-//   type: retired spelling of dj_event_key, retained so existing call sites
-// compile. NOTE: the pre-core spelling was `D_EVENT_ID_TYPE` defaulting to
-// `int`; the key is now unconditionally 64-bit and D_EVENT_ID_TYPE is no
-// longer honoured. Narrowing conversions at existing call sites are the
-// migration cost.
-typedef dj_event_key dj_event_id;
 
 // D_HANDLER_ID_NULL
 //   constant: the invalid handler id. bind never returns it; every query

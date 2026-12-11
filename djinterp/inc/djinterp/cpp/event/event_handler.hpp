@@ -16,7 +16,7 @@
 * companion note's terms, a handler h : S x A_e -> S x P keeps its state S
 * ambient, captured, and returns its verdict; h1 ; h2 is seq(h1, h2); the
 * unit skip(s, a) = (s, pass) is skip(); and a handler returning
-* verdict::consume cuts the remainder off.
+* DVerdict::consume cuts the remainder off.
 *
 *   Internally, invoke_normalized calls a handler, a void result read as
 * pass; apply_handler unpacks a payload tuple into it; handler_invoke_result
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/event/event_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 5.  THE HANDLER MONOID
     ------------------
     1.  The unit
-         1.  skip_t
+         1.  DSkip
          2.  skip
     2.  Sequencing
          1.  DSeqHandler
@@ -141,7 +141,7 @@ NS_DJINTERP
 // word). The value 0 is reserved as an invalid/null sentinel.
 struct DHandlerId
 {
-    re_std::uint64_t value;
+    re_std::uint64_t m_value;
 
     /**
      * @brief Whether two ids are equal: their values are.
@@ -153,7 +153,7 @@ struct DHandlerId
         const DHandlerId& _other
     ) const
     {
-        return (value == _other.value);
+        return (m_value == _other.m_value);
     }
 
     /**
@@ -166,7 +166,7 @@ struct DHandlerId
         const DHandlerId& _other
     ) const
     {
-        return (value != _other.value);
+        return (m_value != _other.m_value);
     }
 
     /**
@@ -176,7 +176,7 @@ struct DHandlerId
      */
     bool is_valid() const
     {
-        return (value != 0);
+        return (m_value != 0);
     }
 
     /**
@@ -189,7 +189,7 @@ struct DHandlerId
     {
         DHandlerId id = {};
 
-        id.value = 0;
+        id.m_value = 0;
 
         return id;
     }
@@ -213,13 +213,13 @@ NS_INTERNAL
      *
      * @param[in,out] _h  the handler.
      * @param[in]     _a  the payload's values, forwarded.
-     * @return verdict::pass, always.
+     * @return DVerdict::pass, always.
      */
     template<typename    H,
              typename... A>
     typename std::enable_if<
         std::is_void<decltype(std::declval<H&>()(std::declval<A>()...))>::value,
-        verdict>::type
+        DVerdict>::type
     invoke_normalized(
         H&     _h,
         A&&... _a
@@ -227,7 +227,7 @@ NS_INTERNAL
     {
         _h(std::forward<A>(_a)...);
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 
     // 2.1.2
@@ -245,7 +245,7 @@ NS_INTERNAL
         !std::is_void<
             decltype(std::declval<H&>()(std::declval<A>()...))
         >::value,
-        verdict>::type
+        DVerdict>::type
     invoke_normalized(
         H&     _h,
         A&&... _a
@@ -272,7 +272,7 @@ NS_INTERNAL
     template<typename       H,
              typename       Tuple,
              std::size_t... I>
-    verdict
+    DVerdict
     apply_handler(
         H&     _h,
         Tuple& _payload,
@@ -290,8 +290,9 @@ NS_INTERNAL
         }
         catch (...)
         {
-            return (D_INTERNAL_EVENT_HANDLER_GUARD_CODE == 1) ? verdict::consume
-                                                              : verdict::pass;
+            return (D_INTERNAL_EVENT_HANDLER_GUARD_CODE == 1)
+                       ? DVerdict::consume
+                       : DVerdict::pass;
         }
 #else
         return invoke_normalized(_h,
@@ -424,7 +425,7 @@ public:
     // returns_verdict
     //   constant: true if the callable returns a verdict.
     static constexpr bool returns_verdict =
-        std::is_same<return_type, verdict>::value;
+        std::is_same<return_type, DVerdict>::value;
 
     // is_compatible
     //   constant: true if Callable is invocable with the payload and its
@@ -454,23 +455,23 @@ public:
 // 5.1    The unit
 //------------------------------------------------------------------------------
 // 5.1.1
-// skip_t
+// DSkip
 //   struct: the unit handler. Ignores the payload and always yields
-// verdict::pass. Folding a handler word is invariant under inserting or
+// DVerdict::pass. Folding a handler word is invariant under inserting or
 // removing skip - the algebraic reason masking a handler is well-defined.
-struct skip_t
+struct DSkip
 {
     /**
      * @brief The call: passes, whatever the payload.
      *
-     * @return verdict::pass.
+     * @return DVerdict::pass.
      */
     template<typename... Args>
-    verdict operator()(
+    DVerdict operator()(
         Args&&...
     ) const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -478,13 +479,13 @@ struct skip_t
 /**
  * @brief The monoid's unit.
  *
- * @return a skip_t.
+ * @return a DSkip.
  */
 inline
-skip_t
+DSkip
 skip()
 {
-    return skip_t{};
+    return DSkip{};
 }
 
 NS_INTERNAL
@@ -502,8 +503,8 @@ NS_INTERNAL
              typename H2>
     struct DSeqHandler
     {
-        H1 first;
-        H2 second;
+        H1 m_first;
+        H2 m_second;
 
         /**
          * @brief The call: runs first, then second unless first consumed.
@@ -513,12 +514,12 @@ NS_INTERNAL
          * @return consume where first consumed; otherwise second's verdict.
          */
         template<typename... Args>
-        verdict operator()(
+        DVerdict operator()(
             Args&&... _args
         )
         {
-            verdict v = invoke_normalized(first,
-                                          _args...);
+            DVerdict v = invoke_normalized(m_first,
+                                           _args...);
 
             // left zero: consume cuts off the remainder of the word
             if (consumed(v))
@@ -526,7 +527,7 @@ NS_INTERNAL
                 return v;
             }
 
-            return invoke_normalized(second,
+            return invoke_normalized(m_second,
                                      _args...);
         }
     };

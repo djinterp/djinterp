@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_COMMON_TESTS_
@@ -105,8 +105,8 @@ D_EVENT(DEvTernary, "t.event.common.ternary", int, double, char);
 D_EVENT(DEvQuaternary, "t.event.common.quaternary", int, int, int, int);
 
 // DEvLegacy
-//   fixture: an event tag declaring its payload under the legacy `args_type`
-// spelling only, with no name() member.
+//   fixture: a tag with only an `args_type`, the spelling the payload no
+// longer takes: not an event.
 struct DEvLegacy
 {
     using args_type = std::tuple<int, char>;
@@ -120,8 +120,8 @@ struct DEvUnnamed
 };
 
 // DEvBoth
-//   fixture: an event tag declaring BOTH spellings, used to confirm the
-// canonical `payload_type` is preferred over the legacy `args_type`.
+//   fixture: an event tag with a `payload_type` and an `args_type` beside it,
+// used to confirm only the `payload_type` is read.
 struct DEvBoth
 {
     using payload_type = std::tuple<int>;
@@ -180,7 +180,6 @@ bool tests_consumed_consistency();
 
 // III. EVENT TAG DETECTION
 bool tests_has_payload_type();
-bool tests_has_args_type();
 bool tests_has_event_payload();
 bool tests_event_payload_select();
 bool tests_has_event_name();
@@ -195,11 +194,10 @@ bool tests_apply_tuple_values();
 
 // IV.  EVENT TRAITS
 bool tests_event_traits_payload_type();
-bool tests_event_traits_args_alias();
 bool tests_event_traits_arity();
 bool tests_event_traits_has_name();
 bool tests_event_traits_has_args();
-bool tests_event_traits_legacy_and_both();
+bool tests_event_traits_both();
 
 // V.   DECLARATION MACROS
 bool tests_d_event_payload();
@@ -270,14 +268,11 @@ dt::DModuleSpec event_common_spec()
                     { "has_payload_type",
                       "detects the canonical payload_type spelling, cv/ref-stripped",
                       &tests_has_payload_type },
-                    { "has_args_type",
-                      "detects the legacy args_type spelling",
-                      &tests_has_args_type },
                     { "has_event_payload",
-                      "accepts a tag under either payload spelling",
+                      "accepts a tag with a payload_type, not one without",
                       &tests_has_event_payload },
                     { "event_payload_select",
-                      "prefers payload_type over args_type when both are present",
+                      "reads payload_type, not an args_type beside it",
                       &tests_event_payload_select },
                     { "has_event_name",
                       "requires name() to return const char*, rejects wrong types",
@@ -315,9 +310,6 @@ dt::DModuleSpec event_common_spec()
                     { "event_traits_payload_type",
                       "payload_type is the declared payload tuple",
                       &tests_event_traits_payload_type },
-                    { "event_traits_args_alias",
-                      "args_type is a legacy alias equal to payload_type",
-                      &tests_event_traits_args_alias },
                     { "event_traits_arity",
                       "arity counts the payload elements",
                       &tests_event_traits_arity },
@@ -327,9 +319,9 @@ dt::DModuleSpec event_common_spec()
                     { "event_traits_has_args",
                       "has_args reflects the presence of a payload",
                       &tests_event_traits_has_args },
-                    { "event_traits_legacy_and_both",
-                      "resolves legacy-only and dual-spelling tags to their payload",
-                      &tests_event_traits_legacy_and_both },
+                    { "event_traits_both",
+                      "reads payload_type, not an args_type beside it",
+                      &tests_event_traits_both },
                 }
             },
             dt::DBlockSpec{

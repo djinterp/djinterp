@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -36,13 +36,14 @@ bool tests_concept_is_event()
 {
     bool ok = true;
 
-    // is_event holds for a tag with a tuple payload under either spelling...
+    // is_event holds for a tag with a tuple payload_type...
     ok = D_EC_CHECK(is_event<DEvUnary>) && ok;
     ok = D_EC_CHECK(is_event<DEvEmpty>) && ok;
-    ok = D_EC_CHECK(is_event<DEvLegacy>) && ok;
     ok = D_EC_CHECK(is_event<DEvBoth>) && ok;
 
-    // ...and fails for a non-event, without tripping any static_assert.
+    // ...and fails for a non-event, an args_type-only tag among them, without
+    // tripping any static_assert.
+    ok = D_EC_CHECK(!is_event<DEvLegacy>) && ok;
     ok = D_EC_CHECK(!is_event<DEvPlain>) && ok;
 
     return ok;

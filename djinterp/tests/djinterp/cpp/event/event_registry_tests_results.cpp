@@ -3,7 +3,7 @@
 *
 *   Section I - DISPATCH AND RUN RESULTS.  Covers the two result aggregates:
 * DDispatchResult (the enriched (invoked, outcome) pair, with consumed() true
-* exactly when the outcome is verdict::consume) and run_result (the trace
+* exactly when the outcome is DVerdict::consume) and DRunResult (the trace
 * aggregate of occurrences / handlers_invoked / consumed_count - a plain data
 * holder whose fields are independently stored).
 *
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_results.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -28,14 +28,14 @@ bool tests_dispatch_result_fields_and_consumed()
 
     // fields are independently stored.
     DDispatchResult r;
-    r.invoked = 4;
-    r.outcome = verdict::consume;
-    ok = D_ER_CHECK(r.invoked == 4u) && ok;
+    r.m_invoked = 4;
+    r.m_outcome = DVerdict::consume;
+    ok = D_ER_CHECK(r.m_invoked == 4u) && ok;
 
-    // consumed() is true exactly for verdict::consume.
+    // consumed() is true exactly for DVerdict::consume.
     ok = D_ER_CHECK(r.consumed()) && ok;
 
-    r.outcome = verdict::pass;
+    r.m_outcome = DVerdict::pass;
     ok = D_ER_CHECK(!r.consumed()) && ok;
 
     return ok;
@@ -48,14 +48,14 @@ bool tests_run_result_aggregate()
 
     // the run aggregate is a plain triple; each field reads back what was
     // written.
-    run_result a;
-    a.occurrences      = 10;
-    a.handlers_invoked = 27;
-    a.consumed_count   = 3;
+    DRunResult a;
+    a.m_occurrences      = 10;
+    a.m_handlers_invoked = 27;
+    a.m_consumed_count   = 3;
 
-    ok = D_ER_CHECK(a.occurrences == 10u) && ok;
-    ok = D_ER_CHECK(a.handlers_invoked == 27u) && ok;
-    ok = D_ER_CHECK(a.consumed_count == 3u) && ok;
+    ok = D_ER_CHECK(a.m_occurrences == 10u) && ok;
+    ok = D_ER_CHECK(a.m_handlers_invoked == 27u) && ok;
+    ok = D_ER_CHECK(a.m_consumed_count == 3u) && ok;
 
     return ok;
 }

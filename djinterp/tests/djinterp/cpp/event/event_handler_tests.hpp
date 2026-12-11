@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_HANDLER_TESTS_
@@ -130,9 +130,9 @@ struct DHVoidNullary
 //   fixture: a verdict-returning handler for an empty event.
 struct DHVerdictNullary
 {
-    verdict operator()() const
+    DVerdict operator()() const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -151,11 +151,11 @@ struct DHVoidUnary
 //   fixture: a verdict-returning unary handler that always passes.
 struct DHPassUnary
 {
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -163,11 +163,11 @@ struct DHPassUnary
 //   fixture: a verdict-returning unary handler that always consumes.
 struct DHConsumeUnary
 {
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
-        return verdict::consume;
+        return DVerdict::consume;
     }
 };
 
@@ -200,12 +200,12 @@ struct DHVoidBinary
 //   fixture: a verdict-returning binary handler that always passes.
 struct DHPassBinary
 {
-    verdict operator()(
+    DVerdict operator()(
         int,
         double
     ) const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -240,11 +240,11 @@ struct DHVoidQuaternary
 //   fixture: a noexcept verdict-returning unary handler (is_nothrow true).
 struct DHNoexceptUnary
 {
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const noexcept
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -253,11 +253,11 @@ struct DHNoexceptUnary
 // (is_nothrow false).
 struct DHThrowingUnary
 {
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -310,7 +310,7 @@ struct DRecPass
 {
     int* n;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -319,7 +319,7 @@ struct DRecPass
             ++*n;
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -329,7 +329,7 @@ struct DRecConsume
 {
     int* n;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -338,7 +338,7 @@ struct DRecConsume
             ++*n;
         }
 
-        return verdict::consume;
+        return DVerdict::consume;
     }
 };
 
@@ -364,13 +364,13 @@ struct DRecVoid
 // seq routes the same lvalue through both stages.
 struct add_one_ref
 {
-    verdict operator()(
+    DVerdict operator()(
         int& _x
     ) const
     {
         ++_x;
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -379,11 +379,11 @@ struct add_one_ref
 // of the seq lvalue-passthrough check.
 struct DExpectTwoRef
 {
-    verdict operator()(
+    DVerdict operator()(
         int& _x
     ) const
     {
-        return (_x == 2) ? verdict::consume : verdict::pass;
+        return (_x == 2) ? DVerdict::consume : DVerdict::pass;
     }
 };
 
@@ -421,11 +421,11 @@ struct DMoveProbe
 //   fixture: a handler taking the DMoveProbe by const reference; passes.
 struct DMpPass
 {
-    verdict operator()(
+    DVerdict operator()(
         const DMoveProbe&
     ) const
     {
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_merge_clear.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -53,8 +53,8 @@ bool tests_merge_into_empty()
     ok = D_ET_CHECK(la != nullptr && la->size() == 2u) && ok;
     if (la != nullptr && la->size() == 2u)
     {
-        ok = D_ET_CHECK((*la)[0].invoke(nullptr) == verdict::pass) && ok;
-        ok = D_ET_CHECK((*la)[1].invoke(nullptr) == verdict::consume) && ok;
+        ok = D_ET_CHECK((*la)[0].m_invoke(nullptr) == DVerdict::pass) && ok;
+        ok = D_ET_CHECK((*la)[1].m_invoke(nullptr) == DVerdict::consume) && ok;
     }
 
     return ok;
@@ -82,18 +82,18 @@ bool tests_merge_order_and_fresh_ids()
     if (la != nullptr && la->size() == 2u)
     {
         // this table's existing entry stays first...
-        ok = D_ET_CHECK((*la)[0].id.value == 1u) && ok;
-        ok = D_ET_CHECK((*la)[0].invoke(nullptr) == verdict::pass) && ok;
+        ok = D_ET_CHECK((*la)[0].m_id.m_value == 1u) && ok;
+        ok = D_ET_CHECK((*la)[0].m_invoke(nullptr) == DVerdict::pass) && ok;
 
         // ...and the merged copy receives a FRESH id from dst's space (2),
         // not the source's id (1).
-        ok = D_ET_CHECK((*la)[1].id.value == 2u) && ok;
-        ok = D_ET_CHECK((*la)[1].invoke(nullptr) == verdict::consume) && ok;
+        ok = D_ET_CHECK((*la)[1].m_id.m_value == 2u) && ok;
+        ok = D_ET_CHECK((*la)[1].m_invoke(nullptr) == DVerdict::consume) && ok;
     }
 
     // a subsequent insert continues from the advanced counter.
     DHandlerId after = dst.insert(KEY_A, &ret_pass);
-    ok = D_ET_CHECK(after.value == 3u) && ok;
+    ok = D_ET_CHECK(after.m_value == 3u) && ok;
 
     return ok;
 }
@@ -122,8 +122,8 @@ bool tests_merge_preserves_enabled()
     ok = D_ET_CHECK(la != nullptr && la->size() == 2u) && ok;
     if (la != nullptr && la->size() == 2u)
     {
-        ok = D_ET_CHECK((*la)[0].enabled) && ok;
-        ok = D_ET_CHECK(!(*la)[1].enabled) && ok;
+        ok = D_ET_CHECK((*la)[0].m_enabled) && ok;
+        ok = D_ET_CHECK(!(*la)[1].m_enabled) && ok;
     }
 
     return ok;

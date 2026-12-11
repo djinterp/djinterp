@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_stats.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -33,24 +33,24 @@ bool tests_stats_struct_aggregate()
     // DEventTableStats is a plain aggregate: every field is independently
     // assignable and reads back what was written.
     DEventTableStats s;
-    s.total_buckets             = 16;
-    s.used_buckets              = 3;
-    s.total_entries             = 9;
-    s.enabled_entries           = 7;
-    s.event_type_count          = 4;
-    s.max_entries_per_type      = 5;
-    s.average_entries_per_type  = 2.25;
-    s.load_factor               = 0.5;
+    s.m_total_buckets             = 16;
+    s.m_used_buckets              = 3;
+    s.m_total_entries             = 9;
+    s.m_enabled_entries           = 7;
+    s.m_event_type_count          = 4;
+    s.m_max_entries_per_type      = 5;
+    s.m_average_entries_per_type  = 2.25;
+    s.m_load_factor               = 0.5;
 
-    ok = D_ET_CHECK(s.total_buckets == 16u) && ok;
-    ok = D_ET_CHECK(s.used_buckets == 3u) && ok;
-    ok = D_ET_CHECK(s.total_entries == 9u) && ok;
-    ok = D_ET_CHECK(s.enabled_entries == 7u) && ok;
-    ok = D_ET_CHECK(s.event_type_count == 4u) && ok;
-    ok = D_ET_CHECK(s.max_entries_per_type == 5u) && ok;
-    ok = D_ET_CHECK(s.average_entries_per_type > 2.249 &&
-                    s.average_entries_per_type < 2.251) && ok;
-    ok = D_ET_CHECK(s.load_factor > 0.499 && s.load_factor < 0.501) && ok;
+    ok = D_ET_CHECK(s.m_total_buckets == 16u) && ok;
+    ok = D_ET_CHECK(s.m_used_buckets == 3u) && ok;
+    ok = D_ET_CHECK(s.m_total_entries == 9u) && ok;
+    ok = D_ET_CHECK(s.m_enabled_entries == 7u) && ok;
+    ok = D_ET_CHECK(s.m_event_type_count == 4u) && ok;
+    ok = D_ET_CHECK(s.m_max_entries_per_type == 5u) && ok;
+    ok = D_ET_CHECK(s.m_average_entries_per_type > 2.249 &&
+                    s.m_average_entries_per_type < 2.251) && ok;
+    ok = D_ET_CHECK(s.m_load_factor > 0.499 && s.m_load_factor < 0.501) && ok;
 
     return ok;
 }
@@ -66,14 +66,14 @@ bool tests_stats_empty_table()
     DEventTable t;
     DEventTableStats s = t.get_stats();
 
-    ok = D_ET_CHECK(s.total_entries == 0u) && ok;
-    ok = D_ET_CHECK(s.enabled_entries == 0u) && ok;
-    ok = D_ET_CHECK(s.event_type_count == 0u) && ok;
-    ok = D_ET_CHECK(s.max_entries_per_type == 0u) && ok;
-    ok = D_ET_CHECK(s.average_entries_per_type == 0.0) && ok;
-    ok = D_ET_CHECK(s.used_buckets == 0u) && ok;           // no map entries
-    ok = D_ET_CHECK(s.used_buckets <= s.total_buckets) && ok;
-    ok = D_ET_CHECK(s.load_factor >= 0.0) && ok;
+    ok = D_ET_CHECK(s.m_total_entries == 0u) && ok;
+    ok = D_ET_CHECK(s.m_enabled_entries == 0u) && ok;
+    ok = D_ET_CHECK(s.m_event_type_count == 0u) && ok;
+    ok = D_ET_CHECK(s.m_max_entries_per_type == 0u) && ok;
+    ok = D_ET_CHECK(s.m_average_entries_per_type == 0.0) && ok;
+    ok = D_ET_CHECK(s.m_used_buckets == 0u) && ok;           // no map entries
+    ok = D_ET_CHECK(s.m_used_buckets <= s.m_total_buckets) && ok;
+    ok = D_ET_CHECK(s.m_load_factor >= 0.0) && ok;
 
     return ok;
 }
@@ -95,23 +95,23 @@ bool tests_stats_populated()
     DEventTableStats s = t.get_stats();
 
     // deterministic fields - asserted exactly.
-    ok = D_ET_CHECK(s.total_entries == 4u) && ok;
-    ok = D_ET_CHECK(s.enabled_entries == 3u) && ok;
-    ok = D_ET_CHECK(s.event_type_count == 2u) && ok;
-    ok = D_ET_CHECK(s.max_entries_per_type == 3u) && ok;
-    ok = D_ET_CHECK(s.average_entries_per_type > 1.999 &&
-                    s.average_entries_per_type < 2.001) && ok;
+    ok = D_ET_CHECK(s.m_total_entries == 4u) && ok;
+    ok = D_ET_CHECK(s.m_enabled_entries == 3u) && ok;
+    ok = D_ET_CHECK(s.m_event_type_count == 2u) && ok;
+    ok = D_ET_CHECK(s.m_max_entries_per_type == 3u) && ok;
+    ok = D_ET_CHECK(s.m_average_entries_per_type > 1.999 &&
+                    s.m_average_entries_per_type < 2.001) && ok;
 
     // these mirror the table's own accessors.
-    ok = D_ET_CHECK(s.total_entries == t.total_count()) && ok;
-    ok = D_ET_CHECK(s.enabled_entries == t.enabled_count()) && ok;
-    ok = D_ET_CHECK(s.event_type_count == t.type_key_count()) && ok;
+    ok = D_ET_CHECK(s.m_total_entries == t.total_count()) && ok;
+    ok = D_ET_CHECK(s.m_enabled_entries == t.enabled_count()) && ok;
+    ok = D_ET_CHECK(s.m_event_type_count == t.type_key_count()) && ok;
 
     // implementation-dependent fields - invariants only.
-    ok = D_ET_CHECK(s.used_buckets >= 1u) && ok;
-    ok = D_ET_CHECK(s.used_buckets <= s.event_type_count) && ok;
-    ok = D_ET_CHECK(s.total_buckets >= s.used_buckets) && ok;
-    ok = D_ET_CHECK(s.load_factor >= 0.0) && ok;
+    ok = D_ET_CHECK(s.m_used_buckets >= 1u) && ok;
+    ok = D_ET_CHECK(s.m_used_buckets <= s.m_event_type_count) && ok;
+    ok = D_ET_CHECK(s.m_total_buckets >= s.m_used_buckets) && ok;
+    ok = D_ET_CHECK(s.m_load_factor >= 0.0) && ok;
 
     return ok;
 }
@@ -128,11 +128,11 @@ bool tests_stats_after_clear()
     t.clear();
 
     DEventTableStats s = t.get_stats();
-    ok = D_ET_CHECK(s.total_entries == 0u) && ok;
-    ok = D_ET_CHECK(s.enabled_entries == 0u) && ok;
-    ok = D_ET_CHECK(s.event_type_count == 0u) && ok;
-    ok = D_ET_CHECK(s.max_entries_per_type == 0u) && ok;
-    ok = D_ET_CHECK(s.average_entries_per_type == 0.0) && ok;
+    ok = D_ET_CHECK(s.m_total_entries == 0u) && ok;
+    ok = D_ET_CHECK(s.m_enabled_entries == 0u) && ok;
+    ok = D_ET_CHECK(s.m_event_type_count == 0u) && ok;
+    ok = D_ET_CHECK(s.m_max_entries_per_type == 0u) && ok;
+    ok = D_ET_CHECK(s.m_average_entries_per_type == 0.0) && ok;
 
     return ok;
 }

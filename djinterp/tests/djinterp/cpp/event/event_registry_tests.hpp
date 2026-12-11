@@ -7,7 +7,7 @@
 * grouped into translation units by the section of event_registry.hpp they
 * cover:
 *
-*   - event_registry_tests_results.cpp       -> I.   DDispatchResult/run_result
+*   - event_registry_tests_results.cpp       -> I.   DDispatchResult/DRunResult
 *   - event_registry_tests_fused_step.cpp    -> II.  DFusedStep (staging)
 *   - event_registry_tests_bind_dispatch.cpp -> III. bind + dispatch (folds)
 *   - event_registry_tests_run.cpp           -> III. run (the outer fold)
@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_REGISTRY_TESTS_
@@ -113,9 +113,9 @@ struct DUnaryRec
 {
     std::vector<int>* log;
     int               id;
-    verdict           result;
+    DVerdict          result;
 
-    verdict operator()(
+    DVerdict operator()(
         int
     ) const
     {
@@ -135,7 +135,7 @@ struct DSumming
 {
     int* sink;
 
-    verdict operator()(
+    DVerdict operator()(
         int _x
     ) const
     {
@@ -144,7 +144,7 @@ struct DSumming
             *sink += _x;
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -155,7 +155,7 @@ struct DBinaryRec
     int* a;
     int* b;
 
-    verdict operator()(
+    DVerdict operator()(
         int _x,
         int _y
     ) const
@@ -170,7 +170,7 @@ struct DBinaryRec
             *b = _y;
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
@@ -180,20 +180,20 @@ struct DNullaryRec
 {
     int* n;
 
-    verdict operator()() const
+    DVerdict operator()() const
     {
         if (n)
         {
             ++*n;
         }
 
-        return verdict::pass;
+        return DVerdict::pass;
     }
 };
 
 // void_h
 //   fixture: a void-returning handler for DEvInt, exercising the always-pass
-// normalization (void is treated as verdict::pass).
+// normalization (void is treated as DVerdict::pass).
 struct void_h
 {
     int* n;
@@ -221,9 +221,9 @@ struct DStepRec
 {
     std::vector<int>* log;
     int               id;
-    verdict           result;
+    DVerdict          result;
 
-    verdict operator()(
+    DVerdict operator()(
         void*
     ) const
     {
@@ -242,7 +242,7 @@ struct DStepRec
 
 #endif  // !DTEST_SPEC_MODE (fixtures + check helper)
 
-// I.   DDispatchResult + run_result
+// I.   DDispatchResult + DRunResult
 bool tests_dispatch_result_fields_and_consumed();
 bool tests_run_result_aggregate();
 

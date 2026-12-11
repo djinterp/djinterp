@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_storage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -48,18 +48,18 @@ bool tests_handler_entry_fields()
     // each field of the erased slot is independently stored and retrievable,
     // including the erased callable (invoked here through the entry).
     internal::DHandlerEntry e;
-    e.id.value = 7;
-    e.invoke   = &ret_consume;
-    e.enabled  = true;
+    e.m_id.m_value = 7;
+    e.m_invoke     = &ret_consume;
+    e.m_enabled    = true;
 
-    ok = D_ET_CHECK(e.id.value == 7u) && ok;
-    ok = D_ET_CHECK(e.enabled) && ok;
-    ok = D_ET_CHECK(static_cast<bool>(e.invoke)) && ok;
-    ok = D_ET_CHECK(e.invoke(nullptr) == verdict::consume) && ok;
+    ok = D_ET_CHECK(e.m_id.m_value == 7u) && ok;
+    ok = D_ET_CHECK(e.m_enabled) && ok;
+    ok = D_ET_CHECK(static_cast<bool>(e.m_invoke)) && ok;
+    ok = D_ET_CHECK(e.m_invoke(nullptr) == DVerdict::consume) && ok;
 
     // the mask bit is plain data and can be cleared.
-    e.enabled = false;
-    ok = D_ET_CHECK(!e.enabled) && ok;
+    e.m_enabled = false;
+    ok = D_ET_CHECK(!e.m_enabled) && ok;
 
     return ok;
 }

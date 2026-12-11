@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_monoid.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -32,12 +32,12 @@ bool tests_skip_always_pass()
 
     // the unit handler ignores its arguments and always yields pass, for any
     // argument list...
-    skip_t s;
-    ok = D_EH_CHECK(s() == verdict::pass) && ok;
-    ok = D_EH_CHECK(s(1, 2.0, 'z') == verdict::pass) && ok;
+    DSkip s;
+    ok = D_EH_CHECK(s() == DVerdict::pass) && ok;
+    ok = D_EH_CHECK(s(1, 2.0, 'z') == DVerdict::pass) && ok;
 
     // ...and the skip() factory returns such a unit.
-    ok = D_EH_CHECK(skip()(42) == verdict::pass) && ok;
+    ok = D_EH_CHECK(skip()(42) == DVerdict::pass) && ok;
 
     return ok;
 }
@@ -52,9 +52,9 @@ bool tests_seq_pass_pass()
     int y = 0;
 
     auto s = seq(DRecPass{&x}, DRecPass{&y});
-    verdict v = s(5);
+    DVerdict v = s(5);
 
-    ok = D_EH_CHECK(v == verdict::pass) && ok;
+    ok = D_EH_CHECK(v == DVerdict::pass) && ok;
     ok = D_EH_CHECK(x == 1) && ok;
     ok = D_EH_CHECK(y == 1) && ok;
 
@@ -72,9 +72,9 @@ bool tests_seq_left_zero()
     int y = 0;
 
     auto s = seq(DRecConsume{&x}, DRecPass{&y});
-    verdict v = s(5);
+    DVerdict v = s(5);
 
-    ok = D_EH_CHECK(v == verdict::consume) && ok;
+    ok = D_EH_CHECK(v == DVerdict::consume) && ok;
     ok = D_EH_CHECK(x == 1) && ok;
     ok = D_EH_CHECK(y == 0) && ok;
 
@@ -93,9 +93,9 @@ bool tests_seq_void_normalization()
         int y = 0;
 
         auto s = seq(DRecVoid{&x}, DRecConsume{&y});
-        verdict v = s(5);
+        DVerdict v = s(5);
 
-        ok = D_EH_CHECK(v == verdict::consume) && ok;
+        ok = D_EH_CHECK(v == DVerdict::consume) && ok;
         ok = D_EH_CHECK(x == 1) && ok;
         ok = D_EH_CHECK(y == 1) && ok;
     }
@@ -106,9 +106,9 @@ bool tests_seq_void_normalization()
         int y = 0;
 
         auto s = seq(DRecVoid{&x}, DRecVoid{&y});
-        verdict v = s(5);
+        DVerdict v = s(5);
 
-        ok = D_EH_CHECK(v == verdict::pass) && ok;
+        ok = D_EH_CHECK(v == DVerdict::pass) && ok;
         ok = D_EH_CHECK(x == 1) && ok;
         ok = D_EH_CHECK(y == 1) && ok;
     }
@@ -130,9 +130,9 @@ bool tests_seq_associativity()
         int z = 0;
 
         auto left = seq(seq(DRecPass{&x}, DRecPass{&y}), DRecConsume{&z});
-        verdict v = left(5);
+        DVerdict v = left(5);
 
-        ok = D_EH_CHECK(v == verdict::consume) && ok;
+        ok = D_EH_CHECK(v == DVerdict::consume) && ok;
         ok = D_EH_CHECK(x == 1 && y == 1 && z == 1) && ok;
     }
     {
@@ -141,9 +141,9 @@ bool tests_seq_associativity()
         int z = 0;
 
         auto right = seq(DRecPass{&x}, seq(DRecPass{&y}, DRecConsume{&z}));
-        verdict v = right(5);
+        DVerdict v = right(5);
 
-        ok = D_EH_CHECK(v == verdict::consume) && ok;
+        ok = D_EH_CHECK(v == DVerdict::consume) && ok;
         ok = D_EH_CHECK(x == 1 && y == 1 && z == 1) && ok;
     }
 
@@ -154,9 +154,9 @@ bool tests_seq_associativity()
         int z = 0;
 
         auto s = seq(DRecPass{&x}, seq(DRecConsume{&y}, DRecPass{&z}));
-        verdict v = s(5);
+        DVerdict v = s(5);
 
-        ok = D_EH_CHECK(v == verdict::consume) && ok;
+        ok = D_EH_CHECK(v == DVerdict::consume) && ok;
         ok = D_EH_CHECK(x == 1 && y == 1 && z == 0) && ok;
     }
 
@@ -174,9 +174,9 @@ bool tests_seq_lvalue_passthrough()
         int x = 1;
 
         auto s = seq(add_one_ref{}, DExpectTwoRef{});
-        verdict v = s(x);
+        DVerdict v = s(x);
 
-        ok = D_EH_CHECK(v == verdict::consume) && ok;
+        ok = D_EH_CHECK(v == DVerdict::consume) && ok;
         ok = D_EH_CHECK(x == 2) && ok;
     }
 
@@ -186,9 +186,9 @@ bool tests_seq_lvalue_passthrough()
         DMoveProbe p(&moves);
 
         auto s = seq(DMpPass{}, DMpPass{});
-        verdict v = s(p);
+        DVerdict v = s(p);
 
-        ok = D_EH_CHECK(v == verdict::pass) && ok;
+        ok = D_EH_CHECK(v == DVerdict::pass) && ok;
         ok = D_EH_CHECK(moves == 0) && ok;
     }
 
@@ -205,9 +205,9 @@ bool tests_seq_clean_type()
     const DHPassUnary cf;
 
     auto s = seq(cf, DHConsumeUnary{});
-    verdict v = s(1);
+    DVerdict v = s(1);
 
-    ok = D_EH_CHECK(v == verdict::consume) && ok;
+    ok = D_EH_CHECK(v == DVerdict::consume) && ok;
 
     return ok;
 }

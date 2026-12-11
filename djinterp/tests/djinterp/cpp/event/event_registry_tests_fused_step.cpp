@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_fused_step.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -29,14 +29,14 @@ bool tests_fused_step_empty()
 
     // an empty word folds to pass and reports size zero, through both entry
     // points.
-    std::vector<std::function<verdict(void*)>> word;
+    std::vector<std::function<DVerdict(void*)>> word;
     DFusedStep<DEvInt> fs(word);
 
     ok = D_ER_CHECK(fs.size() == 0u) && ok;
-    ok = D_ER_CHECK(fs(0) == verdict::pass) && ok;
+    ok = D_ER_CHECK(fs(0) == DVerdict::pass) && ok;
 
     DFusedStep<DEvInt>::payload_type p(0);
-    ok = D_ER_CHECK(fs.run_one(p) == verdict::pass) && ok;
+    ok = D_ER_CHECK(fs.run_one(p) == DVerdict::pass) && ok;
 
     return ok;
 }
@@ -49,16 +49,16 @@ bool tests_fused_step_fold_order_and_size()
     // three all-pass letters: every one runs, in order, and the outcome is the
     // last letter's verdict (pass).
     std::vector<int> log;
-    std::vector<std::function<verdict(void*)>> word;
-    word.push_back(DStepRec{&log, 1, verdict::pass});
-    word.push_back(DStepRec{&log, 2, verdict::pass});
-    word.push_back(DStepRec{&log, 3, verdict::pass});
+    std::vector<std::function<DVerdict(void*)>> word;
+    word.push_back(DStepRec{&log, 1, DVerdict::pass});
+    word.push_back(DStepRec{&log, 2, DVerdict::pass});
+    word.push_back(DStepRec{&log, 3, DVerdict::pass});
 
     DFusedStep<DEvInt> fs(word);
     ok = D_ER_CHECK(fs.size() == 3u) && ok;
 
-    verdict v = fs(0);
-    ok = D_ER_CHECK(v == verdict::pass) && ok;
+    DVerdict v = fs(0);
+    ok = D_ER_CHECK(v == DVerdict::pass) && ok;
     ok = D_ER_CHECK(log.size() == 3u) && ok;
     if (log.size() == 3u)
     {
@@ -76,15 +76,15 @@ bool tests_fused_step_short_circuit()
     // a consume in the middle stops the fold: the third letter never runs and
     // the outcome is consume (the left zero).
     std::vector<int> log;
-    std::vector<std::function<verdict(void*)>> word;
-    word.push_back(DStepRec{&log, 1, verdict::pass});
-    word.push_back(DStepRec{&log, 2, verdict::consume});
-    word.push_back(DStepRec{&log, 3, verdict::pass});
+    std::vector<std::function<DVerdict(void*)>> word;
+    word.push_back(DStepRec{&log, 1, DVerdict::pass});
+    word.push_back(DStepRec{&log, 2, DVerdict::consume});
+    word.push_back(DStepRec{&log, 3, DVerdict::pass});
 
     DFusedStep<DEvInt> fs(word);
 
-    verdict v = fs(0);
-    ok = D_ER_CHECK(v == verdict::consume) && ok;
+    DVerdict v = fs(0);
+    ok = D_ER_CHECK(v == DVerdict::consume) && ok;
     ok = D_ER_CHECK(log.size() == 2u) && ok;
     if (log.size() == 2u)
     {
@@ -102,21 +102,21 @@ bool tests_fused_step_operator_and_run_one()
     // operator()(args) and run_one(payload) drive the same fold; here over a
     // word that consumes, both report consume and both run exactly two letters.
     std::vector<int> log;
-    std::vector<std::function<verdict(void*)>> word;
-    word.push_back(DStepRec{&log, 7, verdict::pass});
-    word.push_back(DStepRec{&log, 8, verdict::consume});
+    std::vector<std::function<DVerdict(void*)>> word;
+    word.push_back(DStepRec{&log, 7, DVerdict::pass});
+    word.push_back(DStepRec{&log, 8, DVerdict::consume});
 
     DFusedStep<DEvInt> fs(word);
 
     log.clear();
-    verdict v1 = fs(42);                       // builds payload from the arg
-    ok = D_ER_CHECK(v1 == verdict::consume) && ok;
+    DVerdict v1 = fs(42);                       // builds payload from the arg
+    ok = D_ER_CHECK(v1 == DVerdict::consume) && ok;
     ok = D_ER_CHECK(log.size() == 2u) && ok;
 
     log.clear();
     DFusedStep<DEvInt>::payload_type p(42);    // reuse an existing payload
-    verdict v2 = fs.run_one(p);
-    ok = D_ER_CHECK(v2 == verdict::consume) && ok;
+    DVerdict v2 = fs.run_one(p);
+    ok = D_ER_CHECK(v2 == DVerdict::consume) && ok;
     ok = D_ER_CHECK(log.size() == 2u) && ok;
 
     return ok;

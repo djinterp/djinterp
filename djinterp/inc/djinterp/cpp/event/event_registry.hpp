@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
     ------------------------
     1.  Results
          1.  DDispatchResult
-         2.  run_result
+         2.  DRunResult
 2.  FUSED STEP
     ----------
     1.  The step
@@ -101,8 +101,8 @@ NS_DJINTERP
 // the outcome of the folded word.
 struct DDispatchResult
 {
-    std::size_t invoked;
-    verdict     outcome;
+    std::size_t m_invoked;
+    DVerdict    m_outcome;
 
     /**
      * @brief True if the occurrence was consumed by one of its handlers.
@@ -111,20 +111,20 @@ struct DDispatchResult
      */
     bool consumed() const
     {
-        return (outcome == verdict::consume);
+        return (m_outcome == DVerdict::consume);
     }
 };
 
 // 1.1.2
-// run_result
+// DRunResult
 //   struct: aggregate result of running a trace - the number of occurrences
 // processed, the total handler invocations across them, and how many
 // occurrences ended in a consume.
-struct run_result
+struct DRunResult
 {
-    std::size_t occurrences;
-    std::size_t handlers_invoked;
-    std::size_t consumed_count;
+    std::size_t m_occurrences;
+    std::size_t m_handlers_invoked;
+    std::size_t m_consumed_count;
 };
 
 
@@ -160,7 +160,7 @@ public:
      */
     explicit
     DFusedStep(
-        std::vector<std::function<verdict(void*)>> _word
+        std::vector<std::function<DVerdict(void*)>> _word
     )
         : m_word(std::move(_word))
     {}
@@ -176,13 +176,13 @@ public:
      *         consumed it.
      */
     template<typename... Args>
-    verdict operator()(
+    DVerdict operator()(
         Args&&... _args
     ) const
     {
         payload_type payload(std::forward<Args>(_args)...);
 
-        return fold(payload);
+        return m_fold(payload);
     }
 
     /**
@@ -193,11 +193,11 @@ public:
      * @param[in,out] _payload  the occurrence's payload tuple.
      * @return the verdict of the folded word.
      */
-    verdict run_one(
+    DVerdict run_one(
         payload_type& _payload
     ) const
     {
-        return fold(_payload);
+        return m_fold(_payload);
     }
 
     /**
@@ -218,11 +218,11 @@ private:
      * @param[in,out] _payload  the occurrence's payload tuple.
      * @return the verdict of the folded word.
      */
-    verdict fold(
+    DVerdict m_fold(
         payload_type& _payload
     ) const
     {
-        verdict outcome = verdict::pass;
+        DVerdict outcome = DVerdict::pass;
 
         for (const auto& step : m_word)
         {
@@ -238,7 +238,7 @@ private:
         return outcome;
     }
 
-    std::vector<std::function<verdict(void*)>> m_word;
+    std::vector<std::function<DVerdict(void*)>> m_word;
 };
 
 
@@ -294,8 +294,8 @@ public:
         auto fn_ptr = std::make_shared<fn_t>(
             std::forward<Callable>(_fn));
 
-        std::function<verdict(void*)> callback =
-            [fn_ptr](void* _raw) -> verdict
+        std::function<DVerdict(void*)> callback =
+            [fn_ptr](void* _raw) -> DVerdict
             {
                 auto& payload = *static_cast<payload_t*>(_raw);
 
@@ -306,7 +306,7 @@ public:
                                          std::tuple_size<payload_t>::value>{});
             };
 
-        return m_table.insert(key<Event>(),
+        return m_table.insert(m_key<Event>(),
                               std::move(callback));
     }
 
@@ -330,7 +330,7 @@ public:
 
         payload_t payload(std::forward<Args>(_args)...);
 
-        return dispatch_payload<Event>(payload);
+        return m_dispatch_payload<Event>(payload);
     }
 
     // typed run (the outer fold)
@@ -347,30 +347,30 @@ public:
      */
     template<typename Event,
              typename InputIt>
-    run_result run(
+    DRunResult run(
         InputIt _first,
         InputIt _last
     )
     {
         using payload_t = typename event_traits<clean_t<Event>>::payload_type;
 
-        run_result agg;
-        agg.occurrences      = 0;
-        agg.handlers_invoked = 0;
-        agg.consumed_count   = 0;
+        DRunResult agg;
+        agg.m_occurrences      = 0;
+        agg.m_handlers_invoked = 0;
+        agg.m_consumed_count   = 0;
 
         // outer fold: dispatch each occurrence of the trace in order
         for (; _first != _last; ++_first)
         {
             payload_t       payload(*_first);
-            DDispatchResult r = dispatch_payload<Event>(payload);
+            DDispatchResult r = m_dispatch_payload<Event>(payload);
 
-            ++agg.occurrences;
-            agg.handlers_invoked += r.invoked;
+            ++agg.m_occurrences;
+            agg.m_handlers_invoked += r.m_invoked;
 
             if (r.consumed())
             {
-                ++agg.consumed_count;
+                ++agg.m_consumed_count;
             }
         }
 
@@ -391,18 +391,18 @@ public:
     template<typename Event>
     DFusedStep<Event> compile() const
     {
-        std::vector<std::function<verdict(void*)>> word;
+        std::vector<std::function<DVerdict(void*)>> word;
 
-        const auto* entries = m_table.entries_for(key<Event>());
+        const auto* entries = m_table.entries_for(m_key<Event>());
 
         if (entries)
         {
             for (const auto& entry : *entries)
             {
                 // mask applied at compile time: only enabled letters survive
-                if (entry.enabled)
+                if (entry.m_enabled)
                 {
-                    word.push_back(entry.invoke);
+                    word.push_back(entry.m_invoke);
                 }
             }
         }
@@ -504,7 +504,7 @@ public:
     template<typename Event>
     std::size_t handler_count_for() const
     {
-        return m_table.count_for(key<Event>());
+        return m_table.count_for(m_key<Event>());
     }
 
     /**
@@ -516,7 +516,7 @@ public:
     template<typename Event>
     bool has_handlers_for() const
     {
-        return m_table.has_entries_for(key<Event>());
+        return m_table.has_entries_for(m_key<Event>());
     }
 
     /**
@@ -525,7 +525,7 @@ public:
     template<typename Event>
     void clear_for()
     {
-        m_table.clear_for(key<Event>());
+        m_table.clear_for(m_key<Event>());
 
         return;
     }
@@ -603,7 +603,7 @@ private:
      */
     template<typename Event>
     static
-    std::size_t key()
+    std::size_t m_key()
     {
         return internal::type_key<clean_t<Event>>();
     }
@@ -617,15 +617,15 @@ private:
      * @return the count of handlers invoked and the final verdict.
      */
     template<typename Event>
-    DDispatchResult dispatch_payload(
+    DDispatchResult m_dispatch_payload(
         typename event_traits<clean_t<Event>>::payload_type& _payload
     )
     {
         DDispatchResult result;
-        result.invoked = 0;
-        result.outcome = verdict::pass;
+        result.m_invoked = 0;
+        result.m_outcome = DVerdict::pass;
 
-        auto* entries = m_table.entries_for(key<Event>());
+        auto* entries = m_table.entries_for(m_key<Event>());
 
         if (!entries)
         {
@@ -635,14 +635,15 @@ private:
         // inner fold: seq over the bucket's enabled entries
         for (auto& entry : *entries)
         {
-            if (entry.enabled)
+            if (entry.m_enabled)
             {
-                result.outcome = entry.invoke(static_cast<void*>(&_payload));
-                ++result.invoked;
+                result.m_outcome =
+                    entry.m_invoke(static_cast<void*>(&_payload));
+                ++result.m_invoked;
 
                 // left zero: consume cuts off the remainder for this
                 // occurrence
-                if (consumed(result.outcome))
+                if (consumed(result.m_outcome))
                 {
                     break;
                 }
