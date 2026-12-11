@@ -12,15 +12,14 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "markdown_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./markdown_tests.hpp"  // corresponding header
 // std
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::is_base_of
 #endif
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/djinterp/cpp/text/markdown/markdown.hpp"
-                                                      // the vocabulary
+#include "../../../../inc/djinterp/cpp/text/markdown/markdown.hpp"  // the vocabulary
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -44,8 +43,10 @@ static_assert(!djinterp::markdown::is_container_inline_kind(
 /*
 d_tests_markdown_runtime_block
   A block kind that the compiler can't see through.
+
 */
-static md_block_kind
+static
+md_block_kind
 d_tests_markdown_runtime_block(
     md_block_kind _kind
 )
@@ -58,8 +59,10 @@ d_tests_markdown_runtime_block(
 /*
 d_tests_markdown_runtime_inline
   An inline kind that the compiler can't see through.
+
 */
-static md_inline_kind
+static
+md_inline_kind
 d_tests_markdown_runtime_inline(
     md_inline_kind _kind
 )
@@ -78,6 +81,7 @@ d_tests_markdown_blocks
   - the predicates select by category, not by name: a list item is not a
     list, a task item is an item, a table cell is a table's
   - raw and metadata blocks, and unknown, which has no category
+
 */
 void
 d_tests_markdown_blocks(void)
@@ -105,11 +109,12 @@ d_tests_markdown_blocks(void)
     D_TESTS_TEXT_CHECK(is_container_block_kind(document));
     D_TESTS_TEXT_CHECK((markdown_category_for_block_kind(document) &
                         mbc_block_holder) != 0u);
-    D_TESTS_TEXT_CHECK(is_leaf_block_kind(paragraph) &&
-                       !is_container_block_kind(paragraph));
+    D_TESTS_TEXT_CHECK( (is_leaf_block_kind(paragraph)) &&
+                        (!is_container_block_kind(paragraph)) );
     D_TESTS_TEXT_CHECK((markdown_category_for_block_kind(paragraph) &
                         mbc_inline_holder) != 0u);
-    D_TESTS_TEXT_CHECK(is_table_block_kind(cell) && is_leaf_block_kind(cell));
+    D_TESTS_TEXT_CHECK( (is_table_block_kind(cell)) &&
+                        (is_leaf_block_kind(cell)) );
     D_TESTS_TEXT_CHECK(is_container_block_kind(md_block_kind::block_quote));
     D_TESTS_TEXT_CHECK(is_container_block_kind(md_block_kind::table_row));
 
@@ -134,8 +139,8 @@ d_tests_markdown_blocks(void)
     D_TESTS_TEXT_CHECK(markdown_category_for_block_kind(
                            d_tests_markdown_runtime_block(
                                md_block_kind::unknown)) == mbc_none);
-    D_TESTS_TEXT_CHECK(!is_leaf_block_kind(md_block_kind::unknown) &&
-                       !is_container_block_kind(md_block_kind::unknown));
+    D_TESTS_TEXT_CHECK( (!is_leaf_block_kind(md_block_kind::unknown)) &&
+                        (!is_container_block_kind(md_block_kind::unknown)) );
 
     return;
 }
@@ -148,6 +153,7 @@ d_tests_markdown_headings
   - heading_kind_from_level is its inverse on 1 to 6, and gives unknown
     outside them
   - both, at run time, for every level
+
 */
 void
 d_tests_markdown_headings(void)
@@ -163,9 +169,9 @@ d_tests_markdown_headings(void)
         volatile int        held = level;
         const md_block_kind kind = heading_kind_from_level(held);
 
-        round_trip = round_trip                         &&
-                     is_heading_block_kind(kind)        &&
-                     (heading_level_from_kind(kind) == level);
+        round_trip = ( (round_trip)                  &&
+                       (is_heading_block_kind(kind)) &&
+                       (heading_level_from_kind(kind) == level) );
     }
 
     D_TESTS_TEXT_CHECK(round_trip);
@@ -188,6 +194,7 @@ d_tests_markdown_inlines
   - emphasis covers every styling kind, strong included
   - links are links, autolinks and email autolinks; an image is not
   - the three breaks are breaks; unknown has no category
+
 */
 void
 d_tests_markdown_inlines(void)
@@ -206,16 +213,16 @@ d_tests_markdown_inlines(void)
     const md_inline_kind link =
         d_tests_markdown_runtime_inline(md_inline_kind::link);
 
-    D_TESTS_TEXT_CHECK(is_atomic_inline_kind(text) &&
-                       !is_container_inline_kind(text));
-    D_TESTS_TEXT_CHECK(is_container_inline_kind(link) &&
-                       is_link_inline_kind(link));
+    D_TESTS_TEXT_CHECK( (is_atomic_inline_kind(text)) &&
+                        (!is_container_inline_kind(text)) );
+    D_TESTS_TEXT_CHECK( (is_container_inline_kind(link)) &&
+                        (is_link_inline_kind(link)) );
     D_TESTS_TEXT_CHECK(is_atomic_inline_kind(md_inline_kind::code_span));
-    D_TESTS_TEXT_CHECK(is_atomic_inline_kind(md_inline_kind::image) &&
-                       is_image_inline_kind(md_inline_kind::image));
+    D_TESTS_TEXT_CHECK( (is_atomic_inline_kind(md_inline_kind::image)) &&
+                        (is_image_inline_kind(md_inline_kind::image)) );
     D_TESTS_TEXT_CHECK(!is_link_inline_kind(md_inline_kind::image));
-    D_TESTS_TEXT_CHECK(is_link_inline_kind(md_inline_kind::autolink) &&
-                       is_link_inline_kind(md_inline_kind::autolink_email));
+    D_TESTS_TEXT_CHECK( (is_link_inline_kind(md_inline_kind::autolink)) &&
+                        (is_link_inline_kind(md_inline_kind::autolink_email)) );
 
     D_TESTS_TEXT_CHECK(is_emphasis_inline_kind(md_inline_kind::emphasis));
     D_TESTS_TEXT_CHECK(is_emphasis_inline_kind(md_inline_kind::strong));
@@ -252,6 +259,7 @@ d_tests_markdown_backends
   - every backend tag derives from DMarkdownBackendTag
   - is_markdown_backend finds a nested markdown_backend_tag, through
     references and cv-qualifiers, and nothing else
+
 */
 void
 d_tests_markdown_backends(void)

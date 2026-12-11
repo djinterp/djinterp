@@ -1,34 +1,39 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                        markdown_tests.hpp
 *
-*   The suite for text's Markdown headers - markdown/markdown.hpp,
-* markdown/markdown_template.hpp and its traits and concepts - in DTest's C
-* face (modules/test/c/test_suite.h).
+* The suite for text's Markdown headers - markdown/markdown.hpp,
+* markdown/markdown_template.hpp and its traits and concepts - in DTest's C face
+* (modules/test/c/test_suite.h).
 *   One entry point builds the module "markdown" imperatively: a block per
 * header and a test per group of checks. Every header's floor is C++11, and
 * below it a group is skipped, saying why; the concepts are C++20's.
 *   The groups live in the section files: markdown_tests_vocabulary.cpp
 * (markdown.hpp), markdown_tests_tree.cpp (building a tree),
 * markdown_tests_detached.cpp (the factories' handles and adoption),
-* markdown_tests_render.cpp (its four renderings),
-* markdown_tests_tables.cpp (how Markdown writes a table), and
-* markdown_tests_traits.cpp (the traits and the concepts).
-*
-* TABLE OF CONTENTS
-* =================
-* 1.  ENTRY POINT
-* 2.  GROUPS
-*     a.  markdown.hpp
-*     b.  markdown_template.hpp
-*     c.  markdown_template_traits.hpp and _concepts.hpp
-* 3.  BUILDERS
+* markdown_tests_render.cpp (its four renderings), markdown_tests_tables.cpp
+* (how Markdown writes a table), and markdown_tests_traits.cpp (the traits and
+* the concepts).
 *
 *
 * path:      /tests/djinterp/cpp/text/markdown_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ENTRY POINT
+    -----------
+2.  GROUPS
+    ------
+    1.  markdown.hpp (markdown_tests_vocabulary.cpp)
+    2.  markdown_template.hpp (markdown_tests_tree.cpp, _render.cpp,
+    3.  The traits and concepts (markdown_tests_traits.cpp)
+3.  BUILDERS
+    --------
+*/
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_MARKDOWN_TESTS_HPP
 #define DJINTERP_TESTS_CPP_TEXT_MARKDOWN_TESTS_HPP 1
@@ -37,10 +42,9 @@
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "text_tests_common.hpp"  // D_TESTS_TEXT_*, DTest's C face
+#include "./text_tests_common.hpp"  // D_TESTS_TEXT_*, DTest's C face
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/djinterp/cpp/text/markdown/markdown.hpp"
-                                                      // the tree
+#include "../../../../inc/djinterp/cpp/text/markdown/markdown.hpp"  // the tree
 
 
 //==============================================================================
@@ -52,7 +56,10 @@
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_markdown_all(dj_test_suite* _suite);
+void
+d_tests_markdown_all(
+    dj_test_suite* _suite
+);
 
 
 //==============================================================================
@@ -61,32 +68,63 @@ void d_tests_markdown_all(dj_test_suite* _suite);
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// a.  markdown.hpp (markdown_tests_vocabulary.cpp)
-void d_tests_markdown_blocks(void);
-void d_tests_markdown_headings(void);
-void d_tests_markdown_inlines(void);
-void d_tests_markdown_backends(void);
+// 2.1    markdown.hpp (markdown_tests_vocabulary.cpp)
+//------------------------------------------------------------------------------
+void
+d_tests_markdown_blocks(void);
 
-// b.  markdown_template.hpp (markdown_tests_tree.cpp, _render.cpp,
+void
+d_tests_markdown_headings(void);
+
+void
+d_tests_markdown_inlines(void);
+
+void
+d_tests_markdown_backends(void);
+
+// 2.2    markdown_template.hpp (markdown_tests_tree.cpp, _render.cpp,
+//------------------------------------------------------------------------------
 //     _tables.cpp)
-void d_tests_markdown_tree_build(void);
-void d_tests_markdown_detached_handles(void);
-void d_tests_markdown_detached_adopt(void);
-void d_tests_markdown_detached_setters(void);
-void d_tests_markdown_render_markdown(void);
-void d_tests_markdown_render_lists(void);
-void d_tests_markdown_render_html(void);
-void d_tests_markdown_render_plaintext(void);
-void d_tests_markdown_render_xml(void);
-void d_tests_markdown_render_tables(void);
+void
+d_tests_markdown_tree_build(void);
 
-// c.  the traits and concepts (markdown_tests_traits.cpp)
-void d_tests_markdown_traits(void);
+void
+d_tests_markdown_detached_handles(void);
+
+void
+d_tests_markdown_detached_adopt(void);
+
+void
+d_tests_markdown_detached_setters(void);
+
+void
+d_tests_markdown_render_markdown(void);
+
+void
+d_tests_markdown_render_lists(void);
+
+void
+d_tests_markdown_render_html(void);
+
+void
+d_tests_markdown_render_plaintext(void);
+
+void
+d_tests_markdown_render_xml(void);
+
+void
+d_tests_markdown_render_tables(void);
+
+// 2.3    The traits and concepts (markdown_tests_traits.cpp)
+//------------------------------------------------------------------------------
+void
+d_tests_markdown_traits(void);
 
 #endif  // C++11
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-void d_tests_markdown_concepts(void);
+void
+d_tests_markdown_concepts(void);
 #endif  // C++20
 
 
@@ -111,8 +149,10 @@ typedef djinterp::markdown::DMarkdownDetachedInline<md_backend>
 /*
 d_tests_markdown_text
   A text inline.
+
 */
-inline md_new_inline
+inline
+md_new_inline
 d_tests_markdown_text(
     const std::string& _text
 )
@@ -123,8 +163,10 @@ d_tests_markdown_text(
 /*
 d_tests_markdown_holding
   A block given one text inline: a paragraph's, a heading's or a cell's.
+
 */
-inline md_new_block
+inline
+md_new_block
 d_tests_markdown_holding(
     md_new_block       _block,
     const std::string& _text
@@ -138,21 +180,26 @@ d_tests_markdown_holding(
 /*
 d_tests_markdown_paragraph
   A paragraph of one text.
+
 */
-inline md_new_block
+inline
+md_new_block
 d_tests_markdown_paragraph(
     const std::string& _text
 )
 {
     return d_tests_markdown_holding(
-               djinterp::markdown::make_paragraph<md_backend>(), _text);
+               djinterp::markdown::make_paragraph<md_backend>(),
+               _text);
 }
 
 /*
 d_tests_markdown_item
   A list item holding a paragraph of one text.
+
 */
-inline md_new_block
+inline
+md_new_block
 d_tests_markdown_item(
     const std::string& _text
 )
@@ -167,13 +214,15 @@ d_tests_markdown_item(
 /*
 d_tests_markdown_list
   A list of items, each a paragraph of one text.
+
 */
-inline md_new_block
+inline
+md_new_block
 d_tests_markdown_list(
-    bool                     _ordered,
-    int                      _start,
-    const char* const*       _texts,
-    std::size_t              _count
+    bool               _ordered,
+    int                _start,
+    const char* const* _texts,
+    std::size_t        _count
 )
 {
     md_new_block list = djinterp::markdown::make_list<md_backend>(_ordered,

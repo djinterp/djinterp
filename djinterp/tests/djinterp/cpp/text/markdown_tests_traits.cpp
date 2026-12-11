@@ -13,7 +13,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "markdown_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups, builders
+#include "./markdown_tests.hpp"  // corresponding header
 // std
 #include <ostream>  // std::ostream
 #include <string>   // std::string
@@ -22,7 +22,7 @@
 
 
 //==============================================================================
-// PROBES
+// 1.  PROBES
 //==============================================================================
 
 // DTestsMarkdownKindOnly
@@ -43,14 +43,23 @@ struct DTestsMarkdownGetterInline
     {
         return djinterp::markdown::DMarkdownInlineKind::link;
     }
-    std::string get_url() const { return std::string(); }
+
+    std::string get_url() const
+    {
+        return std::string();
+    }
 };
 
 // DTestsMarkdownRenderOnly
 //   probe: a renderer onto a stream, without a flavour.
 struct DTestsMarkdownRenderOnly
 {
-    void render_to_html(std::ostream&) const {}
+    void render_to_html(
+        std::ostream&
+    ) const
+    {
+        return;
+    }
 };
 
 /*
@@ -63,6 +72,7 @@ d_tests_markdown_traits
   - a kind alone meets the loose block protocol, not the strict one;
     getters meet the inline protocol; rendering onto a stream without a
     flavour meets only the loose document protocol; int meets none
+
 */
 void
 d_tests_markdown_traits(void)
@@ -74,15 +84,16 @@ d_tests_markdown_traits(void)
     D_TESTS_TEXT_CHECK(is_markdown_block<md_block>::value);
     D_TESTS_TEXT_CHECK(is_markdown_inline<md_inline>::value);
     D_TESTS_TEXT_CHECK(is_markdown_document<md_document>::value);
-    D_TESTS_TEXT_CHECK(document_class::is_doc && document_class::has_flavor);
-    D_TESTS_TEXT_CHECK(document_class::renders_markdown &&
-                       document_class::renders_html     &&
-                       document_class::renders_xml      &&
-                       document_class::renders_plaintext);
+    D_TESTS_TEXT_CHECK( (document_class::is_doc) &&
+                        (document_class::has_flavor) );
+    D_TESTS_TEXT_CHECK( (document_class::renders_markdown) &&
+                        (document_class::renders_html)     &&
+                        (document_class::renders_xml)      &&
+                        (document_class::renders_plaintext) );
     D_TESTS_TEXT_CHECK(is_markdown_backend_complete<md_backend>::value);
     D_TESTS_TEXT_CHECK(has_make_markdown_document_method<md_backend>::value);
-    D_TESTS_TEXT_CHECK((sizeof(md_block) == sizeof(void*)) &&
-                       (sizeof(md_inline) == sizeof(void*)));
+    D_TESTS_TEXT_CHECK( (sizeof(md_block) == sizeof(void*)) &&
+                        (sizeof(md_inline) == sizeof(void*)) );
 
     D_TESTS_TEXT_CHECK(is_markdown_block_loose<DTestsMarkdownKindOnly>::value);
     D_TESTS_TEXT_CHECK(!is_markdown_block<DTestsMarkdownKindOnly>::value);
@@ -90,10 +101,10 @@ d_tests_markdown_traits(void)
     D_TESTS_TEXT_CHECK(
         is_markdown_document_loose<DTestsMarkdownRenderOnly>::value);
     D_TESTS_TEXT_CHECK(!is_markdown_document<DTestsMarkdownRenderOnly>::value);
-    D_TESTS_TEXT_CHECK(!is_markdown_block_loose<int>::value &&
-                       !is_markdown_inline_loose<int>::value &&
-                       !is_markdown_document_loose<int>::value &&
-                       !is_markdown_backend_complete<int>::value);
+    D_TESTS_TEXT_CHECK( (!is_markdown_block_loose<int>::value)    &&
+                        (!is_markdown_inline_loose<int>::value)   &&
+                        (!is_markdown_document_loose<int>::value) &&
+                        (!is_markdown_backend_complete<int>::value) );
 
     return;
 }
@@ -108,6 +119,7 @@ d_tests_markdown_concepts
   - the default backend's block, inline and document satisfy the concepts,
     the document the full one, and the backend the complete one
   - the probes satisfy what their traits say, and int nothing
+
 */
 void
 d_tests_markdown_concepts(void)
@@ -118,8 +130,8 @@ d_tests_markdown_concepts(void)
     D_TESTS_TEXT_CHECK(markdown_inline_type<md_inline>);
     D_TESTS_TEXT_CHECK(full_markdown_document<md_document>);
     D_TESTS_TEXT_CHECK(complete_markdown_backend<md_backend>);
-    D_TESTS_TEXT_CHECK(markdown_block_loose_type<DTestsMarkdownKindOnly> &&
-                       !markdown_block_type<DTestsMarkdownKindOnly>);
+    D_TESTS_TEXT_CHECK( (markdown_block_loose_type<DTestsMarkdownKindOnly>) &&
+                        (!markdown_block_type<DTestsMarkdownKindOnly>) );
     D_TESTS_TEXT_CHECK(markdown_inline_type<DTestsMarkdownGetterInline>);
     D_TESTS_TEXT_CHECK(!markdown_document_type<DTestsMarkdownRenderOnly>);
     D_TESTS_TEXT_CHECK(!markdown_backend_type<int>);

@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][text]                            markdown_template_concepts.hpp
 *
-*   C++20 concepts for the Markdown block / inline / document /
-* backend protocols. Mirrors the structural traits in
-* `markdown_template_traits.hpp` but exposes them as concept
-* declarations usable in template constraints, requires-clauses, and
-* abbreviated function-template syntax.
+* C++20 concepts for the Markdown block / inline / document / backend protocols.
+*   Mirrors the structural traits in `markdown_template_traits.hpp` but exposes
+* them as concept declarations usable in template constraints, requires-clauses,
+* and abbreviated function-template syntax.
 *
-*   The whole header is gated behind
-* `D_ENV_CPP_FEATURE_LANG_CONCEPTS` - it produces nothing on
-* pre-C++20 toolchains so the rest of the markdown module remains
-* language-version-agnostic.
+*   The whole header is gated behind `D_ENV_CPP_FEATURE_LANG_CONCEPTS` - it
+* produces nothing on pre-C++20 toolchains so the rest of the markdown module
+* remains language-version-agnostic.
 *
-*   USAGE EXAMPLES:
+* HOW TO USE
+* ----------
+*   Constrain templates with the concepts, from C++20:
 *
 *     // Constrain a function template to markdown blocks only.
 *     template<markdown::markdown_block_type Block>
@@ -26,11 +26,19 @@
 *     template<markdown::complete_markdown_backend Backend>
 *     auto build();
 *
+* OPTIONS
+* -------
+*   None: the traits are answered at compile time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -52,24 +60,22 @@ TABLE OF CONTENTS
     ----------------
 */
 
-#ifndef DJINTERP_TEXT_MARKDOWN_MARKDOWN_TEMPLATE_CONCEPTS_HPP
-#define DJINTERP_TEXT_MARKDOWN_MARKDOWN_TEMPLATE_CONCEPTS_HPP 1
+#ifndef DJINTERP_TEXT_MARKDOWN_TEMPLATE_CONCEPTS_HPP
+#define DJINTERP_TEXT_MARKDOWN_TEMPLATE_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"
-#include "./markdown.hpp"
-#include "./markdown_template_traits.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "./markdown.hpp"                  // is_markdown_backend
+#include "./markdown_template_traits.hpp"  // is_markdown_block
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-// std
-#include <concepts>
 
 
 NS_DJINTERP
@@ -101,57 +107,51 @@ concept markdown_block_loose_type =
 // blocks (document, blockquote, list, list_item, ...).
 template<typename Type>
 concept container_markdown_block_type =
-       ( markdown_block_type<Type> )
-    && (    has_blocks_method<Type>::value
-         || has_children_access<Type>::value );
+    ( ( markdown_block_type<Type> ) &&
+      ( (has_blocks_method<Type>::value) ||
+        (has_children_access<Type>::value) ) );
 
 // leaf_markdown_block_type
 //   concept: a markdown block that contains only inlines or
 // raw text (paragraph, heading, code block, table cell, ...).
 template<typename Type>
-concept leaf_markdown_block_type =
-       ( markdown_block_type<Type> )
-    && (    has_inlines_method<Type>::value
-         || has_text_access<Type>::value );
+concept leaf_markdown_block_type = ( ( markdown_block_type<Type> ) &&
+                                     ( (has_inlines_method<Type>::value) ||
+                                       (has_text_access<Type>::value) ) );
 
 // heading_block_type
 //   concept: a markdown block exposing a heading-level
 // accessor.
 template<typename Type>
-concept heading_block_type =
-       ( markdown_block_type<Type> )
-    && ( has_heading_level_access<Type>::value );
+concept heading_block_type = ( ( markdown_block_type<Type> ) &&
+                               ( has_heading_level_access<Type>::value ) );
 
 // code_block_type
 //   concept: a markdown block exposing a language accessor
 // (i.e. classifiable as a code block).
 template<typename Type>
-concept code_block_type =
-       ( markdown_block_type<Type> )
-    && ( has_language_access<Type>::value );
+concept code_block_type = ( ( markdown_block_type<Type> ) &&
+                            ( has_language_access<Type>::value ) );
 
 // list_block_type
 //   concept: a markdown block exposing list-ordering
 // information.
 template<typename Type>
-concept list_block_type =
-       ( markdown_block_type<Type> )
-    && ( has_list_ordered_method<Type>::value );
+concept list_block_type = ( ( markdown_block_type<Type> ) &&
+                            ( has_list_ordered_method<Type>::value ) );
 
 // task_list_item_type
 //   concept: a markdown block exposing task-checked state.
 template<typename Type>
-concept task_list_item_type =
-       ( markdown_block_type<Type> )
-    && ( has_task_checked_method<Type>::value );
+concept task_list_item_type = ( ( markdown_block_type<Type> ) &&
+                                ( has_task_checked_method<Type>::value ) );
 
 // table_block_type
 //   concept: a markdown block exposing column alignments
 // (i.e. the table block itself, not table rows/cells).
 template<typename Type>
-concept table_block_type =
-       ( markdown_block_type<Type> )
-    && ( has_table_alignment_method<Type>::value );
+concept table_block_type = ( ( markdown_block_type<Type> ) &&
+                             ( has_table_alignment_method<Type>::value ) );
 
 
 //==============================================================================
@@ -175,25 +175,22 @@ concept markdown_inline_loose_type =
 //   concept: a markdown inline exposing url and title
 // accessors (i.e. classifiable as a link or image).
 template<typename Type>
-concept linked_inline_type =
-       ( markdown_inline_type<Type> )
-    && ( has_url_access<Type>::value );
+concept linked_inline_type = ( ( markdown_inline_type<Type> ) &&
+                               ( has_url_access<Type>::value ) );
 
 // image_inline_type
 //   concept: a markdown inline exposing alt-text in addition
 // to url.
 template<typename Type>
-concept image_inline_type =
-       ( linked_inline_type<Type> )
-    && ( has_alt_text_access<Type>::value );
+concept image_inline_type = ( ( linked_inline_type<Type> ) &&
+                              ( has_alt_text_access<Type>::value ) );
 
 // styled_inline_type
 //   concept: a markdown inline that wraps other inlines
 // (emphasis, strong, strikethrough, etc.).
 template<typename Type>
-concept styled_inline_type =
-       ( markdown_inline_type<Type> )
-    && ( has_children_access<Type>::value );
+concept styled_inline_type = ( ( markdown_inline_type<Type> ) &&
+                               ( has_children_access<Type>::value ) );
 
 
 //==============================================================================
@@ -203,16 +200,14 @@ concept styled_inline_type =
 // mutable_block_type
 //   concept: a block exposing text mutation.
 template<typename Type>
-concept mutable_block_type =
-       ( markdown_block_type<Type> )
-    && ( has_set_text_method<Type>::value );
+concept mutable_block_type = ( ( markdown_block_type<Type> ) &&
+                               ( has_set_text_method<Type>::value ) );
 
 // mutable_inline_type
 //   concept: an inline exposing text mutation.
 template<typename Type>
-concept mutable_inline_type =
-       ( markdown_inline_type<Type> )
-    && ( has_set_text_method<Type>::value );
+concept mutable_inline_type = ( ( markdown_inline_type<Type> ) &&
+                                ( has_set_text_method<Type>::value ) );
 
 
 //==============================================================================
@@ -277,12 +272,11 @@ concept plaintext_renderable_document =
 //   concept: a document exposing every render target plus the
 // flavor accessor.
 template<typename Type>
-concept full_markdown_document =
-       ( markdown_document_type<Type> )
-    && ( markdown_renderable_document<Type> )
-    && ( html_renderable_document<Type> )
-    && ( xml_renderable_document<Type> )
-    && ( plaintext_renderable_document<Type> );
+concept full_markdown_document = ( ( markdown_document_type<Type> )       &&
+                                   ( markdown_renderable_document<Type> ) &&
+                                   ( html_renderable_document<Type> )     &&
+                                   ( xml_renderable_document<Type> )      &&
+                                   ( plaintext_renderable_document<Type> ) );
 
 
 //==============================================================================
@@ -302,9 +296,9 @@ concept markdown_backend_type =
 // factory.
 template<typename Type>
 concept complete_markdown_backend =
-       ( markdown_backend_type<Type> )
-    && ( is_markdown_backend_complete<Type>::value )
-    && ( has_make_markdown_document_method<Type>::value );
+    ( ( markdown_backend_type<Type> ) &&
+      ( is_markdown_backend_complete<Type>::value ) &&
+      ( has_make_markdown_document_method<Type>::value ) );
 
 }   // namespace markdown
 NS_END  // djinterp
@@ -313,4 +307,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_MARKDOWN_MARKDOWN_TEMPLATE_CONCEPTS_HPP
+#endif  // DJINTERP_TEXT_MARKDOWN_TEMPLATE_CONCEPTS_HPP

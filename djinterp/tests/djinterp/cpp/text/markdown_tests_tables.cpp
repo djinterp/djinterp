@@ -14,8 +14,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
 *                                                            revised: 2026.12.02
 *******************************************************************************/
-#include "markdown_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups, builders
+#include "./markdown_tests.hpp"  // corresponding header
 // std
+#include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <utility>  // std::move
 #include <vector>   // std::vector
@@ -26,8 +27,10 @@
 /*
 d_tests_markdown_row
   A row of cells, each holding one text.
+
 */
-static md_new_block
+static
+md_new_block
 d_tests_markdown_row(
     const std::vector<std::string>& _cells
 )
@@ -37,7 +40,8 @@ d_tests_markdown_row(
     for (std::size_t i = 0; i < _cells.size(); ++i)
     {
         row->add_block(d_tests_markdown_holding(
-            djinterp::markdown::make_table_cell<md_backend>(), _cells[i]));
+                           djinterp::markdown::make_table_cell<md_backend>(),
+                           _cells[i]));
     }
 
     return row;
@@ -47,8 +51,10 @@ d_tests_markdown_row(
 d_tests_markdown_table
   A table: a header section holding the first row, a body holding the
 rest, the columns aligned left, none and right.
+
 */
-static md_new_block
+static
+md_new_block
 d_tests_markdown_table(
     const std::vector<std::vector<std::string>>& _rows
 )
@@ -79,8 +85,10 @@ d_tests_markdown_table(
 /*
 d_tests_markdown_abc
   The table most checks use: A, B, C over 1, 2, 3 and a short row, 4.
+
 */
-static md_new_block
+static
+md_new_block
 d_tests_markdown_abc(void)
 {
     std::vector<std::vector<std::string>> rows(3u);
@@ -99,12 +107,14 @@ d_tests_markdown_abc(void)
 /*
 d_tests_markdown_written
   A document of one block, in a flavour and a table form, as Markdown.
+
 */
-static std::string
+static
+std::string
 d_tests_markdown_written(
-    md_new_block                               _block,
-    djinterp::markdown::DMarkdownFlavor        _flavor,
-    djinterp::markdown::DMarkdownTableForm     _form
+    md_new_block                           _block,
+    djinterp::markdown::DMarkdownFlavor    _flavor,
+    djinterp::markdown::DMarkdownTableForm _form
 )
 {
     md_document doc(_flavor);
@@ -129,8 +139,10 @@ d_tests_markdown_written(
 /*
 d_tests_markdown_tables_forms
   The forms: by flavour, and chosen.
+
 */
-static void
+static
+void
 d_tests_markdown_tables_forms(void)
 {
     using namespace djinterp::markdown;
@@ -140,41 +152,39 @@ d_tests_markdown_tables_forms(void)
     // the default is the knob's, and the flavours that read pipe tables
     D_TESTS_TEXT_CHECK(doc.table_form() == DMarkdownTableForm::by_flavor);
     D_TESTS_TEXT_CHECK(!doc.writes_pipe_tables());
-    D_TESTS_TEXT_CHECK(markdown_flavor_has_pipe_tables(
-                           DMarkdownFlavor::github) &&
-                       markdown_flavor_has_pipe_tables(
-                           DMarkdownFlavor::pandoc) &&
-                       markdown_flavor_has_pipe_tables(
-                           DMarkdownFlavor::djot) &&
-                       (!markdown_flavor_has_pipe_tables(
-                           DMarkdownFlavor::commonmark)) &&
-                       (!markdown_flavor_has_pipe_tables(
-                           DMarkdownFlavor::unspecified)));
+    D_TESTS_TEXT_CHECK(
+        ( (markdown_flavor_has_pipe_tables(DMarkdownFlavor::github)) &&
+          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::pandoc)) &&
+          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::djot)) &&
+          (!markdown_flavor_has_pipe_tables(DMarkdownFlavor::commonmark)) &&
+          (!markdown_flavor_has_pipe_tables(DMarkdownFlavor::unspecified)) ));
     doc.set_flavor(DMarkdownFlavor::gitlab);
     D_TESTS_TEXT_CHECK(doc.writes_pipe_tables());
     doc.set_table_form(DMarkdownTableForm::html);
     D_TESTS_TEXT_CHECK(!doc.writes_pipe_tables());
 
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(d_tests_markdown_abc(),
-                                 DMarkdownFlavor::github,
-                                 DMarkdownTableForm::by_flavor).c_str(),
-        D_TESTS_MARKDOWN_ABC_PIPE));
+                           d_tests_markdown_written(
+                               d_tests_markdown_abc(),
+                               DMarkdownFlavor::github,
+                               DMarkdownTableForm::by_flavor).c_str(),
+                           D_TESTS_MARKDOWN_ABC_PIPE));
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(d_tests_markdown_abc(),
-                                 DMarkdownFlavor::commonmark,
-                                 DMarkdownTableForm::by_flavor).c_str(),
-        D_TESTS_MARKDOWN_ABC_HTML));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(d_tests_markdown_abc(),
-                                 DMarkdownFlavor::commonmark,
-                                 DMarkdownTableForm::pipe).c_str(),
-        D_TESTS_MARKDOWN_ABC_PIPE));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(d_tests_markdown_abc(),
-                                 DMarkdownFlavor::github,
-                                 DMarkdownTableForm::html).c_str(),
-        D_TESTS_MARKDOWN_ABC_HTML));
+                           d_tests_markdown_written(
+                               d_tests_markdown_abc(),
+                               DMarkdownFlavor::commonmark,
+                               DMarkdownTableForm::by_flavor).c_str(),
+                           D_TESTS_MARKDOWN_ABC_HTML));
+    D_TESTS_TEXT_CHECK(d_tests_text_same(d_tests_markdown_written(
+                                             d_tests_markdown_abc(),
+                                             DMarkdownFlavor::commonmark,
+                                             DMarkdownTableForm::pipe).c_str(),
+                                         D_TESTS_MARKDOWN_ABC_PIPE));
+    D_TESTS_TEXT_CHECK(d_tests_text_same(d_tests_markdown_written(
+                                             d_tests_markdown_abc(),
+                                             DMarkdownFlavor::github,
+                                             DMarkdownTableForm::html).c_str(),
+                                         D_TESTS_MARKDOWN_ABC_HTML));
 
     return;
 }
@@ -183,8 +193,10 @@ d_tests_markdown_tables_forms(void)
 d_tests_markdown_tables_escaped
   A '|' in a cell's text, code span or destination, escaped so that it
 stays in its cell; a backslash before it kept.
+
 */
-static void
+static
+void
 d_tests_markdown_tables_escaped(void)
 {
     using namespace djinterp::markdown;
@@ -210,8 +222,10 @@ d_tests_markdown_tables_escaped(void)
     table->add_block(std::move(row));
 
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(std::move(table), DMarkdownFlavor::github,
-                                 DMarkdownTableForm::by_flavor).c_str(),
+        d_tests_markdown_written(
+            std::move(table),
+            DMarkdownFlavor::github,
+            DMarkdownTableForm::by_flavor).c_str(),
         "| a\\|b | c\\\\ |\n| :--- | --- |\n| x\\\\\\|y |  |\n"
         "| `p\\|q` | [t](/u\\|v) |\n\n"));
 
@@ -222,14 +236,18 @@ d_tests_markdown_tables_escaped(void)
 d_tests_markdown_tables_refused
   The tables a pipe table cannot hold, as HTML under GFM: no header, two
 header rows, a row longer than the header, a line break in a cell.
+
 */
-static void
+static
+void
 d_tests_markdown_tables_refused(void)
 {
     using namespace djinterp::markdown;
 
-    std::vector<std::string> one(1u, "a");
-    std::vector<std::string> two(2u, "b");
+    std::vector<std::string> one(1u,
+                                 "a");
+    std::vector<std::string> two(2u,
+                                 "b");
     md_new_block             table = make_table<md_backend>();
     md_new_block             head  = make_table_header<md_backend>();
     md_new_block             cell  = make_table_cell<md_backend>();
@@ -237,8 +255,10 @@ d_tests_markdown_tables_refused(void)
     // rows only
     table->add_block(d_tests_markdown_row(one));
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(std::move(table), DMarkdownFlavor::github,
-                                 DMarkdownTableForm::pipe).c_str(),
+        d_tests_markdown_written(
+            std::move(table),
+            DMarkdownFlavor::github,
+            DMarkdownTableForm::pipe).c_str(),
         "<table>\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table>\n\n"));
 
     // two header rows
@@ -247,8 +267,10 @@ d_tests_markdown_tables_refused(void)
     head->add_block(d_tests_markdown_row(one));
     table->add_block(std::move(head));
     D_TESTS_TEXT_CHECK(d_tests_markdown_written(
-                           std::move(table), DMarkdownFlavor::github,
-                           DMarkdownTableForm::pipe).compare(0, 7u,
+                           std::move(table),
+                           DMarkdownFlavor::github,
+                           DMarkdownTableForm::pipe).compare(0,
+                                                             7u,
                                                              "<table>") == 0);
 
     // a row longer than the header
@@ -258,8 +280,10 @@ d_tests_markdown_tables_refused(void)
     table->add_block(std::move(head));
     table->add_block(d_tests_markdown_row(two));
     D_TESTS_TEXT_CHECK(d_tests_markdown_written(
-                           std::move(table), DMarkdownFlavor::github,
-                           DMarkdownTableForm::pipe).compare(0, 7u,
+                           std::move(table),
+                           DMarkdownFlavor::github,
+                           DMarkdownTableForm::pipe).compare(0,
+                                                             7u,
                                                              "<table>") == 0);
 
     // a hard break in a cell
@@ -273,8 +297,10 @@ d_tests_markdown_tables_refused(void)
     head->add_block(std::move(row));
     table->add_block(std::move(head));
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(std::move(table), DMarkdownFlavor::github,
-                                 DMarkdownTableForm::pipe).c_str(),
+        d_tests_markdown_written(
+            std::move(table),
+            DMarkdownFlavor::github,
+            DMarkdownTableForm::pipe).c_str(),
         "<table>\n<thead>\n<tr>\n<th>x<br />\ny</th>\n</tr>\n</thead>\n"
         "</table>\n\n"));
 
@@ -285,8 +311,10 @@ d_tests_markdown_tables_refused(void)
 d_tests_markdown_tables_nested
   A pipe table in a list item and in a quote, its lines prefixed; in HTML,
 a tight item's table starts its own line, as cmark-gfm writes it.
+
 */
-static void
+static
+void
 d_tests_markdown_tables_nested(void)
 {
     using namespace djinterp::markdown;
@@ -309,13 +337,17 @@ d_tests_markdown_tables_nested(void)
                                          "<ul>\n<li>\n<hr />\n</li>\n</ul>\n"));
 
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(std::move(list), DMarkdownFlavor::github,
-                                 DMarkdownTableForm::by_flavor).c_str(),
+        d_tests_markdown_written(
+            std::move(list),
+            DMarkdownFlavor::github,
+            DMarkdownTableForm::by_flavor).c_str(),
         "- | A | B | C |\n  | :--- | --- | ---: |\n  | 1 | 2 | 3 |\n"
         "  | 4 |  |  |\n\n"));
     D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(std::move(quote), DMarkdownFlavor::github,
-                                 DMarkdownTableForm::by_flavor).c_str(),
+        d_tests_markdown_written(
+            std::move(quote),
+            DMarkdownFlavor::github,
+            DMarkdownTableForm::by_flavor).c_str(),
         "> | A | B | C |\n> | :--- | --- | ---: |\n> | 1 | 2 | 3 |\n"
         "> | 4 |  |  |\n\n"));
 
@@ -338,6 +370,7 @@ d_tests_markdown_render_tables
   - a pipe table in a list item and in a quote, its lines prefixed; in
     HTML, a tight item's first block, when not a paragraph, starts its own
     line, as cmark's does
+
 */
 void
 d_tests_markdown_render_tables(void)

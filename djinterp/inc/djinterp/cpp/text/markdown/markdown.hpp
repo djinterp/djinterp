@@ -1,42 +1,52 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                              markdown.hpp
 *
-*   Foundational Markdown module for the djinterp framework. Models
-* a CommonMark-aligned bipartite AST: documents contain *blocks*
-* (paragraphs, headings, code blocks, lists, blockquotes, tables,
-* etc.), which contain *inlines* (text, emphasis, links, images,
-* code spans, etc.) and/or other blocks. The structure is
-* deliberately distinct from `xml.hpp` / `html.hpp` - markdown is
-* not a tagged-element format, so inheriting from the XML facades
-* would conflate two different content models.
+* Foundational Markdown module for the djinterp framework.
+*   Models a CommonMark-aligned bipartite AST: documents contain *blocks*
+* (paragraphs, headings, code blocks, lists, blockquotes, tables, etc.), which
+* contain *inlines* (text, emphasis, links, images, code spans, etc.) and/or
+* other blocks. The structure is deliberately distinct from `xml.hpp` /
+* `html.hpp` - markdown is not a tagged-element format, so inheriting from the
+* XML facades would conflate two different content models.
 *
-*   ZERO OVERHEAD:
-*   - Block kind and inline kind enums are `re_std::uint8_t`-backed.
-*   - Category and classification predicates are `D_CONSTEXPR` and
-*     fold to compile-time constants when the kind is known
-*     statically.
-*   - The bundled default backend stores blocks and inlines in a
-*     single node type with optional fields; backends targeting
-*     real parsers (cmark, md4c, maddy, hoedown, mmark) are free
-*     to use distinct types.
+*   Zero overhead:
+*     - Block kind and inline kind enums are `re_std::uint8_t`-backed.
+*     - Category and classification predicates are `D_CONSTEXPR` and
+*       fold to compile-time constants when the kind is known
+*       statically.
+*     - The bundled default backend stores blocks and inlines in a
+*       single node type with optional fields; backends targeting
+*       real parsers (cmark, md4c, maddy, hoedown, mmark) are free
+*       to use distinct types.
 *
-*   LIBRARY AGNOSTICISM:
-*   This header pulls in nothing beyond the standard library. The
-* trait layer (`markdown_template_traits.hpp`) detects backend types
-* structurally so any third-party AST can plug in.
+*   Library agnosticism. This header pulls in nothing beyond the standard
+* library. The trait layer (`markdown_template_traits.hpp`) detects backend
+* types structurally so any third-party AST can plug in.
 *
-*   FLAVOURS:
-*   The runtime `DMarkdownFlavor` enum identifies the document's
-* target dialect (CommonMark, GitHub Flavored, GitLab, Pandoc,
-* MultiMarkdown, kramdown, Markdown Extra). A full
-* compile-time-policy `markdown_dialect<Flag>` template, mirroring
-* `DHtmlDialect`, is a likely follow-on.
+*   Flavours. The runtime `DMarkdownFlavor` enum identifies the document's
+* target dialect (CommonMark, GitHub Flavored, GitLab, Pandoc, MultiMarkdown,
+* kramdown, Markdown Extra). A full compile-time-policy `markdown_dialect<Flag>`
+* template, mirroring `DHtmlDialect`, is a likely follow-on.
+*
+* HOW TO USE
+* ----------
+*   Include markdown_template.hpp to build documents; this header alone gives
+* the block and inline kinds and their classifiers, the flavours, and the
+* backend tag.
+*
+* OPTIONS
+* -------
+*   The flavour (DMarkdownFlavor) a document carries, set at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -64,20 +74,21 @@ TABLE OF CONTENTS
     -------------------
 */
 
-#ifndef DJINTERP_TEXT_MARKDOWN_MARKDOWN_HPP
-#define DJINTERP_TEXT_MARKDOWN_MARKDOWN_HPP 1
+#ifndef DJINTERP_TEXT_MARKDOWN_HPP
+#define DJINTERP_TEXT_MARKDOWN_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -317,19 +328,28 @@ enum DMarkdownBlockCategory : unsigned
     mbc_block_holder   = 1u << 13   // body is blocks, not inlines
 };
 
-// markdown_category_for_block_kind
-//   function: returns the category bitmask for a block kind.
+/**
+ * @brief Gives a block kind's category mask.
+ *
+ * @param[in] _k  the kind.
+ * @return the mask.
+ */
 D_CONSTEXPR_INLINE
-unsigned markdown_category_for_block_kind(
+unsigned
+markdown_category_for_block_kind(
     DMarkdownBlockKind _k
 )
 {
     using K = DMarkdownBlockKind;
+
     return (_k == K::document)        ? (mbc_container | mbc_block_holder)
 
-         : ( (_k == K::heading_1) || (_k == K::heading_2) ||
-             (_k == K::heading_3) || (_k == K::heading_4) ||
-             (_k == K::heading_5) || (_k == K::heading_6) )
+         : ( (_k == K::heading_1) ||
+             (_k == K::heading_2) ||
+             (_k == K::heading_3) ||
+             (_k == K::heading_4) ||
+             (_k == K::heading_5) ||
+             (_k == K::heading_6) )
                                       ? (mbc_leaf | mbc_heading
                                          | mbc_inline_holder)
 
@@ -387,88 +407,128 @@ unsigned markdown_category_for_block_kind(
          : mbc_none;
 }
 
-// is_container_block_kind
-//   function: true if the block kind contains other blocks.
+/**
+ * @brief Tells whether a block kind contains other blocks.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_container_block_kind(
+bool
+is_container_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_container) != 0u);
 }
 
-// is_leaf_block_kind
-//   function: true if the block kind is a leaf (no nested
-// blocks; may contain inlines).
+/**
+ * @brief Tells whether a block kind is a leaf: no nested blocks, though it may
+ *        hold inlines.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_leaf_block_kind(
+bool
+is_leaf_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_leaf) != 0u);
 }
 
-// is_heading_block_kind
-//   function: true for heading_1 through heading_6.
+/**
+ * @brief Tells whether a block kind is a heading, heading_1 to heading_6.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_heading_block_kind(
+bool
+is_heading_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_heading) != 0u);
 }
 
-// is_code_block_kind
-//   function: true for indented and fenced code blocks plus
-// math blocks (which use code-style raw text).
+/**
+ * @brief Tells whether a block kind is code: an indented or fenced code block,
+ *        or a math block, whose raw text is kept as code's is.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_code_block_kind(
+bool
+is_code_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_code) != 0u);
 }
 
-// is_list_block_kind
-//   function: true for ordered_list and unordered_list (NOT
-// list items; use is_list_item_block_kind for those).
+/**
+ * @brief Tells whether a block kind is a list, ordered or unordered;
+ *        is_list_item_block_kind answers for the items.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_list_block_kind(
+bool
+is_list_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_list) != 0u);
 }
 
-// is_list_item_block_kind
-//   function: true for list_item and task_list_item.
+/**
+ * @brief Tells whether a block kind is a list item, plain or a task.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_list_item_block_kind(
+bool
+is_list_item_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_list_item) != 0u);
 }
 
-// is_table_block_kind
-//   function: true for any table-model block.
+/**
+ * @brief Tells whether a block kind belongs to the table model.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_table_block_kind(
+bool
+is_table_block_kind(
     DMarkdownBlockKind _k
 )
 {
     return ((markdown_category_for_block_kind(_k) & mbc_table) != 0u);
 }
 
-// heading_level_from_kind
-//   function: returns 1..6 for heading_1..heading_6, 0 for
-// non-heading kinds.
+/**
+ * @brief Gives a heading kind's level.
+ *
+ * @param[in] _k  the kind.
+ * @return 1 to 6 for heading_1 to heading_6; 0 for any other kind.
+ */
 D_CONSTEXPR_INLINE
-int heading_level_from_kind(
+int
+heading_level_from_kind(
     DMarkdownBlockKind _k
 )
 {
     using K = DMarkdownBlockKind;
+
     return (_k == K::heading_1) ? 1
          : (_k == K::heading_2) ? 2
          : (_k == K::heading_3) ? 3
@@ -478,15 +538,21 @@ int heading_level_from_kind(
          :                        0;
 }
 
-// heading_kind_from_level
-//   function: inverse of `heading_level_from_kind`. Levels
-// outside [1,6] return `unknown`.
+/**
+ * @brief Gives the heading kind for a level, the inverse of
+ *        heading_level_from_kind.
+ *
+ * @param[in] _level  the level.
+ * @return the kind; unknown for a level outside 1 to 6.
+ */
 D_CONSTEXPR_INLINE
-DMarkdownBlockKind heading_kind_from_level(
+DMarkdownBlockKind
+heading_kind_from_level(
     int _level
 )
 {
     using K = DMarkdownBlockKind;
+
     return (_level == 1) ? K::heading_1
          : (_level == 2) ? K::heading_2
          : (_level == 3) ? K::heading_3
@@ -521,14 +587,20 @@ enum DMarkdownInlineCategory : unsigned
     mic_mention        = 1u << 11   // @user, #123, :emoji:
 };
 
-// markdown_category_for_inline_kind
-//   function: returns the category bitmask for an inline kind.
+/**
+ * @brief Gives an inline kind's category mask.
+ *
+ * @param[in] _k  the kind.
+ * @return the mask.
+ */
 D_CONSTEXPR_INLINE
-unsigned markdown_category_for_inline_kind(
+unsigned
+markdown_category_for_inline_kind(
     DMarkdownInlineKind _k
 )
 {
     using K = DMarkdownInlineKind;
+
     return (_k == K::text)               ? (mic_atomic)
          : (_k == K::soft_break)         ? (mic_atomic | mic_break)
          : (_k == K::hard_break)         ? (mic_atomic | mic_break)
@@ -564,31 +636,46 @@ unsigned markdown_category_for_inline_kind(
          :    mic_none;
 }
 
-// is_atomic_inline_kind
-//   function: true if the inline holds no nested inline children.
+/**
+ * @brief Tells whether an inline kind holds no nested inlines.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it holds none.
+ */
 D_CONSTEXPR_INLINE
-bool is_atomic_inline_kind(
+bool
+is_atomic_inline_kind(
     DMarkdownInlineKind _k
 )
 {
     return ((markdown_category_for_inline_kind(_k) & mic_atomic) != 0u);
 }
 
-// is_container_inline_kind
-//   function: true if the inline wraps other inlines.
+/**
+ * @brief Tells whether an inline kind wraps other inlines.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_container_inline_kind(
+bool
+is_container_inline_kind(
     DMarkdownInlineKind _k
 )
 {
     return ((markdown_category_for_inline_kind(_k) & mic_container) != 0u);
 }
 
-// is_emphasis_inline_kind
-//   function: true for any emphasis-like inline (em / strong /
-// strikethrough / highlight / sub / sup / underline).
+/**
+ * @brief Tells whether an inline kind is emphasis of some sort: em, strong,
+ *        strikethrough, highlight, sub, sup or underline.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_emphasis_inline_kind(
+bool
+is_emphasis_inline_kind(
     DMarkdownInlineKind _k
 )
 {
@@ -596,30 +683,47 @@ bool is_emphasis_inline_kind(
               & (mic_emphasis | mic_strong)) != 0u );
 }
 
-// is_link_inline_kind
-//   function: true for link / autolink / autolink_email.
+/**
+ * @brief Tells whether an inline kind is a link: link, autolink or
+ *        autolink_email.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_link_inline_kind(
+bool
+is_link_inline_kind(
     DMarkdownInlineKind _k
 )
 {
     return ((markdown_category_for_inline_kind(_k) & mic_link) != 0u);
 }
 
-// is_image_inline_kind
-//   function: true for image only.
+/**
+ * @brief Tells whether an inline kind is an image.
+ *
+ * @param[in] _k  the kind.
+ * @return true for image alone.
+ */
 D_CONSTEXPR_INLINE
-bool is_image_inline_kind(
+bool
+is_image_inline_kind(
     DMarkdownInlineKind _k
 )
 {
     return ((markdown_category_for_inline_kind(_k) & mic_image) != 0u);
 }
 
-// is_break_inline_kind
-//   function: true for soft_break, hard_break, hard_line_break.
+/**
+ * @brief Tells whether an inline kind is a break: soft_break, hard_break or
+ *        hard_line_break.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_break_inline_kind(
+bool
+is_break_inline_kind(
     DMarkdownInlineKind _k
 )
 {
@@ -686,12 +790,17 @@ enum class DMarkdownTableForm : re_std::uint8_t
     html            // <table>, always
 };
 
-// markdown_flavor_has_pipe_tables
-//   function: whether a flavour reads pipe tables: GitHub's, GitLab's,
-// Pandoc's, MultiMarkdown, kramdown, Markdown Extra and Djot do;
-// CommonMark, a custom set and an unspecified one are not assumed to.
+/**
+ * @brief Tells whether a flavour reads pipe tables: GitHub's, GitLab's,
+ *        Pandoc's, MultiMarkdown, kramdown, Markdown Extra and Djot do.
+ *
+ * @param[in] _flavor  the flavour.
+ * @return false for CommonMark, a custom set and an unspecified one, which are
+ *         not assumed to.
+ */
 D_CONSTEXPR_INLINE
-bool markdown_flavor_has_pipe_tables(
+bool
+markdown_flavor_has_pipe_tables(
     DMarkdownFlavor _flavor
 )
 {
@@ -804,10 +913,11 @@ NS_END  // djinterp
 // 10. SUB-MODULE INCLUDES
 //==============================================================================
 
-#include "./markdown_template_traits.hpp"
-#include "./markdown_template.hpp"
-#include "./markdown_template_concepts.hpp"
+// djinterp
+#include "./markdown_template_traits.hpp"  // void_t, clean_t
+#include "./markdown_template.hpp"  // is_heading_block_kind, is_list_block_kind
+#include "./markdown_template_concepts.hpp"  // DMarkdownString, DMarkdownSize
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_MARKDOWN_MARKDOWN_HPP
+#endif  // DJINTERP_TEXT_MARKDOWN_HPP
