@@ -1,105 +1,130 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                                  sass.hpp
 *
-*   Foundational Sass / SCSS module for the djinterp framework.
-* Layered on top of the CSS module: a Sass stylesheet IS a CSS
-* stylesheet plus the Sass-language extensions (variables, mixins,
-* includes, extension, control flow, modules, interpolation,
-* placeholder selectors, parent reference). The Sass facades extend
-* the CSS facades so that storage and memory layout are unchanged
-* below the extension surface; Sass-specific behaviour is added via
-* methods and free functions only - never via additional state on
-* the inherited CSS shape.
+* Foundational Sass / SCSS module for the djinterp framework.
+*   Layered on top of the CSS module: a Sass stylesheet is a CSS stylesheet plus
+* the Sass-language extensions (variables, mixins, includes, extension, control
+* flow, modules, interpolation, placeholder selectors, parent reference). The
+* Sass facades extend the CSS facades so that storage and memory layout are
+* unchanged below the extension surface; Sass-specific behaviour is added via
+* methods and free functions only - never via additional state on the inherited
+* CSS shape.
 *
-*   COVERS BOTH DIALECTS:
-*   - SCSS (curly-brace, semicolon-terminated)
-*   - Sass (indented, newline-terminated)
-*   Both share the same AST. The `DSassSyntax` enum on stylesheets
-* drives emission style; parsing-side adapter backends pick it up
-* automatically from file extension (.scss vs .sass).
+*   Covers both dialects:
+*     - SCSS (curly-brace, semicolon-terminated)
+*     - Sass (indented, newline-terminated)
+*   Both share the same AST. The `DSassSyntax` enum on stylesheets drives
+* emission style; parsing-side adapter backends pick it up automatically from
+* file extension (.scss vs .sass).
 *
-*   ZERO OVERHEAD:
-*   - The Sass rule-kind enum is `re_std::uint8_t`-backed.
-*   - Category and classification predicates are `D_CONSTEXPR`.
-*   - Variable / mixin / function name constants live as
-*     `D_STATIC_CONSTEXPR const char*` literal pointers in
-*     `built_ins::` (no allocation, no dynamic init).
-*   - The Sass facades inherit from CSS facades and add NO data
-*     members of their own.
+*   Zero overhead:
+*     - The Sass rule-kind enum is `re_std::uint8_t`-backed.
+*     - Category and classification predicates are `D_CONSTEXPR`.
+*     - Variable / mixin / function name constants live as
+*       `D_STATIC_CONSTEXPR const char*` literal pointers in
+*       `built_ins::` (no allocation, no dynamic init).
+*     - The Sass facades inherit from CSS facades and add no data
+*       members of their own.
 *
-*   LIBRARY AGNOSTICISM:
-*   This header pulls in the CSS module and nothing else beyond the
-* standard library. Adapter backends for libsass / dart-sass IPC /
-* sass-embedded / etc. are detected structurally via the trait
-* layer.
+*   Library agnosticism. This header pulls in the CSS module and nothing else
+* beyond the standard library. Adapter backends for libsass / dart-sass IPC /
+* sass-embedded / etc. are detected structurally via the trait layer.
+*
+* HOW TO USE
+* ----------
+*   Include sass_template.hpp to build Sass stylesheets; this header alone gives
+* the Sass rule kinds and their classifiers, the built-in function and
+* at-keyword names, and the backend traits.
+*
+* OPTIONS
+* -------
+*   The syntax (DSassSyntax: SCSS or indented) a stylesheet carries, set at run
+* time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED TYPES & CONSTANTS
-      ------------------------
-
-II.   SASS SYNTAX & DIALECT ENUMS
-      ---------------------------
-
-III.  SASS RULE KIND ENUM
-      -------------------
-
-IV.   SASS AT-RULE KIND ENUM
-      ----------------------
-
-V.    SASS VALUE / EXPRESSION ENUMS
-      -----------------------------
-
-VI.   RULE CATEGORY CLASSIFICATION
-      ----------------------------
-
-VII.  BUILT-IN MODULE / FUNCTION NAMESPACES
-      -------------------------------------
-
-VIII. KIND <-> NAME MAPPING
-      ---------------------
-
-IX.   BACKEND TAG DISPATCH
-      --------------------
-
-X.    BACKEND DETECTION
-      -----------------
-
-XI.   FOLDED TRAITS & CONCEPTS
-      ------------------------
+1.  SHARED TYPES & CONSTANTS
+    ------------------------
+2.  SASS SYNTAX & DIALECT ENUMS
+    ---------------------------
+3.  SASS RULE KIND ENUM
+    -------------------
+4.  SASS AT-RULE KIND ENUM
+    ----------------------
+5.  SASS VALUE / EXPRESSION ENUMS
+    -----------------------------
+6.  RULE CATEGORY CLASSIFICATION
+    ----------------------------
+7.  BUILT-IN MODULE / FUNCTION NAMESPACES
+    -------------------------------------
+8.  KIND <-> NAME MAPPING
+    ---------------------
+9.  BACKEND TAG DISPATCH
+    --------------------
+10. BACKEND DETECTION
+    -----------------
+11. FOLDED TRAITS & CONCEPTS
+    ------------------------
+    1.  Sass rule kind accessor detection
+    2.  Variable accessor detection
+    3.  Mixin / function accessor detection
+    4.  Include / extend accessor detection
+    5.  Control flow accessor detection
+    6.  Module accessor detection
+    7.  Stylesheet syntax / dialect detection
+    8.  Render method detection
+    9.  Composite classifiers
+    10. Classification structs
+    11. Backend completeness
+12. VARIABLE TEMPLATES
+    ------------------
+    1.  Rule concepts
+    2.  Variable / mixin / function concepts
+    3.  Include / extend concepts
+    4.  Control flow concepts
+    5.  Module concepts
+    6.  Stylesheet concepts
+    7.  Render-target concepts
+    8.  Composite concepts
+    9.  Backend concepts
 */
 
-#ifndef DJINTERP_TEXT_CSS_SASS_SASS_HPP
-#define DJINTERP_TEXT_CSS_SASS_SASS_HPP 1
+#ifndef DJINTERP_TEXT_CSS_SASS_HPP
+#define DJINTERP_TEXT_CSS_SASS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <ostream>
-#include <type_traits>
+#include <ostream>      // std::ostream
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../css.hpp"
+#include "../../../djinterp.hpp"  // framework root
+#include "../css.hpp"             // A, R
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED TYPES & CONSTANTS                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  SHARED TYPES & CONSTANTS
+//==============================================================================
 
 NS_DJINTERP
 
@@ -138,9 +163,10 @@ using DSassString = ::djinterp::css::DCssString;
     #define D_SASS_INTERPOLATION_CLOSE  "}"
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.   SASS SYNTAX & DIALECT ENUMS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SASS SYNTAX & DIALECT ENUMS
+//==============================================================================
 
 // DSassSyntax
 //   enum: identifies which surface syntax the stylesheet uses.
@@ -166,9 +192,10 @@ enum class DSassDialect : re_std::uint8_t
     unspecified
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.   SASS RULE KIND ENUM                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SASS RULE KIND ENUM
+//==============================================================================
 
 // DSassRuleKind
 //   enum: discriminator for Sass-specific rule kinds. The
@@ -216,9 +243,10 @@ enum class DSassRuleKind : re_std::uint8_t
     unknown = 255
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.   SASS AT-RULE KIND ENUM                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SASS AT-RULE KIND ENUM
+//==============================================================================
 
 // DSassAtRuleKind
 //   enum: refines `css::DCssAtRuleKind` with Sass-specific
@@ -247,9 +275,10 @@ enum class DSassAtRuleKind : re_std::uint8_t
     unknown = 255
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   SASS VALUE / EXPRESSION ENUMS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  SASS VALUE / EXPRESSION ENUMS
+//==============================================================================
 
 // DSassValueKind
 //   enum: extends CSS's value kinds with Sass-specific value
@@ -285,9 +314,10 @@ enum class DSassListSeparator : re_std::uint8_t
     none                        // single-element list
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.   RULE CATEGORY CLASSIFICATION                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  RULE CATEGORY CLASSIFICATION
+//==============================================================================
 
 // DSassRuleCategory
 //   enum: bitmask describing the categorical properties of a
@@ -309,15 +339,20 @@ enum DSassRuleCategory : unsigned
     src_at_root        = 1u <<  9   // @at-root: escapes nesting
 };
 
-// sass_category_for_rule_kind
-//   function: returns the category bitmask for a Sass rule
-// kind.
+/**
+ * @brief Gives a Sass rule kind's category mask.
+ *
+ * @param[in] _k  the kind.
+ * @return the mask.
+ */
 D_CONSTEXPR_INLINE
-unsigned sass_category_for_rule_kind(
+unsigned
+sass_category_for_rule_kind(
     DSassRuleKind _k
 )
 {
     using K = DSassRuleKind;
+
     return (_k == K::variable_declaration) ? (src_declaration)
          : (_k == K::mixin_declaration)    ? (src_declaration | src_grouping)
          : (_k == K::function_declaration) ? (src_declaration | src_grouping)
@@ -345,65 +380,93 @@ unsigned sass_category_for_rule_kind(
          :    src_none;
 }
 
-// is_sass_declaration_kind
-//   function: true if the rule declares a Sass entity
-// (variable, mixin, function).
+/**
+ * @brief Tells whether a Sass rule declares an entity: a variable, a mixin or a
+ *        function.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_declaration_kind(
+bool
+is_sass_declaration_kind(
     DSassRuleKind _k
 )
 {
     return ((sass_category_for_rule_kind(_k) & src_declaration) != 0u);
 }
 
-// is_sass_control_flow_kind
-//   function: true for @if / @else / @each / @for / @while.
+/**
+ * @brief Tells whether a Sass rule is control flow: @if, @else, @each, @for or
+ *        @while.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_control_flow_kind(
+bool
+is_sass_control_flow_kind(
     DSassRuleKind _k
 )
 {
     return ((sass_category_for_rule_kind(_k) & src_control_flow) != 0u);
 }
 
-// is_sass_module_kind
-//   function: true for @use / @forward / @import.
+/**
+ * @brief Tells whether a Sass rule loads a module: @use, @forward or @import.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_module_kind(
+bool
+is_sass_module_kind(
     DSassRuleKind _k
 )
 {
     return ((sass_category_for_rule_kind(_k) & src_module) != 0u);
 }
 
-// is_sass_diagnostic_kind
-//   function: true for @debug / @warn / @error.
+/**
+ * @brief Tells whether a Sass rule is a diagnostic: @debug, @warn or @error.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_diagnostic_kind(
+bool
+is_sass_diagnostic_kind(
     DSassRuleKind _k
 )
 {
     return ((sass_category_for_rule_kind(_k) & src_diagnostic) != 0u);
 }
 
-// is_sass_grouping_kind
-//   function: true if the rule hosts nested rules / statements.
+/**
+ * @brief Tells whether a Sass rule hosts nested rules or statements.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_grouping_kind(
+bool
+is_sass_grouping_kind(
     DSassRuleKind _k
 )
 {
     return ((sass_category_for_rule_kind(_k) & src_grouping) != 0u);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                VII.   BUILT-IN MODULE / FUNCTION NAMESPACES             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  BUILT-IN MODULE / FUNCTION NAMESPACES
+//==============================================================================
 
 // modules
 //   namespace: `D_STATIC_CONSTEXPR const char*` constants for
 // the built-in dart-sass modules accessible via `@use`.
-namespace modules {
+namespace modules
+{
 
     D_STATIC_CONSTEXPR const char* color    = "sass:color";
     D_STATIC_CONSTEXPR const char* list     = "sass:list";
@@ -421,7 +484,8 @@ namespace modules {
 // prefers the namespaced form (`color.adjust(...)` vs
 // `adjust-color(...)`), but the unqualified names remain
 // reachable when the module is imported with `@use ... as *`.
-namespace fns {
+namespace fns
+{
 
     // color
     D_STATIC_CONSTEXPR const char* rgb              = "rgb";
@@ -512,7 +576,8 @@ namespace fns {
 // at_keywords
 //   namespace: name constants for Sass-specific at-keywords
 // (without the leading `@`).
-namespace at_keywords {
+namespace at_keywords
+{
 
     D_STATIC_CONSTEXPR const char* mixin            = "mixin";
     D_STATIC_CONSTEXPR const char* include          = "include";
@@ -534,68 +599,106 @@ namespace at_keywords {
 
 }   // namespace at_keywords
 
-///////////////////////////////////////////////////////////////////////////////
-///                VIII.   KIND <-> NAME MAPPING                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-// sass_internal_streq
-//   function: constexpr null-terminated string equality.
-// Provided locally so this header stays dependency-free of
-// the html / markdown / css internal_streq variants.
-//   D_CONSTEXPR inline, not D_CONSTEXPR_INLINE: a constexpr function is
-// inline already, and D_INLINE's force-inline (outside testing) makes
-// GCC refuse this recursive call whenever it runs at run time.
-D_CONSTEXPR inline
-bool sass_internal_streq(
+//==============================================================================
+// 8.  KIND <-> NAME MAPPING
+//==============================================================================
+
+/**
+ * @brief Compares two NUL-terminated strings, in a constant expression; kept
+ *        here, so this header does not depend on the html, markdown or css
+ *        helpers.
+ *
+ * @note It is D_CONSTEXPR inline rather than D_CONSTEXPR_INLINE: a constexpr
+ *       function is inline already, and D_INLINE's forced inlining, outside
+ *       testing, makes GCC refuse this recursive call whenever it runs at run
+ *       time.
+ *
+ * @param[in] _a  the first string.
+ * @param[in] _b  the second.
+ * @return true if they are equal.
+ */
+D_CONSTEXPR
+inline
+bool
+sass_internal_streq(
     const char* _a,
     const char* _b
 )
 {
     return ( (*_a == *_b) &&
              ( (*_a == '\0') ||
-               (sass_internal_streq(_a + 1, _b + 1)) ) );
+               (sass_internal_streq(_a + 1,
+                                    _b + 1)) ) );
 }
 
-// sass_at_rule_kind_from_name
-//   function: maps an at-keyword (without the leading `@`) to
-// its `DSassAtRuleKind`. Returns `unknown` for keywords not
-// in the Sass extension set.
+/**
+ * @brief Maps an at-keyword, without its '@', to its Sass at-rule kind, matched
+ *        exactly.
+ *
+ * @param[in] _name  the keyword.
+ * @return the kind; unknown for a keyword outside Sass's extensions.
+ */
 D_CONSTEXPR_INLINE
-DSassAtRuleKind sass_at_rule_kind_from_name(
+DSassAtRuleKind
+sass_at_rule_kind_from_name(
     const char* _name
 )
 {
     using K = DSassAtRuleKind;
+
     return (!_name)                                                 ? K::unknown
-         : (sass_internal_streq(_name, at_keywords::mixin))         ? K::mixin
-         : (sass_internal_streq(_name, at_keywords::include))       ? K::include
-         : (sass_internal_streq(_name, at_keywords::function))      ? K::function
-         : (sass_internal_streq(_name, at_keywords::return_))       ? K::return_
-         : (sass_internal_streq(_name, at_keywords::extend))        ? K::extend
-         : (sass_internal_streq(_name, at_keywords::debug))         ? K::debug
-         : (sass_internal_streq(_name, at_keywords::warn))          ? K::warn
-         : (sass_internal_streq(_name, at_keywords::error))         ? K::error
-         : (sass_internal_streq(_name, at_keywords::if_))           ? K::if_
-         : (sass_internal_streq(_name, at_keywords::else_))         ? K::else_
-         : (sass_internal_streq(_name, at_keywords::each))          ? K::each
-         : (sass_internal_streq(_name, at_keywords::for_))          ? K::for_
-         : (sass_internal_streq(_name, at_keywords::while_))        ? K::while_
-         : (sass_internal_streq(_name, at_keywords::use))           ? K::use
-         : (sass_internal_streq(_name, at_keywords::forward))       ? K::forward
-         : (sass_internal_streq(_name, at_keywords::at_root))       ? K::at_root
-         : (sass_internal_streq(_name, at_keywords::import_))       ? K::import_legacy
+         : (sass_internal_streq(_name,
+                                at_keywords::mixin))         ? K::mixin
+         : (sass_internal_streq(_name,
+                                at_keywords::include))       ? K::include
+         : (sass_internal_streq(_name,
+                                at_keywords::function))      ? K::function
+         : (sass_internal_streq(_name,
+                                at_keywords::return_))       ? K::return_
+         : (sass_internal_streq(_name,
+                                at_keywords::extend))        ? K::extend
+         : (sass_internal_streq(_name,
+                                at_keywords::debug))         ? K::debug
+         : (sass_internal_streq(_name,
+                                at_keywords::warn))          ? K::warn
+         : (sass_internal_streq(_name,
+                                at_keywords::error))         ? K::error
+         : (sass_internal_streq(_name,
+                                at_keywords::if_))           ? K::if_
+         : (sass_internal_streq(_name,
+                                at_keywords::else_))         ? K::else_
+         : (sass_internal_streq(_name,
+                                at_keywords::each))          ? K::each
+         : (sass_internal_streq(_name,
+                                at_keywords::for_))          ? K::for_
+         : (sass_internal_streq(_name,
+                                at_keywords::while_))        ? K::while_
+         : (sass_internal_streq(_name,
+                                at_keywords::use))           ? K::use
+         : (sass_internal_streq(_name,
+                                at_keywords::forward))       ? K::forward
+         : (sass_internal_streq(_name,
+                                at_keywords::at_root))       ? K::at_root
+         : (sass_internal_streq(_name,
+                                at_keywords::import_))       ? K::import_legacy
          :    K::unknown;
 }
 
-// name_from_sass_at_rule_kind
-//   function: maps a `DSassAtRuleKind` to its at-keyword
-// string (without the leading `@`).
+/**
+ * @brief Maps a Sass at-rule kind to its keyword, without the '@'.
+ *
+ * @param[in] _k  the kind.
+ * @return the keyword.
+ */
 D_CONSTEXPR_INLINE
-const char* name_from_sass_at_rule_kind(
+const char*
+name_from_sass_at_rule_kind(
     DSassAtRuleKind _k
 )
 {
     using K = DSassAtRuleKind;
+
     return (_k == K::mixin)         ? at_keywords::mixin
          : (_k == K::include)       ? at_keywords::include
          : (_k == K::function)      ? at_keywords::function
@@ -616,17 +719,21 @@ const char* name_from_sass_at_rule_kind(
          :    "";
 }
 
-// sass_rule_kind_from_at_rule_kind
-//   function: maps a `DSassAtRuleKind` to the corresponding
-// `DSassRuleKind`. Returns `unknown` for kinds without a
-// dedicated rule kind.
+/**
+ * @brief Maps a Sass at-rule kind to its rule kind.
+ *
+ * @param[in] _k  the at-rule kind.
+ * @return the rule kind; unknown for a kind with no dedicated one.
+ */
 D_CONSTEXPR_INLINE
-DSassRuleKind sass_rule_kind_from_at_rule_kind(
+DSassRuleKind
+sass_rule_kind_from_at_rule_kind(
     DSassAtRuleKind _k
 )
 {
     using A = DSassAtRuleKind;
     using R = DSassRuleKind;
+
     return (_k == A::mixin)         ? R::mixin_declaration
          : (_k == A::include)       ? R::include_statement
          : (_k == A::function)      ? R::function_declaration
@@ -647,33 +754,44 @@ DSassRuleKind sass_rule_kind_from_at_rule_kind(
          :    R::unknown;
 }
 
-// is_sass_variable_name
-//   function: true if `_name` begins with the Sass variable
-// prefix (`$`) and names something after it.
+/**
+ * @brief Tells whether a name is a Sass variable's: '$' with more after it.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false for null.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_variable_name(
+bool
+is_sass_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) && (_name[0] == '$') &&
+    return ( (_name != nullptr) &&
+             (_name[0] == '$')  &&
              (_name[1] != '\0') );
 }
 
-// is_sass_placeholder_name
-//   function: true if `_name` begins with the Sass placeholder
-// prefix (`%`) and names something after it.
+/**
+ * @brief Tells whether a name is a Sass placeholder's: '%' with more after it.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false for null.
+ */
 D_CONSTEXPR_INLINE
-bool is_sass_placeholder_name(
+bool
+is_sass_placeholder_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) && (_name[0] == '%') &&
+    return ( (_name != nullptr) &&
+             (_name[0] == '%')  &&
              (_name[1] != '\0') );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                IX.   BACKEND TAG DISPATCH                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 9.  BACKEND TAG DISPATCH
+//==============================================================================
 
 // DSassBackendTag
 //   struct: empty base tag for all Sass backend tag types.
@@ -695,9 +813,10 @@ struct DSassLibsassBackendTag : DSassBackendTag
 struct DSassDartBackendTag : DSassBackendTag
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///                X.   BACKEND DETECTION                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 10. BACKEND DETECTION
+//==============================================================================
 
 }   // namespace sass
 NS_INTERNAL
@@ -747,9 +866,10 @@ struct is_sass_backend
 }   // namespace sass
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                XI.   FOLDED TRAITS & CONCEPTS                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 11. FOLDED TRAITS & CONCEPTS
+//==============================================================================
 
 // The structural traits and C++20 concepts (formerly
 // sass_template_traits.hpp / sass_template_concepts.hpp) are folded in
@@ -762,416 +882,508 @@ NS_DJINTERP
 
 namespace sass {
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SASS RULE KIND ACCESSOR DETECTION                   ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.1   Sass rule kind accessor detection
+//------------------------------------------------------------------------------
 // has_sass_rule_kind_method
 //   trait: true if `Type` exposes `sass_rule_kind()` const.
-template<typename Type, typename = void>
-struct has_sass_rule_kind_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_rule_kind_method : std::false_type
+{};
 template<typename Type>
 struct has_sass_rule_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().sass_rule_kind())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_get_sass_rule_kind_method
-template<typename Type, typename = void>
-struct has_get_sass_rule_kind_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_sass_rule_kind_method : std::false_type
+{};
 template<typename Type>
 struct has_get_sass_rule_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().get_sass_rule_kind())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_sass_rule_kind_access
 template<typename Type>
 struct has_sass_rule_kind_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_sass_rule_kind_method<Type>::value ||
-          has_get_sass_rule_kind_method<Type>::value );
+        ( (has_sass_rule_kind_method<Type>::value) ||
+          (has_get_sass_rule_kind_method<Type>::value) );
 };
 
 // has_sass_at_rule_kind_method
-template<typename Type, typename = void>
-struct has_sass_at_rule_kind_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_at_rule_kind_method : std::false_type
+{};
 template<typename Type>
 struct has_sass_at_rule_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().sass_at_rule_kind())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.   VARIABLE ACCESSOR DETECTION                        ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.2   Variable accessor detection
+//------------------------------------------------------------------------------
 // has_variable_name_method / has_get_variable_name_method
-template<typename Type, typename = void>
-struct has_variable_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_variable_name_method : std::false_type
+{};
 template<typename Type>
 struct has_variable_name_method<Type, void_t<
     decltype(std::declval<const Type&>().variable_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_get_variable_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_variable_name_method : std::false_type
+{};
 template<typename Type>
 struct has_get_variable_name_method<Type, void_t<
     decltype(std::declval<const Type&>().get_variable_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
+// has_variable_name_access
+//   trait: true if `Type` exposes `variable_name()` or `get_variable_name()`.
 template<typename Type>
 struct has_variable_name_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_variable_name_method<Type>::value ||
-          has_get_variable_name_method<Type>::value );
+        ( (has_variable_name_method<Type>::value) ||
+          (has_get_variable_name_method<Type>::value) );
 };
 
 // has_is_default_method
 //   trait: true if `Type` exposes `is_default()` const -
 // used for variable declarations carrying `!default`.
-template<typename Type, typename = void>
-struct has_is_default_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_is_default_method : std::false_type
+{};
 template<typename Type>
 struct has_is_default_method<Type, void_t<
     decltype(std::declval<const Type&>().is_default())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_is_global_method
 //   trait: true if `Type` exposes `is_global()` const - used
 // for variable declarations carrying `!global`.
-template<typename Type, typename = void>
-struct has_is_global_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_is_global_method : std::false_type
+{};
 template<typename Type>
 struct has_is_global_method<Type, void_t<
     decltype(std::declval<const Type&>().is_global())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.   MIXIN / FUNCTION ACCESSOR DETECTION               ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.3   Mixin / function accessor detection
+//------------------------------------------------------------------------------
 // has_mixin_name_method / has_get_mixin_name_method
-template<typename Type, typename = void>
-struct has_mixin_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_mixin_name_method : std::false_type
+{};
 template<typename Type>
 struct has_mixin_name_method<Type, void_t<
     decltype(std::declval<const Type&>().mixin_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_get_mixin_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_mixin_name_method : std::false_type
+{};
 template<typename Type>
 struct has_get_mixin_name_method<Type, void_t<
     decltype(std::declval<const Type&>().get_mixin_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
+// has_mixin_name_access
+//   trait: true if `Type` exposes `mixin_name()` or `get_mixin_name()`.
 template<typename Type>
 struct has_mixin_name_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_mixin_name_method<Type>::value ||
-          has_get_mixin_name_method<Type>::value );
+        ( (has_mixin_name_method<Type>::value) ||
+          (has_get_mixin_name_method<Type>::value) );
 };
 
 // has_function_name_method / has_get_function_name_method
-template<typename Type, typename = void>
-struct has_function_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_function_name_method : std::false_type
+{};
 template<typename Type>
 struct has_function_name_method<Type, void_t<
     decltype(std::declval<const Type&>().function_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_get_function_name_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_function_name_method : std::false_type
+{};
 template<typename Type>
 struct has_get_function_name_method<Type, void_t<
     decltype(std::declval<const Type&>().get_function_name())
->> : std::true_type {};
+>> : std::true_type
+{};
 
+// has_function_name_access
+//   trait: true if `Type` exposes `function_name()` or `get_function_name()`.
 template<typename Type>
 struct has_function_name_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_function_name_method<Type>::value ||
-          has_get_function_name_method<Type>::value );
+        ( (has_function_name_method<Type>::value) ||
+          (has_get_function_name_method<Type>::value) );
 };
 
 // has_parameters_method
 //   trait: true if `Type` exposes `parameters()` const.
-template<typename Type, typename = void>
-struct has_parameters_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_parameters_method : std::false_type
+{};
 template<typename Type>
 struct has_parameters_method<Type, void_t<
     decltype(std::declval<const Type&>().parameters())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_get_parameters_method
-template<typename Type, typename = void>
-struct has_get_parameters_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_parameters_method : std::false_type
+{};
 template<typename Type>
 struct has_get_parameters_method<Type, void_t<
     decltype(std::declval<const Type&>().get_parameters())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_parameters_access
 template<typename Type>
 struct has_parameters_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_parameters_method<Type>::value ||
-          has_get_parameters_method<Type>::value );
+        ( (has_parameters_method<Type>::value) ||
+          (has_get_parameters_method<Type>::value) );
 };
 
 // has_accepts_content_block_method
 //   trait: true if `Type` exposes `accepts_content_block()`
 // const - mixins receiving an `@content` block.
-template<typename Type, typename = void>
-struct has_accepts_content_block_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_accepts_content_block_method : std::false_type
+{};
 template<typename Type>
 struct has_accepts_content_block_method<Type, void_t<
     decltype(std::declval<const Type&>().accepts_content_block())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.   INCLUDE / EXTEND ACCESSOR DETECTION                ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.4   Include / extend accessor detection
+//------------------------------------------------------------------------------
 // has_include_target_method
 //   trait: true if `Type` exposes `include_target()` const -
 // the mixin name being included.
-template<typename Type, typename = void>
-struct has_include_target_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_include_target_method : std::false_type
+{};
 template<typename Type>
 struct has_include_target_method<Type, void_t<
     decltype(std::declval<const Type&>().include_target())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_arguments_method
 //   trait: true if `Type` exposes `arguments()` const.
-template<typename Type, typename = void>
-struct has_arguments_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_arguments_method : std::false_type
+{};
 template<typename Type>
 struct has_arguments_method<Type, void_t<
     decltype(std::declval<const Type&>().arguments())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_extend_target_method
 //   trait: true if `Type` exposes `extend_target()` const -
 // the selector being extended.
-template<typename Type, typename = void>
-struct has_extend_target_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_extend_target_method : std::false_type
+{};
 template<typename Type>
 struct has_extend_target_method<Type, void_t<
     decltype(std::declval<const Type&>().extend_target())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_extend_optional_method
 //   trait: true if `Type` exposes `extend_optional()` const
 // - @extend ... !optional flag.
-template<typename Type, typename = void>
-struct has_extend_optional_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_extend_optional_method : std::false_type
+{};
 template<typename Type>
 struct has_extend_optional_method<Type, void_t<
     decltype(std::declval<const Type&>().extend_optional())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   CONTROL FLOW ACCESSOR DETECTION                     ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.5   Control flow accessor detection
+//------------------------------------------------------------------------------
 // has_condition_method / has_get_condition_method
-template<typename Type, typename = void>
-struct has_condition_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_condition_method : std::false_type
+{};
 template<typename Type>
 struct has_condition_method<Type, void_t<
     decltype(std::declval<const Type&>().condition())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_get_condition_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_condition_method : std::false_type
+{};
 template<typename Type>
 struct has_get_condition_method<Type, void_t<
     decltype(std::declval<const Type&>().get_condition())
->> : std::true_type {};
+>> : std::true_type
+{};
 
+// has_condition_access
+//   trait: true if `Type` exposes `condition()` or `get_condition()`.
 template<typename Type>
 struct has_condition_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_condition_method<Type>::value ||
-          has_get_condition_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_condition_method<Type>::value) ||
+                                      (has_get_condition_method<Type>::value) );
 };
 
 // has_loop_variable_method
 //   trait: true if `Type` exposes `loop_variable()` const -
 // `$x` in `@each $x in ...` or `@for $x from ...`.
-template<typename Type, typename = void>
-struct has_loop_variable_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_loop_variable_method : std::false_type
+{};
 template<typename Type>
 struct has_loop_variable_method<Type, void_t<
     decltype(std::declval<const Type&>().loop_variable())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_loop_iterable_method
 //   trait: true if `Type` exposes `loop_iterable()` const -
 // the list / range being iterated.
-template<typename Type, typename = void>
-struct has_loop_iterable_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_loop_iterable_method : std::false_type
+{};
 template<typename Type>
 struct has_loop_iterable_method<Type, void_t<
     decltype(std::declval<const Type&>().loop_iterable())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_loop_from_method / has_loop_to_method
-template<typename Type, typename = void>
-struct has_loop_from_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_loop_from_method : std::false_type
+{};
 template<typename Type>
 struct has_loop_from_method<Type, void_t<
     decltype(std::declval<const Type&>().loop_from())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_loop_to_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_loop_to_method : std::false_type
+{};
 template<typename Type>
 struct has_loop_to_method<Type, void_t<
     decltype(std::declval<const Type&>().loop_to())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_loop_through_method
 //   trait: true if `Type` exposes `loop_is_through()` const
 // - distinguishes `@for $i from 1 through 5` (inclusive)
 // from `@for $i from 1 to 5` (exclusive).
-template<typename Type, typename = void>
-struct has_loop_through_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_loop_through_method : std::false_type
+{};
 template<typename Type>
 struct has_loop_through_method<Type, void_t<
     decltype(std::declval<const Type&>().loop_is_through())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.   MODULE ACCESSOR DETECTION                          ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.6   Module accessor detection
+//------------------------------------------------------------------------------
 // has_module_url_method
 //   trait: true if `Type` exposes `module_url()` const -
 // the URL string of `@use 'name'` or `@forward 'name'`.
-template<typename Type, typename = void>
-struct has_module_url_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_module_url_method : std::false_type
+{};
 template<typename Type>
 struct has_module_url_method<Type, void_t<
     decltype(std::declval<const Type&>().module_url())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_module_namespace_method
 //   trait: true if `Type` exposes `module_namespace()` const
 // - the namespace alias (`@use 'foo' as bar`).
-template<typename Type, typename = void>
-struct has_module_namespace_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_module_namespace_method : std::false_type
+{};
 template<typename Type>
 struct has_module_namespace_method<Type, void_t<
     decltype(std::declval<const Type&>().module_namespace())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_module_configuration_method
 //   trait: true if `Type` exposes `module_configuration()`
 // const - the `with (...)` overrides on `@use`.
-template<typename Type, typename = void>
-struct has_module_configuration_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_module_configuration_method : std::false_type
+{};
 template<typename Type>
 struct has_module_configuration_method<Type, void_t<
     decltype(std::declval<const Type&>().module_configuration())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                VII.   STYLESHEET SYNTAX / DIALECT DETECTION             ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.7   Stylesheet syntax / dialect detection
+//------------------------------------------------------------------------------
 // has_sass_syntax_method / has_get_sass_syntax_method
-template<typename Type, typename = void>
-struct has_sass_syntax_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_syntax_method : std::false_type
+{};
 template<typename Type>
 struct has_sass_syntax_method<Type, void_t<
     decltype(std::declval<const Type&>().sass_syntax())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-template<typename Type, typename = void>
-struct has_get_sass_syntax_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_get_sass_syntax_method : std::false_type
+{};
 template<typename Type>
 struct has_get_sass_syntax_method<Type, void_t<
     decltype(std::declval<const Type&>().get_sass_syntax())
->> : std::true_type {};
+>> : std::true_type
+{};
 
+// has_sass_syntax_access
+//   trait: true if `Type` exposes `sass_syntax()` or `get_sass_syntax()`.
 template<typename Type>
 struct has_sass_syntax_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_sass_syntax_method<Type>::value ||
-          has_get_sass_syntax_method<Type>::value );
+        ( (has_sass_syntax_method<Type>::value) ||
+          (has_get_sass_syntax_method<Type>::value) );
 };
 
 // has_sass_dialect_method
-template<typename Type, typename = void>
-struct has_sass_dialect_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_dialect_method : std::false_type
+{};
 template<typename Type>
 struct has_sass_dialect_method<Type, void_t<
     decltype(std::declval<const Type&>().sass_dialect())
->> : std::true_type {};
+>> : std::true_type
+{};
 
-///////////////////////////////////////////////////////////////////////////////
-///                VIII.   RENDER METHOD DETECTION                          ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.8   Render method detection
+//------------------------------------------------------------------------------
 // has_render_to_scss_source_method
 //   trait: true if `Type` exposes
 // `render_to_scss_source(std::ostream&)` const - emits SCSS
 // source rather than compiled CSS.
-template<typename Type, typename = void>
-struct has_render_to_scss_source_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_render_to_scss_source_method : std::false_type
+{};
 template<typename Type>
 struct has_render_to_scss_source_method<Type, void_t<
     decltype(std::declval<const Type&>().render_to_scss_source(
         std::declval<std::ostream&>()))
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_render_to_sass_source_method
 //   trait: true if `Type` exposes
 // `render_to_sass_source(std::ostream&)` const - emits Sass
 // (indented) source.
-template<typename Type, typename = void>
-struct has_render_to_sass_source_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_render_to_sass_source_method : std::false_type
+{};
 template<typename Type>
 struct has_render_to_sass_source_method<Type, void_t<
     decltype(std::declval<const Type&>().render_to_sass_source(
         std::declval<std::ostream&>()))
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_compile_to_css_method
 //   trait: true if `Type` exposes `compile_to_css(...)` -
 // evaluates the Sass tree and emits compiled CSS.
-template<typename Type, typename = void>
-struct has_compile_to_css_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_compile_to_css_method : std::false_type
+{};
 template<typename Type>
 struct has_compile_to_css_method<Type, void_t<
     decltype(std::declval<const Type&>().compile_to_css(
         std::declval<std::ostream&>()))
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_any_sass_render_method
 template<typename Type>
 struct has_any_sass_render_method
 {
-    D_STATIC_CONSTEXPR bool value = (
-           has_render_to_scss_source_method<Type>::value
-        || has_render_to_sass_source_method<Type>::value
-        || has_compile_to_css_method<Type>::value
-    );
+    D_STATIC_CONSTEXPR bool value =
+        ( (has_render_to_scss_source_method<Type>::value) ||
+          (has_render_to_sass_source_method<Type>::value) ||
+          (has_compile_to_css_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IX.   COMPOSITE CLASSIFIERS                              ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.9   Composite classifiers
+//------------------------------------------------------------------------------
 // is_sass_rule
 //   trait: true if `Type` satisfies the CSS rule protocol
 // AND exposes a Sass rule-kind discriminator. The minimum bar
@@ -1181,8 +1393,8 @@ template<typename Type>
 struct is_sass_rule
 {
     D_STATIC_CONSTEXPR bool value =
-        ( ::djinterp::css::is_css_rule<Type>::value &&
-          has_sass_rule_kind_access<Type>::value );
+        ( (::djinterp::css::is_css_rule<Type>::value) &&
+          (has_sass_rule_kind_access<Type>::value) );
 };
 
 // is_sass_rule_loose
@@ -1202,8 +1414,8 @@ template<typename Type>
 struct is_sass_variable_declaration
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_variable_name_access<Type>::value &&
-          ::djinterp::css::has_value_access<Type>::value );
+        ( (has_variable_name_access<Type>::value) &&
+          (::djinterp::css::has_value_access<Type>::value) );
 };
 
 // is_sass_mixin_declaration
@@ -1212,9 +1424,8 @@ struct is_sass_variable_declaration
 template<typename Type>
 struct is_sass_mixin_declaration
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_mixin_name_access<Type>::value &&
-          has_parameters_access<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_mixin_name_access<Type>::value) &&
+                                      (has_parameters_access<Type>::value) );
 };
 
 // is_sass_function_declaration
@@ -1223,9 +1434,8 @@ struct is_sass_mixin_declaration
 template<typename Type>
 struct is_sass_function_declaration
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_function_name_access<Type>::value &&
-          has_parameters_access<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_function_name_access<Type>::value) &&
+                                      (has_parameters_access<Type>::value) );
 };
 
 // is_sass_include_statement
@@ -1262,8 +1472,8 @@ template<typename Type>
 struct is_sass_stylesheet
 {
     D_STATIC_CONSTEXPR bool value =
-        ( ::djinterp::css::is_css_stylesheet<Type>::value &&
-          has_sass_syntax_access<Type>::value );
+        ( (::djinterp::css::is_css_stylesheet<Type>::value) &&
+          (has_sass_syntax_access<Type>::value) );
 };
 
 // is_sass_stylesheet_loose
@@ -1275,10 +1485,8 @@ struct is_sass_stylesheet_loose
         ::djinterp::css::is_css_stylesheet<Type>::value;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                X.   CLASSIFICATION STRUCTS                              ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.10  Classification structs
+//------------------------------------------------------------------------------
 // DSassRuleClass
 //   struct: comprehensive classification of a Sass-rule-shaped
 // type. Aggregates the CSS rule classification with Sass
@@ -1343,37 +1551,44 @@ struct DSassStylesheetClass
         has_compile_to_css_method<Type>::value;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                XI.   BACKEND COMPLETENESS                               ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 11.11  Backend completeness
+//------------------------------------------------------------------------------
 // has_sass_rule_type_alias
 //   trait: true if `Type` exposes a nested `sass_rule_type`
 // alias (in addition to the inherited CSS `rule_type`).
-template<typename Type, typename = void>
-struct has_sass_rule_type_alias : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_rule_type_alias : std::false_type
+{};
 template<typename Type>
 struct has_sass_rule_type_alias<Type, void_t<
     typename clean_t<Type>::sass_rule_type
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_sass_stylesheet_type_alias
-template<typename Type, typename = void>
-struct has_sass_stylesheet_type_alias : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_sass_stylesheet_type_alias : std::false_type
+{};
 template<typename Type>
 struct has_sass_stylesheet_type_alias<Type, void_t<
     typename clean_t<Type>::sass_stylesheet_type
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // has_make_sass_stylesheet_method
 //   trait: true if `Type` exposes a static factory
 // `make_sass_stylesheet()`.
-template<typename Type, typename = void>
-struct has_make_sass_stylesheet_method : std::false_type {};
+template<typename Type,
+         typename = void>
+struct has_make_sass_stylesheet_method : std::false_type
+{};
 template<typename Type>
 struct has_make_sass_stylesheet_method<Type, void_t<
     decltype(clean_t<Type>::make_sass_stylesheet())
->> : std::true_type {};
+>> : std::true_type
+{};
 
 // is_sass_backend_complete
 //   trait: true if `Type` exposes the full Sass backend
@@ -1382,14 +1597,15 @@ template<typename Type>
 struct is_sass_backend_complete
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_sass_rule_type_alias<Type>::value       &&
-          has_sass_stylesheet_type_alias<Type>::value &&
-          has_make_sass_stylesheet_method<Type>::value );
+        ( (has_sass_rule_type_alias<Type>::value) &&
+          (has_sass_stylesheet_type_alias<Type>::value) &&
+          (has_make_sass_stylesheet_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                XII.   VARIABLE TEMPLATES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 12. VARIABLE TEMPLATES
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -1468,17 +1684,12 @@ NS_END  // djinterp
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// std
-#include <concepts>
-
 NS_DJINTERP
 
 namespace sass {
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   RULE CONCEPTS                                       ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.1   Rule concepts
+//------------------------------------------------------------------------------
 // sass_rule_type
 //   concept: satisfied by any type that satisfies the CSS rule
 // protocol AND exposes a Sass rule-kind discriminator.
@@ -1492,10 +1703,8 @@ template<typename Type>
 concept sass_rule_loose_type =
     is_sass_rule_loose<Type>::value;
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.   VARIABLE / MIXIN / FUNCTION CONCEPTS               ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.2   Variable / mixin / function concepts
+//------------------------------------------------------------------------------
 // sass_variable_declaration_type
 //   concept: a rule exposing variable-name and value access.
 template<typename Type>
@@ -1507,16 +1716,16 @@ concept sass_variable_declaration_type =
 // `!default` flag.
 template<typename Type>
 concept defaulted_variable_declaration =
-       ( sass_variable_declaration_type<Type> )
-    && ( has_is_default_method<Type>::value );
+    ( ( sass_variable_declaration_type<Type> ) &&
+      ( has_is_default_method<Type>::value ) );
 
 // global_variable_declaration
 //   concept: a variable declaration that exposes the
 // `!global` flag.
 template<typename Type>
 concept global_variable_declaration =
-       ( sass_variable_declaration_type<Type> )
-    && ( has_is_global_method<Type>::value );
+    ( ( sass_variable_declaration_type<Type> ) &&
+      ( has_is_global_method<Type>::value ) );
 
 // sass_mixin_declaration_type
 //   concept: a rule exposing mixin-name and parameter access.
@@ -1529,8 +1738,8 @@ concept sass_mixin_declaration_type =
 // `accepts_content_block()` predicate.
 template<typename Type>
 concept content_aware_mixin =
-       ( sass_mixin_declaration_type<Type> )
-    && ( has_accepts_content_block_method<Type>::value );
+    ( ( sass_mixin_declaration_type<Type> ) &&
+      ( has_accepts_content_block_method<Type>::value ) );
 
 // sass_function_declaration_type
 //   concept: a rule exposing function-name and parameter
@@ -1539,10 +1748,8 @@ template<typename Type>
 concept sass_function_declaration_type =
     is_sass_function_declaration<Type>::value;
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.   INCLUDE / EXTEND CONCEPTS                         ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.3   Include / extend concepts
+//------------------------------------------------------------------------------
 // sass_include_statement_type
 //   concept: a rule exposing include-target access.
 template<typename Type>
@@ -1560,48 +1767,40 @@ concept sass_extend_statement_type =
 // flag.
 template<typename Type>
 concept optional_extend_statement =
-       ( sass_extend_statement_type<Type> )
-    && ( has_extend_optional_method<Type>::value );
+    ( ( sass_extend_statement_type<Type> ) &&
+      ( has_extend_optional_method<Type>::value ) );
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.   CONTROL FLOW CONCEPTS                              ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.4   Control flow concepts
+//------------------------------------------------------------------------------
 // conditional_sass_rule
 //   concept: a rule exposing a condition expression (i.e.
 // classifiable as @if / @while).
 template<typename Type>
-concept conditional_sass_rule =
-       ( sass_rule_type<Type> )
-    && ( has_condition_access<Type>::value );
+concept conditional_sass_rule = ( ( sass_rule_type<Type> ) &&
+                                  ( has_condition_access<Type>::value ) );
 
 // loop_sass_rule
 //   concept: a rule exposing a loop binding (i.e.
 // classifiable as @each / @for).
 template<typename Type>
-concept loop_sass_rule =
-       ( sass_rule_type<Type> )
-    && ( has_loop_variable_method<Type>::value );
+concept loop_sass_rule = ( ( sass_rule_type<Type> ) &&
+                           ( has_loop_variable_method<Type>::value ) );
 
 // each_sass_rule
 //   concept: a loop rule whose iterable is a list / map.
 template<typename Type>
-concept each_sass_rule =
-       ( loop_sass_rule<Type> )
-    && ( has_loop_iterable_method<Type>::value );
+concept each_sass_rule = ( ( loop_sass_rule<Type> ) &&
+                           ( has_loop_iterable_method<Type>::value ) );
 
 // numeric_loop_sass_rule
 //   concept: a loop rule with from / to numeric bounds (@for).
 template<typename Type>
-concept numeric_loop_sass_rule =
-       ( loop_sass_rule<Type> )
-    && ( has_loop_from_method<Type>::value )
-    && ( has_loop_to_method<Type>::value );
+concept numeric_loop_sass_rule = ( ( loop_sass_rule<Type> )              &&
+                                   ( has_loop_from_method<Type>::value ) &&
+                                   ( has_loop_to_method<Type>::value ) );
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   MODULE CONCEPTS                                     ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.5   Module concepts
+//------------------------------------------------------------------------------
 // sass_module_rule_type
 //   concept: a rule exposing module-url access.
 template<typename Type>
@@ -1612,21 +1811,19 @@ concept sass_module_rule_type =
 //   concept: a module rule exposing namespace-alias access.
 template<typename Type>
 concept namespaced_module_rule =
-       ( sass_module_rule_type<Type> )
-    && ( has_module_namespace_method<Type>::value );
+    ( ( sass_module_rule_type<Type> ) &&
+      ( has_module_namespace_method<Type>::value ) );
 
 // configured_module_rule
 //   concept: a module rule exposing `with (...)` configuration
 // access.
 template<typename Type>
 concept configured_module_rule =
-       ( sass_module_rule_type<Type> )
-    && ( has_module_configuration_method<Type>::value );
+    ( ( sass_module_rule_type<Type> ) &&
+      ( has_module_configuration_method<Type>::value ) );
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.   STYLESHEET CONCEPTS                                ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.6   Stylesheet concepts
+//------------------------------------------------------------------------------
 // sass_stylesheet_type
 //   concept: a stylesheet exposing syntax accessor plus the
 // inherited CSS stylesheet protocol.
@@ -1644,13 +1841,11 @@ concept sass_stylesheet_loose_type =
 //   concept: a stylesheet exposing the dialect accessor.
 template<typename Type>
 concept flavoured_sass_stylesheet =
-       ( sass_stylesheet_type<Type> )
-    && ( has_sass_dialect_method<Type>::value );
+    ( ( sass_stylesheet_type<Type> ) &&
+      ( has_sass_dialect_method<Type>::value ) );
 
-///////////////////////////////////////////////////////////////////////////////
-///                VII.   RENDER-TARGET CONCEPTS                            ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.7   Render-target concepts
+//------------------------------------------------------------------------------
 // scss_renderable_sass_stylesheet
 //   concept: a stylesheet that emits SCSS source.
 template<typename Type>
@@ -1669,25 +1864,21 @@ template<typename Type>
 concept compilable_sass_stylesheet =
     has_compile_to_css_method<Type>::value;
 
-///////////////////////////////////////////////////////////////////////////////
-///                VIII.   COMPOSITE CONCEPTS                               ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.8   Composite concepts
+//------------------------------------------------------------------------------
 // full_sass_stylesheet
 //   concept: a stylesheet exposing every Sass render target
 // plus syntax and dialect metadata.
 template<typename Type>
 concept full_sass_stylesheet =
-       ( sass_stylesheet_type<Type> )
-    && ( flavoured_sass_stylesheet<Type> )
-    && ( scss_renderable_sass_stylesheet<Type> )
-    && ( indented_renderable_sass_stylesheet<Type> )
-    && ( compilable_sass_stylesheet<Type> );
+    ( ( sass_stylesheet_type<Type> ) &&
+      ( flavoured_sass_stylesheet<Type> ) &&
+      ( scss_renderable_sass_stylesheet<Type> ) &&
+      ( indented_renderable_sass_stylesheet<Type> ) &&
+      ( compilable_sass_stylesheet<Type> ) );
 
-///////////////////////////////////////////////////////////////////////////////
-///                IX.   BACKEND CONCEPTS                                   ///
-///////////////////////////////////////////////////////////////////////////////
-
+// 12.9   Backend concepts
+//------------------------------------------------------------------------------
 // sass_backend_type
 //   concept: satisfied by any type tagged with
 // `DSassBackendTag`.
@@ -1700,9 +1891,8 @@ concept sass_backend_type =
 // full nested-type-alias protocol and the
 // `make_sass_stylesheet` factory.
 template<typename Type>
-concept complete_sass_backend =
-       ( sass_backend_type<Type> )
-    && ( is_sass_backend_complete<Type>::value );
+concept complete_sass_backend = ( ( sass_backend_type<Type> ) &&
+                                  ( is_sass_backend_complete<Type>::value ) );
 
 }   // namespace sass
 NS_END  // djinterp
@@ -1711,4 +1901,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_CSS_SASS_SASS_HPP
+#endif  // DJINTERP_TEXT_CSS_SASS_HPP

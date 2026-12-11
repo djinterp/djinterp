@@ -20,7 +20,7 @@
 #define DJINTERP_TESTS_CPP_TEXT_SASS_TESTS_HPP 1
 
 // djinterp
-#include "text_tests_common.hpp"  // D_TESTS_TEXT_*, DTest's C face
+#include "./text_tests_common.hpp"  // D_TESTS_TEXT_*, DTest's C face
 
 
 /**
@@ -28,16 +28,32 @@
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_sass_all(dj_test_suite* _suite);
+void
+d_tests_sass_all(
+    dj_test_suite* _suite
+);
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-void d_tests_sass_vocabulary(void);
-void d_tests_sass_sheet_build(void);
-void d_tests_sass_sheet_scss(void);
-void d_tests_sass_sheet_indented(void);
-void d_tests_sass_detached_factories(void);
-void d_tests_sass_detached_adopt(void);
-void d_tests_sass_printer(void);
+void
+d_tests_sass_vocabulary(void);
+
+void
+d_tests_sass_sheet_build(void);
+
+void
+d_tests_sass_sheet_scss(void);
+
+void
+d_tests_sass_sheet_indented(void);
+
+void
+d_tests_sass_detached_factories(void);
+
+void
+d_tests_sass_detached_adopt(void);
+
+void
+d_tests_sass_printer(void);
 #endif  // C++17
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_SASS_TESTS_HPP

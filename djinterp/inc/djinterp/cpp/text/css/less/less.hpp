@@ -1,47 +1,58 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                                  less.hpp
 *
-*   Foundational Less module for the djinterp framework. Layered on
-* top of the CSS module: a Less stylesheet IS a CSS stylesheet plus
-* the Less-language extensions (variables, mixins, guards,
-* extension, parametric mixins, namespaces, interpolation, escaping,
-* operations, plugins). The Less facades extend the CSS facades so
-* that storage and memory layout are unchanged below the extension
-* surface; Less-specific behaviour is added via methods and free
-* functions only - never via additional state on the inherited CSS
-* shape.
+* Foundational Less module for the djinterp framework.
+*   Layered on top of the CSS module: a Less stylesheet is a CSS stylesheet plus
+* the Less-language extensions (variables, mixins, guards, extension, parametric
+* mixins, namespaces, interpolation, escaping, operations, plugins). The Less
+* facades extend the CSS facades so that storage and memory layout are unchanged
+* below the extension surface; Less-specific behaviour is added via methods and
+* free functions only - never via additional state on the inherited CSS shape.
 *
-*   ZERO OVERHEAD:
-*   - The Less rule-kind enum is `re_std::uint8_t`-backed.
-*   - Category and classification predicates are `D_CONSTEXPR`.
-*   - Built-in function name constants live as
-*     `D_STATIC_CONSTEXPR const char*` literal pointers (no
-*     allocation, no dynamic init).
-*   - The Less facades inherit from CSS facades and add NO data
-*     members of their own.
+*   Zero overhead:
+*     - The Less rule-kind enum is `re_std::uint8_t`-backed.
+*     - Category and classification predicates are `D_CONSTEXPR`.
+*     - Built-in function name constants live as
+*       `D_STATIC_CONSTEXPR const char*` literal pointers (no
+*       allocation, no dynamic init).
+*     - The Less facades inherit from CSS facades and add no data
+*       members of their own.
 *
-*   LIBRARY AGNOSTICISM:
-*   This header pulls in the CSS module and nothing else beyond the
-* standard library. Adapter backends for less.js IPC, less-cpp,
-* etc. are detected structurally via the trait layer.
+*   Library agnosticism. This header pulls in the CSS module and nothing else
+* beyond the standard library. Adapter backends for less.js IPC, less-cpp, etc.
+* are detected structurally via the trait layer.
 *
-*   KEY DIFFERENCES FROM SASS:
-*   - Variables use `@name: value;` (not `$name: value;`).
-*   - Mixins are NOT a separate declaration form - any rule
-*     `.name() { ... }` or `.name { ... }` is callable.
-*   - Mixin guards use `when (...)` after the parameter list.
-*   - Extension uses `:extend(selector)` pseudo or `&:extend(...)`.
-*   - No module system - everything is `@import` (with optional
-*     filter keywords: `(less)`, `(css)`, `(reference)`, `(once)`,
-*     `(multiple)`, `(inline)`, `(optional)`).
-*   - Interpolation uses `@{name}` (not `#{name}`).
-*   - Namespaces are nested mixins acting as scoped accessors.
+*   Key differences from Sass:
+*     - Variables use `@name: value;` (not `$name: value;`).
+*     - Mixins are not a separate declaration form - any rule
+*       `.name() { ... }` or `.name { ... }` is callable.
+*     - Mixin guards use `when (...)` after the parameter list.
+*     - Extension uses `:extend(selector)` pseudo or `&:extend(...)`.
+*     - No module system - everything is `@import` (with optional
+*       filter keywords: `(less)`, `(css)`, `(reference)`, `(once)`,
+*       `(multiple)`, `(inline)`, `(optional)`).
+*     - Interpolation uses `@{name}` (not `#{name}`).
+*     - Namespaces are nested mixins acting as scoped accessors.
+*
+* HOW TO USE
+* ----------
+*   Include less_template.hpp to build Less stylesheets; this header alone gives
+* the Less rule kinds and their classifiers, the built-in function names, and
+* the backend traits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/less/less.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -73,20 +84,21 @@ TABLE OF CONTENTS
     -------------------
 */
 
-#ifndef DJINTERP_TEXT_CSS_LESS_LESS_HPP
-#define DJINTERP_TEXT_CSS_LESS_LESS_HPP 1
+#ifndef DJINTERP_TEXT_CSS_LESS_HPP
+#define DJINTERP_TEXT_CSS_LESS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 // std
-#include <cstddef>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../css.hpp"
+#include "../../../djinterp.hpp"  // framework root
+#include "../css.hpp"             // css_internal_streq_ci
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -273,15 +285,20 @@ enum DLessRuleCategory : unsigned
     lrc_property_ref   = 1u << 10   // $name reference
 };
 
-// less_category_for_rule_kind
-//   function: returns the category bitmask for a Less rule
-// kind.
+/**
+ * @brief Gives a Less rule kind's category mask.
+ *
+ * @param[in] _k  the kind.
+ * @return the mask.
+ */
 D_CONSTEXPR_INLINE
-unsigned less_category_for_rule_kind(
+unsigned
+less_category_for_rule_kind(
     DLessRuleKind _k
 )
 {
     using K = DLessRuleKind;
+
     return (_k == K::variable_declaration)          ? (lrc_declaration)
          : (_k == K::property_variable)             ? (lrc_property_ref)
 
@@ -316,61 +333,91 @@ unsigned less_category_for_rule_kind(
          :    lrc_none;
 }
 
-// is_less_mixin_kind
-//   function: true if the rule is mixin-related (definition,
-// call, parametric).
+/**
+ * @brief Tells whether a Less rule concerns mixins: a definition, a call, a
+ *        parametric mixin.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_mixin_kind(
+bool
+is_less_mixin_kind(
     DLessRuleKind _k
 )
 {
     return ((less_category_for_rule_kind(_k) & lrc_mixin) != 0u);
 }
 
-// is_less_extension_kind
-//   function: true if the rule is an extension statement.
+/**
+ * @brief Tells whether a Less rule is an :extend statement.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_extension_kind(
+bool
+is_less_extension_kind(
     DLessRuleKind _k
 )
 {
     return ((less_category_for_rule_kind(_k) & lrc_extension) != 0u);
 }
 
-// is_less_guarded_kind
-//   function: true if the rule carries a `when` guard.
+/**
+ * @brief Tells whether a Less rule carries a `when` guard.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_guarded_kind(
+bool
+is_less_guarded_kind(
     DLessRuleKind _k
 )
 {
     return ((less_category_for_rule_kind(_k) & lrc_guard) != 0u);
 }
 
-// is_less_namespace_kind
-//   function: true if the rule is namespace-related.
+/**
+ * @brief Tells whether a Less rule concerns namespaces.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_namespace_kind(
+bool
+is_less_namespace_kind(
     DLessRuleKind _k
 )
 {
     return ((less_category_for_rule_kind(_k) & lrc_namespace) != 0u);
 }
 
-// is_less_import_kind
-//   function: true if the rule is @import or @plugin.
+/**
+ * @brief Tells whether a Less rule is @import or @plugin.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_import_kind(
+bool
+is_less_import_kind(
     DLessRuleKind _k
 )
 {
     return ((less_category_for_rule_kind(_k) & lrc_import) != 0u);
 }
 
-// is_less_grouping_kind
-//   function: true if the rule hosts nested rules.
+/**
+ * @brief Tells whether a Less rule hosts nested rules.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_grouping_kind(
+bool
+is_less_grouping_kind(
     DLessRuleKind _k
 )
 {
@@ -385,7 +432,8 @@ bool is_less_grouping_kind(
 // fns
 //   namespace: name constants for commonly-used built-in
 // functions in Less.
-namespace fns {
+namespace fns
+{
 
     // string
     D_STATIC_CONSTEXPR const char* e                = "e";
@@ -505,7 +553,8 @@ namespace fns {
 
 // at_keywords
 //   namespace: name constants for Less-specific at-keywords.
-namespace at_keywords {
+namespace at_keywords
+{
 
     D_STATIC_CONSTEXPR const char* import_          = "import";
     D_STATIC_CONSTEXPR const char* plugin           = "plugin";
@@ -518,84 +567,124 @@ namespace at_keywords {
 // 9.  KIND <-> NAME MAPPING
 //==============================================================================
 
-// less_internal_streq
-//   function: constexpr null-terminated string equality.
-//   D_CONSTEXPR inline, not D_CONSTEXPR_INLINE: a constexpr function is
-// inline already, and D_INLINE's force-inline (outside testing) makes
-// GCC refuse this recursive call whenever it runs at run time.
-D_CONSTEXPR inline
-bool less_internal_streq(
+/**
+ * @brief Compares two NUL-terminated strings, in a constant expression.
+ *
+ * @note It is D_CONSTEXPR inline rather than D_CONSTEXPR_INLINE: a constexpr
+ *       function is inline already, and D_INLINE's forced inlining, outside
+ *       testing, makes GCC refuse this recursive call whenever it runs at run
+ *       time.
+ *
+ * @param[in] _a  the first string.
+ * @param[in] _b  the second.
+ * @return true if they are equal.
+ */
+D_CONSTEXPR
+inline
+bool
+less_internal_streq(
     const char* _a,
     const char* _b
 )
 {
     return ( (*_a == *_b) &&
              ( (*_a == '\0') ||
-               (less_internal_streq(_a + 1, _b + 1)) ) );
+               (less_internal_streq(_a + 1,
+                                    _b + 1)) ) );
 }
 
-// less_at_rule_kind_from_name
-//   function: maps an at-keyword to its `DLessAtRuleKind`,
-// ignoring ASCII case, as Less and CSS compare keywords.
+/**
+ * @brief Maps an at-keyword to its Less at-rule kind, @import, @plugin or
+ *        @options, ignoring ASCII case as Less and CSS compare keywords.
+ *
+ * @param[in] _name  the keyword.
+ * @return the kind; unknown for null or a keyword not recognised.
+ */
 D_CONSTEXPR_INLINE
-DLessAtRuleKind less_at_rule_kind_from_name(
+DLessAtRuleKind
+less_at_rule_kind_from_name(
     const char* _name
 )
 {
     using K = DLessAtRuleKind;
     using ::djinterp::css::css_internal_streq_ci;
+
     return (!_name)                                           ? K::unknown
-         : (css_internal_streq_ci(_name, at_keywords::import_)) ? K::import_
-         : (css_internal_streq_ci(_name, at_keywords::plugin))  ? K::plugin
-         : (css_internal_streq_ci(_name, at_keywords::options)) ? K::options
+         : (css_internal_streq_ci(_name,
+                                  at_keywords::import_)) ? K::import_
+         : (css_internal_streq_ci(_name,
+                                  at_keywords::plugin))  ? K::plugin
+         : (css_internal_streq_ci(_name,
+                                  at_keywords::options)) ? K::options
          :    K::unknown;
 }
 
-// name_from_less_at_rule_kind
-//   function: maps a `DLessAtRuleKind` to its at-keyword
-// string.
+/**
+ * @brief Maps a Less at-rule kind to its keyword.
+ *
+ * @param[in] _k  the kind.
+ * @return the keyword.
+ */
 D_CONSTEXPR_INLINE
-const char* name_from_less_at_rule_kind(
+const char*
+name_from_less_at_rule_kind(
     DLessAtRuleKind _k
 )
 {
     using K = DLessAtRuleKind;
+
     return (_k == K::import_) ? at_keywords::import_
          : (_k == K::plugin)  ? at_keywords::plugin
          : (_k == K::options) ? at_keywords::options
          :    "";
 }
 
-// is_less_variable_name
-//   function: true if `_name` begins with the Less variable
-// prefix (`@`) and names something after it.
+/**
+ * @brief Tells whether a name is a Less variable's: '@' with more after it.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false for null.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_variable_name(
+bool
+is_less_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) && (_name[0] == '@') &&
+    return ( (_name != nullptr) &&
+             (_name[0] == '@')  &&
              (_name[1] != '\0') );
 }
 
-// is_less_property_variable_name
-//   function: true if `_name` begins with the Less property-
-// reference prefix (`$`) and names something after it.
+/**
+ * @brief Tells whether a name is a Less property reference: '$' with more after
+ *        it.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false for null.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_property_variable_name(
+bool
+is_less_property_variable_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) && (_name[0] == '$') &&
+    return ( (_name != nullptr) &&
+             (_name[0] == '$')  &&
              (_name[1] != '\0') );
 }
 
-// less_internal_has_paren
-//   function: whether a string holds a '(' - a loop, which a
-// constexpr function may hold from C++14, so nothing recursive is
-// forced inline.
-D_CONSTEXPR inline
-bool less_internal_has_paren(
+/**
+ * @brief Tells whether a string holds a '('; a loop, which a constexpr function
+ *        may hold from C++14, so nothing recursive is forced inline.
+ *
+ * @param[in] _text  the string.
+ * @return true if it does.
+ */
+D_CONSTEXPR
+inline
+bool
+less_internal_has_paren(
     const char* _text
 )
 {
@@ -610,20 +699,26 @@ bool less_internal_has_paren(
     return false;
 }
 
-// is_less_mixin_selector
-//   function: true if `_selector` looks like a Less mixin
-// callable: it begins with `.` or `#` and holds a parameter
-// list, `()` included, as `.m()` and `#ns.m(@a)` do; a plain
-// class selector, `.a`, does not. Heuristic; adapter backends
-// with full parsing should override.
+/**
+ * @brief Tells whether a selector looks like a Less mixin call: it begins with
+ *        '.' or '#' and holds a parameter list, `()` included, as `.m()` and
+ *        `#ns.m(@a)` do; a plain class selector, `.a`, does not.
+ *
+ * @note A heuristic; an adapter backend with full parsing overrides it.
+ *
+ * @param[in] _selector  the selector.
+ * @return true if it does; false for null.
+ */
 D_CONSTEXPR_INLINE
-bool is_less_mixin_selector(
+bool
+is_less_mixin_selector(
     const char* _selector
 )
 {
-    return ( (_selector != nullptr) &&
-             ((_selector[0] == '.') || (_selector[0] == '#')) &&
-             less_internal_has_paren(_selector) );
+    return ( (_selector != nullptr)    &&
+             ( (_selector[0] == '.') ||
+               (_selector[0] == '#') ) &&
+             (less_internal_has_paren(_selector)) );
 }
 
 
@@ -709,10 +804,11 @@ NS_END  // djinterp
 // 12. SUB-MODULE INCLUDES
 //==============================================================================
 
-#include "./less_template_traits.hpp"
-#include "./less_template.hpp"
-#include "./less_template_concepts.hpp"
+// djinterp
+#include "./less_template_traits.hpp"  // css_internal_streq_ci, void_t, clean_t
+#include "./less_template.hpp"  // DLessString, DLessDialect, DLessRuleKind
+#include "./less_template_concepts.hpp"  // DLessString, D_LESS_VARIABLE_PREFIX
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_CSS_LESS_LESS_HPP
+#endif  // DJINTERP_TEXT_CSS_LESS_HPP

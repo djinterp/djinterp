@@ -15,13 +15,12 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.18
 *******************************************************************************/
-#include "css_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./css_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/djinterp/cpp/text/css/css_template.hpp"
-                                                      // the stylesheet
+#include "../../../../inc/djinterp/cpp/text/css/css_template.hpp"  // the stylesheet
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -35,12 +34,14 @@ typedef djinterp::css::DCssRule<css_backend>        css_rule_facade;
 /*
 d_tests_css_child
   A rule of a kind, in place under a parent, with a selector.
+
 */
-static css_rule_facade
+static
+css_rule_facade
 d_tests_css_child(
-    css_rule_facade                 _parent,
-    djinterp::css::DCssRuleKind     _kind,
-    const std::string&              _selector
+    css_rule_facade             _parent,
+    djinterp::css::DCssRuleKind _kind,
+    const std::string&          _selector
 )
 {
     css_rule_facade rule = _parent.add_rule(_kind);
@@ -59,6 +60,7 @@ d_tests_css_sheet_build
   - add_declaration appends; set_property replaces a value, and its
     importance, or appends; find_declaration and remove_declaration
   - a nested rule counts as a rule, not a declaration
+
 */
 void
 d_tests_css_sheet_build(void)
@@ -67,31 +69,39 @@ d_tests_css_sheet_build(void)
 
     css_sheet sheet;
 
-    D_TESTS_TEXT_CHECK((sheet.rule_count() == 0u) &&
-                       (sheet.level() == DCssLevel::css_3) &&
-                       (sheet.syntax_mode() == DCssSyntaxMode::css));
+    D_TESTS_TEXT_CHECK( (sheet.rule_count() == 0u)          &&
+                        (sheet.level() == DCssLevel::css_3) &&
+                        (sheet.syntax_mode() == DCssSyntaxMode::css) );
 
     css_rule_facade rule  = sheet.add_style_rule(".a");
-    css_rule_facade media = sheet.add_at_rule("media", "print");
+    css_rule_facade media = sheet.add_at_rule("media",
+                                              "print");
 
-    rule.add_declaration("color", "red");
-    rule.set_property("color", "blue");
-    rule.set_property("margin", "0", true);
-    rule.add_declaration("--x", "1");
-    (void)d_tests_css_child(rule, DCssRuleKind::style_rule, "&:hover");
+    rule.add_declaration("color",
+                         "red");
+    rule.set_property("color",
+                      "blue");
+    rule.set_property("margin",
+                      "0",
+                      true);
+    rule.add_declaration("--x",
+                         "1");
+    (void)d_tests_css_child(rule,
+                            DCssRuleKind::style_rule,
+                            "&:hover");
 
     D_TESTS_TEXT_CHECK(sheet.rule_count() == 2u);
-    D_TESTS_TEXT_CHECK((media.rule_kind() == DCssRuleKind::media_rule) &&
-                       (media.at_rule_kind() == DCssAtRuleKind::media) &&
-                       (media.prelude() == "print"));
-    D_TESTS_TEXT_CHECK((rule.declaration_count() == 3u) &&
-                       (rule.rule_count() == 1u));
+    D_TESTS_TEXT_CHECK( (media.rule_kind() == DCssRuleKind::media_rule) &&
+                        (media.at_rule_kind() == DCssAtRuleKind::media) &&
+                        (media.prelude() == "print") );
+    D_TESTS_TEXT_CHECK( (rule.declaration_count() == 3u) &&
+                        (rule.rule_count() == 1u) );
     D_TESTS_TEXT_CHECK(rule.find_declaration("color").value() == "blue");
     D_TESTS_TEXT_CHECK(rule.find_declaration("margin").is_important());
     D_TESTS_TEXT_CHECK(rule.declaration_at(2).is_custom_property());
     D_TESTS_TEXT_CHECK(rule.rule_at(0).selector() == "&:hover");
-    D_TESTS_TEXT_CHECK(rule.remove_declaration("color") &&
-                       !rule.remove_declaration("color"));
+    D_TESTS_TEXT_CHECK( (rule.remove_declaration("color")) &&
+                        (!rule.remove_declaration("color")) );
     D_TESTS_TEXT_CHECK(!rule.find_declaration("color").valid());
     D_TESTS_TEXT_CHECK(!sheet.rule_at(2).valid());
 
@@ -107,6 +117,7 @@ d_tests_css_sheet_render
   - SCSS: as formatted, nesting kept
   - a star and a slash in a comment are written with a space between,
     so the comment can't end early
+
 */
 void
 d_tests_css_sheet_render(void)
@@ -118,10 +129,16 @@ d_tests_css_sheet_render(void)
     css_rule_facade rule    = sheet.add_style_rule(".a");
 
     comment.set_comment_text("a */ b");
-    rule.add_declaration("color", "red");
-    rule.add_declaration("margin", "0", true);
-    d_tests_css_child(rule, DCssRuleKind::style_rule, "&:hover")
-        .add_declaration("color", "blue");
+    rule.add_declaration("color",
+                         "red");
+    rule.add_declaration("margin",
+                         "0",
+                         true);
+    d_tests_css_child(rule,
+                      DCssRuleKind::style_rule,
+                      "&:hover")
+        .add_declaration("color",
+                         "blue");
 
     static const char* const formatted =
         "/*a * / b*/\n"
@@ -151,6 +168,7 @@ d_tests_css_sheet_at_rules
   - @media holds rules; @font-face holds descriptors
   - @keyframes holds its keyframes, each written as its selector and block
   - an unknown at-rule keeps its block
+
 */
 void
 d_tests_css_sheet_at_rules(void)
@@ -161,18 +179,31 @@ d_tests_css_sheet_at_rules(void)
     css_rule_facade media;
     css_rule_facade frames;
 
-    (void)sheet.add_at_rule("charset", "\"UTF-8\"");
-    (void)sheet.add_at_rule("import", "url(\"a.css\")");
-    (void)sheet.add_at_rule("layer", "base, theme");
-    media = sheet.add_at_rule("media", "print");
-    d_tests_css_child(media, DCssRuleKind::style_rule, "p")
-        .add_declaration("color", "black");
-    sheet.add_at_rule("font-face").add_declaration("font-family", "X");
-    frames = sheet.add_at_rule("keyframes", "spin");
-    frames.add_keyframe("from").add_declaration("opacity", "0");
-    frames.add_keyframe("to").add_declaration("opacity", "1");
-    sheet.add_at_rule("-webkit-keyframes", "x").add_keyframe("50%")
-        .add_declaration("opacity", "0.5");
+    (void)sheet.add_at_rule("charset",
+                            "\"UTF-8\"");
+    (void)sheet.add_at_rule("import",
+                            "url(\"a.css\")");
+    (void)sheet.add_at_rule("layer",
+                            "base, theme");
+    media = sheet.add_at_rule("media",
+                              "print");
+    d_tests_css_child(media,
+                      DCssRuleKind::style_rule,
+                      "p")
+        .add_declaration("color",
+                         "black");
+    sheet.add_at_rule("font-face").add_declaration("font-family",
+                                                   "X");
+    frames = sheet.add_at_rule("keyframes",
+                               "spin");
+    frames.add_keyframe("from").add_declaration("opacity",
+                                                "0");
+    frames.add_keyframe("to").add_declaration("opacity",
+                                              "1");
+    sheet.add_at_rule("-webkit-keyframes",
+                      "x").add_keyframe("50%")
+        .add_declaration("opacity",
+                         "0.5");
 
     D_TESTS_TEXT_CHECK(d_tests_text_same(
         sheet.render_to_css().c_str(),
