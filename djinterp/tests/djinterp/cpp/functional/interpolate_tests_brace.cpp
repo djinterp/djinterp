@@ -20,11 +20,9 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 using brace_t = ::djinterp::DBraceScanner<char>;
-
 
 // a format with no placeholders is a single literal run
 bool test_brace_plain_literal()
@@ -37,7 +35,6 @@ bool test_brace_plain_literal()
 
     return true;
 }
-
 
 // a lone placeholder yields one key with name and raw slice
 bool test_brace_single_key()
@@ -52,7 +49,6 @@ bool test_brace_single_key()
     return true;
 }
 
-
 // interior whitespace is trimmed off the key name (raw keeps it)
 bool test_brace_trimmed_key()
 {
@@ -65,7 +61,6 @@ bool test_brace_trimmed_key()
 
     return true;
 }
-
 
 // literal / key / literal alternation, in order
 bool test_brace_interleaved()
@@ -80,7 +75,6 @@ bool test_brace_interleaved()
     return true;
 }
 
-
 // adjacent placeholders produce two keys with no literal between
 bool test_brace_adjacent_keys()
 {
@@ -92,7 +86,6 @@ bool test_brace_adjacent_keys()
 
     return true;
 }
-
 
 // "{{" is an escaped literal '{' (a one-char literal), flushing around it
 bool test_brace_escaped_open()
@@ -107,7 +100,6 @@ bool test_brace_escaped_open()
     return true;
 }
 
-
 // "}}" is an escaped literal '}'
 bool test_brace_escaped_close()
 {
@@ -121,7 +113,6 @@ bool test_brace_escaped_close()
     return true;
 }
 
-
 // an unmatched '{' (no closing brace) is kept literally
 bool test_brace_unmatched_open()
 {
@@ -134,7 +125,6 @@ bool test_brace_unmatched_open()
     return true;
 }
 
-
 // a lone '}' (not doubled) stays literal
 bool test_brace_lone_close()
 {
@@ -146,7 +136,6 @@ bool test_brace_lone_close()
 
     return true;
 }
-
 
 // "{}" is a key with an empty name (the first '}' closes)
 bool test_brace_empty_key()
@@ -161,7 +150,6 @@ bool test_brace_empty_key()
     return true;
 }
 
-
 // an all-whitespace key trims to the empty name
 bool test_brace_whitespace_key()
 {
@@ -174,7 +162,6 @@ bool test_brace_whitespace_key()
     return true;
 }
 
-
 // an empty source yields no pieces at all
 bool test_brace_empty_source()
 {
@@ -184,7 +171,6 @@ bool test_brace_empty_source()
 
     return true;
 }
-
 
 // keys at the very start and end bracket an interior literal
 bool test_brace_start_and_end()
@@ -198,7 +184,6 @@ bool test_brace_start_and_end()
 
     return true;
 }
-
 
 // the scanner exposes the framework scanner typedefs
 bool test_brace_typedefs()
@@ -217,7 +202,6 @@ bool test_brace_typedefs()
 
     return true;
 }
-
 
 // the scan is a constant expression
 bool test_brace_constexpr()
@@ -243,7 +227,6 @@ bool test_brace_constexpr()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec brace_block()
 {
@@ -273,7 +256,6 @@ dt::DBlockSpec brace_block()
     return dt::DBlockSpec{ "brace_scanner", "brace scanner (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

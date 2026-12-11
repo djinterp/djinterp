@@ -25,7 +25,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_REFS_H 1
 
-
 // dj_tests_complex_ref
 //   struct: a point x + iy, x = xm 2^xe and y = ym 2^ye, and the exact
 // value's two parts as text.
@@ -28634,6 +28633,5 @@ static const struct dj_tests_complex_wide2 g_wide_ld_pow[] =
       "-1.36889982895506237241219452877528468853864924e+6065",
       "-7.10004030272832135724874442637763756704599922e+6063" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_REFS_H

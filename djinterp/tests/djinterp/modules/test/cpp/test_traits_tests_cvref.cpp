@@ -16,14 +16,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // the cv-ref cells live in test_traits.hpp's own `internal` namespace.  They
 // are tested here anyway: they are what makes trait_across_cvref TOTAL, the
 // totality is the property most easily lost, and a change to a cell would show
 // up nowhere else until some suite handed the matrix a function type and the
 // build stopped.
 namespace tt_cells = ::djinterp::test::internal;
-
 
 /*
 tests_cvref_cells
@@ -416,7 +414,6 @@ bool tests_cvref_value_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

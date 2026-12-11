@@ -25,7 +25,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                DETECTION:  is_applicative                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -127,7 +126,6 @@ bool tests_protocol_orthogonality()
              (!int_monad) && (!int_func) && (!int_appl) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                INNER TYPE:  applicative_value_type                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -199,7 +197,6 @@ bool tests_app_value_type_present_absent()
              (!absent_string) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                INSTANCE MARKERS  (bridge + direct)                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -249,7 +246,6 @@ bool tests_direct_traits_markers()
     return (specialized && value_is_int);
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -267,7 +263,6 @@ bool tests_is_applicative_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -288,7 +283,6 @@ bool tests_concept_applicative()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -378,7 +372,6 @@ dt::DBlockSpec applicative_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

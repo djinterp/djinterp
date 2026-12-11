@@ -42,7 +42,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -72,11 +71,8 @@ bit_ceil(
               << internal::bit_width_rec<T>(static_cast<T>(_v - 1)) );
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BIT_BIT_CEIL_HPP

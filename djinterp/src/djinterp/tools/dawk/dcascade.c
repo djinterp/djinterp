@@ -40,7 +40,6 @@ struct dj_cascade
     size_t                     node_capacity;
 };
 
-
 /**
  * @brief Reports whether match `_a` outranks match `_b` under the policy.
  *
@@ -82,7 +81,6 @@ bool d_internal_outranks(
     return (_rule_a > _rule_b);
 }
 
-
 /**
  * @brief Finds a property's deciding declaration within one rule.
  *
@@ -122,7 +120,6 @@ uint32_t d_internal_declaration_in(
     return found;
 }
 
-
 /*
 d_cascade_new
   Nothing is sized until the first reset names a node count.
@@ -149,7 +146,6 @@ d_cascade_new(
     return cascade;
 }
 
-
 /*
 d_cascade_free
   Accepts NULL, as free does.
@@ -171,7 +167,6 @@ void d_cascade_free(
 
     return;
 }
-
 
 /*
 d_cascade_reset
@@ -212,7 +207,6 @@ bool d_cascade_reset(
 
     return true;
 }
-
 
 /*
 d_cascade_add
@@ -273,7 +267,6 @@ bool d_cascade_add(
 
     return true;
 }
-
 
 /*
 d_cascade_rank
@@ -352,7 +345,6 @@ bool d_cascade_rank(
     return true;
 }
 
-
 size_t d_cascade_matched(
     const struct dj_cascade* _cascade,
     uint32_t                 _node,
@@ -372,7 +364,6 @@ size_t d_cascade_matched(
 
     return (size_t)(_cascade->offsets[_node + 1u] - _cascade->offsets[_node]);
 }
-
 
 /*
 d_cascade_winning_rule
@@ -400,7 +391,6 @@ uint32_t d_cascade_winning_rule(
     return D_DSS_NO_INDEX;
 }
 
-
 bool d_cascade_wins(
     const struct dj_cascade* _cascade,
     uint32_t                 _node,
@@ -415,7 +405,6 @@ bool d_cascade_wins(
 
     return (d_cascade_winning_rule(_cascade, _node, _property) == _rule);
 }
-
 
 /*
 d_cascade_computed

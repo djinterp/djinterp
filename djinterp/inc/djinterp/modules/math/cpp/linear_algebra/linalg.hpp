@@ -100,5 +100,4 @@
 // the opt-in lazy type (C++11)
 #include "./lazy.hpp"
 
-
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_HPP

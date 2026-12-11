@@ -42,7 +42,6 @@ I.    ycbcr
 
 NS_DJINTERP
 
-
 // ycbcr
 //   struct: YCbCr color model. Wraps dj_color_ycbcr with constexpr
 // construction and self-operations.
@@ -119,7 +118,6 @@ struct ycbcr : dj_color_ycbcr
         return d_color_ycbcr_clamp(*this);
     }
 };
-
 
 NS_END  // djinterp
 

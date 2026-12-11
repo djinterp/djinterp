@@ -284,6 +284,5 @@ bool tests_hardware_has_one_definition_across_tus()
              (here == elsewhere) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

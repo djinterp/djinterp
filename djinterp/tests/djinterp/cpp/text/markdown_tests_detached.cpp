@@ -26,8 +26,8 @@
     #include <utility>      // std::declval, std::move
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_markdown_adds_block, d_tests_markdown_adds_inline
@@ -72,7 +72,6 @@ struct d_tests_markdown_adds_inline<Parent,
 //   true when a factory's call has the handle type given.
 #define D_TESTS_MARKDOWN_RETURNS(handle, call)                                 \
     (std::is_same<handle, decltype(djinterp::markdown::call)>::value)
-
 
 /*
 d_tests_markdown_detached_handles
@@ -164,7 +163,6 @@ d_tests_markdown_detached_handles(void)
     return;
 }
 
-
 /*
 d_tests_markdown_detached_setters
   Tests the following:
@@ -229,7 +227,6 @@ d_tests_markdown_detached_setters(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_detached_adopt

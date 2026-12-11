@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_iscope_reports_on_exit()
 {
     DHiFlag flag;
@@ -114,7 +113,6 @@ bool tests_iscope_detects_violation()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

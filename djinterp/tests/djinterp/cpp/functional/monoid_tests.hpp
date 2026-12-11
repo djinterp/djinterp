@@ -40,7 +40,6 @@ IV.   GENERIC MONOID OPERATIONS
       -------------------------
 */
 
-
 #ifndef DJINTERP_TEST_MONOID_TESTS_
 #define DJINTERP_TEST_MONOID_TESTS_ 1
 
@@ -56,7 +55,6 @@ IV.   GENERIC MONOID OPERATIONS
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -68,7 +66,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    TEST HELPERS                                          ///
@@ -102,8 +99,6 @@ bool close_enough(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MONOID NEWTYPES                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -119,7 +114,6 @@ bool tests_max_newtype();
 bool tests_newtype_default_constructibility();
 bool tests_newtype_constexpr_construction();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   MONOID PROTOCOL                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -132,7 +126,6 @@ bool tests_is_monoid_decay();
 bool tests_is_monoid_v();
 bool tests_monoid_concept();
 bool tests_monoid_implies_semigroup();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  INSTANCES  (semigroup + monoid)                       ///
@@ -149,7 +142,6 @@ bool tests_any_instance();
 bool tests_min_instance();
 bool tests_max_instance();
 bool tests_instance_is_specialized();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   GENERIC MONOID OPERATIONS                             ///
@@ -169,7 +161,6 @@ bool tests_fold_monoid_type_deduction();
 bool tests_fold_monoid_string_concat();
 
 bool test_parity_c_kernel();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -347,9 +338,7 @@ monoid_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_MONOID_TESTS_

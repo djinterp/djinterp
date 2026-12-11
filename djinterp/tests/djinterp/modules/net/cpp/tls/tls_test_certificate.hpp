@@ -59,5 +59,4 @@ NS_END  // internal
 NS_END  // testing
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_NET_TLS_TLS_TEST_CERTIFICATE_HPP

@@ -49,7 +49,6 @@
 #include "imgui_impl_dx11.h"   // the Direct3D 11 renderer backend
 #include "imgui_impl_win32.h"  // the Win32 platform backend
 
-
 // ImGui_ImplWin32_WndProcHandler
 //   function: the Win32 backend's message handler, which its header leaves to
 // the application to declare so as not to include <windows.h> itself.
@@ -60,7 +59,6 @@ IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
     WPARAM _wide,
     LPARAM _long
 );
-
 
 namespace vparse
 {
@@ -375,7 +373,6 @@ this_module()
 }
 
 }  // anonymous namespace
-
 
 /*
 host_name

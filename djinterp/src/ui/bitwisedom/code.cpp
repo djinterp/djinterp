@@ -354,7 +354,6 @@ void paint_line(
 
 }  // anonymous namespace
 
-
 void
 draw_code(
     model&       _model,

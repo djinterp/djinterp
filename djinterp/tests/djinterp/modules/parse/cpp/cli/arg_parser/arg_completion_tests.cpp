@@ -26,8 +26,8 @@
 #include "./arg_tests_support.hpp"  // run, steps, transcripts
 #include "../../../c/tests_section.h"                      // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 namespace
 {
@@ -39,6 +39,7 @@ using cli::testing::step_fn;
 using cli::testing::escape;
 using cli::testing::number;
 using cli::testing::steps_hold;
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -118,6 +119,7 @@ const cli::shell::value SHELL_LIST[] =
 // SHELL_COUNT
 //   constant: how many shells SHELL_LIST holds.
 const std::size_t SHELL_COUNT = sizeof(SHELL_LIST) / sizeof(SHELL_LIST[0]);
+
 
 //==============================================================================
 // 1.  THE MODULE'S OWN
@@ -442,6 +444,7 @@ const std::size_t FAILED_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 2.  SHELLS AND SCRIPTS
 //==============================================================================
@@ -493,6 +496,7 @@ bool d_tests_arg_cpp_completion_failed()
                       FAILED_COUNT,
                       FAILED);
 }
+
 
 //==============================================================================
 // 3.  THE SUITE

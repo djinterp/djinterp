@@ -63,10 +63,8 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -288,8 +286,6 @@ is_permutation(
                                  internal::is_permutation_eq());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_IS_PERMUTATION_HPP

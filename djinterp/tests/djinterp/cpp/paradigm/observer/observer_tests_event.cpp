@@ -31,7 +31,6 @@ namespace
     void add_pair(int _a, int _b) { g_sum += _a + _b; }
 }
 
-
 /*
 tests_event_default_state
   Verifies a default-constructed event.
@@ -309,7 +308,6 @@ bool tests_event_multi_arg()
 
     return (g_sum == 14);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

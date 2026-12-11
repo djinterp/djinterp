@@ -40,10 +40,8 @@ TABLE OF CONTENTS
 #include "../iterator/size.hpp"
 #include "./range.hpp"
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -91,11 +89,8 @@ RE_STD_CONSTEXPR bool sized_range_v = sized_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_SIZED_RANGE_HPP

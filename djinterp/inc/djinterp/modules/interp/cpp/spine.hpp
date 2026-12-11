@@ -134,7 +134,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_INTERP
 
-
 //   the spine introduces no new carrier: tokens are lexed into a
 // plain vector, the grammar is composed from parser/combinators.hpp, the
 // command term is a std::vector of invocations, and the interpreter folds
@@ -145,7 +144,6 @@ NS_INTERP
 //==============================================================================
 // 1.  STATUS CODES
 //==============================================================================
-
 
 // DCliStatus
 //   typedef: classifies the outcome of a CLI operation.  Mirrors
@@ -166,7 +164,6 @@ constexpr DCliStatus cli_status_user_base       = 64;
 //==============================================================================
 // 2.  ARGUMENT TOKEN MODEL
 //==============================================================================
-
 
 // DArgKind
 //   typedef: classifies a lexed argument token by its surface shape.
@@ -324,7 +321,6 @@ pipe_token()
 //==============================================================================
 // a line or an argument vector read into a token stream, Σ*
 
-
 // 3.1    Words
 //------------------------------------------------------------------------------
 /**
@@ -452,7 +448,6 @@ classify_word(
     // otherwise a plain word: the verb or an operand
     return word_token(_raw);
 }
-
 
 // 3.2    Lines and argument vectors
 //------------------------------------------------------------------------------
@@ -594,7 +589,6 @@ from_argv(
 //==============================================================================
 // 4.  PARSED OPTIONS
 //==============================================================================
-
 
 // DParsedOptions
 //   class: the plain runtime representation of one command's arguments -
@@ -750,7 +744,6 @@ private:
 // 5.  COMMAND TERM
 //==============================================================================
 
-
 // DCommandInvocation
 //   struct: one node of a parsed command term - a verb naming the
 // command plus the options and operands bound to it.  The concrete
@@ -786,7 +779,6 @@ typedef std::vector<DCommandInvocation> DCommandPipeline;
 //==============================================================================
 // a token stream parsed into a command term
 
-
 // 6.1    Token parsers
 //------------------------------------------------------------------------------
 /**
@@ -810,7 +802,6 @@ token_satisfy(
     return parse::satisfy<Predicate, DArgToken>(_predicate,
                                                 _label);
 }
-
 
 // 6.2    The command grammar
 //------------------------------------------------------------------------------
@@ -943,7 +934,6 @@ build_command_parser()
                         parse::eof<DArgToken>());
 }
 
-
 // 6.3    Parsing
 //------------------------------------------------------------------------------
 /**
@@ -1011,7 +1001,6 @@ parse_argv(
 //==============================================================================
 // 7.  COMMAND SPEC AND REGISTRY
 //==============================================================================
-
 
 // DCommandSpec
 //   class: a registered command - a name and the effect it performs.
@@ -1177,7 +1166,6 @@ private:
 //==============================================================================
 // a command term folded into a result<Value>
 
-
 /**
  * @brief Interprets a command term: the fold.
  *
@@ -1296,7 +1284,6 @@ evaluate_argv(
 // 9.  STRUCTURAL TRAITS
 //==============================================================================
 
-
 // is_command_spec
 //   trait: detects a command-spec-shaped type - a nested value_type plus
 // a name() face.
@@ -1313,7 +1300,6 @@ struct is_command_spec<Type, void_t<
     decltype(std::declval<const Type&>().name())
 >> : std::true_type
 {};
-
 
 // is_command_registry
 //   trait: detects a registry-shaped type - a nested spec_type plus a
@@ -1335,7 +1321,6 @@ struct is_command_registry<Type, void_t<
 >> : std::true_type
 {};
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 // is_command_spec_v
@@ -1350,7 +1335,6 @@ D_CONSTEXPR_INLINE_VAR bool is_command_registry_v =
     is_command_registry<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
@@ -1367,11 +1351,9 @@ concept command_registry_c = is_command_registry<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // interp
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_INTERP_SPINE_HPP

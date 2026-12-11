@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_override_keep_base
   keep_base: base wins everywhere, delta-only keys are discarded.
@@ -395,7 +394,6 @@ bool tests_override_primitive_shapes()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

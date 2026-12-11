@@ -39,5 +39,4 @@
                                     // variables
 #include "./mariadb_maintenance.h"  // analyze, optimize, check, checksum
 
-
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_H

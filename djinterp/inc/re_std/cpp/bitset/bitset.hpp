@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -100,7 +99,6 @@ TABLE OF CONTENTS
 #else
     #define RE_STD_INTERNAL_BITSET_THROW(EXC, MSG)   std::abort()
 #endif  // RE_STD_HAS_EXCEPTIONS
-
 
 namespace re_std
 {
@@ -498,11 +496,8 @@ operator^(const bitset<N>& _a, const bitset<N>& _b)
     bitset<N> _r(_a); _r ^= _b; return _r;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BITSET_BITSET_HPP

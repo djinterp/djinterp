@@ -14,6 +14,7 @@
 #include <cstdio>  // std::printf
 #include <string>  // std::string
 
+
 static int g_checks = 0, g_failed = 0;
 #define CHECK(c, what)                                                         \
     do                                                                         \

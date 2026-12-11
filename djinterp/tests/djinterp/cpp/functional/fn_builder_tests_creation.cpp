@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_creation()
 {
     bool verdict = true;
@@ -61,7 +60,6 @@ bool test_creation()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

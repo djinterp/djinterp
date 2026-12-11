@@ -98,13 +98,11 @@ std::FILE* d_tests_sa_fopen(
 #endif  // _MSC_VER
 }
 
-
 // ===========================================================================
 // 0.   STANDALONE HARNESS   (identical in shape to the sibling suites)
 // ===========================================================================
 
 #define D_TEST_DIR_MAX_ASSERTS 32
-
 
 struct dj_test_object
 {
@@ -115,7 +113,6 @@ struct dj_test_object
     size_t                 count;
     struct dj_test_object** elements;
 };
-
 
 static
 struct dj_test_object* d_test_object_new_leaf(
@@ -142,7 +139,6 @@ struct dj_test_object* d_test_object_new_leaf(
 
     return obj;
 }
-
 
 static
 struct dj_test_object* d_test_object_new_interior(
@@ -182,7 +178,6 @@ struct dj_test_object* d_test_object_new_interior(
     return obj;
 }
 
-
 static
 void d_test_object_free(
     struct dj_test_object* _obj
@@ -206,14 +201,12 @@ void d_test_object_free(
     return;
 }
 
-
 #define D_ASSERT_TRUE(_name, _cond, _msg)                                    \
     d_test_object_new_leaf(_name, _msg, (_cond))
 #define D_ASSERT_FALSE(_name, _cond, _msg)                                   \
     d_test_object_new_leaf(_name, _msg, !(_cond))
 #define D_ASSERT_EQUAL(_name, _a, _b, _msg)                                  \
     d_test_object_new_leaf(_name, _msg, (_a) == (_b))
-
 
 static
 struct dj_test_object* d_tests_dir_group(
@@ -240,13 +233,11 @@ struct dj_test_object* d_tests_dir_group(
     return group;
 }
 
-
 struct d_tests_dir_counter
 {
     size_t passed;
     size_t failed;
 };
-
 
 static
 void d_tests_dir_print(
@@ -296,7 +287,6 @@ void d_tests_dir_print(
 
     return;
 }
-
 
 // --- fixtures: a directory of known contents, built through the API ---
 
@@ -419,7 +409,6 @@ size_t d_tests_dir_find(
     return _n;
 }
 
-
 // ===========================================================================
 // I.   CONSTRUCTION / STATE
 // ===========================================================================
@@ -449,7 +438,6 @@ struct dj_test_object* d_tests_dir_construct(void)
 
     return d_tests_dir_group("construction / state", items, idx);
 }
-
 
 // ===========================================================================
 // II.  READ WALK
@@ -505,7 +493,6 @@ struct dj_test_object* d_tests_dir_read(void)
 
     return d_tests_dir_group("read walk", items, idx);
 }
-
 
 // ===========================================================================
 // III. RANGE-FOR
@@ -566,7 +553,6 @@ struct dj_test_object* d_tests_dir_rangefor(void)
     return d_tests_dir_group("range-for", items, idx);
 }
 
-
 // ===========================================================================
 // IV.  ENTRY
 // ===========================================================================
@@ -617,7 +603,6 @@ struct dj_test_object* d_tests_dir_entry(void)
     return d_tests_dir_group("entry", items, idx);
 }
 
-
 // ===========================================================================
 // V.   REWIND
 // ===========================================================================
@@ -661,7 +646,6 @@ struct dj_test_object* d_tests_dir_rewind(void)
 
     return d_tests_dir_group("rewind", items, idx);
 }
-
 
 // ===========================================================================
 // VI.  CREATE / REMOVE
@@ -726,7 +710,6 @@ struct dj_test_object* d_tests_dir_create_remove(void)
     return d_tests_dir_group("create / remove", items, idx);
 }
 
-
 // ===========================================================================
 // VII. FAILURE
 // ===========================================================================
@@ -765,7 +748,6 @@ struct dj_test_object* d_tests_dir_failure(void)
 
     return d_tests_dir_group("failure", items, idx);
 }
-
 
 // ===========================================================================
 // VIII. OWNERSHIP
@@ -831,7 +813,6 @@ struct dj_test_object* d_tests_dir_ownership(void)
                idx);
 }
 
-
 // ===========================================================================
 //      MASTER RUNNER
 // ===========================================================================
@@ -854,7 +835,6 @@ struct dj_test_object* d_tests_dir_all(void)
 
     return d_tests_dir_group("djinterp::directory (a walkable handle)", items, idx);
 }
-
 
 int main(void)
 {

@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/bounded_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -45,7 +44,6 @@ NS_DJINTERP
 //  CAPACITY  (kappa < infinity?)
 // ==========================================================================
 
-
 // bounded_container
 //   concept: kappa < infinity - the container's total size is capped by its
 // type. Positive evidence only: a fixed extent, a tuple_size, static interval
@@ -54,7 +52,6 @@ template<typename Type>
 concept bounded_container =
     is_bounded_container_v<clean_t<Type>>;
 
-
 // unbounded_container
 //   concept: kappa = infinity - it looks like a container (it has size()) and
 // shows no capacity-bounding evidence at all.
@@ -62,11 +59,9 @@ template<typename Type>
 concept unbounded_container =
     is_unbounded_container_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  DOMAIN  (an orthogonal sub-axis)
 // ==========================================================================
-
 
 // domain_bounded_container
 //   concept: every element value lies in a closed interval I = [x,y,z].
@@ -75,11 +70,9 @@ template<typename Type>
 concept domain_bounded_container =
     is_domain_bounded_container_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  SIGNALS  (for constraining on the evidence, not the verdict)
 // ==========================================================================
-
 
 // fixed_extent_container
 //   concept: carries a static `extent` - the compile-time fixed-capacity
@@ -88,14 +81,12 @@ template<typename Type>
 concept fixed_extent_container =
     has_fixed_extent_signal_v<clean_t<Type>>;
 
-
 // growable_container
 //   concept: exposes reserve(n) - the ANTI-signal that disqualifies a
 // capacity() from meaning a FIXED capacity.
 template<typename Type>
 concept growable_container =
     has_reserve_signal_v<clean_t<Type>>;
-
 
 // sized_container
 //   concept: exposes size(). The weakest 'is a container at all' guard, and
@@ -105,7 +96,6 @@ concept sized_container =
     has_size_signal_v<clean_t<Type>>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

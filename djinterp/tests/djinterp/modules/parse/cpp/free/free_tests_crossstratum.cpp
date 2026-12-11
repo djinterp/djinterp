@@ -25,7 +25,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 namespace dp = ::djinterp::parse;
 
-
 /*
 tests_ap_to_sel_preserves
   Tests the following:
@@ -148,7 +147,6 @@ bool tests_ap_to_monad_equals_composition()
              (run_pos(direct, "abc") == run_pos(viaSel, "abc")) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -179,7 +177,6 @@ dt::DBlockSpec free_crossstratum_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

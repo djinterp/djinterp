@@ -84,8 +84,6 @@ struct is_array<Type[N]> : true_type
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_ARRAY_HPP

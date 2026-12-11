@@ -60,6 +60,7 @@ TABLE OF CONTENTS
                                         // d_internal_math_log_pure_dbl
 #include "../core/math_common.h"        // D_MATH_FN_RT
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -80,7 +81,6 @@ TABLE OF CONTENTS
 // not, a target that rounds otherwise. So a program that depends on the same
 // bits calls d_math_self_test once, at start-up, in each translation unit
 // whose build may differ, and stops where it is not 0.
-
 
 // 1.1    Whether formulas fuse
 //------------------------------------------------------------------------------
@@ -105,7 +105,6 @@ d_math_formulas_fuse(void)
 
     return d != 0.0;
 }
-
 
 // 1.2    The self-test
 //------------------------------------------------------------------------------

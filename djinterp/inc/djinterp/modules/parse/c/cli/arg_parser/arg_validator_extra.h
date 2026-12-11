@@ -105,7 +105,6 @@ TABLE OF CONTENTS
 // 1.  CHECKS
 //==============================================================================
 
-
 D_EXTERN_C_BEGIN
 
 // 1.1    Types
@@ -250,7 +249,6 @@ D_EXTERN_C_END
 // CLI11's IsMember, Transformer and CheckedTransformer. Each copies the text
 // it is given, so neither the array nor its strings need outlive the call.
 
-
 // 2.1    Filters
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -313,7 +311,6 @@ struct dj_arg_mapping
     const char* from;
     const char* to;
 };
-
 
 D_EXTERN_C_BEGIN
 
@@ -423,7 +420,6 @@ D_EXTERN_C_END
 // 3.  NUMBERS WITH UNITS
 //==============================================================================
 
-
 // 3.1    Unit options
 //------------------------------------------------------------------------------
 //   constant: CLI11's AsNumberWithUnit::Options, combined with `|`.
@@ -453,7 +449,6 @@ D_EXTERN_C_END
 //   constant: CLI11's DEFAULT, case-insensitive units that may be omitted.
 #define D_ARG_UNIT_DEFAULT          (D_ARG_UNIT_CASE_INSENSITIVE |            \
                                      D_ARG_UNIT_OPTIONAL)
-
 
 D_EXTERN_C_BEGIN
 
@@ -533,7 +528,6 @@ d_arg_validator_as_size_value(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 

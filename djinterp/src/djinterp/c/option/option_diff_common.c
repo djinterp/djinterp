@@ -28,7 +28,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint64_t, UINT32_MAX
 
-
 // dj_internal_option_diff_sink
 //   struct: where an enumeration writes - keys or verdict entries, the
 // capacity, and how many have been produced so far, counted past the

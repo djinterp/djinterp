@@ -38,7 +38,6 @@ namespace
 }
 #endif
 
-
 /*
 tests_variant_bus_subscribe_publish
   Verifies a single-type subscription fires only for its alternative.
@@ -214,7 +213,6 @@ bool tests_variant_bus_clear()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

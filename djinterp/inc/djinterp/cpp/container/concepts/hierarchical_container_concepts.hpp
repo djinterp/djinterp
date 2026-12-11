@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/hierarchical_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,13 +46,11 @@ NS_DJINTERP
 //  NESTING
 // ==========================================================================
 
-
 // ContainerShaped
 //   concept: quacks like a container - a value_type and a const size(). The
 // recursion guard the whole structure axis rests on.
 template<typename Type>
 concept ContainerShaped = is_container_shape_v<Type>;
-
 
 // HierarchicalContainer
 //   concept: it NESTS: T = tau + F[T] with the node summand present, depth >=
@@ -62,14 +59,12 @@ concept ContainerShaped = is_container_shape_v<Type>;
 template<typename Type>
 concept HierarchicalContainer = is_hierarchical_container_v<Type>;
 
-
 // DeclaresNodeSummand
 //   concept: advertises F[T] directly - a node_type that is itself
 // container-shaped. The STRONG signal: it decides outright, and a flat tag
 // cannot override it. One does not un-nest a declared node summand.
 template<typename Type>
 concept DeclaresNodeSummand = has_node_summand_v<Type>;
-
 
 // DeclaresStructureCategory
 //   concept: carries the opt-in flat / hierarchical tag. The way to assert
@@ -79,7 +74,6 @@ template<typename Type>
 concept DeclaresStructureCategory = has_structure_category_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

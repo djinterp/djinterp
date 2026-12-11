@@ -94,7 +94,6 @@ D_EXTERN_C_BEGIN
 // The compiled-pattern handle, the status enumeration returned by compilation,
 // and the structure describing a located match.
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -164,7 +163,6 @@ struct dj_regex_match
 // Compilation is separate from matching so that a pattern used in a loop is
 // translated once.  Every matching entry point takes an explicit length, so
 // subjects may contain embedded NUL bytes.
-
 
 // 2.1    Compilation
 //------------------------------------------------------------------------------
@@ -317,8 +315,6 @@ size_t d_regex_program_size(
     const struct dj_regex* _regex
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_DREGEX_H

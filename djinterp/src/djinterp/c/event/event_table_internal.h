@@ -77,5 +77,4 @@ d_internal_event_table_dispatch_end(
     bool                   _outermost
 );
 
-
 #endif  // DJINTERP_C_EVENT_EVENT_TABLE_INTERNAL_H

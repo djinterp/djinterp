@@ -37,8 +37,8 @@
 #include "../db_internal.h"       // the names builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1411,6 +1411,7 @@ int d_mongodb_describe_indexes(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

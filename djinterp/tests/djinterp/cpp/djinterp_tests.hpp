@@ -57,7 +57,6 @@
     }                                                                         \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -121,7 +120,6 @@ struct throwing_move
         return *this;
     }
 };
-
 
 // ===========================================================================
 //   test declarations (grouped by the section of djinterp.hpp they cover)
@@ -191,7 +189,6 @@ bool tests_resolve_self_limitations();
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 // ===========================================================================
 //   the spec (DTEST_SPEC_MODE only)
@@ -392,6 +389,5 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // DTEST_SPEC_MODE
-
 
 #endif  // DJINTERP_TESTS_

@@ -31,9 +31,9 @@
 // djinterp
 #include "test_context_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_builder_at_run
 //   at_run carries only the run pointer; the three deeper parts are null and
@@ -336,7 +336,6 @@ bool tests_builder_focus_depth_invariant()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

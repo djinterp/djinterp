@@ -18,7 +18,6 @@
 // std
 #include <stdio.h>  // printf
 
-
 #ifdef D_DEBUG
     /*
     print_compiler_info
@@ -129,7 +128,6 @@
         #if __cplusplus >= 201103L
             // std
             #include <type_traits>  // the traits a version check may test
-
 
             // D_ENV_COMPILER_STATIC_ASSERT
             //   macro: stops the build, with message where it can say one, when

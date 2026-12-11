@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -86,7 +85,6 @@ struct dj_audit_claim
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Verification
 //------------------------------------------------------------------------------
 bool d_audit_verify(
@@ -95,6 +93,5 @@ bool d_audit_verify(
     const struct dj_audit_claim* _claim,
     const char**                 _out_reason
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DAUDIT_H

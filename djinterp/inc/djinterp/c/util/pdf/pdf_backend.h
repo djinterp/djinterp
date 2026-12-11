@@ -141,7 +141,6 @@ enum dj_pdf_backend_kind
 // 1.  CAPABILITIES
 //==============================================================================
 
-
 /**
  * @brief The capabilities a backend reports by default: text only.
  *
@@ -178,7 +177,6 @@ d_pdf_capabilities_supports_all(
 //==============================================================================
 // 2.  BACKEND TAXONOMY
 //==============================================================================
-
 
 /**
  * @brief A backend's display name.
@@ -217,7 +215,6 @@ d_pdf_backend_preferred(void);
 // 3.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(D_PDF_BACKEND_BUILTIN == 0,
                 "the builtin backend must be the zero selector - a zeroed "
                 "kind is the always-available one");
@@ -232,6 +229,5 @@ D_STATIC_ASSERT(sizeof(struct dj_pdf_capabilities) ==
                 "D_PDF_CAPABILITY_COUNT no longer describes it");
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_BACKEND_H

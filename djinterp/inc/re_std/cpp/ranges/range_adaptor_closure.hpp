@@ -110,7 +110,6 @@ public:
 
 }  // internal
 
-
 // is_range_adaptor_closure
 //   trait: true when T (after decay) publicly inherits from
 // range_adaptor_closure<decay_t<T>>.
@@ -118,7 +117,6 @@ template<typename T>
 struct is_range_adaptor_closure
     : integral_constant<bool, internal::is_rac_helper<T>::value>
 {};
-
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
@@ -148,7 +146,6 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
     C1 first;
     C2 second;
 
-
     RE_STD_CONSTEXPR
     pipe_composition()
         : first(),
@@ -163,7 +160,6 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
         : first(static_cast<C1&&>(_c1)),
           second(static_cast<C2&&>(_c2))
     {}
-
 
     // operator()
     //   function: applies first then second. Trailing return type
@@ -205,7 +201,6 @@ operator|(
     return static_cast<RHS&&>(_rhs)(static_cast<LHS&&>(_lhs));
 }
 
-
 // operator| (closure | closure)
 //   function: when both sides are closures, build a
 // pipe_composition that applies the LHS first and the RHS second
@@ -231,11 +226,8 @@ operator|(
     );
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_RANGE_ADAPTOR_CLOSURE_HPP

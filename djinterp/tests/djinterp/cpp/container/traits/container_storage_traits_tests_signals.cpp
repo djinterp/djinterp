@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_has_static_storage_signal
 //   an inline compile-time-fixed aggregate: a bounded C array, extent OR
 // tuple_size.
@@ -64,7 +63,6 @@ bool tests_has_static_storage_signal()
     return _stg_ok;
 }
 
-
 // tests_has_dynamic_storage_signal
 //   out-of-line storage: an allocator_type OR a reserve().
 bool tests_has_dynamic_storage_signal()
@@ -95,7 +93,6 @@ bool tests_has_dynamic_storage_signal()
 
     return _stg_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

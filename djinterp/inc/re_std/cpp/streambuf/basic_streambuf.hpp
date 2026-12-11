@@ -69,6 +69,7 @@
 #include "../ios/stream_types.hpp"
 #include "../string_view/char_traits.hpp"
 
+
 namespace re_std
 {
 
@@ -314,6 +315,5 @@ typedef basic_streambuf<wchar_t> wstreambuf;
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP

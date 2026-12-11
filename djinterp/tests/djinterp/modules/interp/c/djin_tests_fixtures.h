@@ -55,5 +55,4 @@ d_tests_djin_frame_make(
     uint32_t                        _count
 );
 
-
 #endif  // DJINTERP_TESTS_INTERP_DJIN_TESTS_FIXTURES_H

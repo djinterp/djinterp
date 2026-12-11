@@ -108,7 +108,6 @@ struct dj_internal_source
     size_t  file_count;
 };
 
-
 /*
 d_internal_slurp
   Reads a whole file into memory; "-" is standard input, as POSIX has it for
@@ -183,7 +182,6 @@ char* d_internal_slurp(
     return buffer;
 }
 
-
 /*
 d_internal_push_text
   Appends a borrowed string to a growing list.  The lists here hold a handful
@@ -220,7 +218,6 @@ bool d_internal_push_text(
     return true;
 }
 
-
 /*
 d_internal_story_make, d_internal_story_install, d_internal_story_release
   The storyline extension, with every driver this build has.
@@ -242,7 +239,6 @@ void* d_internal_story_make(void)
     return host;
 }
 
-
 static
 bool d_internal_story_install(
     void*                 _state,
@@ -251,7 +247,6 @@ bool d_internal_story_install(
 {
     return d_host_story_install(_state, _interp);
 }
-
 
 static
 void d_internal_story_release(
@@ -263,7 +258,6 @@ void d_internal_story_release(
     return;
 }
 
-
 /*
 d_internal_cmake_make, d_internal_cmake_install, d_internal_cmake_release
   The CMake extension.
@@ -274,7 +268,6 @@ void* d_internal_cmake_make(void)
     return d_host_cmake_new();
 }
 
-
 static
 bool d_internal_cmake_install(
     void*                 _state,
@@ -283,7 +276,6 @@ bool d_internal_cmake_install(
 {
     return d_host_cmake_install(_state, _interp);
 }
-
 
 static
 void d_internal_cmake_release(
@@ -295,7 +287,6 @@ void d_internal_cmake_release(
     return;
 }
 
-
 /*
 d_internal_ninja_make, d_internal_ninja_install, d_internal_ninja_release
   The Ninja extension: Ninja's files, and builds loaded as ninja loads them.
@@ -306,7 +297,6 @@ void* d_internal_ninja_make(void)
     return d_host_ninja_new();
 }
 
-
 static
 bool d_internal_ninja_install(
     void*                 _state,
@@ -315,7 +305,6 @@ bool d_internal_ninja_install(
 {
     return d_host_ninja_install(_state, _interp);
 }
-
 
 static
 void d_internal_ninja_release(
@@ -327,7 +316,6 @@ void d_internal_ninja_release(
     return;
 }
 
-
 /*
 d_internal_msvs_make, d_internal_msvs_install, d_internal_msvs_release
   The Visual Studio extension, both its parts.
@@ -338,7 +326,6 @@ void* d_internal_msvs_make(void)
     return d_host_msvs_new();
 }
 
-
 static
 bool d_internal_msvs_install(
     void*                 _state,
@@ -347,7 +334,6 @@ bool d_internal_msvs_install(
 {
     return d_host_msvs_install(_state, _interp);
 }
-
 
 static
 void d_internal_msvs_release(
@@ -359,7 +345,6 @@ void d_internal_msvs_release(
     return;
 }
 
-
 /*
 d_internal_sln_make, d_internal_sln_install, d_internal_sln_release
   The solutions part alone.
@@ -370,7 +355,6 @@ void* d_internal_sln_make(void)
     return d_host_sln_new();
 }
 
-
 static
 bool d_internal_sln_install(
     void*                 _state,
@@ -379,7 +363,6 @@ bool d_internal_sln_install(
 {
     return d_host_sln_install(_state, _interp);
 }
-
 
 static
 void d_internal_sln_release(
@@ -390,7 +373,6 @@ void d_internal_sln_release(
 
     return;
 }
-
 
 /*
 d_internal_vcxproj_make, d_internal_vcxproj_install,
@@ -403,7 +385,6 @@ void* d_internal_vcxproj_make(void)
     return d_host_vcxproj_new();
 }
 
-
 static
 bool d_internal_vcxproj_install(
     void*                 _state,
@@ -412,7 +393,6 @@ bool d_internal_vcxproj_install(
 {
     return d_host_vcxproj_install(_state, _interp);
 }
-
 
 static
 void d_internal_vcxproj_release(
@@ -424,7 +404,6 @@ void d_internal_vcxproj_release(
     return;
 }
 
-
 /*
 d_internal_wiki_make, d_internal_wiki_install, d_internal_wiki_release
   The wiki extension: a wiki's pages.
@@ -435,7 +414,6 @@ void* d_internal_wiki_make(void)
     return d_host_wiki_new();
 }
 
-
 static
 bool d_internal_wiki_install(
     void*                 _state,
@@ -444,7 +422,6 @@ bool d_internal_wiki_install(
 {
     return d_host_wiki_install(_state, _interp);
 }
-
 
 static
 void d_internal_wiki_release(
@@ -456,7 +433,6 @@ void d_internal_wiki_release(
     return;
 }
 
-
 /*
 d_internal_git_make, d_internal_git_install, d_internal_git_release
   The git extension: git's own files, and a repository.
@@ -467,7 +443,6 @@ void* d_internal_git_make(void)
     return d_host_git_new();
 }
 
-
 static
 bool d_internal_git_install(
     void*                 _state,
@@ -476,7 +451,6 @@ bool d_internal_git_install(
 {
     return d_host_git_install(_state, _interp);
 }
-
 
 static
 void d_internal_git_release(
@@ -487,7 +461,6 @@ void d_internal_git_release(
 
     return;
 }
-
 
 /*
 d_internal_extension_named
@@ -531,7 +504,6 @@ const struct dj_internal_extension* d_internal_extension_named(
 
     return NULL;
 }
-
 
 /*
 d_internal_take_options
@@ -732,7 +704,6 @@ int d_internal_take_options(
     return status;
 }
 
-
 /*
 d_internal_read_files
   Concatenates the -f files into one program, a newline between each pair so
@@ -822,7 +793,6 @@ bool d_internal_read_files(
     return true;
 }
 
-
 /*
 d_internal_report_parse_error
   Prints a parse diagnostic.  With several -f files, its line is a line of
@@ -875,7 +845,6 @@ void d_internal_report_parse_error(
 
     return;
 }
-
 
 /*
 d_internal_apply_assignments
@@ -941,7 +910,6 @@ bool d_internal_apply_assignments(
 
     return true;
 }
-
 
 /*
 d_internal_install
@@ -1020,7 +988,6 @@ bool d_internal_install(
     return true;
 }
 
-
 /*
 d_internal_explain
   Says what the program does, and runs nothing: its storyboard as text, or
@@ -1068,7 +1035,6 @@ int d_internal_explain(
 
     return status;
 }
-
 
 /*
 d_internal_run
@@ -1180,7 +1146,6 @@ int d_internal_run(
 
     return status;
 }
-
 
 /*
 main

@@ -92,7 +92,6 @@ TABLE OF CONTENTS
 // 1.  DEFAULT VALUES
 //==============================================================================
 
-
 // D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH
 //   constant: a new template's limit on nested expansion, shared by every way
 // of nesting - template, function and list bindings - where each level of a
@@ -125,7 +124,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ENUMERATIONS
 //==============================================================================
-
 
 // dj_text_template_binding_type
 //   enum: the type of value a binding maps to.
@@ -177,7 +175,6 @@ enum dj_text_template_error
 // 3.  FUNCTION TYPES
 //==============================================================================
 
-
 // dj_text_template_fn
 //   function pointer: a user-supplied callback invoked at render time for
 // function bindings. The function receives an opaque context pointer and must
@@ -198,7 +195,6 @@ typedef enum dj_text_template_error(*dj_text_template_fn)(void*  _context,
 // and a struct first named inside a parameter list has prototype scope -
 // it would be a different type from the struct defined further down.
 struct dj_text_template;
-
 
 // dj_text_template_list_fn
 //   function pointer: a per-item callback invoked during list binding
@@ -235,7 +231,6 @@ typedef bool (*dj_text_template_list_fn)(size_t                  _index,
 //==============================================================================
 // 4.  STRUCTURES
 //==============================================================================
-
 
 // dj_text_template_marker_config
 //   struct: configuration for the prefix and suffix marker strings used to
@@ -299,7 +294,6 @@ struct dj_text_template_list_options
     // numbering which is typical for display purposes
     bool        number_from_zero;
 };
-
 
 // dj_text_template_binding
 //   struct: a single binding that associates a key name with a string value,
@@ -410,7 +404,6 @@ struct dj_text_template
 // 5.  TEMPLATE LIFECYCLE
 //==============================================================================
 
-
 /**
  * @brief Allocate and initialize a new template with default markers ("%"/"%"
  *        from D_TEXT_TEMPLATE_DEFAULT_PREFIX/SUFFIX), an empty binding array of
@@ -470,7 +463,6 @@ d_text_template_clear(
 // 6.  MARKER CONFIGURATION
 //==============================================================================
 
-
 /**
  * @brief Sets the prefix and suffix marker strings for a template. Frees the
  *        old marker strings and duplicates the new ones via d_strdup from
@@ -515,7 +507,6 @@ d_text_template_get_suffix(
 // 7.  NESTING DEPTH CONFIGURATION
 //==============================================================================
 
-
 /**
  * @brief Sets the maximum recursion depth for nested template expansion. This
  *        limit applies to all nesting mechanisms: nested template bindings,
@@ -547,7 +538,6 @@ d_text_template_get_max_depth(
 //==============================================================================
 // 8.  BINDING MANAGEMENT
 //==============================================================================
-
 
 /**
  * @brief Bind a key to a string value. Both key and value are duplicated via
@@ -719,7 +709,6 @@ d_text_template_binding_count(
 // 9.  RENDERING
 //==============================================================================
 
-
 /**
  * @brief Renders a template by replacing all marker-delimited keys in the
  *        format string with their bound values. Nested template bindings are
@@ -778,7 +767,6 @@ d_text_template_render_length(
 // 10.  KEY WRAPPING UTILITY
 //==============================================================================
 
-
 /**
  * @brief Scans the input string for occurrences of any bound key name (without
  *        markers) and wraps each match with the template's prefix and suffix
@@ -820,7 +808,6 @@ d_text_template_wrap_keys_alloc(
 // 11.  UTILITY FUNCTIONS
 //==============================================================================
 
-
 /**
  * @brief Returns a human-readable string describing the given error code.
  *
@@ -831,6 +818,5 @@ const char*
 d_text_template_error_string(
     enum dj_text_template_error _error
 );
-
 
 #endif  // DJINTERP_C_TEXT_TEMPLATE_H

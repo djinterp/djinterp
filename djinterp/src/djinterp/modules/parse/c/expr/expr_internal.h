@@ -38,7 +38,6 @@ TABLE OF CONTENTS
 // 1.  THE SHARED RULE
 //==============================================================================
 
-
 // 1.1    Frame kinds
 //------------------------------------------------------------------------------
 // what an open operator is to the parser: a prefix operator; an infix one; a
@@ -63,7 +62,6 @@ TABLE OF CONTENTS
 //   constant: a mixfix operator past its last part, awaiting its tail.
 #define D_INTERNAL_EXPR_FRAME_TAIL      6u
 
-
 // 1.2    Decisions
 //------------------------------------------------------------------------------
 // what an arriving operator does with the open one below it: reduces it
@@ -82,7 +80,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_EXPR_NONASSOC
 //   constant: the two meet as a refused non-associative pair.
 #define D_INTERNAL_EXPR_NONASSOC        4
-
 
 // 1.3    d_internal_expr_decide
 //------------------------------------------------------------------------------
@@ -108,6 +105,5 @@ d_internal_expr_decide(
     const struct dj_parse_expr_op* _op,
     bool                           _postfix
 );
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_EXPR_INTERNAL_H

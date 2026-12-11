@@ -384,6 +384,5 @@ bool tests_state_defaults_to_the_default_policy()
     return defaulted;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

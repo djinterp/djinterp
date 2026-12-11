@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's primitives this module waits with, named in this
@@ -1001,7 +1000,6 @@ private:
     DPortableCondvar<DExclusiveLockPolicy> m_cv_go;     // the workers
 };
 
-
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -1197,7 +1195,6 @@ private:
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // test
 NS_END  // djinterp

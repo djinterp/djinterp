@@ -100,7 +100,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -158,7 +157,6 @@ bool wo_check_failed(
         D_WO_CHECK(TRAIT<const TYPE&>::value         == (EXPECT));            \
         D_WO_CHECK(TRAIT<TYPE&&>::value              == (EXPECT));            \
     } while (0)
-
 
 // ===========================================================================
 // II.  CAPABILITY-CORNER FIXTURES
@@ -318,7 +316,6 @@ struct DWoInert
     int unrelated;
 };
 
-
 // ===========================================================================
 // III. METADATA FIXTURES
 // ===========================================================================
@@ -370,7 +367,6 @@ struct DWoSinkWithObserver
     const int& front() const;
 };
 
-
 // ===========================================================================
 // IV.  OVERLAY FIXTURES
 // ===========================================================================
@@ -416,7 +412,6 @@ private:
     underlying m_data;
 };
 
-
 // ===========================================================================
 // V.   STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -432,8 +427,6 @@ using DWoSet    = std::set<int>;
 using DWoMap    = std::map<int, int>;
 using DWoPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VI.  TEST DECLARATIONS
@@ -455,7 +448,6 @@ bool tests_write_only_lattice_exclusivity();
 bool tests_write_only_is_not_complement();
 bool tests_write_only_orthogonal_to_mutability();
 bool tests_write_only_tag_agreement();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -536,9 +528,7 @@ write_only_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_

@@ -382,5 +382,4 @@ void draw_code(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_ELEMENTS_HPP

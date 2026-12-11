@@ -24,7 +24,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // the fields
 SAME(WIN_HR_SEVERITY, (unsigned long)SEVERITY_ERROR << 31);
 SAME(WIN_HR_NTSTATUS, FACILITY_NT_BIT);

@@ -198,7 +198,6 @@ TABLE OF CONTENTS
 // 1.  VOCABULARY
 //==============================================================================
 
-
 // 1.1    Command flags
 //------------------------------------------------------------------------------
 //   constant: the switches of dj_arg_command's `flags`, CLI11's App booleans.
@@ -365,7 +364,6 @@ typedef int (*dj_arg_group_visit_fn)(struct dj_pack_text _group,
 // 2.  RECORDS
 //==============================================================================
 
-
 // 2.1    The command
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -444,8 +442,8 @@ struct dj_arg_command
     uint32_t                      flags;
 };
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 3.  OPTIONS
@@ -461,7 +459,6 @@ D_EXTERN_C_BEGIN
 // record it is given to can own what the function needs; the calls taking
 // one beside a command, names and a description have six parameters for
 // that reason, one past the style guide's five.
-
 
 // 3.1    Adding options
 //------------------------------------------------------------------------------
@@ -885,7 +882,6 @@ d_arg_command_remove_option(
 // 4.  SUBCOMMANDS AND GROUPS
 //==============================================================================
 
-
 // 4.1    Adding
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1106,7 +1102,6 @@ d_arg_command_remove_subcommand(
 // a copy could not be made, or the construction error CLI11 would throw,
 // recorded in the parser; NULL commands are ignored with
 // D_ARG_ERROR_BAD_ARGUMENT, unrecorded.
-
 
 // 5.1    Names and text
 //------------------------------------------------------------------------------
@@ -2150,7 +2145,6 @@ d_arg_option_defaults_set_delimiter(
 // 6.  QUERIES
 //==============================================================================
 
-
 // 6.1    Fields
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -2518,7 +2512,6 @@ d_arg_command_version(
 // 7.  UTILITIES
 //==============================================================================
 
-
 // 7.1    Triggers
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -2687,6 +2680,5 @@ d_arg_command_clear(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMMAND_H

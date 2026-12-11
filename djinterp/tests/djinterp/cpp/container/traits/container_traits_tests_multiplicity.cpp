@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_enforces_uniqueness
 //   key_type present, mapped_type absent.
 bool tests_enforces_uniqueness()
@@ -48,7 +47,6 @@ bool tests_enforces_uniqueness()
 
     return _ct_ok;
 }
-
 
 // tests_allows_duplicates
 //   the exact negation of enforces_uniqueness.
@@ -74,7 +72,6 @@ bool tests_allows_duplicates()
     return _ct_ok;
 }
 
-
 // tests_has_bounded_multiplicity
 //   a valid multiplicity_interval OR a multiplicity_min/max accessor pair.
 bool tests_has_bounded_multiplicity()
@@ -93,7 +90,6 @@ bool tests_has_bounded_multiplicity()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

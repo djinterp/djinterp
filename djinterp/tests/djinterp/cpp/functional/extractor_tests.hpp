@@ -90,7 +90,6 @@ IV.   SPEC PROVIDER                        (DTEST_SPEC_MODE: extractor_spec)
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -108,14 +107,12 @@ IV.   SPEC PROVIDER                        (DTEST_SPEC_MODE: extractor_spec)
         }                                                                     \
     } while (0)
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 // person
 //   struct: primary source fixture. Three int features so extractors,
@@ -127,7 +124,6 @@ struct DPerson
     int age;
     int dept;
 };
-
 
 // get_id / get_age / get_dept
 //   structs: key functors extracting each person feature. Named (not
@@ -162,7 +158,6 @@ struct get_dept
     }
 };
 
-
 // is_adult
 //   struct: predicate on an extracted age (value-side gate for filtered).
 struct is_adult
@@ -174,7 +169,6 @@ struct is_adult
         return (_age >= 18);
     }
 };
-
 
 // dept_nonzero
 //   struct: predicate on a source person (source-side gate for guarded).
@@ -188,7 +182,6 @@ struct dept_nonzero
     }
 };
 
-
 // times_two
 //   struct: post-transform on an extracted int (for mapped / then_extract).
 struct times_two
@@ -201,7 +194,6 @@ struct times_two
     }
 };
 
-
 // age_of
 //   function: free-function key extractor, used to confirm from_function
 // accepts a plain function (pointer) as readily as a functor.
@@ -212,7 +204,6 @@ int age_of(
 {
     return _p.age;
 }
-
 
 // checked_age
 //   struct: an extractor that throws on a sentinel source. Used to exercise
@@ -231,7 +222,6 @@ struct checked_age
         return _p.age;
     }
 };
-
 
 // make_people
 //   function: builds a small, deterministic sample container shared by the
@@ -253,7 +243,6 @@ std::vector<DPerson> make_people()
     people.push_back(d);
     return people;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                        ///
@@ -311,7 +300,6 @@ bool test_traits_is_maybe_extractor();
 bool test_traits_value_aliases();
 bool test_traits_concepts();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -323,7 +311,6 @@ bool run_drivers_tests();
 bool run_traits_tests();
 
 bool test_parity_c_kernel();
-
 
 // run_all_extractor_tests
 //   function: drives every section runner. Returns true only when all
@@ -338,7 +325,6 @@ bool run_all_extractor_tests()
              run_drivers_tests()     &&
              run_traits_tests() );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
@@ -439,9 +425,7 @@ dt::DModuleSpec extractor_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_EXTRACTOR_

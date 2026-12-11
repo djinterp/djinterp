@@ -280,6 +280,7 @@ void d_tests_postgres_expect_result(
 #define D_TESTS_POSTGRES_OK(_db, _call)                                       \
     D_TESTS_POSTGRES_RESULT((_db), (_call), 0)
 
+
 //==============================================================================
 // FIXTURES
 //==============================================================================
@@ -1014,6 +1015,7 @@ int d_tests_postgres_function(
                            "LANGUAGE plpgsql AS 'BEGIN RETURN NEW; END'");
 }
 
+
 //==============================================================================
 // db_common.h
 //==============================================================================
@@ -1059,6 +1061,7 @@ void d_tests_postgres_db_common(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_common.h
@@ -1619,6 +1622,7 @@ void d_tests_postgres_own_results(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_connection.h
@@ -2326,6 +2330,7 @@ void d_tests_postgres_lost_connections(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_connection.h: without blocking
@@ -3164,6 +3169,7 @@ void d_tests_postgres_cancels(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_query.h
@@ -4316,6 +4322,7 @@ void d_tests_postgres_query_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_statement.h
 //==============================================================================
@@ -5433,6 +5440,7 @@ void d_tests_postgres_large_objects(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_database.h
 //==============================================================================
@@ -5994,6 +6002,7 @@ void d_tests_postgres_database_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: tables
 //==============================================================================
@@ -6471,6 +6480,7 @@ void d_tests_postgres_creation_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: described columns
 //==============================================================================
@@ -6670,7 +6680,6 @@ void d_tests_postgres_described_keys(void)
     D_TESTS_POSTGRES_CHECK( (region) && (region->primary_key == 2) );
     d_db_column_list_free(&columns);
     D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "c_pkey"));
-
 
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
@@ -6956,6 +6965,7 @@ void d_tests_postgres_default_values(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: columns
 //==============================================================================
@@ -7234,6 +7244,7 @@ void d_tests_postgres_column_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: indexes
 //==============================================================================
@@ -7442,6 +7453,7 @@ void d_tests_postgres_index_changes(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: views
 //==============================================================================
@@ -7619,6 +7631,7 @@ void d_tests_postgres_view_changes(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_schema.h: triggers
 //==============================================================================
@@ -7753,6 +7766,7 @@ void d_tests_postgres_trigger_changes(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_schema.h: sequences
@@ -8008,6 +8022,7 @@ void d_tests_postgres_object_arguments(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_transaction.h
@@ -8368,6 +8383,7 @@ void d_tests_postgres_transactional_ddl(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_settings.h
 //==============================================================================
@@ -8657,6 +8673,7 @@ void d_tests_postgres_parameters(void)
     return;
 }
 
+
 //==============================================================================
 // postgres_maintenance.h
 //==============================================================================
@@ -8870,6 +8887,7 @@ void d_tests_postgres_upkeep_arguments(void)
 
     return;
 }
+
 
 //==============================================================================
 // postgres_protocol.h
@@ -9744,6 +9762,7 @@ void d_tests_postgres_pipelines(void)
 
     return;
 }
+
 
 //==============================================================================
 // RUN
@@ -10714,7 +10733,6 @@ void d_tests_postgres_statements_without_blocking(void)
 
     return;
 }
-
 
 // d_tests_postgres_all
 //   table: every test, in the headers' order.

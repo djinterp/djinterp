@@ -28,7 +28,6 @@ namespace
     typedef std::vector<DMemento<int> > int_history;
 }
 
-
 /*
 tests_unlimited_history
   Verifies unlimited_history retains everything.
@@ -126,7 +125,6 @@ bool tests_coalescing_history_distinct()
 
     return DCoalescingHistory::should_push(h, 8);   // distinct -> true
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

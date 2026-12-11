@@ -55,7 +55,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -64,10 +63,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + brought-in names: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // ---------------------------------------------------------------------------
 //  names under test (brought in from djinterp::test for brevity)
@@ -82,7 +79,6 @@ using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
 using ::djinterp::test::make_test_kind;
 using ::djinterp::nary_tree;
-
 
 // ---------------------------------------------------------------------------
 //  shared helpers
@@ -165,9 +161,7 @@ DTestKind make_leaf_kind(
     return make_test_kind(_id, "leaf", _rank, true, nullptr);
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // ---------------------------------------------------------------------------
 //  I.  construction, type aliases, and metadata access
@@ -186,7 +180,6 @@ bool tests_tree_kinds_accessor();
 
 bool tests_tree_underlying_accessor();
 
-
 // ---------------------------------------------------------------------------
 //  II.  forwarded capacity / iteration / root / clear
 //       (test_tree_tests_forwarding.cpp)
@@ -202,7 +195,6 @@ bool tests_tree_const_begin_end_iteration();
 
 bool tests_tree_clear();
 
-
 // ---------------------------------------------------------------------------
 //  III.  add_root (conjunctive root + unconstrained top-level insertion)
 //        (test_tree_tests_add_root.cpp)
@@ -217,7 +209,6 @@ bool tests_tree_add_root_multiple_roots();
 bool tests_tree_add_root_not_rank_checked();
 
 bool tests_tree_add_root_conjunctive_root_is_pending();
-
 
 // ---------------------------------------------------------------------------
 //  IV.  append_child (rank-checked build surface, _ValidateRank == true)
@@ -246,7 +237,6 @@ bool tests_tree_append_child_returns_node_and_stores_value();
 
 bool tests_tree_append_child_success_increments_size();
 
-
 // ---------------------------------------------------------------------------
 //  V.  rank-validation flag and the _ValidateRank == false path
 //      (test_tree_tests_rank_validation.cpp)
@@ -261,7 +251,6 @@ bool tests_tree_rank_disabled_accepts_any_child();
 bool tests_tree_rank_disabled_leaf_parent_accepts();
 
 bool tests_tree_rank_disabled_null_parent_still_null();
-
 
 // ---------------------------------------------------------------------------
 //  VI.  run / counting surface
@@ -288,7 +277,6 @@ bool tests_tree_error_tree_all_passed_false_any_failed_true();
 
 bool tests_tree_any_failed_false_when_none();
 
-
 // ---------------------------------------------------------------------------
 //  VII.  detection: is_test_tree trait, _v companion, and the concept
 //        (test_tree_tests_detection.cpp)
@@ -303,7 +291,6 @@ bool tests_tree_is_test_tree_strips_cv_ref();
 bool tests_tree_is_test_tree_value_alias();
 
 bool tests_tree_test_tree_concept();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -564,9 +551,7 @@ dt::DModuleSpec tree_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_TREE_TESTS_

@@ -32,6 +32,7 @@
     // std
     #include <exception>
 
+
 namespace re_std
 {
     // terminate_handler

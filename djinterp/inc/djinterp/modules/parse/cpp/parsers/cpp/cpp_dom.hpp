@@ -70,9 +70,7 @@
                                                    // uint64_t, uint16_t,
                                                    // uint8_t
 
-
 NS_DJINTERP
-
 
 // =============================================================================
 // I.   dom_tree_base
@@ -108,7 +106,6 @@ public:
     using typename base_type::node_type;
     using typename base_type::size_type;
 
-
     // =================================================================
     //  constructors
     // =================================================================
@@ -125,7 +122,6 @@ public:
         , m_strings()
     {
     }
-
 
     // =================================================================
     //  string table access
@@ -161,7 +157,6 @@ public:
         return m_strings.resolve(_id);
     }
 
-
     // =================================================================
     //  payload accessors
     // =================================================================
@@ -179,7 +174,6 @@ public:
     {
         return base_type::data(_id);
     }
-
 
     // =================================================================
     //  name resolution
@@ -208,7 +202,6 @@ public:
     {
         return m_strings.resolve(payload(_id).comment);
     }
-
 
     // =================================================================
     //  annotation (set properties on existing nodes)
@@ -283,7 +276,6 @@ public:
 
         return;
     }
-
 
     // =================================================================
     //  kind-filtered queries
@@ -411,7 +403,6 @@ public:
         return result;
     }
 
-
     // =================================================================
     //  clear
     // =================================================================
@@ -427,11 +418,9 @@ public:
         return;
     }
 
-
 private:
     dom_string_table m_strings;
 };
-
 
 // =============================================================================
 // II.  cpp_dom
@@ -454,7 +443,6 @@ private:
 
 public:
     using base_type::base_type;  // inherit constructors
-
 
     // =================================================================
     //  C++ name resolution
@@ -502,7 +490,6 @@ public:
     {
         return resolve(payload(_id).underlying_type);
     }
-
 
     // =================================================================
     //  C++ annotation (extends base set_*)
@@ -602,7 +589,6 @@ public:
         return;
     }
 
-
     // =================================================================
     //  building API — translation unit
     // =================================================================
@@ -620,7 +606,6 @@ public:
 
         return base_type::create_root(nd);
     }
-
 
     // =================================================================
     //  building API — scopes
@@ -698,7 +683,6 @@ public:
 
         return id;
     }
-
 
     // =================================================================
     //  building API — callables
@@ -788,7 +772,6 @@ public:
         return id;
     }
 
-
     // =================================================================
     //  building API — data members
     // =================================================================
@@ -845,7 +828,6 @@ public:
 
         return base_type::add_child(_parent, nd);
     }
-
 
     // =================================================================
     //  building API — subordinate nodes
@@ -915,7 +897,6 @@ public:
         return id;
     }
 
-
     // =================================================================
     //  building API — type aliases
     // =================================================================
@@ -972,7 +953,6 @@ public:
 
         return base_type::add_child(_parent, nd);
     }
-
 
     // =================================================================
     //  C++ semantic queries
@@ -1089,7 +1069,6 @@ public:
             _enum_node, symbol_kind::enum_constant);
     }
 
-
     // =================================================================
     //  C++ qualified name queries
     // =================================================================
@@ -1197,7 +1176,6 @@ public:
         return result;
     }
 
-
 private:
 
     // m_bump_member_count
@@ -1216,10 +1194,8 @@ private:
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_DOM_HPP

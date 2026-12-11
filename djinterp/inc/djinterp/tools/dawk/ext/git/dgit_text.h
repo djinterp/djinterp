@@ -90,7 +90,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -416,7 +415,6 @@ struct dj_git_buffer
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Kinds
 //------------------------------------------------------------------------------
 // d_git_text_kind_of names a file's kind by its name: .gitignore, exclude
@@ -677,6 +675,5 @@ char* d_git_buffer_take(
 void d_git_buffer_free(
     struct dj_git_buffer* _buffer
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_GIT_DGIT_TEXT_H

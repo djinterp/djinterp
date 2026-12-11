@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_common_order_comparator_ascending
 bool tests_sort_common_order_comparator_ascending()
 {
@@ -32,7 +31,6 @@ bool tests_sort_common_order_comparator_ascending()
 
     return result.ok();
 }
-
 
 // tests_sort_common_order_comparator_descending
 bool tests_sort_common_order_comparator_descending()
@@ -90,7 +88,6 @@ bool tests_sort_common_order_comparator_descending()
     return result.ok();
 }
 
-
 // tests_sort_common_order_comparator_none
 bool tests_sort_common_order_comparator_none()
 {
@@ -115,7 +112,6 @@ bool tests_sort_common_order_comparator_none()
 
     return result.ok();
 }
-
 
 // tests_sort_common_order_comparator_heterogeneous
 bool tests_sort_common_order_comparator_heterogeneous()
@@ -151,7 +147,6 @@ bool tests_sort_common_order_comparator_heterogeneous()
     return result.ok();
 }
 
-
 // tests_sort_common_order_comparator_non_const
 bool tests_sort_common_order_comparator_non_const()
 {
@@ -173,7 +168,6 @@ bool tests_sort_common_order_comparator_non_const()
 
     return result.ok();
 }
-
 
 // tests_sort_common_order_comparator_copies_from_const
 bool tests_sort_common_order_comparator_copies_from_const()
@@ -208,7 +202,6 @@ bool tests_sort_common_order_comparator_copies_from_const()
 
     return result.ok();
 }
-
 
 // tests_sort_common_order_comparator_drives_a_sort
 bool tests_sort_common_order_comparator_drives_a_sort()
@@ -260,7 +253,6 @@ bool tests_sort_common_order_comparator_drives_a_sort()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

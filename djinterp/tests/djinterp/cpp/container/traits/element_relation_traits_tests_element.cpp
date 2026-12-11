@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_element_type_of
 //   the value_type, or void where there is none.
 bool tests_element_type_of()
@@ -46,7 +45,6 @@ bool tests_element_type_of()
 
     return _er_ok;
 }
-
 
 // tests_has_equality_comparable_elements
 //   the value_type admits == (the =tau of the content equalities).
@@ -68,7 +66,6 @@ bool tests_has_equality_comparable_elements()
     return _er_ok;
 }
 
-
 // tests_has_less_than_comparable_elements
 //   the value_type admits < (an order to sort or order by).
 bool tests_has_less_than_comparable_elements()
@@ -88,7 +85,6 @@ bool tests_has_less_than_comparable_elements()
     return _er_ok;
 }
 
-
 // tests_has_totally_ordered_elements
 //   the value_type admits the full relational set (==, <, <=, >, >=).
 bool tests_has_totally_ordered_elements()
@@ -107,7 +103,6 @@ bool tests_has_totally_ordered_elements()
 
     return _er_ok;
 }
-
 
 // tests_has_three_way_comparable_elements
 //   the value_type admits <=> (unreachable below C++20).
@@ -129,7 +124,6 @@ bool tests_has_three_way_comparable_elements()
 
     return _er_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

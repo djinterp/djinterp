@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ---------------------------------------------------------------------------
 //  the standard scenario
 // ---------------------------------------------------------------------------
@@ -38,7 +37,6 @@ using ov_std_delta = ov_list<ov_entry<2, ov_delta>,
 //   type: a delta that is a strict SUBSET of base's keys, so no policy is
 // ever asked about an extension.
 using ov_std_subset = ov_list<ov_entry<2, ov_delta>>;
-
 
 /*
 tests_override_engine_primitives
@@ -324,7 +322,6 @@ bool tests_override_engine_custom_policies()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

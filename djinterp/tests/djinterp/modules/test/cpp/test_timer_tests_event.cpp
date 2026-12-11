@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_timer_event_span
   Verifies make_test_timer_handlers times the span between the two events
@@ -58,7 +57,6 @@ bool tests_test_timer_event_span()
     return true;
 }
 
-
 /*
 tests_test_timer_event_unbind
   Verifies the dispatcher's handler ids unbind both handlers.
@@ -86,7 +84,6 @@ bool tests_test_timer_event_unbind()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

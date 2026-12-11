@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 suite_inner_text
   An inner test that compares a std::string's bytes, CRLF and all, with an LF
@@ -197,7 +196,6 @@ tests_suite_text_no_suite()
 
     return true;
 }
-
 
 // the parity cases: each compared once through the C face and once through
 // check_text, each side in a different form
@@ -378,7 +376,6 @@ tests_suite_text_parity()
 
     return all;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

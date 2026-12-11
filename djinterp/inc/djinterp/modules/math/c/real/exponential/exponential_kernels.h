@@ -60,6 +60,7 @@ TABLE OF CONTENTS
 #include "../../core/math_common.h"             // D_MATH_FN
 #include "../../../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -82,7 +83,6 @@ TABLE OF CONTENTS
 // Nothing depends on long double's format beyond <float.h>: the text is the
 // same for an x87's 64 bits, for a long double that is double, and for a
 // quad's 113 bits.
-
 
 // 1.1    The exponential's core
 //------------------------------------------------------------------------------

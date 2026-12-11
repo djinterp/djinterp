@@ -25,7 +25,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 namespace dp = ::djinterp::parse;
 
-
 /*
 tests_free_pure
   Tests the following:
@@ -236,7 +235,6 @@ bool tests_free_default_fails()
     return (!run(fp, "abc").ok());
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -276,7 +274,6 @@ dt::DBlockSpec free_monad_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

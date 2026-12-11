@@ -33,7 +33,6 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
-
 #if (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) !=                                \
      D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE)
     #error "this suite is built with D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE"

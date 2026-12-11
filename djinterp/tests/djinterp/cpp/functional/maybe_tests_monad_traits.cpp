@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // compile-time surface of the specialization
 static_assert(monad_traits<DMaybe<int>>::is_specialized::value,
     "monad_traits<maybe>: is_specialized is true_type");
@@ -36,7 +35,6 @@ static_assert(
         monad_traits<DMaybe<int>>::template rebind<std::string>,
         DMaybe<std::string>>::value,
     "monad_traits<maybe>: rebind<U> yields maybe<U>");
-
 
 bool test_monad_traits()
 {
@@ -69,7 +67,6 @@ bool test_monad_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

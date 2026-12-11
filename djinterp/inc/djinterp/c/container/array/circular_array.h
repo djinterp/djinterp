@@ -114,7 +114,6 @@ TABLE OF CONTENTS
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t
 
-
 #ifndef D_CIRCULAR_ARRAY_DEFAULT_CAPACITY
     // D_CIRCULAR_ARRAY_DEFAULT_CAPACITY
     //   constant: the default capacity, in number of elements, that a new
@@ -157,7 +156,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 1.  DEFINITIONS
 //==============================================================================
 
-
 // 1.1    Types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -178,7 +176,6 @@ struct dj_circular_array
 //==============================================================================
 // 2.  CONSTRUCTOR FUNCTIONS
 //==============================================================================
-
 
 // 2.1    Creation and initialization
 //------------------------------------------------------------------------------

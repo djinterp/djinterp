@@ -24,9 +24,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 bool test_collect()
 {
@@ -68,7 +66,6 @@ bool test_collect()
     return verdict;
 }
 
-
 bool test_combine()
 {
     bool verdict = true;
@@ -103,7 +100,6 @@ bool test_combine()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

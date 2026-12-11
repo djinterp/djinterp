@@ -31,7 +31,6 @@ NS_TESTING
 
 using namespace pwp_test_types;
 
-
 // =========================================================================
 // I.   BARE PACK  (primary)
 // =========================================================================
@@ -42,7 +41,6 @@ static_assert(std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>,
 static_assert(std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, DPassA, slot<2>, slot<3>>,
                            std::tuple<group<slot<0>, slot<1>>, DPassA, group<slot<2>, slot<3>>>>::value,
               "pack: primary with passthrough");
-
 
 // =========================================================================
 // II.  SINGLE std::tuple  (specialization unwraps)
@@ -63,7 +61,6 @@ static_assert(std::is_same<DPartitionGrouped<3, std::tuple<slot<0>, slot<1>, slo
                            DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>>::value,
               "tuple == pack for the same logical schema");
 
-
 // =========================================================================
 // III. PACK CONTAINING A TUPLE  (primary; the tuple is a slot)
 // =========================================================================
@@ -80,7 +77,6 @@ static_assert(std::is_same<DPartitionGrouped<2, std::tuple<std::tuple<slot<9>>, 
                            std::tuple<group<std::tuple<slot<9>>, slot<0>>>>::value,
               "single tuple-of-tuple: outer unwrapped once, inner stays a slot");
 
-
 // =========================================================================
 // IV.  EMPTY FORMS
 // =========================================================================
@@ -95,7 +91,6 @@ static_assert(std::is_same<DPartitionGrouped<3>, std::tuple<>>::value,
               "empty pack -> std::tuple<>");
 static_assert(std::is_same<DPartitionGrouped<1>, std::tuple<>>::value,
               "empty pack -> std::tuple<> (N irrelevant)");
-
 
 // =========================================================================
 // V.   RUN-TIME MIRRORS
@@ -148,7 +143,6 @@ bool tests_pwp_schema_empty_pack()
     _ok = _ok && std::is_same<DPartitionGrouped<1>, std::tuple<>>::value;
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

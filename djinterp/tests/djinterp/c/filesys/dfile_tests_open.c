@@ -121,7 +121,6 @@ bool d_tests_dfile_fopen(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fopen_s
   Tests d_file_open_stream_s for secure file opening with error codes.
@@ -227,7 +226,6 @@ bool d_tests_dfile_fopen_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_freopen
   Tests d_file_reopen_stream for file reopening operations.
@@ -311,7 +309,6 @@ bool d_tests_dfile_freopen(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_freopen_s
@@ -405,7 +402,6 @@ bool d_tests_dfile_freopen_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fdopen
   Tests d_file_open_stream_fd for associating streams with file descriptors.
@@ -481,7 +477,6 @@ bool d_tests_dfile_fdopen(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_secure_file_opening_all

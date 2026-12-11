@@ -16,7 +16,6 @@
 * DTEST_SPEC_MODE first, sees the tests and the spec provider,
 * d_tests_parse_syntax_spec().
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  FIXTURES
@@ -59,7 +58,6 @@
                                                                  // uint16_t,
                                                                  // uint8_t
 #endif  // DTEST_SPEC_MODE
-
 
 D_EXTERN_C_BEGIN
 
@@ -386,8 +384,6 @@ d_tests_parse_syntax_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H

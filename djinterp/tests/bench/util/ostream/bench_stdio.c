@@ -15,6 +15,7 @@
 #include <stdio.h>   // FILE, fopen, fputc, putc_unlocked, fwrite, fprintf
 #include <time.h>    // clock_gettime
 
+
 #define BENCH_RUNS  7
 #define BENCH_CHARS 100000000L
 

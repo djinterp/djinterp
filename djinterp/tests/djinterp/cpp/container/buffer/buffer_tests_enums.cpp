@@ -118,7 +118,6 @@ bool tests_buffer_growth_strategy()
     return ok;
 }
 
-
 /*
 tests_buffer_cursor_model
   buffer_cursor_model enum sanity coverage.
@@ -177,7 +176,6 @@ bool tests_buffer_cursor_model()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

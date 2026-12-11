@@ -98,7 +98,6 @@ NS_DJINTERP
 //     move_from(src, dst)    - transfers between storages
 //     clone(src)             - copies (only if copyable)
 
-
 // ─── non_owning_policy ──────────────────────────────────────────────────────
 
 // DNonOwningPolicy
@@ -208,7 +207,6 @@ struct DNonOwningPolicy
 
 // old name, until 0.9.0-rc.1
 using non_owning_policy = DNonOwningPolicy;
-
 
 // ─── unique_owning_policy ───────────────────────────────────────────────────
 
@@ -332,7 +330,6 @@ struct DUniqueOwningPolicy
 
 // old name, until 0.9.0-rc.1
 using unique_owning_policy = DUniqueOwningPolicy;
-
 
 // ─── shared_owning_policy ───────────────────────────────────────────────────
 
@@ -622,7 +619,6 @@ public:
         return *this;
     }
 
-
     // -----------------------------------------------------------------
     // capacity
     // -----------------------------------------------------------------
@@ -644,7 +640,6 @@ public:
     {
         return allocator_traits::max_size(m_allocator);
     }
-
 
     // -----------------------------------------------------------------
     // entry point access (topology-neutral)
@@ -688,7 +683,6 @@ public:
     {
         return m_entry;
     }
-
 
     // -----------------------------------------------------------------
     // entry point mutation
@@ -752,7 +746,6 @@ public:
         return released;
     }
 
-
     // -----------------------------------------------------------------
     // size mutation
     // -----------------------------------------------------------------
@@ -783,7 +776,6 @@ public:
         return;
     }
 
-
     // -----------------------------------------------------------------
     // clear
     // -----------------------------------------------------------------
@@ -796,7 +788,6 @@ public:
 
         return;
     }
-
 
     // -----------------------------------------------------------------
     // swap
@@ -819,7 +810,6 @@ public:
         return;
     }
 
-
     // -----------------------------------------------------------------
     // allocator
     // -----------------------------------------------------------------
@@ -829,7 +819,6 @@ public:
     {
         return m_allocator;
     }
-
 
     // -----------------------------------------------------------------
     // comparison
@@ -890,7 +879,6 @@ using DSharedNodeContainer =
                    Allocator,
                    LockPolicy,
                    DSharedOwningPolicy>;
-
 
 NS_END  // djinterp
 

@@ -10,9 +10,9 @@
 // djinterp
 #include "./test_compress_options_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_compress_options_diff_empty_when_equal

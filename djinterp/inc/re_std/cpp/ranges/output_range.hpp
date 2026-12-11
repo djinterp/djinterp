@@ -108,17 +108,13 @@ struct output_range<
 > : true_type
 {};
 
-
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 template<typename R, typename T>
 RE_STD_CONSTEXPR bool output_range_v = output_range<R, T>::value;
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_OUTPUT_RANGE_HPP

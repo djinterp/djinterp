@@ -48,7 +48,6 @@
 #include <cstdio>   // std::printf
 #include <limits>   // std::numeric_limits
 
-
 namespace
 {
     namespace m  = djinterp::math;
@@ -1473,7 +1472,6 @@ namespace
     }
 }  // namespace
 #endif
-
 
 int
 main()

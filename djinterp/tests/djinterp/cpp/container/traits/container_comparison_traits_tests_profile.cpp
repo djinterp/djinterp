@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_profile_members
   DComparisonProfile - the eight members it exposes.
@@ -486,7 +485,6 @@ bool tests_profile_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

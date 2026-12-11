@@ -36,11 +36,9 @@
 #include "../../../../../inc/djinterp/cpp/util/pdf/pdf_options.hpp"
                                          // the C++ writer
 
-
 // g_parity_suite
 //   the suite being built, for the checks; set by d_tests_pdf_parity_block.
 static dj_test_suite* g_parity_suite = NULL;
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -851,7 +849,6 @@ d_tests_pdf_parity_metadata_group(void)
 }
 
 #endif  // C++17
-
 
 /*
 d_tests_pdf_parity_run

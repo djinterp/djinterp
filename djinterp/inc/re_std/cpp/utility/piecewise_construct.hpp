@@ -45,6 +45,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+
 namespace re_std
 {
 
@@ -73,6 +74,5 @@ RE_STD_INLINE_VAR RE_STD_CONSTEXPR piecewise_construct_t piecewise_construct
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP

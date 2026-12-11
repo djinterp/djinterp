@@ -23,7 +23,6 @@
 // loops rather than requiring an object to fit, so no size is too large.
 #define D_INTERNAL_SWAP_BLOCK   64
 
-
 /*
 d_memswap
   Exchanges the contents of two objects of `_size` bytes.

@@ -177,7 +177,6 @@ TABLE OF CONTENTS
     #define D_ADAPTER_HAS_DEDUCTION_GUIDES 0
 #endif
 
-
 NS_DJINTERP
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1997,13 +1996,10 @@ constrained_adapt(
 
 #endif  // D_ADAPTER_HAS_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_ADAPTER_HPP

@@ -166,7 +166,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
                                            // RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -175,7 +174,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // The version, and the sizes cfg_net.h resolves, republished as size_t
 // constants. A caller sizes its own buffers with these.
-
 
 // 1.1    Version
 //------------------------------------------------------------------------------
@@ -263,7 +261,6 @@ D_EXTERN_C_BEGIN
 // Plain data with nothing to destroy. Every enumeration's values are pinned:
 // the C++ layer defines its own enumerators as these, and backends store
 // them.
-
 
 // 2.1    Scalars
 //------------------------------------------------------------------------------
@@ -473,7 +470,6 @@ struct dj_net_endpoint
 // (report the address unknown), destroy (the storage belongs to someone
 // else), and available (reports the count unknown).
 
-
 // 3.1    Operations
 //------------------------------------------------------------------------------
 // each operation receives the connection it belongs to, defined in 3.2.2
@@ -580,7 +576,6 @@ struct dj_net_connection
 // functions come in two forms. The record forms read and fill a
 // dj_net_endpoint; the _parts forms work on spans, so the C++ layer parses and
 // formats its std::string endpoints through the same code without copying.
-
 
 // 4.1    Errors
 //------------------------------------------------------------------------------
@@ -851,7 +846,6 @@ d_net_endpoint_format(
 // whose table lacks a required operation: they fail the way a closed
 // connection would, never by crashing.
 
-
 // 5.1    Setup
 //------------------------------------------------------------------------------
 /**
@@ -1026,7 +1020,6 @@ d_net_connection_destroy(
 // Scratch space is a stack buffer of D_NET_IO_CHUNK bytes; nothing
 // allocates.
 
-
 // 6.1    Exact transfers
 //------------------------------------------------------------------------------
 /**
@@ -1121,7 +1114,6 @@ d_net_pump(
 // connection should be closed. The header codec is inline and pure, and the
 // C++ framing templates call it too, so the two languages cannot disagree
 // about the wire.
-
 
 // 7.1    The frame header
 //------------------------------------------------------------------------------
@@ -1281,7 +1273,6 @@ d_net_read_frame_sink(
 //==============================================================================
 // Each takes a char as the protocols' text holds it, signed or not; an octet
 // past 0x7F is in no class, and folds to itself.
-
 
 // 8.1    Classes
 //------------------------------------------------------------------------------
@@ -1453,7 +1444,6 @@ d_net_hex_digit(
 // 9.  SPANS
 //==============================================================================
 
-
 // 9.1    Comparison
 //------------------------------------------------------------------------------
 // comparison, ignoring ASCII case - defined in codec_ascii.c; none fails.
@@ -1504,8 +1494,6 @@ d_net_ascii_trim_space(
     struct dj_pack_text _text
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_COMMON_H

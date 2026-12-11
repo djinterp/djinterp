@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/iterable_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  TRAVERSAL
 // ==========================================================================
 
-
 // IterableContainer
 //   concept: exposes a begin()/end() traversal. Two thirds of the trait system
 // keys on this - copy, merge, filter, conversion, transform all walk elements
@@ -55,24 +53,20 @@ NS_DJINTERP
 template<typename Type>
 concept IterableContainer = is_iterable_container_v<Type>;
 
-
 // PositionalOnlyContainer
 //   concept: looks like a container (it has value_type) but offers NO
 // traversal - positional access only.
 template<typename Type>
 concept PositionalOnlyContainer = is_non_iterable_container_v<Type>;
 
-
 // ==========================================================================
 //  MODE  (a capability order: none < const < non-const)
 // ==========================================================================
-
 
 // ConstIterableContainer
 //   concept: a read-only visit is available.
 template<typename Type>
 concept ConstIterableContainer = is_const_iterable_container_v<Type>;
-
 
 // MutablyIterableContainer
 //   concept: *begin() is a settable lvalue - values may be REPLACED at
@@ -82,7 +76,6 @@ template<typename Type>
 concept MutablyIterableContainer = is_mutable_iterable_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

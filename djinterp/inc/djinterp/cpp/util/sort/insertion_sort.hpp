@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 #include "./sort_common.hpp"            // sort_order,
                                         // internal::DOrderComparator
 
-
 NS_DJINTERP
 
 
@@ -197,8 +196,6 @@ void insertion_sort_ordered(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_INSERTION_SORT_HPP

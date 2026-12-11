@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 // 1.  CROSS-CUTTING DERIVED VALUES
 //==============================================================================
 
-
 // D_INTERNAL_EVENT_LAYOUT_ID
 //   brief: a small integer identifying the byte layout this build produces
 // for the event subframework's shared structs. Stamp it into anything
@@ -99,7 +98,6 @@ TABLE OF CONTENTS
 // see the layer above it. They are warnings about coherence, not about
 // syntax - each names a combination that compiles and then disappoints.
 
-
 // staging without a table is not a smaller build, it is an empty one.
 #if D_CFG_IS_ON(D_CFG_EVENT_REGISTRY_STAGING) &&                              \
     D_CFG_IS_OFF(D_CFG_EVENT_TABLE_ORDERED_ITERATION)
@@ -124,6 +122,5 @@ TABLE OF CONTENTS
     // not an error: the queue still works over caller-provided storage. The
     // default sizes simply go unused, exactly as the table's do.
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_H

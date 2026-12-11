@@ -319,5 +319,4 @@ D_NODISCARD float zoom_of(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_SHELL_HPP

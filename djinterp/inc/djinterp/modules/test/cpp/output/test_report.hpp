@@ -182,7 +182,6 @@ report_verdict_is_pass(
     return (_verdict == DReportVerdict::passed);
 }
 
-
 NS_INTERNAL
 
     /**
@@ -1599,7 +1598,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /**
  * @brief Lowers a file name's pattern into a concrete path, folding in the
  *        run's facts.
@@ -1675,7 +1673,6 @@ expand_report_file_name(
 
     return out;
 }
-
 
 NS_END  // test
 NS_END  // djinterp

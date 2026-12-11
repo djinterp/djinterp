@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_counter_increment_within_bounds
   Verifies a plain increment moves the value and succeeds.
@@ -36,7 +35,6 @@ bool tests_test_counter_increment_within_bounds()
 
     return true;
 }
-
 
 /*
 tests_test_counter_increment_overshoot_clamps
@@ -61,7 +59,6 @@ bool tests_test_counter_increment_overshoot_clamps()
     return true;
 }
 
-
 /*
 tests_test_counter_decrement_within_bounds
   Verifies a plain decrement moves the value and succeeds.
@@ -77,7 +74,6 @@ bool tests_test_counter_decrement_within_bounds()
 
     return true;
 }
-
 
 /*
 tests_test_counter_decrement_undershoot_clamps
@@ -96,7 +92,6 @@ bool tests_test_counter_decrement_undershoot_clamps()
     return true;
 }
 
-
 /*
 tests_test_counter_reset
   Verifies reset() restores the initial value.
@@ -114,7 +109,6 @@ bool tests_test_counter_reset()
 
     return true;
 }
-
 
 /*
 tests_test_counter_reset_all_recurses
@@ -138,7 +132,6 @@ bool tests_test_counter_reset_all_recurses()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -74,11 +74,9 @@ ForwardIt uninitialized_value_construct_n
     #endif
 }
 
-
 }  // re_std
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_N_HPP

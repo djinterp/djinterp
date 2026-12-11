@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_traverse_delegates_to_the_instance
   traverse names no structure of its own: it delegates to traversable_traits<T>,
@@ -69,7 +68,6 @@ bool tests_traverse_delegates_to_the_instance()
     return ok;
 }
 
-
 /*
 tests_traverse_over_the_maybe_structure
   For a shape-preserving structure the result is F<T<B>>: the effect is hoisted
@@ -99,7 +97,6 @@ bool tests_traverse_over_the_maybe_structure()
 
     return ok;
 }
-
 
 /*
 tests_traverse_empty_recovers_the_effect_from_the_type
@@ -147,7 +144,6 @@ bool tests_traverse_empty_recovers_the_effect_from_the_type()
     return ok;
 }
 
-
 /*
 tests_traverse_hoists_the_effect
   When f fails somewhere inside the structure, the failure is hoisted out to the
@@ -178,7 +174,6 @@ bool tests_traverse_hoists_the_effect()
 
     return ok;
 }
-
 
 /*
 tests_traverse_result_type_is_deduced
@@ -213,7 +208,6 @@ bool tests_traverse_result_type_is_deduced()
 
     return ok;
 }
-
 
 /*
 tests_traverse_forwarding
@@ -252,7 +246,6 @@ bool tests_traverse_forwarding()
     return ok;
 }
 
-
 /*
 tests_traverse_constexpr
   DUAL DOMAIN. traverse and sequence are D_CONSTEXPR and fold wherever the
@@ -285,7 +278,6 @@ bool tests_traverse_constexpr()
 
     return ok;
 }
-
 
 /*
 tests_sequence_is_traverse_with_identity
@@ -324,7 +316,6 @@ bool tests_sequence_is_traverse_with_identity()
     return ok;
 }
 
-
 /*
 tests_sequence_inverts_the_nesting
   The whole point: sequence turns a structure OF effects inside out into an effect
@@ -359,7 +350,6 @@ bool tests_sequence_inverts_the_nesting()
 
     return ok;
 }
-
 
 /*
 tests_sequence_is_all_or_nothing
@@ -411,7 +401,6 @@ bool tests_sequence_is_all_or_nothing()
     return ok;
 }
 
-
 /*
 tests_sequence_empty
   The empty cases, where the identity function is never called at all.
@@ -441,7 +430,6 @@ bool tests_sequence_empty()
 
     return ok;
 }
-
 
 /*
 tests_law_traverse_is_sequence_after_map
@@ -486,7 +474,6 @@ bool tests_law_traverse_is_sequence_after_map()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

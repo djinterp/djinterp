@@ -76,6 +76,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, int32_t
 
+
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
 // a source that allocates includes arena.h itself.
@@ -88,7 +89,6 @@ struct dj_arena;
 //==============================================================================
 // 1.  THE SETS
 //==============================================================================
-
 
 // 1.1    The collection
 //------------------------------------------------------------------------------
@@ -120,7 +120,6 @@ struct dj_parsegen_rule_sets
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -312,7 +311,6 @@ d_parsegen_node_set_follow(
 }
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

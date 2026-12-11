@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_insertion_sort_apply_degenerate_ranges
 bool tests_insertion_sort_apply_degenerate_ranges()
 {
@@ -56,7 +55,6 @@ bool tests_insertion_sort_apply_degenerate_ranges()
     return result.ok();
 }
 
-
 // tests_insertion_sort_apply_ordering_battery
 bool tests_insertion_sort_apply_ordering_battery()
 {
@@ -66,7 +64,6 @@ bool tests_insertion_sort_apply_ordering_battery()
 
     return result.ok();
 }
-
 
 // tests_insertion_sort_apply_fast_path
 bool tests_insertion_sort_apply_fast_path()
@@ -115,7 +112,6 @@ bool tests_insertion_sort_apply_fast_path()
 
     return result.ok();
 }
-
 
 // tests_insertion_sort_apply_full_shift
 bool tests_insertion_sort_apply_full_shift()
@@ -176,7 +172,6 @@ bool tests_insertion_sort_apply_full_shift()
     return result.ok();
 }
 
-
 // tests_insertion_sort_apply_comparison_counts
 bool tests_insertion_sort_apply_comparison_counts()
 {
@@ -231,7 +226,6 @@ bool tests_insertion_sort_apply_comparison_counts()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

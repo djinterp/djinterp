@@ -88,7 +88,6 @@ IV.   VERIFICATION  (test_compress_tests_verification.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -96,7 +95,6 @@ NS_TESTING
 //   type: names the entities under test (djinterp::test).  Unconditional,
 // because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
-
 
 // compress_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -140,13 +138,11 @@ bool compress_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the codec vocabulary lives in.
 namespace dj = ::djinterp;
-
 
 // tc_bytes
 //   function: builds a buffer from an explicit unsigned byte list, so a test
@@ -237,7 +233,6 @@ std::vector<dj::byte_blob> tc_corruptions(
     return out;
 }
 
-
 // tc_zlib_header
 //   function: a well-formed two-byte zlib header - DEFLATE in the low nibble
 // of CMF, and a FLG chosen so the pair is a multiple of 31.
@@ -264,7 +259,6 @@ dj::byte_blob tc_zlib_header(
 
     return out;
 }
-
 
 // tc_is_high_entropy
 //   function: a coarse spread check - how many distinct byte values appear in
@@ -320,7 +314,6 @@ std::size_t tc_count_byte(
     return n;
 }
 
-
 // tc_facade_contract_holds
 //   function: the build-agnostic correctness check, spelled out rather than
 // delegated, so a failing sweep can say WHICH half of the contract broke.
@@ -370,7 +363,6 @@ bool tc_facade_contract_holds(
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -457,7 +449,6 @@ bool tests_compress_is_available_matches_facade();
 bool tests_compress_is_available_agrees_with_report();
 
 bool tests_compress_verification_helpers_agree();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -674,9 +665,7 @@ dt::DModuleSpec compress_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_TEST_COMPRESS_TESTS_

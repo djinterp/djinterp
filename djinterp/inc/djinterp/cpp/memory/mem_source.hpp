@@ -82,7 +82,6 @@ NS_DJINTERP
 // 1.  THE MEMORY SOURCE
 //==============================================================================
 
-
 // DMemorySource
 //   class: a byte source. Derives from the C struct and adds NO members, so
 // it IS a dj_mem_source and may be passed to any C entry point by slicing -
@@ -243,7 +242,6 @@ public:
 // 2.  THE BUFFER SOURCE
 //==============================================================================
 
-
 #if (D_INTERNAL_MEM_SOURCE_BUFFER == 1)
 
 // DBufferSource
@@ -361,7 +359,6 @@ private:
 // 3.  THE COUNTING SOURCE
 //==============================================================================
 
-
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
 
 // DCountingSource
@@ -434,7 +431,6 @@ private:
 // 4.  THE COST LAW
 //==============================================================================
 
-
 D_STATIC_ASSERT(sizeof(DMemorySource) == sizeof(::dj_mem_source),
                 "DMemorySource must add nothing to dj_mem_source");
 
@@ -447,7 +443,6 @@ D_STATIC_ASSERT(std::is_standard_layout<DMemorySource>::value,
 // rather than about the layout.
 D_STATIC_ASSERT((std::is_base_of< ::dj_mem_source, DMemorySource>::value),
                 "DMemorySource must derive from the C kernel, not mirror it");
-
 
 NS_END  // djinterp
 

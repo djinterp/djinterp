@@ -18,8 +18,8 @@
 #include <ostream>  // std::ostream
 #include <string>   // std::string
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // PROBES
@@ -52,7 +52,6 @@ struct DTestsMarkdownRenderOnly
 {
     void render_to_html(std::ostream&) const {}
 };
-
 
 /*
 d_tests_markdown_traits
@@ -100,7 +99,6 @@ d_tests_markdown_traits(void)
 }
 
 #endif  // C++11
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 

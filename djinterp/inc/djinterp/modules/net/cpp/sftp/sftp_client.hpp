@@ -95,6 +95,7 @@ TABLE OF CONTENTS
 #include "../../c/sftp/sftp_common.h"    // dj_sftp_error, records, flags
 #include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 
+
 // the value-returning forms, from C++14: re_std's expected.hpp is not valid
 // C++11 on every compiler, its expected<void, E> declaring constexpr
 // functions that return void
@@ -110,7 +111,6 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 namespace djinterp
 {
 namespace net
@@ -122,7 +122,6 @@ namespace sftp
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-
 
 // 1.1    Errors
 //------------------------------------------------------------------------------
@@ -240,7 +239,6 @@ const uint32_t ATTR_ACMODTIME   = D_SFTP_ATTR_ACMODTIME;
 //==============================================================================
 // 2.  CLIENT
 //==============================================================================
-
 
 // 2.1    Callbacks
 //------------------------------------------------------------------------------
@@ -1218,11 +1216,9 @@ private:
     ::dj_sftp_client m_client;
 };
 
-
 }  // namespace sftp
 }  // namespace net
 }  // namespace djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "sftp_client.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

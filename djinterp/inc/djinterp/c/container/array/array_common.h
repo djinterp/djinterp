@@ -88,7 +88,6 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "../container_codes.h"    // dj_container_status_t
 
-
 #ifndef D_ARRAY_DEFAULT_CAPACITY
     // D_ARRAY_DEFAULT_CAPACITY
     //   constant: element count a `dj_array` is given when it is created
@@ -101,7 +100,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  ARRAY COMMON
 //==============================================================================
-
 
 // 1.1    Creation and initialization
 //------------------------------------------------------------------------------

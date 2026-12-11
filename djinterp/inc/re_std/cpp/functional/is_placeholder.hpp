@@ -27,6 +27,7 @@
 // re_std
 #include "re_std/cpp/type_traits/type_traits.hpp"
 
+
 namespace re_std
 {
 
@@ -47,6 +48,5 @@ RE_STD_CONSTEXPR int is_placeholder_v = is_placeholder<Type>::value;
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_FUNCTIONAL_IS_PLACEHOLDER_HPP

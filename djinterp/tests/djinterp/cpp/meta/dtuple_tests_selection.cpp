@@ -35,7 +35,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TYPE_CASE  (compile-time)
 // =========================================================================
@@ -52,7 +51,6 @@ static_assert(std::is_same<typename DTypeCase<false, char>::type, char>::value,
 static_assert(std::is_same<typename DTypeCase<true, std::tuple<int, char>>::type,
                            std::tuple<int, char>>::value,
               "type_case<true, std::tuple<int, char>>::type should be the same tuple");
-
 
 // =========================================================================
 // II.  TYPE_SELECTOR  (compile-time)
@@ -157,7 +155,6 @@ static_assert(std::is_same<type_select_t<DTypeCase<false, int>,
                   "type_matched_v<f int, t char> should be true");
 #endif
 
-
 // =========================================================================
 // III. RUNTIME DRIVER
 // =========================================================================
@@ -229,7 +226,6 @@ bool dtuple_tests_selection_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

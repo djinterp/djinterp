@@ -116,7 +116,6 @@ TABLE OF CONTENTS
 // A switch can remove a built-in, never force one in: an engine is compiled
 // only when its switch is on and the library it wraps was detected.
 
-
 // 1.1    Compile switches
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -137,7 +136,6 @@ TABLE OF CONTENTS
 // the other end. A connection that ends up with an unverified key never
 // reaches authentication, so no password or key signature is ever offered to
 // it.
-
 
 // 2.1    Policy
 //------------------------------------------------------------------------------
@@ -208,7 +206,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What d_ssh_options_default and d_ssh_credentials_default hand out.
 
-
 // 3.1    Algorithms
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -252,7 +249,6 @@ TABLE OF CONTENTS
 // 4.  VALIDATION
 //==============================================================================
 
-
 // 4.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_SSH_LIBSSH2)
@@ -293,7 +289,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What the module reads. Each value combines a knob with what env_ssh.h and
 // env_net.h detected; ssh.h and ssh.c test these, never the knobs.
-
 
 // 5.1    Built-in implementations
 //------------------------------------------------------------------------------
@@ -402,6 +397,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_SSH_TIMEOUT_MS
 //   value: the default deadline for blocking operations, in milliseconds.
 #define D_INTERNAL_SSH_TIMEOUT_MS D_CFG_NORM(D_CFG_SSH_TIMEOUT_MS)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_SSH_CFG_SSH_H

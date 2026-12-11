@@ -10,6 +10,7 @@
 // djinterp
 #include "color_rgb_tests.hpp"  // the suite's declarations
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -246,7 +247,6 @@ bool tests_color_rgba_equality_is_constexpr()
 
     return true;
 }
-
 
 /*
 tests_color_rgb_equality_accepts_the_c_struct

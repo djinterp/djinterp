@@ -81,7 +81,6 @@ TABLE OF CONTENTS
 // 1.  WIRE BEHAVIOR
 //==============================================================================
 
-
 // 1.1    Buffering and strictness
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -131,7 +130,6 @@ TABLE OF CONTENTS
 // the environment cannot provide it is a configuration error, not a request,
 // and is rejected in section 3.
 
-
 // 2.1    Environment-defaulted enables
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -175,7 +173,6 @@ TABLE OF CONTENTS
 // 3.  VALIDATION
 //==============================================================================
 
-
 // 3.1    Knob validation
 //------------------------------------------------------------------------------
 #if ( (D_CFG_NORM(D_CFG_POP_LINE_MAX) < 512) ||                                \
@@ -216,7 +213,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // The only symbols pop.h and its derived modules read. Each normalizes its
 // knob to a plain integer, so a module never sees an empty define.
-
 
 // 4.1    Effective values
 //------------------------------------------------------------------------------
@@ -269,6 +265,5 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_POP_SASL 0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_NET_POP_CFG_POP_H

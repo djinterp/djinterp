@@ -93,7 +93,6 @@ struct DNumbers
     };
 };
 
-
 // 1.3    DSums
 //------------------------------------------------------------------------------
 // DSums
@@ -342,9 +341,7 @@ private:
 D_STATIC_ASSERT(sizeof(DStyle) == sizeof(::dj_desc_style),
                 "DStyle holds a dj_desc_style and nothing else");
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_STYLE_HPP

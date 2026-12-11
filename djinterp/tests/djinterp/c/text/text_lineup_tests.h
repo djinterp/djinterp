@@ -84,7 +84,6 @@
 //   constant: upper bound passed to d_strnlen in test assertions.
 #define D_TEST_LINEUP_STRNLEN_MAX       4096
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
@@ -152,7 +151,6 @@ d_tests_text_lineup_make_template(
     size_t                  _min_token_width,
     uint32_t                _flags
 );
-
 
 /******************************************************************************
  * SECTION II: dj_string_array OPERATIONS
@@ -230,7 +228,6 @@ bool
 d_tests_text_lineup_string_array_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * SECTION III: d_text_lineup
@@ -370,7 +367,6 @@ d_tests_text_lineup_lineup_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MASTER TEST RUNNER
  *****************************************************************************/
@@ -386,6 +382,5 @@ bool
 d_tests_text_lineup_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_LINEUP_TESTS_H

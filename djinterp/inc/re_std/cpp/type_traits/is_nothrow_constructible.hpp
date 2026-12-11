@@ -37,10 +37,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: variadic templates + noexcept (effectively C++11+)
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // re_std
 #include "./integral_constant.hpp"
@@ -48,7 +46,6 @@ TABLE OF CONTENTS
 #include "./false_type.hpp"
 #include "./is_constructible.hpp"
 #include "./add_rvalue_reference.hpp"
-
 
 #ifndef RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE
     #if defined(__has_builtin)
@@ -66,7 +63,6 @@ TABLE OF CONTENTS
         #define RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE        0
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -86,7 +82,6 @@ namespace re_std
     {};
 
 #else
-
 
     namespace internal
     {
@@ -117,7 +112,6 @@ namespace re_std
 
     }  // internal
 
-
     template<typename    Type,
              typename... Args>
     struct is_nothrow_constructible
@@ -128,7 +122,6 @@ namespace re_std
                   Args...
               >::value>
     {};
-
 
 #endif  // RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE
 
@@ -146,11 +139,8 @@ namespace re_std
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_NOTHROW_CONSTRUCTIBLE_HPP

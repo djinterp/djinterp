@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_value
   Verifies that value() tracks the live counter value.
@@ -34,7 +33,6 @@ bool tests_counter_value()
 
     return true;
 }
-
 
 /*
 tests_counter_initial
@@ -57,7 +55,6 @@ bool tests_counter_initial()
     return true;
 }
 
-
 /*
 tests_counter_min
   Verifies that min() returns the configured lower bound.
@@ -73,7 +70,6 @@ bool tests_counter_min()
     return true;
 }
 
-
 /*
 tests_counter_max
   Verifies that max() returns the configured upper bound.
@@ -88,7 +84,6 @@ bool tests_counter_max()
 
     return true;
 }
-
 
 /*
 tests_counter_at_min_equal
@@ -106,7 +101,6 @@ bool tests_counter_at_min_equal()
 
     return true;
 }
-
 
 /*
 tests_counter_at_min_below
@@ -126,7 +120,6 @@ bool tests_counter_at_min_below()
     return true;
 }
 
-
 /*
 tests_counter_at_min_above
   Verifies at_min() when the value is strictly above the minimum.
@@ -141,7 +134,6 @@ bool tests_counter_at_min_above()
 
     return true;
 }
-
 
 /*
 tests_counter_at_max_equal
@@ -159,7 +151,6 @@ bool tests_counter_at_max_equal()
 
     return true;
 }
-
 
 /*
 tests_counter_at_max_above
@@ -179,7 +170,6 @@ bool tests_counter_at_max_above()
     return true;
 }
 
-
 /*
 tests_counter_at_max_below
   Verifies at_max() when the value is strictly below the maximum.
@@ -194,7 +184,6 @@ bool tests_counter_at_max_below()
 
     return true;
 }
-
 
 /*
 tests_counter_const_accessors
@@ -229,7 +218,6 @@ bool tests_counter_const_accessors()
     return true;
 }
 
-
 /*
 tests_counter_default_bounds_extremes
   Verifies the bound queries and at_min/at_max for a default counter whose
@@ -250,7 +238,6 @@ bool tests_counter_default_bounds_extremes()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

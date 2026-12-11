@@ -31,7 +31,6 @@
 //   constant: deliberately small buffer for overflow tests.
 #define D_TEST_TMPL_SMALL_BUFFER     8
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
@@ -51,7 +50,6 @@ d_tests_text_template_setup(void);
  */
 bool
 d_tests_text_template_teardown(void);
-
 
 /******************************************************************************
  * TEMPLATE LIFECYCLE TESTS
@@ -112,7 +110,6 @@ d_tests_text_template_lifecycle_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MARKER CONFIGURATION TESTS
  *****************************************************************************/
@@ -160,7 +157,6 @@ bool
 d_tests_text_template_marker_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * BINDING MANAGEMENT TESTS
@@ -276,7 +272,6 @@ d_tests_text_template_binding_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * RENDERING TESTS
  *****************************************************************************/
@@ -336,7 +331,6 @@ d_tests_text_template_render_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * KEY WRAPPING TESTS
  *****************************************************************************/
@@ -374,7 +368,6 @@ d_tests_text_template_wrap_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * UTILITY FUNCTION TESTS
  *****************************************************************************/
@@ -401,7 +394,6 @@ d_tests_text_template_utility_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MASTER TEST RUNNER
  *****************************************************************************/
@@ -416,6 +408,5 @@ bool
 d_tests_text_template_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_TEMPLATE_TESTS_H

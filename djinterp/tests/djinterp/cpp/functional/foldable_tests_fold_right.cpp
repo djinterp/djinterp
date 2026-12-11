@@ -25,7 +25,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_fold_right_sum
   Tests the following:
@@ -328,7 +327,6 @@ bool tests_fold_right_matches_left_commutative()
              (right == left) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -398,7 +396,6 @@ dt::DBlockSpec foldable_fold_right_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

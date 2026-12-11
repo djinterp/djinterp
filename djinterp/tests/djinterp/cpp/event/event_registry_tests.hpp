@@ -65,12 +65,10 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
-
 
 // =========================================================================
 //  shared check helper
@@ -96,7 +94,6 @@ bool event_registry_check(
     return _condition;
 }
 
-
 // =========================================================================
 //  shared fixtures - event tags (payload arities 1, 2, 0)
 // =========================================================================
@@ -104,7 +101,6 @@ bool event_registry_check(
 D_EVENT(DEvInt, "t.event.registry.int", int);  // std::tuple<int>
 D_EVENT(DEvTwo, "t.event.registry.two", int, int);  // std::tuple<int, int>
 D_EVENT_EMPTY(DEvNone, "t.event.registry.none");  // std::tuple<>
-
 
 // =========================================================================
 //  shared fixtures - handlers (compatible: by value / const-ref only)
@@ -213,7 +209,6 @@ struct void_h
     }
 };
 
-
 // =========================================================================
 //  shared fixtures - raw erased step for direct DFusedStep construction
 // =========================================================================
@@ -240,7 +235,6 @@ struct DStepRec
         return result;
     }
 };
-
 
 // =========================================================================
 //  test declarations
@@ -292,7 +286,6 @@ bool tests_merge();
 bool tests_typed_queries();
 bool tests_aggregate_queries();
 bool tests_table_access();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -460,7 +453,6 @@ dt::DModuleSpec event_registry_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_ER_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through event_registry_check, capturing the expression text and source
@@ -470,6 +462,5 @@ NS_END  // djinterp
 #define D_ER_CHECK(...)                                                       \
     ::djinterp::testing::event_registry_check(                                \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_EVENT_REGISTRY_TESTS_

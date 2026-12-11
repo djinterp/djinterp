@@ -174,11 +174,8 @@ namespace views
 
 #endif  // alias templates
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_ALL_HPP

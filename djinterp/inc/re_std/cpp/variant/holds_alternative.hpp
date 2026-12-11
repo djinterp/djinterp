@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 namespace internal
 {
 
@@ -86,11 +85,8 @@ holds_alternative(
     return _v.index() == internal::index_of<T, Types...>::value;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_HOLDS_ALTERNATIVE_HPP

@@ -261,7 +261,6 @@ bool d_tests_env_pp_limit_constants_all(
     return true;
 }
 
-
 /******************************************************************************
 * STANDARD-BASED MINIMUM LIMITS TESTS
 ******************************************************************************/
@@ -601,7 +600,6 @@ bool d_tests_env_pp_min_limits_all(
     return true;
 }
 
-
 /******************************************************************************
 * COMPILER-SPECIFIC MAXIMUM LIMITS TESTS
 ******************************************************************************/
@@ -815,7 +813,6 @@ bool d_tests_env_pp_max_limits_values(
         all_assertions_passed = false;
     }
 
-
     // test specific known compiler limits
     #if defined(D_ENV_COMPILER_GCC)
 
@@ -986,7 +983,6 @@ bool d_tests_env_pp_max_limits_all(
 
     return true;
 }
-
 
 /******************************************************************************
 * UTILITY MACROS TESTS
@@ -1241,7 +1237,6 @@ bool d_tests_env_pp_utility_macros_all(
     return true;
 }
 
-
 /******************************************************************************
 * VA_OPT DETECTION TESTS
 ******************************************************************************/
@@ -1278,7 +1273,6 @@ bool d_tests_env_pp_va_opt_detection(
         {
             all_assertions_passed = false;
         }
-
 
         // verify value is either 0 or 1
         if (!D_TEST_CHECK_MSG(_suite,
@@ -1343,7 +1337,6 @@ bool d_tests_env_pp_va_opt_detection(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE AGGREGATOR

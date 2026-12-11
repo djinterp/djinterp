@@ -47,8 +47,8 @@ TABLE OF CONTENTS
 #include "./desc_of.hpp"                      // D_DESC_OF_UNITS
 #include "../../../c/desc/of/filesys_desc.h"  // the describers
 
-
 #if D_INTERNAL_DESC_OF_FILESYS
+
 
 NS_DJINTERP
 D_NAMESPACE(desc)
@@ -57,7 +57,6 @@ D_NAMESPACE(desc)
 //==============================================================================
 // 1.  UNITS
 //==============================================================================
-
 
 // 1.1    filesys's types
 //------------------------------------------------------------------------------
@@ -88,11 +87,9 @@ D_DESC_OF_UNITS(dj_dirent32_t);
 //   trait: a notice's units and name, from its C description.
 D_DESC_OF_UNITS(dj_file_notice);
 
-
 NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
-
 
 #endif  // DJINTERP_DESC_OF_FILESYS_DESC_HPP

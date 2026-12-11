@@ -23,7 +23,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // every event, and every mode
 SAME(LINUX_EPOLLIN, EPOLLIN);
 SAME(LINUX_EPOLLPRI, EPOLLPRI);

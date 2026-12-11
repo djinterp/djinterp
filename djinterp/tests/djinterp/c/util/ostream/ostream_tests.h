@@ -6,7 +6,6 @@
 * header - ostream.h, ostream_file.h, ostream_console.h and ostream_format.h
 * - then the differential test, with a test per group of checks.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -48,8 +47,6 @@ d_tests_ostream_all(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_UTIL_OSTREAM_TESTS_H

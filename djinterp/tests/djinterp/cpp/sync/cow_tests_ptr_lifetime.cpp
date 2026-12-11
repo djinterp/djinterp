@@ -459,6 +459,5 @@ bool tests_cow_ptr_lifetime_operations_are_noexcept()
     return (sharing_is_noexcept && writing_is_not);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

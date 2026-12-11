@@ -71,7 +71,6 @@
     #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
-
 // d_internal_complex_matrix_abs_lib_f
 //   |_z|, the modulus, by d_internal_decomp_hypot_f: neither
 // overflowing nor underflowing on the way, the same bits in both bodies.

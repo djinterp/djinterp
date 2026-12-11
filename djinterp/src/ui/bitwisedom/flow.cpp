@@ -84,7 +84,6 @@ DRgba owner_colour(
 
 }  // anonymous namespace
 
-
 void
 draw_flow(
     model&                        _model,

@@ -60,7 +60,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -70,7 +69,6 @@ NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY.
 namespace dt = ::djinterp::test;
-
 
 // hierarchical_check
 //   function: routes one D_HR_CHECK evaluation.  Prints the failing expression
@@ -107,7 +105,6 @@ bool hierarchical_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -125,7 +122,6 @@ struct hierarchical_depth_probe
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // I.   TAG   (hierarchical_tests_tag.cpp)
@@ -134,7 +130,6 @@ bool tests_tag_hierarchical_min_depth_is_two();
 bool tests_tag_hierarchical_name_is_hierarchical();
 bool tests_tag_hierarchical_is_empty_tag();
 bool tests_tag_hierarchical_members_are_constant_expressions();
-
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -189,9 +184,7 @@ dt::DModuleSpec hierarchical_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_HIERARCHICAL_TESTS_

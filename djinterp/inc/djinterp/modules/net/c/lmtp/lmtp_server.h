@@ -81,7 +81,6 @@ D_EXTERN_C_BEGIN
 // 1.  SERVER
 //==============================================================================
 
-
 // 1.1    Setup
 //------------------------------------------------------------------------------
 // d_lmtp_server_config_init - the kernel's defaults, in LMTP's dialect:
@@ -112,8 +111,6 @@ d_lmtp_server_session(
     const struct dj_smtp_server_handler* _handler
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_LMTP_SERVER_H

@@ -429,6 +429,7 @@ d_vector_common_init_fill(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 2.  CAPACITY MANAGEMENT FUNCTIONS
 //==============================================================================
@@ -827,6 +828,7 @@ d_vector_common_available(
         ? (_capacity - _count)
         : 0;
 }
+
 
 //==============================================================================
 // 3.  ELEMENT MANIPULATION FUNCTIONS
@@ -1352,6 +1354,7 @@ d_vector_common_erase_through(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 4.  APPEND/EXTEND FUNCTIONS
 //==============================================================================
@@ -1545,6 +1548,7 @@ d_vector_common_prepend_elements(
                                            _source_count);
 }
 
+
 //==============================================================================
 // 5.  RESIZE FUNCTIONS
 //==============================================================================
@@ -1679,6 +1683,7 @@ d_vector_common_resize_fill(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 6.  ACCESS FUNCTIONS
@@ -1829,6 +1834,7 @@ d_vector_common_data(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 7.  QUERY FUNCTIONS
 //==============================================================================
@@ -1885,6 +1891,7 @@ d_vector_common_capacity(
 {
     return _capacity;
 }
+
 
 //==============================================================================
 // 8.  UTILITY FUNCTIONS
@@ -2006,6 +2013,7 @@ d_vector_common_copy_to(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 9.  CLEANUP FUNCTIONS

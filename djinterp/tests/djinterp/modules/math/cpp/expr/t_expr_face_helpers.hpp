@@ -20,11 +20,11 @@
 // std
 #include <cstdio>  // std::printf
 
+
 namespace
 {
     long g_checks   = 0;
     long g_failures = 0;
-
 
     //==========================================================================
     // 1.  REPORTING
@@ -59,9 +59,7 @@ namespace
         d_tests_expect((ok), (what), __LINE__)
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // std, from the module's floor
 #include <algorithm>    // std::sort
@@ -81,7 +79,6 @@ namespace
 // constants::of
 #include "../../../../../../inc/djinterp/modules/math/cpp/constants.hpp"
 #include "../../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"
-
 
 namespace
 {
@@ -559,6 +556,5 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HELPERS_HPP

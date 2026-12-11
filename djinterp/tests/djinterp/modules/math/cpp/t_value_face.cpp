@@ -53,6 +53,7 @@
     #include <utility>      // std::move
 #endif
 
+
 // the wide integer's boxes come from the harness, which counts them and
 // refuses one where asked: its two knobs, set before value_wide.h is first
 // included
@@ -63,7 +64,6 @@ void  d_tests_give_back(void* _box);
 // djinterp
 // a real boxed kind
 #include "../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
-
 
 namespace
 {
@@ -135,7 +135,6 @@ d_tests_give_back(
 
     return;
 }
-
 
 namespace
 {
@@ -231,7 +230,6 @@ namespace
         return d_math_value_none();
     }
 
-
     //==========================================================================
     // 2.  WHAT A RESULT MUST BE
     //==========================================================================
@@ -316,7 +314,6 @@ namespace
         return static_cast<const dj_internal_math_value_wide_box*>(
             _x.box)->holders;
     }
-
 
     //==========================================================================
     // 3.  THE OPERANDS
@@ -558,7 +555,6 @@ namespace
         return result;
     }
 
-
     //==========================================================================
     // 4.  CONSTRUCTION
     //==========================================================================
@@ -729,7 +725,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 5.  ONE OPERAND
     //==========================================================================
@@ -882,7 +877,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 6.  TWO OPERANDS
@@ -1118,7 +1112,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 7.  MIXED OPERANDS
     //==========================================================================
@@ -1215,7 +1208,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 8.  OWNERSHIP
@@ -1648,7 +1640,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 9.  CONSTANT EVALUATION
     //==========================================================================
@@ -1853,7 +1844,6 @@ namespace
         return;
     }
 }  // namespace
-
 
 int
 main()

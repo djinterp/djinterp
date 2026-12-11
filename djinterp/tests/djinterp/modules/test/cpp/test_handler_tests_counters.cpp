@@ -18,9 +18,9 @@
 // djinterp
 #include "test_handler_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_counters_record_each_status
 //   record routes each of the five statuses to its own counter and bumps the
@@ -124,7 +124,6 @@ bool tests_counters_result_snapshot()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

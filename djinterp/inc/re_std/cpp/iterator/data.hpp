@@ -24,7 +24,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -58,7 +57,6 @@ RE_STD_CONSTEXPR const E* data(std::initializer_list<E> _il) RE_STD_NOEXCEPT
 {
     return _il.begin();
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

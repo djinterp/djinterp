@@ -87,7 +87,6 @@ TABLE OF CONTENTS
 #include "./database_table.hpp"   // database_table, table_schema,
                                   // column_info
 
-
 NS_DJINTERP
 NS_DB
 
@@ -95,7 +94,6 @@ NS_DB
 //==============================================================================
 // 1.  DETECTION
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -120,7 +118,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 1.1    Database tables
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -143,7 +140,6 @@ inline constexpr bool is_database_table_v = is_database_table<Type>::value;
 //==============================================================================
 // 2.  THE TABULAR TEMPLATE
 //==============================================================================
-
 
 // 2.1    The view
 //------------------------------------------------------------------------------
@@ -377,7 +373,6 @@ relational_table_view<Table> make_relational_table_view(
 // D_DB_INVALID_ARGUMENT, before anything is read or written, and one bound
 // to none is refused as its own members refuse it.
 
-
 NS_INTERNAL
 
     // refuse_other_store - query_exception, with D_DB_INVALID_ARGUMENT, for
@@ -412,7 +407,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // 3.1    The fold's two directions
 //------------------------------------------------------------------------------
@@ -536,7 +530,6 @@ struct table_traits<Table,
 };
 
 #endif  // DJINTERP_HAVE_CONTAINER_TABLE_RENDER
-
 
 NS_END  // db
 NS_END  // djinterp

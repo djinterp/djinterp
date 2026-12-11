@@ -111,7 +111,6 @@ VI.   concepts                   (C++20 analogs)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   table_model
 // ===========================================================================
@@ -202,7 +201,6 @@ template<typename Shape,
          typename AxisOpts   = void>
 using table_model = DTableModel<Shape, Layout, TableOpts, AxisOpts>;
 
-
 // ===========================================================================
 // II.  model_of
 // ===========================================================================
@@ -256,7 +254,6 @@ struct model_of<Builder, void_t<typename Builder::shape_type>>
 //   type: shorthand for model_of<Builder>::type.
 template<typename Builder>
 using model_of_t = typename model_of<Builder>::type;
-
 
 // ===========================================================================
 // III. table_model_value
@@ -482,7 +479,6 @@ private:
 template<typename Cell      = std::string,
          typename Metadata = DTableMetadata<>>
 using table_model_value = DTableModelValue<Cell, Metadata>;
-
 
 // D_CFG_TABLE_RENDER compiles the compose leg; the parser's round-trip laws
 // need it, so cfg_table.h turns it on wherever the parser is on.
@@ -1012,7 +1008,6 @@ D_NODISCARD std::string render(
 
 #endif  // D_INTERNAL_TABLE_RENDER
 
-
 // ===========================================================================
 // V.   detection traits
 // ===========================================================================
@@ -1062,7 +1057,6 @@ template<typename Type>
 D_CONSTEXPR bool is_table_model_value_v = is_table_model_value<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VI.  concepts   (C++20 analogs)
 // ===========================================================================
@@ -1080,7 +1074,6 @@ template<typename Type>
 concept TableModelValue = is_table_model_value_v<Type>;
 
 #endif  // D_INTERNAL_TABLE_CONCEPTS
-
 
 NS_END  // djinterp
 

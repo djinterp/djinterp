@@ -20,7 +20,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - factory functions                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -42,7 +41,6 @@ static_assert(std::is_same<decltype(make_interior(DTestTypeId(0))),
 static_assert(std::is_same<
                   decltype(make_interior(DTestTypeId(0), "x")),
                   DBasicTest>::value, "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - factory functions                                      ///
@@ -79,7 +77,6 @@ bool tests_make_test()
     return ok;
 }
 
-
 /*
 tests_make_interior
   Verifies the unnamed make_interior().
@@ -103,7 +100,6 @@ bool tests_make_interior()
 
     return ok;
 }
-
 
 /*
 tests_make_interior_named
@@ -145,7 +141,6 @@ bool tests_make_interior_named()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

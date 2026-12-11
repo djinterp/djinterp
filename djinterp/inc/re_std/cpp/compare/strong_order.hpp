@@ -54,9 +54,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 // re_std
 #include "./strong_ordering.hpp"
@@ -158,16 +156,12 @@ namespace _strong_order_cpo_obj
 
 }  // namespace _strong_order_cpo_obj
 
-
 // The niebloid instance. Inline-constexpr on C++17+, which is
 // already implied by the C++20 outer gate.
 inline constexpr _strong_order_cpo_obj::strong_order_fn strong_order = {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_STRONG_ORDER_HPP

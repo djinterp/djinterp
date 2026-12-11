@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // B.   Delegation, the lattice, and orthogonality
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // that it defers entirely to the baseline, that it names one corner of a
 // four-point lattice rather than the complement of another, and that the
 // capability it reports belongs to the HANDLE and not to the data behind it.
-
 
 /*
 tests_read_only_delegates
@@ -320,7 +318,6 @@ bool tests_read_only_tag_agreement()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

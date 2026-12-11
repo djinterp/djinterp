@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ::djinterp::test::DBlockSpec optionator_internals_block()
 {
     ::djinterp::test::DBlockSpec block;
@@ -107,7 +106,6 @@ NS_TESTING
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

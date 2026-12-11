@@ -21,7 +21,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - I. TEST TYPE IDENTIFICATION                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -72,7 +71,6 @@ static_assert(std::is_same<std::remove_cv<decltype(k_no_callable)>::type,
 static_assert(std::integral_constant<DTestCallableId, k_no_callable>::value
                   == 0,
               "k_no_callable must be a compile-time constant");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - I. TEST TYPE IDENTIFICATION                            ///
@@ -138,7 +136,6 @@ bool tests_test_type_id()
     return ok;
 }
 
-
 /*
 tests_test_callable_id
   Verifies the opaque callable-handle type.
@@ -189,7 +186,6 @@ bool tests_test_callable_id()
     return ok;
 }
 
-
 /*
 tests_k_no_callable
   Verifies the reserved "no deferred callable" sentinel.
@@ -224,7 +220,6 @@ bool tests_k_no_callable()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -25,7 +25,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                      // uint32_t, uint64_t
 
-
 // D_INTERNAL_FAST
 //   constant: how many bits the table finds a code by at once.
 #define D_INTERNAL_FAST 10u
@@ -90,7 +89,6 @@ static const uint8_t  d_internal_distance_bits[30] =
     7u, 7u, 8u, 8u, 9u, 9u, 10u, 10u, 11u, 11u, 12u, 12u, 13u, 13u
 };
 
-
 /*
 d_internal_fill
   Bits enough to hold `_need`, a byte at a time; past the stream's end,
@@ -124,7 +122,6 @@ void d_internal_fill(
     return;
 }
 
-
 /*
 d_internal_take
   The next `_need` bits, least significant first, used.
@@ -152,7 +149,6 @@ uint32_t d_internal_take(
     return value;
 }
 
-
 /*
 d_internal_overrun
   Whether more bits were used than the stream holds.
@@ -164,7 +160,6 @@ bool d_internal_overrun(
 {
     return ((_inflate->past * 8u) > _inflate->count);
 }
-
 
 /*
 d_internal_reverse
@@ -186,7 +181,6 @@ unsigned d_internal_reverse(
 
     return reversed;
 }
-
 
 /*
 d_internal_build
@@ -275,7 +269,6 @@ bool d_internal_build(
              (codes <= 1u) );
 }
 
-
 /*
 d_internal_slow
   A code longer than the table holds, bit by bit, as RFC 1951's canonical
@@ -314,7 +307,6 @@ int d_internal_slow(
     return -1;
 }
 
-
 /*
 d_internal_decode
   The next symbol of a code: from the table when its code is short, bit by
@@ -344,7 +336,6 @@ int d_internal_decode(
 
     return d_internal_slow(_inflate, _code);
 }
-
 
 /*
 d_internal_room
@@ -395,7 +386,6 @@ bool d_internal_room(
     return true;
 }
 
-
 /*
 d_internal_stored
   A stored block: to a byte's boundary, its length and that length's
@@ -431,7 +421,6 @@ bool d_internal_stored(
     return !d_internal_overrun(_inflate);
 }
 
-
 /*
 d_internal_copy_back
   A length and distance: bytes copied from that far back in the output,
@@ -465,7 +454,6 @@ bool d_internal_copy_back(
 
     return true;
 }
-
 
 /*
 d_internal_codes
@@ -536,7 +524,6 @@ bool d_internal_codes(
     }
 }
 
-
 /*
 d_internal_fixed
   A block of the fixed codes RFC 1951's 3.2.6 gives.
@@ -572,7 +559,6 @@ bool d_internal_fixed(
 
     return d_internal_codes(_inflate, &literals, &distances);
 }
-
 
 /*
 d_internal_dynamic_lengths
@@ -635,7 +621,6 @@ bool d_internal_dynamic_lengths(
     return !d_internal_overrun(_inflate);
 }
 
-
 /*
 d_internal_dynamic
   A block of the codes it gives: their counts, the code of code lengths in
@@ -692,7 +677,6 @@ bool d_internal_dynamic(
     return d_internal_codes(_inflate, &literals, &distances);
 }
 
-
 /*
 d_internal_adler
   The Adler-32 of bytes, as zlib's trailer holds it.
@@ -727,7 +711,6 @@ uint32_t d_internal_adler(
     return (b << 16) | a;
 }
 
-
 /*
 d_internal_blocks
   Every block, to the one marked last.
@@ -760,7 +743,6 @@ bool d_internal_blocks(
 
     return true;
 }
-
 
 /*
 d_git_inflate

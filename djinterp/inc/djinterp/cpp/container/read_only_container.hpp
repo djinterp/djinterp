@@ -55,7 +55,6 @@
 
 NS_DJINTERP
 
-
 // DReadOnlyContainer
 //   class: holds a Container privately and forwards only its const
 // observation surface under the read_only capability.
@@ -141,7 +140,6 @@ private:
 template<typename Container>
 using read_only_container = DReadOnlyContainer<Container>;
 
-
 // make_read_only
 //   function: wraps a container value under the read_only capability, deducing
 // the container type from the argument.
@@ -154,7 +152,6 @@ DReadOnlyContainer<clean_t<Container>> make_read_only(
     return DReadOnlyContainer<clean_t<Container>>(
         static_cast<Container&&>(_c));
 }
-
 
 NS_END  // djinterp
 

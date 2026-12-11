@@ -111,11 +111,9 @@ II.   TEST DECLARATIONS
 #include "djinterp/cpp/djinterp.hpp"
 #include "../../../../inc/djinterp/cpp/sync/cow.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "cow_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -206,7 +204,6 @@ bool& probe_armed()
 
     return armed;
 }
-
 
 // b.   instrumented payloads
 //////////////////////////////////////////
@@ -354,7 +351,6 @@ struct move_only
     }
 };
 
-
 // c.   deadlines and spin-waits
 //////////////////////////////////////////
 
@@ -427,7 +423,6 @@ bool spin_until_count(
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -683,9 +678,7 @@ bool tests_the_shared_policy_admits_concurrent_readers();
 
 bool tests_shared_policy_read_after_snapshot_is_unlocked();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_COW_

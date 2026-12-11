@@ -90,7 +90,6 @@ V.    BUILDERS     (test_archive_options_tests_builders.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -98,7 +97,6 @@ NS_TESTING
 //   type: names the entities under test (djinterp::test).  Unconditional,
 // because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
-
 
 // archive_options_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -142,13 +140,11 @@ bool archive_options_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the option vocabulary lives in.
 namespace dj = ::djinterp;
-
 
 // ao_bump
 //   function: the next value of a numeric or enumerated field.  Relative to
@@ -161,7 +157,6 @@ _T ao_bump(
 {
     return static_cast<_T>(static_cast<int>(_v) + 1);
 }
-
 
 // ao_mutator_fn
 //   type: moves exactly one field of an option set.
@@ -186,7 +181,6 @@ struct ao_field
           apply(_apply)
     {}
 };
-
 
 // - archive-level (5) -----------------------------------------------------
 inline void ao_m_level(dj::archive_options& o) { o.level = ao_bump(o.level); }
@@ -265,7 +259,6 @@ inline void ao_m_rar_recovery_record(dj::archive_options& o)
     { o.rar.recovery_record = !o.rar.recovery_record; }
 inline void ao_m_rar_password(dj::archive_options& o)
     { o.rar.password += "r"; }
-
 
 // ao_all_mutators
 //   function: the complete table - one row per archive_options field plus the
@@ -366,7 +359,6 @@ bool ao_block_equal(
     return true;
 }
 
-
 // ao_codec_mutator_fn
 //   type: moves one field INSIDE the embedded codec, for the sweep proving
 // each such field collapses onto its block label.
@@ -447,7 +439,6 @@ std::vector<ao_codec_field> ao_codec_fields()
     return t;
 }
 
-
 // ao_contains
 //   function: true iff _hay contains _needle as a substring.
 inline
@@ -493,7 +484,6 @@ std::vector<std::string> ao_split_csv(
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -573,7 +563,6 @@ bool tests_archive_options_zip_method_builder();
 bool tests_archive_options_zip_encrypted();
 
 bool tests_archive_options_zip_encrypted_empty_pw();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -776,9 +765,7 @@ dt::DModuleSpec archive_options_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_TEST_ARCHIVE_OPTIONS_TESTS_

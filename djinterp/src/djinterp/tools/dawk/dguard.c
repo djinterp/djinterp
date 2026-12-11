@@ -62,7 +62,6 @@ size_t d_internal_symbol(
     return length;
 }
 
-
 /*
 d_internal_part
   Adds one guard part - ifndef, define or endif - with the symbol it names
@@ -100,7 +99,6 @@ void d_internal_part(
 
     return;
 }
-
 
 /*
 d_guard_build

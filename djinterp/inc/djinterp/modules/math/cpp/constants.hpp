@@ -94,7 +94,6 @@ TABLE OF CONTENTS
 // is_integral
 #include "../../../../re_std/cpp/type_traits/is_integral.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -322,7 +321,6 @@ struct of
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-
 // 2.1    rational
 //------------------------------------------------------------------------------
 // rational
@@ -407,14 +405,12 @@ public:
 template<typename Ratio>
 using ratio_to_rational = rational<Ratio::num, Ratio::den>;
 
-
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
 //==============================================================================
 // 3.  NUMBER BASE
 //==============================================================================
-
 
 // 3.1    number_base
 //------------------------------------------------------------------------------
@@ -511,7 +507,6 @@ D_CONSTEXPR_VAR std::size_t number_base<ValueType, Radix>::radix;
 //   interval traits                                        -> interval.hpp's
 //   Each trait below has the same ::value at every level, a non-static member
 // counting as absent.
-
 
 // 4.1    Detection helpers
 //------------------------------------------------------------------------------
@@ -707,9 +702,7 @@ struct is_floating_point_type : re_std::is_floating_point<Type>
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_CONSTANTS_HPP

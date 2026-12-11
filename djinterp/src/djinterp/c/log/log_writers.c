@@ -32,7 +32,6 @@
     #include <process.h>  // _getpid
 #endif
 
-
 #if defined(__unix__) || defined(__APPLE__) || defined(_WIN32)
     // D_INTERNAL_LOG_PID
     //   constant: 1: the process's id can be read, for process.pid.
@@ -42,6 +41,7 @@
     //   constant: 0: no process id to read, so the resource has none.
     #define D_INTERNAL_LOG_PID  0
 #endif
+
 
 //==============================================================================
 // 1.  WRITING
@@ -255,6 +255,7 @@ d_internal_log_code_text(
 }
 #endif  // D_CFG_LOG_FORMATS & 0x6
 
+
 //==============================================================================
 // 2.  TIMES
 //==============================================================================
@@ -460,6 +461,7 @@ d_log_write_time(
     return;
 }
 
+
 //==============================================================================
 // 3.  THE TEXT WRITER
 //==============================================================================
@@ -563,6 +565,7 @@ d_log_writer_text(void)
     return NULL;
 #endif
 }
+
 
 //==============================================================================
 // 4.  THE JSON LINES WRITER
@@ -924,6 +927,7 @@ d_log_writer_json(void)
     return NULL;
 #endif
 }
+
 
 //==============================================================================
 // 5.  THE OTLP/JSON WRITER

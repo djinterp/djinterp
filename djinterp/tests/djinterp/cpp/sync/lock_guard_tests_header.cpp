@@ -30,7 +30,6 @@
 // tests_header_is_idempotent's assertion.
 #include "../../../../inc/djinterp/cpp/sync/lock_guard.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -285,7 +284,6 @@ bool tests_the_guards_are_gated_by_standard()
 
     return (blocking_present && upgrade_matches_cpp17);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

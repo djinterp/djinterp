@@ -54,6 +54,7 @@ TABLE OF CONTENTS
 #include "./coord_dbl.h"
 #include "./coord_ldbl.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -62,8 +63,8 @@ TABLE OF CONTENTS
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -71,7 +72,6 @@ TABLE OF CONTENTS
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_coord_normalize_angle(
@@ -1034,6 +1034,7 @@ d_coord_spherical_gradient_scale(
 
 #ifdef __cplusplus
 
+
 //==============================================================================
 // 5.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
 //==============================================================================
@@ -1048,7 +1049,6 @@ d_coord_spherical_gradient_scale(
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #include <type_traits>  // std::is_constant_evaluated
 #endif
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 constexpr void

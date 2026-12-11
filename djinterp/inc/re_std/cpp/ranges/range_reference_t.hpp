@@ -35,7 +35,6 @@ TABLE OF CONTENTS
 #include "../iterator/iterator_traits.hpp"
 #include "./iterator_t.hpp"
 
-
 namespace re_std
 {
 
@@ -56,11 +55,8 @@ template<typename Range>
 using range_reference_t =
     typename iterator_traits<iterator_t<Range> >::reference;
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_RANGE_REFERENCE_T_HPP

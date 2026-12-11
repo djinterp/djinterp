@@ -328,7 +328,6 @@ NS_END  // internal
 
 NS_END  // djinterp
 
-
 // D_INTERNAL_PARITY_CHECK
 //   macro (internal): one row of the table - TRAIT applied to TYPE gives
 // EXPECTED from every engine this level has.

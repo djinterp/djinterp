@@ -75,6 +75,7 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"  // d_internal_math_veltkamp_dbl
 #include "../core/math_common.h"  // D_MATH_FN, D_MATH_DBL_FMA
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -96,7 +97,6 @@ TABLE OF CONTENTS
 // exact product in place of its rounding at each use, and the transform's
 // low part would no longer be its error (math_common.h, section 5).
 
-
 // 1.1    The type
 //------------------------------------------------------------------------------
 
@@ -107,7 +107,6 @@ struct dj_math_dd
     double high;  // the value, rounded to double
     double low;   // the rest
 };
-
 
 // 1.2    Making and reading a pair
 //------------------------------------------------------------------------------
@@ -157,7 +156,6 @@ d_math_dd_neg(
 // 2.  EXACT SUMS AND PRODUCTS
 //==============================================================================
 
-
 // 2.1    Sums
 //------------------------------------------------------------------------------
 
@@ -203,7 +201,6 @@ d_math_dd_fast_two_sum(
 
     return result;
 }
-
 
 // 2.2    The product
 //------------------------------------------------------------------------------
@@ -265,7 +262,6 @@ d_math_dd_two_product(
 // transform, and their bounds are proven with Gappa (chunk 51's record,
 // proofs/), fused or not.
 
-
 // 3.1    Sums and differences
 //------------------------------------------------------------------------------
 
@@ -319,7 +315,6 @@ d_math_dd_sub(
     return d_math_dd_add(_x, d_math_dd_neg(_y));
 }
 
-
 // 3.2    Products
 //------------------------------------------------------------------------------
 
@@ -351,7 +346,6 @@ d_math_dd_mul(
 
     return d_math_dd_fast_two_sum(c.high, c.low + (tl1 + tl2));
 }
-
 
 // 3.3    Quotients
 //------------------------------------------------------------------------------
@@ -390,7 +384,6 @@ d_math_dd_div(
 
     return d_math_dd_fast_two_sum(th, r.high / _y.high);
 }
-
 
 // 3.4    The square root
 //------------------------------------------------------------------------------

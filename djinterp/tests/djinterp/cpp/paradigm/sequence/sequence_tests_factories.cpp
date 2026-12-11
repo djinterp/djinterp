@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_make_sequence_variadic
   Verifies the variadic factory.
@@ -173,7 +172,6 @@ bool tests_make_sequence_c_array()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

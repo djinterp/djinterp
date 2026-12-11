@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_ureach_thread_module()
 {
     dt::DTestThread       t;
@@ -198,7 +197,6 @@ bool tests_ureach_factories()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

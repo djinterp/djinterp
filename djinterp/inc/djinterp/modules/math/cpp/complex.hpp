@@ -112,7 +112,6 @@ TABLE OF CONTENTS
 #include "./math_common.hpp"               // NS_MATH
 #include "./number_traits.hpp"             // number_traits, common_number
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -120,7 +119,6 @@ NS_MATH
 //==============================================================================
 // 1.  THE COMPLEX NUMBER
 //==============================================================================
-
 
 // 1.1    The C core's struct, by type, and the form a call takes
 //------------------------------------------------------------------------------
@@ -1106,7 +1104,6 @@ private:
 // 2.  NUMBERS
 //==============================================================================
 
-
 // 2.1    number_traits
 //------------------------------------------------------------------------------
 // number_traits<complex<Type> >
@@ -1212,9 +1209,7 @@ struct common_number<Type, complex<Type> >
     typedef complex<Type> type;
 };
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COMPLEX_HPP

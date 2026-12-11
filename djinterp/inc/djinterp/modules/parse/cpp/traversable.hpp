@@ -67,7 +67,6 @@ II.   GENERIC TRAVERSABLE OPERATIONS
       2.    sequence                                (traverse with identity)
 */
 
-
 #ifndef DJINTERP_PARSE_TRAVERSABLE_HPP
 #define DJINTERP_PARSE_TRAVERSABLE_HPP 1
 
@@ -90,7 +89,6 @@ II.   GENERIC TRAVERSABLE OPERATIONS
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    TRAVERSABLE PROTOCOL                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -112,7 +110,6 @@ NS_DJINTERP
 template<typename _Traversable,
          typename _Enable = void>
 struct traversable_traits;
-
 
 NS_INTERNAL
 
@@ -142,7 +139,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_traversable
 //   trait: true if _Type has a specialization of traversable_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic operations.
@@ -152,14 +148,12 @@ struct is_traversable
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_traversable_v
 //   value: convenience alias for is_traversable<_Type>::value.
 template<typename _Type>
 static constexpr bool is_traversable_v = is_traversable<_Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -224,7 +218,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // traversable_value_type
 //   trait: the inner value type A of a traversable T. SFINAE-friendly.
 template<typename _Traversable>
@@ -239,7 +232,6 @@ struct traversable_value_type
 template<typename _Traversable>
 using traversable_value_type_t =
     typename traversable_value_type<_Traversable>::type;
-
 
 // traversable_traits<std::vector<_Type>>
 //   instance: the canonical container traversable, companion to the
@@ -289,7 +281,6 @@ struct traversable_traits<std::vector<_Type>, void>
     }
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Traversable
@@ -299,7 +290,6 @@ struct traversable_traits<std::vector<_Type>, void>
     concept Traversable = is_traversable<_Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC TRAVERSABLE OPERATIONS                        ///
@@ -329,7 +319,6 @@ auto traverse(
         _function);
 }
 
-
 // sequence
 //   function: turns a traversable of effects inside out - T<F<A>> -> F<T<A>>
 // - by traversing with the identity function. maybe<F<A>> becomes F<maybe<A>>;
@@ -346,11 +335,8 @@ auto sequence(
         internal::traversable_identity_helper());
 }
 
-
 NS_END  // djinterp
 
-
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_TRAVERSABLE_HPP

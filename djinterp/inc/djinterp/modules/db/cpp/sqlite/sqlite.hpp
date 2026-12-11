@@ -145,7 +145,6 @@ TABLE OF CONTENTS
 #include "../database_statement.hpp"             // prepared_statement,
                                                  // failure_kind
 
-
 NS_DJINTERP
 NS_DB
 namespace sqlite {
@@ -158,7 +157,6 @@ namespace sqlite {
 // Column declarations map to one of five affinities via the affinity
 // determination rules in the SQLite documentation. STRICT tables
 // (3.37+) enforce exact type matching instead of affinity.
-
 
 // 1.1    Storage classes and declared types
 //------------------------------------------------------------------------------
@@ -227,7 +225,6 @@ enum class sqlite_declared_type : re_std::uint8_t
 //==============================================================================
 // 2.  TYPE MAPPING
 //==============================================================================
-
 
 // 2.1    To and from field_type
 //------------------------------------------------------------------------------
@@ -392,7 +389,6 @@ sqlite_affinity sqlite_column_type_to_affinity(
 // Scoped enum mirroring the SQLITE_OPEN_* constants from sqlite3.h.
 // Enables type-safe flag composition without including <sqlite3.h>.
 
-
 // 3.1    The flags
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -463,7 +459,6 @@ sqlite_open_flag& operator|=(
 // 4.  JOURNAL AND TRANSACTION MODES
 //==============================================================================
 
-
 // 4.1    Modes
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -498,7 +493,6 @@ enum class sqlite_transaction_mode : re_std::uint8_t
 // time may lack, or exceed: every flag is false unless a program asks for
 // env's detection (D_CFG_ENV_USING_SQLITE) or supplies its results. What the
 // library loaded can do, sqlite_connection's supports_* members ask it.
-
 
 // 5.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -905,7 +899,6 @@ using sqlite_type_support [[deprecated("sqlite_client_capabilities")]] =
 // 6.  VERSION INFORMATION
 //==============================================================================
 
-
 // 6.1    The version
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -950,7 +943,6 @@ struct sqlite_version_info
 //==============================================================================
 // 7.  CONNECTION CONFIGURATION
 //==============================================================================
-
 
 // 7.1    The configuration
 //------------------------------------------------------------------------------
@@ -1056,7 +1048,6 @@ struct sqlite_connect_config
 //==============================================================================
 // 8.  SQLITE CONNECTION
 //==============================================================================
-
 
 // 8.1    The layer
 //------------------------------------------------------------------------------
@@ -1744,7 +1735,6 @@ private:
 // as concepts under C++20. A detector is the type of one member's call,
 // which is_detected tests.
 
-
 // 9.1    File-based connection
 //------------------------------------------------------------------------------
 // sqlite_open_t
@@ -1918,7 +1908,6 @@ using sqlite_begin_exclusive_t =
 // Each trait is a type with ::value, true where every detector it names finds
 // its member; name_v is the value, where the language has variable templates.
 
-
 // 10.1   Traits
 //------------------------------------------------------------------------------
 // 10.1.1
@@ -2074,7 +2063,6 @@ struct is_sqlite_connection : djinterp::conjunction<
 //==============================================================================
 // The same capabilities as constexpr bool variable templates, for a condition
 // that needs no type: one member each, then the sets.
-
 
 // 11.1   Individual capabilities
 //------------------------------------------------------------------------------
@@ -2238,7 +2226,6 @@ constexpr bool sqlite_is_full_connection =
 // 12. SFINAE HELPERS
 //==============================================================================
 
-
 // 12.1   enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_sqlite_connection
@@ -2274,7 +2261,6 @@ using enable_if_has_sqlite_backup =
 // the class it constrains; each former name in db::sqlite forwards to its
 // concept for one release. They exist where the compiler has concepts; the
 // traits serve at C++17 without them, as in functor.hpp and monoid.hpp.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -2716,9 +2702,7 @@ template<typename Type>
 concept sqlite_full_connection =
     concepts::sqlite_full_connection<Type>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace sqlite
 NS_END  // db

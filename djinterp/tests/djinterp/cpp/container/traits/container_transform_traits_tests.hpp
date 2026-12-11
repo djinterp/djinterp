@@ -66,7 +66,6 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 #ifndef D_KEYWORD_TESTING
     #define D_KEYWORD_TESTING   testing
 #endif  // D_KEYWORD_TESTING
@@ -74,7 +73,6 @@
 #ifndef NS_TESTING
     #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 // D_TX_CHECK
 //   macro: the per-suite runtime check (unique letters: TX = TransXform).  Records
@@ -89,7 +87,6 @@
             _tx_ok = false;                                                   \
         }                                                                     \
     } while (false)
-
 
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -119,7 +116,6 @@ bool unordered_set_is_bidirectional()
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // Shared helpers
 // ===========================================================================
@@ -135,7 +131,6 @@ bool tx_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : tx_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Helper types
@@ -183,8 +178,6 @@ struct DPairBox
 {};
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -215,7 +208,6 @@ bool tests_transform_result_type();
 // - VI.  Combined classification + variable-template companions -
 bool tests_container_transform_class();
 bool tests_transform_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -331,9 +323,7 @@ container_transform_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_

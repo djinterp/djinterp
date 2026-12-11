@@ -66,14 +66,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  COMMANDS
 //==============================================================================
-
 
 // 1.1    Running commands
 //------------------------------------------------------------------------------
@@ -209,11 +207,8 @@ int d_mongodb_query_rowsf(
     ...
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
 
-
 #endif  // defined(INT64_MAX)
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_QUERY_H

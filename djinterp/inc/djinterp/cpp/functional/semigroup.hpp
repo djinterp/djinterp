@@ -49,7 +49,6 @@ TABLE OF CONTENTS
     1.    mappend                                 (associative combine)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_SEMIGROUP_HPP
 #define DJINTERP_FUNCTIONAL_SEMIGROUP_HPP 1
 
@@ -89,7 +88,6 @@ template<typename Semigroup,
          typename Enable = void>
 struct semigroup_traits;
 
-
 NS_INTERNAL
 
     // is_semigroup_helper
@@ -118,7 +116,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_semigroup
 //   trait: true if Type has a specialization of semigroup_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic operations.
@@ -128,14 +125,12 @@ struct is_semigroup
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_semigroup_v
 //   value: convenience alias for is_semigroup<Type>::value.
 template<typename Type>
 static constexpr bool is_semigroup_v = is_semigroup<Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -175,10 +170,8 @@ auto mappend(
         _a, _b);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_SEMIGROUP_HPP

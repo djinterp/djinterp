@@ -84,7 +84,6 @@ void d_tests_dregex_start(
 // TESTS
 //==============================================================================
 
-
 /*
 d_tests_expect
   Compares one located match against the expected extent and records the
@@ -173,7 +172,6 @@ void d_tests_expect(
     return;
 }
 
-
 /*
 d_tests_expect_error
   Asserts that a pattern is rejected at compile time.
@@ -200,7 +198,6 @@ void d_tests_expect_error(
 
     return;
 }
-
 
 /*
 d_tests_leftmost_longest
@@ -231,7 +228,6 @@ void d_tests_leftmost_longest(void)
     return;
 }
 
-
 /*
 d_tests_basics
   Tests the following:
@@ -261,7 +257,6 @@ void d_tests_basics(void)
     return;
 }
 
-
 /*
 d_tests_classes
   Tests the following:
@@ -288,7 +283,6 @@ void d_tests_classes(void)
     return;
 }
 
-
 /*
 d_tests_intervals
   Tests the following:
@@ -311,7 +305,6 @@ void d_tests_intervals(void)
 
     return;
 }
-
 
 /*
 d_tests_escapes
@@ -336,7 +329,6 @@ void d_tests_escapes(void)
     return;
 }
 
-
 /*
 d_tests_errors
   Tests the following:
@@ -360,7 +352,6 @@ void d_tests_errors(void)
 
     return;
 }
-
 
 /*
 d_tests_iteration
@@ -425,7 +416,6 @@ void d_tests_iteration(void)
     return;
 }
 
-
 /*
 d_tests_offsets
   Tests the following:
@@ -473,7 +463,6 @@ void d_tests_offsets(void)
 
     return;
 }
-
 
 /*
 d_tests_expect_groups
@@ -571,7 +560,6 @@ void d_tests_expect_groups(
     return;
 }
 
-
 /*
 d_tests_captures
   Tests the following:
@@ -658,7 +646,6 @@ void d_tests_captures(void)
 
     return;
 }
-
 
 /*
 d_tests_groups

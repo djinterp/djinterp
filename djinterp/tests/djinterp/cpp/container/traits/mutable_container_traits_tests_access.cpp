@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // IV.  The access dimension  (the 2-D model)
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // leaves settable.  The two are read by separate traits from separate evidence,
 // and the last test here proves that separation by exhibiting a witness for
 // every one of the twelve grade x access combinations.
-
 
 /*
 tests_access_internal_marks
@@ -643,7 +641,6 @@ bool tests_access_grade_orthogonality()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

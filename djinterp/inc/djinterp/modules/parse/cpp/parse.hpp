@@ -665,11 +665,9 @@ struct char_predicate_is_whitespace
     }
 };
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_HPP

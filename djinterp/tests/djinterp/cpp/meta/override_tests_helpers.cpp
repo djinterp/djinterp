@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_override_identity_t
   identity_t: the no-op slot for a combinator that demands a metafunction.
@@ -225,7 +224,6 @@ bool tests_override_always_keep_right()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

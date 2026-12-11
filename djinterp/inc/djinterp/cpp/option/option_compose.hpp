@@ -101,7 +101,6 @@ NS_DJINTERP
 // 1.  DEFAULT OPTIONS
 //==============================================================================
 
-
 // 1.1    Default options
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -121,7 +120,6 @@ using DDefopt = option<Key, Args...>;
 //==============================================================================
 // 2.  ONE OPTION
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -144,7 +142,6 @@ NS_INTERNAL
     using as_set_t = typename as_set<Surface>::type;
 
 NS_END  // internal
-
 
 // 2.1.2
 // with_option_as_t
@@ -184,7 +181,6 @@ using with_option_t = with_option_as_t<DOverrideReplace, Set, Key, Args...>;
 // 3.  SEVERAL OPTIONS
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 3.1    Several options
@@ -215,7 +211,6 @@ NS_INTERNAL
     //   type: as_delta_set's result.
     template<typename Entry>
     using as_delta_set_t = typename as_delta_set<Entry>::type;
-
 
     // 3.1.3
     // with_options_fold
@@ -248,7 +243,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 3.1.5
 // with_options_as_t
 //   trait: fold a pack of already-defined surfaces (and/or sub-sets) into
@@ -259,7 +253,6 @@ template<D_CONCEPT_PARAM(OverridePolicy) Policy,
          typename...                     Surfaces>
 using with_options_as_t =
     typename internal::with_options_fold<Policy, Base, Surfaces...>::type;
-
 
 // 3.1.6
 // with_options_t
@@ -277,7 +270,6 @@ using with_options_t = with_options_as_t<DOverrideReplace, Base, Surfaces...>;
 //==============================================================================
 // 4.  COMPOSITION
 //==============================================================================
-
 
 // 4.1    Composition
 //------------------------------------------------------------------------------
@@ -303,7 +295,6 @@ using compose_options_as_t =
 //       defopt<window_opt::height, value<600>>>;
 template<typename... Surfaces>
 using compose_options_t = compose_options_as_t<DOverrideReplace, Surfaces...>;
-
 
 NS_END  // djinterp
 

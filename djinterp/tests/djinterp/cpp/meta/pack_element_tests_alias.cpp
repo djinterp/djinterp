@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_pack_element_alias_equivalence
   pack_element_t against the struct it abbreviates.
@@ -123,7 +122,6 @@ bool tests_pack_element_alias_arity()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

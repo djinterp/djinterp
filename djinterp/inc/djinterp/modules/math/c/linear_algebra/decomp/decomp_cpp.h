@@ -78,8 +78,8 @@ TABLE OF CONTENTS
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -87,7 +87,6 @@ TABLE OF CONTENTS
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN bool
 d_decomp_lu(

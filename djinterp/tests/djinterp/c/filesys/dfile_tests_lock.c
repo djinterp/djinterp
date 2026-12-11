@@ -96,7 +96,6 @@ bool d_tests_dfile_flock(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_flock_stream
   Tests d_file_lock_stream for stream-based locking.
@@ -151,7 +150,6 @@ bool d_tests_dfile_flock_stream(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_locking_all

@@ -43,7 +43,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint16_t, uint8_t
 
-
 // D_INTERNAL_TEMPLATE_NUMBER_BUFFER
 //   constant: the bytes an integer is formatted into: 64 binary digits, a
 // sign and a two-character prefix, with room to spare.
@@ -122,6 +121,7 @@ struct dj_internal_template_compiler
     uint32_t                          depth;
 };
 
+
 //==============================================================================
 // 1.  VALUES
 //==============================================================================
@@ -176,6 +176,7 @@ d_ostream_value_to_long(
     return (_value->negative != 0) ? -(long)magnitude
                                    : (long)magnitude;
 }
+
 
 //==============================================================================
 // 2.  SPECIFICATIONS
@@ -827,6 +828,7 @@ d_ostream_spec_parse(
     return D_OSTREAM_TEMPLATE_OK;
 }
 
+
 //==============================================================================
 // 3.  CONVERSIONS
 //==============================================================================
@@ -1278,6 +1280,7 @@ d_internal_template_prefix(
 
     return _size;
 }
+
 
 //==============================================================================
 // 4.  WRITING ONE VALUE
@@ -3003,6 +3006,7 @@ d_ostream_write_value_l(
     return d_ostream_is_ok(_os);
 }
 
+
 //==============================================================================
 // 5.  COMPILING
 //==============================================================================
@@ -3686,6 +3690,7 @@ d_ostream_template_compile(
 
     return status;
 }
+
 
 //==============================================================================
 // 6.  RUNNING

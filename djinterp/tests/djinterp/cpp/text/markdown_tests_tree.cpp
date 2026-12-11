@@ -14,8 +14,8 @@
 *******************************************************************************/
 #include "markdown_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups, builders
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_markdown_tree_build

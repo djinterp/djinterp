@@ -54,6 +54,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
 
+
 // the free monad is built on std::variant and std::in_place_index, both
 // C++17; below C++17 the header is absent (degrade, never error)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -69,14 +70,12 @@ TABLE OF CONTENTS
 #include "./functor.hpp"       // functor_map, functor_traits
 #include "./monad.hpp"         // monad_traits
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  THE FREE MONAD TYPE
 //==============================================================================
-
 
 // 1.1    free<F, A>
 //------------------------------------------------------------------------------
@@ -179,7 +178,6 @@ using free = DFree<F, A>;
 // children through their shared_ptr. Each names its own result type, so the
 // recursion never asks the compiler to deduce a return type from itself.
 
-
 // 2.1    Interpretation
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -217,7 +215,6 @@ fold_free(
                              _on_roll);
         }));
 }
-
 
 // 2.2    Construction
 //------------------------------------------------------------------------------
@@ -308,7 +305,6 @@ DFree<F, A> lift_free(
 // functor instance from it, exactly as for maybe and result; registering
 // functor_traits here as well would make the two specializations ambiguous.
 
-
 // 3.1    monad_traits<free<F, A>>
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -348,7 +344,6 @@ struct monad_traits<DFree<F, A> >
                          _continue);
     }
 };
-
 
 NS_END  // djinterp
 

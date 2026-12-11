@@ -341,5 +341,4 @@ d_desc_lr_tables(
 
 D_EXTERN_C_END
 
-
 #endif  // DJINTERP_C_DESC_LR_H

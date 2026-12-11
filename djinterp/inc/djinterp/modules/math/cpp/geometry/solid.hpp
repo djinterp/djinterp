@@ -88,7 +88,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_MATH
 
-
 NS_INTERNAL
 
     // solid_ray_hits
@@ -175,7 +174,6 @@ NS_END  // internal
 //==============================================================================
 // 1.  TRIANGLE MESHES
 //==============================================================================
-
 
 // 1.1    triangle_mesh
 //------------------------------------------------------------------------------
@@ -376,7 +374,6 @@ D_CONSTEXPR_VAR bool triangle_mesh<System, V, F>::is_3d;
 // 2.  PARAMETRIC VOLUMES
 //==============================================================================
 
-
 // 2.1    parametric_volume
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -454,7 +451,6 @@ D_CONSTEXPR_VAR bool parametric_volume<Surface>::is_3d;
 //==============================================================================
 // From C++11: the expression evaluates on a std::tuple.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // 3.1    implicit_volume
 //------------------------------------------------------------------------------
@@ -528,7 +524,6 @@ constexpr bool implicit_volume<Expr, System>::is_implicit;
 // 4.  SHAPES FROM SURFACES
 //==============================================================================
 // From C++11: variadic.
-
 
 // 4.1    shape_from_surfaces
 //------------------------------------------------------------------------------
@@ -629,9 +624,7 @@ template<typename... Surfaces>
 constexpr bool shape_from_surfaces<Surfaces...>::is_3d;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_SOLID_HPP

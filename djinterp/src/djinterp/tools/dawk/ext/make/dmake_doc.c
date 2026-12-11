@@ -35,7 +35,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Documents
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -109,7 +108,6 @@ struct dj_internal_words
 // 2.  DOCUMENTS
 //==============================================================================
 
-
 /**
  * @brief Copies a text, terminated.
  *
@@ -143,7 +141,6 @@ char* d_internal_copy(
     return copy;
 }
 
-
 /**
  * @brief Writes a problem, when one is asked for.
  *
@@ -164,7 +161,6 @@ void d_internal_tell(
 
     return;
 }
-
 
 /**
  * @brief Makes a document of a text it takes.
@@ -218,7 +214,6 @@ d_internal_new(
     return doc;
 }
 
-
 /*
 d_make_doc_read
   The file is read whole, then made a document.
@@ -251,7 +246,6 @@ d_make_doc_read(
     return d_internal_new(_path, text, length, _dialect, _problem);
 }
 
-
 /*
 d_make_doc_make
   The text is copied, so the caller's stays its own.
@@ -280,7 +274,6 @@ d_make_doc_make(
                           _problem);
 }
 
-
 /*
 d_make_doc_free
   The records first, as they borrow the text.
@@ -303,7 +296,6 @@ void d_make_doc_free(
     return;
 }
 
-
 /*
 d_make_doc_records
   The records as of the last change kept.
@@ -314,7 +306,6 @@ const struct dj_make* d_make_doc_records(
 {
     return (_doc) ? &_doc->records : NULL;
 }
-
 
 /*
 d_make_doc_path
@@ -327,7 +318,6 @@ const char* d_make_doc_path(
     return (_doc) ? _doc->path : "";
 }
 
-
 /*
 d_make_doc_changes
   A count of the changes kept.
@@ -338,7 +328,6 @@ size_t d_make_doc_changes(
 {
     return (_doc) ? _doc->changes : 0u;
 }
-
 
 /*
 d_make_doc_changed
@@ -365,7 +354,6 @@ bool d_make_doc_changed(
     return true;
 }
 
-
 /*
 d_make_doc_problem
   Why the last change failed, "" when it did not.
@@ -376,7 +364,6 @@ const char* d_make_doc_problem(
 {
     return (_doc) ? _doc->problem : "";
 }
-
 
 /*
 d_make_doc_text
@@ -401,7 +388,6 @@ const char* d_make_doc_text(
 // 3.  COMPARING RECORDS
 //==============================================================================
 
-
 /**
  * @brief Says why a change failed.
  *
@@ -420,7 +406,6 @@ bool d_internal_fail(
     return false;
 }
 
-
 /**
  * @brief Gives a place of the old text as it is in the new.
  *
@@ -436,7 +421,6 @@ size_t d_internal_moved(
 {
     return (size_t)((ptrdiff_t)_at + _shift);
 }
-
 
 /**
  * @brief Lists a statement's parts in one order, so two statements are
@@ -466,7 +450,6 @@ void d_internal_spans(
     return;
 }
 
-
 /**
  * @brief Gives the index among a statement's parts, as d_internal_spans
  *        lists them, of the part a change names.
@@ -483,7 +466,6 @@ d_internal_part_index(
 
     return indices[_part];
 }
-
 
 /**
  * @brief Maps a statement's index in the old records to where it must be in
@@ -522,7 +504,6 @@ bool d_internal_mapped(
              (_new < _candidate->new_after) );
 }
 
-
 /**
  * @brief Reports whether a part of an old statement is the new one's: the
  *        same when it ends before the splice, moved when it starts after it.
@@ -559,7 +540,6 @@ bool d_internal_same_span(
 
     return true;
 }
-
 
 /**
  * @brief Reports whether a statement of the old records is one of the new:
@@ -640,7 +620,6 @@ bool d_internal_same_statement(
     return true;
 }
 
-
 /**
  * @brief Finds how the statements of both texts fall about the splice.
  *
@@ -692,7 +671,6 @@ bool d_internal_place(
     return (fresh->statement_count >= _candidate->before + after);
 }
 
-
 /**
  * @brief Reports whether every statement outside the splice is the file's
  *        own, and gives the line of the first that is not.
@@ -736,7 +714,6 @@ bool d_internal_outside_statements(
 
     return true;
 }
-
 
 /**
  * @brief Reports whether every comment outside the splice is the file's
@@ -835,7 +812,6 @@ bool d_internal_outside_comments(
 // 4.  CANDIDATES
 //==============================================================================
 
-
 /**
  * @brief Counts the line feeds of a text.
  *
@@ -860,7 +836,6 @@ ptrdiff_t d_internal_count_lines(
     return count;
 }
 
-
 /**
  * @brief Releases a candidate's text and records.
  *
@@ -877,7 +852,6 @@ void d_internal_discard(
 
     return;
 }
-
 
 /**
  * @brief Builds a candidate's text: the file before the splice, the text
@@ -959,7 +933,6 @@ bool d_internal_build(
 
     return true;
 }
-
 
 /**
  * @brief Tries a splice: builds the candidate, reads it, and checks that
@@ -1048,7 +1021,6 @@ bool d_internal_try(
     return true;
 }
 
-
 /**
  * @brief Keeps a candidate: its text and records become the document's.
  *
@@ -1079,7 +1051,6 @@ bool d_internal_commit(
     return true;
 }
 
-
 /**
  * @brief Refuses a candidate that does not read back as asked, and
  *        discards it.
@@ -1100,7 +1071,6 @@ bool d_internal_refuse(
 
     return d_internal_fail(_doc, _why);
 }
-
 
 /*
 d_make_doc_splice
@@ -1147,7 +1117,6 @@ bool d_make_doc_splice(
 // 5.  PARTS
 //==============================================================================
 
-
 /**
  * @brief Finds a statement the file has.
  *
@@ -1173,7 +1142,6 @@ const struct dj_make_statement* d_internal_statement(
 
     return &_doc->records.statements[_statement];
 }
-
 
 /**
  * @brief Reports whether a statement has a part a change may set.
@@ -1221,7 +1189,6 @@ d_internal_has_part(
     return (kind == D_MAKE_RULE);
 }
 
-
 /**
  * @brief Reports whether the change made one statement of one: a single
  *        statement cut, a single one in its place, of the old one's kind.
@@ -1244,7 +1211,6 @@ bool d_internal_one_for_one(
              (_candidate->records.statements[_statement].kind ==
               _doc->records.statements[_statement].kind) );
 }
-
 
 /**
  * @brief Reports whether a part of the new statement holds just the text
@@ -1269,7 +1235,6 @@ bool d_internal_holds_change(
     return ( (spans[_index].start == _candidate->start) &&
              (spans[_index].end == _candidate->new_end) );
 }
-
 
 /*
 d_make_doc_set
@@ -1360,7 +1325,6 @@ d_make_doc_set(
 // 6.  WORDS
 //==============================================================================
 
-
 /**
  * @brief Finds a rule's part that is a list of words.
  *
@@ -1416,7 +1380,6 @@ d_internal_word_part(
     return true;
 }
 
-
 /**
  * @brief Gives a part's place in a statement, as d_internal_spans lists it.
  *
@@ -1436,7 +1399,6 @@ d_internal_part_of(
 
     return spans[d_internal_part_index(_part)];
 }
-
 
 /**
  * @brief Reports whether the new rule's words of a part are the old words
@@ -1523,7 +1485,6 @@ bool d_internal_words_back(
     return true;
 }
 
-
 /**
  * @brief Tries a change to a rule's words and keeps it when the words read
  *        back as asked and the rule's other parts are as they were.
@@ -1562,7 +1523,6 @@ bool d_internal_word_change(
 
     return d_internal_commit(_doc, &candidate);
 }
-
 
 /*
 d_make_doc_set_word
@@ -1610,7 +1570,6 @@ d_make_doc_set_word(
     return d_internal_word_change(_doc, _statement, &change);
 }
 
-
 /**
  * @brief Reports whether a byte of a file is a blank of a line.
  *
@@ -1625,7 +1584,6 @@ bool d_internal_is_space(
     return ( (_byte == ' ') ||
              (_byte == '\t') );
 }
-
 
 /**
  * @brief Finds where an inserted word goes, and writes the text that
@@ -1702,7 +1660,6 @@ bool d_internal_word_place(
     return true;
 }
 
-
 /*
 d_make_doc_insert_word
   The word and the space that parts it from its neighbour are written at
@@ -1757,7 +1714,6 @@ d_make_doc_insert_word(
 
     return d_internal_word_change(_doc, _statement, &change);
 }
-
 
 /*
 d_make_doc_remove_word
@@ -1839,7 +1795,6 @@ d_make_doc_remove_word(
 // 7.  COMMANDS
 //==============================================================================
 
-
 /**
  * @brief Counts a rule's commands: the recipe's lines straight after it.
  *
@@ -1866,7 +1821,6 @@ size_t d_internal_commands(
 
     return count;
 }
-
 
 /*
 d_make_doc_add_command
@@ -1993,7 +1947,6 @@ bool d_make_doc_add_command(
     return d_internal_commit(_doc, &candidate);
 }
 
-
 /*
 d_make_doc_remove_command
   The recipe line goes with its line; the candidate is kept when it alone
@@ -2047,7 +2000,6 @@ bool d_make_doc_remove_command(
 // 8.  STATEMENTS
 //==============================================================================
 
-
 /**
  * @brief Writes statements' text with a line feed ending it, and one before
  *        it where it goes past a last line no line feed ends.
@@ -2091,7 +2043,6 @@ char* d_internal_lines_text(
 
     return text;
 }
-
 
 /**
  * @brief Reports whether the statements the change wrote read as the text
@@ -2140,7 +2091,6 @@ bool d_internal_as_alone(
 
     return same;
 }
-
 
 /**
  * @brief Finds where statements inserted before a statement go: above the
@@ -2210,7 +2160,6 @@ size_t d_internal_lead(
     return at;
 }
 
-
 /**
  * @brief Tries statements written in place of others, or of none, and
  *        keeps them when they read as their text does alone.
@@ -2266,7 +2215,6 @@ bool d_internal_statements_change(
     return d_internal_commit(_doc, &candidate);
 }
 
-
 /*
 d_make_doc_insert_statements
   The text goes above the comment lines that lead into the statement, so a
@@ -2292,7 +2240,6 @@ bool d_make_doc_insert_statements(
 
     return d_internal_statements_change(_doc, splice, _text, _before, 0u);
 }
-
 
 /*
 d_make_doc_set_statement
@@ -2344,7 +2291,6 @@ bool d_make_doc_set_statement(
     return d_internal_statements_change(_doc, splice, _text, _statement, 1u);
 }
 
-
 /*
 d_make_doc_remove_statements
   The statements' whole lines go, and the comments among them; the
@@ -2394,7 +2340,6 @@ bool d_make_doc_remove_statements(
 //==============================================================================
 // 9.  SAVING
 //==============================================================================
-
 
 /*
 d_make_doc_save

@@ -34,7 +34,6 @@ namespace
 
 }  // namespace
 
-
 /*
 tests_table_template
   table templates and their interpolation

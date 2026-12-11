@@ -78,12 +78,10 @@ namespace djinterp
 #include "../../../../inc/djinterp/cpp/option/option_diff.hpp"
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
-
 
 // ===========================================================================
 // shared compile-time (PART A) helpers
@@ -162,7 +160,6 @@ struct same<_T, _T>
 template<typename _Lhs,
          typename _Rhs>
 D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
-
 
 // ===========================================================================
 // shared runtime (PART B) helper
@@ -295,7 +292,6 @@ struct DTestOptionMap
     }
 };
 
-
 // ===========================================================================
 // section block-providers (one per translation unit)
 #endif  // !DTEST_SPEC_MODE
@@ -327,7 +323,6 @@ struct DTestOptionMap
 // B.III  merge (option_merge, all modes)
 ::djinterp::test::DBlockSpec option_diff_rt_merge_block();
 
-
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
@@ -353,7 +348,6 @@ inline
     return mod;
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

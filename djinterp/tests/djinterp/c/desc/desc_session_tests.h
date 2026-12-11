@@ -115,5 +115,4 @@ void d_tests_desc_min_stack(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DESC_SESSION_TESTS_H

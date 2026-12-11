@@ -112,6 +112,5 @@ bool tests_exclusive_level_is_exclusive()
             DThreadSafetyLeavel::exclusive);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

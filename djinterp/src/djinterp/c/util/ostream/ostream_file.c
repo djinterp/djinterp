@@ -35,7 +35,6 @@
     #include <fcntl.h>  // O_WRONLY, O_CREAT, O_APPEND
 #endif
 
-
 // D_INTERNAL_OSTREAM_FILE_TRANSLATES
 //   constant: 1 where a FILE* in text mode rewrites newlines, which is where a
 // borrowed FILE* cannot be called binary-safe.

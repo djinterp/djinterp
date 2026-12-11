@@ -39,8 +39,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, int64_t
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -606,6 +606,7 @@ d_internal_mariadb_lookup(
 
     return result;
 }
+
 
 //==============================================================================
 // 2.  HANDLES
@@ -1852,6 +1853,7 @@ int d_internal_mariadb_begin(
     return d_internal_mariadb_drive(_db, 0u, _pending);
 }
 
+
 //==============================================================================
 // 3.  NAMES
 //==============================================================================
@@ -2025,6 +2027,7 @@ struct dj_internal_db_quoting d_internal_mariadb_quoting(
 
     return quoting;
 }
+
 
 //==============================================================================
 // 4.  STATEMENTS
@@ -2740,6 +2743,7 @@ int d_internal_mariadb_collect_rows(
                ? 0
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
+
 
 //==============================================================================
 // 5.  CATALOGUE

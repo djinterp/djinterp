@@ -37,7 +37,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace  // section-local set aliases (built on the fixtures)
 {
     using DSetAb   = option_set<option<cmp_key::a, DCmpVal<5>>,
@@ -115,7 +114,6 @@ bool value_eq_empty()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -143,7 +141,6 @@ bool value_eq_empty()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

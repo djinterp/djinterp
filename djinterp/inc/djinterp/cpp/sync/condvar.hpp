@@ -96,14 +96,12 @@ TABLE OF CONTENTS
     #include <sched.h>   // sched_yield
 #endif
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  THREAD YIELD
 //==============================================================================
-
 
 /**
  * @brief Gives up the rest of the calling thread's time slice: a hint, for spin
@@ -130,7 +128,6 @@ d_thread_yield()
 //==============================================================================
 // 2.  HARDWARE CONCURRENCY
 //==============================================================================
-
 
 /**
  * @brief The number of hardware threads available.
@@ -164,7 +161,6 @@ hardware_concurrency()
 // 3.  PORTABLE ONCE
 //==============================================================================
 
-
 // a wrapper around std::call_once / std::once_flag for
 // thread-safe one-shot initialization.
 
@@ -185,7 +181,6 @@ public:
     D_NONMOVABLE(DPortableOnce)
 
     DPortableOnce() = default;
-
 
     /**
      * @brief Calls a function exactly once, however many threads call this
@@ -221,7 +216,6 @@ private:
 //==============================================================================
 // 4.  PORTABLE CONDITION VARIABLE
 //==============================================================================
-
 
 // a policy-aware condition variable. When the policy uses
 // std::mutex or compatible, this wraps
@@ -381,7 +375,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DPortableCondvar
 //   class: policy-aware condition variable. Selects the
 // most efficient condvar implementation for the policy's
@@ -523,7 +516,6 @@ public:
             _predicate);
     }
 
-
     /**
      * @brief Waits on the condition variable until a time at most.
      *
@@ -605,10 +597,8 @@ private:
 
 #endif  // C++11
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_CONDVAR_HPP

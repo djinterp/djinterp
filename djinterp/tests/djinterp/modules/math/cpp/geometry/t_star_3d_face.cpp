@@ -134,7 +134,6 @@ D_STATIC_ASSERT((dm::is_shape<dm::stella_octangula<> >::value) &&
                 (dm::has_closed_form_volume<dm::great_icosahedron<> >::value),
                 "the traits");
 
-
 int
 main()
 {

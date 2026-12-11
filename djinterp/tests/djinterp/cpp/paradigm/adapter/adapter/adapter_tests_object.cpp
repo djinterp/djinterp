@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_object_adapter_typedefs
   Verifies object_adapter's public type aliases and the default ownership.
@@ -265,7 +264,6 @@ bool tests_object_adapter_forward()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

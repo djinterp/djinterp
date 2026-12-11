@@ -171,14 +171,12 @@ TABLE OF CONTENTS
     #error "env_printer.h needs D_STATIC_INLINE; set D_CFG_DEFINE_INLINE to 1"
 #endif  // D_STATIC_INLINE
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  THE REPORT
 //==============================================================================
-
 
 // 1.1    Values
 //------------------------------------------------------------------------------
@@ -280,13 +278,12 @@ struct dj_env_report
     size_t                       count;
 };
 
-
 #if RE_STD_HAS_INT64
+
 
 //==============================================================================
 // 2.  THE PRINTER
 //==============================================================================
-
 
 // 2.1    Its variables
 //------------------------------------------------------------------------------
@@ -862,7 +859,6 @@ d_env_style_template(
 //==============================================================================
 //   internal linkage, every one: each unit that calls them compiles its own,
 // over what env.h detected for that unit.
-
 
 // 3.1    Table entries
 //------------------------------------------------------------------------------
@@ -1696,8 +1692,6 @@ d_env_print_file(
 
 #endif  // RE_STD_HAS_INT64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_ENV_PRINTER_H

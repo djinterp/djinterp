@@ -30,7 +30,6 @@ namespace
 
 // djinterp
 
-
 // a set built from named options
 using opts = DTableOptionSet<DAllowJagged, DLenientCounts, DTrimCells>;
 
@@ -53,7 +52,6 @@ using opts2 = option_set<DStrictCounts, DEnforceDomain>;
 // detection
 
 }  // namespace
-
 
 /*
 tests_table_options

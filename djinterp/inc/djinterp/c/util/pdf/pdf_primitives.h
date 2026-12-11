@@ -303,7 +303,6 @@ struct dj_pdf_image
 // 1.  UNITS
 //==============================================================================
 
-
 /**
  * @brief Inches in points.
  *
@@ -330,7 +329,6 @@ d_pdf_millimetres(
 //==============================================================================
 // 2.  GEOMETRY
 //==============================================================================
-
 
 /**
  * @brief A point.
@@ -380,7 +378,6 @@ d_pdf_make_rect(
 // 3.  PAGE SIZES
 //==============================================================================
 
-
 /**
  * @brief A preset page's size.
  *
@@ -407,7 +404,6 @@ d_pdf_landscape(
 //==============================================================================
 // 4.  COLOUR
 //==============================================================================
-
 
 /**
  * @brief A DeviceRGB colour.
@@ -468,7 +464,6 @@ d_pdf_color_channel_count(
 //==============================================================================
 // 5.  FACES AND PAINT
 //==============================================================================
-
 
 /**
  * @brief A standard face's PostScript name.
@@ -568,7 +563,6 @@ d_pdf_paint_init(void);
 // 6.  PATHS AND IMAGES
 //==============================================================================
 
-
 /**
  * @brief A path over the caller's segments.
  *
@@ -643,7 +637,6 @@ d_pdf_image_is_valid(
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(D_PDF_FONT_COUNT == 14,
                 "a standard-14 face was added - extend the name table, the "
                 "advance factors, and pdf_metrics's width dispatch");
@@ -671,6 +664,5 @@ D_STATIC_ASSERT(offsetof(struct dj_pdf_color,
                 "dj_pdf_color layout drift - b must follow g");
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_PRIMITIVES_H

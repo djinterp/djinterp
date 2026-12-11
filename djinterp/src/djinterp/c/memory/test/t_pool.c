@@ -30,6 +30,7 @@
 #include "../../../../../inc/djinterp/c/memory/pool.h"
 #include "../../../../../inc/djinterp/c/memory/arena.h"
 
+
 static int fails   = 0;
 static int skipped = 0;
 
@@ -50,7 +51,6 @@ struct node
     void*    link;
     unsigned tag;
 };
-
 
 /* exercise_basic
  *   The behaviour every policy shares: slots are distinct, aligned, writable,
@@ -128,7 +128,6 @@ void exercise_basic(
     return;
 }
 
-
 static
 void test_monotonic(void)
 {
@@ -162,7 +161,6 @@ void test_monotonic(void)
 
     return;
 }
-
 
 static
 void test_free_list(void)
@@ -240,7 +238,6 @@ void test_free_list(void)
 
     return;
 }
-
 
 static
 void test_generational(void)
@@ -346,7 +343,6 @@ void test_generational(void)
     return;
 }
 
-
 static
 void test_ceiling_and_geometry(void)
 {
@@ -433,7 +429,6 @@ void test_ceiling_and_geometry(void)
     return;
 }
 
-
 static
 void test_over_arena(void)
 {
@@ -472,7 +467,6 @@ void test_over_arena(void)
 
     return;
 }
-
 
 static
 void test_iteration(void)
@@ -532,7 +526,6 @@ void test_iteration(void)
 
     return;
 }
-
 
 int main(void)
 {

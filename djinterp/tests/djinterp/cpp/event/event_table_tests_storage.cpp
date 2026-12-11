@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_type_key_stable_unique
 bool tests_type_key_stable_unique()
 {
@@ -40,7 +39,6 @@ bool tests_type_key_stable_unique()
 
     return ok;
 }
-
 
 // tests_handler_entry_fields
 bool tests_handler_entry_fields()
@@ -65,7 +63,6 @@ bool tests_handler_entry_fields()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

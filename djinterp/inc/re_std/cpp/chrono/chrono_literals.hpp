@@ -56,7 +56,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -211,7 +210,6 @@ inline namespace chrono_literals
 }  // namespace chrono_literals
 }  // namespace literals
 
-
 namespace chrono
 {
     // Reopened so that `using namespace re_std::chrono;` also brings the
@@ -219,11 +217,8 @@ namespace chrono
     using namespace literals::chrono_literals;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_CHRONO_CHRONO_LITERALS_HPP

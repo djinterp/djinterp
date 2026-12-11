@@ -108,7 +108,6 @@ D_NAMESPACE(http)
 // 1.  SERVER OPTIONS
 //==============================================================================
 
-
 // server_options
 //   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
 // header cap, a 32 MiB body cap, up to 100 requests per kept-alive connection,
@@ -141,7 +140,6 @@ typedef re_std::function<response(const request&)> request_handler;
 //==============================================================================
 // 2.  INTERNAL HELPERS
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -1022,7 +1020,6 @@ NS_END  // internal
 // 3.  SERVE CONNECTION
 //==============================================================================
 
-
 NS_INTERNAL
 
     // serve_requests
@@ -1138,7 +1135,6 @@ internal::serve_requests(
 //==============================================================================
 // 4.  SERVER
 //==============================================================================
-
 
 // server
 //   class: an HTTP/1.1 server over a transport acceptor - net::tcp_acceptor
@@ -1454,10 +1450,8 @@ private:
     dj_cond_t              m_finished;
 };
 
-
 NS_END  // http
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_SERVER_HPP

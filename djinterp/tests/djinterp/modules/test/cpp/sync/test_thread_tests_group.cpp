@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_group_default_empty()
 {
     dt::DTestThreadGroup g;
@@ -373,7 +372,6 @@ bool tests_group_try_join_all_for()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

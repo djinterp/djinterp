@@ -29,8 +29,8 @@
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -677,6 +677,7 @@ static const size_t BASH_LINE_COUNT =
     sizeof(BASH_LINES) / sizeof(BASH_LINES[0]);
 static const size_t ZSH_LINE_COUNT = sizeof(ZSH_LINES) / sizeof(ZSH_LINES[0]);
 
+
 //==============================================================================
 // 1.  QUOTING
 //==============================================================================
@@ -785,6 +786,7 @@ d_arg_internal_complete_sh_entry(
 
     return;
 }
+
 
 //==============================================================================
 // 2.  THE DATA
@@ -1341,6 +1343,7 @@ d_arg_internal_complete_sh_data(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE SCRIPTS

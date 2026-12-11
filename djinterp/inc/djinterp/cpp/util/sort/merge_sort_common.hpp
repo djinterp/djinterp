@@ -229,8 +229,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_MERGE_SORT_COMMON_HPP

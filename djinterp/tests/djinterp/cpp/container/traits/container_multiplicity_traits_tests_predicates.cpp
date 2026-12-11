@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_sequence_container
 //   true only for the comparator-less (sequence) kind.
 bool tests_is_sequence_container()
@@ -46,7 +45,6 @@ bool tests_is_sequence_container()
 
     return _cmp_ok;
 }
-
 
 // tests_is_unique_container
 //   true only for the set-semantics (unique, m = 1) kind.
@@ -73,7 +71,6 @@ bool tests_is_unique_container()
     return _cmp_ok;
 }
 
-
 // tests_is_multiset_container
 //   true for EITHER multiset kind (bounded or unbounded).
 bool tests_is_multiset_container()
@@ -97,7 +94,6 @@ bool tests_is_multiset_container()
 
     return _cmp_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

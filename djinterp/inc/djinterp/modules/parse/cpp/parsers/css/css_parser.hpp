@@ -66,10 +66,8 @@
 // Bounds nested function-call expansion (e.g. calc(calc(...))).
 #define D_CSS_MAX_VALUE_DEPTH        32
 
-
 NS_DJINTERP
 NS_CSS
-
 
 // ================================================================
 //  internal - low-level scanner helpers
@@ -80,7 +78,6 @@ NS_INTERNAL
     using parse::text_parse_state;
     using parse::parse_result;
     using parse::parse_error;
-
 
     // ---- character classification ----------------------------
 
@@ -122,7 +119,6 @@ NS_INTERNAL
     {
         return ( (_c >= '0') && (_c <= '9') );
     }
-
 
     // ---- whitespace and comments -----------------------------
 
@@ -180,7 +176,6 @@ NS_INTERNAL
 
         return;
     }
-
 
     // ---- identifier ------------------------------------------
 
@@ -245,7 +240,6 @@ NS_INTERNAL
             std::string(_s.data + start, _s.offset - start)
         );
     }
-
 
     // ---- string literal --------------------------------------
 
@@ -336,7 +330,6 @@ NS_INTERNAL
             "unterminated string literal"
         );
     }
-
 
     // ---- number ----------------------------------------------
 
@@ -483,7 +476,6 @@ NS_INTERNAL
 
         return parse_result<css_value>(v);
     }
-
 
     // ---- value component (forward-declared for recursion) ----
 
@@ -709,7 +701,6 @@ NS_INTERNAL
         );
     }
 
-
     // ---- declarations ----------------------------------------
 
     // parse_declaration
@@ -789,7 +780,6 @@ NS_INTERNAL
 
         return parse_result<css_declaration>(decl);
     }
-
 
     // ---- selector pieces -------------------------------------
 
@@ -1345,7 +1335,6 @@ NS_INTERNAL
         return parse_result<css_complex_selector>(cx);
     }
 
-
     // ---- specificity -----------------------------------------
 
     // pack_specificity
@@ -1446,7 +1435,6 @@ NS_INTERNAL
         return;
     }
 
-
     // ---- selector list ---------------------------------------
 
     // parse_selector_list
@@ -1492,7 +1480,6 @@ NS_INTERNAL
 
         return parse_result<css_selector_list>(list);
     }
-
 
     // ---- declaration block -----------------------------------
 
@@ -1612,7 +1599,6 @@ NS_INTERNAL
         return parse_result<std::vector<css_declaration>>(decls);
     }
 
-
     // ---- style rule ------------------------------------------
 
     // parse_style_rule
@@ -1644,7 +1630,6 @@ NS_INTERNAL
 
         return parse_result<css_style_rule>(rule);
     }
-
 
     // ---- at-rule ---------------------------------------------
 
@@ -1861,7 +1846,6 @@ NS_INTERNAL
         return parse_result<css_at_rule>(at);
     }
 
-
     // ---- stylesheet ------------------------------------------
 
     // parse_stylesheet
@@ -1946,7 +1930,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ================================================================
 //  css_selector_parser
 // ================================================================
@@ -1975,7 +1958,6 @@ public:
         return internal::parse_selector_list(_state);
     }
 };
-
 
 // ================================================================
 //  css_declaration_parser
@@ -2041,7 +2023,6 @@ public:
     }
 };
 
-
 // ================================================================
 //  css_stylesheet_parser
 // ================================================================
@@ -2068,11 +2049,9 @@ public:
     }
 };
 
-
 NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP

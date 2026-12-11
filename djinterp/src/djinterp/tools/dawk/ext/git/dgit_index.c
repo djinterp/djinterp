@@ -35,7 +35,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                      // uint32_t
 
-
 // D_INTERNAL_STAGE_SHIFT ... D_INTERNAL_INTENT
 //   constant: an entry's flags as the index keeps them: its stage, whether
 //   it is assumed unchanged, whether extended flags follow, the length of
@@ -47,10 +46,10 @@
 #define D_INTERNAL_SKIP        0x4000u
 #define D_INTERNAL_INTENT      0x2000u
 
+
 //==============================================================================
 // 1.  READING THE INDEX
 //==============================================================================
-
 
 /*
 d_internal_be32, d_internal_be16
@@ -67,7 +66,6 @@ uint32_t d_internal_be32(
            (uint32_t)_bytes[3];
 }
 
-
 static
 uint16_t d_internal_be16(
     const uint8_t* _bytes
@@ -75,7 +73,6 @@ uint16_t d_internal_be16(
 {
     return (uint16_t)(((unsigned)_bytes[0] << 8) | (unsigned)_bytes[1]);
 }
-
 
 void d_git_index_release(
     struct dj_git_repo* _repo
@@ -90,7 +87,6 @@ void d_git_index_release(
 
     return;
 }
-
 
 // d_internal_index
 //   struct: an index being read: its bytes, its version, where the next
@@ -107,7 +103,6 @@ struct dj_internal_index
     struct dj_git_buffer names;
     size_t*             name_at;
 };
-
 
 /*
 d_internal_v4_strip
@@ -146,7 +141,6 @@ bool d_internal_v4_strip(
 
     return true;
 }
-
 
 /*
 d_internal_entry_path
@@ -218,7 +212,6 @@ bool d_internal_entry_path(
     return ( (!_index->last.failed) &&
              (_index->at <= _index->end) );
 }
-
 
 /*
 d_internal_read_entry
@@ -293,7 +286,6 @@ bool d_internal_read_entry(
     return !_index->names.failed;
 }
 
-
 /*
 d_internal_index_extensions
   The extensions after the entries, each a signature and a length: an
@@ -343,7 +335,6 @@ bool d_internal_index_extensions(
     return true;
 }
 
-
 /*
 d_internal_index_checksum
   Whether the index's checksum holds: the hash of all before it, or, as
@@ -375,7 +366,6 @@ bool d_internal_index_checksum(
 
     return (memcmp(computed, &_bytes[_length - hash], hash) == 0);
 }
-
 
 /*
 d_internal_index_header
@@ -414,7 +404,6 @@ bool d_internal_index_header(
            ? true
            : d_git_repo_fail(_repo, "bad index file sha1 signature", NULL);
 }
-
 
 /*
 d_internal_index_entries
@@ -461,7 +450,6 @@ bool d_internal_index_entries(
            ? d_internal_index_extensions(_repo, _index)
            : d_git_repo_fail(_repo, "out of memory", NULL);
 }
-
 
 /*
 d_internal_index_read
@@ -527,7 +515,6 @@ bool d_internal_index_read(
     return read;
 }
 
-
 size_t d_git_repo_index_count(
     struct dj_git_repo* _repo
 )
@@ -536,7 +523,6 @@ size_t d_git_repo_index_count(
            ? _repo->entry_count
            : D_GIT_REPO_NONE;
 }
-
 
 const struct dj_git_index_entry* d_git_repo_index_entry(
     struct dj_git_repo* _repo,
@@ -549,7 +535,6 @@ const struct dj_git_index_entry* d_git_repo_index_entry(
            ? &_repo->entries[_index]
            : NULL;
 }
-
 
 /*
 d_internal_compare_path
@@ -582,7 +567,6 @@ int d_internal_compare_path(
     return (_stage < _entry->stage) ? -1
          : ( (_stage > _entry->stage) ? 1 : 0 );
 }
-
 
 /*
 d_internal_index_position
@@ -629,7 +613,6 @@ size_t d_internal_index_position(
     return low;
 }
 
-
 size_t d_git_repo_index_find(
     struct dj_git_repo* _repo,
     const char*         _path,
@@ -656,7 +639,6 @@ size_t d_git_repo_index_find(
 // 2.  THE WORK TREE'S RULES
 //==============================================================================
 
-
 void d_git_rules_release(
     struct dj_git_repo* _repo
 )
@@ -677,7 +659,6 @@ void d_git_rules_release(
 
     return;
 }
-
 
 // dj_internal_from
 //   enum: where a rules file's text comes from: a file outside the work
@@ -707,7 +688,6 @@ struct dj_internal_rule_source
     enum dj_internal_from from;
 };
 
-
 /*
 d_internal_rules_find
   A file kept already, by the name git gives it and its kind.
@@ -732,7 +712,6 @@ d_internal_rules_find(
 
     return D_GIT_REPO_NONE;
 }
-
 
 /*
 d_internal_blob_text
@@ -768,7 +747,6 @@ char* d_internal_blob_text(
 
     return text;
 }
-
 
 /*
 d_internal_index_text
@@ -806,7 +784,6 @@ d_internal_index_text(
 
     return d_internal_blob_text(_repo, &entry->oid, _out_length);
 }
-
 
 /*
 d_internal_rules_text
@@ -856,7 +833,6 @@ char* d_internal_rules_text(
 
     return text;
 }
-
 
 /*
 d_internal_rules_keep
@@ -929,7 +905,6 @@ size_t d_internal_rules_keep(
     return _repo->rule_count++;
 }
 
-
 /*
 d_internal_home
   The user's home directory: HOME, or USERPROFILE where there is no HOME.
@@ -941,7 +916,6 @@ const char* d_internal_home(void)
 
     return ( (home) && (home[0] != '\0') ) ? home : getenv("USERPROFILE");
 }
-
 
 /*
 d_internal_user_file
@@ -980,7 +954,6 @@ char* d_internal_user_file(
     return path;
 }
 
-
 /*
 d_internal_under_work_tree
   A path of the repository's directory as git names it from the top of the
@@ -1005,7 +978,6 @@ char* d_internal_under_work_tree(
     return d_git_path_join("", _path);
 }
 
-
 // dj_internal_scopes
 //   struct: the scopes of a lookup, and the files they are, lowest first.
 struct dj_internal_scopes
@@ -1015,7 +987,6 @@ struct dj_internal_scopes
     size_t                   count;
     size_t                   capacity;
 };
-
 
 /*
 d_internal_scope_add
@@ -1074,7 +1045,6 @@ bool d_internal_scope_add(
     return true;
 }
 
-
 /*
 d_internal_scopes_point
   The scopes pointed at their files' records where they are now: keeping
@@ -1095,7 +1065,6 @@ void d_internal_scopes_point(
 
     return;
 }
-
 
 /*
 d_internal_scope_file
@@ -1130,7 +1099,6 @@ d_internal_scope_file(
 
     return added;
 }
-
 
 /*
 d_internal_scope_directories
@@ -1195,7 +1163,6 @@ d_internal_scope_directories(
 
     return added;
 }
-
 
 /*
 d_git_repo_ignored
@@ -1285,7 +1252,6 @@ bool d_git_repo_ignored(
     return decided;
 }
 
-
 /*
 d_internal_attribute_source
   The tree attributes are read from in place of the work tree, as git's
@@ -1334,7 +1300,6 @@ bool d_internal_attribute_source(
            : true;
 }
 
-
 /*
 d_internal_attribute_scopes
   The scopes of an attribute lookup, lowest first: the system's file -
@@ -1380,7 +1345,6 @@ bool d_internal_attribute_scopes(
 
     return added;
 }
-
 
 bool d_git_repo_attributes(
     struct dj_git_repo*        _repo,
@@ -1434,7 +1398,6 @@ bool d_git_repo_attributes(
 // 3.  CLEANING
 //==============================================================================
 
-
 // dj_internal_crlf
 //   enum: how a file's line endings are made clean, as convert.c names
 //   the actions.
@@ -1461,7 +1424,6 @@ struct dj_internal_stats
     size_t printable;
     size_t nonprintable;
 };
-
 
 /*
 d_internal_gather
@@ -1520,7 +1482,6 @@ void d_internal_gather(
     return;
 }
 
-
 /*
 d_internal_is_binary
   Whether content is binary, as convert_is_binary decides: a lone `\r`, a
@@ -1535,7 +1496,6 @@ bool d_internal_is_binary(
              (_stats->nul > 0u) ||
              ((_stats->printable >> 7) < _stats->nonprintable) );
 }
-
 
 /*
 d_internal_state_of
@@ -1575,7 +1535,6 @@ d_internal_state_of(
     return value->state;
 }
 
-
 /*
 d_internal_crlf_of
   An attribute as convert.c's git_path_check_crlf reads it: set text,
@@ -1610,7 +1569,6 @@ d_internal_crlf_of(
     return D_INTERNAL_CRLF_UNDEFINED;
 }
 
-
 /*
 d_internal_autocrlf
   core.autocrlf: 1 true, -1 input, 0 false.
@@ -1634,7 +1592,6 @@ int d_internal_autocrlf(
 
     return ( (set) && (d_git_text_bool(value, &flag)) && (flag) ) ? 1 : 0;
 }
-
 
 /*
 d_internal_crlf_action
@@ -1711,7 +1668,6 @@ d_internal_crlf_action(
     return action;
 }
 
-
 /*
 d_internal_crlf_in_index
   Whether the index's version of a path is text with a `\r\n` in it, which
@@ -1750,7 +1706,6 @@ bool d_internal_crlf_in_index(
 
     return has;
 }
-
 
 /*
 d_internal_crlf_to_git
@@ -1814,7 +1769,6 @@ d_internal_crlf_to_git(
     return;
 }
 
-
 /*
 d_internal_ident_to_git
   $Id: ...$ made $Id$ again, as convert.c's ident_to_git makes it, for a
@@ -1867,7 +1821,6 @@ void d_internal_ident_to_git(
     return;
 }
 
-
 /*
 d_internal_filtered
   Whether a path's filter attribute names a driver with a command git
@@ -1915,7 +1868,6 @@ bool d_internal_filtered(
 
     return found;
 }
-
 
 /*
 d_internal_clean
@@ -1972,7 +1924,6 @@ bool d_internal_clean(
 // 4.  STATUS
 //==============================================================================
 
-
 // D_INTERNAL_TYPE_MASK ... D_INTERNAL_GITLINK
 //   constant: the type bits of a mode, and the types git keeps.
 #define D_INTERNAL_TYPE_MASK 0170000u
@@ -1999,7 +1950,6 @@ struct dj_internal_tree_files
     size_t                       capacity;
 };
 
-
 /*
 d_internal_tree_files_free
   Lets go of a flattened tree.
@@ -2020,7 +1970,6 @@ void d_internal_tree_files_free(
 
     return;
 }
-
 
 /*
 d_internal_tree_add
@@ -2063,7 +2012,6 @@ bool d_internal_tree_add(
 
     return (_files->items[_files->count++].path != NULL);
 }
-
 
 /*
 d_internal_flatten
@@ -2120,7 +2068,6 @@ bool d_internal_flatten(
     return went;
 }
 
-
 /*
 d_internal_compare_files
   Orders a flattened tree's files by path, as the index orders them.
@@ -2136,7 +2083,6 @@ int d_internal_compare_files(
 
     return strcmp(left->path, right->path);
 }
-
 
 /*
 d_internal_head_files
@@ -2193,7 +2139,6 @@ bool d_internal_head_files(
     return true;
 }
 
-
 /*
 d_internal_status_add
   One line more of status, its path copied.
@@ -2244,7 +2189,6 @@ bool d_internal_status_add(
     return true;
 }
 
-
 void d_git_status_release(
     struct dj_git_status* _status
 )
@@ -2267,7 +2211,6 @@ void d_git_status_release(
     return;
 }
 
-
 /*
 d_internal_unmerged_code
   A conflicted path's two letters, by the stages it has, as git's short
@@ -2283,7 +2226,6 @@ const char* d_internal_unmerged_code(
 
     return codes[_mask & 7u];
 }
-
 
 /*
 d_internal_against_head
@@ -2315,7 +2257,6 @@ char d_internal_against_head(
            ? 'M'
            : ' ';
 }
-
 
 /*
 d_internal_leading_link
@@ -2354,7 +2295,6 @@ bool d_internal_leading_link(
     return link;
 }
 
-
 // dj_internal_stat
 //   enum: what comparing a file's stat data with the index's finds, as
 //   git's ie_match_stat and ie_modified weigh it: the same; a size that
@@ -2366,7 +2306,6 @@ enum dj_internal_stat
     D_INTERNAL_STAT_SIZE,
     D_INTERNAL_STAT_CHECK
 };
-
 
 /*
 d_internal_stat_compare
@@ -2418,7 +2357,6 @@ d_internal_stat_compare(
                                                : D_INTERNAL_STAT_CHECK;
 }
 
-
 /*
 d_internal_content_same
   Whether a file's content, made clean, is the entry's object: a link's
@@ -2462,7 +2400,6 @@ bool d_internal_content_same(
     return d_git_repo_same_oid(_repo, &oid, &_entry->oid);
 }
 
-
 // dj_internal_ignoring
 //   enum: what of a submodule's changes status passes over, as
 //   --ignore-submodules names them.
@@ -2474,7 +2411,6 @@ enum dj_internal_ignoring
     D_INTERNAL_IGNORE_ALL,        // everything
     D_INTERNAL_IGNORE_UNKNOWN     // a value that is none of these
 };
-
 
 /*
 d_internal_ignoring_of
@@ -2500,7 +2436,6 @@ d_internal_ignoring_of(
 
     return D_INTERNAL_IGNORE_UNKNOWN;
 }
-
 
 /*
 d_internal_module_ignore
@@ -2571,7 +2506,6 @@ d_internal_module_ignore(
     return D_INTERNAL_IGNORE_UNKNOWN;
 }
 
-
 /*
 d_internal_gitmodules_ignore
   What .gitmodules says a submodule at a path ignores - the work tree's
@@ -2632,7 +2566,6 @@ d_internal_gitmodules_ignore(
 
     return found;
 }
-
 
 /*
 d_internal_submodule_changed
@@ -2713,13 +2646,11 @@ bool d_internal_submodule_changed(
                          : ( (!d_git_repo_status(sub, &options, &status)) ||
                              (status.count > 0u) );
 
-
     d_git_status_release(&status);
     d_git_repo_free(sub);
 
     return changed;
 }
-
 
 /*
 d_internal_against_work
@@ -2799,7 +2730,6 @@ char d_internal_against_work(
     return ( (_entry->intent_to_add) && (work != 'D') ) ? 'A' : work;
 }
 
-
 /*
 d_internal_tracked_under
   Whether the index holds a path below a directory: whether its first path
@@ -2837,7 +2767,6 @@ bool d_internal_tracked_under(
     return found;
 }
 
-
 /*
 d_internal_tracked_at
   Whether the index holds a path itself, at any stage.
@@ -2859,7 +2788,6 @@ bool d_internal_tracked_at(
                (memcmp(_repo->entries[at].path, _path, _length) == 0) ) );
 }
 
-
 /*
 d_internal_is_ignored
   Whether git ignores a path of the work tree.
@@ -2875,7 +2803,6 @@ bool d_internal_is_ignored(
     return ( (d_git_repo_ignored(_repo, _path, &match)) &&
              (match.ignored) );
 }
-
 
 /*
 d_internal_nested_repository
@@ -2900,7 +2827,6 @@ bool d_internal_nested_repository(
     return is;
 }
 
-
 /*
 d_internal_compare_status
   Orders status's lines by path.
@@ -2916,7 +2842,6 @@ int d_internal_compare_status(
 
     return strcmp(left->path, right->path);
 }
-
 
 /*
 d_internal_status_append
@@ -2951,7 +2876,6 @@ bool d_internal_status_append(
     return went;
 }
 
-
 // dj_internal_untracked
 //   struct: the walk for untracked files: the repository, how they are
 //   shown, and the lines found - untracked, and ignored.
@@ -2976,7 +2900,6 @@ struct dj_internal_name
     bool                ignored;
     bool                nested;
 };
-
 
 /*
 d_internal_names_of
@@ -3004,7 +2927,6 @@ bool d_internal_names_of(
 
     return read;
 }
-
 
 /*
 d_internal_name_of
@@ -3066,14 +2988,12 @@ bool d_internal_name_of(
     return !_out->shown.failed;
 }
 
-
 static
 bool d_internal_scan_all(
     struct dj_internal_untracked* _walk,
     const char*                   _directory,
     bool                          _ignored
 );
-
 
 /*
 d_internal_scan_all_name
@@ -3114,7 +3034,6 @@ bool d_internal_scan_all_name(
     return d_internal_status_add(_walk->untracked, '?', '?',
                                  _name->shown.text, _name->shown.length);
 }
-
 
 /*
 d_internal_scan_all
@@ -3178,7 +3097,6 @@ bool d_internal_scan_all(
     return went;
 }
 
-
 static
 bool d_internal_scan_collapsed(
     struct dj_internal_untracked* _walk,
@@ -3186,7 +3104,6 @@ bool d_internal_scan_collapsed(
     struct dj_git_status*         _ignored,
     bool*                         _out_found
 );
-
 
 /*
 d_internal_scan_collapsed_name
@@ -3243,7 +3160,6 @@ bool d_internal_scan_collapsed_name(
 
     return went;
 }
-
 
 /*
 d_internal_scan_collapsed
@@ -3315,7 +3231,6 @@ bool d_internal_scan_collapsed(
     return went;
 }
 
-
 /*
 d_internal_untracked_dir
   An untracked directory below a tracked one: ignored, shown as ignored
@@ -3381,7 +3296,6 @@ bool d_internal_untracked_dir(
 
     return went;
 }
-
 
 /*
 d_internal_walk_tracked
@@ -3454,7 +3368,6 @@ bool d_internal_walk_tracked(
 
     return went;
 }
-
 
 /*
 d_internal_status_tracked
@@ -3535,7 +3448,6 @@ bool d_internal_status_tracked(
 
     return went;
 }
-
 
 bool d_git_repo_status(
     struct dj_git_repo*                 _repo,

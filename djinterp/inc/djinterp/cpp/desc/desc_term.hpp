@@ -376,9 +376,7 @@ private:
     const ::dj_desc_term*   m_term;
 };
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_TERM_HPP

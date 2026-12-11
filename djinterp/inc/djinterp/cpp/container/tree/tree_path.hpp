@@ -156,7 +156,6 @@ template<typename Payload,
          typename ComponentType>
 using arena_path_policy = DArenaPathPolicy<Payload, ComponentAccessor, ComponentType>;
 
-
 // ================================================================
 //  tree_path
 // ================================================================
@@ -477,7 +476,6 @@ template<typename Payload,
          typename ComponentType>
 using tree_path = DTreePath<Payload, ComponentAccessor, ComponentType>;
 
-
 // ================================================================
 //  make_tree_path
 // ================================================================
@@ -502,7 +500,6 @@ DTreePath<Payload, ComponentAccessor, ComponentType> make_tree_path(
         _arena,
         _accessor);
 }
-
 
 NS_END  // djinterp
 

@@ -64,7 +64,6 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 #ifndef D_KEYWORD_TESTING
     #define D_KEYWORD_TESTING   testing
 #endif  // D_KEYWORD_TESTING
@@ -72,7 +71,6 @@
 #ifndef NS_TESTING
     #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 // D_ER_CHECK
 //   macro: the per-suite runtime check (unique letters: ER = Element Relation).
@@ -88,7 +86,6 @@
         }                                                                     \
     } while (false)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -101,7 +98,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // Shared helpers
@@ -118,7 +114,6 @@ bool er_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : er_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Helper element types (controlled operator sets)
@@ -176,7 +171,6 @@ struct elem_3way
     ) const = default;
 };
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
-
 
 // ===========================================================================
 // Helper container types
@@ -274,8 +268,6 @@ struct cmp_3way
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -306,7 +298,6 @@ bool tests_elements_mutually_convertible();
 bool tests_cross_elements_equality_comparable();
 bool tests_cross_elements_ordered();
 bool tests_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -427,9 +418,7 @@ element_relation_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_ELEMENT_RELATION_TRAITS_TESTS_

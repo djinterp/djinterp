@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // dialect
@@ -75,7 +74,6 @@ namespace
         return (dialect() >= 202002L);
     }
 }
-
 
 /*
 tests_feature_gate_variadic_templates
@@ -272,7 +270,6 @@ bool tests_default_return_type_propagates_to_every_root()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                PROBES + BINDERS                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -69,7 +68,6 @@ struct no_path_from_view_from
           !has_constructive_path<view_from, _Type>::value>
 {};
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -90,7 +88,6 @@ D_TEST_STATIC(
 
 D_TEST_STATIC(
     ::djinterp::test::trait_ignores_cvref<views_view_to, view_from>::value);
-
 
 /*
 tests_cvref
@@ -423,7 +420,6 @@ bool tests_trait_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

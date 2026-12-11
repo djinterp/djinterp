@@ -22,6 +22,7 @@
 * no editing, prefer the `all_djinterp_test` aggregate (ctest) over this exe -
 * it depends on every registered suite exe, pre-existing ones included.
 *
+*
 * path:  /build/cmake/config/testing/djinterp/modules/test/cpp/test_all/tests_all_runner.cpp
 ******************************************************************************/
 
@@ -30,6 +31,7 @@
 // std
 #include <string>
 #include <vector>
+
 
 // - suite headers (spec-provider face) ------------------------------------
 //    INCLUDES gives both tests roots, so every header is included bare.
@@ -76,7 +78,6 @@
 #  undef D_RT_CHECK
 #endif
 // <-- add pre-existing suite headers here (spot A)
-
 
 int main()
 {

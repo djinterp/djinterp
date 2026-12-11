@@ -115,8 +115,6 @@ namespace re_std
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_ADD_RVALUE_REFERENCE_HPP

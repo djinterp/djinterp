@@ -46,7 +46,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // ---- common fixtures shared across the section ----
 
 using DRowEmpty = std::tuple<>;
@@ -60,7 +59,6 @@ using DUniform2  = std::tuple<DRow2, DRow2>;
 using DUniform3  = std::tuple<DRow2, DRow2, DRow2>;
 using jagged    = std::tuple<DRow1, DRow2, DRow3>;
 using DEmptyRows= std::tuple<DRowEmpty, DRowEmpty>;
-
 
 // =========================================================================
 // I.   IS_2D_TUPLE  (compile-time)
@@ -120,7 +118,6 @@ static_assert(is_2d_tuple<std::tuple<const std::tuple<int>&,
                   "is_2d_tuple_v<int> should be false");
 #endif
 
-
 // =========================================================================
 // II.  TUPLE_INNER_SIZES  (compile-time)
 // =========================================================================
@@ -167,7 +164,6 @@ static_assert(std::is_same<tuple_inner_sizes_t<DUniform2>,
                            std::index_sequence<2, 2>>::value,
               "tuple_inner_sizes_t: alias");
 
-
 // =========================================================================
 // III. TUPLE_OUTER_SIZE  (compile-time)
 // =========================================================================
@@ -206,7 +202,6 @@ static_assert(tuple_outer_size<DEmptyRows>::value == 2,
     static_assert(tuple_outer_size_v<int>                  == 0,
                   "tuple_outer_size_v<int> should be 0");
 #endif
-
 
 // =========================================================================
 // IV.  TUPLE_FLATTEN_TYPES  (compile-time)
@@ -252,7 +247,6 @@ static_assert(std::is_same<typename tuple_flatten_types<std::tuple<DRow2, DRowEm
 static_assert(std::is_same<tuple_flatten_types_t<jagged>,
                            std::tuple<int, int, char, int, char, float>>::value,
               "tuple_flatten_types_t: alias");
-
 
 // =========================================================================
 // V.   IS_UNIFORM_2D_TUPLE  (compile-time)
@@ -303,7 +297,6 @@ static_assert(is_uniform_2d_tuple<std::tuple<DRow2, DRow3, DRow2>>::value == fal
                   "is_uniform_2d_tuple_v<int> should be false");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 // =========================================================================
 // VI.  IS_JAGGED_TUPLE  (compile-time)
 // =========================================================================
@@ -349,7 +342,6 @@ static_assert(is_jagged_tuple<std::tuple<DRow2, DRow3>>::value == true,
                   "is_jagged_tuple_v<empty_2d> should be false");
 #endif
 
-
 // =========================================================================
 // VII. TUPLE_TOTAL_ELEMENTS  (compile-time)
 // =========================================================================
@@ -375,7 +367,6 @@ static_assert(DTupleTotalElements<std::tuple<DRowEmpty, DRow2, DRowEmpty>>::valu
     static_assert(tuple_total_elements_v<DEmpty2d>    == 0,
                   "tuple_total_elements_v<empty_2d> should be 0");
 #endif
-
 
 // =========================================================================
 // VIII. TUPLE_COMMON_ELEMENT_TYPE  (compile-time)
@@ -408,7 +399,6 @@ static_assert(std::is_same<typename tuple_common_element_type<
 static_assert(std::is_same<tuple_common_element_type_t<std::tuple<std::tuple<int>, std::tuple<long>>>,
                            long>::value,
               "tuple_common_element_type_t: alias");
-
 
 // =========================================================================
 // IX.  MAKE_2D_TUPLE_OF  (compile-time)
@@ -469,7 +459,6 @@ static_assert(std::is_same<make_2d_tuple_of_t<int, 1, 2, 3>,
                                       std::tuple<int, int, int>>>::value,
               "make_2d_tuple_of_t: alias");
 
-
 // =========================================================================
 // X.   TUPLE_ROW_TYPE / TUPLE_ROW_SIZE  (compile-time)
 // =========================================================================
@@ -520,7 +509,6 @@ static_assert(tuple_row_size<0, std::tuple<DRowEmpty>>::value == 0,
     static_assert(tuple_row_size_v<0, DOneRow> == 2,
                   "tuple_row_size_v<0, one_row> should be 2");
 #endif
-
 
 // =========================================================================
 // XI.  RUNTIME DRIVER
@@ -734,7 +722,6 @@ bool dtuple_tests_2d_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

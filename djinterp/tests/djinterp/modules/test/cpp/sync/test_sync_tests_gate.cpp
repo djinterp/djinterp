@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_gate_starts_closed()
 {
     dt::DTestGate gate;
@@ -157,7 +156,6 @@ bool tests_gate_blocks_until_open_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

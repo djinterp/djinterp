@@ -143,10 +143,10 @@ struct dj_option_env;
 
 D_EXTERN_C_BEGIN
 
+
 //==============================================================================
 // 1.  THE KIT'S SETTINGS
 //==============================================================================
-
 
 // 1.1    The djin
 //------------------------------------------------------------------------------
@@ -184,7 +184,6 @@ bool
 d_cli_settings_privileged(
     int _say
 );
-
 
 // 1.2    A run's settings
 //------------------------------------------------------------------------------
@@ -322,7 +321,6 @@ d_cli_settings_why(
     size_t      _capacity
 );
 
-
 // 1.2.6
 // d_cli_settings_report
 /**
@@ -420,7 +418,6 @@ d_cli_settings_plugin_strict_version(
     int _program_says
 );
 
-
 // 1.3.4
 // d_cli_settings_closed
 /**
@@ -435,7 +432,6 @@ d_cli_settings_plugin_strict_version(
 D_CLI_API
 bool
 d_cli_settings_closed(void);
-
 
 // 1.4    The file's sections
 //------------------------------------------------------------------------------
@@ -509,7 +505,6 @@ D_CLI_API
 bool
 d_cli_settings_sectioned(void);
 
-
 // 1.5    Testing
 //------------------------------------------------------------------------------
 #if defined(D_TESTING)
@@ -549,6 +544,5 @@ d_cli_settings_pretend_privileged(
 #endif  // defined(D_TESTING)
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_H

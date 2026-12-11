@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_ana_nat
   Unfolds an int into a Peano value.
@@ -45,7 +44,6 @@ bool tests_ana_nat()
     return ok;
 }
 
-
 /*
 tests_ana_list_range
   Unfolds a seed into a descending list.
@@ -68,7 +66,6 @@ bool tests_ana_list_range()
 
     return ok;
 }
-
 
 /*
 tests_ana_tree_balanced
@@ -99,7 +96,6 @@ bool tests_ana_tree_balanced()
     return ok;
 }
 
-
 /*
 tests_ana_native_vector
   Unfolds a seed directly into a std::vector<int>, via its corecursive_traits
@@ -124,7 +120,6 @@ bool tests_ana_native_vector()
 
     return ok;
 }
-
 
 /*
 tests_ana_base_case
@@ -155,7 +150,6 @@ bool tests_ana_base_case()
 
     return ok;
 }
-
 
 /*
 tests_ana_produces_structure
@@ -192,7 +186,6 @@ bool tests_ana_produces_structure()
     return ok;
 }
 
-
 /*
 tests_ana_coalgebra_forms
   The coalgebra may be any callable.
@@ -218,7 +211,6 @@ bool tests_ana_coalgebra_forms()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

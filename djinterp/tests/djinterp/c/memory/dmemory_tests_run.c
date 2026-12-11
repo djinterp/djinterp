@@ -27,7 +27,6 @@ bool d_tests_dmemory_setup(void)
     return true;
 }
 
-
 /*
 d_tests_dmemory_teardown
   Cleans up test environment.
@@ -39,7 +38,6 @@ bool d_tests_dmemory_teardown(void)
 
     return true;
 }
-
 
 /*
 d_tests_dmemory_fill_pattern
@@ -77,7 +75,6 @@ void d_tests_dmemory_fill_pattern(
     return;
 }
 
-
 /*
 d_tests_dmemory_verify_pattern
   Verifies a buffer contains expected pattern.
@@ -109,7 +106,6 @@ bool d_tests_dmemory_verify_pattern(
 
     return true;
 }
-
 
 /*
 d_tests_dmemory_compare_buffers
@@ -149,7 +145,6 @@ bool d_tests_dmemory_compare_buffers(
 
     return true;
 }
-
 
 /******************************************************************************
  * MASTER TEST RUNNER

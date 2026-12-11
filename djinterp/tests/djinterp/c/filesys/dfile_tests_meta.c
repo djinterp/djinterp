@@ -78,7 +78,6 @@ bool d_tests_dfile_stat(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fstat
   Tests d_file_stat_fd for getting file status from descriptor.
@@ -139,7 +138,6 @@ bool d_tests_dfile_fstat(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_lstat
   Tests d_file_stat_nofollow for status without following symlinks.
@@ -182,7 +180,6 @@ bool d_tests_dfile_lstat(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_access
@@ -236,7 +233,6 @@ bool d_tests_dfile_access(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_chmod
   Tests d_file_chmod for changing file permissions.
@@ -283,7 +279,6 @@ bool d_tests_dfile_chmod(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_file_size
@@ -337,7 +332,6 @@ bool d_tests_dfile_file_size(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_file_size_stream
   Tests d_file_size_stream for getting size from stream.
@@ -387,7 +381,6 @@ bool d_tests_dfile_file_size_stream(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_file_exists
@@ -441,7 +434,6 @@ bool d_tests_dfile_file_exists(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_is_file
   Tests d_file_is_regular for checking if path is regular file.
@@ -494,7 +486,6 @@ bool d_tests_dfile_is_file(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_is_dir
   Tests d_dir_exists for checking if path is directory.
@@ -546,7 +537,6 @@ bool d_tests_dfile_is_dir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_metadata_all

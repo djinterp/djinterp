@@ -19,11 +19,9 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 using replay_t = ::djinterp::DReplayScanner<char>;
-
 
 // replaying a cache reproduces the exact scanned sequence
 bool test_replay_from_scan()
@@ -41,7 +39,6 @@ bool test_replay_from_scan()
     return true;
 }
 
-
 // a single-key cache round-trips name and raw
 bool test_replay_key_fidelity()
 {
@@ -57,7 +54,6 @@ bool test_replay_key_fidelity()
     return true;
 }
 
-
 // an empty cache yields no pieces
 bool test_replay_empty()
 {
@@ -68,7 +64,6 @@ bool test_replay_empty()
 
     return true;
 }
-
 
 // the scanner exposes the framework scanner typedefs
 bool test_replay_typedefs()
@@ -81,7 +76,6 @@ bool test_replay_typedefs()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec replay_block()
 {
@@ -100,7 +94,6 @@ dt::DBlockSpec replay_block()
     return dt::DBlockSpec{ "replay_scanner", "replay scanner (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

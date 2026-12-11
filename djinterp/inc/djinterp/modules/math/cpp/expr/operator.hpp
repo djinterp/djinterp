@@ -106,7 +106,6 @@ NS_MATH
 // 1.  OPERATORS
 //==============================================================================
 
-
 // 1.1    The operator
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -467,12 +466,9 @@ private:
     bool                m_described[expr_op_kind_count];
 };
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_OPERATOR_HPP

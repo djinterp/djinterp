@@ -83,7 +83,6 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -102,7 +101,6 @@ namespace dt = ::djinterp::test;
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 // ===========================================================================
 // II.  fixtures
@@ -147,7 +145,6 @@ struct DCmNotCarried
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // ===========================================================================
 // III. test declarations
 // ===========================================================================
@@ -167,7 +164,6 @@ bool tests_container_metadata_equality();
 // III. carrier   (container_metadata_tests_carrier.cpp)
 bool tests_container_metadata_carrier();
 bool tests_container_metadata_protocol();
-
 
 // ===========================================================================
 // IV.  spec provider
@@ -260,9 +256,7 @@ dt::DModuleSpec container_metadata_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CONTAINER_METADATA_TESTS_

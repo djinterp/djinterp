@@ -32,10 +32,10 @@
 #define D_INTERNAL_BEGIN D_TEXT_REGION_BEGIN
 #define D_INTERNAL_END   D_TEXT_REGION_END
 
+
 //==============================================================================
 // 1.  TEXT
 //==============================================================================
-
 
 /*
 d_internal_room
@@ -81,7 +81,6 @@ bool d_internal_room(
     return true;
 }
 
-
 bool d_wiki_buffer_add(
     struct dj_wiki_buffer* _buffer,
     const char*            _text,
@@ -106,7 +105,6 @@ bool d_wiki_buffer_add(
     return true;
 }
 
-
 bool d_wiki_buffer_add_text(
     struct dj_wiki_buffer* _buffer,
     const char*            _text
@@ -116,7 +114,6 @@ bool d_wiki_buffer_add_text(
                              (_text) ? strlen(_text) : 0u);
 }
 
-
 bool d_wiki_buffer_add_char(
     struct dj_wiki_buffer* _buffer,
     char                   _byte
@@ -124,7 +121,6 @@ bool d_wiki_buffer_add_char(
 {
     return d_wiki_buffer_add(_buffer, &_byte, 1u);
 }
-
 
 char* d_wiki_buffer_take(
     struct dj_wiki_buffer* _buffer
@@ -151,7 +147,6 @@ char* d_wiki_buffer_take(
     return text;
 }
 
-
 void d_wiki_buffer_free(
     struct dj_wiki_buffer* _buffer
 )
@@ -161,7 +156,6 @@ void d_wiki_buffer_free(
 
     return;
 }
-
 
 char* d_wiki_copy(
     const char* _text,
@@ -191,7 +185,6 @@ char* d_wiki_copy(
 //==============================================================================
 // 2.  CHARACTERS
 //==============================================================================
-
 
 uint32_t d_wiki_utf8(
     const char* _text,
@@ -265,7 +258,6 @@ uint32_t d_wiki_utf8(
     return value;
 }
 
-
 bool d_wiki_add_utf8(
     struct dj_wiki_buffer* _out,
     uint32_t               _character
@@ -308,7 +300,6 @@ bool d_wiki_add_utf8(
     return d_wiki_buffer_add(_out, bytes, length);
 }
 
-
 /*
 d_internal_in_ranges
   Whether a character is in a sorted table of ranges.
@@ -346,7 +337,6 @@ bool d_internal_in_ranges(
     return false;
 }
 
-
 /*
 d_internal_is_ascii_punctuation
   Whether a byte is ASCII's punctuation, as CommonMark names it.
@@ -362,7 +352,6 @@ bool d_internal_is_ascii_punctuation(
              ( (_character >= 0x7Bu) && (_character <= 0x7Eu) ) );
 }
 
-
 bool d_wiki_is_punctuation(
     uint32_t _character
 )
@@ -377,7 +366,6 @@ bool d_wiki_is_punctuation(
                                 D_INTERNAL_DWIKI_PUNCTUATION_COUNT,
                                 _character);
 }
-
 
 bool d_wiki_is_space(
     uint32_t _character
@@ -398,7 +386,6 @@ bool d_wiki_is_space(
                                 _character);
 }
 
-
 bool d_wiki_is_word(
     uint32_t _character
 )
@@ -416,7 +403,6 @@ bool d_wiki_is_word(
                                 D_INTERNAL_DWIKI_WORD_COUNT,
                                 _character);
 }
-
 
 uint32_t d_wiki_lower(
     uint32_t _character
@@ -452,7 +438,6 @@ uint32_t d_wiki_lower(
     return _character;
 }
 
-
 /*
 d_internal_compare_entity
   Orders an entity's name against a looked-for name of a length.
@@ -474,7 +459,6 @@ int d_internal_compare_entity(
 
     return (_name[_length] == '\0') ? 0 : 1;
 }
-
 
 size_t d_wiki_entity(
     const char*            _text,
@@ -596,7 +580,6 @@ size_t d_wiki_entity(
     return 0u;
 }
 
-
 bool d_wiki_emoji(
     const char*            _name,
     size_t                 _length,
@@ -634,7 +617,6 @@ bool d_wiki_emoji(
     return false;
 }
 
-
 bool d_wiki_has_scheme(
     const char* _target
 )
@@ -665,7 +647,6 @@ bool d_wiki_has_scheme(
     return ( (at >= 2u) &&
              (_target[at] == ':') );
 }
-
 
 bool d_wiki_is_image(
     const char* _path,
@@ -726,7 +707,6 @@ bool d_wiki_is_image(
     return false;
 }
 
-
 bool d_wiki_normalize_label(
     struct dj_wiki_buffer* _out,
     const char*            _label,
@@ -772,7 +752,6 @@ bool d_wiki_normalize_label(
 // 3.  DIALECTS
 //==============================================================================
 
-
 /*
 d_internal_ends_with
   Whether a name ends with an extension, in any case.
@@ -805,7 +784,6 @@ bool d_internal_ends_with(
 
     return true;
 }
-
 
 /*
 d_internal_extension_of
@@ -853,7 +831,6 @@ d_internal_extension_of(
     return 0u;
 }
 
-
 enum dj_wiki_dialect
 d_wiki_dialect_of(
     const char* _path
@@ -871,7 +848,6 @@ d_wiki_dialect_of(
 
     return dialect;
 }
-
 
 enum dj_wiki_dialect
 d_wiki_dialect_named(
@@ -925,7 +901,6 @@ d_wiki_dialect_named(
     return D_WIKI_OTHER;
 }
 
-
 const char*
 d_wiki_dialect_name(
     enum dj_wiki_dialect _dialect
@@ -940,7 +915,6 @@ d_wiki_dialect_name(
     return ((size_t)_dialect < (sizeof(names) / sizeof(names[0])))
                ? names[_dialect] : "other";
 }
-
 
 const struct dj_wiki_driver*
 d_wiki_driver_of(
@@ -965,7 +939,6 @@ d_wiki_driver_of(
 //==============================================================================
 // 4.  RECORDS
 //==============================================================================
-
 
 /*
 d_internal_grow
@@ -1000,7 +973,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 size_t
 d_wiki_add_block(
     struct dj_wiki*         _wiki,
@@ -1029,7 +1001,6 @@ d_wiki_add_block(
     return _wiki->block_count++;
 }
 
-
 bool d_wiki_add_segment(
     struct dj_wiki* _wiki,
     size_t          _start,
@@ -1055,7 +1026,6 @@ bool d_wiki_add_segment(
     return true;
 }
 
-
 size_t d_wiki_add_heading(
     struct dj_wiki*               _wiki,
     const struct dj_wiki_heading* _heading
@@ -1074,7 +1044,6 @@ size_t d_wiki_add_heading(
     return _wiki->heading_count++;
 }
 
-
 size_t d_wiki_add_link(
     struct dj_wiki*            _wiki,
     const struct dj_wiki_link* _link
@@ -1091,7 +1060,6 @@ size_t d_wiki_add_link(
 
     return _wiki->link_count++;
 }
-
 
 size_t d_wiki_add_template(
     struct dj_wiki*                _wiki,
@@ -1111,7 +1079,6 @@ size_t d_wiki_add_template(
     return _wiki->template_count++;
 }
 
-
 size_t d_wiki_add_argument(
     struct dj_wiki*                _wiki,
     const struct dj_wiki_argument* _argument
@@ -1129,7 +1096,6 @@ size_t d_wiki_add_argument(
 
     return _wiki->argument_count++;
 }
-
 
 bool d_wiki_add_problem(
     struct dj_wiki* _wiki,
@@ -1157,7 +1123,6 @@ bool d_wiki_add_problem(
 
     return true;
 }
-
 
 void
 d_wiki_new_link(
@@ -1190,7 +1155,6 @@ d_wiki_new_link(
 //==============================================================================
 // 5.  READING
 //==============================================================================
-
 
 /*
 d_internal_find_lines
@@ -1252,7 +1216,6 @@ bool d_internal_find_lines(
     return true;
 }
 
-
 size_t d_wiki_line_of(
     const struct dj_wiki* _wiki,
     size_t                _offset,
@@ -1299,7 +1262,6 @@ size_t d_wiki_line_of(
     return low + 1u;
 }
 
-
 /*
 d_internal_compare_links, d_internal_compare_templates
   Order records by where they start, and those that start together by the
@@ -1311,7 +1273,6 @@ struct dj_internal_order
     size_t end;
     size_t index;
 };
-
 
 static
 int d_internal_compare_order(
@@ -1337,7 +1298,6 @@ int d_internal_compare_order(
     return (left->index < right->index) ? -1
          : (left->index > right->index) ?  1 : 0;
 }
-
 
 /*
 d_internal_order_links
@@ -1407,7 +1367,6 @@ bool d_internal_order_links(
 
     return true;
 }
-
 
 /*
 d_internal_order_templates
@@ -1480,7 +1439,6 @@ bool d_internal_order_templates(
     return true;
 }
 
-
 /*
 d_internal_place_links
   Gives each link its line and column, the template whose arguments hold
@@ -1544,7 +1502,6 @@ void d_internal_place_links(
     return;
 }
 
-
 /*
 d_internal_order_headings
   Puts the headings in the text's order, as a driver may find them out of
@@ -1574,7 +1531,6 @@ void d_internal_order_headings(
 
     return;
 }
-
 
 /*
 d_internal_place
@@ -1621,7 +1577,6 @@ void d_internal_place(
 
     return;
 }
-
 
 /*
 d_internal_name_anchors
@@ -1693,7 +1648,6 @@ bool d_internal_name_anchors(
 
     return ok;
 }
-
 
 /*
 d_internal_make_sections
@@ -1800,7 +1754,6 @@ bool d_internal_make_sections(
 
     return true;
 }
-
 
 /*
 d_internal_marker
@@ -1916,7 +1869,6 @@ int d_internal_marker(
                                     *_out_length)) ) ? kind : 0;
 }
 
-
 /*
 d_internal_add_region
   Keeps a region, from its begin marker's block to its end marker's.
@@ -1955,7 +1907,6 @@ bool d_internal_add_region(
 
     return true;
 }
-
 
 /*
 d_internal_find_regions
@@ -2086,7 +2037,6 @@ bool d_internal_find_regions(
     return true;
 }
 
-
 /*
 d_internal_order_problems
   Orders problems by line, keeping the order of those on one line: an
@@ -2116,7 +2066,6 @@ void d_internal_order_problems(
 
     return;
 }
-
 
 bool
 d_wiki_read(
@@ -2186,7 +2135,6 @@ d_wiki_read(
 
     return true;
 }
-
 
 void d_wiki_release(
     struct dj_wiki* _wiki
@@ -2259,7 +2207,6 @@ void d_wiki_release(
 // 6.  FINDING
 //==============================================================================
 
-
 bool d_wiki_content(
     const struct dj_wiki*  _wiki,
     size_t                 _block,
@@ -2302,7 +2249,6 @@ bool d_wiki_content(
     return !_out->failed;
 }
 
-
 size_t d_wiki_find_region(
     const struct dj_wiki* _wiki,
     const char*           _name
@@ -2320,7 +2266,6 @@ size_t d_wiki_find_region(
 
     return D_WIKI_NONE;
 }
-
 
 size_t d_wiki_find_definition(
     const struct dj_wiki* _wiki,
@@ -2376,7 +2321,6 @@ size_t d_wiki_find_definition(
 // 7.  NAMES
 //==============================================================================
 
-
 /*
 d_internal_base_name
   Where a path's last part begins, after its last `/` or `\`.
@@ -2401,7 +2345,6 @@ const char* d_internal_base_name(
 
     return base;
 }
-
 
 char*
 d_wiki_page_name(
@@ -2441,7 +2384,6 @@ d_wiki_page_name(
     return name;
 }
 
-
 char*
 d_wiki_page_file(
     const char*         _name,
@@ -2464,7 +2406,6 @@ d_wiki_page_file(
 
     return d_wiki_buffer_take(&file);
 }
-
 
 /*
 d_wiki_page_key
@@ -2528,7 +2469,6 @@ d_wiki_page_key(
     return !_out->failed;
 }
 
-
 bool
 d_wiki_same_page(
     const char*         _left,
@@ -2553,7 +2493,6 @@ d_wiki_same_page(
     return same;
 }
 
-
 bool
 d_wiki_anchor(
     struct dj_wiki_buffer* _out,
@@ -2565,7 +2504,6 @@ d_wiki_anchor(
 
     return (driver) && (driver->anchor(_out, (_title) ? _title : ""));
 }
-
 
 /*
 d_wiki_anchors
@@ -2639,7 +2577,6 @@ d_wiki_anchors(
 // 8.  WRITING
 //==============================================================================
 
-
 bool
 d_wiki_write_heading(
     struct dj_wiki_buffer* _out,
@@ -2661,7 +2598,6 @@ d_wiki_write_heading(
     return driver->heading(_out, _level, (_title) ? _title : "");
 }
 
-
 bool
 d_wiki_write_page_link(
     struct dj_wiki_buffer* _out,
@@ -2681,7 +2617,6 @@ d_wiki_write_page_link(
                                   ? _label : NULL));
 }
 
-
 bool
 d_wiki_write_url_link(
     struct dj_wiki_buffer* _out,
@@ -2698,7 +2633,6 @@ d_wiki_write_url_link(
                                  ? _label : NULL));
 }
 
-
 bool
 d_wiki_write_image(
     struct dj_wiki_buffer* _out,
@@ -2713,7 +2647,6 @@ d_wiki_write_image(
            (driver->image(_out, (_source) ? _source : "",
                           (_text) ? _text : ""));
 }
-
 
 bool
 d_wiki_write_code(
@@ -2731,7 +2664,6 @@ d_wiki_write_code(
                              ? _language : NULL));
 }
 
-
 bool
 d_wiki_write_inline_code(
     struct dj_wiki_buffer* _out,
@@ -2744,7 +2676,6 @@ d_wiki_write_inline_code(
     return (driver) &&
            (driver->inline_code(_out, (_code) ? _code : ""));
 }
-
 
 bool
 d_wiki_write_item(
@@ -2762,7 +2693,6 @@ d_wiki_write_item(
            (driver->item(_out, (_text) ? _text : "", _depth, _ordered));
 }
 
-
 bool
 d_wiki_write_table(
     struct dj_wiki_buffer* _out,
@@ -2776,7 +2706,6 @@ d_wiki_write_table(
            (driver->table(_out, (_rows) ? _rows : ""));
 }
 
-
 bool
 d_wiki_write_escape(
     struct dj_wiki_buffer* _out,
@@ -2789,7 +2718,6 @@ d_wiki_write_escape(
     return (driver) &&
            (driver->escape(_out, (_text) ? _text : ""));
 }
-
 
 bool
 d_wiki_write_comment(
@@ -2825,7 +2753,6 @@ d_wiki_write_comment(
 
     return !_out->failed;
 }
-
 
 bool
 d_wiki_write_region(
@@ -2865,7 +2792,6 @@ d_wiki_write_region(
 
     return !_out->failed;
 }
-
 
 bool d_wiki_write_toc(
     struct dj_wiki_buffer* _out,

@@ -59,7 +59,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   SLIDE_VIEW
 // ===========================================================================
@@ -76,11 +75,9 @@ public:
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-
 private:
     View            m_base;
     difference_type  m_n;
-
 
 public:
     // =======================================================
@@ -118,13 +115,11 @@ public:
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-
     private:
         iterator_t<View>   m_start;
         iterator_t<View>   m_window_end;
         sentinel_t<View>   m_base_end;
         bool                m_exhausted;
-
 
     public:
         // default ctor
@@ -163,7 +158,6 @@ public:
             }
         }
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
@@ -180,13 +174,11 @@ public:
             return m_exhausted;
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return reference(m_start, m_window_end);
         }
-
 
         // operator++ (pre)
         //   function: if the previous window's end was at base_end,
@@ -218,7 +210,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: slides both window ends backward by one.
@@ -253,7 +244,6 @@ public:
             --(*this);
             return tmp;
         }
-
 
         // R29 — random-access ops.
         //   For RA underlyings, sliding by N is O(1): both
@@ -372,7 +362,6 @@ public:
             return *(*this + _n);
         }
 
-
         // ordering.
         RE_STD_CONSTEXPR bool
         operator<(iterator const& _r) const
@@ -398,7 +387,6 @@ public:
             return ((*this) - _r) >= 0;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -420,7 +408,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -434,7 +421,6 @@ public:
         RE_STD_CONSTEXPR
         sentinel()
         {}
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -473,7 +459,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -492,7 +477,6 @@ public:
           m_n(_n)
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -506,7 +490,6 @@ public:
         return m_n;
     }
 
-
     // begin / end
     iterator
     begin()
@@ -519,7 +502,6 @@ public:
     {
         return sentinel();
     }
-
 
     // size
     //   function: max(0, size(base) - N + 1). Only well-formed
@@ -535,7 +517,6 @@ public:
         return (s >= n) ? (s - n + 1) : static_cast<size_type>(0);
     }
 };
-
 
 // ===========================================================================
 // II.  SLIDE_CLOSURE (bound form for pipe syntax)
@@ -581,7 +562,6 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::SLIDE
 // ===========================================================================
@@ -620,11 +600,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_SLIDE_VIEW_HPP

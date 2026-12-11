@@ -53,8 +53,6 @@ namespace re_std
 class view_base
 {};
 
-
 }  // re_std
-
 
 #endif  // RE_STD_RANGES_VIEW_BASE_HPP

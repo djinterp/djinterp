@@ -67,7 +67,6 @@ TABLE OF CONTENTS
 // re_std::int16_t ... uint64_t
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -75,7 +74,6 @@ NS_MATH
 //==============================================================================
 // 1.  DISCRETE INTERVAL
 //==============================================================================
-
 
 // 1.1    discrete_interval
 //------------------------------------------------------------------------------
@@ -330,7 +328,6 @@ D_CONSTEXPR_VAR bool
 //==============================================================================
 // Alias templates are C++11's; below it, spell discrete_interval<int, ...>.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DIntDiscreteInterval
@@ -439,9 +436,7 @@ using DLongLongDiscreteInterval =
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_INTERVAL_DISCRETE_INTERVAL_HPP

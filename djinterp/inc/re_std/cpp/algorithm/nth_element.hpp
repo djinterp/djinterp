@@ -78,7 +78,6 @@ _nth_log2_floor_(
     return _r;
 }
 
-
 template<typename RandomIt,
          typename Compare>
 void
@@ -102,7 +101,6 @@ _nth_median_of_3_(
         iter_swap(_b, _c);
     }
 }
-
 
 // Lomuto partition with median-of-3. Mirrors sort.hpp's variant.
 template<typename RandomIt,
@@ -135,7 +133,6 @@ _nth_partition_(
     iter_swap(_i, _hi);
     return _i;
 }
-
 
 template<typename RandomIt,
          typename Compare>
@@ -188,7 +185,6 @@ _nth_insertion_(
     }
 }
 
-
 // heap-based selection fallback. Builds a max-heap of [_first, _nth+1)
 // and streams the rest, replacing the heap's max whenever a smaller
 // element appears. After the scan, *_nth holds the (nth - first + 1)-
@@ -226,7 +222,6 @@ _nth_sift_down_(
         _parent = _child;
     }
 }
-
 
 template<typename RandomIt,
          typename Compare>
@@ -348,7 +343,6 @@ nth_element(
     _nth_introselect_(_first, _nth, _last, _depth_limit, _comp);
 }
 
-
 // nth_element (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
@@ -363,8 +357,6 @@ nth_element(
     nth_element(_first, _nth, _last, re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_NTH_ELEMENT_HPP

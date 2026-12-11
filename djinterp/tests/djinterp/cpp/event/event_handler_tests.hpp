@@ -57,7 +57,6 @@ NS_TESTING
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
 
-
 // =========================================================================
 //  shared check helper
 // =========================================================================
@@ -81,7 +80,6 @@ bool event_handler_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  shared event-tag fixtures
@@ -114,7 +112,6 @@ D_EVENT(DEvQuaternary, "t.event.handler.quaternary", int, int, int, int);
 struct DEvPlain
 {
 };
-
 
 // =========================================================================
 //  shared handler fixtures (explicitly-typed function objects)
@@ -264,7 +261,6 @@ struct DHThrowingUnary
     }
 };
 
-
 // =========================================================================
 //  value-capturing handlers (confirm payload reaches the handler)
 // =========================================================================
@@ -303,7 +299,6 @@ struct DCaptureSum
         }
     }
 };
-
 
 // =========================================================================
 //  stateful recorders for the monoid (survive seq's by-value capture)
@@ -392,7 +387,6 @@ struct DExpectTwoRef
     }
 };
 
-
 // =========================================================================
 //  move probe for seq's "arguments are never moved" contract
 // =========================================================================
@@ -434,7 +428,6 @@ struct DMpPass
         return verdict::pass;
     }
 };
-
 
 // =========================================================================
 //  test declarations
@@ -481,7 +474,6 @@ bool tests_concept_nothrow_handlers();
 bool tests_concept_handler_for_event_of_arity();
 bool tests_concept_arity_aliases();
 bool tests_concept_non_event_safety();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -634,7 +626,6 @@ dt::DModuleSpec event_handler_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_EH_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through event_handler_check, capturing the expression text and source
@@ -644,6 +635,5 @@ NS_END  // djinterp
 #define D_EH_CHECK(...)                                                       \
     ::djinterp::testing::event_handler_check(                                 \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_EVENT_HANDLER_TESTS_

@@ -113,7 +113,6 @@ TABLE OF CONTENTS
 // 1.  IDENTITY
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -199,7 +198,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-
 
 // 2.1    The host
 //------------------------------------------------------------------------------
@@ -316,6 +314,5 @@ struct dj_dynload_module
 //   type: the entry function every module exports as
 // D_DYNLOAD_ENTRY_SYMBOL.
 typedef const struct dj_dynload_module* (*dj_dynload_entry_fn)(void);
-
 
 #endif  // DJINTERP_C_DYNLOAD_MODULE_H

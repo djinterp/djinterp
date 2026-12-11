@@ -98,13 +98,11 @@ std::FILE* d_tests_sa_fopen(
 #endif  // _MSC_VER
 }
 
-
 // ===========================================================================
 // 0.   STANDALONE HARNESS   (identical in shape to the sibling suites)
 // ===========================================================================
 
 #define D_TEST_STATUS_MAX_ASSERTS 32
-
 
 struct dj_test_object
 {
@@ -115,7 +113,6 @@ struct dj_test_object
     size_t                 count;
     struct dj_test_object** elements;
 };
-
 
 static
 struct dj_test_object* d_test_object_new_leaf(
@@ -142,7 +139,6 @@ struct dj_test_object* d_test_object_new_leaf(
 
     return obj;
 }
-
 
 static
 struct dj_test_object* d_test_object_new_interior(
@@ -182,7 +178,6 @@ struct dj_test_object* d_test_object_new_interior(
     return obj;
 }
 
-
 static
 void d_test_object_free(
     struct dj_test_object* _obj
@@ -206,14 +201,12 @@ void d_test_object_free(
     return;
 }
 
-
 #define D_ASSERT_TRUE(_name, _cond, _msg)                                    \
     d_test_object_new_leaf(_name, _msg, (_cond))
 #define D_ASSERT_FALSE(_name, _cond, _msg)                                   \
     d_test_object_new_leaf(_name, _msg, !(_cond))
 #define D_ASSERT_EQUAL(_name, _a, _b, _msg)                                  \
     d_test_object_new_leaf(_name, _msg, (_a) == (_b))
-
 
 static
 struct dj_test_object* d_tests_status_group(
@@ -240,13 +233,11 @@ struct dj_test_object* d_tests_status_group(
     return group;
 }
 
-
 struct d_tests_status_counter
 {
     size_t passed;
     size_t failed;
 };
-
 
 static
 void d_tests_status_print(
@@ -297,7 +288,6 @@ void d_tests_status_print(
     return;
 }
 
-
 // d_tests_status_make
 //   function: write _n bytes to a fresh scratch file and return its name, for
 // the groups that need a real regular file to stat. Standard C only. The
@@ -329,7 +319,6 @@ const char* d_tests_status_make(
 
     return buf;
 }
-
 
 // ===========================================================================
 // I.   CONSTRUCTION / EMPTY
@@ -364,7 +353,6 @@ struct dj_test_object* d_tests_status_construct(void)
 
     return d_tests_status_group("construction / empty", items, idx);
 }
-
 
 // ===========================================================================
 // II.  REGULAR FILE
@@ -416,7 +404,6 @@ struct dj_test_object* d_tests_status_regular(void)
     return d_tests_status_group("regular file", items, idx);
 }
 
-
 // ===========================================================================
 // III. DIRECTORY
 // ===========================================================================
@@ -452,7 +439,6 @@ struct dj_test_object* d_tests_status_directory(void)
 
     return d_tests_status_group("directory", items, idx);
 }
-
 
 // ===========================================================================
 // IV.  NOT FOUND
@@ -491,7 +477,6 @@ struct dj_test_object* d_tests_status_not_found(void)
 
     return d_tests_status_group("not found", items, idx);
 }
-
 
 // ===========================================================================
 // V.   SYMLINK_STATUS   (the no-follow code path; difference deferred)
@@ -537,7 +522,6 @@ struct dj_test_object* d_tests_status_symlink(void)
 
     return d_tests_status_group("symlink_status (no-follow path)", items, idx);
 }
-
 
 // ===========================================================================
 // VI.  ONE-QUESTION HELPERS
@@ -612,7 +596,6 @@ struct dj_test_object* d_tests_status_helpers(void)
     return d_tests_status_group("one-question helpers", items, idx);
 }
 
-
 // ===========================================================================
 // VII. FAILURE
 // ===========================================================================
@@ -647,7 +630,6 @@ struct dj_test_object* d_tests_status_failure(void)
     return d_tests_status_group("failure", items, idx);
 }
 
-
 // ===========================================================================
 //      MASTER RUNNER
 // ===========================================================================
@@ -669,7 +651,6 @@ struct dj_test_object* d_tests_status_all(void)
 
     return d_tests_status_group("djinterp::DFileStatus (a captured snapshot)", items, idx);
 }
-
 
 int main(void)
 {

@@ -40,7 +40,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // engine_tuple_to_option_set
@@ -194,7 +193,6 @@ bool engine_t_alias_matches_struct()
 
 #endif  // C++20 concepts available
 
-
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
@@ -240,7 +238,6 @@ bool engine_t_alias_matches_struct()
 
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -76,7 +76,6 @@ bool d_tests_dio_perror(
     return result;
 }
 
-
 /*
 d_tests_dio_feof
   Tests the d_feof end-of-file indicator testing function.
@@ -231,7 +230,6 @@ bool d_tests_dio_feof(
     return result;
 }
 
-
 /*
 d_tests_dio_ferror
   Tests the d_ferror error indicator testing function.
@@ -348,7 +346,6 @@ bool d_tests_dio_ferror(
 
     return result;
 }
-
 
 /*
 d_tests_dio_clearerr
@@ -522,7 +519,6 @@ bool d_tests_dio_clearerr(
 
     return result;
 }
-
 
 /*
 d_tests_dio_error_handling_all

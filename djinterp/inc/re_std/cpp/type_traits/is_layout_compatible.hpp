@@ -83,7 +83,6 @@
     #endif  // RE_STD_HAS_IS_LAYOUT_COMPATIBLE (fallback)
 #endif  // RE_STD_HAS_IS_LAYOUT_COMPATIBLE (outer guard)
 
-
 namespace re_std
 {
 
@@ -119,7 +118,6 @@ namespace internal
 
 }  // internal
 
-
 // is_layout_compatible
 //   trait: true if TypeA and TypeB are layout-compatible types.
 template<typename TypeA,
@@ -139,6 +137,5 @@ struct is_layout_compatible
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_LAYOUT_COMPATIBLE_HPP

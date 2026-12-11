@@ -97,7 +97,6 @@ NS_MATH
 // 1.  STRAIGHT EDGES
 //==============================================================================
 
-
 // 1.1    line_segment
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -312,7 +311,6 @@ D_CONSTEXPR_VAR std::size_t polyline_edge<System, N>::point_count;
 //==============================================================================
 // 2.  CURVED EDGES
 //==============================================================================
-
 
 // 2.1    arc
 //------------------------------------------------------------------------------
@@ -632,7 +630,6 @@ D_CONSTEXPR_VAR bool cubic_bezier<System>::is_closed;
 // 3.  WRAPPED EDGES
 //==============================================================================
 
-
 // 3.1    parametric_edge
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -796,9 +793,7 @@ template<typename Expr, typename System>
 constexpr bool implicit_edge<Expr, System>::is_implicit;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_EDGE_HPP

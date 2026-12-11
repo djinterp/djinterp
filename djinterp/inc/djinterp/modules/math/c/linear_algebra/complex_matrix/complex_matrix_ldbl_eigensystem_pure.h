@@ -63,7 +63,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // 3.3    The eigenvalues and eigenvectors of a general matrix
 //------------------------------------------------------------------------------
 // LAPACK's path, as its zgeev takes it (S269): the matrix scaled by a power

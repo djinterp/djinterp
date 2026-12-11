@@ -38,7 +38,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -70,8 +69,6 @@ find_if_not(
     return _last;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_FIND_IF_NOT_HPP

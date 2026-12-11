@@ -44,8 +44,8 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
-
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+
 
 // D_INTERNAL_TESTS_GENERAL_ITEMS
 //   macro: how many diagnostics a section's sink holds.
@@ -68,7 +68,6 @@
 //   macro: how many terminals the wide grammar's choice has: past 256.
 #define D_INTERNAL_TESTS_GENERAL_WIDE   300u
 
-
 // dj_tests_general_kit
 //   struct: what every section needs: an arena, and a sink over storage of
 // its own.
@@ -90,7 +89,6 @@ struct dj_tests_general_spec
     struct dj_parsegen_abnf_reader reader;
 };
 
-
 /*
 d_tests_general_kit_open
   Gives a kit its arena and its sink.
@@ -109,7 +107,6 @@ bool d_tests_general_kit_open(
     return (d_arena_init(&_kit->arena, &config) == D_MEM_OK);
 }
 
-
 /*
 d_tests_general_kit_close
   Releases a kit's arena.
@@ -123,7 +120,6 @@ void d_tests_general_kit_close(
 
     return;
 }
-
 
 /*
 d_tests_general_has
@@ -147,7 +143,6 @@ bool d_tests_general_has(
 
     return false;
 }
-
 
 /*
 d_tests_general_spec_open
@@ -184,7 +179,6 @@ bool d_tests_general_spec_open(
                                            &_kit->sink) == 0)              );
 }
 
-
 /*
 d_tests_general_spec_close
   Releases a spec's grammars.
@@ -199,7 +193,6 @@ void d_tests_general_spec_close(
 
     return;
 }
-
 
 /*
 d_tests_general_read
@@ -218,7 +211,6 @@ bool d_tests_general_read(
                                   _flags, NULL, &_kit->arena, _result,
                                   &_kit->sink) == 0);
 }
-
 
 /*
 d_tests_general_count
@@ -242,7 +234,6 @@ uint64_t d_tests_general_count(
     return (infinite) ? UINT64_MAX : count;
 }
 
-
 /*
 d_tests_general_parses
   How many parses a spec gives a text, or 0 when it does not match.
@@ -264,7 +255,6 @@ uint64_t d_tests_general_parses(
 
     return d_tests_general_count(_kit, &result);
 }
-
 
 /*
 d_tests_general_word
@@ -300,7 +290,6 @@ bool d_tests_general_word(
     return (length > 0u);
 }
 
-
 /*
 d_tests_general_symbol
   One word of a body as a node: a rule when it begins with an upper-case
@@ -322,7 +311,6 @@ int32_t d_tests_general_symbol(
     return _bytes ? d_parsegen_literal(_grammar, _word)
                   : d_parsegen_token_named(_grammar, _word);
 }
-
 
 /*
 d_tests_general_rule
@@ -384,7 +372,6 @@ int32_t d_tests_general_rule(
     return -1;
 }
 
-
 /*
 d_tests_general_words
   Builds a grammar from words: rules `Name = alternative | ... ;`, the first
@@ -421,7 +408,6 @@ bool d_tests_general_words(
     return (d_parsegen_grammar_resolve(_grammar, NULL) == 0);
 }
 
-
 /*
 d_tests_general_put
   Appends text to a buffer at `_at`, as far as it fits; the new end.
@@ -444,7 +430,6 @@ size_t d_tests_general_put(
 
     return _at;
 }
-
 
 /*
 d_tests_general_item
@@ -488,7 +473,6 @@ size_t d_tests_general_item(
 
     return _at;
 }
-
 
 /*
 d_tests_general_state
@@ -552,7 +536,6 @@ void d_tests_general_state(
     return;
 }
 
-
 /*
 d_tests_general_table
   Whether the tables have exactly the states given, each as
@@ -594,7 +577,6 @@ bool d_tests_general_table(
     return true;
 }
 
-
 /*
 d_tests_general_set_is
   Whether a set holds exactly the members given.
@@ -622,7 +604,6 @@ bool d_tests_general_set_is(
 
     return true;
 }
-
 
 /*
 d_tests_general_expression
@@ -669,7 +650,6 @@ bool d_tests_general_expression(
                                   0u) == 0)                            &&
              (d_parsegen_grammar_resolve(_grammar, NULL) == 0)         );
 }
-
 
 /*
 d_tests_general_tokens
@@ -725,7 +705,6 @@ bool d_tests_general_tokens(void)
 
     return ok;
 }
-
 
 /*
 d_tests_general_termset
@@ -786,7 +765,6 @@ bool d_tests_general_termset(void)
     return ok;
 }
 
-
 /*
 d_tests_general_outside_read
   A frontend written outside parsegen: every text is the one-rule grammar
@@ -812,7 +790,6 @@ int d_tests_general_outside_read(
                                d_parsegen_literal(_grammar, "x"), 0u);
 }
 
-
 /*
 d_tests_general_outside_apply
   A pass written outside parsegen: whatever it is given, it writes the
@@ -833,7 +810,6 @@ int d_tests_general_outside_apply(
     return d_parsegen_rule_add(_out, "t",
                                d_parsegen_literal(_out, "y"), 0u);
 }
-
 
 /*
 d_tests_general_stages
@@ -941,7 +917,6 @@ bool d_tests_general_stages(void)
     return ok;
 }
 
-
 /*
 d_tests_general_lower
   EBNF lowered to BNF, the language kept, each production's origin.
@@ -1023,7 +998,6 @@ bool d_tests_general_lower(void)
     return ok;
 }
 
-
 /*
 d_tests_general_compose
   Specs composed by name, and a hash blind to their order.
@@ -1095,7 +1069,6 @@ bool d_tests_general_compose(void)
     return ok;
 }
 
-
 /*
 d_tests_general_dangling
   Builds the dangling-else grammar over tokens:
@@ -1137,7 +1110,6 @@ bool d_tests_general_dangling(
              (d_parsegen_grammar_resolve(_grammar, NULL) == 0)         );
 }
 
-
 /*
 d_tests_general_build
   Lowers a grammar and builds its tables.
@@ -1167,7 +1139,6 @@ int d_tests_general_build(
     return d_parsegen_lr_build(_lowered, &options, &_kit->arena, NULL,
                                _tables, &_kit->sink);
 }
-
 
 /*
 d_tests_general_mysterious
@@ -1206,7 +1177,6 @@ bool d_tests_general_mysterious(
                                   0u) == 0)                              &&
              (d_parsegen_grammar_resolve(_grammar, NULL) == 0)           );
 }
-
 
 /*
 d_tests_general_lr_ielr
@@ -1253,7 +1223,6 @@ bool d_tests_general_lr_ielr(void)
 
     return ok;
 }
-
 
 /*
 d_tests_general_lr_conflicts
@@ -1323,7 +1292,6 @@ bool d_tests_general_lr_conflicts(void)
     return ok;
 }
 
-
 /*
 d_tests_general_sets_428
   Whether grammar 4.28's nullable flags, FIRST and FOLLOW sets are the
@@ -1371,7 +1339,6 @@ bool d_tests_general_sets_428(
 
     return true;
 }
-
 
 /*
 d_tests_general_follow_428
@@ -1434,7 +1401,6 @@ bool d_tests_general_follow_428(
     return ok;
 }
 
-
 /*
 d_tests_general_tables_of
   Lowers a grammar in words, of tokens, and builds its tables of a kind, with no
@@ -1464,7 +1430,6 @@ const struct dj_parsegen_tables* d_tests_general_tables_of(
 
     return tables;
 }
-
 
 /*
 d_tests_general_textbook
@@ -1574,7 +1539,6 @@ bool d_tests_general_textbook(void)
     return ok;
 }
 
-
 /*
 d_tests_general_example
   An example hook: each terminal as its name in angle brackets, in the
@@ -1596,7 +1560,6 @@ const char* d_tests_general_example(
 
     return out;
 }
-
 
 /*
 d_tests_general_capped
@@ -1636,7 +1599,6 @@ bool d_tests_general_capped(
              (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
                                   _code))                               );
 }
-
 
 /*
 d_tests_general_lr_reports
@@ -1718,7 +1680,6 @@ bool d_tests_general_lr_reports(void)
 
     return ok;
 }
-
 
 /*
 d_tests_general_carried
@@ -1809,12 +1770,10 @@ bool d_tests_general_carried(void)
     return ok;
 }
 
-
 // COUNTING_ZERO, COUNTING_ONE
 //   constant: the counting semiring's zero and one, 8-byte values.
 static const uint64_t COUNTING_ZERO = 0u;
 static const uint64_t COUNTING_ONE  = 1u;
-
 
 /*
 d_tests_general_add
@@ -1840,7 +1799,6 @@ void d_tests_general_add(
     return;
 }
 
-
 /*
 d_tests_general_multiply
   The counting semiring's product.
@@ -1864,7 +1822,6 @@ void d_tests_general_multiply(
 
     return;
 }
-
 
 /*
 d_tests_general_ambiguity
@@ -1943,7 +1900,6 @@ bool d_tests_general_ambiguity(void)
     return ok;
 }
 
-
 /*
 d_tests_general_empty
   Empty derivations, hidden left recursion and right-nulled reductions.
@@ -1997,7 +1953,6 @@ bool d_tests_general_empty(void)
     return ok;
 }
 
-
 /*
 d_tests_general_edge
   Sets a lattice edge.
@@ -2019,7 +1974,6 @@ void d_tests_general_edge(
 
     return;
 }
-
 
 /*
 d_tests_general_lattice
@@ -2094,7 +2048,6 @@ bool d_tests_general_lattice(void)
     return ok;
 }
 
-
 // dj_tests_general_arithmetic
 //   struct: what the subtraction hook reads: the tables, the input, and a
 // value it refuses to make.
@@ -2104,7 +2057,6 @@ struct dj_tests_general_arithmetic
     const char*                      input;
     int64_t                          refused;
 };
-
 
 /*
 d_tests_general_subtract
@@ -2159,7 +2111,6 @@ int d_tests_general_subtract(
 
     return (value != arithmetic->refused) ? 1 : 0;
 }
-
 
 /*
 d_tests_general_hook
@@ -2233,7 +2184,6 @@ bool d_tests_general_hook(void)
     return ok;
 }
 
-
 /*
 d_tests_general_expects
   Whether a failed reading expects exactly the bytes given, and the end of
@@ -2265,7 +2215,6 @@ bool d_tests_general_expects(
 
     return ok;
 }
-
 
 /*
 d_tests_general_failure
@@ -2323,7 +2272,6 @@ bool d_tests_general_failure(void)
     return ok;
 }
 
-
 /*
 d_tests_general_ways
   A reduce hook whose values say how a rule was read: `Sub` takes how many
@@ -2372,7 +2320,6 @@ int d_tests_general_ways(
     return 1;
 }
 
-
 /*
 d_tests_general_ways_parse
   Parses words, each a terminal's name, with the `ways` hook and the caps
@@ -2418,7 +2365,6 @@ bool d_tests_general_ways_parse(
                              &_kit->sink) == 0);
 }
 
-
 /*
 d_tests_general_shifter
   The stacks' top whose state shifts a terminal, or D_PARSEGEN_LR_NONE.
@@ -2451,7 +2397,6 @@ uint32_t d_tests_general_shifter(
     return D_PARSEGEN_LR_NONE;
 }
 
-
 /*
 d_tests_general_label_is
   Whether a stack edge's label is a symbol's node over a span, with a value.
@@ -2483,7 +2428,6 @@ bool d_tests_general_label_is(
              (value == _value)                                            );
 }
 
-
 /*
 d_tests_general_stacks_tops
   Whether every one of a failed parse's tops is at its furthest position, in
@@ -2506,7 +2450,6 @@ bool d_tests_general_stacks_tops(
 
     return ok;
 }
-
 
 /*
 d_tests_general_stacks_subject
@@ -2558,7 +2501,6 @@ bool d_tests_general_stacks_subject(
               start)                                                      );
 }
 
-
 /*
 d_tests_general_stacks_ways
   "n n" against `T = Who v`, Who read as X or as Y: the top that shifts v
@@ -2599,7 +2541,6 @@ bool d_tests_general_stacks_ways(
                  (d_tests_general_label_is(_forest, second, "Who", 0u, 1u,
                                            1)) ) )                        );
 }
-
 
 /*
 d_tests_general_stacks
@@ -2671,7 +2612,6 @@ bool d_tests_general_stacks(void)
     return ok;
 }
 
-
 /*
 d_tests_general_limits
   Every cap a parameter, and reaching one a status of its own.
@@ -2724,7 +2664,6 @@ bool d_tests_general_limits(void)
     return ok;
 }
 
-
 /*
 d_tests_general_steps
   The work a parse of `_count` repetitions of a pattern takes, or 0.
@@ -2762,7 +2701,6 @@ uint64_t d_tests_general_steps(
 
     return forest.steps;
 }
-
 
 /*
 d_tests_general_linear
@@ -2802,7 +2740,6 @@ bool d_tests_general_linear(void)
     return ok;
 }
 
-
 /*
 d_tests_general_sentence
   Parses words, each a terminal's name, with tables. `_edges` holds the
@@ -2840,7 +2777,6 @@ bool d_tests_general_sentence(
     return (d_parsegen_parse(_t, _lattice, NULL, &_kit->arena, _forest,
                              &_kit->sink) == 0);
 }
-
 
 /*
 d_tests_general_kinds_parse
@@ -2888,7 +2824,6 @@ bool d_tests_general_kinds_parse(
 
     return ok;
 }
-
 
 /*
 d_tests_general_kinds_exact
@@ -2975,7 +2910,6 @@ bool d_tests_general_kinds_exact(
     return ok;
 }
 
-
 /*
 d_tests_general_lr_kinds
   The four kinds of table, run alike, their conflict reports exact.
@@ -3054,7 +2988,6 @@ bool d_tests_general_lr_kinds(void)
     return ok;
 }
 
-
 /*
 d_tests_general_wide_grammar
   Builds `s = x stop ; x = t000 | ... | t299`, its rules and alternatives in
@@ -3103,7 +3036,6 @@ bool d_tests_general_wide_grammar(
              (d_parsegen_grammar_resolve(_grammar, NULL) == 0)          );
 }
 
-
 /*
 d_tests_general_wide_sets
   The wide grammar's sets, checked by hand: FIRST(s) is the 300 terminals of
@@ -3147,7 +3079,6 @@ bool d_tests_general_wide_sets(
              (d_tests_general_set_is(d_parsegen_rule_follow(&sets, 0u),
                                      only_end, 1u))                     );
 }
-
 
 /*
 d_tests_general_wide
@@ -3220,7 +3151,6 @@ bool d_tests_general_wide(void)
     return ok;
 }
 
-
 /*
 d_tests_general_pack_core
   The core source of the packs section: `core:sentence = core:cmd`, the
@@ -3247,7 +3177,6 @@ bool d_tests_general_pack_core(
                                      _diag) == 0)                       );
 }
 
-
 /*
 d_tests_general_pack_extra
   The pack of the packs section, at a priority: `core:cmd =/ pack:word`, with
@@ -3272,7 +3201,6 @@ bool d_tests_general_pack_extra(
                                         "pack:word = `go`",
                                         "$end") == 0)                     );
 }
-
 
 /*
 d_tests_general_pack_reading
@@ -3346,7 +3274,6 @@ bool d_tests_general_pack_reading(
     return ok;
 }
 
-
 /*
 d_tests_general_packs
   Sources composed as a core and a pack are: names with namespaces, open and
@@ -3406,7 +3333,6 @@ bool d_tests_general_packs(void)
 
     return ok;
 }
-
 
 /*
 d_tests_general_abnf_read
@@ -3474,7 +3400,6 @@ bool d_tests_general_abnf_read(void)
 
     return ok;
 }
-
 
 #ifdef __cplusplus
 
@@ -3564,7 +3489,6 @@ size_t d_tests_general_decode(
 
 #endif  // __cplusplus
 
-
 /*
 d_tests_general_utf8_one
   Whether a reader of the non-ASCII scalar values matches a byte sequence
@@ -3597,7 +3521,6 @@ bool d_tests_general_utf8_one(
 
     return (want == got);
 }
-
 
 /*
 d_tests_general_utf8
@@ -3679,7 +3602,6 @@ bool d_tests_general_utf8(void)
     return ok;
 }
 
-
 /*
 d_tests_general_abnf_core_moves
   Whether each core rule a spec names and does not define is added, under its
@@ -3729,7 +3651,6 @@ bool d_tests_general_abnf_core_moves(
 
     return ok;
 }
-
 
 /*
 d_tests_general_abnf_checks
@@ -3795,7 +3716,6 @@ bool d_tests_general_abnf_checks(void)
     return ok;
 }
 
-
 // URI
 //   constant: RFC 3986's grammar, the part a URI with an authority needs.
 static const char* const URI =
@@ -3821,7 +3741,6 @@ static const char* const URI =
     "unreserved   = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\"\n"
     "sub-delims   = \"!\" / \"$\" / \"&\" / \"'\" / \"(\" / \")\"\n"
     "             / \"*\" / \"+\" / \",\" / \";\" / \"=\"\n";
-
 
 /*
 d_tests_general_match
@@ -3851,7 +3770,6 @@ bool d_tests_general_match(
 
     return false;
 }
-
 
 /*
 d_tests_general_abnf_reader
@@ -3921,7 +3839,6 @@ bool d_tests_general_abnf_reader(void)
     return ok;
 }
 
-
 /*
 d_tests_general_abnf_conflicts
   Ambiguity found when a spec is written.
@@ -3973,7 +3890,6 @@ bool d_tests_general_abnf_conflicts(void)
 
 #else
 
-
 /*
 d_tests_general_nothing
   Stands in for the suite in a build without a heap, whose grammars cannot
@@ -3986,7 +3902,6 @@ bool d_tests_general_nothing(void)
 }
 
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
-
 
 // d_tests_parsegen_general
 //   constant: the suite - each item's sections, in the order the items are

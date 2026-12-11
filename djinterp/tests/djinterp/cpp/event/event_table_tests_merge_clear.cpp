@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_merge_into_empty
 bool tests_merge_into_empty()
 {
@@ -60,7 +59,6 @@ bool tests_merge_into_empty()
 
     return ok;
 }
-
 
 // tests_merge_order_and_fresh_ids
 bool tests_merge_order_and_fresh_ids()
@@ -100,7 +98,6 @@ bool tests_merge_order_and_fresh_ids()
     return ok;
 }
 
-
 // tests_merge_preserves_enabled
 bool tests_merge_preserves_enabled()
 {
@@ -132,7 +129,6 @@ bool tests_merge_preserves_enabled()
     return ok;
 }
 
-
 // tests_merge_identity_and_src_untouched
 bool tests_merge_identity_and_src_untouched()
 {
@@ -163,7 +159,6 @@ bool tests_merge_identity_and_src_untouched()
     return ok;
 }
 
-
 // tests_clear
 bool tests_clear()
 {
@@ -193,7 +188,6 @@ bool tests_clear()
     return ok;
 }
 
-
 // tests_clear_for
 bool tests_clear_for()
 {
@@ -216,7 +210,6 @@ bool tests_clear_for()
     return ok;
 }
 
-
 // tests_clear_for_missing_noop
 bool tests_clear_for_missing_noop()
 {
@@ -233,7 +226,6 @@ bool tests_clear_for_missing_noop()
 
     return ok;
 }
-
 
 // tests_clear_for_mixed_enabled
 bool tests_clear_for_mixed_enabled()
@@ -261,7 +253,6 @@ bool tests_clear_for_mixed_enabled()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

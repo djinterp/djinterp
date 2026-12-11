@@ -41,12 +41,10 @@
                                                         // run_module (spec)
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HY_CHECK - unique two-letter suffix (sYnc).  Variadic routed helper.
 inline
@@ -69,7 +67,6 @@ bool hy_check(
     ::djinterp::testing::hy_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
 
-
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // hy_short / hy_settle
@@ -81,7 +78,6 @@ inline std::chrono::milliseconds hy_short()  {
 inline std::chrono::seconds      hy_settle() { return std::chrono::seconds(2); }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -181,7 +177,6 @@ bool tests_simultaneous_ready_and_go_after_signal();
 bool tests_simultaneous_full_cycle_mt();
 
 bool tests_simultaneous_wait_then_signal_mt();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -391,7 +386,6 @@ dt::DModuleSpec sync_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

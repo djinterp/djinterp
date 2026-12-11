@@ -60,6 +60,7 @@
 #include "../type_traits/type_traits.hpp"
 #include "./stream_types.hpp"
 
+
 namespace re_std
 {
 
@@ -202,6 +203,5 @@ private:
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_IOS_IOS_BASE_HPP

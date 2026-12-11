@@ -46,7 +46,6 @@
 #include <cstring>
 #include <string>
 
-
 // statx availability probe.
 #if defined(__linux__) && defined(STATX_TYPE) && defined(AT_STATX_SYNC_AS_STAT)
     #define D_FS_HAVE_STATX 1
@@ -54,9 +53,7 @@
     #define D_FS_HAVE_STATX 0
 #endif
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  linux_scanner
@@ -207,7 +204,6 @@ struct DLinuxScanner
 
 // old name, until 0.9.0-rc.1
 using linux_scanner = DLinuxScanner;
-
 
 NS_END  // djinterp
 

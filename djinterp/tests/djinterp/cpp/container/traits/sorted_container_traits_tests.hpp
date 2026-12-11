@@ -106,7 +106,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -203,7 +202,6 @@ bool srt_name_is(
     return ( std::strcmp(sortedness_name(_state), _expected) == 0 );
 }
 
-
 // ===========================================================================
 // II.  BASE AND ORDER-AXIS FIXTURES
 // ===========================================================================
@@ -250,7 +248,6 @@ struct DSrtKeyed
     const int* end() const;
 };
 
-
 // ===========================================================================
 // III. COMPARATOR FIXTURES
 // ===========================================================================
@@ -295,7 +292,6 @@ struct DSrtPrivateCompare
 private:
     using key_compare = std::less<int>;
 };
-
 
 // ===========================================================================
 // IV.  INTERVAL-BOUND FIXTURES
@@ -396,7 +392,6 @@ struct DSrtKeyedBounds
     const int* begin() const;
     const int* end() const;
 };
-
 
 // ===========================================================================
 // V.   SORTED-INVARIANT FIXTURES
@@ -516,7 +511,6 @@ struct DSrtBothSignals
     const int* end() const;
 };
 
-
 // ===========================================================================
 // VI.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -532,8 +526,6 @@ using DSrtUset      = std::unordered_set<int>;       // unordered
 using DSrtUmap      = std::unordered_map<int, int>;  // unordered
 using DSrtPair      = std::pair<int, int>;           // non_container
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VII. TEST DECLARATIONS
@@ -574,7 +566,6 @@ bool tests_sorted_container_class_kind();
 bool tests_sorted_container_class_predicates();
 bool tests_sorted_container_class_agreement();
 bool tests_sorted_container_class_cv_ref();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -734,9 +725,7 @@ sorted_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_

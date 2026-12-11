@@ -23,7 +23,6 @@
 // std
 #include <set>  // std::set
 
-
 NS_DJINTERP
 NS_TESTING
 

@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Entry point detection
 // ===========================================================================
@@ -25,7 +24,6 @@ NS_TESTING
 // or manipulate an entry set that must already exist.  Each test therefore
 // checks its probe both in isolation and, where relevant, against the
 // disjunction it does or does not join.
-
 
 /*
 tests_has_entry_point_method
@@ -630,7 +628,6 @@ bool tests_entry_point_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

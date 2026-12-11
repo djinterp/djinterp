@@ -262,6 +262,7 @@
 
 #endif  // D_ATOMIC_USE_STDATOMIC
 
+
 //==============================================================================
 // 2.  DEFINITION STAMPS
 //==============================================================================
@@ -679,6 +680,7 @@
 
 #endif  // D_ATOMIC_USE_STDATOMIC
 
+
 //==============================================================================
 // 3.  THE INTEGER WIDTHS
 //==============================================================================
@@ -694,6 +696,7 @@ D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_SUB)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_OR)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_XOR)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_AND)
+
 
 //==============================================================================
 // 4.  THE POINTER
@@ -1085,6 +1088,7 @@ d_atomic_compare_exchange_weak_ptr(
                D_MEMORY_ORDER_SEQ_CST);
 }
 
+
 //==============================================================================
 // 5.  THE FLAG
 //==============================================================================
@@ -1188,6 +1192,7 @@ d_atomic_flag_clear(
 
     return;
 }
+
 
 //==============================================================================
 // 6.  FENCES AND LOCK-FREEDOM

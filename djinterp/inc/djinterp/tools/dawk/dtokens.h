@@ -92,7 +92,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1
 // dj_tokens_file
 //   struct: a file read whole, and every token the fixer's lexer finds in it,
@@ -113,7 +112,6 @@ struct dj_tokens_file
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 // 2.1    Reading
 //------------------------------------------------------------------------------
@@ -177,6 +175,5 @@ int d_tokens_moved(
     const char* _after,
     FILE*       _report
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DTOKENS_H

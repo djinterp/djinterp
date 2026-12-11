@@ -105,7 +105,6 @@ TABLE OF CONTENTS
 #include "../../../../env/env.h"
 #include "../../../../env/cpp/env_cpp_features.h"
 
-
 // ================================================================
 // 0.1  Master Switch
 // ================================================================
@@ -118,7 +117,6 @@ TABLE OF CONTENTS
 // #ifndef D_CFG_TABLE_ALL
 //     #define D_CFG_TABLE_ALL 1
 // #endif
-
 
 // ================================================================
 // 0.2  Layer Gates
@@ -204,7 +202,6 @@ TABLE OF CONTENTS
 #   endif
 #endif
 
-
 // ================================================================
 // 0.3  Policy Grade Vocabulary
 // ================================================================
@@ -260,7 +257,6 @@ TABLE OF CONTENTS
 // (anchor(C) = min_lex R_C); declared names it where it was written.
 #define D_CFG_TABLE_ANCHOR_LEX_LEAST        0
 #define D_CFG_TABLE_ANCHOR_DECLARED         1
-
 
 // ================================================================
 // 0.4  Policy Defaults
@@ -392,7 +388,6 @@ TABLE OF CONTENTS
            "misspelled name would read as 0"
 #endif
 
-
 // ================================================================
 // 0.5  Dialect Characters
 // ================================================================
@@ -430,7 +425,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_TABLE_ITERATION_SIGIL
 #   define D_CFG_TABLE_ITERATION_SIGIL      '#'
 #endif
-
 
 // ================================================================
 // 0.6  Configuration Validation
@@ -506,7 +500,6 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_TABLE_DEFAULT_ANCHOR) > 1) )
 #   error "D_CFG_TABLE_DEFAULT_ANCHOR must be a D_CFG_TABLE_ANCHOR_* value"
 #endif
-
 
 // ================================================================
 // 0.7  Effective (Derived) Values
@@ -660,6 +653,5 @@ TABLE OF CONTENTS
 #define D_INTERNAL_TABLE_SEPARATOR_FILL     D_CFG_TABLE_SEPARATOR_FILL
 #define D_INTERNAL_TABLE_ELLIPSIS           D_CFG_TABLE_ELLIPSIS
 #define D_INTERNAL_TABLE_ITERATION_SIGIL    D_CFG_TABLE_ITERATION_SIGIL
-
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_TABLE_CFG_TABLE_H

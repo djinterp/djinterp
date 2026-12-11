@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_hierarchical_container_class
 //   the assembled snapshot, one representative per case.
 bool tests_hierarchical_container_class()
@@ -99,7 +98,6 @@ bool tests_hierarchical_container_class()
     return _hc_ok;
 }
 
-
 // tests_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
@@ -136,7 +134,6 @@ bool tests_variable_templates()
 
     return _hc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

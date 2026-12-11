@@ -26,9 +26,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 bool test_fold()
 {
@@ -52,7 +50,6 @@ bool test_fold()
     return verdict;
 }
 
-
 bool test_reduce()
 {
     bool verdict = true;
@@ -69,7 +66,6 @@ bool test_reduce()
 
     return verdict;
 }
-
 
 bool test_group_by()
 {
@@ -94,7 +90,6 @@ bool test_group_by()
     return verdict;
 }
 
-
 bool test_partition()
 {
     bool verdict = true;
@@ -112,7 +107,6 @@ bool test_partition()
 
     return verdict;
 }
-
 
 bool test_zip_with()
 {
@@ -135,7 +129,6 @@ bool test_zip_with()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -633,9 +633,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_LEXICON_HPP

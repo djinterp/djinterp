@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_quick_sort_median_all_permutations
 bool tests_quick_sort_median_all_permutations()
 {
@@ -57,7 +56,6 @@ bool tests_quick_sort_median_all_permutations()
 
     return result.ok();
 }
-
 
 // tests_quick_sort_median_duplicates
 bool tests_quick_sort_median_duplicates()
@@ -114,7 +112,6 @@ bool tests_quick_sort_median_duplicates()
     return result.ok();
 }
 
-
 // tests_quick_sort_median_degenerate_positions
 bool tests_quick_sort_median_degenerate_positions()
 {
@@ -157,7 +154,6 @@ bool tests_quick_sort_median_degenerate_positions()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

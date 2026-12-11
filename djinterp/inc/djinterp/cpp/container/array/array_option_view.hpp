@@ -276,7 +276,6 @@ public:
 template<typename Derived>
 using array_options_constexpr_base = DArrayOptionsConstexprBase<Derived>;
 
-
 // =============================================================================
 // II.  array_options_immutable_base (CRTP) - runtime immutable
 // =============================================================================
@@ -564,7 +563,6 @@ public:
 template<typename Derived>
 using array_options_immutable_base = DArrayOptionsImmutableBase<Derived>;
 
-
 // =============================================================================
 // III. array_options_mutable_base (CRTP) - mutating layer
 // =============================================================================
@@ -826,7 +824,6 @@ public:
 template<typename Derived>
 using array_options_mutable_base = DArrayOptionsMutableBase<Derived>;
 
-
 // =============================================================================
 // IV.  Free-Function Option Lookup
 // =============================================================================
@@ -962,7 +959,6 @@ array_option_keys(const Container& _src)
     return result;
 }
 
-
 // =============================================================================
 // V.   Free-Function Bulk Option Application
 // =============================================================================
@@ -1087,7 +1083,6 @@ array_clear_all_options(Container& _dst)
     }
 }
 
-
 // =============================================================================
 // VI.  Free-Function Option Export
 // =============================================================================
@@ -1174,7 +1169,6 @@ auto array_configured_options(
 
     return result;
 }
-
 
 NS_END  // djinterp
 

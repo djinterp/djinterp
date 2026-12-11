@@ -163,5 +163,4 @@ TABLE OF CONTENTS
     #define FLT_EVAL_METHOD     __FLT_EVAL_METHOD__
 #endif
 
-
 #endif  // RE_STD_CFLOAT_CFLOAT_HPP

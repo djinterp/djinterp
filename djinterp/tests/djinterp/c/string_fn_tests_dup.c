@@ -118,7 +118,6 @@ bool d_tests_string_fn_strdup(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_string_fn_strndup
   Tests d_strndup for counted string duplication.
@@ -214,7 +213,6 @@ bool d_tests_string_fn_strndup(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_string_fn_duplication_all
   Runs all string duplication tests.
@@ -231,7 +229,6 @@ bool d_tests_string_fn_duplication_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * CASE-INSENSITIVE COMPARISON TESTS
@@ -327,7 +324,6 @@ bool d_tests_string_fn_strcasecmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_string_fn_strncasecmp
   Tests d_strncasecmp for counted case-insensitive comparison.
@@ -404,7 +400,6 @@ bool d_tests_string_fn_strncasecmp(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_string_fn_case_comparison_all

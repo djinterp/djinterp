@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ---- compile-time fixtures ----
 //   Concrete types produced by the module, named so the static_asserts read
 // as plain predicates. The typed-filter fixture is built from a named functor
@@ -29,7 +28,6 @@ typedef DFilterBuilder<int>                              builder_t;
 typedef DFilterResult<int>                               result_t;
 typedef decltype(make_typed_filter<int>())               typed_id_t;
 typedef decltype(make_typed_filter<int>().where(is_even())) typed_where_t;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                COMPILE-TIME ASSERTIONS                                   ///
@@ -109,7 +107,6 @@ static_assert( !filterable_c<int>,
                "filterable_c rejects a scalar");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                RUNTIME PREDICATES                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -138,7 +135,6 @@ bool test_traits_is_filter_operation()
     return true;
 }
 
-
 /*
 test_traits_is_filter_applicable
   Exercises is_filter_applicable at run time.
@@ -157,7 +153,6 @@ bool test_traits_is_filter_applicable()
     return true;
 }
 
-
 /*
 test_traits_is_filter_result
   Exercises is_filter_result at run time.
@@ -173,7 +168,6 @@ bool test_traits_is_filter_result()
 
     return true;
 }
-
 
 /*
 test_traits_value_aliases
@@ -195,7 +189,6 @@ bool test_traits_value_aliases()
 
     return true;
 }
-
 
 /*
 test_traits_concepts
@@ -221,7 +214,6 @@ bool test_traits_concepts()
     return true;
 }
 
-
 /*
 run_traits_tests
   Aggregates every structural-traits test.
@@ -237,7 +229,6 @@ bool run_traits_tests()
              test_traits_value_aliases()         &&
              test_traits_concepts() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -31,6 +31,7 @@
 // djinterp
 #include "./math_tests_solve_refs.h"  // dj_tests_solve_value
 
+
 // dj_tests_csystem_f
 //   struct: a complex system of 24-bit parts, its solution, and
 // whether it is well enough conditioned for the solution to be exact.
@@ -4631,6 +4632,5 @@ static const struct dj_tests_csystem_ldbl g_csystems_ldbl[] =
     },
 };
 #endif  // (LDBL_MANT_DIG == 64)
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_CSOLVE_REFS_H

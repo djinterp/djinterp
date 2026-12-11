@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./math_common.h"   // D_MATH_FN, dj_math_umax, D_MATH_UMAX_MAX
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -80,7 +81,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 1.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -643,10 +643,10 @@ d_math_advance_f(
     }
 }
 
+
 //==============================================================================
 // 2.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1209,10 +1209,10 @@ d_math_advance_dbl(
     }
 }
 
+
 //==============================================================================
 // 3.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1776,8 +1776,8 @@ d_math_advance_ldbl(
     }
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -1785,7 +1785,6 @@ d_math_advance_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_math_next_up(

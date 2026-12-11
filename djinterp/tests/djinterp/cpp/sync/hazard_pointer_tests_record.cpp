@@ -145,6 +145,5 @@ bool tests_record_is_not_copyable()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

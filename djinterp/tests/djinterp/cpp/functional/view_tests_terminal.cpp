@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_to_vector()
 {
     bool verdict = true;
@@ -51,7 +50,6 @@ bool test_to_vector()
     return verdict;
 }
 
-
 bool test_to_container()
 {
     bool verdict = true;
@@ -67,7 +65,6 @@ bool test_to_container()
 
     return verdict;
 }
-
 
 bool test_count()
 {
@@ -89,7 +86,6 @@ bool test_count()
 
     return verdict;
 }
-
 
 bool test_fold()
 {
@@ -113,7 +109,6 @@ bool test_fold()
     return verdict;
 }
 
-
 bool test_for_each()
 {
     bool verdict = true;
@@ -133,7 +128,6 @@ bool test_for_each()
 
     return verdict;
 }
-
 
 bool test_any_all_none()
 {
@@ -170,7 +164,6 @@ bool test_any_all_none()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

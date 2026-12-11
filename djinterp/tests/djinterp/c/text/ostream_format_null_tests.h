@@ -6,7 +6,6 @@
 *   One entry point builds the module "ostream_format_null": a block for
 * ostream_format.h on a build whose default memory source is the null source.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -49,8 +48,6 @@ d_tests_format_null_all(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_OSTREAM_FORMAT_NULL_TESTS_H

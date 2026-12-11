@@ -214,8 +214,6 @@ d_desc_object_cast(
     const struct dj_desc_meta*   _meta
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_OBJECT_H

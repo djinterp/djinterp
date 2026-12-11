@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_move_iterator_reference_ref
   Verifies the reference type for a real-reference base iterator.
@@ -279,7 +278,6 @@ tests_move_iterator_category()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

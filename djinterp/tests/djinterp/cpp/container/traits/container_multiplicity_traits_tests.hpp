@@ -66,7 +66,6 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // NS_TESTING / D_KEYWORD_TESTING may not be defined by the core headers; mirror
 // the defensive guard test_common.hpp uses so this header stands alone.
 #ifndef D_KEYWORD_TESTING
@@ -76,7 +75,6 @@
 #ifndef NS_TESTING
     #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 // D_CMP_CHECK
 //   macro: the per-suite runtime check (unique letters: CMP = Container
@@ -93,7 +91,6 @@
         }                                                                     \
     } while (false)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -106,7 +103,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // Shared helpers
@@ -127,7 +123,6 @@ bool cmp_cstr_eq(
 // the inf sentinel, spelled locally so the helper types below do not depend on
 // the name's visibility (it equals djinterp::unbounded_multiplicity).
 constexpr std::size_t cmp_inf = static_cast<std::size_t>(-1);
-
 
 // ===========================================================================
 // Helper container-shaped types (each isolates one verdict branch / edge)
@@ -203,8 +198,6 @@ struct DKeyedNoSize
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -228,7 +221,6 @@ bool tests_is_multiset_container();
 // - IV.  Aggregate snapshot + variable-template companions -
 bool tests_multiplicity_container_class();
 bool tests_multiplicity_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -316,9 +308,7 @@ container_multiplicity_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_

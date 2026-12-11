@@ -30,6 +30,7 @@ someone gives the face its own implementation.
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"
 
+
 namespace
 {
     std::size_t g_checked = 0;

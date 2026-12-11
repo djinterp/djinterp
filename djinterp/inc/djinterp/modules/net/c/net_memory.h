@@ -85,7 +85,6 @@ D_EXTERN_C_BEGIN
 // The storage behind a pipe, as plain data. A ring's fields are the
 // module's: a pipe keeps them consistent.
 
-
 // 1.1    The ring
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -127,7 +126,6 @@ struct dj_net_ring
 //       closed end. Neither end has an address.
 // An initialized pipe holds pointers into itself, so it must not be copied or
 // moved.
-
 
 // 2.1    Types
 //------------------------------------------------------------------------------
@@ -222,7 +220,6 @@ d_net_pipe_set_chunk(
 //       report D_NET_ERROR_CLOSED. It has no half-close, and no address.
 //     - available counts the input not yet read; it is false once closed.
 
-
 // 3.1    Types
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -256,8 +253,6 @@ d_net_memory_init(
     struct dj_pack_sink   _output
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_MEMORY_H

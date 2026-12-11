@@ -10,6 +10,7 @@
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -17,7 +18,6 @@ NS_TESTING
 //   type: the little-endian readers, which moved with the format sniffers to
 // the library's archive_detect.hpp and are internal there.
 namespace avi = ::djinterp::archive_detect_internal;
-
 
 /*
 tests_archive_read_u16_le_byte_order

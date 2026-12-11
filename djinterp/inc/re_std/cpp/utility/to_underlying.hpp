@@ -36,6 +36,7 @@
 
 #if RE_STD_HAS_UNDERLYING_TYPE
 
+
 namespace re_std
 {
 

@@ -42,7 +42,6 @@
 * pseudoinverse picks its shape by a class template where it took an
 * enable_if default.
 *
-*
 * HOW TO USE
 * ----------
 *   Include it, or linalg.hpp. svd(A) gives U, the singular values and V by
@@ -99,7 +98,6 @@ namespace linalg
 //==============================================================================
 // 1.  THE SINGULAR VALUE DECOMPOSITION
 //==============================================================================
-
 
 // 1.1    svd_decomposition
 //------------------------------------------------------------------------------
@@ -238,7 +236,6 @@ svd(
 // 2.  THE PSEUDOINVERSE
 //==============================================================================
 
-
 NS_INTERNAL
 
     // pinv_impl
@@ -330,6 +327,5 @@ pinv(
 
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_SVD_HPP

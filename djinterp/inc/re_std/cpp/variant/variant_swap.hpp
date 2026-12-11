@@ -25,7 +25,6 @@
 namespace re_std
 {
 
-
 template<typename... Types>
 void
 swap(
@@ -38,11 +37,8 @@ swap(
     return;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_SWAP_HPP

@@ -204,8 +204,6 @@ struct DReclamationObligation
     };
 };
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP

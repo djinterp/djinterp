@@ -81,7 +81,6 @@ D_EXTERN_C_BEGIN
 // 1.  SORTING
 //==============================================================================
 
-
 /**
  * @brief Sorts the range in place by repeated passes of adjacent exchanges.
  *
@@ -103,8 +102,6 @@ d_bubble_sort(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_BUBBLE_SORT_H

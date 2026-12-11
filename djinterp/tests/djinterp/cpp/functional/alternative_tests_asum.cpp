@@ -25,7 +25,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_asum_first_success
   Tests the following:
@@ -208,7 +207,6 @@ bool tests_asum_foldable_value_type()
     return (vec_elem && bag_elem);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -278,7 +276,6 @@ dt::DBlockSpec alternative_asum_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

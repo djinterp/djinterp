@@ -59,11 +59,9 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: tuple requires variadic templates + rvalue refs
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
@@ -99,7 +97,6 @@ namespace re_std
 // the first closing brace lived at GLOBAL SCOPE, and that brace
 // closed a namespace that was never opened.
 
-
 // =============================================================================
 // FORWARD DECLARATION OF PAIR
 // =============================================================================
@@ -112,13 +109,10 @@ template<typename T1,
          typename T2>
 struct pair;
 
-
 }  // re_std
-
 
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -236,7 +230,6 @@ namespace internal
 template<typename... Types>
 class tuple;
 
-
 // -----------------------------------------------------------------------------
 // I-A. EMPTY TUPLE: tuple<>
 // -----------------------------------------------------------------------------
@@ -257,7 +250,6 @@ public:
         return;
     }
 };
-
 
 // -----------------------------------------------------------------------------
 // I-B. NON-EMPTY TUPLE: tuple<Head, Tail...>
@@ -547,10 +539,8 @@ public:
     }
 };
 
-
 }  // re_std - inside the gate, like the opening it closes
 
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_TUPLE_HPP

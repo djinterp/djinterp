@@ -42,6 +42,7 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+
 namespace re_std
 {
 
@@ -69,6 +70,5 @@ move_if_noexcept(Type& value) RE_STD_NOEXCEPT
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_UTILITY_MOVE_IF_NOEXCEPT_HPP

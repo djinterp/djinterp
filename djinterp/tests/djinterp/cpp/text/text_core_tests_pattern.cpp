@@ -22,15 +22,14 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/text_pattern.hpp"  // DTextPattern
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // text_pattern, result, bindings
 //   the pattern under test, its extractor's result and its capture map.
 typedef djinterp::DTextPattern                    text_pattern;
 typedef djinterp::DTextPattern::match_result_type result;
 typedef djinterp::DTextPattern::capture_map_type  bindings;
-
 
 /*
 d_tests_text_core_capture
@@ -47,7 +46,6 @@ d_tests_text_core_capture(
 
     return (value != NULL) ? *value : std::string("(none)");
 }
-
 
 /*
 d_tests_text_core_pattern_compile
@@ -116,7 +114,6 @@ d_tests_text_core_pattern_compile(void)
     return;
 }
 
-
 /*
 d_tests_text_core_pattern_escape
   Tests the following:
@@ -164,7 +161,6 @@ d_tests_text_core_pattern_escape(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_pattern_match
@@ -220,7 +216,6 @@ d_tests_text_core_pattern_match(void)
     return;
 }
 
-
 /*
 d_tests_text_core_pattern_find
   Tests the following:
@@ -259,7 +254,6 @@ d_tests_text_core_pattern_find(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_pattern_render
@@ -307,7 +301,6 @@ d_tests_text_core_pattern_render(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_pattern_compose

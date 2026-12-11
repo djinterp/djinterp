@@ -71,7 +71,6 @@ d_tests_markdown_template_block(
     return;
 }
 
-
 /*
 d_tests_markdown_all
   Binds the suite, opens the module, then each header's block and its

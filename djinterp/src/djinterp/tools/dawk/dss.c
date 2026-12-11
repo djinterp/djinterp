@@ -29,7 +29,6 @@
 // 1.  STORAGE
 //==============================================================================
 
-
 // dj_internal_vector
 //   struct: a growable array of fixed-size records, addressed by index.
 struct dj_internal_vector
@@ -87,7 +86,6 @@ struct dj_dss_sheet
 #define D_INTERNAL_STEP_MAX     64
 #define D_INTERNAL_LIST_MAX     32
 
-
 /*
 d_internal_vector_push
   Appends one record, doubling the allocation when it is full.  Returns the
@@ -129,7 +127,6 @@ uint32_t d_internal_vector_push(
     return at;
 }
 
-
 /*
 d_internal_hash
   FNV-1a over a counted string.  The table is small and the keys are short
@@ -152,7 +149,6 @@ uint32_t d_internal_hash(
     return hash;
 }
 
-
 /*
 d_internal_intern_text
   Returns the stored text for an identifier.  Every stored string carries a
@@ -171,7 +167,6 @@ const char* d_internal_intern_text(
 
     return _table->text + _table->offsets[_id];
 }
-
 
 /*
 d_internal_intern_grow
@@ -219,7 +214,6 @@ bool d_internal_intern_grow(
 
     return true;
 }
-
 
 /*
 d_internal_intern_add
@@ -324,7 +318,6 @@ uint32_t d_internal_intern_add(
 // 2.  SCANNING
 //==============================================================================
 
-
 // dj_internal_parser
 //   struct: the cursor over the sheet text, the sheet being built, and the
 // error slot that a failure fills.
@@ -341,7 +334,6 @@ struct dj_internal_parser
     bool                 failed;
     uint8_t              dialect;  // dj_dss_dialect
 };
-
 
 /*
 d_internal_fail
@@ -371,7 +363,6 @@ bool d_internal_fail(
     return false;
 }
 
-
 /*
 d_internal_is_name_start
   A CSSNAME may not begin with a digit.  That is the rule that keeps a
@@ -388,7 +379,6 @@ bool d_internal_is_name_start(
              (_c == '_') );
 }
 
-
 /*
 d_internal_is_name_char
 */
@@ -399,7 +389,6 @@ bool d_internal_is_name_char(
 {
     return (d_internal_is_name_start(_c) || ((_c >= '0') && (_c <= '9')));
 }
-
 
 /*
 d_internal_skip
@@ -467,7 +456,6 @@ void d_internal_skip(
     return;
 }
 
-
 /*
 d_internal_peek
   The character at the cursor, or NUL at the end of input.
@@ -484,7 +472,6 @@ char d_internal_peek(
 
     return _parser->text[_parser->at];
 }
-
 
 /*
 d_internal_eat
@@ -512,7 +499,6 @@ bool d_internal_eat(
 
     return true;
 }
-
 
 /*
 d_internal_name
@@ -558,7 +544,6 @@ uint32_t d_internal_name(
                                  _parser->text + start,
                                  _parser->at - start);
 }
-
 
 /*
 d_internal_string
@@ -647,14 +632,12 @@ uint32_t d_internal_string(
 // 3.  PARSING
 //==============================================================================
 
-
 static
 bool d_internal_value_list(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 );
-
 
 /*
 d_internal_number
@@ -710,7 +693,6 @@ bool d_internal_number(
 
     return true;
 }
-
 
 /*
 d_internal_attribute
@@ -837,7 +819,6 @@ bool d_internal_attribute(
     return true;
 }
 
-
 /*
 d_internal_warn
   Records a warning at the parse position.  A warning that cannot be stored is
@@ -861,7 +842,6 @@ void d_internal_warn(
     return;
 }
 
-
 static
 bool d_internal_selector_list(
     struct dj_internal_parser* _parser,
@@ -869,7 +849,6 @@ bool d_internal_selector_list(
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 );
-
 
 /*
 d_internal_nth
@@ -987,7 +966,6 @@ bool d_internal_nth(
     return true;
 }
 
-
 /*
 d_internal_pseudo_arguments
   Reads the parenthesized argument of a functional pseudo-class: a selector
@@ -1042,7 +1020,6 @@ bool d_internal_pseudo_arguments(
 
     return true;
 }
-
 
 /*
 d_internal_compound
@@ -1168,7 +1145,6 @@ bool d_internal_compound(
     return (*_out_compound != D_DSS_NO_INDEX);
 }
 
-
 /*
 d_internal_selector
   Reads a chain of compounds joined by combinators.  A run of whitespace is a
@@ -1284,7 +1260,6 @@ bool d_internal_selector(
     return (*_out_selector != D_DSS_NO_INDEX);
 }
 
-
 /*
 d_internal_selector_list
   Reads comma-separated selectors - relative ones, each with an optional
@@ -1363,7 +1338,6 @@ bool d_internal_selector_list(
 
     return !_parser->failed;
 }
-
 
 /*
 d_internal_value
@@ -1493,7 +1467,6 @@ bool d_internal_value(
     return true;
 }
 
-
 /*
 d_internal_value_list
   Reads one or more terms.  Values are appended contiguously, so a run is a
@@ -1587,7 +1560,6 @@ bool d_internal_value_list(
     return true;
 }
 
-
 /*
 d_internal_declaration
   Reads `property : value...` with the grammar's own lookahead: a CSSNAME,
@@ -1666,7 +1638,6 @@ bool d_internal_declaration(
     return true;
 }
 
-
 /*
 d_internal_block
   Reads a declaration block.  Statements are part of the grammar but not of
@@ -1727,7 +1698,6 @@ bool d_internal_block(
 
     return false;
 }
-
 
 /*
 d_internal_at_rule
@@ -1811,7 +1781,6 @@ bool d_internal_at_rule(
             != D_DSS_NO_INDEX);
 }
 
-
 /*
 d_internal_style_rule
   Reads a comma-separated selector list followed by a declaration block.
@@ -1853,7 +1822,6 @@ bool d_internal_style_rule(
 // 4.  ENTRY POINTS
 //==============================================================================
 
-
 /*
 d_internal_pseudo_kind
   Resolves a pseudo-class name once, at parse, so the matcher switches on an
@@ -1893,7 +1861,6 @@ uint8_t d_internal_pseudo_kind(
 
     return D_DSS_PSEUDO_UNKNOWN;
 }
-
 
 /*
 d_internal_specificity
@@ -1970,7 +1937,6 @@ uint32_t d_internal_specificity(
     return (b << 10) | c;
 }
 
-
 /*
 d_internal_finish
   The facts a parsed sheet can know without a symbol table: each
@@ -2009,7 +1975,6 @@ void d_internal_finish(
 
     return;
 }
-
 
 /*
 d_dss_bind
@@ -2067,14 +2032,12 @@ bool d_dss_bind(
     return true;
 }
 
-
 struct dj_text_intern* d_dss_symbols(
     const struct dj_dss_sheet* _sheet
 )
 {
     return _sheet ? _sheet->symbols : NULL;
 }
-
 
 /*
 d_dss_parse
@@ -2088,7 +2051,6 @@ struct dj_dss_sheet* d_dss_parse(
 {
     return d_dss_parse_ex(_text, _length, NULL, _out_error);
 }
-
 
 /*
 d_dss_parse
@@ -2171,7 +2133,6 @@ struct dj_dss_sheet* d_dss_parse_ex(
     return NULL;
 }
 
-
 /*
 d_dss_warning_count
   Reports how many warnings the parse recorded.
@@ -2182,7 +2143,6 @@ size_t d_dss_warning_count(
 {
     return _sheet ? _sheet->warnings.count : 0u;
 }
-
 
 /*
 d_dss_warning_at
@@ -2202,7 +2162,6 @@ const struct dj_dss_warning* d_dss_warning_at(
     return (const struct dj_dss_warning*)(_sheet->warnings.data +
                                          (_at * _sheet->warnings.stride));
 }
-
 
 /*
 d_dss_free
@@ -2234,7 +2193,6 @@ void d_dss_free(
     return;
 }
 
-
 /*
 d_internal_at
   Returns the record at an index, or NULL when the index is out of range.
@@ -2252,7 +2210,6 @@ const void* d_internal_at(
 
     return _vector->data + ((size_t)_at * _vector->stride);
 }
-
 
 size_t d_dss_rule_count(
     const struct dj_dss_sheet* _sheet
@@ -2352,7 +2309,6 @@ bool d_dss_set_rule_layer(
     return true;
 }
 
-
 /*
 d_dss_outranks
   Reports whether rule `_a` beats rule `_b` for a property both declare: the
@@ -2382,7 +2338,6 @@ bool d_dss_outranks(
 
     return (_a < _b);
 }
-
 
 const char* d_dss_text(
     const struct dj_dss_sheet* _sheet,

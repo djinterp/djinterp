@@ -29,7 +29,6 @@
 // hold; the successful build IS tests_header_is_idempotent's assertion.
 #include "../../../../inc/djinterp/cpp/sync/lock_policy_c.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -246,7 +245,6 @@ bool tests_c_shared_is_available_at_this_standard()
 
     return (present && level_ok);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

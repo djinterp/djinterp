@@ -81,7 +81,6 @@ D_EXTERN_C_BEGIN
 // D_CFG_FILE_WRITE_CHUNK_SIZE), and never more than one platform call can
 // carry - INT_MAX bytes on Windows; a zero-length call needs no buffer.
 
-
 // 1.1    Descriptor reads
 //------------------------------------------------------------------------------
 /**
@@ -380,7 +379,6 @@ d_file_append_all(
 // 2.  DEFAULT WIDTH
 //==============================================================================
 
-
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_pread_fd
@@ -395,8 +393,6 @@ d_file_append_all(
     #define d_file_pwrite_fd d_file_pwrite_fd32
 #endif  // D_FILE_WIDTH == 64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_IO_H

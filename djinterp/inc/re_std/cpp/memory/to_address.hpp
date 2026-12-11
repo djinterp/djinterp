@@ -36,7 +36,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/pointer_traits.hpp"
@@ -84,7 +83,6 @@ RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT
     return _p;
 }
 
-
 // Fancy pointer overload. Dispatches to pointer_traits::to_address
 // when available, else to operator->.
 //
@@ -98,7 +96,6 @@ auto to_address(const Ptr& _p) RE_STD_NOEXCEPT
 {
     return internal::to_address_impl(_p, 0);
 }
-
 
 namespace internal
 {

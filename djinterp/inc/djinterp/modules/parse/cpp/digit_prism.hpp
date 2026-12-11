@@ -108,7 +108,6 @@ namespace example {
 //   alias: the carrier D - a sequence of ASCII decimal digits.
 using digit_list = std::vector<char>;
 
-
 // list_base
 //   alias: the base functor F(A) = 1 + (char × A), spelled in the
 // poly_* vocabulary.  The left arm is nil (poly_unit); the right
@@ -179,7 +178,6 @@ struct recursive_traits< ::djinterp::parse::example::digit_list, void>
             cons_t(head_t(_v.front()), tail_t(rest)));
     }
 };
-
 
 // corecursive_traits<digit_list>
 //   specialisation: the build-side structure map.  embed assembles
@@ -261,7 +259,6 @@ struct compose_traits<example::digit_list, char>
     }
 };
 
-
 namespace example {
 
 // make_digit_parser
@@ -272,7 +269,6 @@ parser<digit_list, char> make_digit_parser()
 {
     return parser<digit_list, char>(many(digit()));
 }
-
 
 // make_digit_prism
 //   factory: bundles the parse leg with the compose leg.  The
@@ -316,7 +312,6 @@ list_base<std::string> digit_coalgebra(
     return layer_t::inj_right(
         cons_t(head_t(_s[0]), tail_t(_s.substr(1))));
 }
-
 
 // unfold_digits
 //   function: ana[ψ] : Σ* → μF.  The total dual of parse - it
@@ -395,7 +390,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // eval_digits
 //   function: cata over the SAME structure map, arithmetic algebra.
 // Reads the digit list as a base-10 integer.  ['1','2','3'] -> 123.
@@ -414,11 +408,9 @@ long eval_digits(
 
 }  // namespace example
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_DIGIT_PRISM_HPP

@@ -131,7 +131,6 @@ TABLE OF CONTENTS
 // its own version macro, because the header alone says nothing about which
 // algorithms the release can negotiate.
 
-
 // 1.1    Library headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -233,7 +232,6 @@ TABLE OF CONTENTS
 // distribution backported, so each flag can read 0 on a patched older build;
 // a project that knows better pre-defines it.
 
-
 // 2.1    libssh2
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -314,7 +312,6 @@ TABLE OF CONTENTS
 // in SSH_AUTH_SOCK, and OpenSSH for Windows listens on the named pipe
 // \\.\pipe\openssh-ssh-agent.
 
-
 // 3.1    Agent transports
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -371,7 +368,6 @@ TABLE OF CONTENTS
 // has one source it guarantees to be cryptographically secure, and it is
 // chosen here once, with /dev/urandom as the last resort on other POSIX-like
 // systems.
-
 
 // 4.1    Random sources
 //------------------------------------------------------------------------------
@@ -477,7 +473,6 @@ TABLE OF CONTENTS
 // A library is usable when it is recent enough to meet today's servers: it
 // must verify the host-key types they present. libssh2 is preferred, because
 // the SSH modules ship an engine for it.
-
 
 // 5.1    Backend identifiers
 //------------------------------------------------------------------------------
@@ -601,6 +596,5 @@ TABLE OF CONTENTS
         #define D_ENV_SSH_AVAILABLE 0
     #endif
 #endif  // D_ENV_SSH_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_SSH_ENV_SSH_H

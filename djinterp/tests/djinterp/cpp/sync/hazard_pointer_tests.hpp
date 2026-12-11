@@ -114,11 +114,9 @@ II.   TEST DECLARATIONS
 #include "djinterp/cpp/djinterp.hpp"
 #include "../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "hazard_pointer_tests.hpp requires C++11 or higher"
 #endif
-
 
 // D_HAS_CUSTOM_HAZARD
 //   Whether the CUSTOM hazard types (sections II-VIII) are defined.  They are,
@@ -131,7 +129,6 @@ II.   TEST DECLARATIONS
 #else
     #define D_HAS_CUSTOM_HAZARD 1
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -212,7 +209,6 @@ struct counted_node
         probe_live().fetch_sub(1);
     }
 };
-
 
 // b.   deadlines and spin-waits (concurrency section)
 //////////////////////////////////////////
@@ -306,7 +302,6 @@ bool spin_until_count(
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -518,9 +513,7 @@ bool tests_concurrent_protect_and_scan_leak_nothing();
 
 bool tests_group_acquisition_is_atomic_under_contention();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_HAZARD_POINTER_

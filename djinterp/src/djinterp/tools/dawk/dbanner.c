@@ -24,6 +24,7 @@
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // d_edit_trim_end
 
+
 /*
 d_internal_field
   Adds one `* label: value` banner field as a node with its label recorded as
@@ -83,9 +84,6 @@ uint32_t d_internal_field(
 
     return field;
 }
-
-
-
 
 /*
 d_internal_find_label
@@ -155,7 +153,6 @@ void d_internal_label(
 
     return;
 }
-
 
 /*
 d_internal_span_unit
@@ -385,7 +382,6 @@ uint32_t d_banner_file(
 
     return file;
 }
-
 
 /*
 d_banner_build

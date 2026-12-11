@@ -106,7 +106,6 @@ D_EXTERN_C_BEGIN
 // 1.  FORMATTED OUTPUT
 //==============================================================================
 
-
 // 1.1    Doubles
 //------------------------------------------------------------------------------
 /**
@@ -167,7 +166,6 @@ d_ostream_vprintf(
     const char*        _format,
     va_list            _args
 );
-
 
 // 1.3    Locales
 //------------------------------------------------------------------------------
@@ -341,8 +339,6 @@ d_ostream_grouping_from_locale(
     const char*                 _name
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEXT_OSTREAM_FORMAT_H

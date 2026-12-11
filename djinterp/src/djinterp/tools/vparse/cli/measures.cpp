@@ -53,7 +53,6 @@
 #include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // listing_text,
                                                                // UTF-8 paths
 
-
 namespace vparse
 {
 namespace cli

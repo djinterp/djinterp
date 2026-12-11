@@ -128,7 +128,6 @@ namespace
     }
 }  // namespace
 
-
 int
 main()
 {

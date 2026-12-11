@@ -169,6 +169,5 @@ bool tests_shared_read_lock_is_a_shared_lock()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -23,8 +23,8 @@
 #include "../../../../inc/djinterp/cpp/text/css/less/less_template.hpp"
                                                       // the stylesheet
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // less_sheet
 //   the default backend's stylesheet, shortly.
@@ -34,7 +34,6 @@ typedef djinterp::less::DLessStylesheet<djinterp::less::DLessDefaultBackend>
 static_assert(djinterp::less::is_less_mixin_selector(".m()") &&
                   !djinterp::less::is_less_mixin_selector(".plain"),
               "a mixin selector has a parameter list");
-
 
 /*
 d_tests_less_runtime
@@ -49,7 +48,6 @@ d_tests_less_runtime(
 
     return name;
 }
-
 
 /*
 d_tests_less_vocabulary
@@ -107,7 +105,6 @@ d_tests_less_vocabulary(void)
     return;
 }
 
-
 /*
 d_tests_less_sheet_build
   Tests the following:
@@ -147,7 +144,6 @@ d_tests_less_sheet_build(void)
 
     return;
 }
-
 
 /*
 d_tests_less_sheet_render

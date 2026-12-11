@@ -32,9 +32,9 @@
 // djinterp
 #include "test_container_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_contract_object_positive
 //   is_test_object_container accepts the minimal object container and every
@@ -269,7 +269,6 @@ bool tests_contract_v_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

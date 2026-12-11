@@ -88,6 +88,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
 
+
 // the free-monad parser is built on core/functional/free.hpp, which is
 // C++17; below C++17 this header is absent too (degrade, never error)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -107,7 +108,6 @@ TABLE OF CONTENTS
 #include "../selective.hpp"
 #include "../parse.hpp"
 #include "parser.hpp"
-
 
 NS_DJINTERP
 NS_PARSE
@@ -196,7 +196,6 @@ auto lift_to_program(
         parser_layer<element_t>::template at,
         result_t>(handle);
 }
-
 
 // to_parser
 //   function: interprets a parsing_program into a parser<R, E> by
@@ -406,7 +405,6 @@ private:
     parser<R, E> m_parser;
 };
 
-
 // free_pure
 //   factory: monadic pure.  Lifts a value into a free_parser as a
 // Pure leaf — the simplest parsing_program.
@@ -421,7 +419,6 @@ free_parser<R, E> free_pure(
         parsing_program<R, E>::pure(
             static_cast<R&&>(_value)));
 }
-
 
 // free_lift
 //   factory: lifts an atomic parser into a free_parser as one
@@ -439,7 +436,6 @@ auto free_lift(
     return free_parser<result_t, element_t>(
         lift_to_program(static_cast<Parser&&>(_p)));
 }
-
 
 // free_bind
 //   factory: monadic bind on the parsing_program — runs the
@@ -477,7 +473,6 @@ auto free_bind(
         static_cast<parsing_program<next_result_t, E>&&>(
             next_program));
 }
-
 
 // free_map
 //   factory: Functor map at the monadic stratum.  Delegates to
@@ -559,7 +554,6 @@ private:
     parser<R, E> m_inner;
 };
 
-
 // ap_pure
 //   factory: pure of the FreeAp applicative.
 template<typename R,
@@ -582,7 +576,6 @@ free_ap_parser<R, E> ap_pure(
         static_cast<parser<R, E>&&>(inner));
 }
 
-
 // ap_lift
 //   factory: lifts any atomic DParserExpr into the applicative
 // stratum.
@@ -604,7 +597,6 @@ ap_lift(
     return free_ap_parser<result_t, element_t>(
         parser<result_t, element_t>(static_cast<Atom&&>(_atom)));
 }
-
 
 // ap_apply
 //   factory: applicative apply.  Runs _pf, then _pa, then applies
@@ -656,7 +648,6 @@ auto ap_apply(
     return free_ap_parser<out_t, element_t>(
         static_cast<parser<out_t, element_t>&&>(inner));
 }
-
 
 // ap_map
 //   factory: applicative map — equivalent to ap_apply(ap_pure(f), p)
@@ -711,7 +702,6 @@ auto ap_map(
 // re-points to wrap it the same way free_parser wraps
 // functional::free.
 
-
 // sel_either_t
 //   alias: convenience for the functional Either at this stratum.
 // Sources from the framework's Selective protocol rather than a
@@ -720,7 +710,6 @@ auto ap_map(
 template<typename L,
          typename R>
 using sel_either_t = ::djinterp::either<L, R>;
-
 
 // free_sel_parser
 //   class: the selective stratum.  Adds `select` to the
@@ -768,7 +757,6 @@ private:
     parser<R, E> m_inner;
 };
 
-
 // sel_pure
 //   factory: pure of the selective.
 template<typename R,
@@ -791,7 +779,6 @@ free_sel_parser<R, E> sel_pure(
         static_cast<parser<R, E>&&>(inner));
 }
 
-
 // sel_lift
 //   factory: lifts any DParserExpr into the selective stratum.
 template<typename Atom>
@@ -812,7 +799,6 @@ sel_lift(
     return free_sel_parser<result_t, element_t>(
         parser<result_t, element_t>(static_cast<Atom&&>(_atom)));
 }
-
 
 // sel_select
 //   factory: selective `select`.  Delegates to the functional
@@ -849,7 +835,6 @@ free_sel_parser<R, E> sel_select(
     return free_sel_parser<R, E>(
         static_cast<parser<R, E>&&>(inner));
 }
-
 
 // sel_branch
 //   factory: selective `branch` — given Either<L, R> and two
@@ -945,7 +930,6 @@ free_parser<R, E> ap_to_monad(
     return free_parser<R, E>(
         lift_to_program(_p.inner()));
 }
-
 
 NS_END  // parse
 NS_END  // djinterp

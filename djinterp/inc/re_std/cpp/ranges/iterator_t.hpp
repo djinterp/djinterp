@@ -37,7 +37,6 @@ TABLE OF CONTENTS
 #include "../utility/declval.hpp"
 #include "../iterator/begin.hpp"
 
-
 namespace re_std
 {
 
@@ -55,11 +54,8 @@ namespace re_std
 template<typename Range>
 using iterator_t = decltype(re_std::begin(declval<Range&>()));
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_ITERATOR_T_HPP

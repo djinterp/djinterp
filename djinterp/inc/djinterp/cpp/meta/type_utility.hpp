@@ -73,7 +73,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Foundational type utilities, all declared in namespace djinterp.
 
-
 NS_DJINTERP
 
 // 1.1    Detection idiom
@@ -533,8 +532,6 @@ struct resolve_self<repeat_type<Type, NumTimes>, ResolveTo>
 
 #endif  // C++11: recursive specializations
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_TYPE_UTILITY_HPP

@@ -54,7 +54,6 @@ NS_DJINTERP
 // math::interval's shape, as math's is_interval checks it, so that a type
 // satisfies one exactly when it satisfies the other.
 
-
 // 1.1    Detection
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -122,7 +121,6 @@ struct is_interval_protocol
 
 D_TYPE_TRAIT_VALUE_BOOL(is_interval_protocol)
 
-
 // 1.2    The smallest interval
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -177,11 +175,8 @@ template<typename Value,
 D_CONSTEXPR_VAR bool DClosedBounds<Value, Lower, Upper>::is_right_open;
 #endif  // below C++17
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_CONTAINER_TRAITS_INTERVAL_PROTOCOL_HPP

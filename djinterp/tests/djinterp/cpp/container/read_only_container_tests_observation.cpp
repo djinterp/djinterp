@@ -10,9 +10,9 @@
 // djinterp
 #include "read_only_container_tests.hpp"
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // ro_sample
 //   function: a small, known vector the observation tests share.
@@ -28,7 +28,6 @@ std::vector<int> ro_sample()
 
     return v;
 }
-
 
 /*
 tests_read_only_size_and_empty

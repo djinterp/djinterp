@@ -6,7 +6,6 @@
 * #29 of docs/djinterp_decisions.html, Part B), each with a regression test.
 * The standalone suite (dtime_tests_sa*.c) moves in as further blocks.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -46,7 +45,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The register's decisions
 //------------------------------------------------------------------------------
 bool d_tests_dtime_timespec_to_ns(void);
@@ -67,7 +65,6 @@ bool d_tests_dtime_timespec_type(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -136,7 +133,6 @@ d_tests_dtime_spec(void)
 // adding the spec.
 bool d_tests_dtime_run_all(struct dj_test_suite* _suite);
 
-
 #endif  // DTEST_SPEC_MODE
 
 
@@ -184,7 +180,6 @@ bool d_tests_dtime_run_all(struct dj_test_suite* _suite);
 //   constant: buffer size for test path construction.
 #define D_INTERNAL_TEST_PATH_BUF_SIZE       512
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
@@ -198,7 +193,6 @@ bool d_tests_dtime_setup(void);
 //   function: cleans up test environment after dtime tests.
 // returns true on success, false on failure.
 bool d_tests_dtime_teardown(void);
-
 
 /******************************************************************************
  * III. THREAD-SAFE TIME CONVERSION TESTS
@@ -215,7 +209,6 @@ bool d_tests_dtime_asctime(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_thread_safe_conversion_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * IV. HIGH-RESOLUTION TIME TESTS
  *****************************************************************************/
@@ -228,7 +221,6 @@ bool d_tests_dtime_clock_getres(struct dj_test_suite* _suite);
 bool d_tests_dtime_timespec_get(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_high_resolution_time_all(struct dj_test_suite* _suite);
-
 
 /******************************************************************************
  * V. SLEEP FUNCTIONS TESTS
@@ -243,7 +235,6 @@ bool d_tests_dtime_sleep_ms(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_sleep_functions_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * VI. TIMEZONE UTILITIES TESTS
  *****************************************************************************/
@@ -255,7 +246,6 @@ bool d_tests_dtime_tzset(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_timezone_utilities_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * VII. STRING PARSING AND FORMATTING TESTS
  *****************************************************************************/
@@ -266,7 +256,6 @@ bool d_tests_dtime_strptime(struct dj_test_suite* _suite);
 bool d_tests_dtime_strftime_s_cases(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_string_parsing_formatting_all(struct dj_test_suite* _suite);
-
 
 /******************************************************************************
  * VIII. TIME ARITHMETIC TESTS
@@ -293,7 +282,6 @@ bool d_tests_dtime_ns_to_timespec(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_time_arithmetic_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * IX. MONOTONIC TIME UTILITIES TESTS
  *****************************************************************************/
@@ -307,7 +295,6 @@ bool d_tests_dtime_monotonic_time_ns(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_monotonic_time_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * X. TIMESPEC NORMALIZATION TESTS
  *****************************************************************************/
@@ -319,14 +306,12 @@ bool d_tests_dtime_timespec_is_valid(struct dj_test_suite* _suite);
 
 bool d_tests_dtime_timespec_normalization_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * XI. NULL PARAMETER TESTS
  *****************************************************************************/
 
 // XI. null parameter tests
 bool d_tests_dtime_null_params_all(struct dj_test_suite* _suite);
-
 
 /******************************************************************************
  * MASTER TEST RUNNER
@@ -340,8 +325,6 @@ bool d_tests_dtime_run_all(struct dj_test_suite* _suite);
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_DTIME_TESTS_H

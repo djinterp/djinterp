@@ -15,7 +15,6 @@
 * html_printer.hpp, and checks that the two can share a unit: the printed
 * documents are djinterp's, the trees djinterp::xml's and djinterp::html's.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -88,6 +87,5 @@ void d_tests_html_tree_beside_printer(void);
 void d_tests_html_detached_factories(void);
 void d_tests_html_detached_adopt(void);
 #endif  // C++20
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_HTML_TESTS_HPP

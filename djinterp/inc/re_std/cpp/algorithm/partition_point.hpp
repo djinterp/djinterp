@@ -45,7 +45,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -88,8 +87,6 @@ partition_point(
     return _first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_PARTITION_POINT_HPP

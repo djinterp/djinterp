@@ -31,7 +31,6 @@
     _Static_assert((long long)(_ours) == (long long)(_theirs),                \
                    #_ours " is " #_theirs)
 
-
 // the filters: negative shorts
 SAME_SIGNED(FBSD_EVFILT_READ, EVFILT_READ);
 SAME_SIGNED(FBSD_EVFILT_WRITE, EVFILT_WRITE);

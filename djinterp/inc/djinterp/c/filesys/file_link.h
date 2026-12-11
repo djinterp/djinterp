@@ -51,8 +51,8 @@ TABLE OF CONTENTS
 #include "./file_common.h"                         // foundation, ssize_t
 #include "../../config/c/filesys/cfg_file_link.h"  // module configuration
 
-
 #if (D_INTERNAL_FILE_HAS_SYMLINKS == 1)
+
 
 D_EXTERN_C_BEGIN
 
@@ -60,7 +60,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  SYMBOLIC LINKS
 //==============================================================================
-
 
 // 1.1    Link operations
 //------------------------------------------------------------------------------
@@ -123,10 +122,8 @@ d_file_is_symlink(
     const char* _path
 );
 
-
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_FILE_HAS_SYMLINKS
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_LINK_H

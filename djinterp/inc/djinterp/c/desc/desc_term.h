@@ -430,8 +430,6 @@ d_desc_symbol_text(
     uint32_t              _symbol
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_TERM_H

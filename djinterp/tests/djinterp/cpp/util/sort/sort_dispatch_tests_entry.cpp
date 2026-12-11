@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_dispatch_entry_compile_time_forms
 bool tests_sort_dispatch_entry_compile_time_forms()
 {
@@ -92,7 +91,6 @@ bool tests_sort_dispatch_entry_compile_time_forms()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_entry_runtime_forms
 bool tests_sort_dispatch_entry_runtime_forms()
@@ -190,7 +188,6 @@ bool tests_sort_dispatch_entry_runtime_forms()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_entry_default_tag
 bool tests_sort_dispatch_entry_default_tag()
 {
@@ -272,7 +269,6 @@ bool tests_sort_dispatch_entry_default_tag()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_entry_battery
 bool tests_sort_dispatch_entry_battery()
 {
@@ -330,7 +326,6 @@ bool tests_sort_dispatch_entry_battery()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_entry_pointer_iterators
 bool tests_sort_dispatch_entry_pointer_iterators()
 {
@@ -368,7 +363,6 @@ bool tests_sort_dispatch_entry_pointer_iterators()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

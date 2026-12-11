@@ -90,14 +90,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  STATEMENTS
 //==============================================================================
-
 
 // 1.1    Preparing
 //------------------------------------------------------------------------------
@@ -193,7 +191,6 @@ struct pg_conn* d_postgres_statement_connection(
     const struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
-
 // 1.4    Preparing without blocking
 //------------------------------------------------------------------------------
 // d_postgres_prepare_start begins what d_postgres_prepare does - a stale name
@@ -251,7 +248,6 @@ int d_postgres_prepare_continue(
 // 2.  VALUES
 //==============================================================================
 
-
 // 2.1    Binding
 //------------------------------------------------------------------------------
 // binding - each gives the parameter numbered `_index`, from 1, a value
@@ -305,7 +301,6 @@ int d_postgres_clear_bindings(
 //==============================================================================
 // 3.  RUNNING
 //==============================================================================
-
 
 // 3.1    Rows changed
 //------------------------------------------------------------------------------
@@ -539,9 +534,7 @@ int d_postgres_fetch_rows_continue(
     struct dj_db_rows*            _rows
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

@@ -53,7 +53,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  posix_scanner
 // ================================================================
@@ -166,7 +165,6 @@ struct DPosixScanner
 
 // old name, until 0.9.0-rc.1
 using posix_scanner = DPosixScanner;
-
 
 NS_END  // djinterp
 

@@ -149,7 +149,6 @@ namespace
     }
 }  // namespace
 
-
 int
 main()
 {

@@ -40,8 +40,6 @@ namespace re_std
 // that report true.
 typedef integral_constant<bool, true> true_type;
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_TRUE_TYPE_HPP

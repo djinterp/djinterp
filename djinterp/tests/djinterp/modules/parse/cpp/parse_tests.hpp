@@ -112,7 +112,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -126,7 +125,6 @@ NS_TESTING
 // by the spec provider, so gating it costs nothing.
 namespace dt = ::djinterp::test;
 #endif
-
 
 // pa_check_report
 //   function: prints a failing check and returns the condition unchanged.
@@ -167,7 +165,6 @@ bool pa_check_report(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dp
@@ -182,7 +179,6 @@ namespace dp = ::djinterp::parse;
 // relocated into a real djinterp::functional namespace, this one line is
 // the whole of the repair.
 namespace pa_fn = ::djinterp;
-
 
 // ---------------------------------------------------------------------------
 //  trait probes - the shapes is_parseable must and must not detect
@@ -245,7 +241,6 @@ struct DPaProbeSame
     using major = int;
 };
 
-
 // ---------------------------------------------------------------------------
 //  stream element fixtures - parse_state is agnostic to its element type
 // ---------------------------------------------------------------------------
@@ -270,7 +265,6 @@ bool operator==(
     return ( (_a.kind  == _b.kind) &&
              (_a.value == _b.value) );
 }
-
 
 // ---------------------------------------------------------------------------
 //  payload fixture - proves the value branch is moved, not copied
@@ -358,7 +352,6 @@ bool operator==(
 {
     return (_a.value == _b.value);
 }
-
 
 // ---------------------------------------------------------------------------
 //  a hand-written parser toolkit - the integration block's subject
@@ -536,7 +529,6 @@ std::string pa_remaining_text(
                        _state.remaining());
 }
 
-
 // pa_result_error_payload_collides
 //   trait: true when parse_result<_Value> would carry two identical
 // constructor signatures - which is exactly when _Value is parse_error,
@@ -556,7 +548,6 @@ struct pa_result_error_payload_collides
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -643,7 +634,6 @@ bool tests_parse_integration_overflow_status();
 bool tests_parse_integration_monadic_chain();
 bool tests_parse_integration_error_propagates_untouched();
 bool tests_parse_integration_traits_drive_the_stream();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1049,9 +1039,7 @@ dt::DModuleSpec parse_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_PARSE_TESTS_

@@ -39,7 +39,6 @@
 #include <cstdio>   // std::printf
 #include <cstring>  // std::memcpy
 
-
 namespace
 {
     long g_checks   = 0;
@@ -98,8 +97,8 @@ namespace
 
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 1.  NO SHADOWING (S403)
@@ -131,7 +130,6 @@ NS_MATH
 
 NS_END  // math
 NS_END  // djinterp
-
 
 namespace
 {
@@ -205,7 +203,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 3.  THE TRANSCENDENTALS: THE C CORE'S KERNELS
@@ -295,7 +292,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 4.  ONE ANSWER: CONSTANT EXPRESSIONS FROM C++14
     //==========================================================================
@@ -355,7 +351,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

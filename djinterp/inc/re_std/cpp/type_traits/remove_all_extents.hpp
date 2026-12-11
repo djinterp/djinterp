@@ -86,8 +86,6 @@ struct remove_all_extents<Type[N]>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_REMOVE_ALL_EXTENTS_HPP

@@ -125,13 +125,13 @@ XIII. Vertex Arity Regimes and Payload
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
+
 // node_common requires C++11 or higher for decltype, SFINAE, and variadic
 // templates. Checked here, right after the core header supplies the feature
 // macros, so the failure message is clear before the heavier trait includes.
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "node_common.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 
@@ -189,7 +189,6 @@ public:
 private:
     value_type m_data;
 };
-
 
 // ===========================================================================
 // II.  DDynamicNode
@@ -298,7 +297,6 @@ private:
     container_type m_edges;
 };
 
-
 // ===========================================================================
 // III. DTupleNode
 // ===========================================================================
@@ -372,11 +370,9 @@ private:
     edge_tuple_type m_edges;
 };
 
-
 // ###########################################################################
 // #  PART B - NODE STRUCTURAL TRAITS  (merged from node_traits.hpp)
 // ###########################################################################
-
 
 // ===========================================================================
 // IV.  NODE MEMBER DETECTION (field access)
@@ -568,7 +564,6 @@ struct has_adjacency_type<N,
         has_adjacency_type<N>::value;
 #endif
 
-
 // ===========================================================================
 // V.   NODE METHOD DETECTION (callable form)
 // ===========================================================================
@@ -679,7 +674,6 @@ struct has_prev_method<N,
 // surface (const-qualified probe). That trait is included via the chain above
 // and lives in the same djinterp namespace; the node layer reuses it rather
 // than redefining it, so no node-local duplicate is declared here.
-
 
 // ===========================================================================
 // VI.  UNIFIED ACCESS DETECTION (field OR method)
@@ -795,7 +789,6 @@ struct has_prev_access
     template<typename N>
     D_CONSTEXPR bool has_prev_access_v = has_prev_access<N>::value;
 #endif
-
 
 // ===========================================================================
 // VII. NODE HANDLE FORM DETECTION
@@ -994,7 +987,6 @@ struct node_is_handle<H,
     D_CONSTEXPR bool node_is_handle_v = node_is_handle<H>::value;
 #endif
 
-
 // ===========================================================================
 // VIII. COMPOSITE STRUCTURAL QUERIES
 // ===========================================================================
@@ -1163,7 +1155,6 @@ struct is_leaf_capable
     D_CONSTEXPR bool is_leaf_capable_v = is_leaf_capable<N>::value;
 #endif
 
-
 // ===========================================================================
 // IX.  POLYMORPHISM DETECTION
 // ===========================================================================
@@ -1209,7 +1200,6 @@ struct node_derives_from
         node_derives_from<N, Base>::value;
 #endif
 
-
 // ===========================================================================
 // X.   SELF-REFERENTIAL NODE DETECTION
 // ===========================================================================
@@ -1231,7 +1221,6 @@ struct node_is_self
     template<typename N>
     D_CONSTEXPR bool node_is_self_v = node_is_self<N>::value;
 #endif
-
 
 // ===========================================================================
 // XI.  TOPOLOGY DETECTION
@@ -1333,7 +1322,6 @@ NS_INTERNAL
         : std::true_type
     {};
 
-
     // node_link_count_helper
     //   trait: prioritized extraction of compile-time link count. Priority:
     // num_links > edge_groups > dynamic_link_extent.
@@ -1422,7 +1410,6 @@ struct node_edge_group_count<N,
         node_edge_group_count<N>::value;
 #endif
 
-
 // ===========================================================================
 // XII. LINK UTILITIES
 // ===========================================================================
@@ -1479,11 +1466,9 @@ bool is_null_link(
     return internal::is_null_link_test(_link, 0);
 }
 
-
 // ###########################################################################
 // #  PART C - VERTEX CLASSIFICATION  (monograph "Vertices")
 // ###########################################################################
-
 
 // ===========================================================================
 // XIII. VERTEX ARITY REGIMES AND PAYLOAD
@@ -1721,7 +1706,6 @@ struct is_payload_free_vertex
     D_CONSTEXPR bool is_payload_free_vertex_v =
         is_payload_free_vertex<N>::value;
 #endif
-
 
 NS_END  // djinterp
 

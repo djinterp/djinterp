@@ -170,8 +170,6 @@ d_min_stack_desc_describe(
     struct dj_min_stack_desc* _stack
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_H

@@ -34,7 +34,6 @@ using tb_frow  = internal::basic_row_view<const int>;
 
 }  // namespace
 
-
 /*
 tests_fixed_table_construction
   every way to make a fixed table

@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_algorithm_move_basic
   Verifies the algorithm moves a range and returns the destination end.
@@ -130,7 +129,6 @@ tests_algorithm_move_overload_coexist()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

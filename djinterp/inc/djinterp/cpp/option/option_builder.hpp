@@ -89,13 +89,12 @@ TABLE OF CONTENTS
 #include "./option.hpp"                       // option<>
 #include "./option_set.hpp"                   // option_set<>
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  PARTITION WRAPPING
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -118,7 +117,6 @@ NS_INTERNAL
     struct has_value_member<Type, std::void_t<decltype(Type::value)>> :
         std::true_type
     {};
-
 
     // 1.1.3
     // option_partition_wrap_impl
@@ -149,7 +147,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 1.1.5
 // option_partition_wrap
 //   type: typename-only wrapper for `partition_wrap_except`.
@@ -168,7 +165,6 @@ using option_partition_wrap =
 //==============================================================================
 // 2.  TUPLES TO SETS
 //==============================================================================
-
 
 // 2.1    Tuples to sets
 //------------------------------------------------------------------------------
@@ -205,7 +201,6 @@ using tuple_to_option_set_t =
 //==============================================================================
 // 3.  SETS FROM FLAT LISTS
 //==============================================================================
-
 
 // 3.1    Sets from flat lists
 //------------------------------------------------------------------------------
@@ -254,7 +249,6 @@ using option_set_from_flat_t =
             Schema...
         >
     >;
-
 
 NS_END  // djinterp
 

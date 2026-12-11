@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_add_root_creates_conjunctive_root
   Verifies the first add_root lazily creates the implied conjunctive root and
@@ -133,7 +132,6 @@ bool tests_tree_add_root_conjunctive_root_is_pending()
              (r->data().type_id() == 0) &&
              status_is(r->data(), DTestStatus::pending) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

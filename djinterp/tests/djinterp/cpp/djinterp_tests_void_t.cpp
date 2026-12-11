@@ -54,7 +54,6 @@ struct dt_carrier_with_type
 struct dt_carrier_empty
 {};
 
-
 /*
 tests_void_t_aliases_to_void
   Tests the following:

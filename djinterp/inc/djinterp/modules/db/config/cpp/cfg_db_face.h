@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Formats
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -63,7 +62,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 // validation: the knob is a switch
@@ -71,6 +69,5 @@ TABLE OF CONTENTS
       ((D_CFG_DB_FACE_FORMAT_CHECK + 0) != 1) )
     #error "D_CFG_DB_FACE_FORMAT_CHECK must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_CPP_DB_CFG_DB_FACE_H

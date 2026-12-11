@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  THE VERSION
 //==============================================================================
 
-
 // 1.1    The version
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -62,6 +61,5 @@ TABLE OF CONTENTS
 //   constant: the program's own name, as diagnostics begin and a module of
 // the program names the program it belongs to.
 #define BITWISEDOM_PROGRAM "bitwisedom"
-
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_VERSION_HPP

@@ -68,6 +68,7 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
+
 // D_OVL_CHECK
 //   macro: the per-suite runtime check (unique letters: OVL = OVerLay).  Records
 // a failure into the enclosing function's `_ovl_ok` accumulator and prints the
@@ -83,7 +84,6 @@
         }                                                                     \
     } while (false)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -96,7 +96,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // Shared helpers
@@ -113,7 +112,6 @@ bool ovl_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : ovl_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Helper container-shaped types (each isolates a signal / overlay branch)
@@ -177,8 +175,6 @@ struct keyed_half
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -210,7 +206,6 @@ bool tests_canonical_overlay_of();
 // - VI.  Aggregate snapshot + variable-template companions -
 bool tests_overlay_container_class();
 bool tests_overlay_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -322,9 +317,7 @@ container_overlay_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_OVERLAY_TRAITS_TESTS_

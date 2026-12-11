@@ -50,7 +50,6 @@
 #include <djinterp/cpp/container/traits/container_memory_strategy.hpp>
 #endif  // !DTEST_SPEC_MODE
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -64,7 +63,6 @@ NS_TESTING
 // testing would alias it to itself and leave dt::DModuleSpec unresolvable.
 // Declared unconditionally because the spec provider builds a dt::DModuleSpec.
 namespace dt = ::djinterp::test;
-
 
 // ===========================================================================
 // I.   Check macro
@@ -88,10 +86,8 @@ namespace dt = ::djinterp::test;
     }                                                                         \
     while (false)
 
-
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only (they name types from
                          // the header under test, absent in spec mode)
-
 
 // ===========================================================================
 // II.  Fixtures - strategies (alias targets)
@@ -139,7 +135,6 @@ struct DCnElementStaticMonotonic
         std::size_t _n
     );
 };
-
 
 // ===========================================================================
 // III. Fixtures - container shapes
@@ -220,9 +215,7 @@ struct DCnContainerFixedCap
 struct DCnContainerOpaque
 {};
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // ===========================================================================
 // IV.  Test declarations   (visible in BOTH faces)
@@ -233,7 +226,6 @@ bool tests_container_strategy_resolution();
 bool tests_container_strategy_precedence();
 bool tests_container_kind_inference();
 bool tests_container_strategy_concepts();
-
 
 // ===========================================================================
 // V.   Spec provider   (spec mode only)
@@ -279,9 +271,7 @@ dt::DModuleSpec container_memory_strategy_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_

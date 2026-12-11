@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_nothrow_probe
   is_nothrow_probe - folds a D_TEST_NOEXCEPT_PROBE's two facts into the single
@@ -360,7 +359,6 @@ bool tests_reading_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

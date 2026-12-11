@@ -40,7 +40,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -56,7 +55,6 @@
 
 namespace re_std
 {
-
 
     namespace internal
     {
@@ -132,7 +130,6 @@ namespace re_std
 
     }  // internal
 
-
     // is_nothrow_invocable_r
     //   trait: true_type if INVOKE<R>(F, Args...) is well-formed AND
     //          noexcept (both call and conversion); false_type otherwise.
@@ -145,7 +142,6 @@ namespace re_std
               R, F, Args... >
     {};
 
-
     // is_nothrow_invocable_r_v (C++14+)
     #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
         template<typename R,
@@ -155,9 +151,7 @@ namespace re_std
             = is_nothrow_invocable_r<R, F, Args...>::value;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

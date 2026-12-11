@@ -15,16 +15,15 @@
 * d_decomp_<S>_eigen gives them; every case's are apart, and each condition
 * number at most 2^16.
 *
+*
 * path:      /tests/djinterp/modules/math/c/math_tests_eig_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.07
 *******************************************************************************/
 
-
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_EIG_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_EIG_REFS_H 1
-
 
 // dj_tests_eig_entry
 //   struct: a real entry, m 2^e.
@@ -53,7 +52,6 @@ struct dj_tests_eig_case
     int         value;
     const char* kind;
 };
-
 
 // g_eig_entries
 //   every case's entries.
@@ -2549,6 +2547,5 @@ static const struct dj_tests_eig_case g_eig_cases[] =
     { 7, 5314, 674, "columns isolating, permuted, order 7" },
     { 8, 5363, 681, "columns isolating, permuted, order 8" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_EIG_REFS_H

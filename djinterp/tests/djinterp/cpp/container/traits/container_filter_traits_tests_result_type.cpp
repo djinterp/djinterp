@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_filter_result_type
 //   the output container type across the three cases.
 bool tests_filter_result_type()
@@ -70,7 +69,6 @@ bool tests_filter_result_type()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

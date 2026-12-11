@@ -65,7 +65,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Model
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -166,7 +165,6 @@ struct dj_host_story;
 //==============================================================================
 // Every operation that can fail writes why into a caller's buffer of
 // `_capacity` bytes, which may be NULL when the reason is not wanted.
-
 
 // 2.1    Building, for drivers
 //------------------------------------------------------------------------------
@@ -516,6 +514,5 @@ bool d_host_story_install(
     struct dj_host_story* _host,
     struct dj_awk_interp* _interp
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_STORY_DHOST_STORY_H

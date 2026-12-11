@@ -114,7 +114,6 @@ TABLE OF CONTENTS
 // 1.  FACTS
 //==============================================================================
 
-
 // 1.1    Properties
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -153,7 +152,6 @@ TABLE OF CONTENTS
 // other rules, which is the case a simple transform can remove.
 #define D_PARSEGEN_FACT_DIRECT_LEFT     0x0010u
 
-
 // 1.2    Per-node facts
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -167,7 +165,6 @@ struct dj_parsegen_node_facts
     uint16_t                flags;
     uint16_t                reserved;
 };
-
 
 // 1.3    Per-rule facts
 //------------------------------------------------------------------------------
@@ -184,7 +181,6 @@ struct dj_parsegen_rule_facts
     uint16_t                reserved;
     int32_t                 left_witness;
 };
-
 
 // 1.4    The collection
 //------------------------------------------------------------------------------
@@ -229,7 +225,6 @@ struct dj_parsegen_facts
 //   constant: analysis ran to a fixed point over a grammar of this size.
 #define D_PARSEGEN_FACTS_COMPLETE       0x02u
 
-
 // 1.5    Diagnostic codes
 //------------------------------------------------------------------------------
 // 1.5.1
@@ -254,7 +249,6 @@ enum dj_parsegen_analysis_diag
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -544,7 +538,6 @@ d_parsegen_choice_head_set(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

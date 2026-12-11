@@ -125,7 +125,6 @@ TABLE OF CONTENTS
 // what a validator works on: one value, the value it may become, and the
 // reason it is rejected, if it is.
 
-
 // 1.1    The record
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -147,7 +146,6 @@ struct dj_arg_validation
     const struct dj_arg_option* option;
     int                         integer_rule;
 };
-
 
 D_EXTERN_C_BEGIN
 
@@ -271,7 +269,6 @@ D_EXTERN_C_END
 //==============================================================================
 // 2.  VALIDATORS
 //==============================================================================
-
 
 // 2.1    Functions
 //------------------------------------------------------------------------------
@@ -408,7 +405,6 @@ struct dj_arg_validator
     int                          status;
     uint32_t                     flags;
 };
-
 
 D_EXTERN_C_BEGIN
 
@@ -616,7 +612,6 @@ d_arg_validator_each_choice(
 // `validate` directly: its own active and modifying flags do not apply
 // inside a composite, whose flags are its own.
 
-
 // 3.1    Operators
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -698,7 +693,6 @@ d_arg_validator_not(
 //==============================================================================
 // 4.  CUSTOM VALIDATORS
 //==============================================================================
-
 
 // 4.1    Construction
 //------------------------------------------------------------------------------
@@ -800,7 +794,6 @@ d_arg_validator_set_value_kind(
 //==============================================================================
 // CLI11's own, which CLI11 compiles in every build. None allocates, so none
 // fails but for a bad argument.
-
 
 // 5.1    Ranges
 //------------------------------------------------------------------------------
@@ -937,6 +930,5 @@ struct dj_arg_validator
 d_arg_validator_escaped_string(void);
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_H

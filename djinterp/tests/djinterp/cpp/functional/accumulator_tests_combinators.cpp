@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_combinators_contramap
   Pre-applies a projection to each input before the inner step.
@@ -40,7 +39,6 @@ bool test_combinators_contramap()
 
     return true;
 }
-
 
 /*
 test_combinators_map_output
@@ -75,7 +73,6 @@ bool test_combinators_map_output()
     return true;
 }
 
-
 /*
 test_combinators_filtered
   Gates the inner accumulator's input with a predicate.
@@ -95,7 +92,6 @@ bool test_combinators_filtered()
 
     return true;
 }
-
 
 /*
 test_combinators_take
@@ -118,7 +114,6 @@ bool test_combinators_take()
 
     return true;
 }
-
 
 /*
 test_combinators_composition
@@ -145,7 +140,6 @@ bool test_combinators_composition()
     return true;
 }
 
-
 /*
 run_combinators_tests
   Aggregates every combinators-section test.
@@ -160,7 +154,6 @@ bool run_combinators_tests()
              test_combinators_take()        &&
              test_combinators_composition() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

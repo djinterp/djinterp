@@ -14,10 +14,8 @@
 // djinterp [test] - curry.hpp Section I (internal machinery)
 #include "./curry_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 test_internal_machinery
@@ -77,7 +75,6 @@ bool test_internal_machinery()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

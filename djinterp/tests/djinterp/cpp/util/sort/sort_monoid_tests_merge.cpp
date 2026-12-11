@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_monoid_merge_interleaves
 bool tests_sort_monoid_merge_interleaves()
 {
@@ -71,7 +70,6 @@ bool tests_sort_monoid_merge_interleaves()
     return result.ok();
 }
 
-
 // tests_sort_monoid_merge_empty_operands
 bool tests_sort_monoid_merge_empty_operands()
 {
@@ -106,7 +104,6 @@ bool tests_sort_monoid_merge_empty_operands()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_merge_exhaustion_tails
 bool tests_sort_monoid_merge_exhaustion_tails()
@@ -169,7 +166,6 @@ bool tests_sort_monoid_merge_exhaustion_tails()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_merge_is_stable
 bool tests_sort_monoid_merge_is_stable()
@@ -236,7 +232,6 @@ bool tests_sort_monoid_merge_is_stable()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

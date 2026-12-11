@@ -78,7 +78,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Handles
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -142,7 +141,6 @@ enum dj_sqlite_feature
 // 2.  LIBRARY
 //==============================================================================
 // These describe the library, not a connection, and none of them can fail.
-
 
 // 2.1    Versions
 //------------------------------------------------------------------------------
@@ -215,7 +213,6 @@ enum dj_db_vendor_kind d_sqlite_kind_default(
 // 3.  CONNECTIONS
 //==============================================================================
 
-
 // 3.1    Errors
 //------------------------------------------------------------------------------
 // errors - the message SQLite keeps for the connection's most recent
@@ -228,8 +225,6 @@ const char* d_sqlite_error_message(
     struct sqlite3* _db
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_COMMON_H

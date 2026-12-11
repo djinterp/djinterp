@@ -32,7 +32,6 @@
 #include "../type_utility.hpp"  // clean_t
 #include "../storage.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -41,7 +40,6 @@ NS_DJINTERP
 // ==========================================================================
 //  SITING, AT THE TYPE LEVEL
 // ==========================================================================
-
 
 // StaticStorageTyped
 // concept: the type IS its own storage duration - statically sited. This is
@@ -52,13 +50,11 @@ template<typename Type>
 concept StaticStorageTyped =
     is_static_storage_type_v<clean_t<Type>>;
 
-
 // DynamicStorageTyped
 //   concept: dynamically sited at the type level - cells acquired out of line.
 template<typename Type>
 concept DynamicStorageTyped =
     is_dynamic_storage_type_v<clean_t<Type>>;
-
 
 // HybridStorageTyped
 // concept: spans both at the type level - small-buffer optimisation, which is
@@ -67,11 +63,9 @@ template<typename Type>
 concept HybridStorageTyped =
     is_hybrid_storage_type_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  THE OPT-IN
 // ==========================================================================
-
 
 // DeclaresStorageDuration
 // concept: carries the static `storage_duration_category` member - the
@@ -82,10 +76,8 @@ concept DeclaresStorageDuration =
 
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_CONCEPTS_STORAGE_CONCEPTS_HPP

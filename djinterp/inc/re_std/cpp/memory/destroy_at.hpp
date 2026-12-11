@@ -25,7 +25,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/addressof.hpp"
@@ -53,7 +52,6 @@ destroy_at(T* _p)
     _p->~T();
 }
 
-
 // =============================================================================
 // destroy_at  -  array overload (C++20+)
 // =============================================================================
@@ -76,7 +74,6 @@ destroy_at(T* _p)
     }
 
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

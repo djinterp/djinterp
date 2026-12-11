@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_semigroup_positive
   Every specialised fixture is recognised as a semigroup.
@@ -44,7 +43,6 @@ bool tests_is_semigroup_positive()
     return ok;
 }
 
-
 /*
 tests_is_semigroup_negative
   Non-semigroups are rejected, and the undefined primary resolves cleanly (no
@@ -64,7 +62,6 @@ bool tests_is_semigroup_negative()
     return ok;
 }
 
-
 /*
 tests_is_semigroup_cvref
   Detection strips cv-qualifiers and references before testing.
@@ -83,7 +80,6 @@ bool tests_is_semigroup_cvref()
 
     return ok;
 }
-
 
 /*
 tests_is_semigroup_family_sfinae
@@ -111,7 +107,6 @@ bool tests_is_semigroup_family_sfinae()
     return ok;
 }
 
-
 /*
 tests_is_semigroup_requires_marker
   Detection keys on the is_specialized marker, not on the mere presence of a
@@ -129,7 +124,6 @@ bool tests_is_semigroup_requires_marker()
 
     return ok;
 }
-
 
 /*
 tests_semigroup_traits_members
@@ -163,7 +157,6 @@ bool tests_semigroup_traits_members()
     return true;
 }
 
-
 /*
 tests_semigroup_concept
   The Semigroup concept mirrors is_semigroup (C++20 only).
@@ -188,7 +181,6 @@ bool tests_semigroup_concept()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

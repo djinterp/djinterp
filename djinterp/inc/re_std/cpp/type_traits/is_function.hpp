@@ -56,7 +56,6 @@ template<typename Type>
 struct is_function : false_type
 {};
 
-
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // =============================================================================
@@ -438,8 +437,6 @@ struct is_function : false_type
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_FUNCTION_HPP

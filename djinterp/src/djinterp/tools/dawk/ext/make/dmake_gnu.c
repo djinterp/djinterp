@@ -32,7 +32,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    The reader
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -91,7 +90,6 @@ struct dj_internal_parts
 //==============================================================================
 // 2.  ASSIGNMENTS
 //==============================================================================
-
 
 /**
  * @brief Finds an assignment's operator as GNU's parse_variable_definition
@@ -203,7 +201,6 @@ bool d_internal_operator(
     return false;
 }
 
-
 /**
  * @brief Tries a line as GNU's parse_var_assignment does: modifiers, then
  *        an assignment, or, outside a rule, `define` or `undefine`.
@@ -287,7 +284,6 @@ d_internal_assignment(
     return D_INTERNAL_NOTHING;
 }
 
-
 /**
  * @brief Records an assignment found, and the prefix it may set.
  *
@@ -351,7 +347,6 @@ size_t d_internal_assigned(
 //==============================================================================
 // 3.  DEFINES
 //==============================================================================
-
 
 /**
  * @brief Records a `define` line, and begins reading its body.
@@ -417,7 +412,6 @@ size_t d_internal_define(
 
     return index;
 }
-
 
 /**
  * @brief Takes a line within a `define`: the body's, or a nested define's
@@ -495,7 +489,6 @@ bool d_internal_define_line(
 // 4.  CONDITIONALS
 //==============================================================================
 
-
 /**
  * @brief Makes room for one more conditional open.
  *
@@ -530,7 +523,6 @@ bool d_internal_open_room(
     return true;
 }
 
-
 /**
  * @brief Reports whether a word is one that opens a conditional.
  *
@@ -551,7 +543,6 @@ bool d_internal_is_if(
              (d_make_is_word(_text, _start, _end, "ifeq"))   ||
              (d_make_is_word(_text, _start, _end, "ifneq")) );
 }
-
 
 /**
  * @brief Takes a conditional's line, as GNU's conditional_line counts them.
@@ -645,7 +636,6 @@ bool d_internal_conditional(
 // 5.  RULES
 //==============================================================================
 
-
 /**
  * @brief Records a recipe's line.
  *
@@ -700,7 +690,6 @@ bool d_internal_recipe(
 
     return true;
 }
-
 
 /**
  * @brief Records a rule's parts after its colon: a static pattern, the
@@ -782,7 +771,6 @@ void d_internal_rule_parts(
     return;
 }
 
-
 /**
  * @brief Records the comment that ends a rule's line, if its first stop is
  *        a `#`.
@@ -813,7 +801,6 @@ bool d_internal_rule_comment(
                                  _line->end,
                                  _index);
 }
-
 
 /**
  * @brief Records a line read as a rule, an assignment for targets, or an
@@ -925,7 +912,6 @@ bool d_internal_rule(
 // 6.  LINES
 //==============================================================================
 
-
 /**
  * @brief Records a directive: a conditional, an include, or another.
  *
@@ -967,7 +953,6 @@ d_internal_directive(
 
     return index;
 }
-
 
 /**
  * @brief Reports what kind of directive a line's first word makes it.
@@ -1017,7 +1002,6 @@ d_internal_directive_kind(
 
     return true;
 }
-
 
 /**
  * @brief Records what an assignment's try found: an assignment, a define or
@@ -1071,7 +1055,6 @@ d_internal_found_assignment(
 
     return index;
 }
-
 
 /**
  * @brief Takes a line that is not a recipe's, nor within a define.
@@ -1161,7 +1144,6 @@ bool d_internal_line(
                                     _line->end,
                                     index)) );
 }
-
 
 /*
 d_make_read_gnu

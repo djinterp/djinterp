@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
 
-
 #if D_CFG_DESC_ENABLED
 
 
@@ -87,7 +86,6 @@ D_NAMESPACE(desc)
 //==============================================================================
 // 1.  NAMES AND LITERALS
 //==============================================================================
-
 
 // 1.1    Names
 //------------------------------------------------------------------------------
@@ -129,7 +127,6 @@ D_DESC_TYPE_NAME(double,      "double");
 D_DESC_TYPE_NAME(uint32_t,    "uint32_t");
 D_DESC_TYPE_NAME(uint64_t,    "uint64_t");
 D_DESC_TYPE_NAME(std::string, "string");
-
 
 // 1.2    Literals
 //------------------------------------------------------------------------------
@@ -196,7 +193,6 @@ struct pick<false, Literal>
 // 2.  DESCRIBING
 //==============================================================================
 
-
 // 2.1    The description
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -206,7 +202,6 @@ struct pick<false, Literal>
 // Describing a type without one fails to compile: units<T> is incomplete.
 template<typename T>
 struct units;
-
 
 // 2.2    Describing
 //------------------------------------------------------------------------------
@@ -321,10 +316,8 @@ facts(
                         _sink);
 }
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // D_CFG_DESC_ENABLED
 

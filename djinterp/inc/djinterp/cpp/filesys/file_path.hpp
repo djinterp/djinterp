@@ -107,7 +107,6 @@ TABLE OF CONTENTS
 // that became a real move on C++11 would compile in both and MEAN different
 // things in each; that is what the rule avoids.)
 
-
 // 1.1    Namespace macros
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -120,14 +119,12 @@ TABLE OF CONTENTS
 // use for it. Implementation details go in djinterp::internal, which is the
 // only nesting there is.
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 2.  SCRATCH STORAGE
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -240,7 +237,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  PATH
 //==============================================================================
-
 
 // DPath
 //   class: a lexical path. Copyable, comparable, movable on C++11+. Every
@@ -987,7 +983,6 @@ private:
 // 4.  FREE FUNCTIONS
 //==============================================================================
 
-
 // 4.1    Composition
 //------------------------------------------------------------------------------
 /**
@@ -1031,7 +1026,6 @@ swap(
 
     return;
 }
-
 
 NS_END  // djinterp
 

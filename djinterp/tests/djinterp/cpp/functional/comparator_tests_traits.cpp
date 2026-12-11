@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DNotCmp
@@ -29,7 +28,6 @@ struct DNotCmp
 {
     int x;
 };
-
 
 // ---- compile-time fixtures ----
 //   Concrete helper types produced by the factories. Naming them lets the
@@ -45,7 +43,6 @@ typedef decltype(djinterp::greater_than(djinterp::natural<int>(), 0))
                                                                greater_than_t;
 typedef decltype(djinterp::equal_under(djinterp::natural<int>()))
                                                                equal_under_t;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                COMPILE-TIME ASSERTIONS                                   ///
@@ -156,7 +153,6 @@ static_assert(
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                RUNTIME PREDICATES                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -186,7 +182,6 @@ bool test_traits_is_comparator()
     return true;
 }
 
-
 /*
 test_traits_is_binary_predicate
   Exercises the is_binary_predicate trait at run time.
@@ -206,7 +201,6 @@ bool test_traits_is_binary_predicate()
 
     return true;
 }
-
 
 /*
 test_traits_is_unary_predicate
@@ -228,7 +222,6 @@ bool test_traits_is_unary_predicate()
     return true;
 }
 
-
 /*
 test_traits_has_result_type
   Exercises the has_result_type structural hint.
@@ -248,7 +241,6 @@ bool test_traits_has_result_type()
 
     return true;
 }
-
 
 /*
 test_traits_value_aliases
@@ -272,7 +264,6 @@ bool test_traits_value_aliases()
 
     return true;
 }
-
 
 /*
 test_traits_concepts
@@ -299,7 +290,6 @@ bool test_traits_concepts()
     return true;
 }
 
-
 /*
 run_traits_tests
   Aggregates every traits-section test.
@@ -316,7 +306,6 @@ bool run_traits_tests()
              test_traits_value_aliases()        &&
              test_traits_concepts() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

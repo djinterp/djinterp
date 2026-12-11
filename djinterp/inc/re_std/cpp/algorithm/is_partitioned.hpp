@@ -39,7 +39,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -80,8 +79,6 @@ is_partitioned(
     return true;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_IS_PARTITIONED_HPP

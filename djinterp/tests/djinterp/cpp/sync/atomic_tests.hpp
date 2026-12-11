@@ -35,10 +35,8 @@
 #include "../../../../inc/djinterp/cpp/sync/atomic.hpp"   // the unit under test (also supplies NS_* macros and
                         //   the D_ENV_LANG_* feature gates via djinterp.hpp)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // =========================================================================
 // I.   ATOMIC SIZE
@@ -71,7 +69,6 @@ bool tests_atomic_size_notify();
 
 #endif
 
-
 // =========================================================================
 // II.  ATOMIC VERSION
 // =========================================================================
@@ -101,7 +98,6 @@ bool tests_atomic_version_notify();
 
 #endif
 
-
 // =========================================================================
 // III. ATOMIC FLAG GUARD
 // =========================================================================
@@ -115,7 +111,6 @@ bool tests_flag_guard_clears_on_destruct();
 bool tests_flag_guard_was_set_true_when_already_held();
 
 bool tests_flag_guard_one_shot_init_pattern();
-
 
 // =========================================================================
 // IV.  ATOMIC STAMPED POINTER
@@ -140,7 +135,6 @@ bool tests_stamped_aba_defeat();
 bool tests_stamped_stamp_wrap();
 
 bool tests_stamped_sign_extension();
-
 
 // =========================================================================
 // V.   TYPE / TRAIT SURFACE  (compile-time)
@@ -168,7 +162,6 @@ bool tests_atomic_size_noexcept();
 
 bool tests_atomic_version_noexcept();
 
-
 // =========================================================================
 // VI.  CONCURRENCY  (real thread contention)
 // =========================================================================
@@ -183,9 +176,7 @@ bool tests_atomic_size_concurrent_cas();
 
 bool tests_atomic_flag_guard_concurrent_churn();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CORE_SYNC_ATOMIC_TESTS_

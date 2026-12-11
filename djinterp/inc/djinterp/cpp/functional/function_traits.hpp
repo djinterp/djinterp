@@ -70,7 +70,6 @@ TABLE OF CONTENTS
     3.    is_invocable_r_with<R, F, Args...>
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_FUNCTION_TRAITS_HPP
 #define DJINTERP_FUNCTIONAL_FUNCTION_TRAITS_HPP 1
 
@@ -91,6 +90,7 @@ TABLE OF CONTENTS
 
 
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  PRIMARY TEMPLATE
@@ -281,7 +281,6 @@ struct function_traits<std::function<Return(Args...)>>
 template<typename Fn>
 using return_type_t = typename function_traits<Fn>::return_type;
 
-
 // arg_t
 //   alias: shorthand for function_traits<F>::template arg_t<N>.
 // Note: template-template aliasing in C++11 requires the inner
@@ -291,12 +290,10 @@ template<typename     Fn,
          std::size_t  N>
 using arg_t = typename function_traits<Fn>::template arg<N>::type;
 
-
 // args_tuple_t
 //   alias: shorthand for function_traits<F>::args_tuple.
 template<typename Fn>
 using args_tuple_t = typename function_traits<Fn>::args_tuple;
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // arity_v
@@ -340,7 +337,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_inspectable
 //   trait: true if function_traits<Fn> is well-formed and yields
 // usable type information. False for generic lambdas, overloaded
@@ -351,7 +347,6 @@ struct is_inspectable
     : internal::is_inspectable_helper<
           typename std::decay<Fn>::type>::type
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Fn>
@@ -403,7 +398,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // call_result_t
 //   alias: the result of calling a const-lvalue Fn on Args, or
 // internal::call_nonesuch when the call is ill-formed. Unlike return_type_t,
@@ -414,7 +408,6 @@ template<typename Fn,
 using call_result_t =
     typename internal::DCallResultHelper<
         typename std::decay<Fn>::type, Args...>::type;
-
 
 // is_invocable_with
 //   trait: true when a const-lvalue Fn can be called on Args. The "_with"
@@ -429,7 +422,6 @@ struct is_invocable_with
                              !std::is_same<call_result_t<Fn, Args...>,
                                            internal::call_nonesuch>::value>
 {};
-
 
 // is_invocable_r_with
 //   trait: true when a const-lvalue Fn can be called on Args AND the
@@ -447,7 +439,6 @@ struct is_invocable_r_with
               (std::is_convertible<call_result_t<Fn, Args...>,
                                    Return>::value) ) )>
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -468,10 +459,8 @@ static constexpr bool is_invocable_r_with_v =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FUNCTION_TRAITS_HPP

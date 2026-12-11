@@ -25,7 +25,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -78,7 +77,6 @@ make_shared(Args&&... _args)
     return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
 }
 
-
 // ---------------------------------------------------------------------
 // make_shared<T[]>(_n)  -  unbounded array, value-init
 // ---------------------------------------------------------------------
@@ -129,7 +127,6 @@ make_shared(std::size_t _n)
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // ---------------------------------------------------------------------
 // make_shared<T[]>(_n, _u)  -  unbounded array, copy-init from _u
 // ---------------------------------------------------------------------
@@ -179,7 +176,6 @@ make_shared(std::size_t _n, const typename remove_extent<T>::type& _u)
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 // ---------------------------------------------------------------------
 // make_shared<T[N]>()  -  bounded array, value-init
@@ -232,7 +228,6 @@ make_shared()
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // ---------------------------------------------------------------------
 // make_shared<T[N]>(_u)  -  bounded array, copy-init from _u
 // ---------------------------------------------------------------------
@@ -283,7 +278,6 @@ make_shared(const typename remove_extent<T>::type& _u)
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

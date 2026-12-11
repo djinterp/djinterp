@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_class_signals
   DBoundedContainerClass - the six SIGNAL members.
@@ -264,7 +263,6 @@ bool tests_class_is_constexpr()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -65,7 +65,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Connection defaults
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -105,7 +104,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 // validation: a timeout is a count of seconds, never negative
@@ -117,7 +115,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -139,6 +136,5 @@ TABLE OF CONTENTS
 // this name.
 #define D_INTERNAL_POSTGRES_CLIENT_MIN_MESSAGES                                \
     D_CFG_POSTGRES_CLIENT_MIN_MESSAGES
-
 
 #endif  // DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_CONNECTION_H

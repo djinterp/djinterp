@@ -54,7 +54,6 @@
 #include "djinterp/modules/test/cpp/archive/test_archive.hpp"
                                         // shared archive verifiers
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -138,7 +137,6 @@ int expected_sevenzip_method()
                                          : D_INTERNAL_ARCHIVE_SEVENZIP_METHOD;
 }
 
-
 // =============================================================================
 // TEST DECLARATIONS  (grouped by header section; defined in the section .cpp)
 // =============================================================================
@@ -187,10 +185,8 @@ bool tests_facade_honours_codec_block();
 bool tests_facade_container_knobs_do_not_corrupt();
 bool tests_facade_does_not_mutate_options();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // =============================================================================
 // PER-SUITE CHECK MACROS  (letters: AO)
@@ -268,6 +264,5 @@ NS_END  // djinterp
         }                                                                      \
     }                                                                          \
     while (false)
-
 
 #endif  // DJINTERP_ARCHIVE_OPTIONS_TESTS_

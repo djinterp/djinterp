@@ -55,14 +55,12 @@ TABLE OF CONTENTS
 // returning T&& are inherently C++11+.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-
 // std
 #include <cstddef>
 // re_std
 #include "../utility/pair.hpp"
 #include "../type_traits/enable_if.hpp"
 #include "../type_traits/is_same.hpp"
-
 
 namespace re_std
 {
@@ -133,7 +131,6 @@ namespace internal
         }
     };
 
-
     // pair_element_for_index
     //   trait: element type at index I (0 or 1). Mirrors the
     // tuple_element<I, pair<T1,T2>> specialisation in
@@ -158,7 +155,6 @@ namespace internal
     };
 
 }  // internal
-
 
 // get<I>(pair&)
 //   function: yields lvalue reference to the I-th element.
@@ -224,7 +220,6 @@ get(
 // matches T.
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
-
 
 // get<T>(pair&) — T matches T1
 template<typename T,
@@ -354,14 +349,10 @@ get(
     return static_cast<const T&&>(_p.second);
 }
 
-
 #endif  // RE_STD_LANG_IS_CPP14_OR_HIGHER
-
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
-
 
 #endif  // RE_STD_TUPLE_PAIR_GET_HPP

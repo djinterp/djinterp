@@ -65,7 +65,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_STANDARD_LAYOUT
 
-
 namespace re_std
 {
 
@@ -106,8 +105,6 @@ RE_STD_CONSTEXPR bool is_standard_layout_v = is_standard_layout<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_STANDARD_LAYOUT_HPP

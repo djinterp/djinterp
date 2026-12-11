@@ -110,7 +110,6 @@ struct has_block_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_block_kind_method
 //   trait: true if `Type` exposes `get_block_kind()` const.
 template<typename Type, typename = void>
@@ -123,7 +122,6 @@ struct has_get_block_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_block_kind_access
 //   trait: true if either form is available.
 template<typename Type>
@@ -133,7 +131,6 @@ struct has_block_kind_access
         ( has_block_kind_method<Type>::value ||
           has_get_block_kind_method<Type>::value );
 };
-
 
 // has_inline_kind_method
 //   trait: true if `Type` exposes `inline_kind()` const.
@@ -147,7 +144,6 @@ struct has_inline_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_inline_kind_method
 //   trait: true if `Type` exposes `get_inline_kind()` const.
 template<typename Type, typename = void>
@@ -159,7 +155,6 @@ struct has_get_inline_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().get_inline_kind())
 >> : std::true_type
 {};
-
 
 // has_inline_kind_access
 //   trait: true if either form is available.
@@ -188,7 +183,6 @@ struct has_text_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_text_method
 //   trait: true if `Type` exposes `get_text()` const.
 template<typename Type, typename = void>
@@ -201,7 +195,6 @@ struct has_get_text_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_text_access
 //   trait: true if either form is available.
 template<typename Type>
@@ -211,7 +204,6 @@ struct has_text_access
         ( has_text_method<Type>::value ||
           has_get_text_method<Type>::value );
 };
-
 
 // has_set_text_method
 //   trait: true if `Type` exposes `set_text(string)`.
@@ -252,7 +244,6 @@ struct has_url_access
         ( has_url_method<Type>::value || has_get_url_method<Type>::value );
 };
 
-
 // has_title_method / has_get_title_method / has_title_access
 template<typename Type, typename = void>
 struct has_title_method : std::false_type {};
@@ -274,7 +265,6 @@ struct has_title_access
     D_STATIC_CONSTEXPR bool value =
         ( has_title_method<Type>::value || has_get_title_method<Type>::value );
 };
-
 
 // has_alt_text_method / has_get_alt_text_method / has_alt_text_access
 template<typename Type, typename = void>
@@ -327,7 +317,6 @@ struct has_language_access
           has_get_language_method<Type>::value );
 };
 
-
 // has_info_string_method
 //   trait: true if `Type` exposes `info_string()` const -
 // the full info string after the opening fence (which may
@@ -354,7 +343,6 @@ struct has_heading_level_method<Type, void_t<
     decltype(std::declval<const Type&>().heading_level())
 >> : std::true_type {};
 
-
 // has_get_heading_level_method
 template<typename Type, typename = void>
 struct has_get_heading_level_method : std::false_type {};
@@ -362,7 +350,6 @@ template<typename Type>
 struct has_get_heading_level_method<Type, void_t<
     decltype(std::declval<const Type&>().get_heading_level())
 >> : std::true_type {};
-
 
 // has_heading_level_access
 template<typename Type>
@@ -373,7 +360,6 @@ struct has_heading_level_access
           has_get_heading_level_method<Type>::value );
 };
 
-
 // has_list_ordered_method
 //   trait: true if `Type` exposes `is_ordered()` const.
 template<typename Type, typename = void>
@@ -382,7 +368,6 @@ template<typename Type>
 struct has_list_ordered_method<Type, void_t<
     decltype(std::declval<const Type&>().is_ordered())
 >> : std::true_type {};
-
 
 // has_list_start_method
 //   trait: true if `Type` exposes `list_start()` const.
@@ -393,7 +378,6 @@ struct has_list_start_method<Type, void_t<
     decltype(std::declval<const Type&>().list_start())
 >> : std::true_type {};
 
-
 // has_task_checked_method
 //   trait: true if `Type` exposes `is_checked()` const for
 // task list items.
@@ -403,7 +387,6 @@ template<typename Type>
 struct has_task_checked_method<Type, void_t<
     decltype(std::declval<const Type&>().is_checked())
 >> : std::true_type {};
-
 
 // has_table_alignment_method
 //   trait: true if `Type` exposes `column_alignments()` const.
@@ -428,7 +411,6 @@ struct has_children_method<Type, void_t<
     decltype(std::declval<const Type&>().children())
 >> : std::true_type {};
 
-
 // has_get_children_method
 template<typename Type, typename = void>
 struct has_get_children_method : std::false_type {};
@@ -436,7 +418,6 @@ template<typename Type>
 struct has_get_children_method<Type, void_t<
     decltype(std::declval<const Type&>().get_children())
 >> : std::true_type {};
-
 
 // has_children_access
 template<typename Type>
@@ -447,7 +428,6 @@ struct has_children_access
           has_get_children_method<Type>::value );
 };
 
-
 // has_child_count_method
 //   trait: true if `Type` exposes `child_count()` const.
 template<typename Type, typename = void>
@@ -456,7 +436,6 @@ template<typename Type>
 struct has_child_count_method<Type, void_t<
     decltype(std::declval<const Type&>().child_count())
 >> : std::true_type {};
-
 
 // has_inlines_method
 //   trait: true if `Type` exposes `inlines()` const -
@@ -468,7 +447,6 @@ template<typename Type>
 struct has_inlines_method<Type, void_t<
     decltype(std::declval<const Type&>().inlines())
 >> : std::true_type {};
-
 
 // has_blocks_method
 //   trait: true if `Type` exposes `blocks()` const -
@@ -497,7 +475,6 @@ struct has_render_to_markdown_method<Type, void_t<
         std::declval<std::ostream&>()))
 >> : std::true_type {};
 
-
 // has_render_to_html_method
 template<typename Type, typename = void>
 struct has_render_to_html_method : std::false_type {};
@@ -506,7 +483,6 @@ struct has_render_to_html_method<Type, void_t<
     decltype(std::declval<const Type&>().render_to_html(
         std::declval<std::ostream&>()))
 >> : std::true_type {};
-
 
 // has_render_to_xml_method
 template<typename Type, typename = void>
@@ -517,7 +493,6 @@ struct has_render_to_xml_method<Type, void_t<
         std::declval<std::ostream&>()))
 >> : std::true_type {};
 
-
 // has_render_to_plaintext_method
 template<typename Type, typename = void>
 struct has_render_to_plaintext_method : std::false_type {};
@@ -526,7 +501,6 @@ struct has_render_to_plaintext_method<Type, void_t<
     decltype(std::declval<const Type&>().render_to_plaintext(
         std::declval<std::ostream&>()))
 >> : std::true_type {};
-
 
 // has_any_render_method
 //   trait: true if `Type` exposes at least one of the
@@ -557,7 +531,6 @@ struct has_flavor_method<Type, void_t<
     decltype(std::declval<const Type&>().flavor())
 >> : std::true_type {};
 
-
 // has_get_flavor_method
 template<typename Type, typename = void>
 struct has_get_flavor_method : std::false_type {};
@@ -565,7 +538,6 @@ template<typename Type>
 struct has_get_flavor_method<Type, void_t<
     decltype(std::declval<const Type&>().get_flavor())
 >> : std::true_type {};
-
 
 // has_flavor_access
 template<typename Type>
@@ -595,7 +567,6 @@ struct is_markdown_block
             has_text_access<Type>::value ) );
 };
 
-
 // is_markdown_block_loose
 //   trait: looser variant - block-kind accessor alone is
 // enough to be considered a candidate.
@@ -605,7 +576,6 @@ struct is_markdown_block_loose
     D_STATIC_CONSTEXPR bool value =
         has_block_kind_access<Type>::value;
 };
-
 
 // is_markdown_inline
 //   trait: true if `Type` satisfies the markdown inline
@@ -620,7 +590,6 @@ struct is_markdown_inline
             has_url_access<Type>::value ) );
 };
 
-
 // is_markdown_inline_loose
 //   trait: looser variant - inline-kind accessor alone.
 template<typename Type>
@@ -629,7 +598,6 @@ struct is_markdown_inline_loose
     D_STATIC_CONSTEXPR bool value =
         has_inline_kind_access<Type>::value;
 };
-
 
 // is_markdown_document
 //   trait: true if `Type` satisfies the markdown document
@@ -641,7 +609,6 @@ struct is_markdown_document
         ( has_flavor_access<Type>::value &&
           has_any_render_method<Type>::value );
 };
-
 
 // is_markdown_document_loose
 //   trait: looser variant - flavor accessor OR any render
@@ -690,7 +657,6 @@ struct DMarkdownBlockClass
         has_table_alignment_method<Type>::value;
 };
 
-
 // DMarkdownInlineClass
 //   struct: comprehensive classification of an inline-shaped
 // type.
@@ -712,7 +678,6 @@ struct DMarkdownInlineClass
     D_STATIC_CONSTEXPR bool has_children        =
         has_children_access<Type>::value;
 };
-
 
 // DMarkdownDocumentClass
 //   struct: comprehensive classification of a document-shaped
@@ -751,7 +716,6 @@ struct has_block_type_alias<Type, void_t<
     typename clean_t<Type>::block_type
 >> : std::true_type {};
 
-
 // has_inline_type_alias
 //   trait: true if `Type` exposes a nested `inline_type`
 // alias.
@@ -761,7 +725,6 @@ template<typename Type>
 struct has_inline_type_alias<Type, void_t<
     typename clean_t<Type>::inline_type
 >> : std::true_type {};
-
 
 // has_document_type_alias
 //   trait: true if `Type` exposes a nested `document_type`
@@ -773,7 +736,6 @@ struct has_document_type_alias<Type, void_t<
     typename clean_t<Type>::document_type
 >> : std::true_type {};
 
-
 // has_make_markdown_document_method
 //   trait: true if `Type` exposes a static factory
 // `make_markdown_document()` returning a `document_type`.
@@ -783,7 +745,6 @@ template<typename Type>
 struct has_make_markdown_document_method<Type, void_t<
     decltype(clean_t<Type>::make_markdown_document())
 >> : std::true_type {};
-
 
 // is_markdown_backend_complete
 //   trait: true if `Type` exposes the full markdown backend
@@ -857,7 +818,6 @@ struct is_markdown_backend_complete
         is_markdown_backend_complete<Type>::value;
 
 #endif  // variable templates
-
 
 }   // namespace markdown
 NS_END  // djinterp

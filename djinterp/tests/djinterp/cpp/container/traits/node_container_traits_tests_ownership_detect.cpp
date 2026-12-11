@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Ownership policy detection
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // interface.  Two ask for a nested alias; the third asks for a static constant
 // of an EXACT type, which is a stricter question than the others and is tested
 // as such.
-
 
 /*
 tests_has_ownership_policy
@@ -248,7 +246,6 @@ bool tests_ownership_detect_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

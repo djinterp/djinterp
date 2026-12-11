@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_ct_tuple_type_c_entry
   The PREFERRED type-domain entry: the sequence is carried as a type,
@@ -50,7 +49,6 @@ bool tests_ct_tuple_type_c_entry()
     return ok;
 }
 
-
 /*
 tests_ct_tuple_value_entry
   The CONVENIENCE entry, matching the value-passing style: a std::tuple value is
@@ -77,7 +75,6 @@ bool tests_ct_tuple_value_entry()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_both_entries_agree
@@ -111,7 +108,6 @@ bool tests_ct_tuple_both_entries_agree()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_empty_returns_the_seed
@@ -150,7 +146,6 @@ bool tests_ct_tuple_empty_returns_the_seed()
     return ok;
 }
 
-
 /*
 tests_ct_tuple_is_a_left_fold
   The recursion folds the HEAD type into the accumulator and recurses on the tail,
@@ -182,7 +177,6 @@ bool tests_ct_tuple_is_a_left_fold()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_walks_types_not_values
@@ -228,7 +222,6 @@ bool tests_ct_tuple_walks_types_not_values()
     return ok;
 }
 
-
 /*
 tests_ct_tuple_feeds_each_type_as_a_carrier
   Each element type is handed to the reducer as a type_c carrier, so the reducer
@@ -264,7 +257,6 @@ bool tests_ct_tuple_feeds_each_type_as_a_carrier()
     return ok;
 }
 
-
 /*
 tests_ct_tuple_duplicate_types
   The recursion walks POSITIONS, not distinct types: a repeated element type is
@@ -294,7 +286,6 @@ bool tests_ct_tuple_duplicate_types()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_accumulator_may_evolve
@@ -337,7 +328,6 @@ bool tests_ct_tuple_accumulator_may_evolve()
     return ok;
 }
 
-
 /*
 tests_ct_tuple_single_element
   The one-element case: exactly one turn of the recursion before the base case.
@@ -364,7 +354,6 @@ bool tests_ct_tuple_single_element()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_heterogeneous_sizes
@@ -396,7 +385,6 @@ bool tests_ct_tuple_heterogeneous_sizes()
 
     return ok;
 }
-
 
 /*
 tests_ct_tuple_visits_each_element_once
@@ -434,7 +422,6 @@ bool tests_ct_tuple_visits_each_element_once()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

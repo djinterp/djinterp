@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -80,11 +79,8 @@ RE_STD_CONSTEXPR bool ratio_equal_v = ratio_equal<R1, R2>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RATIO_RATIO_EQUAL_HPP

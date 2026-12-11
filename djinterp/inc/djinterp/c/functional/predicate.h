@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 // 1.  PREDICATE
 //==============================================================================
 
-
 // 1.1
 // dj_predicate_and
 //   struct: combines two predicates with logical AND.

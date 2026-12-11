@@ -64,7 +64,6 @@ D_EXTERN_C_BEGIN
 // 1.  POSITION
 //==============================================================================
 
-
 // 1.1    Positioning
 //------------------------------------------------------------------------------
 #if D_FILE_64_IS_AVAILABLE
@@ -205,7 +204,6 @@ d_file_truncate_stream32(
 // 2.  DEFAULT WIDTH
 //==============================================================================
 
-
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_seek_stream
@@ -226,8 +224,6 @@ d_file_truncate_stream32(
     #define d_file_truncate_stream d_file_truncate_stream32
 #endif  // D_FILE_WIDTH == 64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_SEEK_H

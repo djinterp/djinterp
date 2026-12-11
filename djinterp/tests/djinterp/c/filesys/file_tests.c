@@ -61,7 +61,6 @@ bool d_tests_file_run_all(struct dj_test_suite* _suite)
     d_tests_file_space_all(_suite);
 #endif
 
-
     d_tests_file_teardown();
 
     return true;

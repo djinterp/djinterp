@@ -41,7 +41,6 @@
 #include <djinterp/cpp/util/document/templates/title_page.hpp>
 #include <djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp>
 
-
 namespace djinterp {
 namespace testing {
 
@@ -67,7 +66,6 @@ bool looks_like_pdf(
 {
     return (_bytes.size() >= 4) && (_bytes.compare(0, 4, "%PDF") == 0);
 }
-
 
 // ===========================================================================
 // I.   document_attributes
@@ -123,7 +121,6 @@ bool tests_attr_align_reads_key()
     return (attr_align(_a,     DTextAlignment::left)  == DTextAlignment::center)
         && (attr_align(_empty, DTextAlignment::right) == DTextAlignment::right);
 }
-
 
 // ===========================================================================
 // II.  DDocumentRenderer  (plain realization)
@@ -190,7 +187,6 @@ bool tests_plain_page_break()
         && contains(_s, "after");
 }
 
-
 // ===========================================================================
 // III. DDocumentTable
 // ===========================================================================
@@ -247,7 +243,6 @@ bool tests_make_document_table_factory()
     return (_t.column_count() == 3);
 }
 
-
 // ===========================================================================
 // IV.  DTitlePage
 // ===========================================================================
@@ -297,7 +292,6 @@ bool tests_title_page_style_name_constants()
         && (std::string(title_page_style_subtitle) == "title_page.subtitle")
         && (std::string(title_page_style_field)    == "title_page.field");
 }
-
 
 // ===========================================================================
 // V.   DPdfCanvasDocumentRenderer  (integration smoke)
@@ -358,9 +352,7 @@ bool tests_pdf_resolves_registered_style()
     return looks_like_pdf(_r.to_bytes());
 }
 
-
 }  // namespace testing
 }  // namespace djinterp
-
 
 #endif  // DJINTERP_TESTS_DOCUMENT_TEMPLATES_

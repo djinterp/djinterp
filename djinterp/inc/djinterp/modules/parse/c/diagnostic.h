@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -158,7 +158,6 @@ TABLE OF CONTENTS
 // it reports. The three together are the stable identity of a message; the
 // text is for humans and may be reworded freely.
 
-
 // 1.1    Severity
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -175,7 +174,6 @@ enum dj_parse_severity
     D_PARSE_SEVERITY_FATAL   = 3,
     D_PARSE_SEVERITY_COUNT   = 4
 };
-
 
 // 1.2    Domains
 //------------------------------------------------------------------------------
@@ -242,7 +240,6 @@ enum dj_parse_severity
 // numbers its own emitters upward from here.
 #define D_PARSE_DIAG_DOMAIN_USER        1024u
 
-
 // 1.3    Core codes
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -280,43 +277,22 @@ enum dj_parse_diag_code
 // machine's and the program's, until they move onto the table), a sink
 // stores those words, and the log writes the row's template with the
 // emitter's words as the fact `message`.
-#define D_PARSE_CORE_CODES(X, m)                                              \
-    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED,                    \
-      "the input ends before it is complete",                                 \
-      ())                                                                     \
-    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED,                      \
-      "the run passed its step limit",                                        \
-      ())                                                                     \
-    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED,                    \
-      "no operator is registered for an opcode",                              \
-      ())                                                                     \
-    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED,                    \
-      "an argument is not valid",                                             \
-      ())                                                                     \
-    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED,                      \
-      "out of memory",                                                        \
-      ())                                                                     \
-    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED,                    \
-      "the program was built for another operator family",                   \
-      ())                                                                     \
-    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED,                    \
-      "a target lies outside the program",                                    \
-      ())                                                                     \
-    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED,                    \
-      "an operand names nothing the program holds",                           \
-      ())                                                                     \
-    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED,                    \
-      "the buffer is not a program of a known format",                        \
-      ())                                                                     \
-    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED,                      \
-      "{?what}the {what}'s{:}the{/} storage is full",                         \
-      (what))
+#define D_PARSE_CORE_CODES(X, m)                                                                                    \
+    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED, "the input ends before it is complete", ())              \
+    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED, "the run passed its step limit", ())                       \
+    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED, "no operator is registered for an opcode", ())           \
+    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED, "an argument is not valid", ())                          \
+    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED, "out of memory", ())                                       \
+    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED, "the program was built for another operator family", ()) \
+    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED, "a target lies outside the program", ())                 \
+    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED, "an operand names nothing the program holds", ())        \
+    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED, "the buffer is not a program of a known format", ())     \
+    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED, "{?what}the {what}'s{:}the{/} storage is full", (what))
 
 
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Source location
 //------------------------------------------------------------------------------
@@ -342,7 +318,6 @@ struct dj_parse_span
 //   macro: brace initialiser for a span that points nowhere, for a diagnostic
 // about a whole input rather than a place in it.
 #define D_PARSE_SPAN_UNKNOWN            { 0u, 0u, 0u, 0u, 0u }
-
 
 // 2.2    The diagnostic record
 //------------------------------------------------------------------------------
@@ -400,7 +375,6 @@ D_STATIC_ASSERT(sizeof(struct dj_parse_diagnostic) == 36u,
 // were given, none are carried, or the facts arena was full.
 #define D_PARSE_DIAG_NO_FACTS           0xFFFFFFFFu
 
-
 // 2.3    Facts
 //------------------------------------------------------------------------------
 // 2.3.1
@@ -457,7 +431,6 @@ struct dj_parse_diag_fact_entry
 D_STATIC_ASSERT(sizeof(struct dj_parse_diag_fact_entry) == 16u,
                 "dj_parse_diag_fact_entry must stay four 32-bit words");
 
-
 // 2.4    Reports and events
 //------------------------------------------------------------------------------
 // 2.4.1
@@ -506,7 +479,6 @@ struct dj_parse_diag_event
 // A report's notes past it are tallied, stored and given to the per-record
 // hook, but not streamed.
 #define D_PARSE_DIAG_NOTES_MAX          8u
-
 
 // 2.5    The sink
 //------------------------------------------------------------------------------
@@ -629,7 +601,6 @@ struct dj_parse_diag_sink
 //   constant: a streaming hook asks for each diagnostic's facts.
 #define D_PARSE_DIAG_STREAM_FACTS       D_PARSE_DIAG_CARRY_FACTS
 
-
 // 2.6    Settings
 //------------------------------------------------------------------------------
 // 2.6.1
@@ -658,7 +629,6 @@ typedef void (*dj_parse_diag_settings_fn)(
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 //   C linkage for everything below, so a C++ translation unit can consume this
 // header and link against the C archive. Both spellings expand to nothing
@@ -1394,6 +1364,5 @@ d_parse_diag_print(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_DIAGNOSTIC_H

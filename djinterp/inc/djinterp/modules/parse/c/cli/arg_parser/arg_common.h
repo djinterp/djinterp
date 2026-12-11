@@ -172,7 +172,6 @@ TABLE OF CONTENTS
 // (D_ARG_ERROR_TOO_DEEP), and no settings hook to refuse an argument
 // (D_ARG_ERROR_SETTING, see d_arg_parser_set_setting_hook).
 
-
 // 1.1    Status codes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -320,7 +319,6 @@ D_EXTERN_C_END
 //==============================================================================
 // CLI11's enumerations, in CLI11's order with CLI11's meanings, so a setting
 // documented there means the same here.
-
 
 // 2.1    Options
 //------------------------------------------------------------------------------
@@ -512,7 +510,6 @@ enum
 //==============================================================================
 // 3.  TYPES
 //==============================================================================
-
 
 // 3.1    Records
 //------------------------------------------------------------------------------
@@ -783,7 +780,6 @@ struct dj_arg_validator_list
 //==============================================================================
 // 4.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -1207,6 +1203,5 @@ d_arg_string_list_append(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMMON_H

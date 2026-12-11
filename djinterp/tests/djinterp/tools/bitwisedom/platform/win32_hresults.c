@@ -26,7 +26,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // the facilities, as the facility field holds them: a DirectX
 // facility's number reaches the X bit, which the field does not
 #if defined(FACILITY_NULL)

@@ -60,7 +60,6 @@
                                                   // relational_table_view,
                                                   // store_table, load_table
 
-
 namespace d_tests_db_core
 {
 
@@ -219,7 +218,6 @@ struct table_abilities
                                   #_statement " throws " #_exception,         \
                                   __LINE__);                                  \
     } while (0)
-
 
 namespace d_tests_db_core
 {
@@ -2273,6 +2271,5 @@ int summary(
 }
 
 }  // namespace d_tests_db_core
-
 
 #endif  // DJINTERP_TESTS_CORE_DB_T_DB_CORE_HPP

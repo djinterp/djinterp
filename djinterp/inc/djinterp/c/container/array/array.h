@@ -129,7 +129,6 @@ TABLE OF CONTENTS
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t
 
-
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 
@@ -137,7 +136,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 1.  ARRAY
 //==============================================================================
-
 
 // 1.1    Macros
 //------------------------------------------------------------------------------

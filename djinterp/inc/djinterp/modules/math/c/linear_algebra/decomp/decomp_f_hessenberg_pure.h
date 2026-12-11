@@ -56,7 +56,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // 1.3    The eigenvalues and eigenvectors of a general matrix
 //------------------------------------------------------------------------------
 // LAPACK's path, as its dgeev takes it (S269): the matrix scaled by a power
@@ -896,7 +895,6 @@ d_internal_decomp_rotate_f(
 
     return;
 }
-
 
 // d_internal_decomp_rotation_of_pure_f
 //   the plane rotation that takes (_x, _y) to (r, 0): c = _x / r and

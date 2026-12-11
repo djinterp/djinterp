@@ -78,7 +78,6 @@ register_feature_flags(djinterp::test::DReportBuilder& rb)
     return;
 }
 
-
 // register_core_enums
 //   function: registers the tests of section 2, the core enums.
 static void
@@ -120,7 +119,6 @@ register_core_enums(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_value_types
 //   function: registers the tests of sections 3-6, the value types.
@@ -174,7 +172,6 @@ register_value_types(djinterp::test::DReportBuilder& rb)
     return;
 }
 
-
 // register_ebo_mixins
 //   function: registers the tests of section 7, the EBO mixins.
 static void
@@ -224,7 +221,6 @@ register_ebo_mixins(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_font_struct
 //   function: registers the tests of section 8, the font struct.
@@ -283,7 +279,6 @@ register_font_struct(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_core_functions
 //   function: registers the tests of section 9a, the core free functions.
@@ -353,7 +348,6 @@ register_core_functions(djinterp::test::DReportBuilder& rb)
     return;
 }
 
-
 // register_feature_setters
 //   function: registers the tests of section 9b, the feature setters.
 static void
@@ -415,7 +409,6 @@ register_feature_setters(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_collection_setters
 //   function: registers the tests of section 9c, the collection setters.
@@ -485,7 +478,6 @@ register_collection_setters(djinterp::test::DReportBuilder& rb)
     return;
 }
 
-
 // register_convert_size
 //   function: registers the tests of section 9d, fn_convert_size.
 static void
@@ -549,7 +541,6 @@ register_convert_size(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_detector_traits
 //   function: registers the tests of section 10a, the detectors and
@@ -615,7 +606,6 @@ register_detector_traits(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 // register_composite_traits
 //   function: registers the tests of section 10b, the composites and SFINAE
@@ -686,7 +676,6 @@ register_composite_traits(djinterp::test::DReportBuilder& rb)
     return;
 }
 
-
 // register_concepts
 //   function: registers the tests of section 11, the C++20 concepts.
 static void
@@ -742,7 +731,6 @@ register_concepts(djinterp::test::DReportBuilder& rb)
 
     return;
 }
-
 
 int main()
 {

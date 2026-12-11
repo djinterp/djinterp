@@ -52,16 +52,13 @@
 #include <djinterp/cpp/djinterp.hpp>                    // framework root
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // the header under test
 
-
 NS_DJINTERP
 NS_TESTING
 
 // dt names the authoring surface (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 #ifndef DTEST_SPEC_MODE  // check helpers: normal (section-file) mode only
-
 
 // =========================================================================
 //  shared check helpers
@@ -100,9 +97,7 @@ bool double_eq(
     return d < 1e-9;
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (check helpers)
-
 
 // =========================================================================
 //  test declarations (defined in the section TUs)
@@ -207,7 +202,6 @@ bool tests_life_limit();
 bool tests_life_arrays();
 bool tests_life_junit();
 bool tests_life_parse();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -458,10 +452,8 @@ dt::DModuleSpec defaults_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // D_TD_CHECK
 //   evaluates its expression once and routes the result through
@@ -470,6 +462,5 @@ NS_END  // djinterp
 #define D_TD_CHECK(...)                                                        \
     ::djinterp::testing::test_defaults_check(                                  \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_DEFAULTS_TESTS_

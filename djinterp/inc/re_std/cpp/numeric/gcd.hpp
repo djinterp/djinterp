@@ -34,7 +34,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -92,7 +91,6 @@ gcd(M _a, N _b) RE_STD_NOEXCEPT
     const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
     return static_cast<_R>(internal::gcd_kernel(_au, _bu));
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

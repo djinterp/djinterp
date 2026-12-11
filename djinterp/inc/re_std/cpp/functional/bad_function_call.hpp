@@ -29,6 +29,7 @@
     #include <exception>
 #endif
 
+
 namespace re_std
 {
 
@@ -90,6 +91,5 @@ public:
 #endif // RE_STD_HAS_EXCEPTIONS
 
 }  // re_std
-
 
 #endif  // RE_STD_FUNCTIONAL_BAD_FUNCTION_CALL_HPP

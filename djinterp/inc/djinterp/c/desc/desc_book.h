@@ -267,5 +267,4 @@ d_desc_tab_set(
 
 D_EXTERN_C_END
 
-
 #endif  // DJINTERP_C_DESC_BOOK_H

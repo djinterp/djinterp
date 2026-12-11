@@ -41,7 +41,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_kleisli_then_threads_the_remaining_source
   Verifies the leftover source is threaded from P into Q, which is what makes a
@@ -391,7 +390,6 @@ bool tests_kleisli_decays_its_arguments()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

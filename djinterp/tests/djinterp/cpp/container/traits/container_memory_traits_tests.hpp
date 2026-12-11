@@ -97,7 +97,6 @@
         }                                                                     \
     } while (false)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -110,7 +109,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // Shared helpers
@@ -127,7 +125,6 @@ bool cm_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : cm_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Strategy helper types (fed to discipline_of through a container)
@@ -173,7 +170,6 @@ struct descriptive_strategy
 struct not_a_strategy
 {
 };
-
 
 // ===========================================================================
 // Container helper types (each isolates one resolution branch / edge)
@@ -250,8 +246,6 @@ struct inconsistent_individual_static
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -277,7 +271,6 @@ bool tests_container_memory_consistent();
 // - V.   Aggregate snapshot + variable-template companions -
 bool tests_container_memory_class();
 bool tests_memory_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -375,9 +368,7 @@ container_memory_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_

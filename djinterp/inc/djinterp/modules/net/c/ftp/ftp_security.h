@@ -57,7 +57,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Security
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -88,7 +87,6 @@ enum dj_ftp_protection
 // 2.  SECURITY
 //==============================================================================
 
-
 // 2.1    Parameter codes
 //------------------------------------------------------------------------------
 // A single-letter PROT argument, read case-insensitively; returns false,
@@ -99,8 +97,6 @@ d_ftp_protection_from_code(
     enum dj_ftp_protection* _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_SECURITY_H

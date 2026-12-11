@@ -68,7 +68,6 @@
                                                       // uint16_t, uint32_t,
                                                       // uint64_t
 
-
 // ================================================================
 //  platform headers
 // ================================================================
@@ -101,9 +100,7 @@
     #endif
 #endif
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  file_encoding
@@ -143,7 +140,6 @@ enum DFileEncoding : re_std::uint8_t
 
 // old name, until 0.9.0-rc.1
 using file_encoding = DFileEncoding;
-
 
 // ================================================================
 //  file_encoding utilities
@@ -241,7 +237,6 @@ DFileEncoding detect_bom(
 
     return file_encoding_unknown;
 }
-
 
 // ================================================================
 //  file_attr_flag
@@ -390,7 +385,6 @@ using file_attr_flag = DFileAttrFlag;
 //   macro: tests whether a flag set contains a specific flag.
 #define D_FILE_ATTR_HAS(_flags, _flag) \
     ( ((_flags) & (_flag)) != 0 )
-
 
 // ================================================================
 //  file_detail
@@ -599,7 +593,6 @@ enum DFileDetail : re_std::uint16_t
 // old name, until 0.9.0-rc.1
 using file_detail = DFileDetail;
 
-
 // ================================================================
 //  file_detail_group
 // ================================================================
@@ -665,7 +658,6 @@ const char* file_detail_group_name(
     }
 }
 
-
 // ================================================================
 //  file_timestamps
 // ================================================================
@@ -693,7 +685,6 @@ struct DFileTimestamps
 
 // old name, until 0.9.0-rc.1
 using file_timestamps = DFileTimestamps;
-
 
 // ================================================================
 //  file_metadata
@@ -789,7 +780,6 @@ struct DFileMetadata
 
 // old name, until 0.9.0-rc.1
 using file_metadata = DFileMetadata;
-
 
 // ================================================================
 //  basic_file_attributes (population)
@@ -934,7 +924,6 @@ public:
 // old name, until 0.9.0-rc.1
 template<typename Populator>
 using basic_file_attributes = DBasicFileAttributes<Populator>;
-
 
 // ================================================================
 //  win32_attr_populator
@@ -1147,7 +1136,6 @@ using win32_attr_populator = DWin32AttrPopulator;
 
 #endif  // D_FILESYS_ENABLE_WINDOWS && _WIN32
 
-
 // ================================================================
 //  posix_attr_populator
 // ================================================================
@@ -1324,7 +1312,6 @@ using posix_attr_populator = DPosixAttrPopulator;
 
 #endif  // posix family enabled && !_WIN32
 
-
 // ================================================================
 //  null_attr_populator
 // ================================================================
@@ -1349,7 +1336,6 @@ struct DNullAttrPopulator
 
 // old name, until 0.9.0-rc.1
 using null_attr_populator = DNullAttrPopulator;
-
 
 // ================================================================
 //  attr_populator  (operating_system -> populator policy)
@@ -1456,7 +1442,6 @@ template<> struct attr_populator<DOperatingSystem::none>
     #endif
 #endif
 
-
 NS_INTERNAL
 
     // detected_attr_os
@@ -1499,7 +1484,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ================================================================
 //  file_attributes
 // ================================================================
@@ -1529,14 +1513,12 @@ using DFileAttributes =
 template<DOperatingSystem OS = DOperatingSystem::automatic>
 using file_attributes = DFileAttributes<OS>;
 
-
 // DFileAttributesDefault
 //   type: the detected-backend populator under a plain non-template name.
 using DFileAttributesDefault = DFileAttributes<DOperatingSystem::automatic>;
 
 // old name, until 0.9.0-rc.1
 using file_attributes_default = DFileAttributesDefault;
-
 
 NS_END  // djinterp
 

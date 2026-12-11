@@ -67,7 +67,6 @@
 #include "../math_tests_random.h"     // d_tests_seed, d_tests_below ...
 #include "../math_tests_real_refs.h"  // g_ref_asinh, g_ref_acosh, g_ref_atanh
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant
 static float       (*volatile g_sinhf)(float)             = sinhf;
@@ -644,7 +643,6 @@ d_tests_specials(void)
 
     return;
 }
-
 
 // 1.  The inverse functions
 //------------------------------------------------------------------------------

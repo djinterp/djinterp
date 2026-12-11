@@ -278,6 +278,5 @@ bool tests_read_lock_is_shared_under_the_shared_policy()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

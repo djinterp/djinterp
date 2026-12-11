@@ -90,7 +90,6 @@ D_EXTERN_C_BEGIN
 // 1.  SORTING
 //==============================================================================
 
-
 /**
  * @brief The scratch, in bytes, that d_merge_sort needs for a range of `_count`
  *        elements of `_elem_size` bytes.
@@ -136,8 +135,6 @@ d_merge_sort(
     size_t                           _scratch_size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_MERGE_SORT_H

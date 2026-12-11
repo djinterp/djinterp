@@ -66,7 +66,6 @@
 // tests
 #include "../math_tests_exact.h"  // the exact reference
 
-
 // the family's ends, and 2^(w/2), where the product of two terms passes a word
 #define D_TESTS_MOST   D_MATH_IMAX_MAX
 #define D_TESTS_LEAST  D_MATH_IMAX_MIN
@@ -225,7 +224,6 @@ static const struct dj_math_boxed_kind g_kind_exact_copy = {
 static const struct dj_math_boxed_kind* const g_tables[D_TESTS_KINDS] = {
     &g_kind_small, &g_kind_exact, &g_kind_inexact, &g_kind_pair
 };
-
 
 // 1.1    Boxes
 //------------------------------------------------------------------------------
@@ -2928,7 +2926,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

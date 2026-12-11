@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a default-constructed piece is an empty literal
@@ -36,7 +35,6 @@ bool test_piece_defaults()
     return true;
 }
 
-
 // a literal piece reports not-a-key and carries its span
 bool test_piece_literal()
 {
@@ -49,7 +47,6 @@ bool test_piece_literal()
 
     return true;
 }
-
 
 // a key piece reports is_key and carries both the trimmed name and the raw slice
 bool test_piece_key()
@@ -65,7 +62,6 @@ bool test_piece_key()
 
     return true;
 }
-
 
 // the piece exposes the framework token typedefs
 bool test_piece_typedefs()
@@ -89,7 +85,6 @@ bool test_piece_typedefs()
     return true;
 }
 
-
 // is_key() is a constant expression (the token is usable at compile time)
 bool test_piece_constexpr()
 {
@@ -100,7 +95,6 @@ bool test_piece_constexpr()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec piece_block()
 {
@@ -120,7 +114,6 @@ dt::DBlockSpec piece_block()
     return dt::DBlockSpec{ "piece", "scan-event vocabulary (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

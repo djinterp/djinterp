@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_mappend_dispatch
   mappend routes to each instance's combine.
@@ -39,7 +38,6 @@ bool tests_mappend_dispatch()
 
     return ok;
 }
-
 
 /*
 tests_mappend_associativity
@@ -82,7 +80,6 @@ bool tests_mappend_associativity()
     return ok;
 }
 
-
 /*
 tests_mappend_order_preserved
   mappend passes its operands to combine in order - so on a non-commutative
@@ -108,7 +105,6 @@ bool tests_mappend_order_preserved()
     return ok;
 }
 
-
 /*
 tests_mappend_idempotent_max
   The max instance is idempotent: combining a value with itself returns it.
@@ -125,7 +121,6 @@ bool tests_mappend_idempotent_max()
 
     return ok;
 }
-
 
 /*
 tests_mappend_constexpr
@@ -150,7 +145,6 @@ bool tests_mappend_constexpr()
     return true;
 }
 
-
 /*
 tests_mappend_family_modular
   The family instance computes modular addition, with the modulus taken from the
@@ -174,7 +168,6 @@ bool tests_mappend_family_modular()
     return ok;
 }
 
-
 /*
 tests_mappend_generic_thrice
   A function generic over the Semigroup protocol works for every instance.
@@ -192,7 +185,6 @@ bool tests_mappend_generic_thrice()
 
     return ok;
 }
-
 
 /*
 tests_mappend_cvref_args
@@ -216,7 +208,6 @@ bool tests_mappend_cvref_args()
 
     return ok;
 }
-
 
 /*
 tests_mappend_return_type
@@ -242,7 +233,6 @@ bool tests_mappend_return_type()
     return true;
 }
 
-
 /*
 tests_mappend_requires_same_type
   mappend deduces one semigroup type from both operands, so mismatched operand
@@ -262,7 +252,6 @@ bool tests_mappend_requires_same_type()
 
     return true;
 }
-
 
 /*
 tests_mappend_runtime_domain
@@ -288,7 +277,6 @@ bool tests_mappend_runtime_domain()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

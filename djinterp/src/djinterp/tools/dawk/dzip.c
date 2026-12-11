@@ -30,7 +30,6 @@
 // 1.  INTERNAL TYPES AND CONSTANTS
 //==============================================================================
 
-
 // 1.1    Records
 //------------------------------------------------------------------------------
 // D_INTERNAL_ZIP_LOCAL, D_INTERNAL_ZIP_CENTRAL, D_INTERNAL_ZIP_END
@@ -97,7 +96,6 @@ struct dj_zip
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_problem
   Writes a reason into a caller's buffer, which may be NULL; always false, so
@@ -125,7 +123,6 @@ bool d_internal_problem(
     return false;
 }
 
-
 /*
 d_internal_le16, d_internal_le32
   Read a little-endian 16- or 32-bit field, ZIP's only byte order.
@@ -138,7 +135,6 @@ unsigned d_internal_le16(
     return (unsigned)_at[0] | ((unsigned)_at[1] << 8);
 }
 
-
 static
 unsigned long d_internal_le32(
     const unsigned char* _at
@@ -149,7 +145,6 @@ unsigned long d_internal_le32(
            ((unsigned long)_at[2] << 16)   |
            ((unsigned long)_at[3] << 24);
 }
-
 
 /*
 d_internal_put16, d_internal_put32
@@ -167,7 +162,6 @@ void d_internal_put16(
     return;
 }
 
-
 static
 void d_internal_put32(
     unsigned char* _at,
@@ -179,7 +173,6 @@ void d_internal_put32(
 
     return;
 }
-
 
 /*
 d_internal_read_at
@@ -203,7 +196,6 @@ bool d_internal_read_at(
     return ( (fseek(_zip->file, (long)_offset, SEEK_SET) == 0) &&
              (fread(_out, 1u, _length, _zip->file) == _length) );
 }
-
 
 /*
 d_internal_grow_entries
@@ -237,7 +229,6 @@ bool d_internal_grow_entries(
     return true;
 }
 
-
 /*
 d_internal_copy_text
   Copies a run of bytes into an allocated, terminated string.
@@ -266,7 +257,6 @@ char* d_internal_copy_text(
 //==============================================================================
 // 3.  CRC-32
 //==============================================================================
-
 
 /*
 d_zip_crc32
@@ -303,7 +293,6 @@ unsigned long d_zip_crc32(
 //==============================================================================
 // 4.  INFLATE
 //==============================================================================
-
 
 // 4.1    State
 //------------------------------------------------------------------------------
@@ -385,7 +374,6 @@ unsigned d_internal_bits(
     return value;
 }
 
-
 /*
 d_internal_put
   Appends one byte to the output, which is exactly as long as the directory
@@ -409,7 +397,6 @@ void d_internal_put(
 
     return;
 }
-
 
 /*
 d_internal_huffman_build
@@ -478,7 +465,6 @@ int d_internal_huffman_build(
     return left;
 }
 
-
 /*
 d_internal_decode
   Decodes one symbol, a bit at a time: the code read so far is compared with
@@ -516,7 +502,6 @@ int d_internal_decode(
 
     return -1;
 }
-
 
 /*
 d_internal_codes
@@ -617,7 +602,6 @@ bool d_internal_codes(
     return false;
 }
 
-
 /*
 d_internal_stored
   Copies a stored block, which begins at the next byte boundary.
@@ -657,7 +641,6 @@ bool d_internal_stored(
     return !_s->failed;
 }
 
-
 /*
 d_internal_fixed
   Decodes a block with the fixed codes of RFC 1951 3.2.6.
@@ -696,7 +679,6 @@ bool d_internal_fixed(
 
     return d_internal_codes(_s, &literals, &distances);
 }
-
 
 /*
 d_internal_dynamic
@@ -834,7 +816,6 @@ bool d_internal_dynamic(
     return d_internal_codes(_s, &literals, &distances);
 }
 
-
 /*
 d_internal_inflate_all
   Inflates a whole raw DEFLATE stream into an output of exactly the size the
@@ -901,7 +882,6 @@ bool d_internal_inflate_all(
 // 5.  READING THE DIRECTORY
 //==============================================================================
 
-
 /*
 d_internal_find_end
   Finds the end-of-directory record, searching back from the end of the file
@@ -953,7 +933,6 @@ bool d_internal_find_end(
 
     return false;
 }
-
 
 /*
 d_internal_read_directory
@@ -1074,7 +1053,6 @@ bool d_internal_read_directory(
 // 6.  LIFECYCLE
 //==============================================================================
 
-
 /*
 d_zip_open
   The file's size is taken once, by seeking to its end, so every offset the
@@ -1131,7 +1109,6 @@ struct dj_zip* d_zip_open(
     return zip;
 }
 
-
 /*
 d_zip_new
   An archive with no file behind it: every entry it will hold is added.
@@ -1140,7 +1117,6 @@ struct dj_zip* d_zip_new(void)
 {
     return calloc(1u, sizeof(struct dj_zip));
 }
-
 
 /*
 d_zip_free
@@ -1177,7 +1153,6 @@ void d_zip_free(
 // 7.  ENTRIES
 //==============================================================================
 
-
 /*
 d_zip_count
   The entries the directory listed, and those added since.
@@ -1188,7 +1163,6 @@ size_t d_zip_count(
 {
     return (_zip) ? _zip->count : 0u;
 }
-
 
 /*
 d_zip_name
@@ -1203,7 +1177,6 @@ const char* d_zip_name(
              (_index < _zip->count) ) ? _zip->entries[_index].name
                                       : NULL;
 }
-
 
 /*
 d_zip_find
@@ -1234,7 +1207,6 @@ size_t d_zip_find(
     return D_ZIP_NONE;
 }
 
-
 /*
 d_internal_data_offset
   Finds where an entry's data begins: after its local header, whose name and
@@ -1262,7 +1234,6 @@ bool d_internal_data_offset(
 
     return true;
 }
-
 
 /*
 d_zip_read
@@ -1395,7 +1366,6 @@ bool d_zip_read(
 // 8.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_hold
   Copies bytes into an entry as its replacement, releasing any it had.
@@ -1439,7 +1409,6 @@ bool d_internal_hold(
     return true;
 }
 
-
 /*
 d_zip_replace
   The entry keeps its name, its place and its timestamps; only its contents
@@ -1462,7 +1431,6 @@ bool d_zip_replace(
 
     return d_internal_hold(&_zip->entries[_index], _bytes, _length);
 }
-
 
 /*
 d_zip_add
@@ -1521,7 +1489,6 @@ bool d_zip_add(
 // 9.  SAVING
 //==============================================================================
 
-
 /*
 d_internal_copy_data
   Copies an unchanged entry's stored bytes from the archive to the output in
@@ -1561,7 +1528,6 @@ bool d_internal_copy_data(
 
     return true;
 }
-
 
 /*
 d_internal_write_entry
@@ -1621,7 +1587,6 @@ bool d_internal_write_entry(
          ? (fwrite(_entry->bytes, 1u, _entry->length, _out) == _entry->length)
          : d_internal_copy_data(_zip, source, _entry->compressed, _out);
 }
-
 
 /*
 d_internal_write_directory
@@ -1694,7 +1659,6 @@ bool d_internal_write_directory(
 
     return (fwrite(record, 1u, sizeof(record), _out) == sizeof(record));
 }
-
 
 /*
 d_zip_save

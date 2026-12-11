@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_rlog_event_defaults()
 {
     dt::DLinearizationEvent ev;
@@ -231,7 +230,6 @@ bool tests_rlog_concurrent_append_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

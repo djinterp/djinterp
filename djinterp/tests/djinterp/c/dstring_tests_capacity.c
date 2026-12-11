@@ -237,7 +237,6 @@ bool d_tests_dstring_reserve(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_reserve_huge
 ******************************************************************************/
@@ -514,7 +513,6 @@ bool d_tests_dstring_shrink_to_fit(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_capacity
 ******************************************************************************/
@@ -656,7 +654,6 @@ bool d_tests_dstring_capacity(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_resize
@@ -869,7 +866,6 @@ bool d_tests_dstring_resize(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_capacity_all

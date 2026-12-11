@@ -70,7 +70,6 @@ TABLE OF CONTENTS
 //==============================================================================
 D_EXTERN_C_BEGIN
 
-
 // 1.1    Keys
 //------------------------------------------------------------------------------
 
@@ -169,8 +168,6 @@ d_crypto_ed25519_check_signature(
     const unsigned char* _signature
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_CRYPTO_ED25519_H

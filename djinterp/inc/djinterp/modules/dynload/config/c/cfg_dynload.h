@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 // the system's loader then gets exactly those bytes, and not a file someone
 // swapped in after they were checked.
 
-
 // 1.1    How a verified module is loaded
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -128,7 +127,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  LIMITS
 //==============================================================================
-
 
 // 2.1    Sizes
 //------------------------------------------------------------------------------
@@ -189,7 +187,6 @@ TABLE OF CONTENTS
 // 3.  IDENTITY
 //==============================================================================
 
-
 // 3.1    What a module and its host share
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -227,7 +224,6 @@ TABLE OF CONTENTS
 // 4.  RESOLVED VALUES
 //==============================================================================
 
-
 // 4.1    What the module reads
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -262,6 +258,5 @@ TABLE OF CONTENTS
 //   constant: the resolved extra fingerprint.
 #define D_INTERNAL_DYNLOAD_LAYOUT_EXTRA                                        \
     D_CFG_NORM(D_CFG_DYNLOAD_LAYOUT_EXTRA)
-
 
 #endif  // DJINTERP_CONFIG_C_DYNLOAD_CFG_DYNLOAD_H

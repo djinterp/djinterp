@@ -681,7 +681,6 @@ struct zoomed
 
 }  // anonymous namespace
 
-
 /*
 draw_add_new
   The "+" is a small button, as the add buttons above the tree are; the

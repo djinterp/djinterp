@@ -29,7 +29,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 /**
  * @brief Records one check against the test open in `_suite`.
  *
@@ -60,8 +59,6 @@ d_tests_net_assert(
     d_tests_net_assert((_condition), (_test_name), (_message), (_suite),     \
                        __FILE__, __LINE__)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_NET_TESTS_ASSERT_H

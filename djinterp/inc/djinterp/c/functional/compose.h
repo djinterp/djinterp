@@ -63,13 +63,13 @@ TABLE OF CONTENTS
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, d_functional_map, d_functional_filter
 
+
 // convenience composition marcos
 
 
 //==============================================================================
 // 1.  COMPOSE
 //==============================================================================
-
 
 // 1.1    Macros
 //------------------------------------------------------------------------------

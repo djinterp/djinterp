@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_combinators_reversed
   Verifies reversed produces the inverse ordering of its inner comparator.
@@ -32,7 +31,6 @@ bool test_combinators_reversed()
     return true;
 }
 
-
 /*
 test_combinators_reversed_strictness
   Confirms reversed preserves strict-weak-ordering irreflexivity. Because it
@@ -47,7 +45,6 @@ bool test_combinators_reversed_strictness()
 
     return true;
 }
-
 
 /*
 test_combinators_then_tiebreak
@@ -73,7 +70,6 @@ bool test_combinators_then_tiebreak()
     return true;
 }
 
-
 /*
 test_combinators_then_primary_wins
   Confirms then never consults the secondary when the primary already
@@ -98,7 +94,6 @@ bool test_combinators_then_primary_wins()
 
     return true;
 }
-
 
 /*
 test_combinators_then_nested
@@ -143,7 +138,6 @@ bool test_combinators_then_nested()
     return true;
 }
 
-
 /*
 test_combinators_lifted
   Verifies lifted composes a comparator with a key function so the result
@@ -165,7 +159,6 @@ bool test_combinators_lifted()
 
     return true;
 }
-
 
 /*
 test_combinators_lifted_reversed
@@ -191,7 +184,6 @@ bool test_combinators_lifted_reversed()
     return true;
 }
 
-
 /*
 run_combinators_tests
   Aggregates every combinator-section test.
@@ -208,7 +200,6 @@ bool run_combinators_tests()
              test_combinators_lifted()               &&
              test_combinators_lifted_reversed() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

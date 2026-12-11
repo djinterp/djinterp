@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_iterable_container
 //   both begin() and end() are required.
 bool tests_is_iterable_container()
@@ -64,7 +63,6 @@ bool tests_is_iterable_container()
     return _ic_ok;
 }
 
-
 // tests_is_non_iterable_container
 //   container-shaped (a value_type) but with no traversal.
 bool tests_is_non_iterable_container()
@@ -98,7 +96,6 @@ bool tests_is_non_iterable_container()
 
     return _ic_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

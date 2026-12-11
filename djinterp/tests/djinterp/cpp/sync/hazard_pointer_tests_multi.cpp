@@ -424,6 +424,5 @@ bool tests_multi_slots_per_thread_is_the_template_argument()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

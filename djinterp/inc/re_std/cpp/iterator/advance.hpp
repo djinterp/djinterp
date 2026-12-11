@@ -105,6 +105,5 @@ RE_STD_CONSTEXPR_CPP14 void advance(It& _it, Distance _n)
     );
 }
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_ADVANCE_HPP

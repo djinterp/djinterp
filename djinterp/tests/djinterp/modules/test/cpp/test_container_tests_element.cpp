@@ -24,9 +24,9 @@
 // djinterp
 #include "test_container_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_element_evaluable_positive
 //   is_test_evaluable holds for the framework element (DBasicTest) and for a
@@ -123,7 +123,6 @@ bool tests_element_guard_wellformed_without_value_type()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

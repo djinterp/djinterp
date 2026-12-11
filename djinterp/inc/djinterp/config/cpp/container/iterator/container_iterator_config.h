@@ -16,6 +16,4 @@
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
 #include "../../../c/container/cfg_container.h"
 
-
-
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_ITERATOR_CONTAINER_ITERATOR_CONFIG_H

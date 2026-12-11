@@ -46,7 +46,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,7 +102,6 @@ struct dj_internal_at
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_number
   An argument's text, and an argument as a handle: a value below 1 is 0,
@@ -116,7 +114,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_number(
@@ -133,7 +130,6 @@ size_t d_internal_number(
 
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_fail
@@ -153,7 +149,6 @@ bool d_internal_fail(
 
     return true;
 }
-
 
 /*
 d_internal_scratch
@@ -182,7 +177,6 @@ char* d_internal_scratch(
 
     return _host->scratch;
 }
-
 
 /*
 d_internal_attribute
@@ -216,7 +210,6 @@ const char* d_internal_attribute(
     return out;
 }
 
-
 /*
 d_internal_element_text
   An element's text, decoded into the scratch room.
@@ -245,7 +238,6 @@ const char* d_internal_element_text(
 //==============================================================================
 // 3.  FILES AND HANDLES
 //==============================================================================
-
 
 /*
 d_internal_give
@@ -327,7 +319,6 @@ size_t d_internal_give(
     return global;
 }
 
-
 /*
 d_internal_give_out
   Gives the program an element's handle, 0 for none.
@@ -347,7 +338,6 @@ bool d_internal_give_out(
 
     return true;
 }
-
 
 /*
 d_internal_find
@@ -379,7 +369,6 @@ bool d_internal_find(
 
     return (_out->element != D_MSVS_NONE);
 }
-
 
 /*
 d_internal_take
@@ -439,7 +428,6 @@ bool d_internal_take(
     return true;
 }
 
-
 /*
 d_internal_skeleton
   The text of a new file of a kind: a declaration, and a root as Visual
@@ -477,7 +465,6 @@ d_internal_skeleton(
 // 4.  FILES
 //==============================================================================
 
-
 /*
 vcxproj_open(path)
   The root's handle, or -1.
@@ -510,7 +497,6 @@ bool d_internal_vcxproj_open(
 
     return d_internal_take(host, doc, _out);
 }
-
 
 /*
 vcxproj_new(path[, template])
@@ -584,7 +570,6 @@ bool d_internal_vcxproj_new(
     return d_internal_take(host, doc, _out);
 }
 
-
 /*
 vcxproj_save(e[, path])
   1 written, 2 the file held it already, or -1.
@@ -625,7 +610,6 @@ bool d_internal_vcxproj_save(
 
     return true;
 }
-
 
 /*
 vcxproj_close(e)
@@ -668,7 +652,6 @@ bool d_internal_vcxproj_close(
     return true;
 }
 
-
 /*
 vcxproj_error()
   Why the last -1 was given.
@@ -692,7 +675,6 @@ bool d_internal_vcxproj_error(
 
     return d_awk_value_set_string(_out, host->error, strlen(host->error));
 }
-
 
 /*
 vcxproj_path(e), vcxproj_kind(e), vcxproj_changes(e)
@@ -724,7 +706,6 @@ bool d_internal_vcxproj_path(
     return d_awk_value_set_string(_out, path, strlen(path));
 }
 
-
 static
 bool d_internal_vcxproj_kind(
     void*                 _user,
@@ -755,7 +736,6 @@ bool d_internal_vcxproj_kind(
     return d_awk_value_set_string(_out, kind, strlen(kind));
 }
 
-
 static
 bool d_internal_vcxproj_changes(
     void*                 _user,
@@ -783,7 +763,6 @@ bool d_internal_vcxproj_changes(
 //==============================================================================
 // 5.  ELEMENTS
 //==============================================================================
-
 
 /*
 vcxproj_root(e), vcxproj_parent(e), vcxproj_first(e), vcxproj_next(e)
@@ -817,7 +796,6 @@ bool d_internal_relation(
     return d_internal_give_out(_host, _out, at.file, related);
 }
 
-
 static
 bool d_internal_vcxproj_root(
     void*                 _user,
@@ -834,7 +812,6 @@ bool d_internal_vcxproj_root(
 
     return d_internal_relation(_user, _args[0], _out, 0);
 }
-
 
 static
 bool d_internal_vcxproj_parent(
@@ -853,7 +830,6 @@ bool d_internal_vcxproj_parent(
     return d_internal_relation(_user, _args[0], _out, 1);
 }
 
-
 static
 bool d_internal_vcxproj_first(
     void*                 _user,
@@ -871,7 +847,6 @@ bool d_internal_vcxproj_first(
     return d_internal_relation(_user, _args[0], _out, 2);
 }
 
-
 static
 bool d_internal_vcxproj_next(
     void*                 _user,
@@ -888,7 +863,6 @@ bool d_internal_vcxproj_next(
 
     return d_internal_relation(_user, _args[0], _out, 3);
 }
-
 
 /*
 vcxproj_children(e), vcxproj_line(e), vcxproj_depth(e)
@@ -921,7 +895,6 @@ bool d_internal_measure(
     return true;
 }
 
-
 static
 bool d_internal_vcxproj_children(
     void*                 _user,
@@ -938,7 +911,6 @@ bool d_internal_vcxproj_children(
 
     return d_internal_measure(_user, _args[0], _out, 0);
 }
-
 
 static
 bool d_internal_vcxproj_line(
@@ -957,7 +929,6 @@ bool d_internal_vcxproj_line(
     return d_internal_measure(_user, _args[0], _out, 1);
 }
 
-
 static
 bool d_internal_vcxproj_depth(
     void*                 _user,
@@ -974,7 +945,6 @@ bool d_internal_vcxproj_depth(
 
     return d_internal_measure(_user, _args[0], _out, 2);
 }
-
 
 /*
 vcxproj_find(e, name[, after])
@@ -1037,7 +1007,6 @@ bool d_internal_vcxproj_find(
     return true;
 }
 
-
 /*
 vcxproj_name(e), vcxproj_text(e)
   An element's name, as written, and its text, decoded.
@@ -1070,7 +1039,6 @@ bool d_internal_vcxproj_name(
     return d_awk_value_set_string(_out, &at.records->text[element->name],
                                   element->name_length);
 }
-
 
 static
 bool d_internal_vcxproj_text(
@@ -1107,7 +1075,6 @@ bool d_internal_vcxproj_text(
     return d_awk_value_set_input(_out, text, strlen(text));
 }
 
-
 /*
 vcxproj_attr(e, name), vcxproj_has(e, name)
   An attribute's value, decoded, and whether it is there.
@@ -1142,7 +1109,6 @@ bool d_internal_vcxproj_attr(
     return (value) ? d_awk_value_set_input(_out, value, strlen(value))
                    : d_awk_value_set_string(_out, "", 0u);
 }
-
 
 static
 bool d_internal_vcxproj_has(
@@ -1179,7 +1145,6 @@ bool d_internal_vcxproj_has(
 // 6.  MSBUILD
 //==============================================================================
 
-
 /*
 d_internal_condition
   What an element's own Condition tests, with the configuration it tests in
@@ -1200,7 +1165,6 @@ d_internal_condition(
 
     return d_msvs_condition_of(condition, _tested, _capacity);
 }
-
 
 /*
 d_internal_applies
@@ -1245,7 +1209,6 @@ int d_internal_applies(
     return applies;
 }
 
-
 /*
 vcxproj_condition(e)
   "", the configuration tested, or "?".
@@ -1282,7 +1245,6 @@ bool d_internal_vcxproj_condition(
 
     return d_awk_value_set_string(_out, said, strlen(said));
 }
-
 
 /*
 vcxproj_applies(e, config)
@@ -1322,7 +1284,6 @@ bool d_internal_vcxproj_applies(
 
     return true;
 }
-
 
 /*
 vcxproj_property(e, name[, config])
@@ -1398,7 +1359,6 @@ bool d_internal_vcxproj_property(
                   : d_awk_value_set_string(_out, "", 0u);
 }
 
-
 /*
 d_internal_item
   The item of a type naming a file, among a file's item groups; D_MSVS_NONE
@@ -1440,7 +1400,6 @@ size_t d_internal_item(
     return D_MSVS_NONE;
 }
 
-
 /*
 vcxproj_item(e, type, include)
   The item's handle, or 0.
@@ -1477,7 +1436,6 @@ bool d_internal_vcxproj_item(
                                d_internal_item(host, at.records, type,
                                                d_internal_text(_args[2])));
 }
-
 
 /*
 d_internal_group_for
@@ -1540,7 +1498,6 @@ size_t d_internal_group_for(
     return group;
 }
 
-
 /*
 d_internal_place_in
   The child of a group an item goes before, so items of its type stay in
@@ -1584,7 +1541,6 @@ size_t d_internal_place_in(
     return (last == D_MSVS_NONE) ? D_MSVS_NONE
                                  : _records->elements[last].next_sibling;
 }
-
 
 /*
 d_internal_add_filter
@@ -1687,7 +1643,6 @@ bool d_internal_add_filter(
     return ok;
 }
 
-
 /*
 d_internal_set_filter
   Gives an item of a filters file its <Filter>, in place of the one it has.
@@ -1714,7 +1669,6 @@ bool d_internal_set_filter(
     return (d_msvs_doc_insert(_doc, _item, D_MSVS_NONE, &filter)
             != D_MSVS_NONE);
 }
-
 
 /*
 vcxproj_add_item(e, type, include[, filter])
@@ -1805,7 +1759,6 @@ bool d_internal_vcxproj_add_item(
     return d_internal_give_out(host, _out, at.file, item);
 }
 
-
 /*
 vcxproj_remove_item(e, type, include)
   1, 0 for none, or -1.
@@ -1860,7 +1813,6 @@ bool d_internal_vcxproj_remove_item(
 //==============================================================================
 // 7.  CHANGES
 //==============================================================================
-
 
 /*
 d_internal_add_element
@@ -1949,7 +1901,6 @@ bool d_internal_add_element(
     return d_internal_give_out(_host, _out, at.file, made);
 }
 
-
 /*
 vcxproj_add(e, name[, text[, attr, value]...]),
 vcxproj_insert(e, name[, text[, attr, value]...])
@@ -1971,7 +1922,6 @@ bool d_internal_vcxproj_add(
     return d_internal_add_element(_user, _args, _count, _out, false);
 }
 
-
 static
 bool d_internal_vcxproj_insert(
     void*                 _user,
@@ -1987,7 +1937,6 @@ bool d_internal_vcxproj_insert(
 
     return d_internal_add_element(_user, _args, _count, _out, true);
 }
-
 
 /*
 d_internal_changed
@@ -2011,7 +1960,6 @@ bool d_internal_changed(
 
     return true;
 }
-
 
 /*
 vcxproj_set_attr(e, name, value), vcxproj_remove_attr(e, name),
@@ -2048,7 +1996,6 @@ bool d_internal_vcxproj_set_attr(
                                   at.doc, at.element, name,
                                   d_internal_text(_args[2])));
 }
-
 
 static
 bool d_internal_vcxproj_remove_attr(
@@ -2089,7 +2036,6 @@ bool d_internal_vcxproj_remove_attr(
                                   d_internal_text(_args[1])));
 }
 
-
 static
 bool d_internal_vcxproj_set_text(
     void*                 _user,
@@ -2116,7 +2062,6 @@ bool d_internal_vcxproj_set_text(
                               d_msvs_doc_set_text(at.doc, at.element,
                                                   d_internal_text(_args[1])));
 }
-
 
 static
 bool d_internal_vcxproj_remove(
@@ -2149,11 +2094,9 @@ bool d_internal_vcxproj_remove(
 // 8.  THE EXTENSION
 //==============================================================================
 
-
 // D_INTERNAL_VCXPROJ_FUNCTIONS
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_VCXPROJ_FUNCTIONS 32u
-
 
 /*
 d_internal_functions
@@ -2204,7 +2147,6 @@ const struct dj_awk_host_function* d_internal_functions(void)
     return functions;
 }
 
-
 /*
 d_host_vcxproj_new
   An extension with no file open.
@@ -2221,7 +2163,6 @@ struct dj_host_vcxproj* d_host_vcxproj_new(void)
 
     return host;
 }
-
 
 /*
 d_host_vcxproj_free
@@ -2250,7 +2191,6 @@ void d_host_vcxproj_free(
 
     return;
 }
-
 
 /*
 d_host_vcxproj_install

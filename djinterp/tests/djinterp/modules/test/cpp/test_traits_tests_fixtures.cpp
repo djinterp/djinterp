@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_fixture_shapes
   empty, incomplete, abstract, final_type - the four structural fixtures.
@@ -624,7 +623,6 @@ bool tests_hostile_list_complete()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

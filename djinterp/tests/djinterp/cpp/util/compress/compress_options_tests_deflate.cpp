@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_deflate_defaults
   Confirms the deflate block of a default-constructed compress_options is
@@ -85,7 +84,6 @@ bool tests_compress_options_deflate_layout()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 #include "../../util/document/document.hpp"         // DDocument<>, DDocumentPrinter, DElementForm
 #include "./html.hpp"             // html::is_void_element_name
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
@@ -140,7 +139,6 @@ struct DHtmlPrintPolicy
     }
 };
 
-
 // html_policy
 //   function: the HTML policy as a runtime value, for runtime format
 // selection (e.g. `render(node, choose ? html_policy() : xml_policy())`).
@@ -149,14 +147,11 @@ D_NODISCARD inline DBoxedPrintPolicy html_policy()
     return DBoxedPrintPolicy(DHtmlPrintPolicy{});
 }
 
-
 // DHtmlDocument
 //   type: the fluent façade fixed to HTML serialisation (compile-time policy).
 using DHtmlDocument = DDocument<DHtmlPrintPolicy>;
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

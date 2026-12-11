@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_increment
   Verifies a plain increment by the default amount.
@@ -34,7 +33,6 @@ bool tests_counter_increment()
     return true;
 }
 
-
 /*
 tests_counter_increment_amount
   Verifies an increment by an explicit amount.
@@ -53,7 +51,6 @@ bool tests_counter_increment_amount()
 
     return true;
 }
-
 
 /*
 tests_counter_increment_to_max
@@ -76,7 +73,6 @@ bool tests_counter_increment_to_max()
 
     return true;
 }
-
 
 /*
 tests_counter_increment_past_max
@@ -103,7 +99,6 @@ bool tests_counter_increment_past_max()
     return true;
 }
 
-
 /*
 tests_counter_decrement
   Verifies a plain decrement by the default amount.
@@ -123,7 +118,6 @@ bool tests_counter_decrement()
     return true;
 }
 
-
 /*
 tests_counter_decrement_amount
   Verifies a decrement by an explicit amount.
@@ -142,7 +136,6 @@ bool tests_counter_decrement_amount()
 
     return true;
 }
-
 
 /*
 tests_counter_decrement_to_min
@@ -165,7 +158,6 @@ bool tests_counter_decrement_to_min()
 
     return true;
 }
-
 
 /*
 tests_counter_decrement_past_min
@@ -192,7 +184,6 @@ bool tests_counter_decrement_past_min()
     return true;
 }
 
-
 /*
 tests_counter_increment_decrement_sequence
   Verifies that a mixed run of increments and decrements composes correctly.
@@ -214,7 +205,6 @@ bool tests_counter_increment_decrement_sequence()
 
     return true;
 }
-
 
 /*
 tests_counter_reset
@@ -238,7 +228,6 @@ bool tests_counter_reset()
     return true;
 }
 
-
 /*
 tests_counter_reset_nonzero_initial
   Verifies that reset() restores a non-zero initial rather than zero.
@@ -261,7 +250,6 @@ bool tests_counter_reset_nonzero_initial()
 
     return true;
 }
-
 
 /*
 tests_counter_reset_preserves_children
@@ -289,7 +277,6 @@ bool tests_counter_reset_preserves_children()
 
     return true;
 }
-
 
 /*
 tests_counter_reset_all_recurses
@@ -322,7 +309,6 @@ bool tests_counter_reset_all_recurses()
     return true;
 }
 
-
 /*
 tests_counter_reset_all_leaf
   Verifies reset_all() on a childless counter (the empty-recursion case).
@@ -345,7 +331,6 @@ bool tests_counter_reset_all_leaf()
 
     return true;
 }
-
 
 /*
 tests_counter_reset_all_preserves_observed
@@ -375,7 +360,6 @@ bool tests_counter_reset_all_preserves_observed()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

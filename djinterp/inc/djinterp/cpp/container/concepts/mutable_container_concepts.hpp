@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/mutable_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,18 +46,15 @@ NS_DJINTERP
 //  WHAT MAY CHANGE
 // ==========================================================================
 
-
 // MutableContainerType
 //   concept: something may change - values, structure, or both.
 template<typename Type>
 concept MutableContainerType = is_mutable_container_v<Type>;
 
-
 // ImmutableContainerType
 //   concept: container-shaped and nothing may change.
 template<typename Type>
 concept ImmutableContainerType = is_immutable_container_v<Type>;
-
 
 // ElementMutableContainerType
 //   concept: an EXISTING element may be overwritten in place. The probe is
@@ -68,7 +64,6 @@ concept ImmutableContainerType = is_immutable_container_v<Type>;
 template<typename Type>
 concept ElementMutableContainerType = is_element_mutable_container_v<Type>;
 
-
 // StructurallyMutableContainerType
 //   concept: the SET of elements may change - insert, erase, clear, resize.
 template<typename Type>
@@ -76,7 +71,6 @@ concept StructurallyMutableContainerType =
     is_structurally_mutable_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

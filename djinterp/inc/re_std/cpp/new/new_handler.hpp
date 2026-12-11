@@ -147,8 +147,6 @@ get_new_handler() throw()
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_NEW_HANDLER_HPP

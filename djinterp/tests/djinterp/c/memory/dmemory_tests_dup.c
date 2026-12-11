@@ -176,7 +176,6 @@ bool d_tests_dmemory_memdup_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dmemory_duplication_all
   Runs all memory duplication tests.
@@ -191,7 +190,6 @@ bool d_tests_dmemory_duplication_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * MEMORY SET TESTS
@@ -361,7 +359,6 @@ bool d_tests_dmemory_memset(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dmemory_memset_s
   Tests d_memset_s for secure memory setting.
@@ -502,7 +499,6 @@ bool d_tests_dmemory_memset_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dmemory_set_all

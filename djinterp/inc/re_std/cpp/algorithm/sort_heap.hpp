@@ -38,7 +38,6 @@
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -118,7 +117,6 @@ sort_heap(
     }
 }
 
-
 // sort_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
@@ -132,8 +130,6 @@ sort_heap(
     sort_heap(_first, _last, re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SORT_HEAP_HPP

@@ -85,14 +85,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_POSTGRES == 1)
 
 
 //==============================================================================
 // 1.  REQUIREMENTS
 //==============================================================================
-
 
 // 1.1    Client floor
 //------------------------------------------------------------------------------
@@ -114,7 +112,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESULTS
 //==============================================================================
-
 
 // 2.1    Reading results
 //------------------------------------------------------------------------------
@@ -281,7 +278,6 @@ int d_internal_postgres_arrived(
 // 3.  NAMES
 //==============================================================================
 
-
 // 3.1    Checks
 //------------------------------------------------------------------------------
 // checks - neither allocates nor fails. _name_ok is false for a NULL or empty
@@ -357,7 +353,6 @@ const char* d_internal_postgres_clause(
 // reports itself; 53200 when the text could not be built; or
 // D_DB_INVALID_ARGUMENT for a format it could not read, or a value it could
 // not write (NaN, say).
-
 
 // 4.1    Running
 //------------------------------------------------------------------------------
@@ -539,7 +534,6 @@ int d_internal_postgres_tolerate(
 // postgres_common.h describes: NULL as current_schema(), "pg_temp" as the
 // session's temporary schema, any other name as written.
 
-
 // 5.1    Objects
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -624,8 +618,6 @@ enum dj_internal_db_format_status d_internal_postgres_match_schema(
     const char*                   _schema
 );
 
-
 #endif  // D_INTERNAL_POSTGRES
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_INTERNAL_H

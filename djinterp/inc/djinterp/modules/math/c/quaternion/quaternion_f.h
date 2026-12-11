@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // the kernel on the library's root, which gives the same bits. _out may be an
 // operand everywhere.
 
-
 // 2.1    Helpers
 //------------------------------------------------------------------------------
 
@@ -393,7 +392,6 @@ d_internal_quaternion_plain_plane_of_f(
     return result;
 }
 
-
 // 2.2    Algebra
 //------------------------------------------------------------------------------
 // Each part of the product, the inverse and the quotients is a pair's sum
@@ -692,7 +690,6 @@ d_quaternion_left_divide_f(
     return;
 }
 
-
 // 2.3    Norms
 //------------------------------------------------------------------------------
 
@@ -861,7 +858,6 @@ d_quaternion_normalize_fast_f(
 
     return;
 }
-
 
 // 2.4    Rotation
 //------------------------------------------------------------------------------
@@ -1292,7 +1288,6 @@ d_quaternion_from_two_vectors_f(
 #endif  // D_MATH_OURS
 }
 
-
 // 2.5    Construction and interpolation
 //------------------------------------------------------------------------------
 // What needs a sine or a cosine has two bodies, as the elementary functions do:
@@ -1660,7 +1655,6 @@ d_quaternion_slerp_f(
     return;
 #endif  // D_MATH_OURS
 }
-
 
 // 2.6    Exponential, logarithm and powers
 //------------------------------------------------------------------------------

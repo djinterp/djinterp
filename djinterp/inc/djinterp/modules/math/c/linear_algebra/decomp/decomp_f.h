@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 // matrix at [i c + j]. The algorithms are the decomposition header's own,
 // in its order, one operation per statement.
 
-
 // 1.1    LU, with partial pivoting
 //------------------------------------------------------------------------------
 // Exact in its arithmetic's order and needing no root: one form, a constant

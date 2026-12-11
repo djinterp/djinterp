@@ -50,14 +50,12 @@
                                                         // run_module (spec)
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
 // because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // D_HT_CHECK - evaluate once, print the failing expression + location on
 // failure, and yield the condition.  Variadic so a top-level comma inside a
@@ -82,7 +80,6 @@ bool ht_check(
 #define D_HT_CHECK(...)                                                        \
     ::djinterp::testing::ht_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
@@ -156,7 +153,6 @@ dt::DTestThread::worker_fn ht_make_sleeper(
         });
 }
 
-
 // ---------------------------------------------------------------------------
 //  synthetic trait/concept probe types (traits + concepts blocks)
 // ---------------------------------------------------------------------------
@@ -218,7 +214,6 @@ struct DRichProbe
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -391,7 +386,6 @@ bool tests_concepts_race_testable();
 bool tests_concepts_fully_described();
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -737,7 +731,6 @@ dt::DModuleSpec thread_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

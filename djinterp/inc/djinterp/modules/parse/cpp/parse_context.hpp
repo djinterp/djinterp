@@ -250,7 +250,6 @@ public:
     {
     }
 
-
     // ----------------------------------------------------------
     //  symbol_tree access
     // ----------------------------------------------------------
@@ -271,7 +270,6 @@ public:
     {
         return m_symbols;
     }
-
 
     // ----------------------------------------------------------
     //  string_table access
@@ -306,7 +304,6 @@ public:
     {
         return m_strings.intern(_s);
     }
-
 
     // ----------------------------------------------------------
     //  diagnostics
@@ -372,7 +369,6 @@ public:
         return (!m_diagnostics.empty());
     }
 
-
     // ----------------------------------------------------------
     //  stats
     // ----------------------------------------------------------
@@ -394,7 +390,6 @@ public:
         return m_stats;
     }
 
-
     // ----------------------------------------------------------
     //  reset
     // ----------------------------------------------------------
@@ -413,7 +408,6 @@ public:
 
         return;
     }
-
 
 private:
     // No copy — a parse_context owns mutable state.
@@ -467,7 +461,6 @@ struct is_parse_context : internal::is_parse_context_helper<T>
         is_parse_context<T>::value;
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // parse_context_concept
@@ -478,11 +471,9 @@ struct is_parse_context : internal::is_parse_context_helper<T>
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_CONTEXT_HPP

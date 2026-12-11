@@ -59,7 +59,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // d_internal_decomp_rotation_of_f
 //   function: ours, d_internal_decomp_rotation_of_pure_f, or the C library's
 // body, d_internal_decomp_rotation_of_lib_f, as D_CFG_MATH_LIBRARY says

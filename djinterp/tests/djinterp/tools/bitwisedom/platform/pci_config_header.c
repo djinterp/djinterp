@@ -50,7 +50,6 @@
                        (unsigned long)(_theirs),                               \
                    #_ours " is " #_theirs)
 
-
 // the header: 64 bytes, in its words
 _Static_assert(PCI_CFG_WORDS * PCI_CFG_WORD_BITS == 64 * 8,
                "the header is 64 bytes");

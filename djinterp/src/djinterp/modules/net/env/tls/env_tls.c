@@ -19,8 +19,8 @@
     #include <windows.h>  // GetModuleHandleW, GetProcAddress, RTL_OSVERSIONINFOW
 #endif
 
-
 #if D_ENV_TLS_HAS_SCHANNEL
+
 
 // SCHANNEL_TLS1_3_BUILD
 //   constant: the first Windows build whose Schannel negotiates TLS 1.3,

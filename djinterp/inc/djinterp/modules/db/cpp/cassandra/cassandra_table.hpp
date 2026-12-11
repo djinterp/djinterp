@@ -108,11 +108,9 @@
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
                                                    // uint8_t
 
-
 NS_DJINTERP
 NS_DB
 namespace cassandra {
-
 
     // =========================================================================
     // I.   CASSANDRA COMPOSITE-KEY UTILITIES
@@ -201,7 +199,6 @@ namespace cassandra {
         return oss.str();
     }
 
-
     // =========================================================================
     // II.  CASSANDRA TABLE
     // =========================================================================
@@ -218,7 +215,6 @@ namespace cassandra {
         using connection_type = cassandra_connection;
         using paged_result    = cassandra_connection::paged_result;
         using cache_type      = std::map<std::string, row>;
-
 
         // -------------------------------------------------------------
         // constructors
@@ -277,7 +273,6 @@ namespace cassandra {
         cassandra_table(cassandra_table&&) noexcept            = default;
         cassandra_table& operator=(cassandra_table&&) noexcept = default;
 
-
         // -------------------------------------------------------------
         // connection accessors
         // -------------------------------------------------------------
@@ -306,7 +301,6 @@ namespace cassandra {
             return ( (m_connection != nullptr)        &&
                      ( m_connection->is_connected() ) );
         }
-
 
         // -------------------------------------------------------------
         // identity accessors
@@ -339,7 +333,6 @@ namespace cassandra {
         {
             return m_keyspace + "." + m_table_name;
         }
-
 
         // -------------------------------------------------------------
         // key schema accessors
@@ -382,7 +375,6 @@ namespace cassandra {
             return (m_partition_keys.size() == 1);
         }
 
-
         // -------------------------------------------------------------
         // consistency level
         // -------------------------------------------------------------
@@ -396,7 +388,6 @@ namespace cassandra {
         {
             m_consistency = _level;
         }
-
 
         // -------------------------------------------------------------
         // composite-key helpers
@@ -492,7 +483,6 @@ namespace cassandra {
 
             return out;
         }
-
 
         // -------------------------------------------------------------
         // row CRUD
@@ -598,7 +588,6 @@ namespace cassandra {
                                             _key);
         }
 
-
         // -------------------------------------------------------------
         // field-level helpers
         // -------------------------------------------------------------
@@ -637,7 +626,6 @@ namespace cassandra {
 
             return update_row(_key, updates);
         }
-
 
         // -------------------------------------------------------------
         // lightweight transactions (LWT / Paxos)
@@ -692,7 +680,6 @@ namespace cassandra {
                                            _key,
                                            _condition);
         }
-
 
         // -------------------------------------------------------------
         // enumeration
@@ -757,7 +744,6 @@ namespace cassandra {
 
             return m_connection->select_rows(cql);
         }
-
 
         // -------------------------------------------------------------
         // bulk operations
@@ -836,7 +822,6 @@ namespace cassandra {
             return true;
         }
 
-
         // -------------------------------------------------------------
         // cache access
         // -------------------------------------------------------------
@@ -855,7 +840,6 @@ namespace cassandra {
         {
             return m_cache.size();
         }
-
 
         // -------------------------------------------------------------
         // compile-time feature queries
@@ -880,7 +864,6 @@ namespace cassandra {
         {
             return cassandra_connection::supports_vector_search();
         }
-
 
     protected:
 
@@ -1123,7 +1106,6 @@ namespace cassandra {
             return oss.str();
         }
 
-
     private:
 
         connection_type*                m_connection;
@@ -1135,7 +1117,6 @@ namespace cassandra {
         cassandra_consistency_level     m_consistency;
         cache_type                      m_cache;
     };
-
 
 }  // namespace cassandra
 NS_END  // db

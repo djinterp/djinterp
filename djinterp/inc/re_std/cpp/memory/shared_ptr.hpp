@@ -40,7 +40,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -68,7 +67,6 @@ namespace re_std
 template<typename T> class weak_ptr;
 template<typename T> class enable_shared_from_this;
 
-
 // =============================================================================
 // internal: enable_shared_from_this hook
 // =============================================================================
@@ -85,7 +83,6 @@ template<typename T> class enable_shared_from_this;
 inline void sp_esft_link(...) RE_STD_NOEXCEPT
 {
 }
-
 
 // =============================================================================
 // shared_ptr<T>
@@ -555,7 +552,6 @@ public:
     bool owner_before(const weak_ptr<Y>& _r) const RE_STD_NOEXCEPT;
 };
 
-
 // =============================================================================
 // comparison operators
 // =============================================================================
@@ -602,7 +598,6 @@ inline bool operator>=(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
     return !(_a < _b);
 }
 
-
 // nullptr comparisons.
 template<typename T>
 inline bool operator==(const shared_ptr<T>& _a, std::nullptr_t) RE_STD_NOEXCEPT
@@ -627,7 +622,6 @@ inline bool operator!=(std::nullptr_t, const shared_ptr<T>& _a) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(_a);
 }
-
 
 // =============================================================================
 // shared_ptr<T[]>  -  array specialization
@@ -876,7 +870,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // shared_ptr<T[N]>  -  bounded-array specialization
 // =============================================================================
@@ -985,7 +978,6 @@ public:
         return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr, m_ctrl);
     }
 };
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

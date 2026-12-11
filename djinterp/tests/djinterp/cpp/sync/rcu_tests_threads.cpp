@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
 
@@ -67,7 +66,6 @@ bool threads_wait_(
 }
 
 }   // namespace
-
 
 /*
 tests_threads_two_readers_and_a_writer_run_clean
@@ -365,7 +363,6 @@ bool tests_threads_a_read_after_overflow_takes_a_slot_again()
              (!after) &&
              (value.reader_capacity() == 3) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

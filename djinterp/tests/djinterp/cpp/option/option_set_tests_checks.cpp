@@ -37,7 +37,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace  // internal-helper alias, local to this TU
 {
     namespace ic = ::djinterp::internal;
@@ -93,7 +92,6 @@ bool checks_run_set_checks_pass()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -115,7 +113,6 @@ bool checks_run_set_checks_pass()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

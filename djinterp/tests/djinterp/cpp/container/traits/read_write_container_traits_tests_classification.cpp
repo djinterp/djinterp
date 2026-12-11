@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Capability classification
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // enumeration's four states exactly fill the value range its enumerators
 // imply, which removes a hazard those headers carry - see
 // tests_access_capability_name_total.
-
 
 /*
 tests_access_capability_enum
@@ -472,7 +470,6 @@ bool tests_access_capability_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

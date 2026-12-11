@@ -64,7 +64,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_TRIVIAL
 
-
 namespace re_std
 {
 
@@ -106,8 +105,6 @@ RE_STD_CONSTEXPR bool is_trivial_v = is_trivial<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_TRIVIAL_HPP

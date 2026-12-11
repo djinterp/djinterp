@@ -51,7 +51,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  bsd_scanner
 // ================================================================
@@ -165,7 +164,6 @@ struct DBsdScanner
 
 // old name, until 0.9.0-rc.1
 using bsd_scanner = DBsdScanner;
-
 
 NS_END  // djinterp
 

@@ -30,7 +30,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/iterator/iterator_traits.hpp"
@@ -105,7 +104,6 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     }
     return _d_first;
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

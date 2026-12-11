@@ -18,7 +18,6 @@
 
 #include "./t_expr_face_arithmetic.hpp" // the part before
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -1885,6 +1884,5 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ALGEBRA_HPP

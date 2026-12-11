@@ -10,9 +10,9 @@
 // djinterp
 #include "./test_archive_options_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // ao_check_block
 //   function: the shared body of the five per-block field sweeps.  Walks the
@@ -72,7 +72,6 @@ bool ao_check_block(
 
     return true;
 }
-
 
 /*
 tests_archive_options_blocks_reflexive

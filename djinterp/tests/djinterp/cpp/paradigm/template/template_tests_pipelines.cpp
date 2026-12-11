@@ -39,7 +39,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_stages_binary_stage_only
   Verifies a chain with no unary stages at all: the tail is the empty
@@ -343,7 +342,6 @@ bool tests_pipelines_are_constexpr()
 
     return (pipeline(6, 7) == 86) && (reader(10, 1) == 21);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

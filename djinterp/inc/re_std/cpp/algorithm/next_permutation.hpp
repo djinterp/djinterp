@@ -53,7 +53,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -164,8 +163,6 @@ next_permutation(
     }
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_NEXT_PERMUTATION_HPP

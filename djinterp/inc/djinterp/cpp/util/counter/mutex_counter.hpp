@@ -90,7 +90,6 @@ NS_DJINTERP
 // 1.  THE MUTEX COUNTER
 //==============================================================================
 
-
 // 1.1    DMutexCounter
 //------------------------------------------------------------------------------
 // DMutexCounter
@@ -578,7 +577,6 @@ private:
     observed_type      m_observed;
     mutable mutex_type m_mutex;
 };
-
 
 NS_END  // djinterp
 

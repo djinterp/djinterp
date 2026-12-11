@@ -504,9 +504,6 @@ public:
         djinterp::constrains_key<clean_type>::value;
 };
 
-
-
-
 // ===========================================================================
 //  FOLDED IN FROM mutable_container_traits_revised.hpp  (now deleted)
 // ===========================================================================
@@ -530,7 +527,6 @@ public:
 // re-declared has_size_signal locally; this file does NOT - it takes
 // has_size_signal from its single owner, bounded_container_traits.hpp, to avoid
 // the duplicate-definition bug.
-
 
 // III. The mutability grade (revised enum)
 // ===========================================================================
@@ -608,9 +604,7 @@ bool grade_permits_structural_mutation(
              ( _g == DRefinedMutabilityGrade::fully_mutable ) );
 }
 
-
 // ===========================================================================
-
 
 // IV.  Access restriction (from overlays)
 // ===========================================================================
@@ -667,9 +661,7 @@ struct settable_coordinate_of
 // depends on is_keyed_container and is_unique_container probes from
 // container_overlay_traits.hpp.
 
-
 // ===========================================================================
-
 
 NS_END  // djinterp
 

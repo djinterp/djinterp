@@ -755,9 +755,7 @@ template<typename System = cartesian<2, double> >
 using decagram = star_polygon<System, 10, 3>;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_STAR_2D_HPP

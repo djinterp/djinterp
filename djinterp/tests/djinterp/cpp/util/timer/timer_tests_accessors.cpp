@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_timer_elapsed_running
   Verifies elapsed() while running includes the live interval.
@@ -40,7 +39,6 @@ bool tests_timer_elapsed_running()
     return true;
 }
 
-
 /*
 tests_timer_elapsed_stopped
   Verifies elapsed() while stopped returns only accumulated time.
@@ -61,7 +59,6 @@ bool tests_timer_elapsed_stopped()
 
     return true;
 }
-
 
 /*
 tests_timer_elapsed_running_with_accumulation
@@ -88,7 +85,6 @@ bool tests_timer_elapsed_running_with_accumulation()
     return true;
 }
 
-
 /*
 tests_timer_max_value
   Verifies max() reporting.
@@ -109,7 +105,6 @@ bool tests_timer_max_value()
     return true;
 }
 
-
 /*
 tests_timer_has_max_flag
   Verifies has_max() reporting.
@@ -129,7 +124,6 @@ bool tests_timer_has_max_flag()
 
     return true;
 }
-
 
 /*
 tests_timer_running_flag
@@ -156,7 +150,6 @@ bool tests_timer_running_flag()
     return true;
 }
 
-
 /*
 tests_timer_expired_without_max
   Verifies the no-maximum branch of expired().
@@ -178,7 +171,6 @@ bool tests_timer_expired_without_max()
     return true;
 }
 
-
 /*
 tests_timer_expired_below_limit
   Verifies expired() below the limit.
@@ -198,7 +190,6 @@ bool tests_timer_expired_below_limit()
 
     return true;
 }
-
 
 /*
 tests_timer_expired_at_limit
@@ -221,7 +212,6 @@ bool tests_timer_expired_at_limit()
     return true;
 }
 
-
 /*
 tests_timer_expired_above_limit
   Verifies expired() past the limit.
@@ -241,7 +231,6 @@ bool tests_timer_expired_above_limit()
 
     return true;
 }
-
 
 /*
 tests_timer_expired_live
@@ -267,7 +256,6 @@ bool tests_timer_expired_live()
     return true;
 }
 
-
 /*
 tests_timer_remaining_without_max
   Verifies the no-maximum branch of remaining().
@@ -289,7 +277,6 @@ bool tests_timer_remaining_without_max()
     return true;
 }
 
-
 /*
 tests_timer_remaining_before_start
   Verifies remaining() before any time elapses.
@@ -307,7 +294,6 @@ bool tests_timer_remaining_before_start()
 
     return true;
 }
-
 
 /*
 tests_timer_remaining_partial
@@ -328,7 +314,6 @@ bool tests_timer_remaining_partial()
 
     return true;
 }
-
 
 /*
 tests_timer_remaining_at_limit
@@ -352,7 +337,6 @@ bool tests_timer_remaining_at_limit()
     return true;
 }
 
-
 /*
 tests_timer_remaining_past_limit
   Verifies the negative-clamp branch of remaining().
@@ -373,7 +357,6 @@ bool tests_timer_remaining_past_limit()
 
     return true;
 }
-
 
 /*
 tests_timer_const_accessors
@@ -419,7 +402,6 @@ bool tests_timer_const_accessors()
     return true;
 }
 
-
 /*
 tests_timer_offset_independence
   Verifies elapsed math is purely delta-based and offset-independent.
@@ -444,7 +426,6 @@ bool tests_timer_offset_independence()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

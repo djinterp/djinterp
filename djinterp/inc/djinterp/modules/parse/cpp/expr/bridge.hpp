@@ -21,7 +21,6 @@
 * spelling can give (a constant is an atom, a matchfix a mixfix with parts),
 * and is left to the caller, counted.
 *
-*
 * HOW TO USE
 * ----------
 *   to_expression() turns the subtree a v2 root reaches into v1's term, calling
@@ -36,7 +35,6 @@
 * CONFIGURATION
 * -------------
 *   Compiles from C++11, as v1's term does; below it this file is empty.
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -93,7 +91,6 @@ NS_EXPR
 // 1.  TO V1
 //==============================================================================
 
-
 // 1.1    DBridgeAlgebra
 //------------------------------------------------------------------------------
 // DBridgeAlgebra
@@ -138,7 +135,6 @@ private:
     AtomOf* m_atom_of;
 };
 
-
 // 1.2    to_expression
 //------------------------------------------------------------------------------
 // to_expression
@@ -171,7 +167,6 @@ to_expression(
 //==============================================================================
 // 2.  FROM V1
 //==============================================================================
-
 
 // 2.1    from_operator_signature
 //------------------------------------------------------------------------------
@@ -242,13 +237,10 @@ from_operator_signature(
     return left;
 }
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
 
-
 #endif  // floor
-
 
 #endif  // DJINTERP_PARSE_EXPR_BRIDGE_HPP

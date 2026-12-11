@@ -161,7 +161,6 @@ TABLE OF CONTENTS
 // D_ENV_*_HEADER_INCLUDED sentinels, so that no vendor symbol is referenced
 // unless its header is in scope.
 
-
 // 1.1    MariaDB headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -337,7 +336,6 @@ TABLE OF CONTENTS
 // compatibility. We must check the MariaDB sentinels first to avoid
 // misidentifying a MariaDB build as Oracle MySQL.
 
-
 // 2.1    Vendor
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -389,7 +387,6 @@ TABLE OF CONTENTS
 // MAJOR * 10000 + MINOR * 100 + PATCH
 // e.g. MySQL 8.0.35 = 80035, MariaDB 11.4.2 = 110402.
 
-
 // 3.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -424,7 +421,6 @@ TABLE OF CONTENTS
 // These macros detect the presence of a MySQL-compatible C client library
 // regardless of vendor. They do NOT depend on version numbering.
 
-
 // 4.1    Client library
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -454,7 +450,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ENV_MYSQL_COMMON_HAS_EMBEDDED
 
-
 // sections 5 to 10 describe a detected client library; without one, the
 // #else after section 10 defines all their flags as 0
 #if D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
@@ -466,7 +461,6 @@ TABLE OF CONTENTS
 // These C API features have existed since before the MySQL 5.5 fork point
 // and are present in every modern build of both Oracle MySQL and MariaDB.
 // They depend only on a client library being detected, not on version.
-
 
 // 5.1    Connection fundamentals
 //------------------------------------------------------------------------------
@@ -706,7 +700,6 @@ TABLE OF CONTENTS
 // Engines that are always compiled in, or detected via vendor-provided
 // compile-time defines. These do not depend on version gating.
 
-
 // 6.1    Storage engines
 //------------------------------------------------------------------------------
     // 6.1.1
@@ -774,7 +767,6 @@ TABLE OF CONTENTS
 // wolfSSL, yaSSL). This section detects the SSL backend, not protocol
 // features (which are version-gated and belong in vendor headers).
 
-
 // 7.1    SSL and TLS
 //------------------------------------------------------------------------------
     // 7.1.1
@@ -826,7 +818,6 @@ TABLE OF CONTENTS
 // Types present in every MySQL-compatible server and client since before
 // the fork point.
 
-
 // 8.1    Data types
 //------------------------------------------------------------------------------
     // 8.1.1
@@ -860,7 +851,6 @@ TABLE OF CONTENTS
 // 9.  CHARACTER SET BASICS
 //==============================================================================
 
-
 // 9.1    Character sets
 //------------------------------------------------------------------------------
     // 9.1.1
@@ -881,7 +871,6 @@ TABLE OF CONTENTS
 // 10. PLATFORM CONNECTION METHODS
 //==============================================================================
 
-
 // 10.1   Connection methods
 //------------------------------------------------------------------------------
     // 10.1.1
@@ -895,7 +884,6 @@ TABLE OF CONTENTS
     #ifndef D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET
         #if D_ENV_IS_OS_POSIX_LIKE(D_ENV_OS_ID)
             #define D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET 1
-
 
 #else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
             #define D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET 0
@@ -921,7 +909,6 @@ TABLE OF CONTENTS
             #define D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY 0
         #endif
     #endif  // D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY
-
 
 #else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
     // no MySQL-compatible client library detected - zero everything
@@ -1019,6 +1006,5 @@ TABLE OF CONTENTS
     #endif  // D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY
 
 #endif  // D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
-
 
 #endif  // DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_COMMON_H

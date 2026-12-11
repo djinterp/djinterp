@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 // re_std::int8_t ... uint64_t
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -74,7 +73,6 @@ NS_MATH
 //==============================================================================
 // 1.  CLOSED INTERVAL
 //==============================================================================
-
 
 // 1.1    closed_interval
 //------------------------------------------------------------------------------
@@ -267,7 +265,6 @@ D_CONSTEXPR_VAR bool
 //==============================================================================
 // Alias templates are C++11's; below it, spell closed_interval<int, L, U>.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DIntClosedInterval
@@ -359,9 +356,7 @@ using bool_closed_interval = closed_interval<bool, Lower, Upper>;
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_INTERVAL_CLOSED_INTERVAL_HPP

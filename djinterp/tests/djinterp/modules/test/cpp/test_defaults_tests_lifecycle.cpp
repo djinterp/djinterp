@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // the C++ face's enums are the C face's constants, value for value
 static_assert(static_cast<int>(dt::DTestTimeoutMode::isolate) ==
                   D_TEST_SUITE_TIMEOUT_ISOLATE,
@@ -402,7 +401,6 @@ namespace
                            std::istreambuf_iterator<char>());
     }
 }
-
 
 // tests_life_listeners
 //   a run's listeners hear the C face's alphabet.
@@ -818,7 +816,6 @@ bool tests_life_parse()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

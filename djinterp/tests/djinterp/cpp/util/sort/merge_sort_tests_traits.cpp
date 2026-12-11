@@ -13,10 +13,8 @@
 // djinterp [test]
 #include "merge_sort_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_merge_sort_traits_values
 bool tests_merge_sort_traits_values()
@@ -39,7 +37,6 @@ bool tests_merge_sort_traits_values()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_traits_adaptivity
 bool tests_merge_sort_traits_adaptivity()
@@ -101,7 +98,6 @@ bool tests_merge_sort_traits_adaptivity()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

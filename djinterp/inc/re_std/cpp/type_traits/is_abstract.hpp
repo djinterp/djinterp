@@ -63,7 +63,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_ABSTRACT
 
-
 namespace re_std
 {
 
@@ -106,8 +105,6 @@ RE_STD_CONSTEXPR bool is_abstract_v = is_abstract<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_ABSTRACT_HPP

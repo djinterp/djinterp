@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Capability umbrellas
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // conjunction (is_immutable_container) that gates on the size() marker
 // consumed from bounded_container_traits.hpp.  These tests fix both the
 // per-type answers and the combination shape itself.
-
 
 /*
 tests_is_element_mutable_container
@@ -440,7 +438,6 @@ bool tests_umbrella_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

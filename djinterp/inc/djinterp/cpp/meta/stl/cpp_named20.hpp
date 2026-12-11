@@ -49,7 +49,6 @@
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named20.hpp can only be used in C++ compilation mode"
@@ -74,7 +73,6 @@
 #if D_ENV_CPP_FEATURE_STL_RANGES
     #include <ranges>
 #endif  // D_ENV_CPP_FEATURE_STL_RANGES
-
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -128,7 +126,6 @@ D_NAMESPACE(concepts)
     concept move_assignable =
         std::is_move_assignable_v<T>;
 
-
     // =====================================================================
     // II.  NOTHROW CONCEPTS (C++20)
     // =====================================================================
@@ -175,7 +172,6 @@ D_NAMESPACE(concepts)
     concept nothrow_move_assignable =
         std::is_nothrow_move_assignable_v<T>;
 
-
     // =====================================================================
     // III. TRIVIALLY-QUALIFIED CONCEPTS (C++20)
     // =====================================================================
@@ -220,7 +216,6 @@ D_NAMESPACE(concepts)
     template<typename T>
     concept trivially_move_assignable =
         std::is_trivially_move_assignable_v<T>;
-
 
     // =====================================================================
     // IV.  COMPOUND REQUIREMENT CONCEPTS (C++20)
@@ -273,7 +268,6 @@ D_NAMESPACE(concepts)
           move_assignable<T>       &&
           destructible<T> );
 
-
     // =====================================================================
     // V.   TYPE CLASSIFICATION CONCEPTS (C++20)
     // =====================================================================
@@ -315,7 +309,6 @@ D_NAMESPACE(concepts)
     concept pod_type =
         ( trivial_type<T> &&
           standard_layout_type<T> );
-
 
     // =====================================================================
     // VI.  COMPARISON AND BOOLEAN CONCEPTS (C++20)
@@ -389,7 +382,6 @@ D_NAMESPACE(concepts)
     concept allocator =
         is_allocator_v<A>;
 
-
     // =====================================================================
     // VII. CALLABLE AND PREDICATE CONCEPTS (C++20)
     // =====================================================================
@@ -429,7 +421,6 @@ D_NAMESPACE(concepts)
              typename T>
     concept compare =
         binary_predicate<F, const T&, const T&>;
-
 
     // =====================================================================
     // VIII. CONTAINER CONCEPTS (C++20)
@@ -483,7 +474,6 @@ D_NAMESPACE(concepts)
     template<typename C>
     concept unordered_associative_container =
         is_unordered_associative_container_v<C>;
-
 
     // =====================================================================
     // IX.  CONTAINER ELEMENT CONCEPTS (C++20)
@@ -542,7 +532,6 @@ D_NAMESPACE(concepts)
           copy_insertable<T, A>    &&
           move_insertable<T, A>    &&
           erasable<T, A> );
-
 
     // =====================================================================
     // X.   ITERATOR CONCEPTS (C++20)
@@ -603,7 +592,6 @@ D_NAMESPACE(concepts)
     concept legacy_contiguous_iterator =
         std::contiguous_iterator<I>;
 
-
     // =====================================================================
     // XI.  STREAM I/O CONCEPTS (C++20)
     // =====================================================================
@@ -652,7 +640,6 @@ D_NAMESPACE(concepts)
         ( unformatted_output_stream<S> &&
           formatted_output_stream<S> );
 
-
     // =====================================================================
     // XII. RANDOM NUMBER GENERATION CONCEPTS (C++20)
     // =====================================================================
@@ -696,7 +683,6 @@ D_NAMESPACE(concepts)
 NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // =========================================================================
 // XIII. FORMATTER TRAITS (C++20)
@@ -823,7 +809,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_STL_FORMAT
 
-
 // =========================================================================
 // XIV. CONCURRENCY CONCEPTS (C++20)
 // =========================================================================
@@ -895,7 +880,6 @@ D_NAMESPACE(concepts)
     concept shared_timed_mutex_type =
         is_shared_timed_mutex_v<M>;
 
-
     // =====================================================================
     // XV.  TYPE TRAIT META-TRAIT CONCEPTS (C++20)
     // =====================================================================
@@ -920,7 +904,6 @@ D_NAMESPACE(concepts)
     template<typename T>
     concept transformation_trait =
         is_transformation_trait_v<T>;
-
 
     // =====================================================================
     // XVI. CLOCK, CHARTRAITS, MISC CONCEPTS (C++20)
@@ -982,7 +965,6 @@ D_NAMESPACE(concepts)
 NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // =========================================================================
 // XVII. RANGE TRAITS (C++20)
@@ -1208,11 +1190,9 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_STL_RANGES
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED20_HPP

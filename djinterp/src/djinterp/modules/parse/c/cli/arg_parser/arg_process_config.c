@@ -375,6 +375,7 @@ d_arg_internal_flag_like_result(
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
+
 //==============================================================================
 // 2.  CONFIGURATION ITEMS
 //==============================================================================
@@ -1096,6 +1097,7 @@ d_arg_internal_parse_config(
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 3.  CONFIGURATION FILES

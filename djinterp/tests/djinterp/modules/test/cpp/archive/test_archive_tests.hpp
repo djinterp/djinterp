@@ -105,7 +105,6 @@ VI.   ROUNDTRIP    (test_archive_tests_roundtrip.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -113,7 +112,6 @@ NS_TESTING
 //   type: names the entities under test (djinterp::test).  Unconditional,
 // because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
-
 
 // archive_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -157,13 +155,11 @@ bool archive_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the archive vocabulary lives in.
 namespace dj = ::djinterp;
-
 
 // ta_put_u16
 //   function: appends a 16-bit value to _b in little-endian order - the byte
@@ -199,7 +195,6 @@ void ta_put_u32(
 
     return;
 }
-
 
 // ta_local_header
 //   function: a complete ZIP local file header for _name / _data, declaring
@@ -302,7 +297,6 @@ dj::byte_blob ta_make_zip(
     return b;
 }
 
-
 // ta_tar_header_block
 //   function: a 512-byte tar header block carrying _name and the ustar magic
 // at offset 257 - the marker tar_has_ustar_magic looks for.
@@ -352,7 +346,6 @@ dj::byte_blob ta_make_tar_blocks(
     return b;
 }
 
-
 // ta_make_gzip_header
 //   function: the three bytes looks_like_gzip inspects - the two magic bytes
 // plus the DEFLATE method code - followed by _tail filler.
@@ -371,7 +364,6 @@ dj::byte_blob ta_make_gzip_header(
     return b;
 }
 
-
 // ta_sample_entries
 //   function: a small mixed entry list - two regular files (one carrying
 // embedded NULs) and one directory - used wherever a test needs a realistic
@@ -388,7 +380,6 @@ dj::entry_list ta_sample_entries()
 
     return items;
 }
-
 
 // ta_status_name
 //   function: a short label for a status code, so a failing sweep can say
@@ -466,7 +457,6 @@ bool ta_format_contract_holds(
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -555,7 +545,6 @@ bool tests_archive_roundtrip_accepts_options();
 bool tests_archive_roundtrip_handles_degenerate_lists();
 
 bool tests_archive_writability_is_independent();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -784,9 +773,7 @@ dt::DModuleSpec archive_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_TEST_ARCHIVE_TESTS_

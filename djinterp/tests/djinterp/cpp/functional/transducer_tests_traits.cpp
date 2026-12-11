@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -47,7 +46,6 @@ bool test_traits_is_reducing_state()
     return true;
 }
 
-
 /*
 test_traits_is_reducer
   Verifies is_reducer detects the (DReducingState<Acc>&, const Value&) step
@@ -71,7 +69,6 @@ bool test_traits_is_reducer()
 
     return true;
 }
-
 
 /*
 test_traits_is_transducer
@@ -104,7 +101,6 @@ bool test_traits_is_transducer()
     return true;
 }
 
-
 /*
 test_traits_transduces_reducer
   Verifies the behavioural transduces_reducer trait: a transducer applied to a
@@ -134,7 +130,6 @@ bool test_traits_transduces_reducer()
     return true;
 }
 
-
 /*
 test_traits_result_type
   Verifies transducer_result_t yields a concrete (non-nonesuch) reducer type
@@ -156,7 +151,6 @@ bool test_traits_result_type()
 
     return true;
 }
-
 
 /*
 test_traits_value_aliases
@@ -190,7 +184,6 @@ bool test_traits_value_aliases()
     return true;
 }
 
-
 /*
 test_traits_concepts
   Verifies the C++20 concepts accept the right shapes and reject the wrong
@@ -223,7 +216,6 @@ bool test_traits_concepts()
     return true;
 }
 
-
 /*
 run_traits_tests
   Aggregates every structural-trait and concept test.
@@ -247,7 +239,6 @@ bool run_traits_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

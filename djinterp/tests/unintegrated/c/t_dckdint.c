@@ -43,7 +43,6 @@
 static unsigned long d_tests_ckd_checks = 0;
 static unsigned long d_tests_ckd_failed = 0;
 
-
 // d_tests_ckd_print_size
 //   helper: prints a size_t in decimal without %zu, which ISO C++98's
 // library does not have.
@@ -301,7 +300,6 @@ d_tests_ckd_tier(void)
 
     return;
 }
-
 
 int
 main(void)

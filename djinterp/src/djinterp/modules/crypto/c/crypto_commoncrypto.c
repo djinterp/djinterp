@@ -27,8 +27,8 @@
     #include <CommonCrypto/CommonRandom.h>  // CCRandomGenerateBytes
 #endif
 
-
 #if D_ENV_CRYPTO_HAS_COMMONCRYPTO
+
 
 D_STATIC_ASSERT(sizeof(CC_SHA512_CTX) <= D_CRYPTO_HASH_STATE_BYTES,
                 "a hash state holds CommonCrypto's SHA-512 context");

@@ -112,5 +112,4 @@
 #include "./expr/expr.hpp"
 #include "./expr/reify.hpp"
 
-
 #endif  // DJINTERP_MATH_MATH_HPP

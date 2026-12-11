@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_connection_default
   Verifies a default-constructed connection.
@@ -228,7 +227,6 @@ bool tests_scoped_connections_raii()
 
     return (o.count() == 0);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

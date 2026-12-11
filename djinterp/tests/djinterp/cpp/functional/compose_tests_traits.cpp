@@ -23,8 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // ---- is_invocable -----------------------------------------------------
@@ -137,7 +135,6 @@ namespace {
 
 }  // namespace
 
-
 /*
 compose_tests_traits
   Exercises compose.hpp Section 0 (predicate SFINAE traits + concepts).
@@ -180,7 +177,6 @@ bool compose_tests_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

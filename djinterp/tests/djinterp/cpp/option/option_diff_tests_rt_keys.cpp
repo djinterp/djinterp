@@ -24,10 +24,8 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using DImap = DTestOptionMap<diff_key, int>;
 using DDk   = diff_key;
-
 
 ::djinterp::test::DBlockSpec option_diff_rt_keys_block()
 {
@@ -228,7 +226,6 @@ using DDk   = diff_key;
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

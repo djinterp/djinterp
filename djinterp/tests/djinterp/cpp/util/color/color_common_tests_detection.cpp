@@ -10,6 +10,7 @@
 // djinterp
 #include "color_common_tests.hpp"
 
+
 NS_DJINTERP
 NS_TESTING
 

@@ -69,13 +69,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_listing.c.
@@ -85,7 +85,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // 1.1    Entries
 //------------------------------------------------------------------------------
@@ -172,7 +171,6 @@ enum dj_ftp_line_result
 // cover nearly every server. Prefer MLSD, whose machine-readable form
 // (RFC 3659 7) carries exact sizes and UTC times.
 
-
 // 2.1    Detection and parsing
 //------------------------------------------------------------------------------
 /**
@@ -216,9 +214,7 @@ d_ftp_listing_parse(
     struct dj_ftp_entry*       _out
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftp_listing.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

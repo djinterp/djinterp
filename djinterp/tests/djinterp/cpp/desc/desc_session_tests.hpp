@@ -58,5 +58,4 @@ void d_tests_desc_stack(struct dj_test_suite* _suite);
 // overridden in C++, features<L>, constructions as handles, sources.
 void d_tests_desc_object(struct dj_test_suite* _suite);
 
-
 #endif  // DJINTERP_TESTS_DESC_SESSION_HPP

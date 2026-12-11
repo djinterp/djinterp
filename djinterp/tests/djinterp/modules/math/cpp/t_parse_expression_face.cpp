@@ -69,12 +69,10 @@
     #define D_TESTS_MODULE_READ 0
 #endif
 
-
 namespace
 {
     long g_checks   = 0;
     long g_failures = 0;
-
 
     //==========================================================================
     // 1.  REPORTING
@@ -109,7 +107,6 @@ namespace
         d_tests_expect((ok), (what), __LINE__)
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std, from the module's floor
@@ -117,11 +114,9 @@ namespace
 #include <memory>   // std::shared_ptr, std::make_shared
 #include <tuple>    // std::get
 
-
 namespace
 {
     namespace dj = djinterp;
-
 
     //==========================================================================
     // 2.  THE TEST'S LANGUAGE
@@ -132,7 +127,6 @@ namespace
     // which bind tightest, and a postfix percent, which binds loosest; the
     // word-like prefix not and infix and; a non-associative =; the nullary
     // pi; and the matchfix abs.
-
 
     // 2.1    Operators
     //--------------------------------------------------------------------------
@@ -222,7 +216,6 @@ namespace
     //   the signature every part of the test reads.
     const dj::operator_signature<t_op> g_signature = t_signature();
 
-
     // 2.2    Terms
     //--------------------------------------------------------------------------
 
@@ -273,7 +266,6 @@ namespace
     {
         return dj::structural_equal<t_op, t_atom>(_a, _b);
     }
-
 
     // 2.3    Values
     //--------------------------------------------------------------------------
@@ -423,7 +415,6 @@ namespace
                 return t_apply_value(_op, _v);
             });
     }
-
 
     // 2.4    Text
     //--------------------------------------------------------------------------
@@ -662,7 +653,6 @@ namespace
                                         });
     }
 
-
     //==========================================================================
     // 3.  THE TERM
     //==========================================================================
@@ -839,7 +829,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 4.  THE FOLDS
@@ -1202,7 +1191,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 5.  RENDERING
     //==========================================================================
@@ -1323,7 +1311,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 6.  PARSING
@@ -1606,7 +1593,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 7.  THE STATIC FACE
     //==========================================================================
@@ -1833,7 +1819,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 8.  THE MODULE
     //==========================================================================
@@ -1883,7 +1868,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

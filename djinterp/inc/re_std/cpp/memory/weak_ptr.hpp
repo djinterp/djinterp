@@ -25,7 +25,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/shared_ptr.hpp"
@@ -288,7 +287,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // shared_ptr's weak_ptr-using ctor body  (declared in shared_ptr.hpp)
 // =============================================================================
@@ -314,7 +312,6 @@ shared_ptr<T>::shared_ptr(const weak_ptr<Y>& _w)
     }
 }
 
-
 // shared_ptr::owner_before(weak_ptr) body.
 template<typename T>
 template<typename Y>
@@ -322,7 +319,6 @@ bool shared_ptr<T>::owner_before(const weak_ptr<Y>& _r) const RE_STD_NOEXCEPT
 {
     return m_ctrl < _r.m_ctrl;
 }
-
 
 // =============================================================================
 // weak_ptr<T[]>  -  array specialization
@@ -457,7 +453,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // weak_ptr<T[N]>  -  bounded-array specialization
 // =============================================================================
@@ -546,7 +541,6 @@ public:
         return shared_ptr<T[N]>();
     }
 };
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

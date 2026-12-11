@@ -52,10 +52,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -------------------------------------------------------------------------
 //  construction
@@ -70,7 +68,6 @@ bool tests_stamped_default_ctor()
 
     return true;
 }
-
 
 bool tests_stamped_explicit_ctor()
 {
@@ -87,7 +84,6 @@ bool tests_stamped_explicit_ctor()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  store / load
@@ -111,7 +107,6 @@ bool tests_stamped_store_load()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  stamp field width
@@ -143,7 +138,6 @@ bool tests_stamped_stamp_range()
     return true;
 }
 
-
 bool tests_stamped_null_with_stamp()
 {
     // a null pointer may still carry a stamp
@@ -154,7 +148,6 @@ bool tests_stamped_null_with_stamp()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  compare-exchange (weak only - the type offers no strong CAS)
@@ -185,7 +178,6 @@ bool tests_stamped_cas_weak_success()
     return true;
 }
 
-
 bool tests_stamped_cas_weak_failure_updates_expected()
 {
     int a = 1;
@@ -207,7 +199,6 @@ bool tests_stamped_cas_weak_failure_updates_expected()
 
     return true;
 }
-
 
 bool tests_stamped_aba_defeat()
 {
@@ -231,7 +222,6 @@ bool tests_stamped_aba_defeat()
 
     return true;
 }
-
 
 bool tests_stamped_stamp_wrap()
 {
@@ -257,7 +247,6 @@ bool tests_stamped_stamp_wrap()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  unpack sign-extension branch (bit-pattern round-trip; never dereferenced)
@@ -289,7 +278,6 @@ bool tests_stamped_sign_extension()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

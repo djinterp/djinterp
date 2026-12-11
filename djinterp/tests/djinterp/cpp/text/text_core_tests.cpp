@@ -54,7 +54,6 @@ d_tests_text_core_template(
     return;
 }
 
-
 /*
 d_tests_text_core_pattern
   The block for text_pattern.hpp, C++11 and up.
@@ -95,7 +94,6 @@ d_tests_text_core_pattern(
     return;
 }
 
-
 /*
 d_tests_text_core_detached
   The block for detached.hpp: the factories' handle, and adoption.
@@ -124,7 +122,6 @@ d_tests_text_core_detached(
 
     return;
 }
-
 
 /*
 d_tests_text_core_all

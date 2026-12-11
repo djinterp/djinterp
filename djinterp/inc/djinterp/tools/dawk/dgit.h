@@ -23,6 +23,7 @@
 // djinterp
 #include "./dnode.h"  // dj_node_tree
 
+
 struct dj_git_history;
 
 struct dj_git_history* d_git_read(
@@ -37,6 +38,5 @@ bool d_git_build(
 void d_git_free(
     struct dj_git_history* _history
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DGIT_H

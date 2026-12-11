@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_table_default_empty
 bool tests_table_default_empty()
 {
@@ -38,7 +37,6 @@ bool tests_table_default_empty()
 
     return ok;
 }
-
 
 // tests_insert_ids_increasing
 bool tests_insert_ids_increasing()
@@ -58,7 +56,6 @@ bool tests_insert_ids_increasing()
 
     return ok;
 }
-
 
 // tests_insert_counts_enabled_contains
 bool tests_insert_counts_enabled_contains()
@@ -84,7 +81,6 @@ bool tests_insert_counts_enabled_contains()
 
     return ok;
 }
-
 
 // tests_remove_basic
 bool tests_remove_basic()
@@ -115,7 +111,6 @@ bool tests_remove_basic()
     return ok;
 }
 
-
 // tests_remove_disabled_bookkeeping
 bool tests_remove_disabled_bookkeeping()
 {
@@ -136,7 +131,6 @@ bool tests_remove_disabled_bookkeeping()
     return ok;
 }
 
-
 // tests_id_non_reuse
 bool tests_id_non_reuse()
 {
@@ -154,7 +148,6 @@ bool tests_id_non_reuse()
 
     return ok;
 }
-
 
 // tests_enable_disable_flips_and_counts
 bool tests_enable_disable_flips_and_counts()
@@ -177,7 +170,6 @@ bool tests_enable_disable_flips_and_counts()
 
     return ok;
 }
-
 
 // tests_enable_disable_idempotent_and_missing
 bool tests_enable_disable_idempotent_and_missing()
@@ -207,7 +199,6 @@ bool tests_enable_disable_idempotent_and_missing()
     return ok;
 }
 
-
 // tests_is_enabled_states
 bool tests_is_enabled_states()
 {
@@ -230,7 +221,6 @@ bool tests_is_enabled_states()
 
     return ok;
 }
-
 
 // tests_contains_states
 bool tests_contains_states()
@@ -256,7 +246,6 @@ bool tests_contains_states()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

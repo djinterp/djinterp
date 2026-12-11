@@ -26,7 +26,6 @@
 // djinterp
 #include "./dynload_tests.h"  // the suite
 
-
 #ifndef D_TESTS_DYNLOAD_WORK
     #define D_TESTS_DYNLOAD_WORK "."
 #endif
@@ -38,7 +37,6 @@
 #ifndef D_TESTS_DYNLOAD_BUILT_SUFFIX
     #define D_TESTS_DYNLOAD_BUILT_SUFFIX D_ENV_DYNLOAD_SUFFIX
 #endif
-
 
 /**
  * @brief The host's log: counts "init" and "fini", and anything else as

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_verdict_enumerators
 bool tests_verdict_enumerators()
 {
@@ -34,7 +33,6 @@ bool tests_verdict_enumerators()
 
     return ok;
 }
-
 
 // tests_verdict_type_properties
 bool tests_verdict_type_properties()
@@ -54,7 +52,6 @@ bool tests_verdict_type_properties()
     return ok;
 }
 
-
 // tests_consumed_values
 bool tests_consumed_values()
 {
@@ -66,7 +63,6 @@ bool tests_consumed_values()
 
     return ok;
 }
-
 
 // tests_consumed_consistency
 bool tests_consumed_consistency()
@@ -85,7 +81,6 @@ bool tests_consumed_consistency()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

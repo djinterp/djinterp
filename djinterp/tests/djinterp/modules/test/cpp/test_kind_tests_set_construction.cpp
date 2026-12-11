@@ -21,7 +21,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - III. set construction / aliases              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -63,7 +62,6 @@ static_assert(!std::is_convertible<
 static_assert(!std::is_convertible<
                   DIdSet&&, DTestKindSet<DIdSet> >::value, "");
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - III. set construction / aliases                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -94,7 +92,6 @@ bool tests_set_aliases()
     return ok;
 }
 
-
 /*
 tests_set_default_ctor
   Verifies the default constructor.
@@ -111,7 +108,6 @@ bool tests_set_default_ctor()
 
     return ok;
 }
-
 
 /*
 tests_set_copy_ctor
@@ -137,7 +133,6 @@ bool tests_set_copy_ctor()
     return ok;
 }
 
-
 /*
 tests_set_move_ctor
   Verifies the move-from-container constructor.
@@ -160,7 +155,6 @@ bool tests_set_move_ctor()
 
     return ok;
 }
-
 
 /*
 tests_set_underlying
@@ -188,7 +182,6 @@ bool tests_set_underlying()
     return ok;
 }
 
-
 /*
 tests_set_ctor_noexcept
   Verifies the construction exception specifications and explicitness.
@@ -212,7 +205,6 @@ bool tests_set_ctor_noexcept()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

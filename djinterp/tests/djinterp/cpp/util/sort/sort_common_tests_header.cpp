@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_common_include_guard
 bool tests_sort_common_include_guard()
 {
@@ -40,7 +39,6 @@ bool tests_sort_common_include_guard()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

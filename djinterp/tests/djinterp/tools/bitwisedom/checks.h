@@ -328,5 +328,4 @@ d_tests_bitwisedom_bitfield(void);
 bool
 d_tests_bitwisedom_platform(void);
 
-
 #endif  // DJINTERP_TOOLS_BITWISEDOM_TESTS_CHECKS_H

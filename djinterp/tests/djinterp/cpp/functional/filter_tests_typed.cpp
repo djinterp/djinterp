@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_typed_identity
   Verifies the seed typed filter selects every element.
@@ -35,7 +34,6 @@ bool test_typed_identity()
 
     return true;
 }
-
 
 /*
 test_typed_where
@@ -56,7 +54,6 @@ bool test_typed_where()
 
     return true;
 }
-
 
 /*
 test_typed_take_skip
@@ -92,7 +89,6 @@ bool test_typed_take_skip()
     return true;
 }
 
-
 /*
 test_typed_composed
   Verifies multi-stage typed composition preserves left-to-right semantics,
@@ -126,7 +122,6 @@ bool test_typed_composed()
 
     return true;
 }
-
 
 /*
 test_typed_to_chain
@@ -167,7 +162,6 @@ bool test_typed_to_chain()
     return true;
 }
 
-
 /*
 run_typed_tests
   Aggregates every typed fast-path test.
@@ -182,7 +176,6 @@ bool run_typed_tests()
              test_typed_composed()    &&
              test_typed_to_chain() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

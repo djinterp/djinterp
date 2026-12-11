@@ -73,7 +73,6 @@
                                                         // run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -83,10 +82,8 @@ NS_TESTING
 // and the spec provider all name the contract through one spelling.
 namespace dt = ::djinterp::test;
 
-
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  shared check helper
@@ -111,7 +108,6 @@ bool test_container_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  shared fixtures - element types (drive the element protocol both ways)
@@ -147,7 +143,6 @@ struct DTcNode
 {
     dt::DBasicTest data;
 };
-
 
 // =========================================================================
 //  shared fixtures - container stand-ins (each carries exactly one subset)
@@ -340,9 +335,7 @@ struct DAppendNoRoot
     node_type*  append_child(node_type*, value_type) { return nullptr; }
 };
 
-
 #endif  // !DTEST_SPEC_MODE (fixtures + check helper)
-
 
 // =========================================================================
 //  test declarations
@@ -411,7 +404,6 @@ bool tests_concepts_contract_negative();
 bool tests_concepts_mirror_traits();
 
 bool tests_concepts_cv_ref_normalization();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -570,7 +562,6 @@ dt::DModuleSpec container_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_TC_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through test_container_check, capturing the expression text and source
@@ -580,6 +571,5 @@ NS_END  // djinterp
 #define D_TC_CHECK(...)                                                       \
     ::djinterp::testing::test_container_check(                                \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_CONTAINER_TESTS_

@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_dispatch_runtime_every_case
 bool tests_sort_dispatch_runtime_every_case()
 {
@@ -71,7 +70,6 @@ bool tests_sort_dispatch_runtime_every_case()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_runtime_unrecognised_is_noop
 bool tests_sort_dispatch_runtime_unrecognised_is_noop()
 {
@@ -104,7 +102,6 @@ bool tests_sort_dispatch_runtime_unrecognised_is_noop()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_runtime_battery
 bool tests_sort_dispatch_runtime_battery()
@@ -140,7 +137,6 @@ bool tests_sort_dispatch_runtime_battery()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

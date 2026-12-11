@@ -47,7 +47,6 @@ TABLE OF CONTENTS
 // 1.  AUTO-LINKING
 //==============================================================================
 
-
 // 1.1    Master switch
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -147,7 +146,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_ENV_AUTOLINK)
@@ -157,6 +155,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_AUTOLINK_LZMA_STATIC)
     #error "D_CFG_ENV_AUTOLINK_LZMA_STATIC must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_UTIL_COMPRESS_CFG_ENV_COMPRESS_LINK_H

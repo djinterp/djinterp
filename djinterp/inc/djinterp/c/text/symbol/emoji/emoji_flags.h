@@ -73,7 +73,6 @@ TABLE OF CONTENTS
 // 1.  THE BUILDER
 //==============================================================================
 
-
 // D_EMOJI_FLAG
 //   macro: the flag of two regional indicator letters, D_UNICODE_RI_A to
 // D_UNICODE_RI_Z: the two literals side by side, so the flag concatenates
@@ -85,7 +84,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  FLAGS
 //==============================================================================
-
 
 // 2.1    Codes from A
 //------------------------------------------------------------------------------
@@ -173,7 +171,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Azerbaijan (az).
 #define D_EMOJI_FLAG_AZERBAIJAN                         \
     D_EMOJI_FLAG(D_UNICODE_RI_A, D_UNICODE_RI_Z)  // AZ
-
 
 // 2.2    Codes from B
 //------------------------------------------------------------------------------
@@ -282,7 +279,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_BELIZE                             \
     D_EMOJI_FLAG(D_UNICODE_RI_B, D_UNICODE_RI_Z)  // BZ
 
-
 // 2.3    Codes from C
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_CANADA
@@ -385,7 +381,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_CZECHIA                            \
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_Z)  // CZ
 
-
 // 2.4    Codes from D
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_GERMANY
@@ -422,7 +417,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Algeria (dz).
 #define D_EMOJI_FLAG_ALGERIA                            \
     D_EMOJI_FLAG(D_UNICODE_RI_D, D_UNICODE_RI_Z)  // DZ
-
 
 // 2.5    Codes from E
 //------------------------------------------------------------------------------
@@ -471,7 +465,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_EUROPEAN_UNION                     \
     D_EMOJI_FLAG(D_UNICODE_RI_E, D_UNICODE_RI_U)  // EU
 
-
 // 2.6    Codes from F
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_FINLAND
@@ -503,7 +496,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for France (fr).
 #define D_EMOJI_FLAG_FRANCE                             \
     D_EMOJI_FLAG(D_UNICODE_RI_F, D_UNICODE_RI_R)  // FR
-
 
 // 2.7    Codes from G
 //------------------------------------------------------------------------------
@@ -603,7 +595,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_GUYANA                             \
     D_EMOJI_FLAG(D_UNICODE_RI_G, D_UNICODE_RI_Y)  // GY
 
-
 // 2.8    Codes from H
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_HONG_KONG
@@ -635,7 +626,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Hungary (hu).
 #define D_EMOJI_FLAG_HUNGARY                            \
     D_EMOJI_FLAG(D_UNICODE_RI_H, D_UNICODE_RI_U)  // HU
-
 
 // 2.9    Codes from I
 //------------------------------------------------------------------------------
@@ -694,7 +684,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_ITALY                              \
     D_EMOJI_FLAG(D_UNICODE_RI_I, D_UNICODE_RI_T)  // IT
 
-
 // 2.10    Codes from J
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_JERSEY
@@ -716,7 +705,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Japan (jp).
 #define D_EMOJI_FLAG_JAPAN                              \
     D_EMOJI_FLAG(D_UNICODE_RI_J, D_UNICODE_RI_P)  // JP
-
 
 // 2.11    Codes from K
 //------------------------------------------------------------------------------
@@ -775,7 +763,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_KAZAKHSTAN                         \
     D_EMOJI_FLAG(D_UNICODE_RI_K, D_UNICODE_RI_Z)  // KZ
 
-
 // 2.12    Codes from L
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_LEBANON
@@ -827,7 +814,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Libya (ly).
 #define D_EMOJI_FLAG_LIBYA                              \
     D_EMOJI_FLAG(D_UNICODE_RI_L, D_UNICODE_RI_Y)  // LY
-
 
 // 2.13    Codes from M
 //------------------------------------------------------------------------------
@@ -946,7 +932,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_MOZAMBIQUE                         \
     D_EMOJI_FLAG(D_UNICODE_RI_M, D_UNICODE_RI_Z)  // MZ
 
-
 // 2.14    Codes from N
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_NEW_CALEDONIA
@@ -1004,14 +989,12 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_NEW_ZEALAND                        \
     D_EMOJI_FLAG(D_UNICODE_RI_N, D_UNICODE_RI_Z)  // NZ
 
-
 // 2.15    Codes from O
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_OMAN
 //   constant: emoji flag for Oman (om).
 #define D_EMOJI_FLAG_OMAN                               \
     D_EMOJI_FLAG(D_UNICODE_RI_O, D_UNICODE_RI_M)  // OM
-
 
 // 2.16    Codes from P
 //------------------------------------------------------------------------------
@@ -1085,14 +1068,12 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_PARAGUAY                           \
     D_EMOJI_FLAG(D_UNICODE_RI_P, D_UNICODE_RI_Y)  // PY
 
-
 // 2.17    Codes from Q
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_QATAR
 //   constant: emoji flag for Qatar (qa).
 #define D_EMOJI_FLAG_QATAR                              \
     D_EMOJI_FLAG(D_UNICODE_RI_Q, D_UNICODE_RI_A)  // QA
-
 
 // 2.18    Codes from R
 //------------------------------------------------------------------------------
@@ -1120,7 +1101,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Rwanda (rw).
 #define D_EMOJI_FLAG_RWANDA                             \
     D_EMOJI_FLAG(D_UNICODE_RI_R, D_UNICODE_RI_W)  // RW
-
 
 // 2.19    Codes from S
 //------------------------------------------------------------------------------
@@ -1229,7 +1209,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_ESWATINI                           \
     D_EMOJI_FLAG(D_UNICODE_RI_S, D_UNICODE_RI_Z)  // SZ
 
-
 // 2.20    Codes from T
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_TRISTAN_DA_CUNHA
@@ -1317,7 +1296,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_TANZANIA                           \
     D_EMOJI_FLAG(D_UNICODE_RI_T, D_UNICODE_RI_Z)  // TZ
 
-
 // 2.21    Codes from U
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_UKRAINE
@@ -1354,7 +1332,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Uzbekistan (uz).
 #define D_EMOJI_FLAG_UZBEKISTAN                         \
     D_EMOJI_FLAG(D_UNICODE_RI_U, D_UNICODE_RI_Z)  // UZ
-
 
 // 2.22    Codes from V
 //------------------------------------------------------------------------------
@@ -1393,7 +1370,6 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_VANUATU                            \
     D_EMOJI_FLAG(D_UNICODE_RI_V, D_UNICODE_RI_U)  // VU
 
-
 // 2.23    Codes from W
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_WALLIS_AND_FUTUNA
@@ -1406,14 +1382,12 @@ TABLE OF CONTENTS
 #define D_EMOJI_FLAG_SAMOA                              \
     D_EMOJI_FLAG(D_UNICODE_RI_W, D_UNICODE_RI_S)  // WS
 
-
 // 2.24    Codes from X
 //------------------------------------------------------------------------------
 // D_EMOJI_FLAG_KOSOVO
 //   constant: emoji flag for Kosovo (xk).
 #define D_EMOJI_FLAG_KOSOVO                             \
     D_EMOJI_FLAG(D_UNICODE_RI_X, D_UNICODE_RI_K)  // XK
-
 
 // 2.25    Codes from Y
 //------------------------------------------------------------------------------
@@ -1426,7 +1400,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Mayotte (yt).
 #define D_EMOJI_FLAG_MAYOTTE                            \
     D_EMOJI_FLAG(D_UNICODE_RI_Y, D_UNICODE_RI_T)  // YT
-
 
 // Z
 
@@ -1444,6 +1417,5 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Zimbabwe (zw).
 #define D_EMOJI_FLAG_ZIMBABWE                           \
     D_EMOJI_FLAG(D_UNICODE_RI_Z, D_UNICODE_RI_W)  // ZW
-
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_EMOJI_FLAGS_H

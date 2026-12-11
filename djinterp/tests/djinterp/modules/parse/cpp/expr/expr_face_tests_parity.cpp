@@ -19,8 +19,8 @@
 
 #include "./expr_face_tests.hpp"  // corresponding header
 
-
 #if (D_TESTS_FACE_FULL == 1)
+
 
 using djinterp::parse::expr::DTerm;
 using djinterp::parse::expr::DNodeView;
@@ -33,7 +33,6 @@ using djinterp::parse::expr::DRenderOptions;
 //==============================================================================
 // HELPERS
 //==============================================================================
-
 
 /*
 D_TESTS_FACE_FNV
@@ -249,7 +248,6 @@ d_tests_face_parity_text(
     return true;
 }
 
-
 // the folds' algebras
 //------------------------------------------------------------------------------
 
@@ -365,7 +363,6 @@ private:
     const char*      m_text;
     re_std::uint32_t m_calls;
 };
-
 
 // the walks' visitors
 //------------------------------------------------------------------------------
@@ -495,7 +492,6 @@ private:
     re_std::uint32_t              m_entered;
 };
 
-
 // the renders' atom writers
 //------------------------------------------------------------------------------
 
@@ -585,7 +581,6 @@ d_tests_face_c_render(
 //==============================================================================
 // TESTS
 //==============================================================================
-
 
 /*
 d_tests_face_parity_signature

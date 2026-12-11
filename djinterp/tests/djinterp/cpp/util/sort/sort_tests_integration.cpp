@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // every_form_agrees
 //   helper: sorts _source through all eighteen spellings the facade offers -
 // the six run-time selectors, the six tags and the six named entry points -
@@ -102,7 +101,6 @@ bool every_form_agrees(
     return ok;
 }
 
-
 // tests_sort_facade_every_algorithm_agrees
 bool tests_sort_facade_every_algorithm_agrees()
 {
@@ -145,7 +143,6 @@ bool tests_sort_facade_every_algorithm_agrees()
 
     return ok;
 }
-
 
 // tests_sort_facade_dispatch_and_monoid_agree
 bool tests_sort_facade_dispatch_and_monoid_agree()
@@ -200,7 +197,6 @@ bool tests_sort_facade_dispatch_and_monoid_agree()
 
     return ok;
 }
-
 
 // tests_sort_facade_comparator_algebra_end_to_end
 bool tests_sort_facade_comparator_algebra_end_to_end()
@@ -271,7 +267,6 @@ bool tests_sort_facade_comparator_algebra_end_to_end()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

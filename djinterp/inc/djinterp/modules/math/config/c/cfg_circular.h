@@ -94,7 +94,6 @@ TABLE OF CONTENTS
 
 // None is 0, which a misspelled or empty value reads as.
 
-
 // 1.1    The paths
 //------------------------------------------------------------------------------
 // Cody and Waite's way reaches only to 2^31, so no value forces it alone:
@@ -120,7 +119,6 @@ TABLE OF CONTENTS
 //   constant: the fixed path at every x, integer arithmetic within 3.08
 // units of 2^-224, its value as a pair within 2^-105.
 #define D_CFG_MATH_REDUCE_PATH_FIXED        3
-
 
 // 1.2    The precisions
 //------------------------------------------------------------------------------
@@ -203,6 +201,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_MATH_SINCOS_FIRST_PHASE)
     #error "cfg_circular.h: D_CFG_MATH_SINCOS_FIRST_PHASE must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_CIRCULAR_H

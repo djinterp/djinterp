@@ -90,9 +90,7 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
                                                                         // make_index_sequence
 
-
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    CRTP BASE  (static_expr<Derived>)                    ///
@@ -121,7 +119,6 @@ protected:
     // is a literal type and a static term can be a constant
     D_CONSTEXPR static_expr() {}
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   NODES  (static_leaf / static_apply)                  ///
@@ -173,7 +170,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // static_leaf
 //   class: a leaf of a static expression - a node carrying one atom by
 // value.  Its shape constants are the base case: no children, size and
@@ -205,7 +201,6 @@ public:
 private:
     Atom m_atom;
 };
-
 
 // static_apply
 //   class: an application of an operator to operand nodes.  The operator is
@@ -254,7 +249,6 @@ private:
     operands_type m_operands;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  FACTORIES                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -290,7 +284,6 @@ make_static_apply
         _operands...);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   COMPILE-TIME SHAPE                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -317,7 +310,6 @@ template<typename Node>
 D_NODISCARD
 D_CONSTEXPR
 std::size_t static_depth(const Node&) { return Node::node_depth; }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    COMPILE-TIME FOLD  (static_evaluate)                 ///
@@ -351,7 +343,6 @@ Result
 static_evaluate(const static_apply<OpTag, Operands...>& _apply,
                 OnLeaf                                     _on_leaf,
                 OnApply                                    _on_apply);
-
 
 NS_INTERNAL
 
@@ -390,7 +381,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // - definitions ------------------------------------------------------------
 
@@ -433,7 +423,6 @@ static_evaluate
         re_std::make_index_sequence<sizeof...(Operands)>{});
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   REIFY  (static term -> dynamic expression)           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -460,7 +449,6 @@ template<typename OpId,
 D_NODISCARD
 expression<OpId, Atom>
 reify(const static_apply<OpTag, Operands...>& _apply);
-
 
 NS_INTERNAL
 
@@ -494,7 +482,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // - definitions ------------------------------------------------------------
 
 // reify (leaf)
@@ -527,7 +514,6 @@ reify
         _apply,
         re_std::make_index_sequence<sizeof...(Operands)>{});
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VII.  DETECTION                                            ///
@@ -565,7 +551,6 @@ struct is_static_expr
           typename std::decay<Type>::type>
 {};
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 // is_static_leaf_v
@@ -581,7 +566,6 @@ template<typename Type>
 static D_CONSTEXPR bool is_static_expr_v = is_static_expr<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
@@ -600,10 +584,8 @@ concept StaticExpr = is_static_expr<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_EXPRESSION_STATIC_HPP

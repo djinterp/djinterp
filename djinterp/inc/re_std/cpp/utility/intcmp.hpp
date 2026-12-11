@@ -26,7 +26,6 @@
 *
 * added in std C++20.
 *
-*
 * DEPENDENCY NOTE:
 *   uses std::is_signed and std::make_unsigned. re_std does NOT yet
 * provide make_unsigned (it's not in the type_traits.hpp foundation
@@ -48,7 +47,6 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -177,7 +175,6 @@ RE_STD_CONSTEXPR bool cmp_greater_equal(T _t, U _u) RE_STD_NOEXCEPT
     return !re_std::cmp_less(_t, _u);
 }
 
-
 // =====================================================================
 // in_range<R>(_v): whether _v fits in R's representable range.
 // =====================================================================
@@ -188,7 +185,6 @@ RE_STD_CONSTEXPR bool in_range(T _t) RE_STD_NOEXCEPT
     return re_std::cmp_greater_equal(_t, std::numeric_limits<R>::min())
         && re_std::cmp_less_equal(_t, std::numeric_limits<R>::max());
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

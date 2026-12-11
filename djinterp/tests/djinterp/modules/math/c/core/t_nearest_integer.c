@@ -43,7 +43,6 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant
 static float       (*volatile g_floorf)(float)             = floorf;

@@ -74,7 +74,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_SCOPED_ENUM
 
-
 namespace re_std
 {
 
@@ -144,10 +143,8 @@ RE_STD_CONSTEXPR bool is_scoped_enum_v = is_scoped_enum<Type>::value;
 
 #endif
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_SCOPED_ENUM_HPP

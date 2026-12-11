@@ -60,7 +60,6 @@
 
 NS_DJINTERP
 
-
 //   DUAL DOMAIN (boundary).  Since the 2026-05-27 refactor each step is a
 // stored-by-value typed functor rather than a std::function, so BUILDING a chain
 // is constexpr-constructible - the chain's type is fixed during translation.
@@ -346,7 +345,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   FN_BUILDER CLASS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -629,7 +627,6 @@ private:
     Chain m_chain;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  CONVENIENCE FACTORY                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -643,7 +640,6 @@ DFnBuilder<Type, Type, internal::DIdentityChain<Type> > make_builder()
     return DFnBuilder<Type, Type,
                       internal::DIdentityChain<Type> >::create();
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   TYPE ERASURE  (escape hatch)                          ///
@@ -695,7 +691,6 @@ private:
     chain_fn m_chain;
 };
 
-
 // box_builder
 //   function: erases a typed DFnBuilder into a DBoxedFnBuilder.
 // Input/Output types are taken from the builder.
@@ -709,7 +704,6 @@ DBoxedFnBuilder<InputType, OutputType> box_builder(
 {
     return DBoxedFnBuilder<InputType, OutputType>(_b);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    FN_BUILDER SFINAE STRUCTURAL TRAITS & CONCEPTS        ///
@@ -777,7 +771,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_fn_builder
 //   trait: true if Type is a DFnBuilder<...> specialization, after
 // stripping cv-qualifiers and references. False for every other type.
@@ -786,7 +779,6 @@ struct is_fn_builder
     : internal::is_fn_builder_helper<typename std::decay<Type>::type>::type
 {
 };
-
 
 // is_boxed_fn_builder
 //   trait: true if Type is a DBoxedFnBuilder<...> specialization (the
@@ -797,7 +789,6 @@ struct is_boxed_fn_builder
           typename std::decay<Type>::type>::type
 {
 };
-
 
 // fn_builder_input_type
 //   trait: the original input element type InputType of a builder.
@@ -815,7 +806,6 @@ template<typename Builder>
 using fn_builder_input_type_t =
     typename fn_builder_input_type<Builder>::type;
 
-
 // fn_builder_current_type
 //   trait: the current (output) element type CurrentType of a builder -
 // the element type its execute() yields. SFINAE-friendly.
@@ -832,7 +822,6 @@ template<typename Builder>
 using fn_builder_current_type_t =
     typename fn_builder_current_type<Builder>::type;
 
-
 // is_fn_builder_mapper
 //   trait: true if Fn is callable as Fn(const Type&) - the value-side
 // shape accepted by DFnBuilder::map, and_then, and flat_map. The return
@@ -844,7 +833,6 @@ struct is_fn_builder_mapper
 {
 };
 
-
 // is_fn_builder_predicate
 //   trait: true if Pred is callable as Pred(const Type&) with a
 // bool-convertible result - the shape accepted by DFnBuilder::filter and
@@ -855,7 +843,6 @@ struct is_fn_builder_predicate
     : is_predicate<Pred, const Type&>
 {
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_fn_builder_v / is_boxed_fn_builder_v
@@ -882,7 +869,6 @@ template<typename Pred,
 static constexpr bool is_fn_builder_predicate_v =
     is_fn_builder_predicate<Pred, Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // fn_builder_type
@@ -913,10 +899,8 @@ concept fn_builder_predicate_for =
     is_fn_builder_predicate<Pred, Type>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FN_BUILDER_HPP

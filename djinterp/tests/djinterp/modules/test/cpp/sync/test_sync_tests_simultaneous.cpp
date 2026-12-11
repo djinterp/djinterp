@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_simultaneous_construct()
 {
     dt::DSimultaneousStart start(4);
@@ -188,7 +187,6 @@ bool tests_simultaneous_wait_then_signal_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

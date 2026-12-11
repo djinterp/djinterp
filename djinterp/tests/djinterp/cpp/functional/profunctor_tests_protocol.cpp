@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_profunctor_positive
   Both the canonical arrow and the second fixture instance are recognised.
@@ -46,7 +45,6 @@ bool tests_is_profunctor_positive()
     return ok;
 }
 
-
 /*
 tests_is_profunctor_negative
   Non-profunctors are rejected - including a bare callable, which is precisely
@@ -68,7 +66,6 @@ bool tests_is_profunctor_negative()
     return ok;
 }
 
-
 /*
 tests_is_profunctor_cvref
   Detection strips cv-qualifiers and references before testing.
@@ -88,7 +85,6 @@ bool tests_is_profunctor_cvref()
     return ok;
 }
 
-
 /*
 tests_is_profunctor_requires_marker
   Detection keys on the is_specialized marker, not on the mere presence of a
@@ -106,7 +102,6 @@ bool tests_is_profunctor_requires_marker()
 
     return ok;
 }
-
 
 /*
 tests_profunctor_traits_members
@@ -130,7 +125,6 @@ bool tests_profunctor_traits_members()
     return true;
 }
 
-
 /*
 tests_profunctor_concept
   The Profunctor concept mirrors is_profunctor (C++20 only).
@@ -153,7 +147,6 @@ bool tests_profunctor_concept()
 
     return ok;
 }
-
 
 /*
 tests_internal_helpers
@@ -188,7 +181,6 @@ bool tests_internal_helpers()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

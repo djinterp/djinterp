@@ -71,14 +71,12 @@ TABLE OF CONTENTS
 // absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  ROOT OWNERSHIP
 //==============================================================================
-
 
 // root_query_arena
 //   concept: a type with root().
@@ -123,7 +121,6 @@ concept non_arena_tree_like = !arena_tree_like<Type>;
 // 2.  MUTATION
 //==============================================================================
 
-
 // create_root_arena
 //   concept: a type with create_root(payload_type).
 template<typename Type>
@@ -154,7 +151,6 @@ concept mutable_arena_tree =
 // 3.  NAVIGATION
 //==============================================================================
 
-
 // parent_navigable_arena
 //   concept: a type whose walks can go up to the root.
 template<typename Type>
@@ -174,7 +170,6 @@ concept fully_navigable_arena = is_fully_navigable<clean_t<Type>>::value;
 //==============================================================================
 // 4.  TOPOLOGY AND COMPLEXITY
 //==============================================================================
-
 
 // binary_arena_tree
 //   concept: a type with the binary left and right links.
@@ -207,7 +202,6 @@ concept classified_arena_tree =
       fully_navigable_arena<Type>   ||
       binary_arena_tree<Type>       ||
       nary_arena_tree<Type> );
-
 
 NS_END  // djinterp
 

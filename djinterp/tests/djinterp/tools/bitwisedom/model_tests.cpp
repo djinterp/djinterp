@@ -43,6 +43,7 @@
 #include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
 #include <djinterp/tools/bitwisedom/settings.hpp>  // sheet_settings
 
+
 namespace
 {
 
@@ -325,6 +326,7 @@ said(
 
     return false;
 }
+
 
 //==============================================================================
 // 2.  THE SECTIONS
@@ -5011,6 +5013,7 @@ self_test_written()
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE RUNNER

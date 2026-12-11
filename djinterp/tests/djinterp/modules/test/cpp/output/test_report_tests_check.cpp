@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_check_defaults_to_pending
 //   the safe default.  A check nobody filled in is UNFINISHED, not passing - so
 //   a
@@ -45,7 +44,6 @@ bool tests_report_check_defaults_to_pending()
 
     return true;
 }
-
 
 // tests_report_check_carries_its_description_and_status
 bool tests_report_check_carries_its_description_and_status()
@@ -64,7 +62,6 @@ bool tests_report_check_carries_its_description_and_status()
 
     return true;
 }
-
 
 // tests_report_check_passed_is_true_only_for_passed
 //   `passed()` means PASSED - not "did not fail".  A skipped check is not a
@@ -105,7 +102,6 @@ bool tests_report_check_passed_is_true_only_for_passed()
     return true;
 }
 
-
 // tests_report_check_is_a_copyable_value
 //   checks are stored BY VALUE in a vector and copied freely by the fixtures
 //   and
@@ -135,7 +131,6 @@ bool tests_report_check_is_a_copyable_value()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

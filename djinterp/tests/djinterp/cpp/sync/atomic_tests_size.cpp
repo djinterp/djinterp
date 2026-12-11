@@ -32,7 +32,6 @@
     #include <thread>
 #endif
 
-
 // D_AT_CHECK
 //   local assertion: on a false condition, prints the failing expression and
 // source location and returns false from the enclosing predicate.  Unique
@@ -50,10 +49,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -------------------------------------------------------------------------
 //  construction
@@ -69,7 +66,6 @@ bool tests_atomic_size_default_ctor()
     return true;
 }
 
-
 bool tests_atomic_size_explicit_ctor()
 {
     DAtomicSize a(7);
@@ -84,7 +80,6 @@ bool tests_atomic_size_explicit_ctor()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  load / store
@@ -106,7 +101,6 @@ bool tests_atomic_size_load_store()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  fetch operations
@@ -130,7 +124,6 @@ bool tests_atomic_size_fetch_add()
     return true;
 }
 
-
 bool tests_atomic_size_fetch_sub()
 {
     DAtomicSize s(10);
@@ -148,7 +141,6 @@ bool tests_atomic_size_fetch_sub()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  convenience: increment / decrement
@@ -170,7 +162,6 @@ bool tests_atomic_size_increment()
     return true;
 }
 
-
 bool tests_atomic_size_decrement()
 {
     DAtomicSize s(2);
@@ -186,7 +177,6 @@ bool tests_atomic_size_decrement()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  compare-exchange
@@ -218,7 +208,6 @@ bool tests_atomic_size_cas_strong()
     return true;
 }
 
-
 bool tests_atomic_size_cas_weak()
 {
     DAtomicSize s(5);
@@ -245,7 +234,6 @@ bool tests_atomic_size_cas_weak()
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 //  conversion
 // -------------------------------------------------------------------------
@@ -267,7 +255,6 @@ bool tests_atomic_size_conversion()
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 //  C++20 wait / notify
 // -------------------------------------------------------------------------
@@ -284,7 +271,6 @@ bool tests_atomic_size_wait_returns_on_change()
 
     return true;
 }
-
 
 bool tests_atomic_size_notify()
 {
@@ -314,7 +300,6 @@ bool tests_atomic_size_notify()
 }
 
 #endif  // C++20
-
 
 NS_END  // testing
 NS_END  // djinterp

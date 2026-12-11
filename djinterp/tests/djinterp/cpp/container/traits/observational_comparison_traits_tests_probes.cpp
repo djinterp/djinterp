@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Interface-operation probes
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // operation that is not const-callable is not an observation and is correctly
 // invisible here.  That single rule is what excludes a std::map's inserting
 // operator[] without any special case for maps.
-
 
 /*
 tests_has_size_member
@@ -574,7 +572,6 @@ bool tests_probe_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

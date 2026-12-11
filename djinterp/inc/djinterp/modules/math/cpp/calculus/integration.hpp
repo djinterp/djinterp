@@ -72,6 +72,7 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_MATH
 
+
 //==============================================================================
 // 1.  QUADRATURE RULES (CALLABLE INTEGRAND)
 //==============================================================================
@@ -251,8 +252,6 @@ integrate(const Expr& _e, double _a, double _b, std::size_t _n = 128)
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_CALCULUS_INTEGRATION_HPP

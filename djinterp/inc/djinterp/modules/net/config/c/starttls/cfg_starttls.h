@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 // What d_starttls_options_default returns. Each value only seeds a session's
 // options; a caller may change any of them before d_starttls_init.
 
-
 // 1.1    Upgrade policy
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -159,7 +158,6 @@ TABLE OF CONTENTS
 // Each knob is checked after defaulting, so a bad value stops the build here
 // instead of misbehaving at run time.
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if ( (D_CFG_NORM(D_CFG_STARTTLS_POLICY) < D_CFG_STARTTLS_POLICY_DISABLED) ||  \
@@ -187,7 +185,6 @@ TABLE OF CONTENTS
 // What the module reads. Every value is 0 or 1, or a normalized number. The
 // module names D_CFG_* symbols only in the static assertions that hold its
 // policy enumeration equal to the sentinels of section 1.
-
 
 // 3.1    Session defaults
 //------------------------------------------------------------------------------
@@ -218,6 +215,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_STARTTLS_BUFFER_BYTES
 //   derived: the default receive buffer size, in bytes.
 #define D_INTERNAL_STARTTLS_BUFFER_BYTES D_CFG_NORM(D_CFG_STARTTLS_BUFFER_BYTES)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_STARTTLS_CFG_STARTTLS_H

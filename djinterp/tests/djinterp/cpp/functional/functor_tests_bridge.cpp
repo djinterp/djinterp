@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_bridge_every_monad_is_a_functor
   The headline claim. tmaybe and tbox each carry a monad_traits specialization
@@ -52,7 +51,6 @@ bool tests_bridge_every_monad_is_a_functor()
     return ok;
 }
 
-
 /*
 tests_bridge_is_keyed_on_is_monad
   The bridge is keyed on is_monad, so monad-ness IMPLIES functor-ness - but not
@@ -82,7 +80,6 @@ bool tests_bridge_is_keyed_on_is_monad()
 
     return ok;
 }
-
 
 /*
 tests_bridge_derives_map_from_monad_map
@@ -116,7 +113,6 @@ bool tests_bridge_derives_map_from_monad_map()
     return ok;
 }
 
-
 /*
 tests_bridge_value_type_from_monad
   The bridge takes the functor's inner type straight from monad_value_type.
@@ -147,7 +143,6 @@ bool tests_bridge_value_type_from_monad()
     return ok;
 }
 
-
 /*
 tests_bridge_rebind_from_monad
   Where the monad names an F<U>, the bridge passes it through as the functor's
@@ -174,7 +169,6 @@ bool tests_bridge_rebind_from_monad()
 
     return ok;
 }
-
 
 /*
 tests_bridge_zero_wiring_for_a_new_monad
@@ -205,7 +199,6 @@ bool tests_bridge_zero_wiring_for_a_new_monad()
 
     return ok;
 }
-
 
 /*
 tests_bridge_does_not_overlap_explicit
@@ -240,7 +233,6 @@ bool tests_bridge_does_not_overlap_explicit()
     return ok;
 }
 
-
 /*
 tests_bridge_preserves_monad_context
   The bridge routes through bind + unit, so the surrounding context is untouched:
@@ -273,7 +265,6 @@ bool tests_bridge_preserves_monad_context()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

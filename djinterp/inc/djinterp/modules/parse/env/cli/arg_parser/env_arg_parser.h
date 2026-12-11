@@ -116,7 +116,6 @@ TABLE OF CONTENTS
 // chooses a default: the parser's run-time settings can still choose either
 // convention on any platform.
 
-
 // 1.1    Option syntax
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -217,7 +216,6 @@ TABLE OF CONTENTS
 // terminal it writes to, and its files. Each selection names an
 // implementation the module's sources contain; where none applies, the module
 // still builds, and the feature reports that it is unavailable.
-
 
 // 2.1    Command line
 //------------------------------------------------------------------------------
@@ -399,7 +397,6 @@ TABLE OF CONTENTS
 // where the C runtime the build links falls short of what ISO C promises, in
 // the few places the module depends on.
 
-
 // 3.1    Long double text
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -441,7 +438,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // facts about the language the including unit is compiled as.
 
-
 // 4.1    C++
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -461,6 +457,5 @@ TABLE OF CONTENTS
         #define D_ENV_ARG_PARSER_CPP_EXCEPTIONS 0
     #endif
 #endif  // D_ENV_ARG_PARSER_CPP_EXCEPTIONS
-
 
 #endif  // DJINTERP_ENV_PARSE_CLI_ARG_PARSER_ENV_ARG_PARSER_H

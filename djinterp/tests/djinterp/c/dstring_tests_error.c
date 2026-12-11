@@ -165,7 +165,6 @@ bool d_tests_dstring_error(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_error_r
 ******************************************************************************/
@@ -313,7 +312,6 @@ bool d_tests_dstring_error_r(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_error_all

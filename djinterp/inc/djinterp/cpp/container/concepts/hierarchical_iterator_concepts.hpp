@@ -43,9 +43,7 @@
                                        // (the sibling/leaf surface lives on
                                        // the flat side)
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_DJINTERP
 NS_CONTAINER
@@ -55,13 +53,11 @@ NS_TRAITS
 //  TREE-WALKING SURFACE  (down into the node)
 // ==========================================================================
 
-
 // ChildNavigableIterator
 //   concept: reaches its children - a first_child accessor. The vertical move
 // a flat iterator does not have.
 template<typename Type>
 concept ChildNavigableIterator = has_first_child_accessor_v<Type>;
-
 
 // NodeKeyedIterator
 //   concept: exposes the node's KEY - position in the tree carries an
@@ -69,23 +65,19 @@ concept ChildNavigableIterator = has_first_child_accessor_v<Type>;
 template<typename Type>
 concept NodeKeyedIterator = has_node_key_accessor_v<Type>;
 
-
 // NodeValuedIterator
 //   concept: exposes the node's VALUE - the payload at this position.
 template<typename Type>
 concept NodeValuedIterator = has_node_value_accessor_v<Type>;
 
-
 // ==========================================================================
 //  SIBLING / LEAF SURFACE  (across and at the fringe)
 // ==========================================================================
-
 
 // SiblingNavigableIterator
 //   concept: reaches its siblings - the horizontal move across one level.
 template<typename Type>
 concept SiblingNavigableIterator = has_sibling_accessor_v<Type>;
-
 
 // LeafTestableIterator
 //   concept: can say whether it sits at a leaf - the base case a tree walk
@@ -96,7 +88,6 @@ concept LeafTestableIterator = has_is_leaf_method_v<Type>;
 NS_END  // traits
 NS_END  // container
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

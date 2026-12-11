@@ -37,7 +37,6 @@
 
 NS_DJINTERP
 
-
 // DReadWrite
 //   tag: the access capability granting observation AND modification.
 struct DReadWrite
@@ -54,8 +53,6 @@ struct DReadWrite
 // old name, until 0.9.0-rc.1
 typedef DReadWrite read_write;
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_READ_WRITE_HPP

@@ -97,5 +97,4 @@ d_tests_arg_smoke_reparse(void);
 extern const struct dj_tests_section d_tests_arg_smoke[];
 extern const size_t                 d_tests_arg_smoke_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_SMOKE_TESTS_H

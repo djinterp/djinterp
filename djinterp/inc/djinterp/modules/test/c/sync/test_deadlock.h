@@ -473,8 +473,6 @@ d_test_lock_tracker_reset(
     struct dj_test_lock_tracker* _tracker
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_DEADLOCK_H

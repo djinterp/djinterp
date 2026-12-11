@@ -101,14 +101,12 @@ TABLE OF CONTENTS
 #include "./option.hpp"      // option<>, is_option_v
 #include "./option_set.hpp"  // option_set<>, its queries
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  KEY LISTS
 //==============================================================================
-
 
 // 1.1    Key lists
 //------------------------------------------------------------------------------
@@ -166,7 +164,6 @@ using option_set_keys_t = typename option_set_keys<Set>::type;
 // 2.  KEY-LIST OPERATIONS
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 2.1    Key-list operations
@@ -206,7 +203,6 @@ template<typename Lhs,
 D_CONSTEXPR bool key_list_subset_v =
     key_list_subset<Lhs, Rhs>::value;
 
-
 // 2.1.4
 // key_list_equal
 //   trait: true iff Lhs and Rhs contain the same set of keys
@@ -232,7 +228,6 @@ D_CONSTEXPR bool key_list_equal_v =
 // 3.  CONGRUITY
 //==============================================================================
 
-
 // 3.1    Congruity
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -255,7 +250,6 @@ template<typename A,
          typename B>
 D_CONSTEXPR bool option_set_key_congruent_v =
     option_set_key_congruent<A, B>::value;
-
 
 // 3.1.2
 // option_set_type_congruent
@@ -298,7 +292,6 @@ D_CONSTEXPR bool option_set_type_congruent_v =
 //==============================================================================
 // 4.  VALUE CARRIERS
 //==============================================================================
-
 
 // 4.1    Value carriers
 //------------------------------------------------------------------------------
@@ -356,7 +349,6 @@ NS_END  // internal
 // 5.  VALUE EQUALITY
 //==============================================================================
 
-
 // 5.1    Value equality
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -404,7 +396,6 @@ template<typename                 A,
          template<typename> typename Extract>
 D_CONSTEXPR bool option_set_value_eq_v =
     option_set_value_eq<A, B, Extract>::value;
-
 
 NS_END  // djinterp
 

@@ -61,7 +61,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // d_internal_complex_cosh_sinh_times_pure_ldbl
 //   cosh(_x) _c and sinh(_x) _c at once, _x finite: past ln(MAX) both are
 // e^|x| / 2 times _c, by the exponential's scaled product, the sine's sign

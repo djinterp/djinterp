@@ -11,7 +11,6 @@
 * xml_dialect.hpp) and xml_tests_tree.cpp (xml_template.hpp), and record
 * their checks through D_TESTS_TEXT_CHECK (text_tests_common.hpp).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -74,6 +73,5 @@ void d_tests_xml_tree_write(void);
 void d_tests_xml_tree_path(void);
 void d_tests_xml_tree_traits(void);
 #endif  // C++20
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_XML_TESTS_HPP

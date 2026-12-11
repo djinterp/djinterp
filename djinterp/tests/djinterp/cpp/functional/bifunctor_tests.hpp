@@ -62,10 +62,8 @@
 #include "djinterp/cpp/functional/bifunctor.hpp"
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CUSTOM BIFUNCTOR FIXTURE:  two<A, B>                 ///
@@ -117,7 +115,6 @@ struct two
         return (!(_x == _y));
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  NAMED MAPPING FUNCTORS                               ///
@@ -187,7 +184,6 @@ struct DRealInt
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. COMPILE-TIME DETECTOR:  has_bi_types<T>              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -221,7 +217,6 @@ struct has_bi_types<
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -231,10 +226,8 @@ struct has_bi_types<
 ::djinterp::test::DBlockSpec bifunctor_onesided_block();
 ::djinterp::test::DBlockSpec bifunctor_instances_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   CUSTOM FIXTURE PROTOCOL SPECIALIZATION              ///
@@ -280,6 +273,5 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_

@@ -436,10 +436,8 @@ struct is_dual_lifetime
 
 D_TYPE_TRAIT_VALUE_BOOL(is_dual_lifetime)
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_LIFETIME_HPP

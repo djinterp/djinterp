@@ -28,10 +28,8 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
-
 static int g_checks = 0;
 static int g_failed = 0;
-
 
 /*
 d_tests_check
@@ -54,7 +52,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_doc
@@ -79,7 +76,6 @@ struct dj_cmake_doc* d_tests_doc(
 
     return doc;
 }
-
 
 /*
 d_tests_text_is
@@ -106,7 +102,6 @@ bool d_tests_text_is(
     return same;
 }
 
-
 /*
 d_tests_refused
   Whether a change was refused, the document unchanged and saying why.
@@ -131,7 +126,6 @@ bool d_tests_refused(
              (said) &&
              (d_tests_text_is(_doc, _before)) );
 }
-
 
 /*
 d_tests_documents
@@ -209,7 +203,6 @@ void d_tests_documents(void)
     return;
 }
 
-
 /*
 d_tests_set_argument
   Tests the following:
@@ -280,7 +273,6 @@ void d_tests_set_argument(void)
     return;
 }
 
-
 /*
 d_tests_insert_argument
   Tests the following:
@@ -334,7 +326,6 @@ void d_tests_insert_argument(void)
     return;
 }
 
-
 /*
 d_tests_remove_argument
   Tests the following:
@@ -374,7 +365,6 @@ void d_tests_remove_argument(void)
 
     return;
 }
-
 
 /*
 d_tests_commands
@@ -435,7 +425,6 @@ void d_tests_commands(void)
 
     return;
 }
-
 
 /*
 d_tests_insert_commands
@@ -516,7 +505,6 @@ void d_tests_insert_commands(void)
     return;
 }
 
-
 /*
 d_tests_indent
   Tests the following:
@@ -552,7 +540,6 @@ void d_tests_indent(void)
 
     return;
 }
-
 
 /*
 d_tests_saving
@@ -626,7 +613,6 @@ void d_tests_saving(
 // THE FUZZ
 //==============================================================================
 
-
 // d_tests_fuzz
 //   struct: a run's random state and what it counted.
 struct dj_tests_fuzz
@@ -638,7 +624,6 @@ struct dj_tests_fuzz
     size_t        refused;
     size_t        failed;
 };
-
 
 /*
 d_tests_random
@@ -657,7 +642,6 @@ size_t d_tests_random(
                ? (size_t)((_fuzz->state >> 16) % (unsigned long)_limit)
                : 0u;
 }
-
 
 /*
 d_tests_one_change
@@ -757,7 +741,6 @@ bool d_tests_one_change(
                               strlen(text));
 }
 
-
 /*
 d_tests_same_outside
   Whether two readings agree on the commands outside a change, found here
@@ -853,7 +836,6 @@ bool d_tests_same_outside(
     return true;
 }
 
-
 /*
 d_tests_fuzz_holds
   Whether a change did what it says: kept, the text reads, the bytes
@@ -910,7 +892,6 @@ bool d_tests_fuzz_holds(
 
     return held;
 }
-
 
 /*
 d_tests_fuzz_file
@@ -969,7 +950,6 @@ void d_tests_fuzz_file(
     return;
 }
 
-
 /*
 d_tests_is_cmake
   Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
@@ -987,7 +967,6 @@ bool d_tests_is_cmake(
              ( (span > 9u) &&
                (strcmp(&_name[span - 9u], ".cmake.in") == 0) ) );
 }
-
 
 /*
 d_tests_fuzz_walk
@@ -1039,7 +1018,6 @@ void d_tests_fuzz_walk(
 
     return;
 }
-
 
 /*
 main

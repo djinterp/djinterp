@@ -375,6 +375,5 @@ bool tests_every_policy_yields_a_usable_state()
              the_shared_policy_too );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -87,7 +87,6 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/compress/compress.hpp"         // DCodecId
 #include "../test_options.hpp"  // DTest's packaging enums
 
-
 // the floor of what follows: output_packaging's C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -99,7 +98,6 @@ NS_TEST
 //==============================================================================
 // 1.  THE BRIDGE
 //==============================================================================
-
 
 // 1.1    to_pack_mode
 //------------------------------------------------------------------------------
@@ -442,10 +440,8 @@ emit_report_to_buffer(
                  sink);
 }
 
-
 NS_END  // test
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

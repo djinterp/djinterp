@@ -4,7 +4,6 @@
 * The C++ face of lookup.h: finding a record by a key whose position the record
 * declares, expressible as a typed compile-time scan or as a `dj_lookup_view`.
 *
-*
 * WHAT C++ ADDS, AND WHY IT IS NOT JUST A WRAPPER
 * ===============================================
 *   lookup.h has to compare keys through a widened carrier, because a runtime
@@ -23,7 +22,6 @@
 * contract - found, index, and ON A MISS THE INSERTION POINT rather than a
 * sentinel - so a caller written against one reads the same from the other.
 *
-*
 * THE COMPARATOR IS A TYPE, NOT A FLAG
 * ====================================
 *   D_LOOKUP_FLAG_CASE_INSENSITIVE exists in C because a comparator cannot be
@@ -33,7 +31,6 @@
 * fold is the one comparison the C side had to get right for determinacy -
 * std::tolower is locale-dependent, so a registry keyed on it answers
 * differently under different locales, and that reasoning is unchanged here.
-*
 *
 * SORTEDNESS IS STILL A CLAIM
 * ===========================
@@ -74,9 +71,7 @@
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, uint16_t,
                                                 // uint32_t, uint64_t
 
-
 NS_DJINTERP
-
 
 // I.     traits
 
@@ -135,7 +130,6 @@ struct is_lowerable_key
     static D_CONSTEXPR bool value = is_kv_scalar<Type>::value;
 };
 
-
 // II.    ordering tags and comparators
 
 // sorted_tag
@@ -190,7 +184,6 @@ struct DCiLess
 // old name, until 0.9.0-rc.1
 using ci_less = DCiLess;
 
-
 // III.   the result
 
 // DLookupResult
@@ -216,7 +209,6 @@ struct DLookupResult
 // old name, until 0.9.0-rc.1
 template<typename Record>
 using lookup_result = DLookupResult<Record>;
-
 
 // IV.    the compile-time view
 
@@ -441,7 +433,6 @@ DTypedView<Field> make_typed_view(
     return DTypedView<Field>(_records, Count);
 }
 
-
 // V.     the runtime view
 
 // DLookupView
@@ -547,7 +538,6 @@ public:
 // old name, until 0.9.0-rc.1
 using lookup_view = DLookupView;
 
-
 // VI.    lowering
 
 // lower_view
@@ -591,7 +581,6 @@ lower_view(
                           : 0u)));
 }
 
-
 // VII.   layout assertions
 
 static_assert((sizeof(DLookupView) == sizeof(::dj_lookup_view)),
@@ -607,10 +596,8 @@ static_assert((sizeof(DLookupResult<void>::index) ==
                sizeof(((::dj_lookup_result*)0)->index)),
               "lookup_result::index must match dj_lookup_result::index.");
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_LOOKUP_HPP

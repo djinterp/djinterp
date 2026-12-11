@@ -58,7 +58,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Refinement
 //------------------------------------------------------------------------------
 // Each step costs a residual, n rows of Dot2 over 2 n products, and a
@@ -86,6 +85,5 @@ TABLE OF CONTENTS
 #if (D_CFG_MATH_MATRIX_REFINE_STEPS < 1)
     #error "cfg_mat.h: D_CFG_MATH_MATRIX_REFINE_STEPS must be 1 or more"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_MAT_H

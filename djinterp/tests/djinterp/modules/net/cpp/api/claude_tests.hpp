@@ -43,5 +43,4 @@ tests_claude_spec();
 NS_END  // testing
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_NET_API_CLAUDE_TESTS_HPP

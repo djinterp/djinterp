@@ -120,10 +120,8 @@ make_kv(
                        static_cast<Value&&>(_v) );
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_KV_PAIR_HPP

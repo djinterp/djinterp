@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_transform_class
 //   the assembled snapshot, one representative per shape.
 bool tests_container_transform_class()
@@ -108,7 +107,6 @@ bool tests_container_transform_class()
     return _tx_ok;
 }
 
-
 // tests_transform_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
 //   variable support exactly as the header emits them.
@@ -147,7 +145,6 @@ bool tests_transform_variable_templates()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

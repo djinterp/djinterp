@@ -5311,6 +5311,7 @@ static const struct dj_tests_arg_config_settings TOML_BRACKET =
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // HELPERS
 //==============================================================================
@@ -6382,6 +6383,7 @@ d_tests_arg_config_written(
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 1.  VALUES
 //==============================================================================
@@ -6448,6 +6450,7 @@ d_tests_arg_config_values(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 2.  SECTIONS
 //==============================================================================
@@ -6512,6 +6515,7 @@ d_tests_arg_config_sections(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 3.  HEADERS
 //==============================================================================
@@ -6574,6 +6578,7 @@ d_tests_arg_config_headers(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 4.  A SECTION CHOSEN
@@ -6645,6 +6650,7 @@ d_tests_arg_config_chosen(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 5.  LAYERS
 //==============================================================================
@@ -6708,6 +6714,7 @@ d_tests_arg_config_layers(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 6.  NAMES
@@ -6793,6 +6800,7 @@ d_tests_arg_config_names(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 7.  MULTILINE STRINGS
@@ -6900,6 +6908,7 @@ d_tests_arg_config_multiline(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 8.  COMMENTS
@@ -7050,6 +7059,7 @@ d_tests_arg_config_comments(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 9.  ARRAYS
 //==============================================================================
@@ -7140,6 +7150,7 @@ d_tests_arg_config_arrays(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 10. ESCAPES
 //==============================================================================
@@ -7202,6 +7213,7 @@ d_tests_arg_config_escapes(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 11. DUPLICATES
@@ -7277,6 +7289,7 @@ d_tests_arg_config_duplicates(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 12. ODD LINES
@@ -7366,6 +7379,7 @@ d_tests_arg_config_odd_lines(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 13. DELIMITERS
 //==============================================================================
@@ -7441,6 +7455,7 @@ d_tests_arg_config_delimiters(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 14. BYTES
@@ -7522,6 +7537,7 @@ d_tests_arg_config_bytes(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 15. A SECTION ENTERED
 //==============================================================================
@@ -7573,6 +7589,7 @@ d_tests_arg_config_entered(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 16. SECTIONS AFTER SECTIONS
@@ -7633,6 +7650,7 @@ d_tests_arg_config_transitions(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 17. HEADERS AT THE EDGES
@@ -7700,6 +7718,7 @@ d_tests_arg_config_header_edges(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 18. MULTILINE STRINGS AT THE EDGES
 //==============================================================================
@@ -7749,6 +7768,7 @@ d_tests_arg_config_multiline_edges(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 19. QUOTES AT THE EDGES
@@ -7824,6 +7844,7 @@ d_tests_arg_config_quote_edges(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 20. ARRAYS AND LISTS AT THE EDGES
 //==============================================================================
@@ -7874,6 +7895,7 @@ d_tests_arg_config_list_edges(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 21. NAMES MERGED
 //==============================================================================
@@ -7921,6 +7943,7 @@ d_tests_arg_config_merges(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 22. DEPARTED READS
@@ -7984,6 +8007,7 @@ d_tests_arg_config_departed_reads(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 23. ITEMS
@@ -8139,6 +8163,7 @@ d_tests_arg_config_items(void)
              (held) &&
              (kept) );
 }
+
 
 //==============================================================================
 // 24. FILES FOR OPTIONS
@@ -8889,6 +8914,7 @@ d_tests_arg_config_file_options(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 25. FILE VALUES
 //==============================================================================
@@ -9377,6 +9403,7 @@ d_tests_arg_config_file_values(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 26. FILES FOR COMMANDS
@@ -10059,6 +10086,7 @@ d_tests_arg_config_file_commands(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 27. NAMES IN FILES
 //==============================================================================
@@ -10346,6 +10374,7 @@ d_tests_arg_config_file_names(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 28. CONFIGURABLE SUBCOMMANDS
@@ -10796,6 +10825,7 @@ d_tests_arg_config_file_subcommands(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 29. EXTRAS IN FILES
 //==============================================================================
@@ -11213,6 +11243,7 @@ d_tests_arg_config_file_extras(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 30. WHERE FILES COME FROM
 //==============================================================================
@@ -11470,6 +11501,7 @@ d_tests_arg_config_file_sources(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 31. FILES FROM THE ENVIRONMENT
 //==============================================================================
@@ -11669,6 +11701,7 @@ d_tests_arg_config_file_environment(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES, D_INTERNAL_ARG_PARSER_ENVIRONMENT
+
 
 //==============================================================================
 // 32. FILES FOR FLAG-LIKE OPTIONS
@@ -12131,6 +12164,7 @@ d_tests_arg_config_file_flags(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 33. OPTIONS LOOKED FOR
@@ -12693,6 +12727,7 @@ d_tests_arg_config_file_lookups(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 34. SECTION MARKS AND CALLBACKS
 //==============================================================================
@@ -12836,6 +12871,7 @@ d_tests_arg_config_file_marks(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 35. FILES NAMED
@@ -13327,6 +13363,7 @@ d_tests_arg_config_file_named(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 36. VARIABLES AND FILES
 //==============================================================================
@@ -13584,6 +13621,7 @@ d_tests_arg_config_file_variables(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES, D_INTERNAL_ARG_PARSER_ENVIRONMENT
 
+
 //==============================================================================
 // 37. FILES THAT CANNOT BE READ
 //==============================================================================
@@ -13767,6 +13805,7 @@ d_tests_arg_config_file_permissions(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 38. TEXT PARSED AS A FILE
@@ -14149,6 +14188,7 @@ d_tests_arg_config_streams(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 39. FILES READ AS TEXT
 //==============================================================================
@@ -14376,6 +14416,7 @@ d_tests_arg_config_text_mode(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 40. WRITING VALUES
@@ -14897,6 +14938,7 @@ d_tests_arg_config_write_basics(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 41. WRITING TEXT
 //==============================================================================
@@ -15121,6 +15163,7 @@ d_tests_arg_config_write_text(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 42. LONG VALUES
 //==============================================================================
@@ -15204,6 +15247,7 @@ d_tests_arg_config_write_long(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 43. LONG VALUES WITHOUT NEWLINES
@@ -15291,6 +15335,7 @@ d_tests_arg_config_write_longer(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 44. WRITING POLICIES
@@ -15493,6 +15538,7 @@ d_tests_arg_config_write_policies(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 45. WRITING SUBCOMMANDS
@@ -15767,6 +15813,7 @@ d_tests_arg_config_write_commands(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 46. WRITING GROUPS
 //==============================================================================
@@ -15979,6 +16026,7 @@ d_tests_arg_config_write_groups(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 47. WRITING IN OTHER FORMATS
 //==============================================================================
@@ -16156,6 +16204,7 @@ d_tests_arg_config_write_formats(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 48. A PREFIX
 //==============================================================================
@@ -16309,6 +16358,7 @@ d_tests_arg_config_write_prefix(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 49. VALUES AT THE EDGES
 //==============================================================================
@@ -16452,6 +16502,7 @@ d_tests_arg_config_write_values(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 50. QUOTING AT THE EDGES
 //==============================================================================
@@ -16529,6 +16580,7 @@ d_tests_arg_config_write_quoting(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 51. THE TRIPLE QUOTE IN LONG VALUES
@@ -16613,6 +16665,7 @@ d_tests_arg_config_write_triples(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 52. NAMES AT THE EDGES
@@ -16736,6 +16789,7 @@ d_tests_arg_config_write_names(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 53. FLAGS READ BACK
@@ -16867,6 +16921,7 @@ d_tests_arg_config_write_flags(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 54. VALUES REVERSED
 //==============================================================================
@@ -16950,6 +17005,7 @@ d_tests_arg_config_write_orders(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 55. SUMS CHECKED AGAIN
@@ -17093,6 +17149,7 @@ d_tests_arg_config_write_sums(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 56. JOINS AT THE EDGES
@@ -17291,6 +17348,7 @@ d_tests_arg_config_write_joins(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 57. DEFAULTS OF `{}`
@@ -17508,6 +17566,7 @@ d_tests_arg_config_write_defaults(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 58. GROUPS AND PREFIXES AT THE EDGES
@@ -17790,6 +17849,7 @@ d_tests_arg_config_write_layout(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 59. DEPARTED: MOVED OPTIONS
 //==============================================================================
@@ -17874,6 +17934,7 @@ d_tests_arg_config_departed_moved(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 60. FORMATS
@@ -18226,6 +18287,7 @@ d_tests_arg_config_formats(void)
     return held;
 }
 
+
 //==============================================================================
 // 61. BUILDING ITEMS
 //==============================================================================
@@ -18560,6 +18622,7 @@ d_tests_arg_config_building(void)
              (appended) &&
              (refused) );
 }
+
 
 //==============================================================================
 // 62. TABLES OF OPERATIONS
@@ -19260,6 +19323,7 @@ d_tests_arg_config_tables(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 63. READING FILES
 //==============================================================================
@@ -19518,6 +19582,7 @@ d_tests_arg_config_files(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 64. SINKS
@@ -19815,6 +19880,7 @@ d_tests_arg_config_sinks(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 65. CLI11'S OWN, CALLED DIRECTLY
 //==============================================================================
@@ -20065,6 +20131,7 @@ d_tests_arg_config_defaults(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 66. TEXT PARSED AS A FILE, GIVEN NOTHING
 //==============================================================================
@@ -20131,6 +20198,7 @@ d_tests_arg_config_stream_nulls(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 67. WITHOUT CONFIGURATION FILES
@@ -20278,6 +20346,7 @@ d_tests_arg_config_unbuilt(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+
 
 //==============================================================================
 // 68. THE SUITE

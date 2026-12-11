@@ -82,9 +82,7 @@ TABLE OF CONTENTS
 // 1.  DESC'S OWN BUILD
 //==============================================================================
 
-
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO
-
 
 // 1.1    Rings and the build
 //------------------------------------------------------------------------------
@@ -327,7 +325,6 @@ TABLE OF CONTENTS
 // 2.  THE KIT
 //==============================================================================
 
-
 // 2.1    Tests and words
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -387,7 +384,6 @@ TABLE OF CONTENTS
 //   macro: the "s" a count of a plain number takes: "" for 1, "s" else.
 #define D_DESC_MACRO_PLURAL(n)                                                 \
     D_IIF(D_DESC_MACRO_IS_ONE(n))("", "s")
-
 
 // 2.2    Sentences and names
 //------------------------------------------------------------------------------
@@ -608,6 +604,5 @@ TABLE OF CONTENTS
 #define D_INTERNAL_DESC_MACRO_REMARK_B_END
 
 #endif  // D_DESC_MACRO_KIT
-
 
 #endif  // DJINTERP_C_DESC_MACRO_H

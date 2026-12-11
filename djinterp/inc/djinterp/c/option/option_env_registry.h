@@ -94,7 +94,6 @@ D_EXTERN_C_BEGIN
 // 1.  THE REGISTRY
 //==============================================================================
 
-
 // 1.1    Storage
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -253,7 +252,6 @@ d_option_env_registry_target(
 //==============================================================================
 //   A full name is "djin.variable" or "djin.scope.variable" for a djin's
 // variable, and "variable" or "scope.variable" for one the root declares.
-
 
 // 2.1    Binding
 //------------------------------------------------------------------------------
@@ -506,9 +504,7 @@ d_option_env_registry_check(
     struct dj_option_result*       _result
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

@@ -169,7 +169,6 @@
     #define D_ENV_DETECTED_BUILD_DEBUG  1
 #endif  // TEST_SCENARIO_BSD_CLANG
 
-
 // =============================================================================
 // II. SPECIALIZED TEST SCENARIOS
 // =============================================================================
@@ -282,7 +281,6 @@
     #define D_ENV_DETECTED_BUILD_DEBUG  1
 #endif  // TEST_SCENARIO_MINIMAL
 
-
 // =============================================================================
 // III. SELECTIVE DETECTION TESTING
 // =============================================================================
@@ -324,7 +322,6 @@
     #define D_ENV_DETECTED_BUILD_DEBUG  1
 #endif  // TEST_SELECTIVE_COMPILER_ONLY
 
-
 // =============================================================================
 // IV. VALIDATION HELPERS
 // =============================================================================
@@ -362,6 +359,5 @@
         if (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_BUILD) \
             printf("    - Build\n"); \
     } while(0)
-
 
 #endif  // DJINTERP_TEST_ENV_CONFIG_

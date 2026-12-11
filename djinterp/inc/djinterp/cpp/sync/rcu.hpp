@@ -116,7 +116,6 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -133,14 +132,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  STANDARD LIBRARY DELEGATION
 //==============================================================================
-
 
 #if D_HAS_STD_RCU
 
@@ -171,7 +168,6 @@ NS_DJINTERP
 //==============================================================================
 // 2.  THE EPOCH COUNTER
 //==============================================================================
-
 
 // a global epoch tracker. Writers call advance() to move
 // to a new epoch after completing a modification.
@@ -256,7 +252,6 @@ private:
 // 3.  THE EPOCH GUARD
 //==============================================================================
 
-
 // an RAII critical section marker for epoch-based
 // reclamation. The reader records the current epoch
 // on construction and resets to inactive on destruction.
@@ -307,7 +302,6 @@ public:
             std::memory_order_release);
     }
 
-
 private:
     std::atomic<re_std::uint64_t>& m_local;
 };
@@ -316,7 +310,6 @@ private:
 //==============================================================================
 // 4.  THE EPOCH REGISTRY
 //==============================================================================
-
 
 // it tracks each reading thread's local epoch. A thread
 // that reads holds a slot, in which it records the
@@ -761,7 +754,6 @@ public:
      * reclaim.
      */
     re_std::uint64_t min_active_epoch() const noexcept;
-
 
     /**
      * @brief The slots in every chunk so far.
@@ -1376,7 +1368,6 @@ DEpochRegistry::fail_next_chunks_for_testing(
 // 5.  THE DEFERRED RECLAIMER
 //==============================================================================
 
-
 // it combines DEpochCounter + DEpochRegistry + retired list
 // into a single reclamation engine. Writers retire nodes
 // through this object; it handles epoch tracking and
@@ -1612,7 +1603,6 @@ private:
 //==============================================================================
 // 6.  THE RCU-PROTECTED VALUE
 //==============================================================================
-
 
 // a complete RCU-protected value with read / update /
 // snapshot operations. The canonical RCU pattern:
@@ -2002,10 +1992,8 @@ private:
 
 #endif  // !D_HAS_STD_RCU
 
-
 NS_END  // djinterp
 
 #endif  // C++11
-
 
 #endif  // DJINTERP_SYNC_RCU_HPP

@@ -72,7 +72,6 @@ VI.   REDUCTION        (fold)
       -----------------------
 */
 
-
 #ifndef DJINTERP_TEST_VALUE_LIST_TESTS_
 #define DJINTERP_TEST_VALUE_LIST_TESTS_ 1
 
@@ -90,7 +89,6 @@ VI.   REDUCTION        (fold)
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -103,7 +101,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -112,7 +109,6 @@ namespace dt = ::djinterp::test;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 // - a non-integral NTTP kind, for heterogeneity --------------------------
 
 enum class color
@@ -120,7 +116,6 @@ enum class color
     red   = 1,
     green = 2
 };
-
 
 // - unary carrier-callable leaves:  val_t<V> -> val_t<f(V)> --------------
 
@@ -184,7 +179,6 @@ struct DDeclOnlyOp
         val_t<_Value>
     );      // no definition, by design
 };
-
 
 // - binary carrier-callable leaves:  (acc, val_t<V>) -> acc --------------
 
@@ -266,7 +260,6 @@ struct DCountOp
     operator()(val_t<_Acc>, val_t<_Value>) const { return {}; }
 };
 
-
 // - negatives / look-alikes ----------------------------------------------
 
 // DFakeList: mimics the interface but is NOT a DValueList specialization -
@@ -288,7 +281,6 @@ struct DNotAList
     int x;
 };
 
-
 // - completeness probe ---------------------------------------------------
 
 // is_complete
@@ -308,7 +300,6 @@ template<typename _Type>
 struct is_complete<_Type, decltype(void(sizeof(_Type)))> : std::true_type
 {
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPERS  (C++20)                             ///
@@ -337,11 +328,8 @@ constexpr int which_list(_Type) { return 0; }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    THE SEQUENCE                                          ///
@@ -355,7 +343,6 @@ bool tests_value_list_duplicates();
 bool tests_value_list_type_identity();
 bool tests_value_list_tier_gate();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   DETECTION                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -367,7 +354,6 @@ bool tests_is_value_list_cvref();
 bool tests_is_value_list_v_agrees();
 bool tests_concept_value_list();
 bool tests_concept_value_list_gating();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  SIZE + ACCESS                                         ///
@@ -384,7 +370,6 @@ bool tests_at_returns_carrier();
 bool tests_at_feeds_the_carrier_pipeline();
 bool tests_traits_require_an_unqualified_list();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   GROWTH                                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -400,7 +385,6 @@ bool tests_concat_variadic();
 bool tests_concat_empty_lists();
 bool tests_concat_monoid_laws();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    TRANSFORMATION                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -413,7 +397,6 @@ bool tests_transform_changes_value_type();
 bool tests_transform_unevaluated_probe();
 bool tests_transform_heterogeneous();
 bool tests_transform_preserves_length();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   REDUCTION                                             ///
@@ -428,7 +411,6 @@ bool tests_fold_reverses_with_prepend();
 bool tests_fold_deep();
 bool tests_fold_seed_may_be_a_plain_value();
 bool tests_fold_and_transform_compose();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -695,9 +677,7 @@ value_list_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_VALUE_LIST_TESTS_

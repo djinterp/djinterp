@@ -448,7 +448,6 @@ template<typename    Type,
          typename... Options>
 using static_table = DStaticTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
 
-
 // ---------------------------------------------------------------------------
 // axis conformance - the framework's own structural classifiers must agree
 // with the axis positions declared above (checked on a representative
@@ -566,9 +565,7 @@ D_NODISCARD constexpr bool operator!=(
     return !(_a == _b);
 }
 
-
 NS_END  // djinterp
-
 
 // ---------------------------------------------------------------------------
 // RowType (axis-typed / column-typed relational) extension - NOT built here.

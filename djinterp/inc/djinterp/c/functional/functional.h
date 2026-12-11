@@ -188,7 +188,6 @@ TABLE OF CONTENTS
 // 1.  FUNCTIONAL
 //==============================================================================
 
-
 // 1.1    Type-inferred operation macros (no context)
 //------------------------------------------------------------------------------
 //   wrappers that eliminate sizeof(type) and NULL context boilerplate from the

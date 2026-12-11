@@ -21,9 +21,9 @@
 // djinterp
 #include "test_pack_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_report_none
 //   pack == none copies the report through unchanged.
@@ -181,7 +181,6 @@ bool tests_report_archive_failure()
     dj::reset_format_hooks();
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

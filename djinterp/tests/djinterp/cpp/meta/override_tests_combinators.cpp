@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_override_with_on_both
   DWithOnBoth: replace the overlap hook, inherit the other two.
@@ -368,7 +367,6 @@ bool tests_override_combinator_equivalences()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

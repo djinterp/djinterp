@@ -181,14 +181,12 @@ TABLE OF CONTENTS
 
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  DECLARATIONS
 //==============================================================================
-
 
 // 1.1    Variables
 //------------------------------------------------------------------------------
@@ -681,7 +679,6 @@ extern const struct dj_option_env_name d_option_env_true[1];
 // 2.  FRAMES
 //==============================================================================
 
-
 // 2.1    The frame
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -1078,7 +1075,6 @@ d_option_env_source_name(
     int32_t _source
 );
 
-
 // 2.5    A module's own djin
 //------------------------------------------------------------------------------
 //   A module with settings of its own makes its djin from two tables
@@ -1284,7 +1280,6 @@ d_option_env_source_name(
 // accept, POLICY_REJECTED for a value ruled but not built, CAPACITY and
 // VALUE_CAPACITY for a frame out of bindings, BUFFER_TOO_SMALL for one out of
 // arena.
-
 
 // 3.1    Finding
 //------------------------------------------------------------------------------
@@ -2307,9 +2302,7 @@ d_option_env_cached(
     struct dj_option_env_cache* _cache
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

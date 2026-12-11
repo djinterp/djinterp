@@ -50,7 +50,6 @@ TABLE OF CONTENTS
     #include <cstdlib>  // std::abort, a failed access's only outcome
 #endif
 
-
 namespace re_std
 {
 
@@ -83,7 +82,6 @@ public:
 
 #endif  // RE_STD_HAS_EXCEPTIONS
 
-
 namespace internal
 {
 
@@ -104,11 +102,8 @@ namespace internal
 
 }  // internal
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_BAD_VARIANT_ACCESS_HPP

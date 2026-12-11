@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_timer_elapsed_ms
   Verifies elapsed_ms() is elapsed() in milliseconds.
@@ -42,7 +41,6 @@ bool tests_test_timer_elapsed_ms()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

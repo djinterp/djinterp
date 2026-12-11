@@ -103,7 +103,6 @@ NS_TEST
 // name to be a member of djinterp::test. These declarations make it one
 // without making a second definition.
 
-
 // 1.1    Comparing a format's block
 //------------------------------------------------------------------------------
 using ::djinterp::zip_options_equal;
@@ -134,7 +133,6 @@ using ::djinterp::level_options;
 using ::djinterp::codec_level_options;
 using ::djinterp::zip_method_options;
 using ::djinterp::zip_encrypted_options;
-
 
 NS_END  // test
 NS_END  // djinterp

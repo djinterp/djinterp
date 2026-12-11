@@ -39,6 +39,7 @@
 #include "equality_comparable.hpp"
 #include "boolean_testable.hpp"
 
+
 namespace re_std
 {
 

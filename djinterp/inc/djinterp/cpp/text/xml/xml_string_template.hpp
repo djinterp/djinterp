@@ -46,7 +46,6 @@
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XML STRING TEMPLATE FACADE                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -67,7 +66,6 @@ public:
     using base_type::base_type;
 };
 
-
 // DXmlStringTemplate
 //   class: thin facade over
 // `DMarkupStringTemplate<DXmlEscapePolicy>`. Inherits every
@@ -82,7 +80,6 @@ public:
 
     using base_type::base_type;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XML-FLAVOURED ALIASES                                    ///
@@ -107,7 +104,6 @@ using DXmlStringTemplateSyntaxCurlyDollar =
 using DXmlStringTemplateSyntaxXmlPi       =
     DMarkupStringTemplateSyntaxXmlPi;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                FACTORY HELPERS                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -125,7 +121,6 @@ DXmlStringTemplate make_xml_string_template(
     return DXmlStringTemplate(_source, _syntax_tag);
 }
 
-
 // make_shared_xml_string_template
 //   function: factory that returns a shared_ptr-wrapped XML
 // template, ready to be registered as a partial.
@@ -138,7 +133,6 @@ std::shared_ptr<DXmlStringTemplate> make_shared_xml_string_template(
 {
     return std::make_shared<DXmlStringTemplate>(_source, _syntax_tag);
 }
-
 
 NS_END  // djinterp
 

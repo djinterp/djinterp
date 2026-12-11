@@ -137,8 +137,6 @@ d_desc_calc_value(
     struct dj_desc_number*     _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_CALC_H

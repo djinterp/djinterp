@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_ref_view()
 {
     bool verdict = true;
@@ -53,7 +52,6 @@ bool test_ref_view()
     return verdict;
 }
 
-
 bool test_owning_view()
 {
     bool verdict = true;
@@ -69,7 +67,6 @@ bool test_owning_view()
 
     return verdict;
 }
-
 
 bool test_iterator_pair_view()
 {
@@ -99,7 +96,6 @@ bool test_iterator_pair_view()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -12,9 +12,9 @@
 // std
 #include <cstring>  // std::memset
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_report_runner_module_banner_text

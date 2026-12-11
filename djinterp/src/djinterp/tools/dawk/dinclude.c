@@ -57,7 +57,6 @@ void d_internal_cell(
     return;
 }
 
-
 /*
 d_internal_row
   Parses one include line into its cells.  Returns false when the line does
@@ -148,7 +147,6 @@ bool d_internal_row(
 
     return true;
 }
-
 
 uint32_t d_include_build(
     struct dj_node_tree* _tree,

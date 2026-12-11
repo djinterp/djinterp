@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_static_storage
 //   is_static_storage_container, as container_storage_traits.hpp classifies:
 // inline cells (a bounded C array, a member extent, a tuple_size), and no
@@ -54,7 +53,6 @@ bool tests_is_static_storage()
 
     return _ct_ok;
 }
-
 
 // tests_is_dynamic_storage
 //   is_dynamic_storage_container: an allocator_type or a reserve(n) - cells
@@ -84,7 +82,6 @@ bool tests_is_dynamic_storage()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

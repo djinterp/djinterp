@@ -18,8 +18,8 @@
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // dj_color_rgb
 #include "../../../../../inc/djinterp/c/util/color/color_lab.h"  // dj_color_lab
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 struct dj_color_rgb
 d_color_rgb_adjust_saturation(

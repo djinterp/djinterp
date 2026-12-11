@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 // a module reads its configuration, it does not derive it (the localization
 // rule of docs/djinterp/config/dconfig_readme.html).
 
-
 // 1.1
 // dj_merge_conflict_flag
 //   enum: how a merge resolves a key that already exists in the destination

@@ -22,7 +22,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -78,7 +77,6 @@ allocate_shared_for_overwrite(const Alloc& _alloc)
 
     return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
 }
-
 
 // allocate_shared_for_overwrite<T[]>(alloc, _n)  -  array form
 template<typename T, typename Alloc>
@@ -139,7 +137,6 @@ allocate_shared_for_overwrite(const Alloc& _alloc, std::size_t _n)
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // allocate_shared_for_overwrite<T[_N]>(alloc)  -  bounded array
 template<typename T, typename Alloc>
 typename enable_if
@@ -188,7 +185,6 @@ allocate_shared_for_overwrite(const Alloc& _alloc)
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

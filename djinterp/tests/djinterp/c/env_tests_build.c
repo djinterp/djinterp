@@ -259,7 +259,6 @@ bool d_tests_env_build_config_consistency(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * BUILD DETECTION LOGIC TESTS
 ******************************************************************************/
@@ -302,7 +301,6 @@ bool d_tests_env_build_detection_logic(
     #ifndef NDEBUG
         debug_indicator_count++;
     #endif
-
 
     // test detection logic
     if (debug_indicator_count > 0)
@@ -351,7 +349,6 @@ bool d_tests_env_build_detection_logic(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * BUILD TYPE STRING TESTS
 ******************************************************************************/
@@ -388,7 +385,6 @@ bool d_tests_env_build_type_string(
         {
             str_len++;
         }
-
 
         // verify string is either "Debug" or "Release"
         #ifdef D_ENV_BUILD_DEBUG
@@ -445,7 +441,6 @@ bool d_tests_env_build_type_string(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * CONDITIONAL COMPILATION TESTS
 ******************************************************************************/
@@ -486,7 +481,6 @@ bool d_tests_env_build_conditional_compilation(
     #ifdef D_ENV_BUILD_RELEASE
         release_code_compiled = 1;
     #endif
-
 
     // verify exactly one is compiled
     if (!D_TEST_CHECK_MSG(_suite,
@@ -536,7 +530,6 @@ bool d_tests_env_build_conditional_compilation(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * BUILD CONFIGURATION USAGE TESTS
@@ -646,7 +639,6 @@ bool d_tests_env_build_usage_examples(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE AGGREGATOR

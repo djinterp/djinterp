@@ -127,7 +127,6 @@ NS_TEST
 // default arguments are declared, and is named below only to spell
 // DBasicTest's arguments, for which an incomplete DBasicMetadata<> is enough.
 
-
 // 1.1    DTestObject
 //------------------------------------------------------------------------------
 // DTestObject
@@ -161,7 +160,6 @@ using DBasicTest = DTestObject<re_std::uint8_t, DTestMetadata>;
 //
 //   Each tag's name comes from test_event_names.h, the table C's alphabet
 // reads too, so C and C++ print, bind and hash one name ("test.test_failed").
-
 
 // 2.1    The session
 //------------------------------------------------------------------------------
@@ -271,7 +269,6 @@ D_EVENT(DOnCheckFailed,
         const char*,
         int);
 
-
 NS_END  // test
 NS_END  // djinterp
 
@@ -293,7 +290,6 @@ NS_END  // djinterp
 // literal of dotted lower-case words ("myproj.flaky_retry"). The name is the
 // event's identity and the source of its key, so renaming the type keeps the
 // event.
-
 
 // 3.1    D_TEST_EVENT
 //------------------------------------------------------------------------------

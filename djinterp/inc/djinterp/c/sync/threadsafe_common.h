@@ -53,13 +53,13 @@ TABLE OF CONTENTS
 #include "./datomic.h"  // dj_atomic_flag, D_MEMORY_ORDER_*
 #include "./dmutex.h"   // D_MUTEX_SUCCESS, D_MUTEX_BUSY
 
+
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  THREAD-SAFETY LEVELS
 //==============================================================================
-
 
 // dj_thread_safety_levels
 //   enum: how much synchronization a container gives, as lock_policy.hpp's
@@ -81,7 +81,6 @@ enum dj_thread_safety_levels
 // the lightest mutex there is: one atomic flag, taken with acquire and given
 // back with release. It suits a critical section of a few instructions,
 // where a full mutex's wait queue would cost more than the work.
-
 
 // 2.1    The type
 //------------------------------------------------------------------------------
@@ -191,7 +190,6 @@ d_spinlock_unlock(
 
     return;
 }
-
 
 D_EXTERN_C_END
 

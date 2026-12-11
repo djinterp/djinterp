@@ -83,7 +83,6 @@ NS_TESTING
 #define D_FT_CHECK_NEAR(_a, _b)                                               \
     D_FT_CHECK(::djinterp::testing::approx_eq((_a), (_b)))
 
-
 // =============================================================================
 //  2.  HELPERS
 // =============================================================================
@@ -115,7 +114,6 @@ uint16_t weight_of(
 {
     return static_cast<uint16_t>(_w);
 }
-
 
 // =============================================================================
 //  3.  PROBE COLOR TYPES
@@ -160,7 +158,6 @@ struct wide_color
     }
 };
 
-
 // =============================================================================
 //  4.  FONT ALIASES  (the feature lattice under test)
 // =============================================================================
@@ -199,7 +196,6 @@ using full_font        = DFont<ff_all,              probe_color>;
 using minimal_rich_font =
     DFont<ff_underline | ff_small_caps | ff_line_height
        | ff_color | ff_opentype_features, probe_color>;
-
 
 // =============================================================================
 //  5.  DUCK-TYPED PROBES  (structural detection, no inheritance)
@@ -341,7 +337,6 @@ struct duck_not_a_font
     int  unrelated = 0;
 };
 
-
 // =============================================================================
 //  6.  COMPILE-TIME SWEEP HELPERS
 // =============================================================================
@@ -405,7 +400,6 @@ bool traits_track_the_flags() noexcept
         && (has_font_script_hint_v<f>     == has_ff(_Feat, ff_script_hint))
         && (has_font_backend_handles_v<f> == has_ff(_Feat, ff_backend_handles));
 }
-
 
 // =============================================================================
 //  7.  SFINAE DISPATCH PROBES  (section 10's enable_if_* helpers)
@@ -584,7 +578,6 @@ int probe_rich() noexcept
     return probe_rich_impl<_Type>(0);
 }
 
-
 // =============================================================================
 //  8.  CONCEPT DISPATCH PROBES  (section 11; C++20 face only)
 // =============================================================================
@@ -631,7 +624,6 @@ bool concept_conjunction_probe() noexcept
 }
 
 #endif  // __cpp_concepts >= 201907L
-
 
 // =============================================================================
 //  9.  TEST DECLARATIONS
@@ -936,12 +928,9 @@ bool tests_concept_constrained_overload_is_preferred();
 bool tests_concept_conjunction_in_a_requires_clause();
 bool tests_concepts_reject_non_fonts();
 
-
 NS_END  // testing
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_TEXT_FONT_TESTS_

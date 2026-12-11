@@ -6,7 +6,6 @@
 * ruled again on 2026.11.04: keep the engine, test it): correct calls, sizes 0
 * and 1, %[ sets, a size too small, and the size_t size on 32- and 64-bit.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -55,7 +54,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The checked scanf engine
 //------------------------------------------------------------------------------
 bool d_tests_dio_sscanf_s_correct(void);
@@ -78,7 +76,6 @@ bool d_tests_dio_fscanf_s_stream(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -150,7 +147,6 @@ d_tests_dio_spec(void)
 // adding the spec.
 bool d_tests_dio_run_all(struct dj_test_suite* _suite);
 
-
 #endif  // DTEST_SPEC_MODE
 
 
@@ -193,7 +189,6 @@ bool d_tests_dio_formatted_input_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * II. FORMATTED OUTPUT FUNCTION TESTS
  *****************************************************************************/
@@ -218,7 +213,6 @@ bool d_tests_dio_formatted_output_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * III. CHARACTER AND STRING I/O FUNCTION TESTS
  *****************************************************************************/
@@ -239,7 +233,6 @@ bool d_tests_dio_char_string_io_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IV. LARGE FILE STREAM POSITIONING FUNCTION TESTS
  *****************************************************************************/
@@ -251,7 +244,6 @@ bool d_tests_dio_rewind(
 bool d_tests_dio_file_positioning_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * V. ERROR HANDLING FUNCTION TESTS
@@ -277,7 +269,6 @@ bool d_tests_dio_error_handling_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MODULE-LEVEL AGGREGATION
  *****************************************************************************/
@@ -287,8 +278,6 @@ bool d_tests_dio_run_all(
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_DIO_TESTS_H

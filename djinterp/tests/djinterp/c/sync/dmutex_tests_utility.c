@@ -54,7 +54,6 @@ bool d_tests_hardware_concurrency(
     return result;
 }
 
-
 /*
 d_tests_backend
   Tests which threads dmutex.h takes.
@@ -111,7 +110,6 @@ bool d_tests_backend(
 
     return result;
 }
-
 
 /*
 d_tests_utility_all

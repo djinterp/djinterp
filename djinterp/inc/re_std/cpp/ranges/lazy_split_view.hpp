@@ -67,7 +67,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   LAZY_SPLIT_VIEW
 // ===========================================================================
@@ -83,18 +82,15 @@ public:
     typedef View   base_view;
     typedef Delim  delimiter_type;
 
-
 private:
     View   m_base;
     Delim  m_delim;
-
 
 public:
     class outer_iterator;
     class inner_view;
     class inner_iterator;
     class inner_sentinel;
-
 
     // =======================================================
     // I.A   OUTER_ITERATOR
@@ -115,7 +111,6 @@ public:
         typedef inner_view                                      reference;
         typedef void                                            pointer;
 
-
     private:
         friend class inner_iterator;
         friend class inner_sentinel;
@@ -125,7 +120,6 @@ public:
         sentinel_t<View>           m_base_end;
         bool                        m_trailing;
         lazy_split_view const*      m_parent;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -147,14 +141,12 @@ public:
               m_parent(_parent)
         {}
 
-
         RE_STD_CONSTEXPR bool
         trailing() const
         RE_STD_NOEXCEPT
         {
             return m_trailing;
         }
-
 
         // operator* — yields an inner_view sharing state with this
         // outer iterator (via pointer-back).
@@ -170,7 +162,6 @@ public:
             // iterator_t<V> within is mutable).
             return inner_view(const_cast<outer_iterator*>(this));
         }
-
 
         // operator++ — scans the underlying iterator forward to
         // either the next delimiter (then steps past) or to base_end.
@@ -222,7 +213,6 @@ public:
             return tmp;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             outer_iterator const& _rhs
@@ -242,7 +232,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   OUTER_SENTINEL
     // =======================================================
@@ -253,7 +242,6 @@ public:
         RE_STD_CONSTEXPR
         outer_sentinel()
         {}
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -292,7 +280,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.C   INNER_ITERATOR + INNER_SENTINEL
     // =======================================================
@@ -318,10 +305,8 @@ public:
                               iterator_t<View>
                           >::pointer                            pointer;
 
-
     private:
         outer_iterator*  m_outer;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -336,7 +321,6 @@ public:
             : m_outer(_outer)
         {}
 
-
         // at_end
         //   function: tested by the sentinel. True when the outer's
         // underlying iterator has hit base_end OR is sitting on a
@@ -348,13 +332,11 @@ public:
                 || (*(m_outer->m_current) == m_outer->m_parent->m_delim);
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *(m_outer->m_current);
         }
-
 
         inner_iterator&
         operator++()
@@ -370,7 +352,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         RE_STD_CONSTEXPR bool
         operator==(
@@ -389,14 +370,12 @@ public:
         }
     };
 
-
     class inner_sentinel
     {
     public:
         RE_STD_CONSTEXPR
         inner_sentinel()
         {}
-
 
         friend bool
         operator==(
@@ -435,7 +414,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.D   INNER_VIEW
     // =======================================================
@@ -463,7 +441,6 @@ public:
             : m_outer(_outer)
         {}
 
-
         RE_STD_CONSTEXPR inner_iterator
         begin() const
         {
@@ -476,7 +453,6 @@ public:
             return inner_sentinel();
         }
     };
-
 
 public:
     // default ctor
@@ -496,7 +472,6 @@ public:
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -509,7 +484,6 @@ public:
     {
         return m_delim;
     }
-
 
     // begin / end
     //   function: non-const accessors only — the view's
@@ -531,7 +505,6 @@ public:
         return outer_sentinel();
     }
 };
-
 
 // ===========================================================================
 // II.  LAZY_SPLIT_CLOSURE (bound form for pipe syntax)
@@ -574,7 +547,6 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::LAZY_SPLIT
 // ===========================================================================
@@ -614,11 +586,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_LAZY_SPLIT_VIEW_HPP

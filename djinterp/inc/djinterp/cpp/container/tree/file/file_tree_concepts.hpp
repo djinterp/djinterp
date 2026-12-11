@@ -55,10 +55,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "./file_tree_traits.hpp"
 
-
 NS_DJINTERP
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+
 
 //==============================================================================
 // 1.  CORE STRUCTURAL CONCEPTS
@@ -238,7 +238,6 @@ concept classified_file_entry_carrying_tree =
     DFileTreeClass<Type>::carries_file_entry;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_END  // djinterp
 

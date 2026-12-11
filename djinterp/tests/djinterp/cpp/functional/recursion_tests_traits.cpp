@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_recursive_traits_mu
   The mu<F> fold-side instance is well-formed.
@@ -47,7 +46,6 @@ bool tests_recursive_traits_mu()
     return true;
 }
 
-
 /*
 tests_recursive_traits_project
   project peels exactly one layer, equal to out().
@@ -72,7 +70,6 @@ bool tests_recursive_traits_project()
     return ok;
 }
 
-
 /*
 tests_corecursive_traits_mu
   The mu<F> build-side instance is well-formed.
@@ -95,7 +92,6 @@ bool tests_corecursive_traits_mu()
     return true;
 }
 
-
 /*
 tests_corecursive_traits_embed
   embed builds exactly one layer, invertible by out().
@@ -117,7 +113,6 @@ bool tests_corecursive_traits_embed()
 
     return ok;
 }
-
 
 /*
 tests_traits_roundtrip
@@ -145,7 +140,6 @@ bool tests_traits_roundtrip()
 
     return ok;
 }
-
 
 /*
 tests_is_recursive
@@ -181,7 +175,6 @@ bool tests_is_recursive()
     return ok;
 }
 
-
 /*
 tests_is_corecursive
   is_corecursive recognises build-side carriers and rejects the rest.
@@ -216,7 +209,6 @@ bool tests_is_corecursive()
 
     return ok;
 }
-
 
 /*
 tests_custom_carrier_registration
@@ -262,7 +254,6 @@ bool tests_custom_carrier_registration()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

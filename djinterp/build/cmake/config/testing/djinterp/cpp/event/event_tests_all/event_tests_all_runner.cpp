@@ -56,6 +56,7 @@
 * This file is only the union and the entry point.  To run one suite alone, use
 * that suite's own runner.
 *
+*
 * path:      /build/cmake/config/testing/djinterp/cpp/event/event_tests_all/event_tests_all_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.01
@@ -73,6 +74,7 @@
 #include "../../../../../../../../tests/djinterp/cpp/event/event_table_tests.hpp"
 #include "../../../../../../../../tests/djinterp/cpp/event/event_registry_tests.hpp"
 #include "../../../../../../../../tests/djinterp/cpp/event/event_dispatcher_tests.hpp"
+
 
 int main()
 {

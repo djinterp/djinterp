@@ -62,7 +62,6 @@
 //   macro: parenthesized content for D_UNPACK testing.
 #define D_TEST_PARENTHESIZED (a, b, c)
 
-
 /******************************************************************************
  * TOKEN PASTING TESTS (D_CONCAT, D_INTERNAL_CONCAT_HELPER)
  *****************************************************************************/
@@ -157,7 +156,6 @@ bool d_tests_dmacro_concat_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_concat_with_macros
   Tests token concatenation with macro arguments.
@@ -237,7 +235,6 @@ bool d_tests_dmacro_concat_with_macros(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_concat_edge_cases
@@ -328,7 +325,6 @@ bool d_tests_dmacro_concat_edge_cases(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * STRINGIFICATION TESTS (D_STRINGIFY, D_TOSTR)
@@ -426,7 +422,6 @@ bool d_tests_dmacro_stringify_basic(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_stringify_vs_tostr
@@ -534,7 +529,6 @@ bool d_tests_dmacro_stringify_vs_tostr(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_stringify_edge_cases
   Tests edge cases for stringification macros.
@@ -615,7 +609,6 @@ bool d_tests_dmacro_stringify_edge_cases(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * EXPANSION CONTROL TESTS (D_EXPAND, D_EMPTY, D_DEFER, D_OBSTRUCT, D_UNPACK)
@@ -701,7 +694,6 @@ bool d_tests_dmacro_expand_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_empty_macro
   Tests the D_EMPTY macro functionality.
@@ -778,7 +770,6 @@ bool d_tests_dmacro_empty_macro(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_defer_macro
   Tests the D_DEFER macro functionality.
@@ -841,7 +832,6 @@ bool d_tests_dmacro_defer_macro(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_obstruct_macro
   Tests the D_OBSTRUCT macro functionality.
@@ -900,7 +890,6 @@ bool d_tests_dmacro_obstruct_macro(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_unpack_basic
@@ -1011,7 +1000,6 @@ bool d_tests_dmacro_unpack_basic(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_unpack_nested
@@ -1151,7 +1139,6 @@ bool d_tests_dmacro_unpack_nested(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * TOKEN MANIPULATION MODULE AGGREGATOR

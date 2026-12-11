@@ -127,7 +127,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    The parts
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -168,7 +167,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_ECHO
     #define D_CFG_DESC_ECHO 1
 #endif  // D_CFG_DESC_ECHO
-
 
 // 1.2    Bounds
 //------------------------------------------------------------------------------
@@ -378,7 +376,6 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_PARSERS 4
 #endif  // D_CFG_DESC_PARSERS
 
-
 // 1.3    The width
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -389,7 +386,6 @@ TABLE OF CONTENTS
 // languages' data decide: desc_layout.h, generated from them, sets it
 // (D_DESC_FEATURE_BITS_NEEDED), and refuses a build that sets it narrower,
 // or 64 where the build has no uint64_t. A width is a knob only (L10 A).
-
 
 // 1.4    The style's defaults
 //------------------------------------------------------------------------------
@@ -486,7 +482,6 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_SUMS 0
 #endif  // D_CFG_DESC_STYLE_SUMS
 
-
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
@@ -534,7 +529,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_TIE_TEXT
     #define D_CFG_DESC_TIE_TEXT 256
 #endif  // D_CFG_DESC_TIE_TEXT
-
 
 // 1.6    The tree
 //------------------------------------------------------------------------------
@@ -678,6 +672,5 @@ TABLE OF CONTENTS
 #if (D_CFG_DESC_TREE_TEXT < 16) || (D_CFG_DESC_TREE_TEXT > 65535)
     #error "D_CFG_DESC_TREE_TEXT must be 16 to 65535"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H

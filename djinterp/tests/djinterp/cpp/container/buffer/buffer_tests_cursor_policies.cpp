@@ -140,7 +140,6 @@ bool tests_write_only_cursor_policy()
     return ok;
 }
 
-
 /*
 tests_dual_cursor_policy
   Covers the dual_cursor_policy struct.
@@ -384,7 +383,6 @@ bool tests_dual_cursor_policy()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

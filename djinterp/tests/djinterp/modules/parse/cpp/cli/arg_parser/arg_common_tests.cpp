@@ -43,6 +43,7 @@ using cli::testing::escape;
 using cli::testing::number;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -201,6 +202,7 @@ const char BUFFERS[] =
 const char SINKS[] =
     "text=[<abc>] stream=[xy] statuses: OK OK OK FileError\n";
 
+
 //==============================================================================
 // 1.  CASES
 //==============================================================================
@@ -255,6 +257,7 @@ const std::size_t EXIT_CODES_COUNT =
     sizeof(EXIT_CODES_STEPS) / sizeof(EXIT_CODES_STEPS[0]);
 
 }  // namespace
+
 
 //==============================================================================
 // 2.  THE MODULE'S OWN
@@ -1367,6 +1370,7 @@ const std::size_t SINKS_COUNT = sizeof(SINKS_STEPS) / sizeof(SINKS_STEPS[0]);
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  CLI11'S VOCABULARY
 //==============================================================================
@@ -1398,6 +1402,7 @@ bool d_tests_arg_cpp_common_vocabulary()
                       VOCABULARY_COUNT,
                       VOCABULARY);
 }
+
 
 //==============================================================================
 // 4.  STATUSES
@@ -1438,6 +1443,7 @@ bool d_tests_arg_cpp_common_statuses_cpp11()
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 5.  TEXT AND PARAMETERS
@@ -1494,6 +1500,7 @@ bool d_tests_arg_cpp_common_c_string()
                       C_STRING_COUNT,
                       C_STRING);
 }
+
 
 //==============================================================================
 // 6.  REPORTS, LISTS AND BUFFERS
@@ -1560,6 +1567,7 @@ bool d_tests_arg_cpp_common_sinks()
                       SINKS_COUNT,
                       SINKS);
 }
+
 
 //==============================================================================
 // 7.  THE SUITE

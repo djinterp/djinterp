@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"     // framework root
 #include "./metadata_traits.hpp"  // the _t aliases, trait_detect_pack_sink
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -242,11 +241,9 @@ using djinterp::metadata_type_t;
 //   type: djinterp::metadata_container_type_t, named here.
 using djinterp::metadata_container_type_t;
 
-
 }  // namespace concepts
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

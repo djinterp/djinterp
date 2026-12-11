@@ -100,6 +100,7 @@ TABLE OF CONTENTS
 #include "../c/djinterp.h"  // framework root
 #include "../env/env.h"     // D_ENV_LANG_*, read by the floor and the kit
 
+
 //   THE LANGUAGE FLOOR is C++98 (decision 3.6, with levels above it): this
 // header and everything it includes compile at every level from ISO strict
 // C++98 (-DD_CFG_ENV_ISO_STRICT=1) to C++23, and include no standard C++
@@ -119,7 +120,6 @@ TABLE OF CONTENTS
 #include "../config/cfg_qualifiers.h"     // qualifier configuration
 #include "../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
-
 // 1.  C++ KEYWORDS & NAMESPACE MACROS and 2.  QUALIFIER SUPPORT live in
 // djinterp_cpp.h, which C headers can include too: no C header includes C++.
 #include "../c/djinterp_cpp.h"  // the keywords, namespaces and qualifiers
@@ -133,7 +133,6 @@ TABLE OF CONTENTS
 // live in core/meta/type_utility.hpp (decision 4.4); the root keeps the macro
 // kit and the namespace vocabulary.
 
-
 NS_DJINTERP
 
 // 3.1    Framework aliases
@@ -146,9 +145,7 @@ NS_DJINTERP
 // it adds no name to the global namespace.
 namespace functional = ::djinterp;
 
-
 NS_END  // djinterp
-
 
 //   TRANSITIONAL. Every unit that uses the type utilities reached them
 // through this header until they moved, so the root still includes their new
@@ -157,6 +154,5 @@ NS_END  // djinterp
 // includes core/meta/type_utility.hpp itself, this include goes, and the root
 // no longer depends on core/ at all (results_root.md lists the units).
 #include "./meta/type_utility.hpp"  // void_t, clean, resolve_self, ...
-
 
 #endif  // DJINTERP_CPP

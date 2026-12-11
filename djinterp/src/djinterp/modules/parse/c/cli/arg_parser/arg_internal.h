@@ -245,7 +245,6 @@ TABLE OF CONTENTS
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
                                                                 // uintmax_t
 
-
 // linkage: declared inside the C linkage block so that a C++ test unit
 // links against the C definitions.
 D_EXTERN_C_BEGIN
@@ -257,7 +256,6 @@ D_EXTERN_C_BEGIN
 // ASCII only, whatever the locale: the parser's syntax is ASCII, and
 // <ctype.h> answers by the locale, so `isspace` may accept a byte of a UTF-8
 // sequence.
-
 
 // 1.1    Classification
 //------------------------------------------------------------------------------
@@ -412,7 +410,6 @@ d_arg_internal_valid_later_char(
 //==============================================================================
 // 2.  TEXT
 //==============================================================================
-
 
 // 2.1    Spans
 //------------------------------------------------------------------------------
@@ -659,7 +656,6 @@ d_arg_internal_vformat(
 //==============================================================================
 // 3.  NUMBERS
 //==============================================================================
-
 
 // 3.1    Integers
 //------------------------------------------------------------------------------
@@ -1086,7 +1082,6 @@ d_arg_internal_number_write(
 // 4.  STORAGE
 //==============================================================================
 
-
 // 4.1    Scratch objects
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1168,7 +1163,6 @@ d_arg_internal_grow(
 //==============================================================================
 // CLI11's string escapes, which its EscapedString validator and its
 // configuration files share; defined in arg_escape.c.
-
 
 // 5.1    Escaped text
 //------------------------------------------------------------------------------
@@ -1287,14 +1281,12 @@ d_arg_internal_binary_escape(
 );
 
 
-
 //==============================================================================
 // 6.  LISTS
 //==============================================================================
 // the growable arrays of arg_common.h, grown through d_arg_internal_grow.
 // Each push either appends or, refused, leaves the list as it was and
 // returns D_ARG_ERROR_OUT_OF_MEMORY. Defined in arg_list.c.
-
 
 // 6.1    Text and strings
 //------------------------------------------------------------------------------
@@ -1695,7 +1687,6 @@ d_arg_internal_context_replace(
 // (arg_option_link.c), making, searching and cleaning up after commands
 // (the arg_command*.c sources), and the parts of a validator the validator
 // sources share (arg_validator.c).
-
 
 // 7.1    Failures
 //------------------------------------------------------------------------------
@@ -2521,7 +2512,6 @@ d_arg_internal_validator_replace(
 // `pending`, the next argument last, as CLI11's vector holds it, and every
 // command's steps share it. Defined in the arg_parse*.c sources, but for
 // the processing, arg_process.c's, and what arg_argv.c reads and splits.
-
 
 // 8.1    Parsing
 //------------------------------------------------------------------------------
@@ -3554,7 +3544,6 @@ d_arg_internal_parse_max(
 // the one source that includes a system header, but for the suggestions,
 // which are arg_suggest.c's.
 
-
 // 9.1    Files
 //------------------------------------------------------------------------------
 // 9.1.1
@@ -3840,7 +3829,6 @@ d_arg_internal_command_line(
 // App::help. Each text helper appends and returns D_ARG_OK or the buffer's
 // status.
 
-
 // 10.1   Numbers
 //------------------------------------------------------------------------------
 // 10.1.1
@@ -4074,7 +4062,6 @@ d_arg_internal_help_make(
 // for each shell. Defined in arg_completion.c, the writers in
 // arg_completion_sh.c (bash and zsh), arg_completion_fish.c and
 // arg_completion_pwsh.c; compiled only with D_INTERNAL_ARG_PARSER_COMPLETION.
-
 
 // 11.1   The model
 //------------------------------------------------------------------------------
@@ -4352,8 +4339,6 @@ d_arg_internal_complete_pwsh(
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_INTERNAL_H

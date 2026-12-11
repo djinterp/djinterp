@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_status_messages
   Confirms status_message() returns a usable description for every defined
@@ -126,7 +125,6 @@ bool tests_compress_status_enum_values()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -57,7 +57,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   FUNCTOR FIXTURE:  opt<T>  (the F layer)             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -87,7 +86,6 @@ struct opt
     {
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  CHAIN WALKER                                         ///
@@ -121,7 +119,6 @@ std::vector<_A> chain_to_vector(
 
     return _out;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. NAMED FUNCTORS                                       ///
@@ -316,7 +313,6 @@ struct DJoinAlg
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -328,10 +324,8 @@ struct DJoinAlg
 ::djinterp::test::DBlockSpec cofree_protocol_block();
 ::djinterp::test::DBlockSpec cofree_recursion_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   opt FUNCTOR REGISTRATION                             ///
@@ -365,6 +359,5 @@ struct functor_traits< ::djinterp::testing::opt<_Type>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_COFREE_TESTS_

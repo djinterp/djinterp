@@ -23,7 +23,6 @@
 *   codecs compile fine and return status_unavailable at runtime; query at
 *   compile time with codec_traits<Codec>::is_available.
 *
-*
 *   RE-BASED ONTO THE SHARED KERNEL (2026-07-30)
 *   ============================================
 *   The public surface above is unchanged.  What changed is where the
@@ -96,8 +95,8 @@
     #include <stdexcept>
 #endif
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 2.  SHARED TYPES
@@ -383,7 +382,6 @@ namespace internal
     );
 }  // namespace internal
 
-
 // =============================================================================
 // VI-b. GZIP'S HEADER
 // =============================================================================
@@ -633,9 +631,7 @@ byte_blob decompress_gzip(
 
 #endif  // D_INTERNAL_COMPRESS_EXCEPTIONS
 
-
 NS_END  // djinterp
-
 
 #endif  // DTEST_PACK_USE_FACADE_DOUBLE
 

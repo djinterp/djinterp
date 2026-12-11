@@ -107,7 +107,6 @@ D_EXTERN_C_BEGIN
 //   The length is authoritative, not the NUL.  A dj_pack_text may point at a
 // buffer that is not NUL-terminated, and may contain an interior NUL.
 
-
 // 1.1    The spans
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -229,7 +228,6 @@ d_pack_text_is_empty(
 //   `write` returns the number of bytes accepted.  A short write is a sink
 // failure and aborts the transform with D_PACK_STATUS_SINK_ERROR: partial
 // acceptance has no meaning for a codec that cannot rewind.
-
 
 // 2.1    The sink
 //------------------------------------------------------------------------------
@@ -402,8 +400,6 @@ d_sink_emit(
     size_t              _size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SINK_COMMON_H

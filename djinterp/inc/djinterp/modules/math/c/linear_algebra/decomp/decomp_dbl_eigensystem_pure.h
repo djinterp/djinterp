@@ -59,7 +59,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // d_internal_decomp_standard_pair_pure_dbl
 //   the 2-by-2 block [[*_a, *_b], [*_c, *_d]] brought to its standard Schur
 // form by a rotation [[cs, -sn], [sn, cs]], as LAPACK's dlanv2: upper

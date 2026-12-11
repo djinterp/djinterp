@@ -94,7 +94,6 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 //   DValueList is an auto-NTTP facility (C++17); the whole module is gated to
 // the lifted-functional floor.  Under C++11/C++14 this header contributes no
 // declarations (it adds nothing to the C++11 detection/trait floor).
@@ -437,13 +436,10 @@ auto fold(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_VALUE_LIST_HPP

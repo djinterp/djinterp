@@ -121,7 +121,6 @@ NS_NET
 // The C vocabulary under C++ names. Each enumerator is defined as its C
 // counterpart, so the two cannot disagree.
 
-
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -404,7 +403,6 @@ NS_END  // internal
 //==============================================================================
 // http.h's literals as constexpr constants.
 
-
 // 2.1    Field names
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -470,7 +468,6 @@ NS_END  // http_media
 // 3.  OPERATIONS
 //==============================================================================
 // Each a thin call into the C foundation.
-
 
 // 3.1    Methods
 //------------------------------------------------------------------------------
@@ -788,7 +785,6 @@ http_error_to_net(
 // Transport errors; names and classes of methods, versions and status codes;
 // header lists; and the neutral request and response a client sends and
 // receives.
-
 
 // 4.1    Transport errors
 //------------------------------------------------------------------------------
@@ -1382,6 +1378,5 @@ struct response
 
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_HTTP_HPP

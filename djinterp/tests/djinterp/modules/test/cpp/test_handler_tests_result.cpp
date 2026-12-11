@@ -20,9 +20,9 @@
 // djinterp
 #include "test_handler_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_result_default_zero
 //   a default-constructed result has every counter zero and reports empty /
@@ -138,7 +138,6 @@ bool tests_result_verdict_failed_dominates()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

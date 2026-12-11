@@ -110,7 +110,6 @@
 #include "../../math_tests_tan_refs.h"       // g_ref_tan_random ... _edges
 #include "../../math_tests_wrap_refs.h"      // g_ref_wrap_hardest
 
-
 // the C library's exact remainder and fmod, called through volatile
 // pointers, so that no compiler substitutes its own evaluation
 static double (*volatile g_remainder)(double, double) = remainder;

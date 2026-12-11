@@ -134,7 +134,6 @@ struct has_unique_insert<Type,
 
 D_TYPE_TRAIT_VALUE_BOOL(has_unique_insert)
 
-
 NS_INTERNAL
 
     // DMultiplicityMemberHelper
@@ -326,7 +325,6 @@ public:
     static constexpr bool is_multiset =
         is_multiset_kind(kind);
 };
-
 
 NS_END  // djinterp
 

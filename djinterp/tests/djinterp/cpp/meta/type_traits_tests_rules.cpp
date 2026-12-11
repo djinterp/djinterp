@@ -43,7 +43,6 @@ using fs = type_traits_test_types::full_special_member_t;
 using co = type_traits_test_types::copy_only_t;
 using nc = type_traits_test_types::noncopyable_t;
 
-
 // =========================================================================
 // I.   follows_rule_of_five  (compile-time)
 // =========================================================================
@@ -81,7 +80,6 @@ static_assert(follows_rule_of_five<void>::value == false,
     static_assert(follows_rule_of_five_v<nc> == false,
                   "follows_rule_of_five_v matches struct (false)");
 #endif
-
 
 // =========================================================================
 // II.  follows_rule_of_three  (compile-time)
@@ -121,7 +119,6 @@ static_assert(follows_rule_of_three<int>::value == true,
                   "follows_rule_of_three_v: false case");
 #endif
 
-
 // =========================================================================
 // III. follows_rule_of_zero  (compile-time)
 // =========================================================================
@@ -155,7 +152,6 @@ static_assert(follows_rule_of_zero<nc>::value == false,
     static_assert(follows_rule_of_zero_v<fs>  == false,
                   "follows_rule_of_zero_v: false case");
 #endif
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -221,7 +217,6 @@ bool type_traits_tests_rules()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

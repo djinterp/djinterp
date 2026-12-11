@@ -172,7 +172,6 @@ using ordering_kind_of_t = typename ordering_kind_of<Type>::type;
         ordering_kind_of<Type>::value;
 #endif
 
-
 // ---------------------------------------------------------------------------
 //  sequential layout (the storage shape of an ordered container)
 // ---------------------------------------------------------------------------
@@ -275,7 +274,6 @@ using sequential_layout_of_t = typename sequential_layout_of<Type>::type;
     constexpr DSequentialLayout sequential_layout_of_v =
         sequential_layout_of<Type>::value;
 #endif
-
 
 NS_END  // djinterp
 

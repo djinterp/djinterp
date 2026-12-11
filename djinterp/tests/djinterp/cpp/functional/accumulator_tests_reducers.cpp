@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_reducers_sum
   Folds with additive identity.
@@ -40,7 +39,6 @@ bool test_reducers_sum()
 
     return true;
 }
-
 
 /*
 test_reducers_product
@@ -73,7 +71,6 @@ bool test_reducers_product()
     return true;
 }
 
-
 /*
 test_reducers_count
   Counts elements regardless of value.
@@ -94,7 +91,6 @@ bool test_reducers_count()
 
     return true;
 }
-
 
 /*
 test_reducers_count_if
@@ -123,7 +119,6 @@ bool test_reducers_count_if()
     return true;
 }
 
-
 /*
 test_reducers_min
   Tracks the running minimum.
@@ -150,7 +145,6 @@ bool test_reducers_min()
     return true;
 }
 
-
 /*
 test_reducers_max
   Tracks the running maximum.
@@ -170,7 +164,6 @@ bool test_reducers_max()
 
     return true;
 }
-
 
 /*
 test_reducers_min_by
@@ -194,7 +187,6 @@ bool test_reducers_min_by()
     return true;
 }
 
-
 /*
 test_reducers_max_by
   Maximum under a projection.
@@ -217,7 +209,6 @@ bool test_reducers_max_by()
     return true;
 }
 
-
 /*
 test_reducers_empty_edges
   Documents the empty-input behaviour of the reducers.
@@ -239,7 +230,6 @@ bool test_reducers_empty_edges()
     return true;
 }
 
-
 /*
 run_reducers_tests
   Aggregates every reducers-section test.
@@ -258,7 +248,6 @@ bool run_reducers_tests()
              test_reducers_max_by()      &&
              test_reducers_empty_edges() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

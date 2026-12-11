@@ -42,7 +42,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Reading
 //------------------------------------------------------------------------------
 size_t d_edit_trim_end(
@@ -134,6 +133,5 @@ bool d_edit_shift_lines(
     uint32_t    _last,
     int         _delta
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DEDIT_H

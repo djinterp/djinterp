@@ -93,7 +93,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Handles
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -183,7 +182,6 @@ enum dj_mariadb_feature
 // These describe the client library, not a connection, and none of them can
 // fail.
 
-
 // 2.1    Client
 //------------------------------------------------------------------------------
 // client - the client library's version string and number (MAJOR*10000 +
@@ -222,7 +220,6 @@ const char* d_mariadb_result_message(
 //==============================================================================
 // What the server said of itself when the handle was made. A NULL handle has
 // no server: these answer D_MARIADB_FLAVOR_UNKNOWN, NULL, 0 or false.
-
 
 // 3.1    Versions
 //------------------------------------------------------------------------------
@@ -269,7 +266,6 @@ bool d_mariadb_supports(
 //==============================================================================
 // 4.  HANDLES
 //==============================================================================
-
 
 // 4.1    The client's handle
 //------------------------------------------------------------------------------
@@ -327,8 +323,6 @@ enum dj_db_vendor_kind d_mariadb_kind_default(
     void*       _user
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_COMMON_H

@@ -87,7 +87,6 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 namespace re_std
 {
 
@@ -116,8 +115,6 @@ static const std::size_t hardware_constructive_interference_size =
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_HARDWARE_INTERFERENCE_SIZE_HPP

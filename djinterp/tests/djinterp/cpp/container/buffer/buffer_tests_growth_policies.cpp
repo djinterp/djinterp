@@ -97,7 +97,6 @@ bool tests_fixed_growth_policy()
     return ok;
 }
 
-
 /*
 tests_linear_growth_policy
   Covers the DLinearGrowthPolicy template.
@@ -214,7 +213,6 @@ bool tests_linear_growth_policy()
     return ok;
 }
 
-
 /*
 tests_exponential_growth_policy
   Covers the exponential_growth_policy struct.
@@ -324,7 +322,6 @@ bool tests_exponential_growth_policy()
 
     return ok;
 }
-
 
 /*
 tests_page_growth_policy
@@ -475,7 +472,6 @@ bool tests_page_growth_policy()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

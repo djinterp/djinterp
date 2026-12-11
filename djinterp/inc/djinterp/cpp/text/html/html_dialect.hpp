@@ -102,7 +102,6 @@ NS_INTERNAL
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml5) );
     }
 
-
     // is_html4_family_helper
     //   function: true if `_flag` is one of the HTML4 / XHTML1
     // variants.
@@ -121,7 +120,6 @@ NS_INTERNAL
         );
     }
 
-
     // is_html_frameset_family_helper
     //   function: true if `_flag` is one of the frameset
     // variants. Frameset documents replace `<body>` semantics
@@ -136,7 +134,6 @@ NS_INTERNAL
         return ( (_flag == ::djinterp::html::DHtmlVersion::html4_frameset)  ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml1_frameset) );
     }
-
 
     // is_html_strict_family_helper
     //   function: true if `_flag` is one of the strict variants.
@@ -208,7 +205,6 @@ NS_INTERNAL
         );
     }
 
-
     // html_dialect_is_valid_element_kind_helper
     //   function: per-dialect element-kind validation. Returns
     // true if `_kind` is permitted in the dialect identified by
@@ -260,7 +256,6 @@ NS_INTERNAL
         // unreachable in practice
         return false;
     }
-
 
     // html_dialect_is_void_element_in_helper
     //   function: per-dialect void-element classification. The
@@ -329,7 +324,6 @@ struct DHtmlDialect
     D_STATIC_CONSTEXPR bool is_frameset =
         ::djinterp::internal::is_html_frameset_family_helper(Flag);
 
-
     /// XML coupling (for XHTML variants)
 
     // underlying_xml_dialect_t
@@ -342,7 +336,6 @@ struct DHtmlDialect
             ? DXmlDialectFlag::xhtml_compatible
             : DXmlDialectFlag::unspecified
     >;
-
 
     /// emission rules
 
@@ -397,7 +390,6 @@ struct DHtmlDialect
         || (Flag == DHtmlVersion::xhtml1_frameset)
     );
 
-
     /// feature gating
 
     // html5_features_allowed
@@ -426,7 +418,6 @@ struct DHtmlDialect
         || (Flag == DHtmlVersion::xhtml1_frameset)
     );
 
-
     /// doctype
 
     // doctype_string
@@ -438,7 +429,6 @@ struct DHtmlDialect
     {
         return html_doctype_string(Flag);
     }
-
 
     /// validation predicates (delegate to internal helpers for
     /// the larger tables)
@@ -520,7 +510,6 @@ NS_INTERNAL
 NS_END  // internal
 namespace html {
 
-
 // is_html_dialect
 //   trait: true if `Type` exposes the HTML dialect surface -
 // specifically a `flag` member of type `DHtmlVersion`. Detects
@@ -535,7 +524,6 @@ struct is_html_dialect
         >::value;
 };
 
-
 // is_html_dialect_v
 //   constant: convenience accessor for is_html_dialect<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -543,7 +531,6 @@ struct is_html_dialect
     D_STATIC_CONSTEXPR bool is_html_dialect_v =
         is_html_dialect<Type>::value;
 #endif
-
 
 }   // namespace html
 NS_END  // djinterp

@@ -69,7 +69,6 @@
 #include "../../../inc/ui/bitwisedom/theme.hpp"     // apply_style, mono_font
 #include "../../../inc/ui/bitwisedom/view.hpp"      // build_ui
 
-
 namespace bitwisedom
 {
 namespace gui
@@ -592,7 +591,6 @@ float within_setting(
 
 }  // anonymous namespace
 
-
 namespace
 {
 
@@ -659,7 +657,6 @@ std::string config_file(
 
 }  // anonymous namespace
 
-
 std::string preferences_path()
 {
     return config_file("bitwisedom.ini");
@@ -669,7 +666,6 @@ std::string session_path()
 {
     return config_file("session.json");
 }
-
 
 // --------------------------------------------------------------- utilities
 
@@ -683,7 +679,6 @@ std::vector<int> op_targets(
 {
     return _model.ui.selection;
 }
-
 
 // ------------------------------------------------------------------- the app
 

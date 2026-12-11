@@ -1760,5 +1760,4 @@ TABLE OF CONTENTS
 //   constant: U+203B, reference mark, in UTF-8.
 #define D_SYM_MATH_REFERENCE_MARK           "\xE2\x80\xBB"      // U+203B
 
-
 #endif  // DJINTERP_C_TEXT_SYMBOL_MATH_SYMBOLS_H

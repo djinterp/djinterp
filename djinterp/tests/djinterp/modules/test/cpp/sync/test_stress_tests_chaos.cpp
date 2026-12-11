@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace {
 
 // hs_null_op
@@ -58,7 +57,6 @@ std::size_t hs_sum(
 }
 
 }  // anonymous namespace
-
 
 bool tests_schaos_defaults()
 {
@@ -341,7 +339,6 @@ bool tests_schaos_seed_changes_mix()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

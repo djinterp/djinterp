@@ -203,12 +203,7 @@ V.    file_tree_core
 // d5637dd there is one, variadic, in functional_common.hpp, and the file
 // tree's filter, which takes predicate.hpp, shares a unit with either.)
 
-
 NS_DJINTERP
-
-
-
-
 
 // ================================================================
 // I.   file_type
@@ -227,7 +222,6 @@ enum DFileType : re_std::uint8_t
 
 // old name, until 0.9.0-rc.1
 using file_type = DFileType;
-
 
 // ================================================================
 // II.  file_entry
@@ -275,7 +269,6 @@ struct DFileEntry
 
 // old name, until 0.9.0-rc.1
 using file_entry = DFileEntry;
-
 
 // ================================================================
 // 0.   NODE STORAGE  (arena -> pool)
@@ -331,7 +324,6 @@ using DFileNodeId = DFileNode*;
 using file_node_id = DFileNodeId;
 
 D_STATIC_CONSTEXPR DFileNodeId null_file_node = nullptr;
-
 
 // ================================================================
 // III. scan_context
@@ -404,7 +396,6 @@ private:
 template<typename Core>
 using scan_context = DScanContext<Core>;
 
-
 // ================================================================
 // IV.  null_scanner
 // ================================================================
@@ -431,7 +422,6 @@ struct DNullScanner
 
 // old name, until 0.9.0-rc.1
 using null_scanner = DNullScanner;
-
 
 // ================================================================
 // V.   file_tree_core
@@ -570,7 +560,6 @@ public:
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
     // --------------------------------------------------------
     //  2.  construction / scanning
     // --------------------------------------------------------
@@ -622,7 +611,6 @@ public:
     {
         return scan(_path.c_str());
     }
-
 
     // --------------------------------------------------------
     //  3.  ADDRESSABILITY
@@ -1056,7 +1044,6 @@ public:
         return ca;
     }
 
-
     // --------------------------------------------------------
     //  4.  name access
     // --------------------------------------------------------
@@ -1100,7 +1087,6 @@ public:
     {
         return m_names;
     }
-
 
     // --------------------------------------------------------
     //  5.  element access + traversal
@@ -1206,7 +1192,6 @@ public:
 
         return;
     }
-
 
     // --------------------------------------------------------
     //  6.  FILTERABILITY
@@ -1377,7 +1362,6 @@ public:
         return n;
     }
 
-
     // --------------------------------------------------------
     //  7.  TRANSFORMABILITY
     // --------------------------------------------------------
@@ -1530,7 +1514,6 @@ public:
 
         return out;
     }
-
 
     // --------------------------------------------------------
     //  8.  mutation
@@ -1960,7 +1943,6 @@ private:
         return h;
     }
 
-
     // --------------------------------------------------------
     //  members
     // --------------------------------------------------------
@@ -1978,7 +1960,6 @@ template<typename Scanner,
          typename Pool = ::djinterp::DPool<DFileNode>,
          typename... Options>
 using file_tree_core = DFileTreeCore<Scanner, Pool, Options...>;
-
 
 NS_END  // djinterp
 

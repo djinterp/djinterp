@@ -68,7 +68,6 @@
     #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
-
 // d_internal_decomp_standard_pair_lib_ldbl
 //   the 2-by-2 block [[*_a, *_b], [*_c, *_d]] brought to its standard Schur
 // form by a rotation [[cs, -sn], [sn, cs]], as LAPACK's dlanv2: upper

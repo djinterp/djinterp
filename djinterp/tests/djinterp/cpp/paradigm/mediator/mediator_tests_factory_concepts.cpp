@@ -57,7 +57,6 @@ namespace
 }
 #endif
 
-
 /*
 tests_make_event_bus
   Verifies make_event_bus yields a working event_bus.
@@ -303,7 +302,6 @@ bool tests_constrained_connect()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

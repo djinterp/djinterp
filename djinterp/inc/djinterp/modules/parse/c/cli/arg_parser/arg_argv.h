@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 // 1.  VOCABULARY
 //==============================================================================
 
-
 // 1.1    Split flags
 //------------------------------------------------------------------------------
 //   constant: the switches d_arg_split_line takes.
@@ -118,7 +117,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  SPLITTING
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -294,13 +292,12 @@ d_arg_read_response_file(
 
 D_EXTERN_C_END
 
-
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
+
 
 //==============================================================================
 // 3.  ENCODING
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -368,6 +365,5 @@ d_arg_wide_from_utf8(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_ARGV_H

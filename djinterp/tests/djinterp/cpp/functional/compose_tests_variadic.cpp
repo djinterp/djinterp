@@ -21,8 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -42,7 +40,6 @@ namespace {
 #endif
 
 }  // namespace
-
 
 /*
 compose_tests_variadic
@@ -189,7 +186,6 @@ bool compose_tests_variadic()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

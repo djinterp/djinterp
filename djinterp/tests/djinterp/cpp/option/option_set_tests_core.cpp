@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // core_empty_set
 //   the empty set: size 0, empty true, flat tuple empty.
 bool core_empty_set()
@@ -143,7 +142,6 @@ bool core_passthrough_contributes_nothing()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -174,7 +172,6 @@ bool core_passthrough_contributes_nothing()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

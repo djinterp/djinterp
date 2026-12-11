@@ -53,9 +53,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "./literal_zero_helper.hpp"
@@ -118,7 +116,6 @@ private:
     //   +2: unordered (sentinel)
     _value_type m_value;
 
-
     // private ctor — instances are produced only via the four
     // static const members.
     RE_STD_CONSTEXPR
@@ -128,7 +125,6 @@ private:
     ) RE_STD_NOEXCEPT
         : m_value(_v)
     {}
-
 
     // _is_ordered: true when m_value encodes less / equivalent /
     // greater (i.e. one of {-1, 0, +1}), false for unordered.
@@ -140,7 +136,6 @@ private:
         return (m_value != 2);
     }
 
-
 public:
     // the values: static members, defined inline constexpr below the class
     // from C++17; inherited from internal::partial_ordering_values below it
@@ -150,7 +145,6 @@ public:
     static const partial_ordering greater;
     static const partial_ordering unordered;
 #endif  // below C++17 they are inherited; see partial_ordering_values
-
 
     // ---------------------------------------------------------------
     // Comparison vs literal 0
@@ -271,7 +265,6 @@ public:
     }
 };
 
-
 // the values: inline constexpr from C++17, so usable in constant
 // expressions; below it, static members of partial_ordering_values, which a
 // header may define at any tier
@@ -299,11 +292,8 @@ const partial_ordering
 internal::partial_ordering_values<Unused>::unordered = partial_ordering(2);
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_PARTIAL_ORDERING_HPP

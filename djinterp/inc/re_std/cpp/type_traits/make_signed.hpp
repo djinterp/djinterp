@@ -119,7 +119,6 @@ namespace internal
 
 }  // internal
 
-
 // make_signed
 //   trait: dispatches by stripping cv on the input, mapping via the
 // internal helper, and re-applying cv. The four cv-flavors are handled
@@ -165,8 +164,6 @@ struct make_signed<const volatile Type>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_MAKE_SIGNED_HPP

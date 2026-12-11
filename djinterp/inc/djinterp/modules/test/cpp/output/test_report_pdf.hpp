@@ -221,7 +221,6 @@ render_report_pdf_bytes(
                                          opts);
 }
 
-
 NS_END  // test
 NS_END  // djinterp
 

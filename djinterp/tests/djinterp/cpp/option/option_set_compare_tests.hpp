@@ -73,10 +73,8 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 #include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity, value carriers, value_eq
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
 // ===========================================================================
@@ -127,7 +125,6 @@ struct extract_cmp_val<option<_Key, DCmpVal<_V>, _Rest...>>
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // ===========================================================================
 // II.  TEST DECLARATIONS
 // ===========================================================================
@@ -156,7 +153,6 @@ bool value_eq_keys_differ();
 bool value_eq_absent_carrier();
 bool value_eq_empty();
 
-
 // ===========================================================================
 // III. BLOCK PROVIDERS
 // ===========================================================================
@@ -165,7 +161,6 @@ bool value_eq_empty();
 ::djinterp::test::DBlockSpec option_set_compare_congruity_block();
 ::djinterp::test::DBlockSpec option_set_compare_carriers_block();
 ::djinterp::test::DBlockSpec option_set_compare_value_eq_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -190,9 +185,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_SET_COMPARE_TESTS_

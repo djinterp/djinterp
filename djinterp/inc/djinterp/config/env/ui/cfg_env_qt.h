@@ -37,5 +37,4 @@
     #error "D_CFG_ENV_QT_PROBE_VERSION must be 0 or 1"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_UI_CFG_ENV_QT_H

@@ -76,14 +76,13 @@ TABLE OF CONTENTS
 #endif
 
 
-
-
 namespace re_std
 {
 //   Opened here 2026-08-25. This file previously began its namespaced
 // content without opening re_std, so everything above the first closing
 // brace lived at GLOBAL SCOPE, and that brace closed a namespace never
 // opened.
+
 
 //==============================================================================
 // 0.  INTERNAL HELPERS
@@ -146,10 +145,8 @@ _stable_insertion_sort_(
         *_j = _value;
 #endif
 
-
     }
 }
-
 
 // _stable_lower_bound_
 //   function: returns the first iterator in [_first, _last) at which *iter is
@@ -188,7 +185,6 @@ _stable_lower_bound_(
     return _first;
 }
 
-
 // _stable_upper_bound_
 //   function: returns the first iterator in [_first, _last) at which *iter is
 // strictly greater than _value (per _comp).
@@ -223,7 +219,6 @@ _stable_upper_bound_(
     }
     return _first;
 }
-
 
 // _stable_in_place_merge_
 //   function: merges sorted [_first, _middle) with sorted [_middle, _last) into
@@ -308,7 +303,6 @@ _stable_in_place_merge_(
     _stable_in_place_merge_(_new_middle,  _cut2, _last,       _comp);
 }
 
-
 // _stable_sort_impl_
 //   function: bottom-up driver: insertion-sort 16-element blocks, then merge
 // blocks of doubling size until one block covers the whole range.
@@ -369,7 +363,6 @@ _stable_sort_impl_(
     }
 }
 
-
 }  // re_std
 
 
@@ -379,7 +372,6 @@ _stable_sort_impl_(
 
 namespace re_std
 {
-
 
 // stable_sort (comparator)
 //   function: stable-sorts [_first, _last) into non-descending order
@@ -396,7 +388,6 @@ stable_sort(
     _stable_sort_impl_(_first, _last, _comp);
 }
 
-
 // stable_sort (default operator<)
 //   function: stable-sorts [_first, _last) per operator<.
 template<typename RandomIt>
@@ -409,9 +400,6 @@ stable_sort(
     typedef typename iterator_traits<RandomIt>::value_type _Value;
     stable_sort(_first, _last, re_std::less<_Value>());
 }
-
-
-
 
 }  // re_std   (added 2026-08-25 - was never closed)
 

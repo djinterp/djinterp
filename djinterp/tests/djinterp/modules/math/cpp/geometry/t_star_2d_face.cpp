@@ -133,7 +133,6 @@ static_assert(dm::pentagram<>::vertex_n == 5 &&
               "the named aliases (C++11)");
 #endif
 
-
 int
 main()
 {

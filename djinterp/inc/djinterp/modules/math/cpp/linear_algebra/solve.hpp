@@ -53,7 +53,6 @@
 * C++98, constexpr from C++14 as it was (least squares' QR from C++14 where
 * decomposition.hpp's is).
 *
-*
 * HOW TO USE
 * ----------
 *   Include it, or linalg.hpp. solve(A, b), the substitutions, solve_spd and
@@ -144,7 +143,6 @@ NS_END  // internal
 // 1.  TRIANGULAR SUBSTITUTION
 //==============================================================================
 
-
 // forward_substitution
 //   function: x with L x = _b, L the lower triangle of _l (a general
 // diagonal).
@@ -189,7 +187,6 @@ back_substitution(
 //==============================================================================
 // 2.  SQUARE SYSTEMS
 //==============================================================================
-
 
 // solve
 //   function: x with _a x = _b, by Gaussian elimination of [_a | _b] with
@@ -338,7 +335,6 @@ solve_spd(
 // 3.  LEAST SQUARES
 //==============================================================================
 
-
 // least_squares
 //   function: x minimizing ||_a x - _b|| for an M-by-N _a, M >= N, of full
 // column rank: with _a = Q R, R1 x = (Q^T _b)[0:N], R1 R's upper N-by-N.
@@ -372,6 +368,5 @@ least_squares(
 
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_SOLVE_HPP

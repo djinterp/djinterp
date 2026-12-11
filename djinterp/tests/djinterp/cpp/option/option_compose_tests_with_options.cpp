@@ -37,7 +37,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 namespace  // internal-helper alias, local to this TU
@@ -139,7 +138,6 @@ bool with_options_as_explicit_policy()
 
 #endif  // C++20 concepts
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -163,7 +161,6 @@ bool with_options_as_explicit_policy()
 #endif
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

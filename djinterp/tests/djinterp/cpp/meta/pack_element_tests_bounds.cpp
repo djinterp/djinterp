@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_pack_element_arity_contract
   Where the out-of-range error lives, and which half of it is testable.
@@ -198,7 +197,6 @@ bool tests_pack_element_depth()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

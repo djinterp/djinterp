@@ -141,7 +141,6 @@ bool d_tests_file_space_query(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_space_all
   Runs every file_space test.

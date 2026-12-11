@@ -86,7 +86,6 @@ D_EXTERN_C_BEGIN
 // 1.  DIRECTORIES
 //==============================================================================
 
-
 // 1.1    Creation
 //------------------------------------------------------------------------------
 /**
@@ -328,7 +327,6 @@ d_path_resolve(
     size_t      _size
 );
 
-
 // 1.5    Directory-relative operations
 //------------------------------------------------------------------------------
 // each names an entry by its name in a directory already open, rather than by
@@ -398,10 +396,10 @@ d_dir_remove_all(
     const char* _path
 );
 
+
 //==============================================================================
 // 2.  DEFAULT WIDTH
 //==============================================================================
-
 
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
@@ -414,8 +412,6 @@ d_dir_remove_all(
     #define d_dir_read d_dir_read32
 #endif  // D_FILE_WIDTH == 64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_DIR_H

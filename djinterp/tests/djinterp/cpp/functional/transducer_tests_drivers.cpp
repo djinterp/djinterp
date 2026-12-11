@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -42,7 +41,6 @@ bool test_drivers_transduce()
     return true;
 }
 
-
 /*
 test_drivers_into_vector
   Verifies transduce_into_vector collects survivors into a vector.
@@ -63,7 +61,6 @@ bool test_drivers_into_vector()
     return true;
 }
 
-
 /*
 test_drivers_into_vector_empty
   Verifies transduce_into_vector over an empty source yields an empty vector.
@@ -80,7 +77,6 @@ bool test_drivers_into_vector_empty()
 
     return true;
 }
-
 
 /*
 test_drivers_into_accumulator
@@ -100,7 +96,6 @@ bool test_drivers_into_accumulator()
 
     return true;
 }
-
 
 /*
 test_drivers_producer_to_consumer
@@ -128,7 +123,6 @@ bool test_drivers_producer_to_consumer()
 
     return true;
 }
-
 
 /*
 test_drivers_short_circuit_stops_source
@@ -163,7 +157,6 @@ bool test_drivers_short_circuit_stops_source()
     return true;
 }
 
-
 /*
 run_drivers_tests
   Aggregates the transduce / into_vector / into_accumulator /
@@ -187,7 +180,6 @@ bool run_drivers_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

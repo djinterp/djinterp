@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. The mutability grade
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // the spelling, the four corner predicates and the two admission predicates -
 // is exercised exhaustively: every predicate against every grade, so the truth
 // tables are pinned entry by entry rather than sampled.
-
 
 /*
 tests_mutability_enum
@@ -511,7 +509,6 @@ bool tests_mutability_of_cv_ref_invariance()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

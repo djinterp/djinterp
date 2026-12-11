@@ -66,7 +66,6 @@ bool d_fs_file_has(
     return match;
 }
 
-
 /******************************************************************************
  * XI.a  d_file_remove
  *****************************************************************************/
@@ -104,7 +103,6 @@ void d_fs_tests_ops_remove(
     #endif
 }
 
-
 /******************************************************************************
  * XI.b  d_file_unlink
  *****************************************************************************/
@@ -135,7 +133,6 @@ void d_fs_tests_ops_unlink(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * XI.c  d_file_rename
@@ -194,7 +191,6 @@ void d_fs_tests_ops_rename(
     D_FS_CHECK(_suite, errno == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * XI.d  d_file_copy
@@ -262,7 +258,6 @@ void d_fs_tests_ops_copy_file(
     D_FS_CHECK(_suite, errno == ENOSYS);
 #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -360,7 +355,6 @@ bool d_tests_file_remove_unlink(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_rename
   Tests d_file_rename.
@@ -440,7 +434,6 @@ bool d_tests_file_rename(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_copy
@@ -528,7 +521,6 @@ bool d_tests_file_copy(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_ops_all

@@ -162,7 +162,6 @@ TABLE OF CONTENTS
     #include <string_view>    // std::string_view
 #endif
 
-
 namespace djinterp
 {
 namespace parse
@@ -170,10 +169,10 @@ namespace parse
 namespace cli
 {
 
+
 //==============================================================================
 // 1.  TRAITS
 //==============================================================================
-
 
 // 1.1    The trait
 //------------------------------------------------------------------------------
@@ -232,7 +231,6 @@ struct container_traits
 //==============================================================================
 // 2.  USE
 //==============================================================================
-
 
 // 2.1    Converting
 //------------------------------------------------------------------------------
@@ -299,7 +297,6 @@ status to_text(
 //==============================================================================
 // 3.  INTERNALS
 //==============================================================================
-
 
 // 3.1    Selection
 //------------------------------------------------------------------------------
@@ -2121,7 +2118,6 @@ NS_INTERNAL
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
     // enum_integer / enum_number
     //   traits: the type an enumeration's values convert through: its
     //   underlying type, but for a character type the integer of its size
@@ -2547,7 +2543,6 @@ NS_END  // internal
 //==============================================================================
 // 4.  DEFINITIONS
 //==============================================================================
-
 
 // 4.1    type_traits
 //------------------------------------------------------------------------------
@@ -4773,7 +4768,6 @@ const void* internal::DValueAddress<Type>::source(
     return &_value;
 }
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // internal::default_traits<std::string_view>
@@ -4799,10 +4793,8 @@ const ::dj_arg_type* internal::default_traits<std::string_view>::descriptor() D_
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_TYPE_HPP

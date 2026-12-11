@@ -66,7 +66,6 @@
 #include "./memory_strategy_common.hpp"  // is_memory_strategy and kin
 #include "./memory_strategy.hpp"         // the four strategies
 
-
 #endif  // floor, for now
 
 #endif  // DJINTERP_MEMORY_HPP

@@ -85,7 +85,6 @@ namespace
 
     using functor_bus = DBus<std::string, int, accumulate>;
 
-
     // ---- non-string topic ----------------------------------------------
     // int_topic_bus: topics need only be copy-constructible and ==-comparable.
     struct int_accumulate
@@ -107,7 +106,6 @@ namespace
     };
 
     using int_topic_bus = DBus<int, int, int_accumulate>;
-
 
     // ---- derived broker: should_publish veto ----------------------------
     // veto_broker: rejects publication of a non-positive payload, and can also
@@ -131,7 +129,6 @@ namespace
         }
     };
 
-
     // ---- derived broker: do_deliver override ----------------------------
     // doubling_broker: reshapes per-handler delivery, handing each subscriber
     // twice the published payload. Routing is otherwise the inherited default.
@@ -149,7 +146,6 @@ namespace
             return;
         }
     };
-
 
     // ---- derived broker: do_publish override ----------------------------
     // counting_broker: replaces routing wholesale - it records the publication
@@ -174,7 +170,6 @@ namespace
         }
     };
 }
-
 
 /*
 tests_bus_default_hooks
@@ -450,7 +445,6 @@ bool tests_hook_do_publish_override()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

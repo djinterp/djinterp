@@ -41,7 +41,6 @@ struct dj_internal_reader
     bool            failed;
 };
 
-
 /*
 d_internal_fail
   Records where reading stopped and why; the first failure is the one kept.
@@ -75,7 +74,6 @@ bool d_internal_fail(
     return false;
 }
 
-
 /*
 d_internal_fail_here
   A failure at the reader's place.
@@ -89,7 +87,6 @@ bool d_internal_fail_here(
     return d_internal_fail(_reader, _reader->line,
                            (_reader->at - _reader->line_start) + 1u, _why);
 }
-
 
 /*
 d_internal_grow
@@ -124,7 +121,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_internal_newline_length
   The length of the line ending at `_at`: 1 for LF, 2 for CR LF, 0 for none.
@@ -152,7 +148,6 @@ size_t d_internal_newline_length(
 
     return 0u;
 }
-
 
 /*
 d_internal_take_newline
@@ -184,7 +179,6 @@ bool d_internal_take_newline(
     return true;
 }
 
-
 /*
 d_internal_is_space
   Space between elements: a blank, a tab, or a CR that ends no line.
@@ -202,7 +196,6 @@ bool d_internal_is_space(
              ( (byte == '\r') &&
                (d_internal_newline_length(_reader, _at) == 0u) ) );
 }
-
 
 /*
 d_internal_skip_space
@@ -222,7 +215,6 @@ void d_internal_skip_space(
 
     return;
 }
-
 
 /*
 d_internal_bracket_open
@@ -260,7 +252,6 @@ long d_internal_bracket_open(
 
     return (long)(at - _at - 1u);
 }
-
 
 /*
 d_internal_bracket_body
@@ -318,7 +309,6 @@ bool d_internal_bracket_body(
 
     return d_internal_fail(_reader, _line, _column, _what);
 }
-
 
 /*
 d_internal_comment
@@ -386,7 +376,6 @@ bool d_internal_comment(
     return true;
 }
 
-
 /*
 d_internal_add_argument
   Records the argument from `_start` to the reader's place.
@@ -430,7 +419,6 @@ d_internal_add_argument(
 
     return true;
 }
-
 
 /*
 d_internal_quoted
@@ -488,7 +476,6 @@ bool d_internal_quoted(
                            "the quoted argument is never closed");
 }
 
-
 /*
 d_internal_ends_unquoted
   Whether the byte at `_at` ends an unquoted argument: space, a line ending,
@@ -508,7 +495,6 @@ bool d_internal_ends_unquoted(
              (byte == ')')                                    ||
              (byte == '#') );
 }
-
 
 /*
 d_internal_unquoted
@@ -627,7 +613,6 @@ bool d_internal_unquoted(
                                    column, '\0', legacy, 0u);
 }
 
-
 /*
 d_internal_is_name_start
   Whether a byte begins a command's name.
@@ -641,7 +626,6 @@ bool d_internal_is_name_start(
              ( (_byte >= 'a') && (_byte <= 'z') ) ||
              (_byte == '_') );
 }
-
 
 /*
 d_internal_command
@@ -826,7 +810,6 @@ bool d_internal_command(
     return true;
 }
 
-
 /*
 d_internal_classify
   The block a command's name opens, branches or closes, if any.
@@ -879,7 +862,6 @@ void d_internal_classify(
 
     return;
 }
-
 
 /*
 d_internal_pair
@@ -974,7 +956,6 @@ bool d_internal_pair(
 
     return true;
 }
-
 
 /*
 d_cmake_read
@@ -1101,7 +1082,6 @@ bool d_cmake_read(
     return !reader.failed;
 }
 
-
 /*
 d_cmake_release
   Frees the arrays; the text was never the reader's.
@@ -1123,7 +1103,6 @@ void d_cmake_release(
 
     return;
 }
-
 
 /*
 d_cmake_generated
@@ -1181,7 +1160,6 @@ bool d_cmake_generated(
     return false;
 }
 
-
 /*
 d_cmake_is
   ASCII case folding, which is all a CMake name can hold.
@@ -1229,7 +1207,6 @@ bool d_cmake_is(
     return true;
 }
 
-
 /*
 d_cmake_block_name
   The opener's spelling.
@@ -1253,7 +1230,6 @@ d_cmake_block_name(
 
     return "";
 }
-
 
 /*
 d_internal_unescape
@@ -1353,7 +1329,6 @@ size_t d_internal_unescape(
     return used;
 }
 
-
 /*
 d_cmake_value
   The argument as CMake reads it, before expansion.
@@ -1429,7 +1404,6 @@ size_t d_cmake_value(
     return used;
 }
 
-
 /*
 d_cmake_passed
   An unquoted argument's text, decoded but for `\;`; any other's value.
@@ -1462,7 +1436,6 @@ size_t d_cmake_passed(
 
     return used;
 }
-
 
 /*
 d_cmake_list_items
@@ -1565,7 +1538,6 @@ size_t d_cmake_list_items(
     return count;
 }
 
-
 /*
 d_cmake_is_name
   `[A-Za-z_][A-Za-z0-9_]*`, as cmake-language(7) gives an identifier.
@@ -1602,7 +1574,6 @@ bool d_cmake_is_name(
     return true;
 }
 
-
 /*
 d_internal_plain
   Whether a byte stands in an unquoted argument as itself: not space, not
@@ -1625,7 +1596,6 @@ bool d_internal_plain(
              (c != '\\')  &&
              (c != ';') );
 }
-
 
 /*
 d_internal_fence
@@ -1672,7 +1642,6 @@ size_t d_internal_fence(
         equals++;
     }
 }
-
 
 /*
 d_cmake_write
@@ -1806,7 +1775,6 @@ d_cmake_write(
 
     return out;
 }
-
 
 /*
 d_cmake_write_any

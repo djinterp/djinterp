@@ -29,7 +29,6 @@
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named03.hpp can only be used in C++ compilation mode"
@@ -37,6 +36,5 @@
 
 // C++03 adds no relevant metaprogramming features over C++98
 #include "cpp_named98.hpp"
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED03_HPP

@@ -25,8 +25,8 @@
     #include <type_traits>  // std::is_same
 #endif  // D_MOVE_ENABLED
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
+
 
 NS_DJINTERP
 NS_TESTING
@@ -73,6 +73,5 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_NET_HAS_INT64
-
 
 #endif  // DJINTERP_NET_SMTP_SMTP_TESTS_HPP

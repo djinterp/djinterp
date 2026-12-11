@@ -44,7 +44,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // late_element
@@ -87,7 +86,6 @@ namespace
         }
     };
 }
-
 
 /*
 tests_acyclic_visitor_is_polymorphic
@@ -575,7 +573,6 @@ bool tests_acyclic_visitor_accumulates_across_a_traversal()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

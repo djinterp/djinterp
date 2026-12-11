@@ -13,6 +13,7 @@
 // djinterp
 #include "metadata_traits_tests.hpp"
 
+
 int main()
 {
     namespace dt = ::djinterp::test;

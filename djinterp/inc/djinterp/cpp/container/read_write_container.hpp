@@ -69,9 +69,7 @@
     #define DJINTERP_ACCESS_MUT_CONSTEXPR
 #endif
 
-
 NS_DJINTERP
-
 
 // DReadWriteContainer
 //   class: holds a Container privately and forwards its full surface under
@@ -248,7 +246,6 @@ private:
 template<typename Container>
 using read_write_container = DReadWriteContainer<Container>;
 
-
 // make_read_write
 //   function: wraps a container value under the read_write capability,
 // deducing the container type from the argument.
@@ -262,9 +259,7 @@ DReadWriteContainer<clean_t<Container>> make_read_write(
         static_cast<Container&&>(_c));
 }
 
-
 NS_END  // djinterp
-
 
 #undef DJINTERP_ACCESS_MUT_CONSTEXPR
 

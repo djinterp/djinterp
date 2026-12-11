@@ -78,7 +78,6 @@ class non_propagating_cache
 private:
     optional<T>    m_value;
 
-
 public:
     // -------- ctors --------
     RE_STD_CONSTEXPR
@@ -104,7 +103,6 @@ public:
     {
         _other.m_value.reset();
     }
-
 
     // -------- assignments --------
     // copy assign: destination cleared (regardless of self-assign).
@@ -136,7 +134,6 @@ public:
         return *this;
     }
 
-
     // -------- accessors --------
     RE_STD_CONSTEXPR bool
     has_value() const
@@ -158,7 +155,6 @@ public:
     {
         return *m_value;
     }
-
 
     // -------- mutators --------
 
@@ -203,12 +199,9 @@ public:
     }
 };
 
-
 }  // internal
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_NON_PROPAGATING_CACHE_HPP

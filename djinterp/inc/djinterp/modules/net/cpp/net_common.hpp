@@ -137,7 +137,6 @@ TABLE OF CONTENTS
 // The version macros live in net.h, which every C++ includer reaches through
 // this header.
 
-
 // 1.1    Keywords
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -156,7 +155,6 @@ TABLE OF CONTENTS
     #define NS_NET D_NAMESPACE(D_KEYWORD_NET)
 #endif  // NS_NET
 
-
 NS_DJINTERP
 NS_NET
 
@@ -166,7 +164,6 @@ NS_NET
 //==============================================================================
 // The C vocabulary under C++ names. Each enumeration's enumerators are
 // defined as their C counterparts, so the two cannot disagree.
-
 
 // 2.1    Scalars and buffers
 //------------------------------------------------------------------------------
@@ -410,7 +407,6 @@ from_c(
 // through net.h's span functions, so the C and C++ forms read and write
 // exactly the same text.
 
-
 // 3.1    The endpoint record
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -607,7 +603,6 @@ to_c(
 //==============================================================================
 // The runtime-polymorphic I/O object, and the two bridges that let a C
 // connection serve C++ callers and a C++ connection serve C ones.
-
 
 // 4.1    The connection interface
 //------------------------------------------------------------------------------
@@ -1150,7 +1145,6 @@ D_STATIC_ASSERT((std::is_standard_layout<c_connection_adapter>::value),
 // and write returning io_result, is_open convertible to bool, and close. The
 // abstract connection is one, as is every concrete backend.
 
-
 // 5.1    Stream detection
 //------------------------------------------------------------------------------
 // Detecting the four operations takes expression SFINAE, which C++11 brought,
@@ -1312,7 +1306,6 @@ NS_END  // internal
 // the abstract connection through its virtuals. Each asserts that its stream
 // is one. Scratch space is a stack buffer of D_NET_IO_CHUNK bytes, the size
 // net.h's algorithms use; results go to a caller's buffer.
-
 
 // 6.1    Defaults
 //------------------------------------------------------------------------------
@@ -1795,9 +1788,7 @@ read_frame(
     return io_error::none;
 }
 
-
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_COMMON_HPP

@@ -22,9 +22,9 @@
 // djinterp
 #include "test_callable_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_transform_wraps_existing
 //   the mapper's returned thunk replaces the row: a negating mapper flips the
@@ -175,7 +175,6 @@ bool tests_transform_to_empty_disables_row()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

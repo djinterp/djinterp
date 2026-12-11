@@ -39,6 +39,7 @@
 
 #include "re_std/cpp/span/dynamic_extent.hpp"
 
+
 // reverse-iterator factories are constexpr only where the underlying
 // reverse_iterator is constexpr-constructible (C++17 in std).
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER

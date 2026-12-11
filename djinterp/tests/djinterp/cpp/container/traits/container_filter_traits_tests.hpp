@@ -70,7 +70,6 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // NS_TESTING / D_KEYWORD_TESTING may not be defined by the core headers; mirror
 // the defensive guard test_common.hpp uses so this header stands alone.
 #ifndef D_KEYWORD_TESTING
@@ -80,7 +79,6 @@
 #ifndef NS_TESTING
     #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 // D_CF_CHECK
 //   macro: the per-suite runtime check (unique letters: CF = Container Filter).
@@ -97,7 +95,6 @@
             _cf_ok = false;                                                   \
         }                                                                     \
     } while (false)
-
 
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -127,7 +124,6 @@ bool unordered_set_is_bidirectional()
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // Shared helpers
 // ===========================================================================
@@ -144,7 +140,6 @@ bool cf_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : cf_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Helper container-shaped types
@@ -257,8 +252,6 @@ struct DIterableNoValue
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -289,7 +282,6 @@ bool tests_filter_result_type();
 // - VI.  Combined classification + variable-template companions -
 bool tests_container_filter_class();
 bool tests_filter_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -405,9 +397,7 @@ container_filter_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_

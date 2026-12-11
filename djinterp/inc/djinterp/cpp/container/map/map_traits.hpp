@@ -103,7 +103,6 @@ NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
-
 // =============================================================================
 // I.   Expression Detectors
 // =============================================================================
@@ -254,7 +253,6 @@ using map_key_comp_expr_t =
 template<typename Type>
 using map_value_comp_expr_t =
     decltype(std::declval<const Type&>().value_comp());
-
 
 // =============================================================================
 // II.  Tagged Struct Traits                 (has_/is_ convention)
@@ -677,7 +675,6 @@ template<typename Type>
 inline constexpr bool has_homogeneous_values_v =
     has_homogeneous_values<Type>::value;
 
-
 // =============================================================================
 // III. Tagless Constexpr Bool Traits        (C++17)
 // =============================================================================
@@ -906,7 +903,6 @@ constexpr bool map_does_full_mutation =
       map_can_erase_key<Type>         &&
       map_can_insert_or_assign<Type> );
 
-
 // =============================================================================
 // IV.  Combined Classification              (map_class)
 // =============================================================================
@@ -976,7 +972,6 @@ struct DMapClass
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using map_class = DMapClass<Type>;
-
 
 NS_END  // traits
 NS_END  // container

@@ -59,7 +59,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // d_internal_decomp_rotation_of_ldbl
 //   function: ours, d_internal_decomp_rotation_of_pure_ldbl, or the C library's
 // body, d_internal_decomp_rotation_of_lib_ldbl, as D_CFG_MATH_LIBRARY says

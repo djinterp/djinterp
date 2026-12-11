@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_rfactory_make_race_probe()
 {
     dt::DRaceProbe probe =
@@ -66,7 +65,6 @@ bool tests_rfactory_make_and_run()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

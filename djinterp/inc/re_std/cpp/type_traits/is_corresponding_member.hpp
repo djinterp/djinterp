@@ -81,7 +81,6 @@
     #endif  // RE_STD_HAS_IS_CORRESPONDING_MEMBER (fallback)
 #endif  // RE_STD_HAS_IS_CORRESPONDING_MEMBER (outer guard)
 
-
 namespace re_std
 {
 
@@ -123,6 +122,5 @@ namespace re_std
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_CORRESPONDING_MEMBER_HPP

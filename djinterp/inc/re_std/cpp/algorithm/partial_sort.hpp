@@ -169,7 +169,6 @@ partial_sort(
     }
 }
 
-
 // partial_sort (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
@@ -184,8 +183,6 @@ partial_sort(
     partial_sort(_first, _middle, _last, re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_PARTIAL_SORT_HPP

@@ -1141,7 +1141,6 @@ template<typename    Type,
          typename... Options>
 using table = DTable<Type, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
 
-
 // ---------------------------------------------------------------------------
 // axis conformance - the framework's classifiers must agree with the declared
 // positions (representative instantiation).
@@ -1252,7 +1251,6 @@ void swap(
     return;
 }
 
-
 // select_rows
 //   the external selection strategy: builds a fresh table<element_type> from
 // the rows of any table-like source whose row view satisfies _pred. This is
@@ -1287,7 +1285,6 @@ D_NODISCARD DTable<typename Src::element_type> select_rows(
 
     return out;
 }
-
 
 NS_END  // djinterp
 

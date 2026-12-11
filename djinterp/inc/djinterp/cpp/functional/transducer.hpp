@@ -100,7 +100,6 @@ TABLE OF CONTENTS
     8.    reducer_c / transducer_c / reducing_state_c (C++20)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_TRANSDUCER_HPP
 #define DJINTERP_FUNCTIONAL_TRANSDUCER_HPP 1
 
@@ -128,7 +127,6 @@ TABLE OF CONTENTS
 // and 563 and needs the same correction.
 #include "./functional_common.hpp"
 
-
 // transducer.hpp requires C++14 (generic lambdas and return type
 // deduction). On C++11 the header is suppressed; the rest of the
 // djinterp functional module remains usable. The same dataflow
@@ -137,9 +135,7 @@ TABLE OF CONTENTS
 #if ( D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS  &&                              \
       D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO )
 
-
 NS_DJINTERP
-
 
 //   DUAL DOMAIN.  A transducer is a transformation of a reducing step that is
 // independent of both the source and the sink, so one transducer drives a
@@ -175,7 +171,6 @@ struct DTransducerBase
 {
 };
 
-
 NS_INTERNAL
 
     // is_transducer_helper
@@ -200,7 +195,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // is_transducer
 //   trait: true if Type derives from DTransducerBase. Used by
@@ -268,7 +262,6 @@ private:
 // old name, until 0.9.0-rc.1
 template<typename Acc>
 using reduced = DReduced<Acc>;
-
 
 // DReducingState
 //   class: pairs an accumulator with a stop-flag. Step functions
@@ -386,7 +379,6 @@ NS_INTERNAL
         Function m_function;
     };
 
-
     // DFilterTransducerHelper
     //   helper: produces a reducer that forwards a value to the
     // downstream only when _predicate(value) is true.
@@ -428,7 +420,6 @@ NS_INTERNAL
     private:
         Predicate m_predicate;
     };
-
 
     // DTakeTransducerHelper
     //   helper: produces a reducer that forwards at most _n
@@ -479,7 +470,6 @@ NS_INTERNAL
         std::size_t m_n;
     };
 
-
     // DDropTransducerHelper
     //   helper: produces a reducer that silently drops the
     // first _n values and forwards the rest.
@@ -520,7 +510,6 @@ NS_INTERNAL
     private:
         std::size_t m_n;
     };
-
 
     // DTakeWhileTransducerHelper
     //   helper: forwards values while _predicate holds; once
@@ -567,7 +556,6 @@ NS_INTERNAL
     private:
         Predicate m_predicate;
     };
-
 
     // DDropWhileTransducerHelper
     //   helper: drops initial values while _predicate holds;
@@ -616,7 +604,6 @@ NS_INTERNAL
         Predicate m_predicate;
     };
 
-
     // DDistinctTransducerHelper
     //   helper: forwards each value only the first time it is
     // seen by this particular reducer instance.
@@ -663,7 +650,6 @@ NS_INTERNAL
         }
     };
 
-
     // DTapTransducerHelper
     //   helper: forwards every value to the downstream unchanged,
     // first invoking _side_effect on it. Useful for logging,
@@ -703,7 +689,6 @@ NS_INTERNAL
     private:
         SideEffect m_side_effect;
     };
-
 
     // DFlatMapTransducerHelper
     //   helper: produces a reducer that, for each input value,
@@ -755,7 +740,6 @@ NS_INTERNAL
         Function m_function;
     };
 
-
     // DComposedTransducer
     //   helper: composition of two transducers as a single
     // transducer. compose(t1, t2)(downstream) is equivalent to
@@ -799,7 +783,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // map
 //   function: builds a transducer that, in the resulting
 // reducer, transforms each value via _function before
@@ -814,7 +797,6 @@ D_NODISCARD D_CONSTEXPR internal::DMapTransducerHelper<typename std::decay<Funct
             std::forward<Function>(_function));
 }
 
-
 // filter
 //   function: builds a transducer that drops values for
 // which _predicate is false.
@@ -827,7 +809,6 @@ D_NODISCARD D_CONSTEXPR internal::DFilterTransducerHelper<typename std::decay<Pr
         typename std::decay<Predicate>::type>(
             std::forward<Predicate>(_predicate));
 }
-
 
 // filter_not
 //   function: builds a transducer that drops values for
@@ -844,7 +825,6 @@ D_NODISCARD D_CONSTEXPR auto filter_not(
         });
 }
 
-
 // take_transducer
 //   function: builds a transducer that forwards at most _n
 // values and then signals termination.
@@ -855,7 +835,6 @@ D_NODISCARD D_CONSTEXPR internal::DTakeTransducerHelper take_transducer(
     return internal::DTakeTransducerHelper(_n);
 }
 
-
 // drop_transducer
 //   function: builds a transducer that silently skips the
 // first _n values.
@@ -865,7 +844,6 @@ D_NODISCARD D_CONSTEXPR internal::DDropTransducerHelper drop_transducer(
 {
     return internal::DDropTransducerHelper(_n);
 }
-
 
 // take_while
 //   function: builds a transducer that forwards values
@@ -881,7 +859,6 @@ D_NODISCARD D_CONSTEXPR internal::DTakeWhileTransducerHelper<typename std::decay
             std::forward<Predicate>(_predicate));
 }
 
-
 // drop_while
 //   function: builds a transducer that drops initial values
 // matching _predicate, then forwards every subsequent value.
@@ -894,7 +871,6 @@ D_NODISCARD D_CONSTEXPR internal::DDropWhileTransducerHelper<typename std::decay
         typename std::decay<Predicate>::type>(
             std::forward<Predicate>(_predicate));
 }
-
 
 // distinct
 //   function: builds a transducer that forwards each value
@@ -912,7 +888,6 @@ D_NODISCARD D_CONSTEXPR internal::DDistinctTransducerHelper<Value> distinct()
     return internal::DDistinctTransducerHelper<Value>{};
 }
 
-
 // tap
 //   function: builds a transducer that forwards every value
 // unchanged, first invoking _side_effect on it. Useful for
@@ -926,7 +901,6 @@ D_NODISCARD D_CONSTEXPR internal::DTapTransducerHelper<typename std::decay<SideE
         typename std::decay<SideEffect>::type>(
             std::forward<SideEffect>(_side_effect));
 }
-
 
 // flat_map
 //   function: builds a transducer that, for each input
@@ -973,7 +947,6 @@ compose
             std::forward<T2>(_t2));
 }
 
-
 // compose (variadic)
 //   function: variadic composition. compose(a, b, c, ...) folds
 // from the left: compose(compose(a, b), c, ...). The fold uses
@@ -998,7 +971,6 @@ auto compose(
         std::forward<Rest>(_rest)...);
 }
 
-
 NS_INTERNAL
 
     // (placeholder for any future internal transducer-helper
@@ -1006,7 +978,6 @@ NS_INTERNAL
     // pair above already covers detection.)
 
 NS_END  // internal
-
 
 // operator| (transducer | transducer)
 //   composes two transducers via the pipeline operator. Order
@@ -1054,7 +1025,6 @@ auto into_reducer(
     return _transducer(_downstream);
 }
 
-
 // transduce
 //   function: the general driver. Applies _transducer to
 // _reducer to produce a wrapped reducer, then folds _container
@@ -1092,7 +1062,6 @@ Acc transduce(
     return state.accumulator();
 }
 
-
 // transduce_into_vector
 //   function: drives a transducer over _container into a
 // std::vector<OutValue>. The downstream reducer simply pushes
@@ -1115,7 +1084,6 @@ std::vector<OutValue> transduce_into_vector(
     return transduce(_transducer, reducer,
                      std::vector<OutValue>{}, _container);
 }
-
 
 // transduce_into_accumulator
 //   function: drives a transducer over _container into an
@@ -1161,7 +1129,6 @@ auto transduce_into_accumulator(
 
     return _accumulator.finalize();
 }
-
 
 // transduce_producer_to_consumer
 //   function: drives a transducer between a producer (from
@@ -1258,7 +1225,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_reducing_state
 //   trait: true when Type is a DReducingState<Acc> specialization (cv/ref
 // stripped).
@@ -1270,7 +1236,6 @@ struct is_reducing_state
 {
 };
 
-
 // reducing_state_acc_t
 //   alias: the accumulator type carried by a DReducingState<Acc>. Ill-formed
 // (SFINAE-friendly hard error) if Type is not a DReducingState; query
@@ -1279,7 +1244,6 @@ template<typename Type>
 using reducing_state_acc_t =
     typename internal::reducing_state_probe<
         typename clean<Type>::type>::acc_type;
-
 
 // is_reducer
 //   trait: true when Fn models the reducer step contract over Acc / Value
@@ -1299,7 +1263,6 @@ struct is_reducer
 {
 };
 
-
 // transduces_reducer
 //   trait: true when Transducer, applied to a Reducer, yields a callable
 // (the new reducer). Because a transducer's operator() is templated, this is
@@ -1316,14 +1279,12 @@ struct transduces_reducer
 {
 };
 
-
 // transducer_result_t
 //   alias: the reducer type produced by applying Transducer to Reducer, or
 // internal::call_nonesuch when the application is ill-formed.
 template<typename Transducer,
          typename Reducer>
 using transducer_result_t = call_result_t<Transducer, Reducer>;
-
 
 // ---- convenience aliases ----
 // Variable templates are a C++14 feature; transducer.hpp is already C++14+,
@@ -1356,7 +1317,6 @@ static constexpr bool transduces_reducer_v =
     transduces_reducer<Transducer, Reducer>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 // ---- concepts (C++20) ----
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -1393,9 +1353,7 @@ concept transducer_c =
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS
         //   && D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO

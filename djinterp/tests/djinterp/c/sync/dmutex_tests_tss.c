@@ -42,11 +42,9 @@ dj_thread_result_t d_test_tss_child_worker(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_tss_create_delete
@@ -114,7 +112,6 @@ bool d_tests_tss_create_delete(
 
     return result;
 }
-
 
 /*
 d_tests_tss_get_set
@@ -200,7 +197,6 @@ bool d_tests_tss_get_set(
     return result;
 }
 
-
 /*
 d_tests_tss_per_thread
   Tests that TSS values are per-thread.
@@ -269,7 +265,6 @@ bool d_tests_tss_per_thread(
 
     return result;
 }
-
 
 /*
 d_tests_tss_all

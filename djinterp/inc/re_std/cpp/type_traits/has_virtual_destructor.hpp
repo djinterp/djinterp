@@ -61,7 +61,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_HAS_VIRTUAL_DESTRUCTOR
 
-
 namespace re_std
 {
 
@@ -102,8 +101,6 @@ RE_STD_CONSTEXPR bool has_virtual_destructor_v = has_virtual_destructor<Type>::v
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_HAS_VIRTUAL_DESTRUCTOR_HPP

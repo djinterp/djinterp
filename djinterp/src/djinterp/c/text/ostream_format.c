@@ -38,7 +38,6 @@
     #include <intrin.h>  // _InterlockedCompareExchangePointer
 #endif  // _MSC_VER
 
-
 // D_INTERNAL_OSTREAM_FORMAT_LOCALE
 //   resolved: the locale mechanism in effect - a D_CFG_OSTREAM_FORMAT_LOCALE_*
 // selector, never AUTO. POSIX is keyed on what <locale.h> declared here
@@ -886,6 +885,7 @@ d_ostream_locale_named(void)
 {
     return (D_INTERNAL_FORMAT_OBJECTS == 1) ? 1 : 0;
 }
+
 
 //==============================================================================
 // 1.  GROUPING

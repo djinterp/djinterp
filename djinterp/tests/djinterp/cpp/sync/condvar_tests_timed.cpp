@@ -446,6 +446,5 @@ bool tests_wait_until_has_no_predicate_overload()
     return (the_standard_has_it && the_wrapper_does_not);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

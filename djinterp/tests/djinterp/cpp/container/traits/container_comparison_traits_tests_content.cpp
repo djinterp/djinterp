@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_content_level_enum
   The content_level enum.
@@ -370,7 +369,6 @@ bool tests_native_content_level_value_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

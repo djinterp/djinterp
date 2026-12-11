@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 namespace internal
 {
 
@@ -87,7 +86,6 @@ namespace internal
                             >()
                         )) type;
     };
-
 
     // ---- visit_at_impl ----
     // Recursive dispatch. Works for non-void AND void return via
@@ -186,11 +184,8 @@ visit(
         static_cast<Visitor&&>(_vis), _v);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VISIT_HPP

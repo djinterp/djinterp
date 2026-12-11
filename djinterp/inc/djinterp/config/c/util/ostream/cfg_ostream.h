@@ -86,7 +86,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Console backend
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -138,7 +137,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals, ranges and the target
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_INT_LITERAL(D_CFG_OSTREAM_CONSOLE_BACKEND)
@@ -173,7 +171,6 @@ TABLE OF CONTENTS
 // 3.  RESOLVED VALUES
 //==============================================================================
 
-
 // 3.1    Effective values
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -195,6 +192,5 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_POSIX
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_UTIL_OSTREAM_CFG_OSTREAM_H

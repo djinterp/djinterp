@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_flip
   Exercises flip() and both operator() overloads of DFlipHelper.
@@ -56,7 +55,6 @@ bool test_flip()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

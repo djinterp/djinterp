@@ -106,8 +106,6 @@ struct integral_constant
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_INTEGRAL_CONSTANT_HPP

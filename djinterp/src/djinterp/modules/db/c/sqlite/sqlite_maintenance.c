@@ -28,8 +28,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -90,6 +90,7 @@ int d_internal_sqlite_check(
 
     return result;
 }
+
 
 //==============================================================================
 // 1.  UPKEEP
@@ -237,6 +238,7 @@ int d_sqlite_quick_check(
     return d_internal_sqlite_check(_db, _schema, "quick_check", _ok);
 }
 
+
 //==============================================================================
 // 2.  WRITE-AHEAD LOG
 //==============================================================================
@@ -278,6 +280,7 @@ d_sqlite_checkpoint(
                                      NULL,
                                      NULL);
 }
+
 
 //==============================================================================
 // 3.  BACKUPS
@@ -399,6 +402,7 @@ int d_sqlite_restore_from_file(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

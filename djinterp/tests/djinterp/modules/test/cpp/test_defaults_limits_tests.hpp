@@ -80,5 +80,4 @@ inline dt::DModuleSpec limits_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_TEST_DEFAULTS_LIMITS_TESTS_HPP

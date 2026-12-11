@@ -26,7 +26,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 // vocabulary and addresses - each returns true when every assertion held
 bool
 d_tests_net_errors(
@@ -176,8 +175,6 @@ d_tests_net(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_NET_TESTS_H

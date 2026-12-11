@@ -425,6 +425,5 @@ bool tests_only_condition_variable_any_takes_a_stop_token()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

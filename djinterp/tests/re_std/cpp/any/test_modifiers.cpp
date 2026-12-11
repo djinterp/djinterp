@@ -21,7 +21,6 @@ using re_std::any;
 using re_std::DAnyCategory;
 namespace tests = restd_any_tests;
 
-
 // ===========================================================================
 // RESET
 // ===========================================================================
@@ -36,7 +35,6 @@ restd_any_modifiers_reset_empty_is_noop()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_reset_sbo()
 {
@@ -50,7 +48,6 @@ restd_any_modifiers_reset_sbo()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -68,7 +65,6 @@ restd_any_modifiers_reset_heap_destroys()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_reset_then_reuse()
 {
@@ -82,7 +78,6 @@ restd_any_modifiers_reset_then_reuse()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // SWAP - MEMBER
@@ -102,7 +97,6 @@ restd_any_modifiers_swap_sbo_sbo()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_swap_empty_sbo()
 {
@@ -117,7 +111,6 @@ restd_any_modifiers_swap_empty_sbo()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -136,7 +129,6 @@ restd_any_modifiers_swap_sbo_heap()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_swap_heap_heap()
 {
@@ -152,7 +144,6 @@ restd_any_modifiers_swap_heap_heap()
 }
 #endif
 
-
 static bool
 restd_any_modifiers_swap_self()
 {
@@ -165,7 +156,6 @@ restd_any_modifiers_swap_self()
 
     return true;
 }
-
 
 // ===========================================================================
 // SWAP - FREE FUNCTION
@@ -185,7 +175,6 @@ restd_any_modifiers_free_swap()
     return true;
 }
 
-
 // ===========================================================================
 // EMPLACE (C++11+ only)
 // ===========================================================================
@@ -204,7 +193,6 @@ restd_any_modifiers_emplace_sbo_int()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_emplace_sbo_overwrites()
 {
@@ -217,7 +205,6 @@ restd_any_modifiers_emplace_sbo_overwrites()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -232,7 +219,6 @@ restd_any_modifiers_emplace_heap()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_emplace_heap_with_args()
 {
@@ -243,7 +229,6 @@ restd_any_modifiers_emplace_heap_with_args()
 
     return true;
 }
-
 
 static bool
 restd_any_modifiers_emplace_does_not_leak_previous()
@@ -263,7 +248,6 @@ restd_any_modifiers_emplace_does_not_leak_previous()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_emplace_initializer_list()
 {
@@ -277,7 +261,6 @@ restd_any_modifiers_emplace_initializer_list()
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // ===========================================================================
 // COPY ASSIGNMENT
@@ -299,7 +282,6 @@ restd_any_modifiers_copy_assign_sbo()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_modifiers_copy_assign_heap_deep_copy()
@@ -320,7 +302,6 @@ restd_any_modifiers_copy_assign_heap_deep_copy()
 }
 #endif
 
-
 static bool
 restd_any_modifiers_copy_assign_overwrites_different_type()
 {
@@ -335,7 +316,6 @@ restd_any_modifiers_copy_assign_overwrites_different_type()
 
     return true;
 }
-
 
 static bool
 restd_any_modifiers_self_copy_assign_is_safe()
@@ -352,7 +332,6 @@ restd_any_modifiers_self_copy_assign_is_safe()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -372,7 +351,6 @@ restd_any_modifiers_copy_assign_heap_no_leak()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // MOVE ASSIGNMENT (C++11+)
@@ -395,7 +373,6 @@ restd_any_modifiers_move_assign_sbo()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_modifiers_move_assign_heap()
@@ -411,7 +388,6 @@ restd_any_modifiers_move_assign_heap()
 
     return true;
 }
-
 
 static bool
 restd_any_modifiers_move_assign_overwrite_heap()
@@ -433,7 +409,6 @@ restd_any_modifiers_move_assign_overwrite_heap()
 }
 #endif
 
-
 static bool
 restd_any_modifiers_self_move_assign_is_safe()
 {
@@ -448,7 +423,6 @@ restd_any_modifiers_self_move_assign_is_safe()
 }
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
-
 
 // ===========================================================================
 // VALUE ASSIGNMENT (implicit via converting constructor + assignment)
@@ -466,7 +440,6 @@ restd_any_modifiers_assign_int_replaces_empty()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_assign_replaces_type()
 {
@@ -478,7 +451,6 @@ restd_any_modifiers_assign_replaces_type()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -493,7 +465,6 @@ restd_any_modifiers_assign_replaces_heap_with_sbo()
     return true;
 }
 
-
 static bool
 restd_any_modifiers_assign_replaces_sbo_with_heap()
 {
@@ -506,7 +477,6 @@ restd_any_modifiers_assign_replaces_sbo_with_heap()
     return true;
 }
 #endif
-
 
 // restd_any_modifiers_rows
 //   constant: the block's rows, under the conditions their tests are;

@@ -40,10 +40,8 @@ TABLE OF CONTENTS
 #include "./range.hpp"
 #include "./iterator_t.hpp"
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -84,11 +82,8 @@ RE_STD_CONSTEXPR bool bidirectional_range_v = bidirectional_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_BIDIRECTIONAL_RANGE_HPP

@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Allocation hooks
 //------------------------------------------------------------------------------
 // A box is a holder count and a wide integer: one allocation of a fixed size
@@ -84,6 +83,5 @@ TABLE OF CONTENTS
 #ifndef D_CFG_MATH_VALUE_WIDE_FREE
     #define D_CFG_MATH_VALUE_WIDE_FREE(_ptr) free(_ptr)
 #endif  // D_CFG_MATH_VALUE_WIDE_FREE
-
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_VALUE_WIDE_H

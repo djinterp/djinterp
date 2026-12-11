@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_profn_construct
   A profn wraps a callable and exposes it as the fn member.
@@ -41,7 +40,6 @@ bool tests_profn_construct()
 
     return ok;
 }
-
 
 /*
 tests_profn_call
@@ -64,7 +62,6 @@ bool tests_profn_call()
 
     return ok;
 }
-
 
 /*
 tests_make_profn_decay
@@ -90,7 +87,6 @@ bool tests_make_profn_decay()
     return true;
 }
 
-
 /*
 tests_profn_forwarding
   operator() perfectly forwards its argument, preserving its reference category.
@@ -114,7 +110,6 @@ bool tests_profn_forwarding()
     return ok;
 }
 
-
 /*
 tests_profn_constexpr
   profn's constructor and call operator are usable in a constant expression.
@@ -131,7 +126,6 @@ bool tests_profn_constexpr()
 
     return true;
 }
-
 
 /*
 tests_profn_return_type
@@ -155,7 +149,6 @@ bool tests_profn_return_type()
     (void)pd;
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

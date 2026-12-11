@@ -27,8 +27,8 @@
 // djinterp
 #include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 namespace
 {

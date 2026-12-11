@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -161,14 +161,12 @@ TABLE OF CONTENTS
     #error "ostream.h needs D_INLINE; define it or set D_CFG_DEFINE_INLINE to 1"
 #endif  // D_INLINE
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // 1.1    Status and flags
 //------------------------------------------------------------------------------
@@ -198,18 +196,11 @@ enum dj_ostream_status
 // when the destination did not say. Grades: rejected for a call refused
 // before anything reached the destination; failed for a destination that
 // refused bytes, which may have kept part of the output.
-#define D_OSTREAM_LOG_CODES(X, m)                                              \
-    X(m, 1, invalid, ARGUMENT_INVALID, REJECTED,                               \
-      "{?operation}{operation}: {/}an argument or a value the stream cannot "  \
-      "take{?errnum} (errno {errnum}){/}", (operation, errnum))                \
-    X(m, 2, unsupported, OPERATION_UNSUPPORTED, REJECTED,                      \
-      "{?operation}{operation}: {/}the destination cannot do this",            \
-      (operation))                                                             \
-    X(m, 3, failed, IO_FAILED, FAILED,                                         \
-      "{?operation}{operation}: {/}the destination refused the bytes"          \
-      "{?errnum} (errno {errnum}){/}", (operation, errnum))                    \
-    X(m, 4, closed, LIFECYCLE_CLOSED, REJECTED,                                \
-      "{?operation}{operation}: {/}the stream is closed", (operation))
+#define D_OSTREAM_LOG_CODES(X, m)                                                                                                                                                  \
+    X(m, 1, invalid, ARGUMENT_INVALID, REJECTED, "{?operation}{operation}: {/}an argument or a value the stream cannot " "take{?errnum} (errno {errnum}){/}", (operation, errnum)) \
+    X(m, 2, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?operation}{operation}: {/}the destination cannot do this", (operation))                                               \
+    X(m, 3, failed, IO_FAILED, FAILED, "{?operation}{operation}: {/}the destination refused the bytes" "{?errnum} (errno {errnum}){/}", (operation, errnum))                       \
+    X(m, 4, closed, LIFECYCLE_CLOSED, REJECTED, "{?operation}{operation}: {/}the stream is closed", (operation))
 
 // 1.1.3
 // D_OSTREAM_OWNS_CONTEXT
@@ -404,7 +395,6 @@ D_STATIC_ASSERT(sizeof(unsigned char) == 1,
 // 2.  LIFECYCLE
 //==============================================================================
 
-
 // 2.1    Initialisation
 //------------------------------------------------------------------------------
 /**
@@ -497,7 +487,6 @@ d_ostream_close(
 //   The inline functions here require a stream d_ostream_init has seen; a
 // null stream is a contract violation they do not test for, as putc's is.
 // Every out-of-line function tests for one.
-
 
 // 3.1    The slow path
 //------------------------------------------------------------------------------
@@ -1059,7 +1048,6 @@ d_ostream_fail(
 // 4.  STATE
 //==============================================================================
 
-
 // 4.1    Status
 //------------------------------------------------------------------------------
 //   None of these touches the destination; all take a null stream: the first
@@ -1188,7 +1176,6 @@ d_ostream_utf8(
 //==============================================================================
 // 5.  DESTINATIONS
 //==============================================================================
-
 
 // 5.1    Lowering to a sink
 //------------------------------------------------------------------------------
@@ -1335,8 +1322,6 @@ d_ostream_window_clear(
     struct dj_ostream* _os
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_OSTREAM_H

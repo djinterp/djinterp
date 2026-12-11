@@ -31,7 +31,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -66,7 +65,6 @@ make_unique(Args&&... _args)
     return unique_ptr<T>(new T(re_std::forward<Args>(_args)...));
 }
 
-
 // =============================================================================
 // make_unique  -  unbounded-array form (value-initialised)
 // =============================================================================
@@ -87,7 +85,6 @@ make_unique(std::size_t _n)
     typedef typename remove_extent<T>::type _U;
     return unique_ptr<T>(new _U[_n]());
 }
-
 
 // =============================================================================
 // make_unique_for_overwrite  -  C++20+
@@ -130,7 +127,6 @@ make_unique(std::size_t _n)
     }
 
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

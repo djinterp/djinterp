@@ -53,6 +53,7 @@
 #include "./range_reference_t.hpp"
 #include "./sentinel_t.hpp"
 
+
 namespace re_std
 {
 namespace ranges
@@ -89,7 +90,6 @@ namespace internal
     };
 
 }  // internal
-
 
 // adjacent_view
 //   class: sliding windows of N consecutive elements.
@@ -184,7 +184,6 @@ public:
     iterator begin() { return iterator(ranges::begin(m_base), ranges::end(m_base)); }
     sentinel end()   { return sentinel(ranges::end(m_base)); }
 };
-
 
 // adjacent_transform_view
 //   class: f applied to each window, as zip_transform is to zip.

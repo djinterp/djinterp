@@ -22,7 +22,6 @@
 //   the suite that checks are recorded against; set by d_tests_text_bind.
 static dj_test_suite* g_suite = NULL;
 
-
 /*
 d_tests_text_bind
   Binds the suite that checks are recorded against, or unbinds it.
@@ -36,7 +35,6 @@ d_tests_text_bind(
 
     return;
 }
-
 
 /*
 d_tests_text_check
@@ -54,7 +52,6 @@ d_tests_text_check(
 
     return;
 }
-
 
 /*
 d_tests_text_visible
@@ -76,7 +73,6 @@ d_tests_text_visible(
 
     return out;
 }
-
 
 /*
 d_tests_text_same
@@ -103,7 +99,6 @@ d_tests_text_same(
 
     return same;
 }
-
 
 /*
 d_tests_text_run

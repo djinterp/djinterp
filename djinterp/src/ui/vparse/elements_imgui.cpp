@@ -44,7 +44,6 @@
                                                               // heat_scene,
                                                               // heat_overlay
 
-
 namespace vparse
 {
 namespace workbench
@@ -1033,7 +1032,6 @@ imgui_blueprint render_tape(
     return keyed(attrs, "", draw);
 }
 
-
 //------------------------------------------------------------------ heat
 
 // ui_rgba
@@ -1255,7 +1253,6 @@ imgui_blueprint render_heat(
 }
 
 }  // anonymous namespace
-
 
 /*
 install_renderers

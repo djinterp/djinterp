@@ -49,9 +49,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
-
 D_COLOR_NS_OPEN
-
 
 // dj_color_hsv
 //   POD: HSV color; h in [0, 360), s and v in [0, 1].
@@ -129,10 +127,8 @@ d_color_hsv_clamp(
                             d_color_clamp_01(_hsv.v));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_HSV_H

@@ -24,8 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // order_sink
@@ -57,7 +55,6 @@ namespace {
     };
 
 }  // namespace
-
 
 /*
 consumer_tests_tee
@@ -181,7 +178,6 @@ bool consumer_tests_tee()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

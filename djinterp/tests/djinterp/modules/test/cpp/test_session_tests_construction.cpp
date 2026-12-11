@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_session_default_state
   Verifies a default-constructed session starts idle.
@@ -108,7 +107,6 @@ bool tests_session_type_aliases()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

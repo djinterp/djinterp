@@ -56,6 +56,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
+
 // gate: to_array requires variadic templates + rvalue references +
 // index_sequence — effectively the same set as re_std::make_any.
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
@@ -70,10 +71,8 @@ TABLE OF CONTENTS
 #include "../utility/integer_sequence.hpp"
 #include "../utility/make_integer_sequence.hpp"   // make_index_sequence
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -161,11 +160,8 @@ to_array(
         re_std::make_index_sequence<N>{});
 }
 
-
 }  // re_std
 
-
 #endif  // VARIADIC_TEMPLATES && RVALUE_REFERENCES
-
 
 #endif  // RE_STD_ARRAY_TO_ARRAY_HPP

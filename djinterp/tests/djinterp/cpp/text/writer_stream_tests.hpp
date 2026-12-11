@@ -7,7 +7,6 @@
 * for writer.hpp, printer.hpp and document.hpp, with a test per group of
 * checks, each skipped below C++17, printer.hpp's floor.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -36,6 +35,5 @@
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
 void d_tests_writer_all(dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_WRITER_STREAM_TESTS_HPP

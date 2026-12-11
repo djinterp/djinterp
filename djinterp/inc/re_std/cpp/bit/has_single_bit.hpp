@@ -33,7 +33,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -61,11 +60,8 @@ has_single_bit(
     return (_v != 0) && ( (_v & static_cast<T>(_v - 1)) == 0 );
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BIT_HAS_SINGLE_BIT_HPP

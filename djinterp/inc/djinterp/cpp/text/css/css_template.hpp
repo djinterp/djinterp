@@ -144,7 +144,6 @@ NS_INTERNAL
         DCssDefaultNode*                                    parent = nullptr;
     };
 
-
     // DCssDefaultStylesheet
     //   struct: bundled in-memory storage type for stylesheets.
     // Holds the root rule list plus stylesheet-level metadata.
@@ -177,7 +176,6 @@ public:
     //   type: the backend's declaration storage type.
     using node_type = typename Backend::declaration_type;
 
-
     /// constructors
 
     DCssDeclaration()
@@ -191,12 +189,10 @@ public:
     :   m_node(_node)
     {}
 
-
     /// identity
 
     bool       valid() const          { return (m_node != nullptr); }
     node_type* backend_handle() const { return m_node; }
-
 
     /// property
 
@@ -226,7 +222,6 @@ public:
         }
     }
 
-
     /// value
 
     // value
@@ -255,7 +250,6 @@ public:
             m_node->value = _value;
         }
     }
-
 
     /// importance / origin
 
@@ -299,7 +293,6 @@ public:
         return is_custom_property_name(this->property().c_str());
     }
 
-
 private:
     static
     const DCssString& s_empty()
@@ -307,7 +300,6 @@ private:
         static const DCssString e;
         return e;
     }
-
 
     node_type*  m_node;
 };
@@ -327,7 +319,6 @@ public:
     using declaration_node_type = typename Backend::declaration_type;
     using declaration_facade    = DCssDeclaration<Backend>;
 
-
     DCssRule()
     :   m_node(nullptr)
     {}
@@ -339,12 +330,10 @@ public:
     :   m_node(_node)
     {}
 
-
     /// identity
 
     bool       valid() const          { return (m_node != nullptr); }
     node_type* backend_handle() const { return m_node; }
-
 
     /// kind
 
@@ -385,7 +374,6 @@ public:
     bool is_style_rule()   const { return (this->rule_kind() == DCssRuleKind::style_rule); }
     bool is_comment()      const { return (this->rule_kind() == DCssRuleKind::comment); }
 
-
     /// selector access (style rules)
 
     const DCssString& selector() const
@@ -412,7 +400,6 @@ public:
     {
         return (m_node != nullptr) ? m_node->selectors : s_empty_vec();
     }
-
 
     /// at-rule access
 
@@ -478,7 +465,6 @@ public:
 
         return;
     }
-
 
     /// declaration access
 
@@ -624,7 +610,6 @@ public:
         this->add_declaration(_name, _value, _important);
     }
 
-
     /// native color / font convenience (via the folded to_css_* bridge)
 
     // set_color
@@ -683,7 +668,6 @@ public:
         this->set_property(props::font_weight, to_css_font_weight(_f));
         this->set_property(props::font_style,  to_css_font_style(_f));
     }
-
 
     /// nested rules
 
@@ -790,7 +774,6 @@ public:
             ::djinterp::internal::detached_access::adopt(m_node, _child));
     }
 
-
 private:
     static
     const DCssString& s_empty()
@@ -806,10 +789,8 @@ private:
         return e;
     }
 
-
     node_type*  m_node;
 };
-
 
 // DCssDetached
 //   type: the handle CSS's factories return, owning a rule made outside a
@@ -849,7 +830,6 @@ NS_INTERNAL
         return out;
     }
 
-
     // css_unquoted_helper
     //   function: the string quoted at `_at` in `_text` - by ' or "
     // - with its backslash escapes undone, as css_quoted_helper
@@ -882,7 +862,6 @@ NS_INTERNAL
         return out;
     }
 
-
     // css_emit_indent_helper
     //   function: writes `_depth` repetitions of `_indent` to
     // `_out`.
@@ -898,7 +877,6 @@ NS_INTERNAL
             _out << _indent;
         }
     }
-
 
     // css_emit_declaration_helper
     //   function: emits a single declaration as `prop: value;`
@@ -924,7 +902,6 @@ NS_INTERNAL
         _out << ';';
     }
 
-
     // css_emit_comment_helper
     //   function: a comment, its text kept but for a star followed by
     // a slash, which would end it early, and is written with a space
@@ -947,7 +924,6 @@ NS_INTERNAL
         }
         _out << "*/";
     }
-
 
     void css_emit_rule_helper(
         std::ostream&           _out,
@@ -1009,7 +985,6 @@ NS_INTERNAL
         }
         _out << '}';
     }
-
 
     // css_emit_rule_helper
     //   function: one rule at a depth: a comment (dropped when
@@ -1094,7 +1069,6 @@ NS_INTERNAL
         }
     }
 
-
     // css_emit_stylesheet_helper
     //   function: emits the entire stylesheet by walking the
     // root node's children.
@@ -1141,7 +1115,6 @@ public:
     using rule_node_type  = typename Backend::rule_type;
     using rule_facade     = DCssRule<Backend>;
 
-
     /// constructors
 
     DCssStylesheet()
@@ -1173,7 +1146,6 @@ public:
     )
     :   m_sheet(std::move(_sheet))
     {}
-
 
     /// metadata
 
@@ -1211,7 +1183,6 @@ public:
         m_sheet.syntax_mode = _mode;
     }
 
-
     /// root access
 
     rule_facade root_rule() const
@@ -1223,7 +1194,6 @@ public:
     {
         return m_sheet;
     }
-
 
     /// rule traversal
 
@@ -1311,7 +1281,6 @@ public:
                                                          _child));
     }
 
-
     /// rendering
 
     // render_to_css
@@ -1342,7 +1311,6 @@ public:
         return oss.str();
     }
 
-
     // render_to_minified_css
     //   function: emits this stylesheet with whitespace
     // stripped.
@@ -1370,7 +1338,6 @@ public:
         this->render_to_minified_css(oss);
         return oss.str();
     }
-
 
     // render_to_scss
     //   function: emits this stylesheet as SCSS-flavoured
@@ -1401,7 +1368,6 @@ public:
         this->render_to_scss(oss);
         return oss.str();
     }
-
 
 private:
     // m_sheet
@@ -1460,7 +1426,6 @@ DCssStylesheet<Backend> make_stylesheet(
     return DCssStylesheet<Backend>(_level, _syntax);
 }
 
-
 // make_style_rule
 //   function: returns a new freestanding style rule with the given
 // selector. Like every factory below, it returns the rule in a handle
@@ -1479,7 +1444,6 @@ DCssDetached<Backend> make_style_rule(
     n->selector  = _selector;
     return made;
 }
-
 
 // make_at_rule
 //   function: returns a new freestanding at-rule with the
@@ -1501,7 +1465,6 @@ DCssDetached<Backend> make_at_rule(
     return made;
 }
 
-
 // make_media_rule
 //   function: convenience for `make_at_rule(at_rules::media,
 // _query)`.
@@ -1514,7 +1477,6 @@ DCssDetached<Backend> make_media_rule(
     return make_at_rule<Backend>(at_rules::media, _query);
 }
 
-
 // make_supports_rule
 //   function: convenience for `@supports`.
 template<typename Backend>
@@ -1526,7 +1488,6 @@ DCssDetached<Backend> make_supports_rule(
     return make_at_rule<Backend>(at_rules::supports, _condition);
 }
 
-
 // make_keyframes_rule
 //   function: convenience for `@keyframes <name>`.
 template<typename Backend>
@@ -1537,7 +1498,6 @@ DCssDetached<Backend> make_keyframes_rule(
 {
     return make_at_rule<Backend>(at_rules::keyframes, _name);
 }
-
 
 // make_keyframe
 //   function: returns a new freestanding keyframe, with its selector -
@@ -1556,7 +1516,6 @@ DCssDetached<Backend> make_keyframe(
     return made;
 }
 
-
 // make_font_face_rule
 //   function: convenience for `@font-face`.
 template<typename Backend>
@@ -1565,7 +1524,6 @@ DCssDetached<Backend> make_font_face_rule()
 {
     return make_at_rule<Backend>(at_rules::font_face);
 }
-
 
 // make_import_rule
 //   function: convenience for `@import url(...)`.
@@ -1577,7 +1535,6 @@ DCssDetached<Backend> make_import_rule(
 {
     return make_at_rule<Backend>(at_rules::import_, _url);
 }
-
 
 // make_charset_rule
 //   function: convenience for `@charset "encoding"`.
@@ -1595,7 +1552,6 @@ DCssDetached<Backend> make_charset_rule(
     return make_at_rule<Backend>(at_rules::charset, quoted);
 }
 
-
 // make_comment
 //   function: returns a new freestanding comment rule.
 template<typename Backend>
@@ -1611,7 +1567,6 @@ DCssDetached<Backend> make_comment(
     n->comment_text = _text;
     return made;
 }
-
 
 }   // namespace css
 NS_END  // djinterp

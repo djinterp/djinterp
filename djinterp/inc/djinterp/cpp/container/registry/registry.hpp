@@ -711,7 +711,6 @@ make_registry(
                     UniqueKeys, KeyDisjoint>(_records, _kproj, _vproj);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

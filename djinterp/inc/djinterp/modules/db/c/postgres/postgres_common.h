@@ -118,7 +118,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Connections
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -201,7 +200,6 @@ enum dj_postgres_client_feature
 // The layer's own flags, from db_common.h's D_DB_VENDOR_FLAGS up, beside its
 // shared ones; each function says which it takes.
 
-
 // 2.1    Vendor flags
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -246,7 +244,6 @@ enum dj_postgres_client_feature
 //==============================================================================
 // 3.  RESULTS
 //==============================================================================
-
 
 // 3.1    SQLSTATE codes
 //------------------------------------------------------------------------------
@@ -440,7 +437,6 @@ enum dj_db_vendor_kind d_postgres_kind_default(
 // 4.  LIBRARY
 //==============================================================================
 
-
 // 4.1    Client
 //------------------------------------------------------------------------------
 // client - the loaded libpq's version, as PQlibVersion gives it (160004 for
@@ -460,7 +456,6 @@ bool d_postgres_client_supports(
 // What the server said of itself when the connection was made, as libpq keeps
 // it: no round trip. A NULL or broken connection has no server: these answer
 // NULL, 0 or false.
-
 
 // 5.1    Versions
 //------------------------------------------------------------------------------
@@ -510,7 +505,6 @@ const char* d_postgres_parameter_status(
 // 6.  CONNECTIONS
 //==============================================================================
 
-
 // 6.1    Errors
 //------------------------------------------------------------------------------
 // errors - libpq's message for the last failure on the connection, as
@@ -548,8 +542,6 @@ bool d_postgres_result_is_own(
     int                   _result
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H

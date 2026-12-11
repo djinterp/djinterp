@@ -63,11 +63,11 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uintptr_t
 
-
 // as its header: below the 64-bit floor there is nothing to define
 #if defined(INT64_MAX)
 
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -908,7 +908,6 @@ int d_internal_postgres_prepare_text(
     return 0;
 }
 
-
 // D_INTERNAL_POSTGRES_LOOKUP
 //   constant: the lookup of a stale name, its name a parameter.
 #define D_INTERNAL_POSTGRES_LOOKUP                                            \
@@ -1574,6 +1573,7 @@ d_internal_postgres_continue(
     return result;
 }
 
+
 //==============================================================================
 // 1.  STATEMENTS
 //==============================================================================
@@ -1873,6 +1873,7 @@ int d_postgres_prepare_continue(
                                         D_INTERNAL_POSTGRES_UNDOING);
 }
 
+
 //==============================================================================
 // 2.  VALUES
 //==============================================================================
@@ -2020,6 +2021,7 @@ int d_postgres_clear_bindings(
 
     return 0;
 }
+
 
 //==============================================================================
 // 3.  RUNNING
@@ -2656,6 +2658,7 @@ int d_postgres_fetch_rows_continue(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

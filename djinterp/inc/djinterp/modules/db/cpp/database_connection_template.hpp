@@ -69,7 +69,6 @@ struct dj_mariadb;
 struct pg_conn;
 struct dj_mongodb;
 
-
 NS_DJINTERP
 NS_DB
 
@@ -79,7 +78,6 @@ NS_DB
 //==============================================================================
 // The primary template, in database.hpp, describes an unknown vendor; each
 // specialization here describes one, for connection_template to carry.
-
 
 // 1.1    Shared
 //------------------------------------------------------------------------------
@@ -387,7 +385,6 @@ struct vendor_traits<database_type::mssql>
 // 2.  CONNECTION TEMPLATE
 //==============================================================================
 
-
 // 2.1    The template
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -506,7 +503,6 @@ protected:
         connection_template&&
     ) noexcept = default;
 };
-
 
 NS_END  // db
 NS_END  // djinterp

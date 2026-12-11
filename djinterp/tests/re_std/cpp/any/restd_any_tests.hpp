@@ -60,10 +60,8 @@
     #define RESTD_ANY_TESTS_HAS_STD_ANY 0
 #endif
 
-
 namespace restd_any_tests
 {
-
 
 // ===========================================================================
 // I.   HELPER TYPES
@@ -179,7 +177,6 @@ struct Aggregate
     operator==(const Aggregate& _other) const;
 };
 
-
 // ===========================================================================
 // II.  HELPER FUNCTIONS
 // ===========================================================================
@@ -192,11 +189,7 @@ dummy_function();
 int
 dummy_function_with_args(int _a, int _b);
 
-
 }  // namespace restd_any_tests
-
-
-
 
 // ===========================================================================
 // III. BLOCKS AND THE MODULE
@@ -243,7 +236,6 @@ restd_any_std_compat_block(void);
 //   function: the suite's module: the nine blocks, made on the first call.
 const struct dj_test_module_spec*
 restd_any_tests_spec(void);
-
 
 // ===========================================================================
 // IV.  CHECK MACROS

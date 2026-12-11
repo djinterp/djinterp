@@ -66,7 +66,6 @@ namespace re_std
     #endif
 #endif
 
-
 namespace internal
 {
 
@@ -96,7 +95,6 @@ public:
     static const bool value =
         (sizeof(test(static_cast<Type*>(0))) == sizeof(yes_type));
 };
-
 
 }  // internal
 
@@ -136,10 +134,8 @@ RE_STD_CONSTEXPR bool enable_view_v = enable_view<Type>::value;
 
 #endif  // RE_STD_HAS_ENABLE_VIEW_VAR
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_RANGES_ENABLE_VIEW_HPP

@@ -85,7 +85,6 @@ bool d_tests_dmacro_map_end_detection(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * CORE MAPPING MECHANISM TESTS
  *****************************************************************************/
@@ -148,7 +147,6 @@ bool d_tests_dmacro_map_internals(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * CORE ITERATION MODULE AGGREGATOR

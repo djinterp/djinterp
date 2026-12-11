@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_drive_result_fields
 bool tests_drive_result_fields()
 {
@@ -42,7 +41,6 @@ bool tests_drive_result_fields()
 
     return ok;
 }
-
 
 // tests_drive_empty_trace
 bool tests_drive_empty_trace()
@@ -64,7 +62,6 @@ bool tests_drive_empty_trace()
 
     return ok;
 }
-
 
 // tests_drive_counts_and_consumed
 bool tests_drive_counts_and_consumed()
@@ -95,7 +92,6 @@ bool tests_drive_counts_and_consumed()
     return ok;
 }
 
-
 // tests_drive_empty_step
 bool tests_drive_empty_step()
 {
@@ -114,7 +110,6 @@ bool tests_drive_empty_step()
 
     return ok;
 }
-
 
 // tests_drive_coherence_with_run
 bool tests_drive_coherence_with_run()
@@ -148,7 +143,6 @@ bool tests_drive_coherence_with_run()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

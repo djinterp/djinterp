@@ -101,7 +101,6 @@ namespace djinterp { namespace test {} }
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                        SHARED FIXTURES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -560,7 +559,6 @@ using number = std::variant<int, double>;
 
 #endif  // D_VISITOR_HAS_VARIANT
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                        TEST DECLARATIONS                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -650,7 +648,6 @@ bool tests_concept_acyclic_visitor_for();
 bool tests_concept_acyclic_visitor_for_rejects_plain_visitor();
 bool tests_constrained_accept_dispatches();
 bool tests_constrained_accept_is_gated_by_the_concept();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                        MODULE SPECIFICATION                              ///
@@ -985,9 +982,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_VISITOR_TESTS_

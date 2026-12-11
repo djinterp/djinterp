@@ -58,7 +58,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Each is #ifndef-guarded, so a value defined earlier wins.
 
-
 // 1.1    Layers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -79,7 +78,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What the prerequisites add up to. Each is #ifndef-guarded.
 
-
 // 2.1    Summaries
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -88,6 +86,5 @@ TABLE OF CONTENTS
 #ifndef D_ENV_SFTP_CAN_CLIENT
     #define D_ENV_SFTP_CAN_CLIENT D_ENV_SFTP_HAS_SSH
 #endif  // D_ENV_SFTP_CAN_CLIENT
-
 
 #endif  // DJINTERP_ENV_NET_SFTP_ENV_SFTP_H

@@ -91,14 +91,13 @@ TABLE OF CONTENTS
 #include "./quaternion_kind.hpp"                // the quaternion kind, its
                                                 // operands
 
-
 NS_DJINTERP
 NS_MATH
+
 
 //==============================================================================
 // 1.  SHAPES
 //==============================================================================
-
 
 // 1.1    The shape
 //------------------------------------------------------------------------------
@@ -151,7 +150,6 @@ operator!=(
 //==============================================================================
 // 2.  THE KIND
 //==============================================================================
-
 
 // 2.1    Its storage
 //------------------------------------------------------------------------------
@@ -1017,7 +1015,6 @@ NS_END  // internal
 // 3.  MATRIX VALUES
 //==============================================================================
 
-
 // 3.1    Making and reading
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -1222,10 +1219,8 @@ expr_element(
                                              _column));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1233,6 +1228,5 @@ NS_END  // djinterp
 // (expr_matrix_negated, expr_matrix_operation): included after this
 // part, so that the part stands alone
 #include "./matrix_kind_arithmetic.hpp"  // section 3.2
-
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP

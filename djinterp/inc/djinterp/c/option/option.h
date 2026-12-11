@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -93,13 +94,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  KEY AND TYPE CAPTURE
 //==============================================================================
-
 
 // D_OPTION_KEY
 //   macro: widen a key to the core's key representation.
@@ -131,7 +131,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPED CELL CONSTRUCTION
 //==============================================================================
-
 
 // D_OPTION_CELL
 //   macro: a `struct dj_option` initialiser for a key of type `KT` carrying a
@@ -203,7 +202,6 @@ D_EXTERN_C_BEGIN
 // reintroduces exactly the environmental parity break the shared core exists
 // to remove. The schema is the one place a default is written.
 
-
 // D_OPTION_SCHEMA_IS_UNARY
 //   macro: whether a schema row declares a unary key. The test is on the
 // FLAGS column rather than on VALUE_TYPE, because a macro cannot compare a
@@ -249,7 +247,6 @@ D_EXTERN_C_BEGIN
 // law; the C99 forms in sections I and II remain the portable path and every
 // macro here has one.
 
-
 #if D_ENV_LANG_IS_C11_OR_HIGHER
 
 // D_OPTION_TYPE_OF
@@ -271,9 +268,7 @@ D_EXTERN_C_BEGIN
 
 #endif  // D_ENV_LANG_IS_C11_OR_HIGHER
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

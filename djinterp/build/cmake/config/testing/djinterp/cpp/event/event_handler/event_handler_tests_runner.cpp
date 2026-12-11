@@ -23,6 +23,7 @@
 *   DTEST_SPEC_MODE swaps the header's fixtures for its spec provider, so the
 * runner pulls in the authoring surface without the section-file fixtures.
 *
+*
 * path:      /build/cmake/config/testing/djinterp/cpp/event/event_handler/event_handler_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.01

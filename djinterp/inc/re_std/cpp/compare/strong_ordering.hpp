@@ -53,9 +53,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "./literal_zero_helper.hpp"
@@ -119,7 +117,6 @@ private:
     //   +1: greater
     _value_type m_value;
 
-
     RE_STD_CONSTEXPR
     explicit
     strong_ordering(
@@ -128,7 +125,6 @@ private:
         : m_value(_v)
     {}
 
-
 public:
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
     static const strong_ordering less;
@@ -136,7 +132,6 @@ public:
     static const strong_ordering equivalent;
     static const strong_ordering greater;
 #endif  // below C++17 they are inherited; see strong_ordering_values
-
 
     // ---------------------------------------------------------------
     // Conversions to weaker categories
@@ -162,7 +157,6 @@ public:
              : (m_value == 0) ? partial_ordering::equivalent
                               : partial_ordering::greater;
     }
-
 
     // ---------------------------------------------------------------
     // Comparison vs literal 0
@@ -279,7 +273,6 @@ public:
     }
 };
 
-
 // the values: inline constexpr from C++17, so usable in constant
 // expressions; below it, static members of strong_ordering_values, which a
 // header may define at any tier
@@ -307,11 +300,8 @@ const strong_ordering
 internal::strong_ordering_values<Unused>::greater = strong_ordering(1);
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_STRONG_ORDERING_HPP

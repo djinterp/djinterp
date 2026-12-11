@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_memory_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -45,14 +44,12 @@ NS_DJINTERP
 //  DISCIPLINE
 // ==========================================================================
 
-
 // inline_storage_container
 //   concept: allocates nothing - its cells are embedded in its own footprint
 // (the NONE discipline).
 template<typename Type>
 concept inline_storage_container =
     container_has_inline_storage_v<clean_t<Type>>;
-
 
 // heap_container
 //   concept: draws on a general-purpose, per-object, NON-pointer-stable heap
@@ -62,14 +59,12 @@ template<typename Type>
 concept heap_container =
     container_uses_individual_heap_v<clean_t<Type>>;
 
-
 // pooled_container
 //   concept: draws on a POINTER-STABLE, individually-releasing pool. Stability
 // is what tells a pool from a heap - not the name of any concrete type.
 template<typename Type>
 concept pooled_container =
     container_uses_pool_v<clean_t<Type>>;
-
 
 // arena_container
 //   concept: draws on an arena / region - a bump that may run over inline or
@@ -78,11 +73,9 @@ template<typename Type>
 concept arena_container =
     container_uses_arena_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  PREDICATES
 // ==========================================================================
-
 
 // allocating_container
 //   concept: acquires storage at runtime at all - individual, pooled, OR
@@ -91,14 +84,12 @@ template<typename Type>
 concept allocating_container =
     container_allocates_v<clean_t<Type>>;
 
-
 // memory_resolved_container
 //   concept: its discipline was actually determined. Constrain on this before
 // branching on the others, or `unknown` will silently take a branch.
 template<typename Type>
 concept memory_resolved_container =
     container_memory_resolved_v<clean_t<Type>>;
-
 
 // memory_consistent_container
 //   concept: its DISCIPLINE and its independently-classified SITING agree. A
@@ -109,7 +100,6 @@ concept memory_consistent_container =
     container_memory_consistent_v<clean_t<Type>>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

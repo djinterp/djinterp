@@ -111,7 +111,6 @@ NS_DJINTERP
 // 1.  SERIAL PARAMETER ENUMS
 //==============================================================================
 
-
 // 1.1    The axes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -154,7 +153,6 @@ enum class DSerialFidelity
     set         // =_set : membership only
 };
 
-
 // 1.2    The defaults
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -170,7 +168,6 @@ D_STATIC_CONSTEXPR DSerialFidelity default_fidelity = DSerialFidelity::native;
 //==============================================================================
 // 2.  PARAMETERISED BYTE WRITERS
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -211,7 +208,6 @@ NS_INTERNAL
         return;
     }
 
-
     // 2.2    internal::put_varint
     //--------------------------------------------------------------------------
     /**
@@ -243,7 +239,6 @@ NS_INTERNAL
 
         return;
     }
-
 
     // 2.3    internal::put_length
     //--------------------------------------------------------------------------
@@ -307,7 +302,6 @@ NS_END  // internal
 // through internal::put_uint<E>. A member encoder owns its own byte layout and
 // is therefore endian-agnostic - the option governs the built-in scalars,
 // which is where byte order is observable.
-
 
 // 3.1    encode_leaf_into
 //------------------------------------------------------------------------------
@@ -499,7 +493,6 @@ encode_leaf_into(
 // 4.  CONVENIENCE
 //==============================================================================
 
-
 // 4.1    encode_leaf
 //------------------------------------------------------------------------------
 /**
@@ -524,10 +517,8 @@ encode_leaf(
     return out;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_BINARY_ENCODE_OPTIONS_HPP

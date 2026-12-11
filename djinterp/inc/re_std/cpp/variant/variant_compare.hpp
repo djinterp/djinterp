@@ -182,11 +182,8 @@ operator>=(
     return !(_lhs < _rhs);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_COMPARE_HPP

@@ -47,9 +47,9 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX
 
-
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1996,6 +1996,7 @@ d_internal_dir_hand_back(
     return _resolved;
 }
 
+
 //==============================================================================
 // 1.  DIRECTORIES
 //==============================================================================
@@ -2748,6 +2749,7 @@ d_path_resolve(
 
     return result;
 }
+
 
 //==============================================================================
 // directory-relative operations

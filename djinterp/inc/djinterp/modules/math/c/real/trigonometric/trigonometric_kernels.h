@@ -48,6 +48,7 @@
 #include "../../core/exact_arithmetic.h"
 #include "../../core/sqrt.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -55,7 +56,6 @@
     #pragma float_control(push)
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
-
 
 // 1.2    The digits of 2/pi
 //------------------------------------------------------------------------------

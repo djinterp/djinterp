@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_fold_reduces
   fold threads a binary carrier-callable reducer over the list, from a seed.
@@ -56,7 +55,6 @@ bool tests_fold_reduces()
     return ok;
 }
 
-
 /*
 tests_fold_empty_returns_seed
   The base case: an empty list folds to the accumulator, untouched - the reducer
@@ -86,7 +84,6 @@ bool tests_fold_empty_returns_seed()
 
     return ok;
 }
-
 
 /*
 tests_fold_is_left_associative
@@ -124,7 +121,6 @@ bool tests_fold_is_left_associative()
     return ok;
 }
 
-
 /*
 tests_fold_single_element
   The one-element case exercises exactly one turn of the recursion before the base
@@ -147,7 +143,6 @@ bool tests_fold_single_element()
 
     return ok;
 }
-
 
 /*
 tests_fold_accumulator_may_be_a_list
@@ -190,7 +185,6 @@ bool tests_fold_accumulator_may_be_a_list()
 
     return ok;
 }
-
 
 /*
 tests_fold_reverses_with_prepend
@@ -239,7 +233,6 @@ bool tests_fold_reverses_with_prepend()
     return ok;
 }
 
-
 /*
 tests_fold_deep
   A long list exercises the recursion to depth.
@@ -267,7 +260,6 @@ bool tests_fold_deep()
 
     return ok;
 }
-
 
 /*
 tests_fold_and_transform_compose
@@ -310,7 +302,6 @@ bool tests_fold_and_transform_compose()
 
     return ok;
 }
-
 
 /*
 tests_fold_seed_may_be_a_plain_value
@@ -358,7 +349,6 @@ bool tests_fold_seed_may_be_a_plain_value()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

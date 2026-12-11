@@ -34,7 +34,6 @@ namespace {
     void free_function() {}
 }  // unnamed namespace
 
-
 NS_DJINTERP
 NS_TESTING
 bool concepts_tests_fundamental()
@@ -204,7 +203,6 @@ bool concepts_tests_fundamental()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

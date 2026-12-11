@@ -37,8 +37,8 @@
     #include <unistd.h>       // alarm, close, dup, gethostname, getpid
 #endif
 
-
 #if (D_ENV_TCP_BACKEND == D_ENV_TCP_BACKEND_WINSOCK)
+
 
 /*
 d_tests_tcp_watch_seconds

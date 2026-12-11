@@ -63,6 +63,7 @@ TABLE OF CONTENTS
 // the parts before this one whose names it uses
 #include "./exponential_kernels.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -75,7 +76,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------

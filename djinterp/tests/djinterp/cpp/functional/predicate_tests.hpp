@@ -55,7 +55,6 @@
 // Same include convention as the example suites (view_tests.hpp, ...); adjust
 // the prefix if this header sits elsewhere relative to the test framework.
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -113,7 +112,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -151,8 +149,6 @@ void run_unit_test(
 #define D_PREDICATE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   ASSERTION BRIDGE                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -166,7 +162,6 @@ void run_unit_test(
 // template-id passes through as a single expression.
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SHARED HELPER PREDICATE TYPES                       ///
@@ -343,8 +338,6 @@ struct DReturnsVoidPredicate
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. PER-SECTION TEST ENTRY POINTS                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -372,12 +365,10 @@ bool test_predicate_behavioral();
 
 bool test_parity_c_kernel();
 
-
 // predicate_module_info / predicate_module_run_all
 //   The run_session wiring: module_info carries the module identity and
 // predicate_module_run_all schedules every section against the shared engine.
 // Both are DEFINED in predicate_tests_runner.cpp.
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -461,9 +452,7 @@ predicate_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_PREDICATE_TESTS_

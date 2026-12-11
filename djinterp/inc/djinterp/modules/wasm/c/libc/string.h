@@ -31,7 +31,6 @@
 
 #include <stddef.h>  // size_t, NULL
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif  // __cplusplus

@@ -282,6 +282,7 @@ void d_tests_mariadb_expect_result(
 #define D_TESTS_MARIADB_OK(_db, _call)                                        \
     D_TESTS_MARIADB_RESULT((_db), (_call), 0)
 
+
 //==============================================================================
 // FIXTURES
 //==============================================================================
@@ -1164,6 +1165,7 @@ d_tests_mariadb_tracked(
     return same;
 }
 
+
 //==============================================================================
 // db_common.h
 //==============================================================================
@@ -1216,6 +1218,7 @@ void d_tests_mariadb_db_common(void)
 
     return;
 }
+
 
 //==============================================================================
 // mariadb_common.h
@@ -1594,6 +1597,7 @@ void d_tests_mariadb_errors(void)
 
     return;
 }
+
 
 //==============================================================================
 // mariadb_connection.h
@@ -2811,6 +2815,7 @@ void d_tests_mariadb_rows_changed(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_query.h
 //==============================================================================
@@ -3850,6 +3855,7 @@ void d_tests_mariadb_query_attributes(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_statement.h
 //==============================================================================
@@ -4669,6 +4675,7 @@ void d_tests_mariadb_statement_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_database.h
 //==============================================================================
@@ -4855,6 +4862,7 @@ void d_tests_mariadb_database_arguments(void)
 
     return;
 }
+
 
 //==============================================================================
 // mariadb_schema.h - tables
@@ -5222,6 +5230,7 @@ void d_tests_mariadb_creation_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_schema.h - described tables and columns
 //==============================================================================
@@ -5444,7 +5453,6 @@ void d_tests_mariadb_described_keys(void)
                                           "INSERT INTO composite "
                                           "(region, code) VALUES ('eu', 1)"),
                            1062);
-
 
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
@@ -6098,6 +6106,7 @@ void d_tests_mariadb_column_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_schema.h - indexes, views and triggers
 //==============================================================================
@@ -6561,6 +6570,7 @@ void d_tests_mariadb_view_trigger_arguments(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_transaction.h
 //==============================================================================
@@ -6717,6 +6727,7 @@ void d_tests_mariadb_savepoints(void)
 
     return;
 }
+
 
 //==============================================================================
 // mariadb_settings.h
@@ -7226,6 +7237,7 @@ void d_tests_mariadb_session_tracking(void)
     return;
 }
 
+
 //==============================================================================
 // mariadb_maintenance.h
 //==============================================================================
@@ -7358,6 +7370,7 @@ void d_tests_mariadb_upkeep_refusals(void)
 
     return;
 }
+
 
 //==============================================================================
 // mariadb_connection.h and mariadb_query.h - without blocking

@@ -86,7 +86,6 @@ D_EXTERN_C_BEGIN
 // 1.  STATUS
 //==============================================================================
 
-
 // dj_sort_status
 //   enum: the outcome of a sort call. Values are pinned and must not be
 // reordered. The set is split: a FORMAL status says the operation was not
@@ -124,7 +123,6 @@ enum dj_sort_status
 // 2.  ORDERING
 //==============================================================================
 
-
 // dj_sort_order
 //   enum: the direction a sort arranges its range in. NONE is treated as
 // ascending everywhere; it exists so a zero-initialised request is usable
@@ -160,7 +158,6 @@ struct dj_sort_comparator
 // 3.  ORDERING CONSTRUCTION
 //==============================================================================
 
-
 /**
  * @brief Builds an ordering from a comparison and the context it reads.
  *
@@ -179,7 +176,6 @@ d_sort_comparator_make(
 //==============================================================================
 // 4.  REQUEST VALIDATION
 //==============================================================================
-
 
 /**
  * @brief The request check every entry point performs first, factored out so
@@ -204,7 +200,6 @@ d_sort_verify(
 //==============================================================================
 // 5.  RANGE PREDICATES
 //==============================================================================
-
 
 /**
  * @brief Whether the range is arranged in the requested order.
@@ -231,7 +226,6 @@ d_sort_is_sorted(
 //==============================================================================
 // 6.  ELEMENT ACCESS
 //==============================================================================
-
 
 /**
  * @brief The address of element `_index` in a range of `_elem_size`-byte
@@ -312,8 +306,6 @@ d_sort_precedes(
                                  _comparator->context) < 0);
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_COMMON_H

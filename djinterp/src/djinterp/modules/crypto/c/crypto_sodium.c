@@ -27,8 +27,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/crypto/env/env_crypto.h"  // D_ENV_CRYPTO_HAS_SODIUM
 
-
 #if D_ENV_CRYPTO_HAS_SODIUM
+
 
 // dj_internal_sodium
 //   type: the open library and the functions found in it.

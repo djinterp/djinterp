@@ -50,12 +50,10 @@
 // djinterp [meta] - class-type NTTP string carrier for the fixtures
 #include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
-
 
 // ===========================================================================
 // shared helpers
@@ -95,7 +93,6 @@ template<typename _Lhs,
          typename _Rhs>
 D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
-
 // ===========================================================================
 // section block-providers (one per translation unit)
 #endif  // !DTEST_SPEC_MODE
@@ -116,7 +113,6 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
 // IV.  PUBLIC FRONT-END   (option_generator_tests_frontend.cpp)
 ::djinterp::test::DBlockSpec option_generator_frontend_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -141,7 +137,6 @@ inline
     return mod;
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

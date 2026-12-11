@@ -107,7 +107,6 @@ TABLE OF CONTENTS
 // an SSL module reads one family. The kernel itself runs over any net.h
 // connection, an in-memory pipe included, and needs none of this to build.
 
-
 // 1.1    Stream transport
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -129,7 +128,6 @@ TABLE OF CONTENTS
 // Which libraries are installed is env_tls.h's question and is not asked a
 // second time: these forward its answers, so the C SSL modules, and the C++
 // tls.hpp built on them, cannot disagree about what is present.
-
 
 // 2.1    Library availability
 //------------------------------------------------------------------------------
@@ -177,7 +175,6 @@ TABLE OF CONTENTS
 // makes no releases, is taken to be current, as env_tls.h takes it; TLS 1.3
 // is env_tls.h's answer. Everything in this section reads 0 when the family
 // is absent.
-
 
 // 3.1    Version floors
 //------------------------------------------------------------------------------
@@ -331,7 +328,6 @@ TABLE OF CONTENTS
 //   The lists follow the ones Go's crypto/x509 has converged on. They are
 // candidates, not facts: a path is only worth opening if it exists on the
 // target, which only the target can tell.
-
 
 // 4.1    Trust store identifiers
 //------------------------------------------------------------------------------
@@ -489,7 +485,6 @@ TABLE OF CONTENTS
 // cfg_tls.h. As engines for further libraries arrive, each adds a CAN_ flag
 // here and joins D_ENV_SSL_AVAILABLE.
 
-
 // 5.1    Rolled-up capabilities
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -513,6 +508,5 @@ TABLE OF CONTENTS
         #define D_ENV_SSL_AVAILABLE 0
     #endif
 #endif  // D_ENV_SSL_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_SSL_ENV_SSL_H

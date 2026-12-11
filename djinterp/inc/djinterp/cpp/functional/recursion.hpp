@@ -193,7 +193,6 @@ template<typename Carrier,
          typename Enable = void>
 struct recursive_traits;
 
-
 // corecursive_traits
 //   trait: the build-side structure of a carrier C.  A conforming
 // specialisation provides
@@ -489,10 +488,8 @@ Result hylo(
     return _algebra(folded);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_RECURSION_HPP

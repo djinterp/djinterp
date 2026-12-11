@@ -28,7 +28,6 @@
 #include <cstdio>   // std::printf
 #include <cstring>  // std::memcpy
 
-
 namespace
 {
     long g_checks   = 0;
@@ -62,7 +61,6 @@ namespace
 
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 namespace
@@ -86,7 +84,6 @@ namespace
 
         return (std::memcmp(a, b, sizeof(double)) == 0);
     }
-
 
     //==========================================================================
     // 1.  SAMPLE, A CONSTANT EXPRESSION FROM C++11
@@ -147,7 +144,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 2.  SAMPLE_OVER, AT AN INTERVAL'S MEMBERS, FROM C++14
@@ -225,7 +221,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

@@ -68,7 +68,6 @@ node_ptr star(node_ptr _n)                 { return make(N_STAR, {}, { std::move
 node_ptr plus(node_ptr _n)                 { return make(N_PLUS, {}, { std::move(_n) }); }
 node_ptr negate(node_ptr _n)               { return make(N_NOT, {}, { std::move(_n) }); }
 
-
 //------------------------------------------------------------------------------
 // compiler: syntax tree -> PEG program
 //------------------------------------------------------------------------------
@@ -309,7 +308,6 @@ peg::program assemble(
 
     return prog;
 }
-
 
 //------------------------------------------------------------------------------
 // tokenizer and recursive-descent parser
@@ -697,7 +695,6 @@ void report(
 
 }  // namespace
 
-
 /*
 parse
   Reads EBNF grammar text into rules.
@@ -735,7 +732,6 @@ std::pair<rules, std::string> parse(
 
     return {};
 }
-
 
 /*
 compile

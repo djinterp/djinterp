@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_quick_sort_apply_threshold_boundary
 bool tests_quick_sort_apply_threshold_boundary()
 {
@@ -90,7 +89,6 @@ bool tests_quick_sort_apply_threshold_boundary()
     return result.ok();
 }
 
-
 // tests_quick_sort_apply_ordering_battery
 bool tests_quick_sort_apply_ordering_battery()
 {
@@ -100,7 +98,6 @@ bool tests_quick_sort_apply_ordering_battery()
 
     return result.ok();
 }
-
 
 // tests_quick_sort_apply_adversarial_shapes
 bool tests_quick_sort_apply_adversarial_shapes()
@@ -179,7 +176,6 @@ bool tests_quick_sort_apply_adversarial_shapes()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

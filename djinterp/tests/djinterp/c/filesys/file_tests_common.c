@@ -84,7 +84,6 @@ void d_fs_notify_counter(
     return;
 }
 
-
 /******************************************************************************
  * I.a  d_file_backend_name
  *****************************************************************************/
@@ -106,7 +105,6 @@ void d_fs_tests_common_backend_name(
                d_fs_name_is(name, "posix")  ||
                d_fs_name_is(name, "stdc"));
 }
-
 
 /******************************************************************************
  * I.b  d_file_notify_level_name
@@ -143,7 +141,6 @@ void d_fs_tests_common_level_name(
     D_FS_CHECK(_suite,
                d_fs_name_is(d_file_notify_level_name(-1), "unknown"));
 }
-
 
 /******************************************************************************
  * I.c  handler management and delivery
@@ -215,7 +212,6 @@ void d_fs_tests_common_notify(
     d_file_notify_set_handler(saved_handler, saved_context);
 }
 
-
 /******************************************************************************
  * I.d  d_file_notify_default_handler
  *****************************************************************************/
@@ -285,7 +281,6 @@ void d_fs_tests_common_default_handler(
     #endif
 }
 
-
 /******************************************************************************
  * SECTION ENTRY POINT
  *****************************************************************************/
@@ -345,7 +340,6 @@ void d_tests_file_notice_handler(
 
     return;
 }
-
 
 /*
 d_tests_file_notify
@@ -425,7 +419,6 @@ bool d_tests_file_notify(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_introspection
   Reports the resolved build configuration.
@@ -479,7 +472,6 @@ bool d_tests_file_introspection(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_common_all

@@ -52,7 +52,6 @@ IV.   INSTANCE (profn<F>)
       -------------------
 */
 
-
 #ifndef DJINTERP_TEST_PROFUNCTOR_TESTS_
 #define DJINTERP_TEST_PROFUNCTOR_TESTS_ 1
 
@@ -70,7 +69,6 @@ IV.   INSTANCE (profn<F>)
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -82,7 +80,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
@@ -118,7 +115,6 @@ struct DB2i
     constexpr int operator()(bool _b) const { return _b ? 10 : 0; }
 };
 
-
 // - negatives ------------------------------------------------------------
 
 // DNotProfunctor: no profunctor_traits specialisation at all.
@@ -131,7 +127,6 @@ struct DNotProfunctor
 struct DPfNoMarker
 {
 };
-
 
 // - a second, distinct profunctor instance (generic-dispatch witness) ----
 
@@ -183,7 +178,6 @@ struct DPfCompose
     }
 };
 
-
 // - helper trait: is the result of dimap still a profn? ------------------
 
 // is_profn_type
@@ -210,8 +204,6 @@ struct DFwdProbe
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    ARROW WRAPPER                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -222,7 +214,6 @@ bool tests_make_profn_decay();
 bool tests_profn_forwarding();
 bool tests_profn_constexpr();
 bool tests_profn_return_type();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PROTOCOL + DETECTION                                  ///
@@ -235,7 +226,6 @@ bool tests_is_profunctor_requires_marker();
 bool tests_profunctor_traits_members();
 bool tests_profunctor_concept();
 bool tests_internal_helpers();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  OPERATIONS (dimap / lmap / rmap)                      ///
@@ -252,7 +242,6 @@ bool tests_lmap_contravariant_composition();
 bool tests_dimap_equals_lmap_rmap();
 bool tests_operations_constexpr();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   INSTANCE (profn<F>)                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -263,7 +252,6 @@ bool tests_instance_composable();
 bool tests_instance_preserves_original();
 bool tests_instance_is_specialized();
 bool tests_instance_generic_dispatch();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -422,9 +410,7 @@ profunctor_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             FIXTURE PROFUNCTOR INSTANCES  (djinterp scope)              ///
@@ -460,8 +446,6 @@ struct profunctor_traits<testing::DPfNoMarker, void>
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_PROFUNCTOR_TESTS_

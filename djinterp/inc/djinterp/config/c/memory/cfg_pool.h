@@ -487,5 +487,4 @@ TABLE OF CONTENTS
 //   brief: 1 when the pool's option_env schema is compiled.
 #define D_INTERNAL_POOL_MACHINE       D_CFG_NORM(D_CFG_POOL_MACHINE)
 
-
 #endif  // DJINTERP_CONFIG_C_MEMORY_CFG_POOL_H

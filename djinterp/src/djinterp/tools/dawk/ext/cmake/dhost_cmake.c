@@ -30,7 +30,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -55,7 +54,6 @@ struct dj_host_cmake
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_index
   An argument's text, and an argument as an index from 1: a value below 1,
@@ -68,7 +66,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_index(
@@ -85,7 +82,6 @@ size_t d_internal_index(
 
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_copy_arg
@@ -109,7 +105,6 @@ char* d_internal_copy_arg(
 
     return copy;
 }
-
 
 /*
 d_internal_fail
@@ -139,7 +134,6 @@ bool d_internal_fail(
     return true;
 }
 
-
 /*
 d_internal_set_text, d_internal_set_input, d_internal_set_number
   Gives a string; text of the file, which compares as a number when it
@@ -155,7 +149,6 @@ bool d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
-
 static
 bool d_internal_set_input(
     struct dj_awk_value* _out,
@@ -165,7 +158,6 @@ bool d_internal_set_input(
 {
     return d_awk_value_set_input(_out, _text, _length);
 }
-
 
 static
 bool d_internal_set_number(
@@ -177,7 +169,6 @@ bool d_internal_set_number(
 
     return true;
 }
-
 
 /*
 d_internal_file
@@ -205,7 +196,6 @@ struct dj_cmake_doc* d_internal_file(
     return _host->files[handle - 1u];
 }
 
-
 /*
 d_internal_field
   A field's place among a table of names; `_count` for none.
@@ -230,7 +220,6 @@ size_t d_internal_field(
     return _count;
 }
 
-
 /*
 d_internal_unknown_field
   Gives "" for a field not known, cmake_error() saying so.
@@ -247,7 +236,6 @@ bool d_internal_unknown_field(
 
     return d_awk_value_set_string(_out, "", 0u);
 }
-
 
 /*
 d_internal_changed
@@ -271,7 +259,6 @@ bool d_internal_changed(
     return d_internal_set_number(_out, 1.0);
 }
 
-
 /*
 d_internal_value_of
   An argument's value, allocated for the caller to free; NULL when memory
@@ -294,7 +281,6 @@ char* d_internal_value_of(
 
     return value;
 }
-
 
 /*
 d_internal_lines
@@ -327,7 +313,6 @@ bool d_internal_lines(
 //==============================================================================
 // 3.  FILES
 //==============================================================================
-
 
 /*
 d_internal_add_file
@@ -365,7 +350,6 @@ bool d_internal_add_file(
     return d_internal_set_number(_out, (double)_host->file_count);
 }
 
-
 /*
 cmake_open(path), cmake_new(path[, text])
   A file from disk, or of a text.
@@ -398,7 +382,6 @@ bool d_internal_cmake_open(
 
     return d_internal_add_file(host, _out, doc);
 }
-
 
 static
 bool d_internal_cmake_new(
@@ -441,7 +424,6 @@ bool d_internal_cmake_new(
 
     return d_internal_add_file(host, _out, doc);
 }
-
 
 /*
 cmake_save(f[, path]), cmake_close(f), cmake_error()
@@ -486,7 +468,6 @@ bool d_internal_cmake_save(
                                  (saved == D_CMAKE_SAVE_WRITTEN) ? 1.0 : 0.0);
 }
 
-
 static
 bool d_internal_cmake_close(
     void*                 _user,
@@ -518,7 +499,6 @@ bool d_internal_cmake_close(
     return d_internal_set_number(_out, 1.0);
 }
 
-
 static
 bool d_internal_cmake_error(
     void*                 _user,
@@ -539,7 +519,6 @@ bool d_internal_cmake_error(
     return d_internal_set_text(_out, host->error);
 }
 
-
 // dj_internal_about
 //   enum: what cmake_path ... cmake_comments give of a file.
 enum dj_internal_about
@@ -551,7 +530,6 @@ enum dj_internal_about
     D_INTERNAL_ABOUT_COMMANDS,
     D_INTERNAL_ABOUT_COMMENTS
 };
-
 
 /*
 d_internal_file_fact
@@ -608,7 +586,6 @@ d_internal_file_fact(
     return d_internal_set_number(_out, (double)records->comment_count);
 }
 
-
 /*
 cmake_path(f), cmake_text(f), cmake_changes(f), cmake_generated(f),
 cmake_commands(f), cmake_comments(f)
@@ -630,7 +607,6 @@ bool d_internal_cmake_path(
     return d_internal_file_fact(_user, _args[0], _out, D_INTERNAL_ABOUT_PATH);
 }
 
-
 static
 bool d_internal_cmake_text(
     void*                 _user,
@@ -647,7 +623,6 @@ bool d_internal_cmake_text(
 
     return d_internal_file_fact(_user, _args[0], _out, D_INTERNAL_ABOUT_TEXT);
 }
-
 
 static
 bool d_internal_cmake_changes(
@@ -667,7 +642,6 @@ bool d_internal_cmake_changes(
                                 D_INTERNAL_ABOUT_CHANGES);
 }
 
-
 static
 bool d_internal_cmake_generated(
     void*                 _user,
@@ -686,7 +660,6 @@ bool d_internal_cmake_generated(
                                 D_INTERNAL_ABOUT_GENERATED);
 }
 
-
 static
 bool d_internal_cmake_commands(
     void*                 _user,
@@ -704,7 +677,6 @@ bool d_internal_cmake_commands(
     return d_internal_file_fact(_user, _args[0], _out,
                                 D_INTERNAL_ABOUT_COMMANDS);
 }
-
 
 static
 bool d_internal_cmake_comments(
@@ -728,7 +700,6 @@ bool d_internal_cmake_comments(
 //==============================================================================
 // 4.  COMMANDS
 //==============================================================================
-
 
 /*
 d_internal_command_at
@@ -769,7 +740,6 @@ const struct dj_cmake_command* d_internal_command_at(
     return &records->commands[n - 1u];
 }
 
-
 /*
 d_internal_indent_of
   The blanks a command's line begins with.
@@ -801,7 +771,6 @@ bool d_internal_indent_of(
 
     return d_awk_value_set_string(_out, &_cmake->text[line], end - line);
 }
-
 
 /*
 d_internal_command_field
@@ -880,7 +849,6 @@ bool d_internal_command_field(
     return d_internal_unknown_field(_host, _out, _field);
 }
 
-
 /*
 cmake_command(f, n, field), cmake_name(f, n), cmake_args(f, n)
 */
@@ -906,7 +874,6 @@ bool d_internal_command_common(
     return d_internal_command_field(host, d_cmake_doc_records(doc), command,
                                     _field, _out);
 }
-
 
 static
 bool d_internal_cmake_command(
@@ -937,7 +904,6 @@ bool d_internal_cmake_command(
     return ok;
 }
 
-
 static
 bool d_internal_cmake_name(
     void*                 _user,
@@ -955,7 +921,6 @@ bool d_internal_cmake_name(
     return d_internal_command_common(_user, _args, _out, "name");
 }
 
-
 static
 bool d_internal_cmake_args(
     void*                 _user,
@@ -972,7 +937,6 @@ bool d_internal_cmake_args(
 
     return d_internal_command_common(_user, _args, _out, "args");
 }
-
 
 /*
 cmake_find(f, name[, after])
@@ -1034,7 +998,6 @@ bool d_internal_cmake_find(
 // 5.  ARGUMENTS
 //==============================================================================
 
-
 /*
 d_internal_argument_at
   The argument a handle and two indices name, and its file, or NULL,
@@ -1073,7 +1036,6 @@ const struct dj_cmake_argument* d_internal_argument_at(
 
     return &records->arguments[command->first_argument + k - 1u];
 }
-
 
 /*
 d_internal_items
@@ -1128,7 +1090,6 @@ bool d_internal_items(
     return set;
 }
 
-
 /*
 d_internal_argument_value
   An argument's value, as text of the file.
@@ -1156,7 +1117,6 @@ bool d_internal_argument_value(
 
     return set;
 }
-
 
 /*
 d_internal_argument_field
@@ -1221,7 +1181,6 @@ bool d_internal_argument_field(
     return d_internal_unknown_field(_host, _out, _field);
 }
 
-
 /*
 cmake_arg(f, n, k[, field]), cmake_value(f, n, k)
 */
@@ -1270,7 +1229,6 @@ bool d_internal_cmake_arg(
     return ok;
 }
 
-
 static
 bool d_internal_cmake_value(
     void*                 _user,
@@ -1300,7 +1258,6 @@ bool d_internal_cmake_value(
     return d_internal_argument_value(host, d_cmake_doc_records(doc), argument,
                                      _out);
 }
-
 
 /*
 cmake_find_arg(f, n, value[, after])
@@ -1375,7 +1332,6 @@ bool d_internal_cmake_find_arg(
 // 6.  COMMENTS
 //==============================================================================
 
-
 /*
 d_internal_body
   What a comment says: a line comment's text past its `#`; a bracket
@@ -1428,7 +1384,6 @@ bool d_internal_body(
     return d_awk_value_set_string(_out, &text[from], to - from);
 }
 
-
 /*
 d_internal_comment_at
   The comment a handle and an index name, or NULL, cmake_error() saying
@@ -1467,7 +1422,6 @@ const struct dj_cmake_comment* d_internal_comment_at(
 
     return &records->comments[index - 1u];
 }
-
 
 /*
 cmake_comment(f, i, field)
@@ -1553,7 +1507,6 @@ bool d_internal_cmake_comment(
 // 7.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_less_one
   An index from 1 as an index from 0; one that names nothing, 0 here, is
@@ -1569,7 +1522,6 @@ size_t d_internal_less_one(
     return (index > 0u) ? (index - 1u) : D_CMAKE_NONE;
 }
 
-
 // d_internal_edit
 //   enum: the changes cmake_set_arg ... cmake_remove_command make.
 enum dj_internal_edit
@@ -1583,7 +1535,6 @@ enum dj_internal_edit
     D_INTERNAL_INSERT_COMMAND,
     D_INTERNAL_REMOVE_COMMAND
 };
-
 
 /*
 d_internal_edit_text
@@ -1616,7 +1567,6 @@ d_internal_edit_text(
 
     return 0u;
 }
-
 
 /*
 d_internal_edit_doc
@@ -1676,7 +1626,6 @@ d_internal_edit_doc(
                                            : n);
 }
 
-
 /*
 d_internal_edit
   A change, by what it is, to the file the first argument names.
@@ -1718,7 +1667,6 @@ d_internal_edit(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 /*
 cmake_set_arg(f, n, k, text), cmake_insert_arg(f, n, k, text),
 cmake_insert_after(f, n, k, text), cmake_remove_arg(f, n, k),
@@ -1741,7 +1689,6 @@ bool d_internal_cmake_set_arg(
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_ARG);
 }
 
-
 static
 bool d_internal_cmake_insert_arg(
     void*                 _user,
@@ -1758,7 +1705,6 @@ bool d_internal_cmake_insert_arg(
     return d_internal_edit(_user, _args, _count, _out,
                            D_INTERNAL_INSERT_ARG);
 }
-
 
 static
 bool d_internal_cmake_insert_after(
@@ -1777,7 +1723,6 @@ bool d_internal_cmake_insert_after(
                            D_INTERNAL_INSERT_AFTER);
 }
 
-
 static
 bool d_internal_cmake_remove_arg(
     void*                 _user,
@@ -1795,7 +1740,6 @@ bool d_internal_cmake_remove_arg(
                            D_INTERNAL_REMOVE_ARG);
 }
 
-
 static
 bool d_internal_cmake_set_name(
     void*                 _user,
@@ -1811,7 +1755,6 @@ bool d_internal_cmake_set_name(
 
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_NAME);
 }
-
 
 static
 bool d_internal_cmake_set_command(
@@ -1830,7 +1773,6 @@ bool d_internal_cmake_set_command(
                            D_INTERNAL_SET_COMMAND);
 }
 
-
 static
 bool d_internal_cmake_insert_command(
     void*                 _user,
@@ -1847,7 +1789,6 @@ bool d_internal_cmake_insert_command(
     return d_internal_edit(_user, _args, _count, _out,
                            D_INTERNAL_INSERT_COMMAND);
 }
-
 
 static
 bool d_internal_cmake_remove_command(
@@ -1870,7 +1811,6 @@ bool d_internal_cmake_remove_command(
 //==============================================================================
 // 8.  WRITING
 //==============================================================================
-
 
 /*
 d_internal_written
@@ -1898,7 +1838,6 @@ bool d_internal_written(
 
     return set;
 }
-
 
 /*
 d_internal_write_one
@@ -1929,7 +1868,6 @@ d_internal_write_one(
                                   : "out of memory");
 }
 
-
 /*
 cmake_quote(value), cmake_bracket(value), cmake_argument(value)
 */
@@ -1950,7 +1888,6 @@ bool d_internal_cmake_quote(
     return d_internal_write_one(_user, _args[0], _out, D_CMAKE_QUOTED, false);
 }
 
-
 static
 bool d_internal_cmake_bracket(
     void*                 _user,
@@ -1969,7 +1906,6 @@ bool d_internal_cmake_bracket(
                                 false);
 }
 
-
 static
 bool d_internal_cmake_argument(
     void*                 _user,
@@ -1987,7 +1923,6 @@ bool d_internal_cmake_argument(
     return d_internal_write_one(_user, _args[0], _out, D_CMAKE_UNQUOTED,
                                 true);
 }
-
 
 /*
 d_internal_join_call
@@ -2048,7 +1983,6 @@ char* d_internal_join_call(
 
     return text;
 }
-
 
 /*
 cmake_call(name[, value ...])
@@ -2113,7 +2047,6 @@ bool d_internal_cmake_call(
 
     return d_internal_written(host, _out, text, length, "out of memory");
 }
-
 
 /*
 cmake_unquote(text)
@@ -2180,7 +2113,6 @@ bool d_internal_cmake_unquote(
     return d_internal_written(host, _out, value, span, "out of memory");
 }
 
-
 /*
 cmake_split(list[, keep])
   The items, a line each.
@@ -2223,7 +2155,6 @@ bool d_internal_cmake_split(
 //==============================================================================
 // 9.  THE EXTENSION
 //==============================================================================
-
 
 /*
 d_internal_functions
@@ -2276,12 +2207,10 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-
 struct dj_host_cmake* d_host_cmake_new(void)
 {
     return calloc(1u, sizeof(struct dj_host_cmake));
 }
-
 
 void d_host_cmake_free(
     struct dj_host_cmake* _host
@@ -2304,7 +2233,6 @@ void d_host_cmake_free(
 
     return;
 }
-
 
 bool d_host_cmake_install(
     struct dj_host_cmake* _host,

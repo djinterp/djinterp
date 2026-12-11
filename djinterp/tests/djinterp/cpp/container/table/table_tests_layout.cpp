@@ -39,7 +39,6 @@ using block  = DRegion<2, 0, 2, 2>;          // a 2x2 block
 
 // anchor = min_lex R_C
 
-
 //      row 0:  |     |      coordinate      |     (1x3 merge at (0,1))
 //      row 1:  | id  |  x  |  y  |  z |           (singletons)
 using coord_layout = DTableLayout<wide>;
@@ -66,7 +65,6 @@ using outside_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<5
 // 2x2 block split into two 1x2 halves
 using half_split = DSplit<block, DRegion<2,0,1,2>, DRegion<3,0,1,2>>;
 
-
 // constexpr region_value works at compile time too
 constexpr
 DRegionValue rv(
@@ -77,7 +75,6 @@ DRegionValue rv(
 );
 
 }  // namespace
-
 
 /*
 tests_table_layout_region_basics

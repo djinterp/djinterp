@@ -58,7 +58,6 @@ D_EXTERN_C_BEGIN
 // 1.  PATHS
 //==============================================================================
 
-
 // 1.1    Quoted pathnames
 //------------------------------------------------------------------------------
 /**
@@ -119,8 +118,6 @@ d_ftp_path_resolve(
     struct dj_ftp_buffer* _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_PATH_H

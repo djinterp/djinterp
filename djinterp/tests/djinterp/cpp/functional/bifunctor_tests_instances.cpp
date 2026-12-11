@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                std::pair INSTANCE                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -85,7 +84,6 @@ bool tests_pair_markers()
 
     return (specialized && first_ok && second_ok);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                DKvPair INSTANCE                                          ///
@@ -187,7 +185,6 @@ bool tests_kv_key_only_eq_key_map()
              (mapped.value == 1) );   // value untouched
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -242,7 +239,6 @@ dt::DBlockSpec bifunctor_instances_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

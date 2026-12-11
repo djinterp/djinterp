@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_type_probe
   D_TEST_TYPE_PROBE - a one-parameter TYPE probe.
@@ -335,7 +334,6 @@ bool tests_probe_scope()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

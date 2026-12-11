@@ -286,7 +286,6 @@ public:
         admits_sorted_enumeration<clean_type>::value;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

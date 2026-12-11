@@ -26,7 +26,6 @@
                                                      // uint64_t, UINT32_MAX,
                                                      // SIZE_MAX
 
-
 // d_ssh_internal_empty
 //   the view an empty or failed read stores, so that no view is ever NULL.
 D_STATIC const unsigned char d_ssh_internal_empty[1] = { 0 };

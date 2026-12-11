@@ -68,10 +68,8 @@
 // INT*_MIN / INT*_MAX / INT*_C limit and literal macros into scope; they are
 // macros and therefore have no re_std:: spelling - see the umbrella.
 
-
 namespace re_std
 {
-
 
 // ===========================================================================
 // I.   EXACT WIDTH  (optional - gated per pair on its own limit macro)
@@ -104,7 +102,6 @@ namespace re_std
     using ::int64_t;
     using ::uint64_t;
 #endif
-
 
 // ===========================================================================
 // II.  LEAST WIDTH  (mandatory in the standard; dstdint.h leaves a pair out
@@ -141,7 +138,6 @@ namespace re_std
     using ::uint_least64_t;
 #endif
 
-
 // ===========================================================================
 // III. FAST WIDTH  (mandatory in the standard; dstdint.h's own derivation
 //      leaves them out, so each pair is gated on its limit macro)
@@ -175,7 +171,6 @@ namespace re_std
     using ::uint_fast64_t;
 #endif
 
-
 // ===========================================================================
 // IV.  GREATEST WIDTH AND POINTER-SIZED
 // ===========================================================================
@@ -199,8 +194,6 @@ namespace re_std
     using ::uintptr_t;
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_CSTDINT_CSTDINT_HPP

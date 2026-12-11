@@ -100,14 +100,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  ENRICHED RESULTS
 //==============================================================================
-
 
 // dj_dispatch_result
 //   struct: the result of dispatching one occurrence - the pair
@@ -183,7 +181,6 @@ d_dispatch_result_empty(void)
 //==============================================================================
 // 2.  THE REGISTRY
 //==============================================================================
-
 
 // dj_event_registry
 //   struct: the registry rho. It is exactly one table; the type exists so
@@ -284,7 +281,6 @@ d_event_registry_table_const(
 // 3.  BIND
 //==============================================================================
 
-
 /**
  * @brief Appends a letter to the word for `_key`.
  *
@@ -341,14 +337,12 @@ d_event_registry_merge(
     size_t*                         _merged_out
 );
 
-
 #endif  // D_INTERNAL_EVENT_REGISTRY_MERGE
 
 
 //==============================================================================
 // 4.  DISPATCH, THE INNER FOLD
 //==============================================================================
-
 
 /**
  * @brief Evaluates the effective word for `_key` over one occurrence.
@@ -392,7 +386,6 @@ d_event_registry_dispatch_occurrence(
 // 5.  RUN, THE OUTER FOLD
 //==============================================================================
 
-
 #if (D_INTERNAL_EVENT_REGISTRY_RUN == 1)
 
 /**
@@ -426,14 +419,12 @@ d_event_registry_run(
     size_t                    _count
 );
 
-
 #endif  // D_INTERNAL_EVENT_REGISTRY_RUN
 
 
 //==============================================================================
 // 6.  STAGING, THE FUSED WORD
 //==============================================================================
-
 
 #if (D_INTERNAL_EVENT_REGISTRY_STAGING == 1)
 
@@ -585,14 +576,12 @@ d_event_word_drive(
     size_t                      _count
 );
 
-
 #endif  // D_INTERNAL_EVENT_REGISTRY_STAGING
 
 
 //==============================================================================
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
-
 
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
@@ -634,9 +623,7 @@ D_STATIC_ASSERT(offsetof(struct dj_event_word,
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

@@ -404,8 +404,6 @@ d_test_consistency_check(
     struct dj_test_consistency_report* _report
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_RACE_H

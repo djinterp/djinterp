@@ -108,7 +108,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -119,7 +118,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
 // because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // bsearch_check
 //   function: routes one D_BS_CHECK evaluation.  Prints the failing expression
@@ -156,7 +154,6 @@ bool bsearch_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
@@ -228,7 +225,6 @@ struct scaled
     static constexpr int key = _Key;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.2   TYPE-KEYED ENTRIES AND PREDICATES                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -259,7 +255,6 @@ struct DSizePreds
     {};
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.3   DEGENERATE PREDICATE PAIRS                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -287,7 +282,6 @@ template<typename _Entry>
 struct never_either
     : std::false_type
 {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.4   SEARCH ALIASES                                        ///
@@ -321,7 +315,6 @@ using DSearchSize =
                DSizePreds<_Needle>::template above,
                _Entries...>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.5   COMPILE-TIME PROBES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -344,7 +337,6 @@ struct consumes_bool
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
@@ -390,7 +382,6 @@ bool tests_robustness_large_pack_boundaries_and_gaps();
 bool tests_robustness_members_usable_as_template_arguments();
 bool tests_robustness_repeated_instantiation_is_stable();
 bool tests_robustness_distinct_needles_distinct_results();
-
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -623,9 +614,7 @@ dt::DModuleSpec bsearch_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_BSEARCH_TESTS_

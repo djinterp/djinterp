@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_has_match_result_type_v_agrees
   The member-type detector's _v companion (emitted by the trait macro) is exactly
@@ -45,7 +44,6 @@ bool tests_has_match_result_type_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_v_agrees
@@ -73,7 +71,6 @@ bool tests_has_find_method_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_arity_v_agree
@@ -106,7 +103,6 @@ bool tests_arity_v_agree()
     return ok;
 }
 
-
 /*
 tests_optional_like_v_agree
   The two source-protocol shorthands agree with their traits.
@@ -133,7 +129,6 @@ bool tests_optional_like_v_agree()
     return ok;
 }
 
-
 /*
 tests_aliases_are_constant_expressions
   The shorthands are constexpr bools, usable wherever a constant is required.
@@ -159,7 +154,6 @@ bool tests_aliases_are_constant_expressions()
 
     return ok;
 }
-
 
 /*
 tests_aliases_gating
@@ -196,7 +190,6 @@ bool tests_aliases_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

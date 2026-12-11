@@ -54,5 +54,4 @@
 #include "./imap/imap.h"          // IMAP
 #include "./curl/curl.h"          // libcurl's transfers
 
-
 #endif  // DJINTERP_C_NET_H

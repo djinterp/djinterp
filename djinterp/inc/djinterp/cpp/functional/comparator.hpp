@@ -38,15 +38,12 @@
 #include "../meta/member_types.hpp"  // has_result_type, has_result_type_v
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 ///////////////////////////////////////////////////////////////////////////////
 //   C++11+ PRIMARY IMPLEMENTATION                                            //
 ///////////////////////////////////////////////////////////////////////////////
 
-
 NS_DJINTERP
-
 
 //   DUAL DOMAIN.  Comparators lift uniformly.  The combinators (reversed,
 // then / then_by tie-break chains, by_key / by_member / by_function, lifted)
@@ -57,6 +54,7 @@ NS_DJINTERP
 // carrier (e.g. by_key([](auto c){ return c.value; })).  The same comparator
 // then serves at run time as a std::sort / std::set / std::map predicate, so
 // one description drives both a constant-evaluated ordering and a runtime one.
+
 
 //==============================================================================
 // 1.  PRIMITIVE COMPARATORS
@@ -79,7 +77,6 @@ NS_INTERNAL
             return (_a < _b);
         }
     };
-
 
     // by_key_helper
     //   helper: extracts a key from each argument via KeyFn and
@@ -122,7 +119,6 @@ NS_INTERNAL
         KeyFn m_key_fn;
     };
 
-
     // by_function_helper
     //   helper: thin wrapper around an arbitrary binary callable
     // returning bool. Provided so all comparator factories yield
@@ -154,7 +150,6 @@ NS_INTERNAL
     private:
         Fn m_fn;
     };
-
 
     // member_accessor
     //   helper: callable that reads a data-member of Class via
@@ -227,7 +222,6 @@ NS_INTERNAL
         Inner m_inner;
     };
 
-
     // then_helper
     //   helper: tie-breaker chain. Compares with Primary; if the
     // arguments are equivalent under Primary (i.e. neither
@@ -276,7 +270,6 @@ NS_INTERNAL
         Secondary m_secondary;
     };
 
-
     // lifted_helper
     //   helper: composes a comparator with a key function so the
     // resulting comparator operates on a different type. The
@@ -314,7 +307,6 @@ NS_INTERNAL
         KeyFn       m_key_fn;
     };
 
-
     // then_adapter
     //   helper: rhs of operator|. Stores a secondary comparator;
     // when piped against a primary, builds a then_helper. This is
@@ -346,7 +338,6 @@ NS_INTERNAL
     private:
         Secondary m_secondary;
     };
-
 
     // reversed_adapter
     //   helper: rhs of operator| that wraps the lhs in a
@@ -383,7 +374,6 @@ D_NODISCARD D_CONSTEXPR internal::DNaturalHelper<T> natural()
     return internal::DNaturalHelper<T>{};
 }
 
-
 // by_key
 //   function: builds a comparator that extracts a key from
 // each argument via _key_fn and compares the keys with
@@ -402,7 +392,6 @@ D_NODISCARD D_CONSTEXPR internal::by_key_helper<typename std::decay<KeyFn>::type
             std::forward<KeyFn>(_key_fn));
 }
 
-
 // by_member
 //   function: builds a comparator that compares two objects
 // by a data-member pointer. Equivalent to by_key with a
@@ -420,7 +409,6 @@ D_NODISCARD D_CONSTEXPR internal::by_key_helper<internal::member_accessor<Class,
     return internal::by_key_helper<internal::member_accessor<Class, Member>>(internal::member_accessor<Class, Member>(_member_ptr));
 }
 
-
 // by_function
 //   function: builds a comparator from an arbitrary binary
 // callable returning bool. Useful as an adapter so that a
@@ -433,7 +421,6 @@ D_NODISCARD D_CONSTEXPR internal::by_function_helper<typename std::decay<Fn>::ty
 {
     return internal::by_function_helper<typename std::decay<Fn>::type>(std::forward<Fn>(_fn));
 }
-
 
 // reversed
 //   function: wraps a comparator to produce the inverse
@@ -450,7 +437,6 @@ D_NODISCARD D_CONSTEXPR internal::reversed_helper<typename std::decay<Comparator
             std::forward<Comparator>(_comparator));
 }
 
-
 // reversed (no-arg, adapter form)
 //   function: builds a pipeline adapter so `cmp | reversed()`
 // wraps cmp in a reversed_helper. Overload resolution picks
@@ -460,7 +446,6 @@ internal::reversed_adapter reversed()
 {
     return internal::reversed_adapter{};
 }
-
 
 // then
 //   function: builds a tie-breaker chain. then(c1, c2)
@@ -483,7 +468,6 @@ then(
             std::forward<Secondary>(_secondary));
 }
 
-
 // then (single-arg, adapter form)
 //   function: builds a pipeline adapter so `c1 | then(c2)`
 // produces a then_helper. The adapter holds the secondary;
@@ -498,7 +482,6 @@ D_NODISCARD D_CONSTEXPR internal::then_adapter<typename std::decay<Secondary>::t
         typename std::decay<Secondary>::type>(
             std::forward<Secondary>(_secondary));
 }
-
 
 // lifted
 //   function: composes a comparator with a key function,
@@ -524,6 +507,7 @@ lifted(
             std::forward<Comparator>(_comparator),
             std::forward<KeyFn>(_key_fn));
 }
+
 
 //==============================================================================
 // 4.  PIPELINE OPERATORS
@@ -556,7 +540,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // NOTE: the previous generic `operator|(comparator, adapter)` here was
 // constrained only on "adapter has apply(comparator)", which also matched
@@ -630,7 +613,6 @@ NS_INTERNAL
         Comparator m_comparator;
     };
 
-
     // less_than_helper / greater_than_helper
     //   helpers: one-sided binders that bind one argument of a
     // comparator, yielding a unary predicate. less_than(cmp, x)
@@ -666,7 +648,6 @@ NS_INTERNAL
         Bound       m_bound;
     };
 
-
     template<typename Comparator,
              typename Bound>
     class greater_than_helper
@@ -698,7 +679,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // equal_under
 //   function: derives an equality predicate from a
@@ -737,7 +717,6 @@ less_than(
             std::forward<Bound>(_bound));
 }
 
-
 // greater_than
 //   function: builds a unary predicate by binding the first
 // argument of a comparator. greater_than(cmp, x)(v) is true
@@ -757,6 +736,7 @@ greater_than(
             std::forward<Comparator>(_comparator),
             std::forward<Bound>(_bound));
 }
+
 
 //==============================================================================
 // 6.  STRUCTURAL TRAITS & CONCEPTS
@@ -806,7 +786,6 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = type::value;
     };
 
-
     // DResultTypeDetector
     //   helper: detects a nested result_type typedef. Present on the C++98
     // helpers and on the derived-predicate helpers; absent on the C++11
@@ -833,9 +812,7 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = type::value;
     };
 
-
 NS_END  // internal
-
 
 // is_binary_predicate, is_unary_predicate
 //   The general predicate shapes are the functional module's, defined once
@@ -844,7 +821,6 @@ NS_END  // internal
 // greater_than produce is_unary_predicate<Fn, const T&>. This header used to
 // define both, probing const lvalues, which no translation unit could include
 // beside curry.hpp's or functional_common.hpp's.
-
 
 // is_comparator
 //   trait: true when Cmp is a comparator over T, i.e. callable as
@@ -861,8 +837,6 @@ struct is_comparator
                                        T, T>::value;
 };
 
-
-
 // ---- convenience aliases ----
 // Variable templates are a C++14 feature; gate the *_v shorthands so the
 // header stays clean under -std=c++11 -pedantic. Pre-C++14 callers use the
@@ -875,9 +849,7 @@ template<typename Cmp,
          typename T>
 static D_CONSTEXPR bool is_comparator_v = is_comparator<Cmp, T>::value;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 // ---- concepts (C++20) ----
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -922,15 +894,12 @@ concept is_comparator_c = is_binary_predicate_c<Cmp, T, T>;
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 NS_END  // djinterp
-
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
 ///////////////////////////////////////////////////////////////////////////////
 //   C++98 FALLBACK IMPLEMENTATION                                            //
 ///////////////////////////////////////////////////////////////////////////////
-
 
 NS_DJINTERP
 
@@ -959,7 +928,6 @@ NS_INTERNAL
             return (_a < _b);
         }
     };
-
 
     // by_key_helper
     //   helper: extracts a key via KeyFn and compares the
@@ -991,7 +959,6 @@ NS_INTERNAL
         KeyFn m_key_fn;
     };
 
-
     // by_function_helper
     //   helper: thin wrapper around an arbitrary binary callable
     // returning bool. Allows raw lambda-shaped functors to chain
@@ -1021,7 +988,6 @@ NS_INTERNAL
     private:
         Fn m_fn;
     };
-
 
     // member_accessor
     //   helper: callable that reads a data-member of Class via
@@ -1091,7 +1057,6 @@ NS_INTERNAL
         Inner m_inner;
     };
 
-
     // then_helper
     //   helper: tie-breaker chain. Compares with Primary; on
     // equivalence (neither primary(a,b) nor primary(b,a)) defers
@@ -1135,7 +1100,6 @@ NS_INTERNAL
         Primary    m_primary;
         Secondary m_secondary;
     };
-
 
     // lifted_helper
     //   helper: composes a comparator with a key function so the
@@ -1206,7 +1170,6 @@ NS_INTERNAL
         Secondary m_secondary;
     };
 
-
     // reversed_adapter
     //   helper: RHS of operator| that wraps the LHS in a
     // reversed_helper. Lets callers write `cmp | reversed()` in
@@ -1236,7 +1199,6 @@ internal::DNaturalHelper<T> natural()
     return internal::DNaturalHelper<T>();
 }
 
-
 // by_key
 template<typename KeyFn>
 internal::by_key_helper<KeyFn> by_key(
@@ -1245,7 +1207,6 @@ internal::by_key_helper<KeyFn> by_key(
 {
     return internal::by_key_helper<KeyFn>(_key_fn);
 }
-
 
 // by_member
 //   function: builds a comparator that compares two objects
@@ -1263,7 +1224,6 @@ internal::by_key_helper<internal::member_accessor<Class, Member> > by_member(
             internal::member_accessor<Class, Member>(_member_ptr));
 }
 
-
 // by_function
 //   function: builds a comparator from an arbitrary binary
 // callable returning bool.
@@ -1274,7 +1234,6 @@ internal::by_function_helper<Fn> by_function(
 {
     return internal::by_function_helper<Fn>(_fn);
 }
-
 
 // reversed
 //   function: wraps a comparator to produce the inverse
@@ -1287,7 +1246,6 @@ internal::reversed_helper<Comparator> reversed(
     return internal::reversed_helper<Comparator>(_comparator);
 }
 
-
 // reversed (no-arg, adapter form)
 //   function: pipeline adapter; `cmp | reversed()` wraps cmp.
 inline
@@ -1295,7 +1253,6 @@ internal::reversed_adapter reversed()
 {
     return internal::reversed_adapter();
 }
-
 
 // then
 //   function: builds a tie-breaker chain.
@@ -1310,7 +1267,6 @@ internal::then_helper<Primary, Secondary> then(
                                                         _secondary);
 }
 
-
 // then (single-arg, adapter form)
 //   function: pipeline adapter; `c1 | then(c2)` yields a
 // then_helper(c1, c2).
@@ -1321,7 +1277,6 @@ internal::then_adapter<Secondary> then(
 {
     return internal::then_adapter<Secondary>(_secondary);
 }
-
 
 // lifted
 //   function: composes a comparator with a key function.
@@ -1354,7 +1309,6 @@ internal::then_helper<Primary, Secondary> operator|(
 {
     return _adapter.apply(_primary);
 }
-
 
 // operator| (comparator | reversed_adapter)
 template<typename Primary>
@@ -1403,7 +1357,6 @@ NS_INTERNAL
         Comparator m_comparator;
     };
 
-
     // less_than_helper
     //   helper: one-sided binder. less_than(cmp, x)(v) is cmp(v, x).
     template<typename Comparator,
@@ -1433,7 +1386,6 @@ NS_INTERNAL
         Comparator m_comparator;
         Bound       m_bound;
     };
-
 
     // greater_than_helper
     //   helper: one-sided binder. greater_than(cmp, x)(v) is
@@ -1468,7 +1420,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // equal_under
 template<typename Comparator>
 internal::equal_under_helper<Comparator> equal_under(
@@ -1477,7 +1428,6 @@ internal::equal_under_helper<Comparator> equal_under(
 {
     return internal::equal_under_helper<Comparator>(_comparator);
 }
-
 
 // less_than
 template<typename Comparator,
@@ -1491,7 +1441,6 @@ internal::less_than_helper<Comparator, Bound> less_than(
                                                             _bound);
 }
 
-
 // greater_than
 template<typename Comparator,
             typename Bound>
@@ -1504,11 +1453,8 @@ internal::greater_than_helper<Comparator, Bound> greater_than(
                                                                 _bound);
 }
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_FUNCTIONAL_COMPARATOR_HPP

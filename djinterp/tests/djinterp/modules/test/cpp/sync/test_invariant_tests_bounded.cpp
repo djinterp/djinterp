@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_ibounded_construct_range()
 {
     dt::DBoundedGuard<int> guard(0, 0, 100);
@@ -172,7 +171,6 @@ bool tests_ibounded_concurrent_observers_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

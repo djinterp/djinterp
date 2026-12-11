@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_functor_poly
   Confirms every poly_* carrier is a Functor.
@@ -53,7 +52,6 @@ bool tests_is_functor_poly()
     return ok;
 }
 
-
 /*
 tests_is_functor_negative
   Confirms is_functor is false for non-functors, and resolves cleanly (no hard
@@ -72,7 +70,6 @@ bool tests_is_functor_negative()
 
     return ok;
 }
-
 
 /*
 tests_functor_value_type
@@ -100,7 +97,6 @@ bool tests_functor_value_type()
 
     return true;
 }
-
 
 /*
 tests_functor_rebind
@@ -138,7 +134,6 @@ bool tests_functor_rebind()
     return true;
 }
 
-
 /*
 tests_functor_map_poly_var
   Exercises functor_map over the recursive-position carrier.
@@ -171,7 +166,6 @@ bool tests_functor_map_poly_var()
     return ok;
 }
 
-
 /*
 tests_functor_map_poly_unit
   Exercises functor_map over the unit carrier.
@@ -200,7 +194,6 @@ bool tests_functor_map_poly_unit()
     return ok;
 }
 
-
 /*
 tests_functor_map_poly_const
   Exercises functor_map over the constant carrier.
@@ -225,7 +218,6 @@ bool tests_functor_map_poly_const()
 
     return ok;
 }
-
 
 /*
 tests_functor_map_poly_sum
@@ -260,7 +252,6 @@ bool tests_functor_map_poly_sum()
     return ok;
 }
 
-
 /*
 tests_functor_map_poly_product
   Exercises functor_map over the binary product.
@@ -286,7 +277,6 @@ bool tests_functor_map_poly_product()
 
     return ok;
 }
-
 
 /*
 tests_functor_law_identity
@@ -322,7 +312,6 @@ bool tests_functor_law_identity()
     return ok;
 }
 
-
 /*
 tests_functor_law_composition
   Confirms the second functor law: map(g . f) == map(g) . map(f).
@@ -354,7 +343,6 @@ bool tests_functor_law_composition()
 
     return ok;
 }
-
 
 /*
 tests_functor_cata_integration
@@ -406,7 +394,6 @@ bool tests_functor_cata_integration()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

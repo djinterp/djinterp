@@ -47,7 +47,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -64,7 +63,6 @@
         #define RE_STD_HAS_QUICK_EXIT  1
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -102,8 +100,6 @@ namespace re_std
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_CSTDLIB_PROCESS_CONTROL_HPP

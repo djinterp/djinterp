@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // V.   Merge provisos
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // LEFT-BIASED - the result is taken as the left operand, and the overflow
 // proviso reads the result - so they are the only asymmetric traits in the
 // header, and that asymmetry is what these tests concentrate on.
-
 
 /*
 tests_merge_result_type
@@ -480,7 +478,6 @@ bool tests_provisos_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -67,14 +67,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  CONNECTIONS
 //==============================================================================
-
 
 // 1.1    Open flags
 //------------------------------------------------------------------------------
@@ -290,7 +288,6 @@ int64_t d_sqlite_total_changes(
 // library loaded and the layer's build have them; where either lacks them,
 // both functions answer D_DB_UNSUPPORTED.
 
-
 // 2.1    Loading
 //------------------------------------------------------------------------------
 /**
@@ -352,9 +349,7 @@ int d_sqlite_enable_load_extension(
     bool            _enabled
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

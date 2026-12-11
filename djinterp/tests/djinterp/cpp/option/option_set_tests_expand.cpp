@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // expand_option_default_wraps
 //   the default specialization (no ::expanded_t) wraps the entry in a
 // single-element tuple - for an option, and equally for any other type (the
@@ -111,7 +110,6 @@ bool flatten_tuples_edge_cases()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -139,7 +137,6 @@ bool flatten_tuples_edge_cases()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

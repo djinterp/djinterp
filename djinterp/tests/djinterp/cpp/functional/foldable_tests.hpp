@@ -51,10 +51,8 @@
 #include "djinterp/cpp/functional/foldable.hpp"
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED FIXTURE:  seq<T>  (a non-std foldable)        ///
@@ -87,7 +85,6 @@ struct seq
     {
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  COMPILE-TIME DETECTOR:  has_traits_value_type<T>     ///
@@ -123,7 +120,6 @@ struct has_traits_value_type<
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -136,10 +132,8 @@ struct has_traits_value_type<
 ::djinterp::test::DBlockSpec foldable_predicate_block();
 ::djinterp::test::DBlockSpec foldable_parity_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  seq<T> FOLDABLE PROTOCOL SPECIALIZATION              ///
@@ -183,6 +177,5 @@ struct foldable_traits< ::djinterp::testing::seq<_Type>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_

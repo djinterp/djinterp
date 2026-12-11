@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                THE PINS THEMSELVES                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -54,7 +53,6 @@ D_TEST_STATIC(::djinterp::test::trait_ignores_cvref<always_true, void>::value);
 // variadic.  The commonest thing anyone will ever pin is a two-argument trait,
 // so a non-variadic spelling of this macro would fail on its first real use
 D_TEST_STATIC(std::is_same<int, int>::value);
-
 
 /*
 tests_static_pin
@@ -249,7 +247,6 @@ bool tests_build_time_hazards()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

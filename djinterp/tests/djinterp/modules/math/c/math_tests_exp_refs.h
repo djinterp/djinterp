@@ -25,7 +25,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_EXP_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_EXP_REFS_H 1
 
-
 // dj_tests_exp_ref
 //   struct: an argument x and e^x correctly rounded, each a double
 // (m[0] 2^48 + m[1] 2^24 + m[2]) 2^e.
@@ -2454,6 +2453,5 @@ static const struct dj_tests_exp_ref g_ref_exp_d_edges[] =
     { { 0, 0, -93 }, 3, { 0, 0, 1 }, -1073 },
     { { 0, 0, -177 }, 2, { 23, 13151010, 8964523 }, -1074 }
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_EXP_REFS_H

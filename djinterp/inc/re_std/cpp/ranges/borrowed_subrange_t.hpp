@@ -39,7 +39,6 @@ TABLE OF CONTENTS
 #include "./subrange.hpp"
 #include "./enable_borrowed_range.hpp"
 
-
 namespace re_std
 {
 
@@ -65,11 +64,8 @@ using borrowed_subrange_t =
         dangling
     >::type;
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_BORROWED_SUBRANGE_T_HPP

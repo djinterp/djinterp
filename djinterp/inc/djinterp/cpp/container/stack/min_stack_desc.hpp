@@ -195,9 +195,7 @@ private:
     const ::dj_desc*       m_session;
 };
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_STACK_MIN_STACK_DESC_HPP

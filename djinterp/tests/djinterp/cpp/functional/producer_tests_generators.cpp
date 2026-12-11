@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_producer_generators
   Tests the source producers.
@@ -50,7 +49,6 @@ test_producer_generators
 bool test_producer_generators()
 {
     bool verdict = true;
-
 
     // ---- iterate: 1, 2, 3, 4, 5 (seed 1, step +1), bounded to 5 ----
     {
@@ -274,7 +272,6 @@ bool test_producer_generators()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

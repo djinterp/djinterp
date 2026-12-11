@@ -42,7 +42,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_unit_defaults_to_an_empty_pending_free_unit
 //   a fresh unit is EMPTY, not pending and not passed - it has observed
 //   nothing.
@@ -63,7 +62,6 @@ bool tests_report_unit_defaults_to_an_empty_pending_free_unit()
     return true;
 }
 
-
 // tests_report_unit_named_constructor
 bool tests_report_unit_named_constructor()
 {
@@ -79,7 +77,6 @@ bool tests_report_unit_named_constructor()
 
     return true;
 }
-
 
 // tests_report_unit_add_check_appends_and_derives
 //   the ordinary path: adding a check both records it and re-derives the
@@ -100,7 +97,6 @@ bool tests_report_unit_add_check_appends_and_derives()
 
     return true;
 }
-
 
 // tests_report_unit_add_check_rederives_on_every_call
 //   the verdict tracks the checks as they accumulate - it is not computed once
@@ -126,7 +122,6 @@ bool tests_report_unit_add_check_rederives_on_every_call()
 
     return true;
 }
-
 
 // tests_report_unit_add_result_maps_bool_to_status
 //   the boolean convenience: true -> passed, false -> failed.  It cannot
@@ -160,7 +155,6 @@ bool tests_report_unit_add_result_maps_bool_to_status()
 
     return true;
 }
-
 
 // tests_report_unit_set_verdict_pins_it_against_later_checks
 //   set_verdict() raises the private latch, so the unit's conclusion stops
@@ -201,7 +195,6 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 
     return true;
 }
-
 
 // tests_report_unit_assigning_the_verdict_field_does_not_pin_it
 //   A TRAP, pinned as fact.
@@ -263,7 +256,6 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
     return true;
 }
 
-
 // tests_report_unit_check_tallies
 //   total / passed / failed over a mixed unit.  Note the three do NOT
 //   partition:
@@ -291,7 +283,6 @@ bool tests_report_unit_check_tallies()
     return true;
 }
 
-
 // tests_report_unit_failed_checks_counts_errors_too
 //   the two non-pass TERMINAL states are folded together: an errored check is a
 // failed check as far as the tally is concerned.
@@ -310,7 +301,6 @@ bool tests_report_unit_failed_checks_counts_errors_too()
 
     return true;
 }
-
 
 // tests_report_unit_failed_checks_ignores_skipped_and_pending
 //   the counterpart: a skipped or pending check is NOT a failure.  So a unit
@@ -333,7 +323,6 @@ bool tests_report_unit_failed_checks_ignores_skipped_and_pending()
 
     return true;
 }
-
 
 // tests_report_unit_an_all_skipped_unit_reads_as_passed
 //   A FINDING, on a real object this time.
@@ -376,7 +365,6 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
     return true;
 }
 
-
 // tests_report_unit_derives_every_status
 //   the derivation swept over each status ALONE, so every arm of
 //   m_derive_verdict's
@@ -402,7 +390,6 @@ bool tests_report_unit_derives_every_status()
 
     return true;
 }
-
 
 // tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally
 //   A FINDING, pinned as fact.
@@ -454,7 +441,6 @@ bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
     return true;
 }
 
-
 // tests_report_unit_carries_its_elapsed_time_untouched
 //   elapsed_ns is pure payload: the model never reads it, derives from it, or
 // resets it.  A renderer that wants a duration reads it back exactly as set.
@@ -478,7 +464,6 @@ bool tests_report_unit_carries_its_elapsed_time_untouched()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

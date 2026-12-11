@@ -112,13 +112,13 @@ TABLE OF CONTENTS
 #include "./smtp_reader.h"           // dj_smtp_reader
 #include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 D_EXTERN_C_BEGIN
 
@@ -127,7 +127,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONFIGURATION
 //==============================================================================
 // How a client connects, secures its channel, and proves who it is.
-
 
 // 1.1    Security modes
 //------------------------------------------------------------------------------
@@ -217,7 +216,6 @@ struct dj_smtp_client_attach_options
 //==============================================================================
 // One message: who it is from, who it is for, and what became of each.
 
-
 // 2.1    Envelope
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -273,7 +271,6 @@ struct dj_smtp_send_report
 // its read buffer, its last reply, the TCP connection connect() opens, and
 // the TLS session it makes - and must not move while connected, since its
 // reader points into it.
-
 
 // 3.1    Client state
 //------------------------------------------------------------------------------
@@ -712,9 +709,7 @@ d_smtp_client_identity(
     struct dj_smtp_buffer*          _buffer
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "smtp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

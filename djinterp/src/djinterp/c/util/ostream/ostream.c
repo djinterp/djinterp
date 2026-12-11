@@ -29,7 +29,6 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
-
 #if !defined(INT64_MAX)
     #error "ostream.c needs a 64-bit integer type; every C99 build has one"
 #endif  // INT64_MAX
@@ -95,6 +94,7 @@ static const char HEX_DIGITS[17] = "0123456789abcdef";
 // arithmetic is always within one object. Nothing is ever written to it: an
 // empty window has no room, and the inline path writes only into room.
 static unsigned char d_internal_ostream_none[1];
+
 
 //==============================================================================
 // 1.  FILE-LOCAL DEFINITIONS
@@ -741,6 +741,7 @@ d_internal_ostream_write_decimal(
                            length);
 }
 
+
 //==============================================================================
 // 2.  LIFECYCLE
 //==============================================================================
@@ -953,6 +954,7 @@ d_ostream_close(
 
     return (_os->status == D_OSTREAM_OK) ? 1 : 0;
 }
+
 
 //==============================================================================
 // 3.  OUTPUT
@@ -1383,6 +1385,7 @@ d_ostream_write_uint64(
                                             0);
 }
 
+
 //==============================================================================
 // 4.  STATE
 //==============================================================================
@@ -1558,6 +1561,7 @@ d_ostream_utf8(
 {
     return (_os != NULL) ? (_os->flags & D_INTERNAL_OSTREAM_UTF8) : 0;
 }
+
 
 //==============================================================================
 // 5.  DESTINATIONS

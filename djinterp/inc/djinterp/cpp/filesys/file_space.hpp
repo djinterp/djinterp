@@ -70,14 +70,12 @@ TABLE OF CONTENTS
 // absent rather than a different type (see the banner)
 #if !D_FILE_WIDTH_IS_NARROWED
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  CAPACITY
 //==============================================================================
-
 
 // 1.1    Snapshot
 //------------------------------------------------------------------------------
@@ -197,7 +195,6 @@ space(
 
     return DSpaceInfo(s);
 }
-
 
 NS_END  // djinterp
 

@@ -17,8 +17,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/option/option_env_desc.h"  // d_option_env_describe
 
-
 #if RE_STD_HAS_INT64
+
 
 //==============================================================================
 // 1.  THE FACTS
@@ -146,6 +146,7 @@ d_internal_djin_desc_commands(
     return ( (stopped != 0) ||
              (_sink->stopped != 0u) ) ? 1 : 0;
 }
+
 
 //==============================================================================
 // 2.  THE DESCRIBERS

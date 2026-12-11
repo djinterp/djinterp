@@ -1932,9 +1932,7 @@ D_CONSTEXPR_VAR bool regular_pyramid<System, N>::is_2d;
 template<typename System, std::size_t N>
 D_CONSTEXPR_VAR bool regular_pyramid<System, N>::is_3d;
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_NAMED_3D_HPP

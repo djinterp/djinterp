@@ -22,8 +22,8 @@
 #include "../../../../inc/djinterp/cpp/text/xml/xml.hpp"  // the protocol
 #include "../../../../inc/djinterp/cpp/text/xml/xml_template.hpp"  // the tree
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
+
 
 // xml_document, xml_node
 //   the tree on its default backend.
@@ -31,7 +31,6 @@ typedef djinterp::xml::DXmlDocument<djinterp::xml::DXmlDefaultBackend>
     xml_document;
 typedef djinterp::xml::DXmlNode<djinterp::xml::DXmlDefaultBackend>
     xml_node;
-
 
 /*
 d_tests_xml_same
@@ -46,7 +45,6 @@ d_tests_xml_same(
 {
     return (_a.backend_handle() == _b.backend_handle());
 }
-
 
 /*
 d_tests_xml_tree_attributes
@@ -73,7 +71,6 @@ d_tests_xml_tree_attributes(void)
 
     return;
 }
-
 
 /*
 d_tests_xml_tree_nodes
@@ -145,7 +142,6 @@ d_tests_xml_tree_nodes(void)
     return;
 }
 
-
 /*
 d_tests_xml_tree_documents
   Tests the following:
@@ -196,7 +192,6 @@ d_tests_xml_tree_documents(void)
 
     return;
 }
-
 
 /*
 d_tests_xml_tree_write
@@ -265,7 +260,6 @@ d_tests_xml_tree_write(void)
     return;
 }
 
-
 /*
 d_tests_xml_tree_path
   Tests the following:
@@ -297,7 +291,6 @@ d_tests_xml_tree_path(void)
 
     return;
 }
-
 
 /*
 d_tests_xml_tree_traits

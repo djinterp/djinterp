@@ -78,6 +78,7 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
+
 //==============================================================================
 // 1.  THE RECORD
 //==============================================================================
@@ -133,6 +134,5 @@ const struct dj_djin*
 d_desc_djin_record(void);
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_DJIN_H

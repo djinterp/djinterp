@@ -49,7 +49,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // ================================================================
 //  C++ storage flag encoding
 // ================================================================
@@ -69,7 +68,6 @@ namespace cpp_storage_flag
     constexpr re_std::uint8_t inline_       = 0x20;
     constexpr re_std::uint8_t constexpr_    = 0x40;
 };
-
 
 // ================================================================
 //  cpp_parser
@@ -103,7 +101,6 @@ private:
     const char*                 m_filename;
     std::vector<const char*>    m_args;
 };
-
 
 NS_END  // parse
 NS_END  // djinterp

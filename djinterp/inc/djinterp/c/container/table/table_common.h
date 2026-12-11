@@ -86,7 +86,6 @@ TABLE OF CONTENTS
 // 1.  TABLE COMMON
 //==============================================================================
 
-
 // 1.1
 // D_INLINE_DEF
 //   macro: the specifier for a definition that lives in a .c BESIDE a plain

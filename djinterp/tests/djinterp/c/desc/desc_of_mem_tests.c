@@ -27,8 +27,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/mem_desc.h"  // the describers
 
-
 #if D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 1.  THE SOURCE
@@ -122,6 +122,7 @@ d_tests_of_source(void)
 }
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 2.  THE TESTS

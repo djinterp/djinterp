@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_filter_source
 //   iterable AND typed (a value_type); the conjunction fails if either half does.
 bool tests_is_filter_source()
@@ -61,7 +60,6 @@ bool tests_is_filter_source()
 
     return _cf_ok;
 }
-
 
 // tests_is_container_filterable
 //   a source that can ALSO receive survivors (push_back or single-arg insert).
@@ -96,7 +94,6 @@ bool tests_is_container_filterable()
     return _cf_ok;
 }
 
-
 // tests_is_filter_input_only
 //   a source that CANNOT build its own result - exactly forward_list and array
 //   among the containers here.
@@ -120,7 +117,6 @@ bool tests_is_filter_input_only()
 
     return _cf_ok;
 }
-
 
 // tests_has_native_filter
 //   a container's own filter(bool(*)(const value_type&)) member - detected only
@@ -148,7 +144,6 @@ bool tests_has_native_filter()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_conformance_ordered_surface_is_uniform
 bool tests_sort_conformance_ordered_surface_is_uniform()
 {
@@ -46,7 +45,6 @@ bool tests_sort_conformance_ordered_surface_is_uniform()
     return result.ok();
 }
 
-
 // ordered_entry
 //   type: a pointer to one of the six *_sort_ordered entry points,
 // instantiated for vector<int> under std::less<int>.
@@ -61,7 +59,6 @@ typedef void (*ordered_entry)(std::vector<int>::iterator,
 typedef void (*plain_entry)(std::vector<int>::iterator,
                             std::vector<int>::iterator,
                             std::greater<int>);
-
 
 // tests_sort_conformance_ordered_means_the_same
 bool tests_sort_conformance_ordered_means_the_same()
@@ -141,7 +138,6 @@ bool tests_sort_conformance_ordered_means_the_same()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -12,7 +12,6 @@
 * renderer: the face catches it, and the render has failed.
 *   Compiled where the renderer is (D_CFG_PARSE_EXPR_RENDER).
 *
-*
 * HOW TO USE
 * ----------
 *   render() returns a term's text as a std::string; render_to() writes it
@@ -29,7 +28,6 @@
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h). Built only with D_CFG_PARSE_EXPR_RENDER on. What a writer or
 * an atom writer throws stops at the face, and the render fails.
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -78,7 +76,6 @@ TABLE OF CONTENTS
 #include <cstring>  // std::memset
 #include <string>   // std::string
 
-
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
 
 
@@ -90,7 +87,6 @@ NS_EXPR
 //==============================================================================
 // 1.  OPTIONS
 //==============================================================================
-
 
 // 1.1    DRenderOptions
 //------------------------------------------------------------------------------
@@ -117,7 +113,6 @@ D_STATIC_ASSERT(sizeof(DRenderOptions) ==
 //==============================================================================
 // 2.  THUNKS
 //==============================================================================
-
 
 // 2.1    DRenderThunks
 //------------------------------------------------------------------------------
@@ -226,7 +221,6 @@ public:
 // 3.  RENDERING
 //==============================================================================
 
-
 // 3.1    Through a writer
 //------------------------------------------------------------------------------
 // render_to
@@ -278,7 +272,6 @@ render_to(
                                &DRenderThunks<Writer, AtomWriter>::write,
                                &_writer);
 }
-
 
 // 3.2    Into a string
 //------------------------------------------------------------------------------
@@ -336,13 +329,10 @@ render(
     return text;
 }
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
 
-
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER
-
 
 #endif  // DJINTERP_PARSE_EXPR_RENDER_HPP

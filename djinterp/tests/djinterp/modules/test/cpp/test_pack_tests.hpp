@@ -52,7 +52,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -60,7 +59,6 @@ NS_TESTING
 // (djinterp).
 namespace dt = ::djinterp::test;
 namespace dj = ::djinterp;
-
 
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
@@ -87,7 +85,6 @@ bool test_pack_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  option-set setters
@@ -161,7 +158,6 @@ void tp_set_output_path(
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
 // =========================================================================
@@ -219,7 +215,6 @@ bool tests_report_archive_name_variants();
 bool tests_report_compress_failure();
 
 bool tests_report_archive_failure();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -374,10 +369,8 @@ dt::DModuleSpec pack_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // D_TP_CHECK
 //   evaluate once, route through test_pack_check with the expression text +
@@ -385,6 +378,5 @@ NS_END  // djinterp
 #define D_TP_CHECK(...)                                                        \
     ::djinterp::testing::test_pack_check(                                      \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_PACK_TESTS_

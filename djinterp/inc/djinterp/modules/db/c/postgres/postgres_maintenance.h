@@ -43,14 +43,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  MAINTENANCE
 //==============================================================================
-
 
 // 1.1    Vacuum and analyze
 //------------------------------------------------------------------------------
@@ -126,9 +124,7 @@ int d_postgres_database_size(
     int64_t*        _bytes
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

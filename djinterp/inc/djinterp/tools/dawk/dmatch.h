@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Matching
 //------------------------------------------------------------------------------
 bool d_match_selector(
@@ -121,6 +120,5 @@ bool d_match_unsupported(
     uint32_t*                  _out_line,
     const char**               _out_name
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DMATCH_H

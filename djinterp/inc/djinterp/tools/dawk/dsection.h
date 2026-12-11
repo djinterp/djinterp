@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Construction
 //------------------------------------------------------------------------------
 uint32_t d_section_build(
@@ -56,6 +55,5 @@ uint32_t d_section_build_marked(
     const char*          _path,
     const char*          _comment
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DSECTION_H

@@ -14,6 +14,7 @@
 // djinterp
 #include "color_convert_tests.hpp"  // the suite
 
+
 NS_DJINTERP
 NS_TESTING
 

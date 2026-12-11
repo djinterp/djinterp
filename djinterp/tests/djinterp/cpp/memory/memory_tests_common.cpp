@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // DMemoryTestsResource
@@ -63,7 +62,6 @@ namespace
         }
     };
 }  // anonymous namespace
-
 
 /*
 tests_memory_common_status
@@ -174,7 +172,6 @@ tests_memory_common_traits()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -53,5 +53,4 @@
 #include "./codec_digest.h"  // d_net_digest_*, d_net_hmac, d_net_wipe
 #include "./codec_line.h"    // d_net_line_*
 
-
 #endif  // DJINTERP_C_NET_CODEC_H

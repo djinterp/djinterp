@@ -541,6 +541,5 @@ bool tests_the_stop_token_wait_returns_at_once_if_already_stopped()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

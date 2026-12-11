@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_default_ctor
   Verifies the default constructor's initial state.
@@ -41,7 +40,6 @@ bool tests_counter_default_ctor()
     return true;
 }
 
-
 /*
 tests_counter_value_ctor
   Verifies the value/bounds constructor stores every field it is given.
@@ -60,7 +58,6 @@ bool tests_counter_value_ctor()
 
     return true;
 }
-
 
 /*
 tests_counter_value_ctor_default_bounds
@@ -82,7 +79,6 @@ bool tests_counter_value_ctor_default_bounds()
     return true;
 }
 
-
 /*
 tests_counter_value_ctor_min_only
   Verifies the middle default argument: supplying an initial and a minimum
@@ -103,7 +99,6 @@ bool tests_counter_value_ctor_min_only()
     return true;
 }
 
-
 /*
 tests_counter_negative_bounds
   Verifies construction with negative bounds and a negative initial value,
@@ -123,7 +118,6 @@ bool tests_counter_negative_bounds()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

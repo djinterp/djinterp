@@ -38,5 +38,4 @@
 #include "../../../c/util/pdf/cfg_pdf.h"  // D_CFG_PDF_COMPRESS, _LEVEL and
                                           // D_INTERNAL_PDF_COMPRESS, _LEVEL
 
-
 #endif  // DJINTERP_CONFIG_CPP_UTIL_PDF_CFG_PDF_H

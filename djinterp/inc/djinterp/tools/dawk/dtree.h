@@ -36,13 +36,11 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Construction
 //------------------------------------------------------------------------------
 bool d_awk_source_tree_init(
     struct dj_awk_source* _source,
     const char*           _root
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DTREE_H

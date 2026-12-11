@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Read: transfer sizing
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -335,7 +334,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_FILE_READ_NUL_TERMINATE)
@@ -406,7 +404,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -568,7 +565,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -587,6 +583,5 @@ TABLE OF CONTENTS
 //   query: 1 when d_file_write_all or d_file_append_all returning 0 means the
 // bytes are on the device, not merely accepted by the kernel.
 #define D_FILE_WRITE_IS_DURABLE  D_INTERNAL_FILE_WRITE_SYNC
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_IO_H

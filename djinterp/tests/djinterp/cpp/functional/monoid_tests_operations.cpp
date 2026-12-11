@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_mempty
   Exercises mempty<T>() for every instance.
@@ -61,7 +60,6 @@ bool tests_mempty()
 
     return ok;
 }
-
 
 /*
 tests_mconcat_multi
@@ -107,7 +105,6 @@ bool tests_mconcat_multi()
     return ok;
 }
 
-
 /*
 tests_mconcat_single
   Exercises mconcat over one-element foldables.
@@ -125,7 +122,6 @@ bool tests_mconcat_single()
 
     return ok;
 }
-
 
 /*
 tests_mconcat_empty
@@ -149,7 +145,6 @@ bool tests_mconcat_empty()
 
     return ok;
 }
-
 
 /*
 tests_mconcat_nested_vector
@@ -179,7 +174,6 @@ bool tests_mconcat_nested_vector()
     return ok;
 }
 
-
 /*
 tests_mconcat_return_type
   Confirms mconcat's return type is the foldable's element (monoid) type.
@@ -202,7 +196,6 @@ bool tests_mconcat_return_type()
 
     return true;
 }
-
 
 /*
 tests_fold_monoid_multi
@@ -246,7 +239,6 @@ bool tests_fold_monoid_multi()
     return ok;
 }
 
-
 /*
 tests_fold_monoid_empty
   Exercises the empty-foldable path of fold_monoid.
@@ -267,7 +259,6 @@ bool tests_fold_monoid_empty()
 
     return ok;
 }
-
 
 /*
 tests_fold_monoid_type_deduction
@@ -296,7 +287,6 @@ bool tests_fold_monoid_type_deduction()
     return ok;
 }
 
-
 /*
 tests_fold_monoid_string_concat
   Exercises fold_monoid with a string-producing mapping function.
@@ -320,7 +310,6 @@ bool tests_fold_monoid_string_concat()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

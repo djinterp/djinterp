@@ -35,9 +35,9 @@
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                        // int64_t, uint8_t
 
-
 NS_DJINTERP
 NS_DB
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -129,6 +129,7 @@ void refuse_conversion(
 }
 
 }  // namespace
+
 
 //==============================================================================
 // 2.  SESSIONS
@@ -266,6 +267,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
+
 
 //==============================================================================
 // 3.  RESULT SETS

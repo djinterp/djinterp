@@ -47,7 +47,6 @@ D_EXTERN_C_BEGIN
 // 1.  DATABASES
 //==============================================================================
 
-
 // 1.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the deployment has the database, by its exact name
@@ -124,8 +123,6 @@ int d_mongodb_current_database(
     char**                   _name
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_DATABASE_H

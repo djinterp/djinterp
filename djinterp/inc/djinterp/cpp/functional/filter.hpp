@@ -96,7 +96,6 @@ NS_DJINTERP
 // unqualified references in the builder/typed-filter SFINAE below resolve to
 // them directly.
 
-
 //   DUAL DOMAIN (boundary).  filter is a runtime collection-processing library:
 // its positional / predicate / set-theoretic operations and lazy iteration
 // traverse and materialize sequences at run time.  What lifts to compile time is
@@ -107,6 +106,7 @@ NS_DJINTERP
 // is the filter transducer folding reduce_ct / a DValueList (see transducer.hpp
 // and reduce.hpp).  The callable vocabulary (is_callable / callable_result_t /
 // is_predicate) comes from functional_traits.
+
 
 //==============================================================================
 // 1.  FILTER OPERATION TYPE
@@ -1212,7 +1212,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DTypedFilter
 //   class: a single typed filter chain. Chain is the concrete composed
 // index-producing functor (vector<Type> -> vector<size_t>). Each
@@ -1317,7 +1316,6 @@ public:
 private:
     Chain m_chain;
 };
-
 
 // make_typed_filter
 //   function: seeds a typed filter for the given element type.
@@ -1497,7 +1495,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_filter_operation
 //   trait: true when Fn is callable as (const std::vector<Elem>&) and the
 // result is convertible to std::vector<std::size_t> - the DFilterOpFn
@@ -1519,7 +1516,6 @@ public:
                             std::vector<std::size_t> >::value;
 };
 
-
 // is_filter_applicable
 //   trait: true when Type exposes .apply(const std::vector<Elem>&) - the
 // shape shared by DFilterChain, DFilterBuilder, and DTypedFilter. The lifted
@@ -1533,7 +1529,6 @@ struct is_filter_applicable
                               typename clean<Type>::type,
                               Elem>::value;
 };
-
 
 // is_filter_result
 //   trait: true when Type exposes the DFilterResult inspection surface
@@ -1553,7 +1548,6 @@ public:
           is_detected<internal::result_elements_expr,
                                 clean_type>::value );
 };
-
 
 // ---- convenience aliases ----
 // Variable templates are a C++14 feature; gate the *_v shorthands so the
@@ -1591,7 +1585,6 @@ template<typename Type>
 static D_CONSTEXPR bool is_filter_result_v = is_filter_result<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 // ---- concepts (C++20) ----
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -1635,10 +1628,8 @@ concept filter_result_c =
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FILTER_HPP

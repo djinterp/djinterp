@@ -29,5 +29,4 @@ void d_tests_postgres_sizes(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DB_POSTGRES_SIZES_TESTS_H

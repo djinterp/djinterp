@@ -104,7 +104,6 @@ D_EXTERN_C_BEGIN
 // 1.  FACTS
 //==============================================================================
 
-
 // 1.1    Layers and truths
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -142,7 +141,6 @@ enum dj_desc_truth
     D_DESC_TRUTH_OBSERVED       = 4   // the state now
 };
 
-
 // 1.2    The fact
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -171,7 +169,6 @@ struct dj_desc_fact
 // each that returns int returns 0 to go on, and anything else to stop the
 // sink. desc's own machines (text, JSON, collecting, a log record's) are
 // built on this table, and a program writes any other on it.
-
 
 // 2.1    The operations
 //------------------------------------------------------------------------------
@@ -215,7 +212,6 @@ typedef int (*fn_desc_text)(void*       _context,
 //   function pointer: the description is over, stopped or not.
 typedef void (*fn_desc_end)(void* _context);
 
-
 // 2.2    The machine
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -236,7 +232,6 @@ struct dj_desc_machine
 //==============================================================================
 // 3.  SINKS AND DESCRIBERS
 //==============================================================================
-
 
 // 3.1    The sink and the describers
 //------------------------------------------------------------------------------
@@ -280,7 +275,6 @@ typedef int (*fn_desc_put)(void*       _context,
 typedef int (*fn_desc_text_describer)(const void* _object,
                                       fn_desc_put _put,
                                       void*       _context);
-
 
 // 3.2    Setting up and filtering
 //------------------------------------------------------------------------------
@@ -334,7 +328,6 @@ d_desc_wants(
              ((_sink->layers & ((uint32_t)1u << _layer)) != 0u)     &&
              (_importance <= (uint32_t)_sink->importance) ) ? 1 : 0;
 }
-
 
 // 3.3    Emitting and nesting
 //------------------------------------------------------------------------------
@@ -510,7 +503,6 @@ d_desc_leave(
     return;
 }
 
-
 // 3.4    Running a describer
 //------------------------------------------------------------------------------
 /**
@@ -620,8 +612,6 @@ d_desc_run_text(
     return (_sink->stopped != 0u) ? 1 : 0;
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_H

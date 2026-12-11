@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_map_doubles_all_heads
   Tests the following:
@@ -197,7 +196,6 @@ bool tests_map_result_type()
         ::djinterp::DCofree< opt, std::string > >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -257,7 +255,6 @@ dt::DBlockSpec cofree_map_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
+
 static int failures = 0, checks = 0;
 #define CHECK(c, what) do { ++checks; if (!(c)) { ++failures; printf("  FAIL  %s\n", what); } } while (0)
 

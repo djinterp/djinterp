@@ -115,7 +115,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // 1.1    Defaults
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -137,7 +136,6 @@ D_EXTERN_C_BEGIN
 // arrived, whatever its HTTP status. The categories are those of the C++
 // layer's transport_error, so the two translate one for one; the C binding
 // adds INVALID_ARGUMENT and UNSUPPORTED.
-
 
 // 2.1    Error codes
 //------------------------------------------------------------------------------
@@ -205,7 +203,6 @@ d_curl_error_to_net(
 // API is fixed at compile time (env_curl.h); whether the library supports a
 // feature - HTTP/2, a TLS backend - is a property of the library found at
 // run time, which these report.
-
 
 // 3.1    Features
 //------------------------------------------------------------------------------
@@ -289,7 +286,6 @@ d_curl_global_cleanup(void);
 // keeps. Options start from d_curl_options_init, which states libcurl's
 // defaults explicitly, so weakening one - verify_tls, say - is a visible
 // assignment.
-
 
 // 4.1    Request records
 //------------------------------------------------------------------------------
@@ -422,7 +418,6 @@ d_curl_options_init(
 // in the chain are delivered, in order, and only the last response's body.
 // A callback that returns false ends the transfer with SINK.
 
-
 // 5.1    Sinks and results
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -506,8 +501,6 @@ d_curl_perform(
     struct dj_curl_result*        _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_CURL_H

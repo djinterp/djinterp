@@ -117,7 +117,6 @@ bool d_tests_dio_sscanf(
     return result;
 }
 
-
 /*
 d_tests_dio_sscanf_s
   Tests the d_sscanf_s secure variant function.
@@ -188,7 +187,6 @@ bool d_tests_dio_sscanf_s(
 
     return result;
 }
-
 
 /*
 d_tests_dio_vsscanf
@@ -266,7 +264,6 @@ bool d_tests_dio_vsscanf(
     return result;
 }
 
-
 /*
 d_tests_dio_vsscanf_s
   Tests the d_vsscanf_s secure variadic function wrapper.
@@ -327,7 +324,6 @@ bool d_tests_dio_vsscanf_s(
 
     return result;
 }
-
 
 /*
 d_tests_dio_fscanf
@@ -442,7 +438,6 @@ bool d_tests_dio_fscanf(
     return result;
 }
 
-
 /*
 d_tests_dio_fscanf_s
   Tests the d_fscanf_s secure file scanning function.
@@ -530,7 +525,6 @@ bool d_tests_dio_fscanf_s(
 
     return result;
 }
-
 
 /*
 d_tests_dio_formatted_input_all

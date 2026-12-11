@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_hostile_types
   The traits stay well-formed on types that are not classes at all.
@@ -175,7 +174,6 @@ bool tests_metadata_qualifier_transparency()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

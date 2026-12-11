@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_duplicate_pair
   Tests the following:
@@ -159,7 +158,6 @@ bool tests_duplicate_result_type_kv()
         ::djinterp::DKvPair<int, ::djinterp::DKvPair<int, int> > >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -214,7 +212,6 @@ dt::DBlockSpec comonad_duplicate_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

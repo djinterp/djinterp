@@ -74,7 +74,6 @@ NS_DJINTERP
 NS_DB
 namespace dynamodb {
 
-
     // =========================================================================
     // I.   DYNAMODB COMPOSITE-KEY UTILITIES
     // =========================================================================
@@ -112,7 +111,6 @@ namespace dynamodb {
         return result;
     }
 
-
     // =========================================================================
     // II.  DYNAMODB TABLE
     // =========================================================================
@@ -149,7 +147,6 @@ namespace dynamodb {
         using type_support    = dynamodb_type_support;
         using feature_support = dynamodb_feature_support;
         using version_info    = dynamodb_version_info;
-
 
         // =================================================================
         //  constructors
@@ -207,7 +204,6 @@ namespace dynamodb {
         dynamodb_table(dynamodb_table&&) noexcept            = default;
         dynamodb_table& operator=(dynamodb_table&&) noexcept = default;
 
-
         // =================================================================
         //  connection access
         // =================================================================
@@ -245,7 +241,6 @@ namespace dynamodb {
             return ( (m_connection != nullptr) &&
                      (m_connection->is_connected()) );
         }
-
 
         // =================================================================
         //  table name and key schema
@@ -319,7 +314,6 @@ namespace dynamodb {
             return m_separator;
         }
 
-
         // =================================================================
         //  key composition
         // =================================================================
@@ -351,7 +345,6 @@ namespace dynamodb {
             return key;
         }
 
-
         // =================================================================
         //  read consistency configuration
         // =================================================================
@@ -372,7 +365,6 @@ namespace dynamodb {
         {
             return m_consistency;
         }
-
 
         // =================================================================
         //  row operations (simple key schema)
@@ -427,7 +419,6 @@ namespace dynamodb {
                 build_key(_partition_value)).has_value();
         }
 
-
         // =================================================================
         //  row operations (composite key schema)
         // =================================================================
@@ -470,7 +461,6 @@ namespace dynamodb {
                 m_table_name,
                 build_key(_partition_value, _sort_value)).has_value();
         }
-
 
         // =================================================================
         //  field operations
@@ -524,7 +514,6 @@ namespace dynamodb {
 
             return;
         }
-
 
         // =================================================================
         //  enumeration / scanning
@@ -606,7 +595,6 @@ namespace dynamodb {
             return scan_all().size();
         }
 
-
         // =================================================================
         //  bulk operations
         // =================================================================
@@ -677,7 +665,6 @@ namespace dynamodb {
             return;
         }
 
-
         // =================================================================
         //  in-memory cache access
         // =================================================================
@@ -704,7 +691,6 @@ namespace dynamodb {
         {
             return m_cache.size();
         }
-
 
         // =================================================================
         //  compile-time feature queries
@@ -737,7 +723,6 @@ namespace dynamodb {
         {
             return feature_support::has_global_tables;
         }
-
 
     protected:
 
@@ -863,7 +848,6 @@ namespace dynamodb {
             return key;
         }
 
-
         // =================================================================
         //  protected members
         // =================================================================
@@ -876,7 +860,6 @@ namespace dynamodb {
         dynamodb_read_consistency        m_consistency;
         std::map<std::string, item_type> m_cache;
     };
-
 
 }  // namespace dynamodb
 NS_END  // db

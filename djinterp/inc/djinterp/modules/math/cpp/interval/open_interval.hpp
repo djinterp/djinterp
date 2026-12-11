@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 // re_std::int16_t ... uint64_t
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -80,7 +79,6 @@ NS_MATH
 //==============================================================================
 // 1.  COMPILE-TIME OPEN INTERVAL
 //==============================================================================
-
 
 // 1.1    open_interval
 //------------------------------------------------------------------------------
@@ -284,7 +282,6 @@ D_CONSTEXPR_VAR bool
 // 2.  RUNTIME OPEN INTERVAL
 //==============================================================================
 
-
 // 2.1    runtime_open_interval
 //------------------------------------------------------------------------------
 // runtime_open_interval
@@ -466,7 +463,6 @@ D_CONSTEXPR_VAR bool
 //==============================================================================
 // Alias templates are C++11's; below it, spell open_interval<int, L, U>.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DIntOpenInterval
@@ -549,9 +545,7 @@ using DLongLongOpenInterval = open_interval<long long, Lower, Upper>;
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_INTERVAL_OPEN_INTERVAL_HPP

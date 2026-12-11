@@ -29,7 +29,6 @@ NS_TESTING
 
 using namespace byte_size_test_types;
 
-
 // =========================================================================
 // I.   total == static + dynamic
 // =========================================================================
@@ -62,7 +61,6 @@ bool tests_byte_size_total_identity()
     return _ok;
 }
 
-
 // =========================================================================
 // II.  STATIC-SITED: total == exact static, dynamic == 0
 // =========================================================================
@@ -82,7 +80,6 @@ bool tests_byte_size_total_static_sited()
 
     return _ok;
 }
-
 
 // =========================================================================
 // III. CONST-QUALIFIED INPUTS
@@ -110,7 +107,6 @@ bool tests_byte_size_total_const_input()
     return _ok;
 }
 
-
 // =========================================================================
 // IV.  INTEGRATION SANITY
 // =========================================================================
@@ -136,7 +132,6 @@ bool tests_byte_size_integration()
 
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

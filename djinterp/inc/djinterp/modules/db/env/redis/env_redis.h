@@ -191,7 +191,6 @@ TABLE OF CONTENTS
 // gated on D_ENV_REDIS_HEADER_INCLUDED, so that no hiredis symbol is
 // referenced unless the header is in scope.
 
-
 // 1.1    Client headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -265,7 +264,6 @@ TABLE OF CONTENTS
 // 2.  VERSION ENCODING
 //==============================================================================
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -300,7 +298,6 @@ TABLE OF CONTENTS
 // HIREDIS_PATCH macros exposed by hiredis.h. The client version determines
 // which client-side APIs (RESP3 push handlers, SSL context, async adapters)
 // are available at compile time.
-
 
 // 3.1    Server release IDs
 //------------------------------------------------------------------------------
@@ -378,7 +375,6 @@ TABLE OF CONTENTS
 // time gating against a known deployment target. Set manually via
 // D_CFG_ENV_REDIS_SERVER_VERSION or D_ENV_REDIS_DETECTED_SERVER_*.
 
-
 // 4.1    Target server version
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -446,7 +442,6 @@ TABLE OF CONTENTS
     ( (D_ENV_REDIS_CLIENT_DETECTED) ||                                         \
       (D_ENV_REDIS_SERVER_KNOWN) )
 
-
 // sections 5 to 18 exist only when D_ENV_REDIS_DETECTED is 1; see 4.1.4
 #if D_ENV_REDIS_DETECTED
 
@@ -454,7 +449,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 5.1    Client comparisons
 //------------------------------------------------------------------------------
@@ -535,7 +529,6 @@ TABLE OF CONTENTS
 // Valkey is the Linux Foundation fork created after the 2024 license change.
 // All distributions other than OSS must be set manually.
 
-
 // 6.1    Distributions
 //------------------------------------------------------------------------------
     // 6.1.1
@@ -613,7 +606,6 @@ TABLE OF CONTENTS
 // with Redis 6.0) adds typed replies, push messages, and is required for
 // client-side caching in the default mode.
 
-
 // 7.1    Protocol
 //------------------------------------------------------------------------------
     // 7.1.1
@@ -634,7 +626,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 8.  CLIENT LIBRARY FEATURES (HIREDIS)
 //==============================================================================
-
 
 // 8.1    Client features
 //------------------------------------------------------------------------------
@@ -670,7 +661,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 9.  CORE DATA STRUCTURES
 //==============================================================================
-
 
 // 9.1    Data structures
 //------------------------------------------------------------------------------
@@ -738,7 +728,6 @@ TABLE OF CONTENTS
 // 10. COMMAND-GROUP AND EXECUTION FEATURES
 //==============================================================================
 
-
 // 10.1   Commands and execution
 //------------------------------------------------------------------------------
     // 10.1.1
@@ -800,7 +789,6 @@ TABLE OF CONTENTS
 // 11. PERSISTENCE
 //==============================================================================
 
-
 // 11.1   Persistence
 //------------------------------------------------------------------------------
     // 11.1.1
@@ -833,7 +821,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 12. REPLICATION AND HIGH AVAILABILITY
 //==============================================================================
-
 
 // 12.1   Replication and high availability
 //------------------------------------------------------------------------------
@@ -890,7 +877,6 @@ TABLE OF CONTENTS
 // 13. MEMORY MANAGEMENT AND THREADING
 //==============================================================================
 
-
 // 13.1   Memory and threading
 //------------------------------------------------------------------------------
     // 13.1.1
@@ -933,7 +919,6 @@ TABLE OF CONTENTS
 // 14. SECURITY
 //==============================================================================
 
-
 // 14.1   Security
 //------------------------------------------------------------------------------
     // 14.1.1
@@ -974,7 +959,6 @@ TABLE OF CONTENTS
 // "Bloom" types) into the open-source server. A module is therefore present
 // if EITHER the target is Redis 8.0+ OSS, OR a Stack/commercial build that
 // bundles it is in use.
-
 
 // 15.1   Modules
 //------------------------------------------------------------------------------
@@ -1034,7 +1018,6 @@ TABLE OF CONTENTS
 // 16. COMPOSITE CHECKS
 //==============================================================================
 
-
 // 16.1   Composite checks
 //------------------------------------------------------------------------------
     // 16.1.1
@@ -1091,7 +1074,6 @@ TABLE OF CONTENTS
 // 17. DEPRECATION AND REMOVAL
 //==============================================================================
 
-
 // 17.1   Deprecations
 //------------------------------------------------------------------------------
     // 17.1.1
@@ -1130,7 +1112,6 @@ TABLE OF CONTENTS
 // such as D_ENV_REDIS_HAS_STREAMS, are left alone. Feature availability
 // follows the target server version, so D_ENV_REDIS_VERSION_* mirror it,
 // falling back to the client's version.
-
 
 // 18.1   Consumer vocabulary
 //------------------------------------------------------------------------------
@@ -1209,8 +1190,6 @@ TABLE OF CONTENTS
         #define D_ENV_REDIS_HAS_RGRAPH     0
     #endif  // D_ENV_REDIS_HAS_RGRAPH
 
-
 #endif  // D_ENV_REDIS_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_REDIS_ENV_REDIS_H

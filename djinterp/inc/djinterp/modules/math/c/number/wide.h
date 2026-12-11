@@ -150,7 +150,6 @@ TABLE OF CONTENTS
 // 1.  LAYOUT AND STATUS
 //==============================================================================
 
-
 // 1.1    Limbs
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -232,7 +231,6 @@ enum dj_math_wide_status
 // destination may be an operand where the kernel says so, and is otherwise
 // apart from them. Each step is a word's arithmetic: a limb, widened to a
 // word, times another, plus two more, is below 2^w, w the bits in a word.
-
 
 // 2.1    Words and limbs
 //------------------------------------------------------------------------------
@@ -882,7 +880,6 @@ d_internal_math_wide_round(
 // 3.  CONSTRUCTION
 //==============================================================================
 
-
 // 3.1    d_math_wide_from_umax, d_math_wide_from_imax
 //------------------------------------------------------------------------------
 // _x as a wide integer; every value of the family is one.
@@ -932,7 +929,6 @@ d_math_wide_is_valid(
 //==============================================================================
 // 4.  ARITHMETIC
 //==============================================================================
-
 
 // 4.1    Signs
 //------------------------------------------------------------------------------
@@ -1204,7 +1200,6 @@ d_math_wide_gcd(
 // 5.  COMPARISON
 //==============================================================================
 
-
 // 5.1    d_math_wide_sign, d_math_wide_bits
 //------------------------------------------------------------------------------
 // _x's sign, -1, 0 or 1; and the bits its magnitude needs, 0 for 0.
@@ -1275,7 +1270,6 @@ d_math_wide_cmp(
 //==============================================================================
 // 6.  CONVERSIONS
 //==============================================================================
-
 
 // 6.1    The family's integers
 //------------------------------------------------------------------------------
@@ -1496,7 +1490,6 @@ d_math_wide_to_ld(
 // or more, and nothing else. Leading zeros are allowed, and -0 is 0. Text is
 // written with a minus sign below zero and no leading zero.
 
-
 // 7.1    d_math_wide_from_text
 //------------------------------------------------------------------------------
 // _text, all _length characters of it, as a wide integer, into *_out:
@@ -1642,6 +1635,5 @@ d_math_wide_to_text(
 
     return length;
 }
-
 
 #endif  // DJINTERP_C_MATH_NUMBER_WIDE_H

@@ -52,7 +52,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   STRIDE_VIEW
 // ===========================================================================
@@ -69,11 +68,9 @@ public:
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-
 private:
     View            m_base;
     difference_type  m_step;
-
 
 public:
     // =======================================================
@@ -101,7 +98,6 @@ public:
             typedef Cat type;
         };
 
-
     public:
         // iterator_category: promoted from the underlying when the
         // underlying is forward / bidirectional, clamped at bidi
@@ -128,7 +124,6 @@ public:
                               iterator_t<View>
                           >::pointer                            pointer;
 
-
     private:
         iterator_t<View>           m_it;
         sentinel_t<View>           m_end;
@@ -149,7 +144,6 @@ public:
         // 6 (the last valid stride boundary). Without m_missing the
         // retreat would be a full 3, landing at the wrong position.
         difference_type             m_missing;
-
 
     public:
         // default ctor
@@ -174,20 +168,17 @@ public:
               m_missing(0)
         {}
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_it;
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *m_it;
         }
-
 
         // operator++ (pre)
         //   function: advances by step, clamping at end. If the
@@ -214,7 +205,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: retreats by (step - missing) and resets missing.
@@ -245,7 +235,6 @@ public:
             --(*this);
             return tmp;
         }
-
 
         // R29 — random-access ops.
         //   Compile only when iterator_t<View> supports operator+=,
@@ -345,7 +334,6 @@ public:
             return *(*this + _n);
         }
 
-
         // ordering — by ideal stride position.
         RE_STD_CONSTEXPR bool
         operator<(iterator const& _rhs) const
@@ -371,7 +359,6 @@ public:
             return !(*this < _rhs);
         }
 
-
         // == / !=
         RE_STD_CONSTEXPR bool
         operator==(
@@ -390,7 +377,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -399,7 +385,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -414,13 +399,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -459,7 +442,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -480,7 +462,6 @@ public:
           m_step(_step)
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -496,7 +477,6 @@ public:
         return m_step;
     }
 
-
     // begin / end
     RE_STD_CONSTEXPR iterator
     begin()
@@ -509,7 +489,6 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
-
 
     // size
     //   function: ceil(size(base) / step). Only well-formed when
@@ -525,7 +504,6 @@ public:
         return (s + step - 1) / step;  // ceiling division
     }
 };
-
 
 // ===========================================================================
 // II.  STRIDE_CLOSURE (bound form for pipe syntax)
@@ -571,7 +549,6 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::STRIDE
 // ===========================================================================
@@ -610,11 +587,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_STRIDE_VIEW_HPP

@@ -111,5 +111,4 @@
 
 #endif  // floor, for now
 
-
 #endif  // RE_STD_MEMORY_MEMORY_HPP

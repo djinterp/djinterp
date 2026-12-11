@@ -82,8 +82,8 @@ TABLE OF CONTENTS
 #include "./color_lab.h"     // dj_color_xyz, d_color_xyz_make, dj_color_lab
 #include "./color_ycbcr.h"   // dj_color_ycbcr, d_color_ycbcr_make
 
-
 D_COLOR_NS_OPEN
+
 
 //==============================================================================
 // 1.  HSL HELPER
@@ -608,10 +608,8 @@ d_color_convert_lab_to_rgb(
     return d_color_convert_xyz_to_rgb(d_color_convert_lab_to_xyz(_lab));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_CONVERT_H

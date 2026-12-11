@@ -61,6 +61,7 @@ TABLE OF CONTENTS
                              // d_internal_math_binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -90,7 +91,6 @@ TABLE OF CONTENTS
       (LDBL_MAX_EXP > 16384) )
     #error "elementary.h: no reduction by pi/2 for so wide a long double"
 #endif
-
 
 // 1.1    Exact sums and products
 //------------------------------------------------------------------------------
@@ -166,10 +166,10 @@ d_internal_math_product_exact_ldbl(
     return result;
 }
 
+
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -821,10 +821,10 @@ d_internal_math_sqrt_unit_f(
     return root;
 }
 
+
 //==============================================================================
 // 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-
 
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1476,10 +1476,10 @@ d_internal_math_sqrt_unit_dbl(
     return root;
 }
 
+
 //==============================================================================
 // 4.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 4.1    Internal helpers
 //------------------------------------------------------------------------------

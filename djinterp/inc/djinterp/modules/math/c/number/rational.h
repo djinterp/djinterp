@@ -122,7 +122,6 @@ TABLE OF CONTENTS
 // 1.  LAYOUT AND STATUS
 //==============================================================================
 
-
 // 1.1    Layout
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -157,7 +156,6 @@ enum dj_rational_status
 // the product of two words, and sums of such products. Multiplication splits
 // each word into halves, so every partial product fits a word; division by a
 // word takes the high word natively and the low word a bit at a time.
-
 
 // 2.1    Words
 //------------------------------------------------------------------------------
@@ -627,10 +625,10 @@ d_internal_rational_product(
         d_internal_rational_product_ratio(_negative, _an, _ad, _bn, _bd));
 }
 
+
 //==============================================================================
 // 3.  CONSTRUCTION
 //==============================================================================
-
 
 // 3.1    d_rational_from_int
 //------------------------------------------------------------------------------
@@ -697,7 +695,6 @@ d_rational_is_valid(
 // Each kernel stores its result through _out and returns D_RATIONAL_OK, or
 // stores nothing and returns why. _out may be one of the operands' objects:
 // the operands come by value.
-
 
 // 4.1    Signs
 //------------------------------------------------------------------------------
@@ -832,7 +829,6 @@ d_rational_div(
 // 5.  COMPARISON
 //==============================================================================
 
-
 // 5.1    d_rational_sign, d_rational_is_integer
 //------------------------------------------------------------------------------
 // sign is -1, 0 or 1; is_integer is true when the denominator is 1.
@@ -913,7 +909,6 @@ d_rational_cmp(
 D_STATIC_ASSERT( ((unsigned)LDBL_MANT_DIG <=
                   2u * D_INTERNAL_RATIONAL_WORD_BITS),
                  "rational.h: a long double's mantissa must fit two words" );
-
 
 // 6.1    Rounding
 //------------------------------------------------------------------------------
@@ -1117,7 +1112,6 @@ d_internal_rational_round(
     return result;
 }
 
-
 // 6.2    Building the result
 //------------------------------------------------------------------------------
 // The mantissa, hi * 2^w + lo, has at most P bits, so each word converts
@@ -1174,7 +1168,6 @@ d_internal_rational_build_ld(
 
     return _negative ? -value : value;
 }
-
 
 // 6.3    d_rational_to_f, d_rational_to_d, d_rational_to_ld
 //------------------------------------------------------------------------------
@@ -1246,7 +1239,6 @@ d_rational_to_ld(
         d_internal_rational_round(n, d, (unsigned)LDBL_MANT_DIG));
 }
 
-
 // 6.4    Two-word ratios
 //------------------------------------------------------------------------------
 
@@ -1273,6 +1265,5 @@ d_internal_rational_wide_to_ld(
         _negative,
         d_internal_rational_round(_n, _d, (unsigned)LDBL_MANT_DIG));
 }
-
 
 #endif  // DJINTERP_C_MATH_NUMBER_RATIONAL_H

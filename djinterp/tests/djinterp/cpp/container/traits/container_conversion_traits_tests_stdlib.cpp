@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_stdlib_identity
   Every standard container converts to ITSELF as a VIEW.
@@ -525,7 +524,6 @@ bool tests_stdlib_structural()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

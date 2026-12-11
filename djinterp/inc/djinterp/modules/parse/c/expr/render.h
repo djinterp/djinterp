@@ -64,13 +64,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
+
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // 1.1    Writers
 //------------------------------------------------------------------------------
@@ -92,7 +91,6 @@ typedef bool (*dj_parse_expr_atom_fn)(
                  uint32_t                         _node,
                  dj_parse_expr_write_fn           _write,
                  void*                            _write_ctx);
-
 
 // 1.2    Settings
 //------------------------------------------------------------------------------
@@ -128,7 +126,6 @@ struct dj_parse_expr_render_options
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -183,6 +180,5 @@ d_parse_expr_render_buffer(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_RENDER_H

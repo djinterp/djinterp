@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_multiplicity_container_class
 //   the assembled snapshot, one representative per kind (and per route).
 bool tests_multiplicity_container_class()
@@ -114,7 +113,6 @@ bool tests_multiplicity_container_class()
     return _cmp_ok;
 }
 
-
 // tests_multiplicity_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
@@ -161,7 +159,6 @@ bool tests_multiplicity_variable_templates()
 
     return _cmp_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

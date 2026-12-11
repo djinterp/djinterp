@@ -351,6 +351,7 @@ d_tests_array_common_prepend_elements(
     return test_result;
 }
 
+
 //==============================================================================
 // 2.  RESIZE VALIDATION FUNCTION TESTS
 //==============================================================================
@@ -687,6 +688,7 @@ d_tests_array_common_resize_factor(
 
     return test_result;
 }
+
 
 //==============================================================================
 // 3.  ARRAY TRANSFORMATION FUNCTION TESTS
@@ -1084,6 +1086,7 @@ d_tests_array_common_sort(
 
     return test_result;
 }
+
 
 //==============================================================================
 // 4.  MANIPULATION TEST GROUP RUNNER

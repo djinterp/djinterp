@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                PROBES                                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -45,7 +44,6 @@ D_TEST_EXPR_PROBE(p_trait_to_bool,
 //   probe: is it callable - i.e. does `is_foo<T>{}()` compile?
 D_TEST_EXPR_PROBE(p_trait_call, std::declval<const Type&>()())
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -63,7 +61,6 @@ D_TEST_STATIC(::djinterp::test::holds_for_none<is_bounded_container,
 
 D_TEST_STATIC(::djinterp::test::trait_ignores_cvref<is_bounded_container,
                                                     std::vector<int>>::value);
-
 
 /*
 tests_cvref_signals
@@ -453,7 +450,6 @@ bool tests_trait_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

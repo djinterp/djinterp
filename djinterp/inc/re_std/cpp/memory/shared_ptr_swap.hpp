@@ -18,7 +18,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/shared_ptr.hpp"
@@ -32,7 +31,6 @@ RE_STD_INLINE void swap(shared_ptr<T>& _lhs, shared_ptr<T>& _rhs) RE_STD_NOEXCEP
 {
     _lhs.swap(_rhs);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

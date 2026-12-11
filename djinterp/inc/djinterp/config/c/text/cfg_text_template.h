@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Templates
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,7 +102,6 @@ TABLE OF CONTENTS
     #define D_CFG_TEXT_TEMPLATE_SUFFIX "%"
 #endif  // D_CFG_TEXT_TEMPLATE_SUFFIX
 
-
 // 1.2    Interpolation contexts
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -119,7 +117,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
-
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
@@ -137,6 +134,5 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_STR_INTERP_CAPACITY) > 65536) )
     #error "D_CFG_STR_INTERP_CAPACITY must be from 1 to 65536"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_TEXT_TEMPLATE_H

@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 #include "../css.hpp"                // css::is_css_rule, css::is_css_stylesheet,
                                      // css::has_value_access
 
-
 NS_DJINTERP
 
 namespace less {
@@ -109,7 +108,6 @@ struct has_less_rule_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().less_rule_kind())
 >> : std::true_type {};
 
-
 // has_get_less_rule_kind_method
 template<typename Type, typename = void>
 struct has_get_less_rule_kind_method : std::false_type {};
@@ -117,7 +115,6 @@ template<typename Type>
 struct has_get_less_rule_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().get_less_rule_kind())
 >> : std::true_type {};
-
 
 // has_less_rule_kind_access
 template<typename Type>
@@ -155,7 +152,6 @@ struct has_variable_name_access
         ( has_variable_name_method<Type>::value ||
           has_get_variable_name_method<Type>::value );
 };
-
 
 // has_is_detached_ruleset_method
 //   trait: true if `Type` exposes
@@ -196,7 +192,6 @@ struct has_mixin_selector_access
           has_get_mixin_selector_method<Type>::value );
 };
 
-
 // has_parameters_method / has_get_parameters_method
 template<typename Type, typename = void>
 struct has_parameters_method : std::false_type {};
@@ -220,7 +215,6 @@ struct has_parameters_access
           has_get_parameters_method<Type>::value );
 };
 
-
 // has_arguments_method
 //   trait: true if `Type` exposes `arguments()` const -
 // the argument list of a mixin call.
@@ -231,7 +225,6 @@ struct has_arguments_method<Type, void_t<
     decltype(std::declval<const Type&>().arguments())
 >> : std::true_type {};
 
-
 // has_is_mixin_call_method
 //   trait: true if `Type` exposes `is_mixin_call()` const.
 template<typename Type, typename = void>
@@ -240,7 +233,6 @@ template<typename Type>
 struct has_is_mixin_call_method<Type, void_t<
     decltype(std::declval<const Type&>().is_mixin_call())
 >> : std::true_type {};
-
 
 // has_is_mixin_definition_method
 //   trait: true if `Type` exposes `is_mixin_definition()`
@@ -280,7 +272,6 @@ struct has_guard_clause_access
           has_get_guard_clause_method<Type>::value );
 };
 
-
 // has_is_guarded_method
 //   trait: true if `Type` exposes `is_guarded()` const.
 template<typename Type, typename = void>
@@ -304,7 +295,6 @@ template<typename Type>
 struct has_extend_target_method<Type, void_t<
     decltype(std::declval<const Type&>().extend_target())
 >> : std::true_type {};
-
 
 // has_extend_all_method
 //   trait: true if `Type` exposes `extend_all()` const -
@@ -331,7 +321,6 @@ struct has_import_url_method<Type, void_t<
     decltype(std::declval<const Type&>().import_url())
 >> : std::true_type {};
 
-
 // has_import_options_method
 //   trait: true if `Type` exposes `import_options()` const -
 // the bitmask of Less import-option keywords (reference,
@@ -342,7 +331,6 @@ template<typename Type>
 struct has_import_options_method<Type, void_t<
     decltype(std::declval<const Type&>().import_options())
 >> : std::true_type {};
-
 
 // has_plugin_url_method
 //   trait: true if `Type` exposes `plugin_url()` const -
@@ -368,7 +356,6 @@ template<typename Type>
 struct has_namespace_path_method<Type, void_t<
     decltype(std::declval<const Type&>().namespace_path())
 >> : std::true_type {};
-
 
 // has_detached_ruleset_body_method
 //   trait: true if `Type` exposes
@@ -425,7 +412,6 @@ struct has_render_to_less_source_method<Type, void_t<
         std::declval<std::ostream&>()))
 >> : std::true_type {};
 
-
 // has_compile_less_to_css_method
 //   trait: true if `Type` exposes
 // `compile_to_css(std::ostream&)` const.
@@ -436,7 +422,6 @@ struct has_compile_less_to_css_method<Type, void_t<
     decltype(std::declval<const Type&>().compile_to_css(
         std::declval<std::ostream&>()))
 >> : std::true_type {};
-
 
 // has_any_less_render_method
 template<typename Type>
@@ -464,7 +449,6 @@ struct is_less_rule
           has_less_rule_kind_access<Type>::value );
 };
 
-
 // is_less_rule_loose
 //   trait: looser variant - any CSS rule qualifies.
 template<typename Type>
@@ -473,7 +457,6 @@ struct is_less_rule_loose
     D_STATIC_CONSTEXPR bool value =
         ::djinterp::css::is_css_rule<Type>::value;
 };
-
 
 // is_less_variable_declaration
 //   trait: true if `Type` exposes variable-name + value
@@ -486,7 +469,6 @@ struct is_less_variable_declaration
           ::djinterp::css::has_value_access<Type>::value );
 };
 
-
 // is_less_mixin
 //   trait: true if `Type` exposes mixin-selector access.
 template<typename Type>
@@ -495,7 +477,6 @@ struct is_less_mixin
     D_STATIC_CONSTEXPR bool value =
         has_mixin_selector_access<Type>::value;
 };
-
 
 // is_less_guarded_rule
 //   trait: true if `Type` exposes guard-clause access.
@@ -506,7 +487,6 @@ struct is_less_guarded_rule
         has_guard_clause_access<Type>::value;
 };
 
-
 // is_less_extend_statement
 //   trait: true if `Type` exposes extend-target access.
 template<typename Type>
@@ -516,7 +496,6 @@ struct is_less_extend_statement
         has_extend_target_method<Type>::value;
 };
 
-
 // is_less_import_rule
 //   trait: true if `Type` exposes import-url access.
 template<typename Type>
@@ -525,7 +504,6 @@ struct is_less_import_rule
     D_STATIC_CONSTEXPR bool value =
         has_import_url_method<Type>::value;
 };
-
 
 // is_less_stylesheet
 //   trait: true if `Type` satisfies the CSS stylesheet
@@ -537,7 +515,6 @@ struct is_less_stylesheet
         ( ::djinterp::css::is_css_stylesheet<Type>::value &&
           has_less_dialect_access<Type>::value );
 };
-
 
 // is_less_stylesheet_loose
 //   trait: looser variant - any CSS stylesheet qualifies.
@@ -591,7 +568,6 @@ struct DLessRuleClass
         has_plugin_url_method<Type>::value;
 };
 
-
 // DLessStylesheetClass
 //   struct: comprehensive classification of a Less-stylesheet-
 // shaped type.
@@ -622,7 +598,6 @@ struct has_less_rule_type_alias<Type, void_t<
     typename clean_t<Type>::less_rule_type
 >> : std::true_type {};
 
-
 // has_less_stylesheet_type_alias
 template<typename Type, typename = void>
 struct has_less_stylesheet_type_alias : std::false_type {};
@@ -631,7 +606,6 @@ struct has_less_stylesheet_type_alias<Type, void_t<
     typename clean_t<Type>::less_stylesheet_type
 >> : std::true_type {};
 
-
 // has_make_less_stylesheet_method
 template<typename Type, typename = void>
 struct has_make_less_stylesheet_method : std::false_type {};
@@ -639,7 +613,6 @@ template<typename Type>
 struct has_make_less_stylesheet_method<Type, void_t<
     decltype(clean_t<Type>::make_less_stylesheet())
 >> : std::true_type {};
-
 
 // is_less_backend_complete
 template<typename Type>
@@ -723,7 +696,6 @@ struct is_less_backend_complete
         is_less_backend_complete<Type>::value;
 
 #endif  // variable templates
-
 
 }   // namespace less
 NS_END  // djinterp

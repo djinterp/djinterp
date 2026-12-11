@@ -64,7 +64,6 @@ struct allocator_arg_t
     #endif
 };
 
-
 // =============================================================================
 // allocator_arg
 // =============================================================================
@@ -87,7 +86,6 @@ struct allocator_arg_t
     static const allocator_arg_t allocator_arg = allocator_arg_t();
 
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_MEMORY_ALLOCATOR_ARG_HPP

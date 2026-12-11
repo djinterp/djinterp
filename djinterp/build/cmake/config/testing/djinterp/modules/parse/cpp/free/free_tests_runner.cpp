@@ -27,7 +27,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 static
 int run_free_suite()
 {
@@ -53,10 +52,8 @@ int run_free_suite()
         opts);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 int main()
 {

@@ -39,7 +39,6 @@
 
 NS_DJINTERP
 
-
 // DWriteOnly
 //   tag: the access capability granting modification only (an append-only sink).
 struct DWriteOnly
@@ -55,8 +54,6 @@ struct DWriteOnly
 // old name, until 0.9.0-rc.1
 typedef DWriteOnly write_only;
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_WRITE_ONLY_HPP

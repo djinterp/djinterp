@@ -51,7 +51,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -173,8 +172,6 @@ mismatch(
     return pair<InputIt1, InputIt2>(_first1, _first2);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_MISMATCH_HPP

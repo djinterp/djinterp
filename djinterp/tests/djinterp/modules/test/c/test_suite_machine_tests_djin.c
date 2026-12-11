@@ -20,7 +20,6 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // tally
 
-
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
     // dj_tests_test_suite_machine_storage
     //   struct: room for one frame that declares the schema and binds each

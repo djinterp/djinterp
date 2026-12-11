@@ -83,7 +83,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_MATH
 
-
 NS_INTERNAL
 
     // edge_speed
@@ -322,7 +321,6 @@ NS_END  // internal
 // 1.  LENGTHS
 //==============================================================================
 
-
 // 1.1    curve_length
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -359,7 +357,6 @@ perimeter(const Shape& _s)
 //==============================================================================
 // 2.  AREAS AND CENTROIDS
 //==============================================================================
-
 
 // 2.1    area
 //------------------------------------------------------------------------------
@@ -425,7 +422,6 @@ centroid(const Shape& _s)
 //==============================================================================
 // 3.  BOUNDING BOXES
 //==============================================================================
-
 
 // bounding_box_of_edge
 //   function: the Cartesian box of _samples + 1 points along a 2D edge.
@@ -493,9 +489,7 @@ bounding_box_of_circle(const circle<System>& _c)
                                           cc[1] + _c.m_radius));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_MEASURE_2D_HPP

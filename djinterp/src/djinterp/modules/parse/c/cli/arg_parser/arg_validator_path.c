@@ -32,8 +32,8 @@
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
                                                                 // uintmax_t
 
-
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
+
 
 //==============================================================================
 // 1.  QUERIES
@@ -151,6 +151,7 @@ d_arg_internal_path_validator(
 
     return validator;
 }
+
 
 //==============================================================================
 // 2.  EXISTENCE
@@ -374,6 +375,7 @@ d_arg_validator_nonexistent_path(void)
                D_ARG_VALIDATOR_PATH);
 }
 
+
 //==============================================================================
 // 3.  SEARCH
 //==============================================================================
@@ -539,6 +541,7 @@ d_arg_validator_file_on_default_path(
     return validator;
 }
 
+
 //==============================================================================
 // 4.  PERMISSIONS
 //==============================================================================
@@ -661,6 +664,7 @@ d_arg_validator_exec_permissions(void)
     return d_arg_internal_path_permission(ACCESS_EXEC,
                                           "Path with exec permission");
 }
+
 
 //==============================================================================
 // 5.  SIZE

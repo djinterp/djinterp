@@ -41,7 +41,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -49,7 +48,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_hsv_check
 //   helper: reports a failed check with its expression and source location.
@@ -80,7 +78,6 @@ bool color_hsv_check(
             return false;                                                     \
         }                                                                    \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -132,7 +129,6 @@ bool cv_same(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ------------------------------------
 
 // I.   CONSTRUCTION & TYPE IDENTITY   (color_hsv_tests_construction.cpp)
@@ -177,7 +173,6 @@ bool tests_color_hsv_clamp_result_is_valid();
 bool tests_color_hsv_clamp_non_finite_unit_channels();
 bool tests_color_hsv_clamp_is_constexpr();
 bool tests_color_hsv_clamp_agrees_with_kernel();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -370,7 +365,6 @@ dt::DModuleSpec color_hsv_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

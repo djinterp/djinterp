@@ -80,7 +80,6 @@ VII.  C++20 Concepts (feature-gated)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   Ownership Policy Detection
 // ===========================================================================
@@ -119,7 +118,6 @@ struct has_entry_owns_constant<Type,
     constexpr bool has_entry_owns_constant_v =
         has_entry_owns_constant<Type>::value;
 #endif
-
 
 // ===========================================================================
 // II.  Entry Point Detection
@@ -239,7 +237,6 @@ struct has_any_entry_point
         has_any_entry_point<Type>::value;
 #endif
 
-
 // ===========================================================================
 // III. Node Type Extraction
 // ===========================================================================
@@ -273,7 +270,6 @@ NS_END  // internal
 template<typename Type>
 using node_type_of_t = typename internal::node_type_helper<Type>::type;
 
-
 // ===========================================================================
 // IV.  Ownership Model Classification
 // ===========================================================================
@@ -288,7 +284,6 @@ enum class DOwnershipModel : re_std::uint8_t
     unknown    = 3      // has ownership_policy but unrecognized
 };
 
-
 // ownership policy tags
 //   Forward declarations of the policy types used by the ownership identity
 // checks below. Their definitions live in node_container.hpp; they are
@@ -299,7 +294,6 @@ enum class DOwnershipModel : re_std::uint8_t
 struct DUniqueOwningPolicy;
 struct DSharedOwningPolicy;
 struct DNonOwningPolicy;
-
 
 NS_INTERNAL
 
@@ -415,7 +409,6 @@ struct is_shared_owning_container
         is_shared_owning_container<Type>::value;
 #endif
 
-
 // ===========================================================================
 // V.   Node Container Identity
 // ===========================================================================
@@ -506,7 +499,6 @@ struct is_graph_shaped_container
     constexpr bool is_graph_shaped_container_v =
         is_graph_shaped_container<Type>::value;
 #endif
-
 
 // ===========================================================================
 // VI.  Combined Classification
@@ -619,7 +611,6 @@ struct DNodeContainerClass
         has_node_type<Type>::value;
     using node = node_type_of_t<Type>;
 };
-
 
 NS_END  // djinterp
 

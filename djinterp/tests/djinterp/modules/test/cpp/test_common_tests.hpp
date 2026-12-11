@@ -45,7 +45,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -53,7 +52,6 @@ NS_TESTING
 // djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
-
 
 #ifndef DTEST_SPEC_MODE  // check helper: normal (section-file) mode only
 
@@ -79,7 +77,6 @@ bool test_common_check(
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
 // =========================================================================
@@ -103,7 +100,6 @@ bool tests_test_event();
 bool tests_d_test_constexpr();
 
 bool tests_d_test_static_constexpr();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -186,10 +182,8 @@ dt::DModuleSpec common_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // D_TC_CHECK
 //   macro: evaluates its argument exactly once and routes it through
@@ -199,6 +193,5 @@ NS_END  // djinterp
 #define D_TC_CHECK(...)                                                       \
     ::djinterp::testing::test_common_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_COMMON_TESTS_

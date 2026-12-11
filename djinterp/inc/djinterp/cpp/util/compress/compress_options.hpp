@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  KNOB CONSTANT SETS
 //==============================================================================
@@ -224,7 +225,6 @@ bool operator!=(
 {
     return (d_compress_options_equal(&_a, &_b) == 0);
 }
-
 
 
 //==============================================================================
@@ -487,9 +487,6 @@ compress_options zstd_level_options(
     return opt;
 }
 
-
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_COMPRESS_COMPRESS_OPTIONS_HPP

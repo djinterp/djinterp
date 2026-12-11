@@ -26,10 +26,10 @@
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"
                                        // mysql_common_connection's members
 
-
 NS_DJINTERP
 NS_DB
 namespace mariadb {
+
 
 //==============================================================================
 // 7.  MARIADB CONNECTION

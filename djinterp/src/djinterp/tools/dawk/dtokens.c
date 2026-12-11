@@ -482,7 +482,6 @@ uint32_t d_internal_tokens_byte_column(
     return (uint32_t)(_token->span.offset - start + mark) + 1u;
 }
 
-
 // dj_internal_columns
 //   struct: where the line of the token last asked about begins, so that the
 // byte columns of tokens asked about in order cost one pass over the file,

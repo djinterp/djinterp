@@ -51,8 +51,8 @@ TABLE OF CONTENTS
 #include "./file_common.h"                         // foundation, D_EXTERN_C_*
 #include "../../config/c/filesys/cfg_file_pipe.h"  // module configuration
 
-
 #if (D_INTERNAL_FILE_HAS_PIPES == 1)
+
 
 D_EXTERN_C_BEGIN
 
@@ -68,7 +68,6 @@ D_EXTERN_C_BEGIN
 // the -1 of a failed wait.
 // The decode lives in this module because <sys/wait.h> is an OS header and the
 // C++ layer may not read one.
-
 
 // 1.1    Process pipes
 //------------------------------------------------------------------------------
@@ -130,10 +129,8 @@ d_pipe_exit_code(
     int _status
 );
 
-
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_FILE_HAS_PIPES
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_PIPE_H

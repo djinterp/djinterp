@@ -19,9 +19,9 @@
 // djinterp
 #include "test_pack_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_avail_pack_enabled
 //   pack_enabled is false only for pack == none.
@@ -118,7 +118,6 @@ bool tests_avail_format_default()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

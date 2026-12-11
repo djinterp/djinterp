@@ -59,7 +59,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 // math_vocabulary_check
 //   function: routes one D_MV_CHECK evaluation: prints the failing expression
 // and its place, and hands the condition back.
@@ -94,7 +93,6 @@ bool math_vocabulary_check(
     }                                                                         \
     while (0)
 
-
 // I.   VALUES   (math_vocabulary_tests_values.cpp)
 bool tests_values_unknown_is_zero_and_default();
 bool tests_values_underlying_types();
@@ -114,7 +112,6 @@ bool tests_names_old_templates_are_the_new();
 bool tests_names_old_constants_and_function();
 bool tests_names_order_strength_beside_ordering_kind();
 bool tests_names_multiplicity_stays_in_math();
-
 
 #ifdef DTEST_SPEC_MODE
 

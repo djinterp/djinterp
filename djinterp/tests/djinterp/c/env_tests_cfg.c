@@ -184,7 +184,6 @@ bool d_tests_env_cfg_bit_flags(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_cfg_custom_value
   Tests the D_CFG_ENV_CUSTOM master control value.
@@ -283,7 +282,6 @@ bool d_tests_env_cfg_custom_value(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * CFG SECTION ENABLE MACRO TESTS
@@ -396,7 +394,6 @@ bool d_tests_env_cfg_enabled_macros(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_cfg_enabled_zero_case
   Tests the _ENABLED macros when D_CFG_ENV_CUSTOM is 0 (full auto).
@@ -486,7 +483,6 @@ bool d_tests_env_cfg_enabled_zero_case(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * CFG DETECTED VARIABLE TESTS
 ******************************************************************************/
@@ -536,7 +532,6 @@ bool d_tests_env_cfg_detected_vars_lang(
           defined(D_ENV_DETECTED_C23) )
         has_c_detected = true;
     #endif
-
 
     // verify D_CFG_ENV_DETECTED_CPP consistency
     #ifdef D_CFG_ENV_DETECTED_CPP
@@ -598,7 +593,6 @@ bool d_tests_env_cfg_detected_vars_lang(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_cfg_detected_vars_compiler
   Tests D_ENV_DETECTED_COMPILER_* variable auto-detection.
@@ -633,7 +627,6 @@ bool d_tests_env_cfg_detected_vars_compiler(
           defined(D_ENV_DETECTED_COMPILER_UNKNOWN) )
         has_compiler_detected = true;
     #endif
-
 
     // simulating nothing, the section runs its own detection
     if (!D_TEST_CHECK_MSG(_suite,
@@ -705,7 +698,6 @@ bool d_tests_env_cfg_detected_vars_compiler(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_cfg_detected_vars_os
@@ -789,7 +781,6 @@ bool d_tests_env_cfg_detected_vars_os(
         os_count++;
     #endif
 
-
     // verify at most one OS is detected (exclusive)
     if (!D_TEST_CHECK_MSG(_suite,
                           "at most one OS detected var defined",
@@ -815,7 +806,6 @@ bool d_tests_env_cfg_detected_vars_os(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_cfg_detected_vars_arch
@@ -904,7 +894,6 @@ bool d_tests_env_cfg_detected_vars_arch(
         arch_count++;
     #endif
 
-
     // verify at most one arch is detected (exclusive)
     if (!D_TEST_CHECK_MSG(_suite,
                           "at most one arch detected var defined",
@@ -930,7 +919,6 @@ bool d_tests_env_cfg_detected_vars_arch(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_cfg_detected_vars_build
@@ -971,7 +959,6 @@ bool d_tests_env_cfg_detected_vars_build(
         has_release        = true;
     #endif
 
-
     // verify debug and release are mutually exclusive
     if (!D_TEST_CHECK_MSG(_suite,
                           "debug and release are mutually exclusive",
@@ -997,7 +984,6 @@ bool d_tests_env_cfg_detected_vars_build(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_cfg_detected_vars_posix
@@ -1087,7 +1073,6 @@ bool d_tests_env_cfg_detected_vars_posix(
         has_posix_detected = true;
     #endif
 
-
     // verify at most one POSIX version is detected (exclusive)
     if (!D_TEST_CHECK_MSG(_suite,
                           "at most one POSIX version detected var defined",
@@ -1113,7 +1098,6 @@ bool d_tests_env_cfg_detected_vars_posix(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * CFG MODULE TEST AGGREGATORS

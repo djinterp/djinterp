@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_sig_decompose_return_type
   Verifies the return_type alias.
@@ -95,7 +94,6 @@ bool tests_sig_decompose_void_and_multi()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

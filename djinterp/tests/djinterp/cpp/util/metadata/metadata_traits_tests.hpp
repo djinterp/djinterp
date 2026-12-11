@@ -105,7 +105,6 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -125,7 +124,6 @@ namespace dt = ::djinterp::test;
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE
 
@@ -292,7 +290,6 @@ struct DMdAllNames
     DMdPayload metadata;
 };
 
-
 // ===========================================================================
 // III. probe helpers
 // ===========================================================================
@@ -339,7 +336,6 @@ struct mt_extracts_container_type<_Type,
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // ===========================================================================
 // IV.  test declarations
 // ===========================================================================
@@ -363,7 +359,6 @@ bool tests_metadata_extraction_absent();
 bool tests_metadata_hostile_types();
 bool tests_metadata_value_companions();
 bool tests_metadata_qualifier_transparency();
-
 
 // ===========================================================================
 // V.   spec provider
@@ -485,9 +480,7 @@ dt::DModuleSpec metadata_traits_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_METADATA_TRAITS_TESTS_

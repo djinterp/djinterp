@@ -93,5 +93,4 @@ bool d_tests_arg_cpp_validator_departures_cpp11_extra();
 extern const dj_tests_section d_tests_arg_cpp_validator[];
 extern const std::size_t     d_tests_arg_cpp_validator_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_TESTS_HPP

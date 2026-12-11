@@ -45,7 +45,6 @@
 
 NS_DJINTERP
 
-
 // DHierarchical
 //   tag: the structural kind of a container that nests (depth >= 2).
 struct DHierarchical
@@ -63,8 +62,6 @@ struct DHierarchical
 // old name, until 0.9.0-rc.1
 typedef DHierarchical hierarchical;
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_HIERARCHICAL_HPP

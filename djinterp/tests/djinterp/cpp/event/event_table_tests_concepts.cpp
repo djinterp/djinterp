@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_concept_is_event_table_type
 bool tests_concept_is_event_table_type()
 {
@@ -48,7 +47,6 @@ bool tests_concept_is_event_table_type()
     return true;
 #endif
 }
-
 
 // tests_concept_readable_and_non
 bool tests_concept_readable_and_non()
@@ -69,7 +67,6 @@ bool tests_concept_readable_and_non()
     return true;
 #endif
 }
-
 
 // tests_concept_clearable_counting
 bool tests_concept_clearable_counting()
@@ -94,7 +91,6 @@ bool tests_concept_clearable_counting()
     return true;
 #endif
 }
-
 
 // tests_concept_optional_features
 bool tests_concept_optional_features()
@@ -122,7 +118,6 @@ bool tests_concept_optional_features()
 #endif
 }
 
-
 // tests_concept_extended
 bool tests_concept_extended()
 {
@@ -140,7 +135,6 @@ bool tests_concept_extended()
     return true;
 #endif
 }
-
 
 // tests_concept_derived_false_on_non_table
 bool tests_concept_derived_false_on_non_table()
@@ -163,7 +157,6 @@ bool tests_concept_derived_false_on_non_table()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

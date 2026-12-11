@@ -107,7 +107,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -146,7 +145,6 @@ bool fixed_string_check(
                                             #__VA_ARGS__,                     \
                                             __LINE__)
 
-
 // ===========================================================================
 // II.  literal fixtures
 // ===========================================================================
@@ -176,7 +174,6 @@ inline constexpr DFixedString fs_embedded{"a\0b"};
 // many iterations, so a bug that only appears past the first few bytes
 // has somewhere to hide.
 inline constexpr DFixedString fs_long{"the quick brown fox jumped over"};
-
 
 // ===========================================================================
 // III. inspection helpers
@@ -250,7 +247,6 @@ struct fs_is_equality_comparable
                                    const _Right& _r) { _l == _r; }>
 {};
 
-
 // ===========================================================================
 // IV.  NTTP vehicles
 // ===========================================================================
@@ -306,8 +302,6 @@ struct fs_binds_nttp : std::true_type
 {};
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // V.   test declarations
 // ===========================================================================
@@ -331,7 +325,6 @@ bool tests_fixed_string_view();
 bool tests_fixed_string_as_nttp();
 bool tests_fixed_string_argument_equivalence();
 bool tests_fixed_string_nttp_round_trip();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -418,9 +411,7 @@ fixed_string_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FIXED_STRING_TESTS_

@@ -47,7 +47,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
 bool d_property_evaluate(
@@ -93,7 +92,6 @@ bool d_property_repair(
     char*                _out,
     size_t               _out_size
 );
-
 
 // D_PROPERTY_TEXT_MAX
 //   constant: room for one derived or extracted value, terminator included.

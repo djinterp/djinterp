@@ -113,7 +113,6 @@ TABLE OF CONTENTS
 // 1.  RECORDS
 //==============================================================================
 
-
 // 1.1    Limits
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -237,7 +236,6 @@ struct dj_tests_arg_case
 //==============================================================================
 // 2.  RUNS
 //==============================================================================
-
 
 // 2.1    Beginning and ending
 //------------------------------------------------------------------------------
@@ -707,7 +705,6 @@ d_tests_arg_setenv(
 // 3.  TEXT
 //==============================================================================
 
-
 // 3.1    Comparing
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -762,7 +759,6 @@ d_tests_arg_escape(
 // `[value] -> status <message>` when the validator stopped with an error, as
 // CLI11's throws, the message being whatever it wrote before it stopped.
 // Values are validated under CLI11's rule for leading zeros.
-
 
 // 4.1    Transcripts
 //------------------------------------------------------------------------------
@@ -852,6 +848,5 @@ unsigned int
 d_tests_arg_kind_of(
     struct dj_arg_validator _validator
 );
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_SUPPORT_H

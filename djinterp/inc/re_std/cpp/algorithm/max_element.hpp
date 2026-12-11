@@ -42,7 +42,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -115,8 +114,6 @@ max_element(
     return _largest;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_MAX_ELEMENT_HPP

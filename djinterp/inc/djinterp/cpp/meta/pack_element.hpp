@@ -43,7 +43,6 @@
 
 NS_DJINTERP
 
-
 // pack_element
 //   trait: the Index-th type in the pack (0-based).  Out-of-range Index is a
 // hard error (the recursion runs off the end of the pack and fails to match the
@@ -72,10 +71,8 @@ template<std::size_t Index,
          typename... Pack>
 using pack_element_t = typename pack_element<Index, Pack...>::type;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_PACK_ELEMENT_HPP

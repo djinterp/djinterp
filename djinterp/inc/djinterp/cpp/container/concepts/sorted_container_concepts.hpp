@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/sorted_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -46,7 +45,6 @@ NS_DJINTERP
 // ==========================================================================
 //  THE PROMISE THE TYPE MAKES
 // ==========================================================================
-
 
 // SortedEnumerable
 //   concept: enumerating it is GUARANTEED to yield comparator order -
@@ -57,7 +55,6 @@ NS_DJINTERP
 template<typename Type>
 concept SortedEnumerable = admits_sorted_enumeration_v<Type>;
 
-
 // MonotoneContainer
 //   concept: keyed AND comparator-equipped: no positions, but the enumeration
 // is sorted by construction. A hash-ordered container has no comparator and is
@@ -65,14 +62,12 @@ concept SortedEnumerable = admits_sorted_enumeration_v<Type>;
 template<typename Type>
 concept MonotoneContainer = is_monotone_container_v<Type>;
 
-
 // SortedContainer
 //   concept: positional, and the positions are held in comparator order by
 // invariant. Named for the guarantee - `sorted_container` is a header and a
 // mixin here.
 template<typename Type>
 concept SortedContainer = is_sorted_container_v<Type>;
-
 
 // UnsortedContainer
 //   concept: a container whose positions are NOT guaranteed in comparator
@@ -82,7 +77,6 @@ template<typename Type>
 concept UnsortedContainer = is_unsorted_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -100,7 +100,6 @@ DPath make_tree(
 
 } // anonymous namespace
 
-
 void tests_fs_recursive(
     suite_type& _suite
 )

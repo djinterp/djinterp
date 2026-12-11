@@ -41,7 +41,6 @@
 *   This header requires C++17 or later. It does not include <oci.h>; the
 * concrete _impl method definitions in oracle.cpp include it.
 *
-*
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
 * (trailing sections), folded in from oracle_traits.hpp and the matching *_concepts.hpp;
@@ -70,7 +69,6 @@
 #include "../database_connection.hpp"
 #include "../../env/oracle/env_oracle.h"
 #include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-
 
 NS_DJINTERP
 NS_DB
@@ -1291,13 +1289,13 @@ struct oracle_result_set_impl;
 // implementation.
 struct oracle_statement_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former oracle_traits.hpp / oracle_concepts.hpp
 // so detection lives with the connection it describes. Traits build at C++17;
 // concepts appear under C++20.
+
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
@@ -2159,9 +2157,7 @@ template<typename Type>
 concept oci_full_connection =
     oci_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace oracle
 NS_END  // db

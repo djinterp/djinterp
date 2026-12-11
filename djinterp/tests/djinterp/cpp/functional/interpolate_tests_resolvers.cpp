@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // the empty resolver misses on every key (the identity source)
@@ -34,7 +33,6 @@ bool test_empty_resolver()
     return true;
 }
 
-
 // DMapResolver hits a bound key with its value
 bool test_map_hit()
 {
@@ -46,7 +44,6 @@ bool test_map_hit()
     return true;
 }
 
-
 // an unbound key is a MISS (not an empty hit)
 bool test_map_miss()
 {
@@ -56,7 +53,6 @@ bool test_map_miss()
 
     return true;
 }
-
 
 // on duplicate keys, the first binding wins (linear scan order)
 bool test_map_first_wins()
@@ -68,7 +64,6 @@ bool test_map_first_wins()
     return true;
 }
 
-
 // an empty binding list misses on everything
 bool test_map_empty()
 {
@@ -78,7 +73,6 @@ bool test_map_empty()
 
     return true;
 }
-
 
 // the bindings() factory builds an equivalent DMapResolver
 bool test_bindings_factory()
@@ -90,7 +84,6 @@ bool test_bindings_factory()
 
     return true;
 }
-
 
 // DLookupResolver ALWAYS hits (a missing key still resolves), via its callable
 bool test_lookup_always_hit()
@@ -106,7 +99,6 @@ bool test_lookup_always_hit()
     return true;
 }
 
-
 // the lookup() factory builds an equivalent DLookupResolver
 bool test_lookup_factory()
 {
@@ -116,7 +108,6 @@ bool test_lookup_factory()
 
     return true;
 }
-
 
 // the resolvers advertise their value types (view for map/empty, owning
 // string for lookup)
@@ -137,7 +128,6 @@ bool test_resolver_value_types()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec resolvers_block()
 {
@@ -161,7 +151,6 @@ dt::DBlockSpec resolvers_block()
     return dt::DBlockSpec{ "resolvers", "leaf resolvers (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

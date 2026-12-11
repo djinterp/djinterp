@@ -94,7 +94,6 @@ NS_DJINTERP
 // 1.  THE RAW POOL
 //==============================================================================
 
-
 // DRawPool
 //   class: an untyped fixed-slot allocator. Derives from dj_pool and adds no
 // state; every operation forwards to the C kernel.
@@ -473,14 +472,12 @@ private:
     }
 };
 
-
 #if (D_INTERNAL_POOL_GENERATIONAL == 1)
 
 
 //==============================================================================
 // 2.  TYPED HANDLES
 //==============================================================================
-
 
 // DPoolHandle
 //   struct: a generation-checked reference to a slot holding a Type. The
@@ -562,7 +559,6 @@ struct DPoolHandle : ::dj_pool_handle
 //==============================================================================
 // 3.  THE TYPED POOL
 //==============================================================================
-
 
 // DPool
 //   class: a fixed-slot allocator for objects of Type under release policy
@@ -882,7 +878,6 @@ D_STATIC_ASSERT(sizeof(DPoolHandle<double>) == sizeof(::dj_pool_handle),
                 "DPoolHandle must be a phantom type: no bytes over the kernel "
                 "handle");
 #endif
-
 
 NS_END  // djinterp
 

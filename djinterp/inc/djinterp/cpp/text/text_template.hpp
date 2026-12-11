@@ -74,11 +74,10 @@ TABLE OF CONTENTS
 // module contributes nothing rather than failing to compile.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 NS_DJINTERP
 
-
 NS_INTERNAL
+
 
 //==============================================================================
 // 0.  DPlaceholderParser  (the segment scanner DTextTemplate binds)
@@ -583,9 +582,7 @@ private:
     parser_type m_parser;
 };
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

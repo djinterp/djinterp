@@ -241,7 +241,6 @@ using iterator_category_of_t = typename iterator_category_of<Type>::type;
         iterator_category_of<Type>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

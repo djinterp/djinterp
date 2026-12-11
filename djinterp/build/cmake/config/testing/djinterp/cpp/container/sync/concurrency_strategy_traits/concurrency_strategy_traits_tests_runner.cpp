@@ -14,6 +14,7 @@
 // djinterp
 #include "concurrency_strategy_traits_tests.hpp"   // via INCLUDES (tests dir)
 
+
 int main()
 {
     namespace dt = ::djinterp::test;

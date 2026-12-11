@@ -53,6 +53,7 @@
 #include "../../../../../inc/djinterp/cpp/memory/pool.hpp"
 #include "../../../../../inc/djinterp/cpp/memory/pool_allocator.hpp"
 
+
 using namespace djinterp;
 
 static int fails   = 0;
@@ -101,7 +102,6 @@ struct counted
     }
 };
 
-
 /* ------------------------------------------------------------------------ */
 /*  1.  the cost law, at run time                                           */
 /* ------------------------------------------------------------------------ */
@@ -138,7 +138,6 @@ void test_cost_law()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  2.  parity: the same arena driven through both faces                    */
@@ -186,7 +185,6 @@ void test_arena_parity()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  3.  parity: pool geometry computed early vs computed late               */
@@ -239,7 +237,6 @@ void test_pool_geometry_parity()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  4.  the capability the kernel cannot have: object lifetime              */
@@ -294,7 +291,6 @@ void test_object_lifetime()
     return;
 }
 
-
 /* ------------------------------------------------------------------------ */
 /*  5.  handles survive what pointers do not                                */
 /* ------------------------------------------------------------------------ */
@@ -343,7 +339,6 @@ void test_handles()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  6.  the scope guard rewinds on every path                               */
@@ -400,7 +395,6 @@ void test_arena_scope()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  7.  standard containers over the adapters                               */
@@ -493,7 +487,6 @@ void test_allocators()
     return;
 }
 
-
 /* ------------------------------------------------------------------------ */
 /*  8.  composition: a pool carved out of an arena over a static array      */
 /* ------------------------------------------------------------------------ */
@@ -529,7 +522,6 @@ void test_composition()
 
     return;
 }
-
 
 /* ------------------------------------------------------------------------ */
 /*  9.  move semantics do not disturb the kernel's invariants               */
@@ -567,7 +559,6 @@ void test_moves()
     return;
 }
 
-
 /* heap_available
  *   Reports whether this configuration's default source can vend anything.
  * The MINIMAL preset compiles no system source at all, and the sections that
@@ -588,7 +579,6 @@ bool heap_available()
 
     return true;
 }
-
 
 int main()
 {

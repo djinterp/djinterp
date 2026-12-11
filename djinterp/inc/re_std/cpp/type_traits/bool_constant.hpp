@@ -48,11 +48,8 @@ namespace re_std
 template<bool Value>
 using bool_constant = integral_constant<bool, Value>;
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
-
 
 #endif  // RE_STD_TYPE_TRAITS_BOOL_CONSTANT_HPP

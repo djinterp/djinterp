@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 // 1.  VOCABULARY
 //==============================================================================
 
-
 // 1.1    Formatter flags
 //------------------------------------------------------------------------------
 //   constant: the switches of dj_arg_formatter's `flags`, CLI11's enable_*
@@ -169,7 +168,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-
 
 // 2.1    The steps
 //------------------------------------------------------------------------------
@@ -265,13 +263,12 @@ struct dj_arg_formatter
     uint32_t                              flags;
 };
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 3.  FORMATTERS
 //==============================================================================
-
 
 // 3.1    Lifetime
 //------------------------------------------------------------------------------
@@ -502,7 +499,6 @@ d_arg_command_formatter(
 // name function), what it appended before failing left in place; each
 // returns D_ARG_ERROR_BAD_ARGUMENT for a NULL formatter, command, option,
 // list or buffer, or a mode that is not a dj_arg_help_mode value.
-
 
 // 4.1    Dispatch
 //------------------------------------------------------------------------------
@@ -1150,7 +1146,6 @@ d_arg_format_groups(
 // 5.  HELP
 //==============================================================================
 
-
 // 5.1    Producing help
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -1208,6 +1203,5 @@ d_arg_terminal_width(void);
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_FORMATTER_H

@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_factory()
 {
     bool verdict = true;
@@ -57,7 +56,6 @@ bool test_factory()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // fixture_add_one
@@ -88,7 +87,6 @@ namespace
         }
     };
 }  // anonymous namespace
-
 
 /*
 tests_function_empty
@@ -417,7 +415,6 @@ tests_function_by_value_argument()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -37,7 +37,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    The reader
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -55,7 +54,6 @@ struct dj_internal_posix
 //==============================================================================
 // 2.  SCANNING
 //==============================================================================
-
 
 /**
  * @brief Steps over a reference as pdpmake's skip_macro does.
@@ -105,7 +103,6 @@ size_t d_internal_skip(
     return (at < _end) ? (at + 1u) : _end;
 }
 
-
 /**
  * @brief Finds a byte outside every reference, as pdpmake's find_char does.
  *
@@ -146,7 +143,6 @@ size_t d_internal_find(
     return _end;
 }
 
-
 /**
  * @brief Reports whether a part of a line holds a reference.
  *
@@ -165,7 +161,6 @@ bool d_internal_refers(
     return ( (_end > _start) &&
              (memchr(_text + _start, '$', _end - _start) != NULL) );
 }
-
 
 /**
  * @brief Finds a byte as strchr does, references and all.
@@ -198,7 +193,6 @@ size_t d_internal_first(
 // 3.  STATEMENTS
 //==============================================================================
 
-
 /**
  * @brief Refuses a line, at the line pdpmake names.
  *
@@ -224,7 +218,6 @@ bool d_internal_refuse(
                               _line->end_line - (unended ? 1u : 0u),
                               _message);
 }
-
 
 /**
  * @brief Records a comment, the first `#` of a line to its end, when there
@@ -255,7 +248,6 @@ bool d_internal_comment(
                                  _line->end,
                                  _within);
 }
-
 
 /**
  * @brief Records a rule's command line.
@@ -307,7 +299,6 @@ bool d_internal_command(
     return d_internal_comment(_posix, _line, _comment, index);
 }
 
-
 /**
  * @brief Records an include, or refuses one that names nothing.
  *
@@ -355,7 +346,6 @@ bool d_internal_include(
 
     return d_internal_comment(_posix, _line, _comment, index);
 }
-
 
 /**
  * @brief Finds a macro's operator: the `=` and what before it makes it
@@ -408,7 +398,6 @@ void d_internal_operator(
 
     return;
 }
-
 
 /**
  * @brief Records a macro, refusing one whose left side is not one word, or
@@ -483,7 +472,6 @@ bool d_internal_macro(
 
     return d_internal_comment(_posix, _line, _comment, index);
 }
-
 
 /**
  * @brief Records a rule, or an expansion, refusing a line pdpmake refuses
@@ -571,7 +559,6 @@ bool d_internal_rule(
     return d_internal_comment(_posix, _line, _comment, index);
 }
 
-
 /**
  * @brief Takes one line, as pdpmake's input loop takes it.
  *
@@ -651,7 +638,6 @@ bool d_internal_line(
 
     return d_internal_rule(_posix, _line, comment);
 }
-
 
 /*
 d_make_read_posix

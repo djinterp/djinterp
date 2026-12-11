@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // scanner_for accepts every shipped scanner and rejects a non-scanner
@@ -43,7 +42,6 @@ bool test_concepts_scanner_for()
     return true;
 }
 
-
 // resolver_for accepts the resolvers and rejects a non-resolver
 bool test_concepts_resolver_for()
 {
@@ -64,7 +62,6 @@ bool test_concepts_resolver_for()
     return true;
 }
 
-
 // sink_for accepts the string sink and rejects a non-sink
 bool test_concepts_sink_for()
 {
@@ -80,7 +77,6 @@ bool test_concepts_sink_for()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 dt::DBlockSpec concepts_block()
 {
@@ -98,7 +94,6 @@ dt::DBlockSpec concepts_block()
     return dt::DBlockSpec{ "concepts", "contract concepts (requires C++20)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

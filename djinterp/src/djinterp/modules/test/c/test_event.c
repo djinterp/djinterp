@@ -23,6 +23,7 @@
 
 D_EXTERN_C_BEGIN
 
+
 //==============================================================================
 // 1.  THE OBSERVATION RECORD
 //==============================================================================
@@ -57,6 +58,7 @@ d_test_event_make(
 
     return event;
 }
+
 
 //==============================================================================
 // 2.  THE SIGNATURE TABLE
@@ -101,6 +103,7 @@ D_STATIC_ASSERT(D_TEST_EVENT_CHECK_FAILED + 1 == D_TEST_EVENT_KIND_COUNT,
                 "test_event: the alphabet is not dense");
 D_STATIC_ASSERT(D_TEST_EVENT_ARITY_STATUS_CHANGE == 3,
                 "test_event: status_change's arity has drifted");
+
 
 //==============================================================================
 // 3.  THE ALPHABET
@@ -156,6 +159,7 @@ d_test_event_kind_is_builtin(
              (_kind < D_TEST_EVENT_KIND_COUNT) ) ? 1 : 0;
 }
 
+
 //==============================================================================
 // 4.  CONSTRUCTION
 //==============================================================================
@@ -188,6 +192,7 @@ d_test_event_payload_make(
 
     return payload;
 }
+
 
 //==============================================================================
 // 5.  DISPATCH

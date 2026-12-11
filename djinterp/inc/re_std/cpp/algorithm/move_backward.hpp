@@ -41,7 +41,6 @@
 // 1.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -73,11 +72,8 @@ move_backward(
     return _d_last;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
-
 
 #endif  // RE_STD_ALGORITHM_MOVE_BACKWARD_HPP

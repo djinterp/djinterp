@@ -96,6 +96,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../env.h"  // D_ENV_LANG_*, D_ENV_COMPILER_*
 
+
 // D_INTERNAL_ENV_ATTR_GCC / _CLANG / _MSVC
 //   macro (internal): the compiler actually compiling, from its own
 // predefines, which choose this header's spellings. They follow the real
@@ -126,8 +127,8 @@ TABLE OF CONTENTS
     #endif  // D_INTERNAL_ENV_ATTR_MSVC
 #endif
 
-
 #if D_ENV_LANG_USING_CPP
+
 
 //==============================================================================
 // 1.  C++ ATTRIBUTES
@@ -139,7 +140,6 @@ TABLE OF CONTENTS
 // [[...]] spelling - and at C++98 the syntax itself does not exist - so a
 // probe picks a spelling the build refuses. (D_NODISCARD, defined for both
 // languages in section 3, keeps one probe, behind a compiler and a level.)
-
 
 // 1.1    C++11 attributes
 //------------------------------------------------------------------------------
@@ -414,8 +414,8 @@ TABLE OF CONTENTS
     #endif  // D_ASSUME
 #endif  // D_ASSUME
 
-
 #else  // compiling as C
+
 
 //==============================================================================
 // 2.  C ATTRIBUTES
@@ -423,7 +423,6 @@ TABLE OF CONTENTS
 // C23 standardized several of these, and C11 has _Noreturn; before C23 the
 // vendor spellings stand in. The C++-only attributes expand to nothing, and
 // D_ASSUME uses compiler intrinsics.
-
 
 // 2.1    C11 and C23 attributes
 //------------------------------------------------------------------------------
@@ -650,7 +649,6 @@ TABLE OF CONTENTS
 // (djinterp.h) takes it from here rather than keeping a copy, so include order
 // cannot change its value.
 
-
 // 3.1    Discarded results
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -728,6 +726,5 @@ TABLE OF CONTENTS
         #define D_NODISCARD_MSG(msg) D_NODISCARD
     #endif
 #endif  // D_NODISCARD_MSG
-
 
 #endif  // DJINTERP_ENV_C_ENV_ATTRIBUTES_H

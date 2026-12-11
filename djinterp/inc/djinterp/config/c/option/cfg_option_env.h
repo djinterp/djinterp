@@ -78,7 +78,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    The registry's room
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -111,7 +110,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_OPTION_ENV_REGISTRY_DJINS
     #define D_CFG_OPTION_ENV_REGISTRY_DJINS 32
 #endif  // D_CFG_OPTION_ENV_REGISTRY_DJINS
-
 
 // 1.2    Importing
 //------------------------------------------------------------------------------
@@ -162,7 +160,6 @@ TABLE OF CONTENTS
     #define D_CFG_OPTION_ENV_VALUE_MAX 4096
 #endif  // D_CFG_OPTION_ENV_VALUE_MAX
 
-
 // 1.3    A djin made from a table
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -181,7 +178,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
-
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
@@ -209,6 +205,5 @@ TABLE OF CONTENTS
 #if (D_CFG_NORM(D_CFG_OPTION_ENV_DJIN_TEXT) < 0)
     #error "D_CFG_OPTION_ENV_DJIN_TEXT must not be negative"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_OPTION_CFG_OPTION_ENV_H

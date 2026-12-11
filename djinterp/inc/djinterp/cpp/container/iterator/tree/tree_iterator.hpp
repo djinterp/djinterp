@@ -119,7 +119,6 @@ V.    Views and Factories
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    TRAVERSAL ORDERS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -139,7 +138,6 @@ enum class DTreeOrder
     post,
     leaf
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   DESCENT PRIMITIVES                                    ///
@@ -163,7 +161,6 @@ bool tree_is_leaf(
 {
     return _policy.is_null(_policy.first_child(_container, _node));
 }
-
 
 // tree_child_count
 //   function: the branching factor of _node - the number of its children. The
@@ -192,7 +189,6 @@ std::size_t tree_child_count(
     return count;
 }
 
-
 // tree_leftmost_leaf
 //   function: the leaf reached from _node by taking first children while any
 // remain. It is _node itself when _node is a leaf, and it is the first node of
@@ -219,7 +215,6 @@ Index tree_leftmost_leaf(
 
     return node;
 }
-
 
 // tree_find_child
 //   function: the child of _parent whose component equals _label, or the null
@@ -272,7 +267,6 @@ Index tree_find_child(
     return _policy.null_index();
 }
 
-
 // tree_children_separating
 //   function: true if the children of _parent bear pairwise distinct
 // components - the SEPARATION condition of the Addressability axis, imposed
@@ -324,7 +318,6 @@ bool tree_children_separating(
     return true;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  CHILD ITERATOR                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -333,7 +326,6 @@ bool tree_children_separating(
 //   struct: disambiguates the past-the-end constructor of tree_child_iterator.
 struct tree_child_iterator_end_tag
 {};
-
 
 // DTreeChildIterator
 //   class: a forward iterator over the children of one node, in sibling order.
@@ -506,7 +498,6 @@ template<typename Policy,
          typename Container>
 using tree_child_iterator = DTreeChildIterator<Policy, Container>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   SUBTREE ITERATOR                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -515,7 +506,6 @@ using tree_child_iterator = DTreeChildIterator<Policy, Container>;
 //   struct: disambiguates the past-the-end constructor of tree_iterator.
 struct tree_iterator_end_tag
 {};
-
 
 // DTreeIterator
 //   class: a forward iterator over every node of the subtree rooted at a given
@@ -950,7 +940,6 @@ template<typename   Policy,
          DTreeOrder Order = DTreeOrder::pre>
 using tree_iterator = DTreeIterator<Policy, Container, Order>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    VIEWS AND FACTORIES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1021,7 +1010,6 @@ private:
 template<typename Policy,
          typename Container>
 using tree_child_view = DTreeChildView<Policy, Container>;
-
 
 // DTreeView
 //   class: a range over the subtree rooted at a node, in one of the three
@@ -1099,7 +1087,6 @@ template<typename   Policy,
          DTreeOrder Order = DTreeOrder::pre>
 using tree_view = DTreeView<Policy, Container, Order>;
 
-
 // make_tree_iterator
 //   factory: an iterator at the first node of the traversal of the subtree
 // rooted at _root. The order is explicit; it cannot be deduced.
@@ -1122,7 +1109,6 @@ DTreeIterator<Policy, Container, Order> make_tree_iterator(
         _container,
         _root);
 }
-
 
 // make_tree_view
 //   factory: a range over the subtree rooted at _root, in the given order.
@@ -1148,7 +1134,6 @@ DTreeView<Policy, Container, Order> make_tree_view(
         _root);
 }
 
-
 // make_preorder_view
 //   factory: a range over the subtree rooted at _root, each node before its
 // children - document order, the order in which an address is spelled.
@@ -1167,7 +1152,6 @@ DTreeView<Policy, Container, DTreeOrder::pre> make_preorder_view(
         _root);
 }
 
-
 // make_postorder_view
 //   factory: a range over the subtree rooted at _root, each node after its
 // children - the order in which a fold over the tree bottoms out.
@@ -1185,7 +1169,6 @@ DTreeView<Policy, Container, DTreeOrder::post> make_postorder_view(
         _container,
         _root);
 }
-
 
 // make_leaf_view
 //   factory: a range over the frontier of the subtree rooted at _root - its
@@ -1206,7 +1189,6 @@ DTreeView<Policy, Container, DTreeOrder::leaf> make_leaf_view(
         _root);
 }
 
-
 // make_child_view
 //   factory: a range over the children of _parent - the descent relation
 // itself, one level.
@@ -1224,7 +1206,6 @@ DTreeChildView<Policy, Container> make_child_view(
         _container,
         _parent);
 }
-
 
 NS_END  // djinterp
 

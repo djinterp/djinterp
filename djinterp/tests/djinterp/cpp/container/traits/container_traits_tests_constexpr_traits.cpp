@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_constexpr_size_traits
 //   has_constexpr_size / has_constexpr_max_size / has_constexpr_min_size.
 bool tests_constexpr_size_traits()
@@ -65,7 +64,6 @@ bool tests_constexpr_size_traits()
     return _ct_ok;
 }
 
-
 // tests_size_shape_traits
 //   has_fixed_size / has_bounded_capacity / has_bounded_minimum.
 bool tests_size_shape_traits()
@@ -99,7 +97,6 @@ bool tests_size_shape_traits()
     return _ct_ok;
 }
 
-
 // tests_interval_validity
 //   has_valid_size / depth / multiplicity_interval - a declared alias that is
 //   NOT a math interval is rejected (int is no interval), and absent aliases
@@ -122,7 +119,6 @@ bool tests_interval_validity()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

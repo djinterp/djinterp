@@ -251,7 +251,6 @@ bool not_read(
 
 }  // anonymous namespace
 
-
 /*
 session_name
   Timestamped so sessions sort chronologically by name.

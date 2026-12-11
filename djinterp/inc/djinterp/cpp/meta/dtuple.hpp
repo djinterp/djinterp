@@ -28,7 +28,6 @@
 * portable trait access patterns i.e. (`::value` instead of `_v` suffixes)
 * where appropriate.
 *
-*
 provides advanced tuple manipulation metafunctions for
 * compile-time tuple operations. It includes:
 *   - tuple joining and concatenation (tuple_join, tuple_concat)
@@ -128,7 +127,6 @@ struct is_tuple_single_arg<Type> : std::true_type
 template<typename... Types>
 constexpr bool is_tuple_single_arg_v = is_tuple_single_arg<Types...>::value;
 #endif
-
 
 
 //==============================================================================
@@ -326,7 +324,6 @@ struct tuple_join
 {
     using type = typename internal::tuple_join_helper<std::tuple<Tuples...>>::type;
 };
-
 
 
 //==============================================================================
@@ -1081,7 +1078,6 @@ public:
 //   type: convenience alias for tuple_flatten_types<...>::type.
 D_TYPE_TRAIT_TYPE_ALIAS(tuple_flatten_types)
 
-
 // -------------------------------------------------------------------------
 //  uniform vs jagged 2D detection
 // -------------------------------------------------------------------------
@@ -1195,7 +1191,6 @@ struct is_jagged_tuple<std::tuple<Rows...>>
     constexpr bool is_jagged_tuple_v = is_jagged_tuple<Tuple>::value;
 #endif
 
-
 // -------------------------------------------------------------------------
 //  DTupleTotalElements
 // -------------------------------------------------------------------------
@@ -1231,7 +1226,6 @@ struct DTupleTotalElements
     constexpr std::size_t tuple_total_elements_v =
         DTupleTotalElements<Tuple>::value;
 #endif
-
 
 // -------------------------------------------------------------------------
 //  tuple_common_element_type
@@ -1278,7 +1272,6 @@ struct tuple_common_element_type
 //   type: convenience alias for tuple_common_element_type<...>::type.
 D_TYPE_TRAIT_TYPE_ALIAS(tuple_common_element_type)
 
-
 // -------------------------------------------------------------------------
 //  make_2d_tuple_of
 // -------------------------------------------------------------------------
@@ -1303,7 +1296,6 @@ struct make_2d_tuple_of
 template<typename       Type,
          std::size_t... RowSizes>
 using make_2d_tuple_of_t = typename make_2d_tuple_of<Type, RowSizes...>::type;
-
 
 // -------------------------------------------------------------------------
 //  tuple_row_type / tuple_row_size
@@ -1350,7 +1342,6 @@ struct tuple_row_size
     constexpr std::size_t tuple_row_size_v =
         tuple_row_size<RowIndex, Tuple>::value;
 #endif
-
 
 // =========================================================================
 // [extra] TUPLE OF TUPLES TYPE RELATION TRAITS
@@ -1486,10 +1477,8 @@ struct all_inner_tuple_elements_one_type<std::tuple<std::tuple<E0, Erest...>, In
     constexpr bool all_inner_tuple_elements_one_type_v = all_inner_tuple_elements_one_type<Outer>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_DTUPLE_HPP

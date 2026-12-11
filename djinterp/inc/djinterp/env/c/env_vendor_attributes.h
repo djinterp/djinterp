@@ -122,6 +122,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../env.h"  // D_ENV_LANG_*, D_ENV_COMPILER_*
 
+
 // D_INTERNAL_ENV_ATTR_GCC / _CLANG / _MSVC
 //   macro (internal): the compiler actually compiling, from its own
 // predefines, which choose this header's spellings. They follow the real
@@ -160,7 +161,6 @@ TABLE OF CONTENTS
 // several also have an MSVC __declspec spelling. The helpers here identify the
 // GNU family, and the printf MinGW's headers chose; they are file-local, and
 // #undef'd at the end of this header.
-
 
 // 1.1    GCC-compatible compilers
 //------------------------------------------------------------------------------
@@ -205,7 +205,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  FUNCTION PURITY AND OPTIMISATION
 //==============================================================================
-
 
 // 2.1    Purity
 //------------------------------------------------------------------------------
@@ -299,7 +298,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  MEMORY AND ALLOCATION
 //==============================================================================
-
 
 // 3.1    Allocation functions
 //------------------------------------------------------------------------------
@@ -436,7 +434,6 @@ TABLE OF CONTENTS
 // 4.  NULL AND PARAMETER CONTRACTS
 //==============================================================================
 
-
 // 4.1    Pointer contracts
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -506,7 +503,6 @@ TABLE OF CONTENTS
 // 5.  FORMAT-STRING CHECKING
 //==============================================================================
 
-
 // 5.1    Format strings
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -569,7 +565,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  SYMBOL VISIBILITY AND LINKAGE
 //==============================================================================
-
 
 // 6.1    Visibility
 //------------------------------------------------------------------------------
@@ -696,7 +691,6 @@ TABLE OF CONTENTS
 // 7.  SECTIONS AND LIFETIME
 //==============================================================================
 
-
 // 7.1    Linker sections
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -783,7 +777,6 @@ TABLE OF CONTENTS
 // [[likely]] / [[unlikely]] attributes apply to statements; these macros work
 // at the expression level, through __builtin_expect, so C can use them too.
 
-
 // 8.1    Expression-level hints
 //------------------------------------------------------------------------------
 // 8.1.1
@@ -821,7 +814,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 9.  MISCELLANEOUS
 //==============================================================================
-
 
 // 9.1    Code generation
 //------------------------------------------------------------------------------
@@ -969,11 +961,9 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_NAKED
 
-
 // D_INTERNAL_ENV_GCC_COMPAT and D_INTERNAL_ENV_MINGW_C99_STDIO are file-local;
 // see 1.1.1 and 1.2.1
 #undef D_INTERNAL_ENV_GCC_COMPAT
 #undef D_INTERNAL_ENV_MINGW_C99_STDIO
-
 
 #endif  // DJINTERP_ENV_C_ENV_VENDOR_ATTRIBUTES_H

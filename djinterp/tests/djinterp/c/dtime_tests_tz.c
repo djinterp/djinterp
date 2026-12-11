@@ -196,7 +196,6 @@ bool d_tests_dtime_timegm(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_tzset
   Tests d_tzset for timezone initialization.
@@ -363,7 +362,6 @@ bool d_tests_dtime_tzset(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_timezone_utilities_all

@@ -60,5 +60,4 @@ bool d_tests_arg_cpp_common_sinks();
 extern const dj_tests_section d_tests_arg_cpp_common[];
 extern const std::size_t     d_tests_arg_cpp_common_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMMON_TESTS_HPP

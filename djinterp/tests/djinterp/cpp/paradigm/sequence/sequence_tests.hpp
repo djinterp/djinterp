@@ -52,13 +52,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED FIXTURES                                          ///
@@ -78,7 +78,6 @@ using DIntSequence = DSequence<int>;
 // is the instantiation for which the unfixed two-argument variadic call did not
 // compile at all.
 using DStringSequence = DSequence<std::string>;
-
 
 // probe
 //   type: an element that records how it was constructed, so the suite can
@@ -144,7 +143,6 @@ struct probe
     }
 };
 
-
 // matches
 //   helper: true if _seq holds exactly the elements of _expected, in order.
 // Compares through the public index operator and size(), so it exercises the
@@ -173,7 +171,6 @@ bool matches(
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
@@ -278,7 +275,6 @@ bool tests_make_sequence_variadic_single();
 bool tests_make_sequence_variadic_class_type();
 bool tests_make_sequence_pointer_count();
 bool tests_make_sequence_c_array();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -545,9 +541,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_SEQUENCE_TESTS_

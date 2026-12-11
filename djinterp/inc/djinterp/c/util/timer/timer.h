@@ -100,7 +100,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1
 // D_TIMER_TYPES
 //   X-macro: every timer type, as (suffix, tick type, the counter type of its
@@ -268,7 +267,6 @@ d_internal_timer_interval(
 //==============================================================================
 //   made from D_TIMER_TYPES, for each timer <t>: us32 and ns64. Every function
 // accepts NULL, as the counters' do.
-
 
 // 4.1    Plain
 //------------------------------------------------------------------------------
@@ -811,8 +809,6 @@ d_timer_ref_tick_ns(
     struct dj_timer_ref _ref
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_TIMER_H

@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_transform_preserves_order
 //   equals is_ordered_container: sequences keep order, associatives have none.
 bool tests_transform_preserves_order()
@@ -54,7 +53,6 @@ bool tests_transform_preserves_order()
 
     return _tx_ok;
 }
-
 
 // tests_transform_preserves_size_and_capacity
 //   size, capacity ceiling, and capacity floor are all unconditionally preserved.
@@ -82,7 +80,6 @@ bool tests_transform_preserves_size_and_capacity()
     return _tx_ok;
 }
 
-
 // tests_transform_preserves_sortedness_and_uniqueness
 //   both unconditionally NOT preserved - a map may invert an order or collide values.
 bool tests_transform_preserves_sortedness_and_uniqueness()
@@ -103,7 +100,6 @@ bool tests_transform_preserves_sortedness_and_uniqueness()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

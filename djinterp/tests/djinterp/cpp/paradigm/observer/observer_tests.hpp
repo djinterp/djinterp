@@ -44,13 +44,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/observer/observer.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
@@ -137,7 +137,6 @@ bool tests_trait_is_observer();
 bool tests_trait_is_bounded();
 bool tests_trait_has_connection_tracking();
 bool tests_trait_observable_arity();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -392,9 +391,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_OBSERVER_TESTS_

@@ -40,7 +40,6 @@
                                                                // load_request,
                                                                // UTF-8 paths
 
-
 namespace vparse
 {
 namespace workbench
@@ -611,7 +610,6 @@ void load_folder(
 }
 
 }  // anonymous namespace
-
 
 /*
 make_model

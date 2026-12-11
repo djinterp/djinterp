@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // view_of
 //   alias: the VIEW predicate, named once.  It lives in internal:: because it is a
 // helper, and it is tested directly anyway - it is an eight-way conjunction, the
@@ -28,7 +27,6 @@ NS_TESTING
 // helper that cannot be tested, and this is how it gets tested.
 template<typename _From, typename _To>
 using view_of = ::djinterp::internal::is_reinterpretation_helper<_From, _To>;
-
 
 /*
 tests_view_baseline

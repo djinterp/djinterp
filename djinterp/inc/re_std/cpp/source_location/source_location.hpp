@@ -41,6 +41,7 @@
 // re_std
 #include "../cstdint/cstdint.hpp"  // uint_least32_t
 
+
 // __builtin_COLUMN detection. The real core exposes this via its intrinsic
 // table; this mirrors the same decision.
 #if defined(__has_builtin)

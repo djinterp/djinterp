@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // V.   Stage of a comparison
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // deliberate approximation: it is the tell a std::array carries and a
 // std::vector does not.  The tests below pin both what the proxy catches and
 // what it misses.
-
 
 /*
 tests_has_static_size_helper
@@ -484,7 +482,6 @@ bool tests_stage_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

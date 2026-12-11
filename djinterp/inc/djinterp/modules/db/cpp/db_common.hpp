@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // 1.  NAMESPACE
 //==============================================================================
 
-
 // 1.1    Keywords
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -73,6 +72,5 @@ TABLE OF CONTENTS
 #ifndef NS_DB
     #define NS_DB D_NAMESPACE(D_KEYWORD_DB)
 #endif  // NS_DB
-
 
 #endif  // DJINTERP_DB_COMMON_HPP

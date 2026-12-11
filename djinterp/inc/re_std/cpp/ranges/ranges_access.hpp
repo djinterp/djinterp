@@ -516,7 +516,6 @@ inline RE_STD_CONSTEXPR _cbegin_fn::fn cbegin = _cbegin_fn::fn();
 static RE_STD_CONSTEXPR _cbegin_fn::fn cbegin = _cbegin_fn::fn();
 #endif
 
-
 namespace _cend_fn
 {
     // For common ranges (begin and end share a type), wrap end in
@@ -657,7 +656,6 @@ inline RE_STD_CONSTEXPR _rbegin_fn::fn rbegin = _rbegin_fn::fn();
 static RE_STD_CONSTEXPR _rbegin_fn::fn rbegin = _rbegin_fn::fn();
 #endif
 
-
 namespace _rend_fn
 {
     void rend() = delete;
@@ -751,7 +749,6 @@ inline RE_STD_CONSTEXPR _crbegin_fn::fn crbegin = _crbegin_fn::fn();
 static RE_STD_CONSTEXPR _crbegin_fn::fn crbegin = _crbegin_fn::fn();
 #endif
 
-
 namespace _crend_fn
 {
     struct fn
@@ -777,7 +774,6 @@ inline RE_STD_CONSTEXPR _crend_fn::fn crend = _crend_fn::fn();
 #else
 static RE_STD_CONSTEXPR _crend_fn::fn crend = _crend_fn::fn();
 #endif
-
 
 namespace _cdata_fn
 {
@@ -814,14 +810,10 @@ inline RE_STD_CONSTEXPR _cdata_fn::fn cdata = _cdata_fn::fn();
 static RE_STD_CONSTEXPR _cdata_fn::fn cdata = _cdata_fn::fn();
 #endif
 
-
 }  // namespace ranges
-
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_RANGES_ACCESS_HPP

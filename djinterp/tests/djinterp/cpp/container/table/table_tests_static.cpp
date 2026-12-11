@@ -38,7 +38,6 @@ constexpr int tb_doubled(const int& _x)
 
 }  // namespace
 
-
 /*
 tests_static_table_construction
   every way to make a static table, and its read-only face

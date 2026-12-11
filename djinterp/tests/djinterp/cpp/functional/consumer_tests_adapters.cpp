@@ -25,8 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 consumer_tests_adapters
   Exercises consumer.hpp Section II adapters (filtered, mapped).
@@ -175,7 +173,6 @@ bool consumer_tests_adapters()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

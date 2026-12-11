@@ -110,7 +110,6 @@ TABLE OF CONTENTS
                                         // _IS_SPECIALIZATION_OF
 #include "../../meta/type_traits.hpp"   // nonesuch, invoke_result_t
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     #include "../../meta/concepts.hpp"  // the framework's concepts
 #endif
@@ -120,7 +119,6 @@ TABLE OF CONTENTS
 // strict C++11 toolchain it contributes nothing rather than failing to compile
 // (the same self-suppression transducer.hpp uses).
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 NS_DJINTERP
 
@@ -222,7 +220,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // transformation_sink
 //   trait: the sink type sigma produced by a transformation Fn applied to a
 // template and a source, both of carrier type Tau (i.e. the result of
@@ -239,7 +236,6 @@ struct transformation_sink
 template<typename Fn,
          typename Tau>
 using transformation_sink_t = typename transformation_sink<Fn, Tau>::type;
-
 
 // is_transformation
 //   trait: true iff Fn is a transformation over carrier Tau - callable as
@@ -267,7 +263,6 @@ struct is_transformation
     constexpr bool is_transformation_v = is_transformation<Fn, Tau>::value;
 #endif
 
-
 // source_transformer_sink
 //   trait: the sink sigma produced by a source-transformer F_t applied to a
 // single source of carrier Tau (i.e. the result of `g(const Tau&)`), or
@@ -285,7 +280,6 @@ template<typename Fn,
          typename Tau>
 using source_transformer_sink_t =
     typename source_transformer_sink<Fn, Tau>::type;
-
 
 // is_source_transformer
 //   trait: true iff Fn is a source-transformer F_t : tau -> sigma over carrier
@@ -343,7 +337,6 @@ evaluate(
     return static_cast<Transformer&&>(_g)(static_cast<Source&&>(_alpha));
 }
 
-
 NS_INTERNAL
 
     // DTransformerHelper
@@ -396,7 +389,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // instantiate
 /**
  * @brief F_hat at a point.
@@ -423,7 +415,6 @@ instantiate(
         static_cast<Fn&&>(_fn),
         static_cast<Tau&&>(_t));
 }
-
 
 // DTemplateSystem
 //   class: a template-source-sink system (tau, sigma, F) realized as a value.
@@ -524,7 +515,6 @@ public:
 private:
     Fn m_fn;
 };
-
 
 // make_template_system
 /**
@@ -636,7 +626,6 @@ NS_INTERNAL
         unary_chain_helper<Gs...> m_rest;
     };
 
-
     // DStageChainHelper
     //   class: a binary first stage f_1 : tau x tau -> tau_1 followed by the
     // unary chain f_2 .. f_n.  Calling with (t, alpha) runs f_1 on the product
@@ -689,7 +678,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // stages
 /**
  * @brief Assemble a transformation F = f_n . ... . f_1 from a binary first
@@ -716,7 +704,6 @@ stages(
         static_cast<First&&>(_first),
         static_cast<Rest&&>(_rest)...);
 }
-
 
 NS_INTERNAL
 
@@ -824,7 +811,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // reader_stages
 /**
@@ -1020,7 +1006,6 @@ private:
     bool    m_ok;
 };
 
-
 // parse_success
 /**
  * @brief Build a successful DParseOutcome carrying a result _value and the
@@ -1073,11 +1058,9 @@ parse_failure(
         static_cast<Error&&>(_error));
 }
 
-
 // is_parse_outcome
 //   trait: true iff Type is a DParseOutcome<...> (+ is_parse_outcome_v).
 D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_parse_outcome, DParseOutcome)
-
 
 // DParserSystem
 //   type: a DTemplateSystem whose sink is pinned to the parser shape
@@ -1089,7 +1072,6 @@ template<typename Fn,
          typename Error>
 using DParserSystem =
     DTemplateSystem<Fn, Tau, DParseOutcome<Result, Tau, Error>>;
-
 
 NS_INTERNAL
 
@@ -1149,7 +1131,6 @@ NS_INTERNAL
         P m_p;
         Q m_q;
     };
-
 
     // DKleisliBindHelper
     //   class: monadic bind for parsers.  K is a continuation
@@ -1212,7 +1193,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // kleisli_then
 /**
  * @brief Sequence two parsers, threading the remaining source and keeping the
@@ -1261,7 +1241,6 @@ kleisli_bind(
         static_cast<K&&>(_k));
 }
 
-
 NS_END  // djinterp
 
 
@@ -1297,10 +1276,8 @@ NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_TEMPLATE_HPP

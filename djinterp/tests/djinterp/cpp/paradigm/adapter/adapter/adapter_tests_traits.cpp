@@ -127,7 +127,6 @@ namespace
     };
 }
 
-
 /*
 tests_has_value_type
   Verifies internal::has_value_type.
@@ -486,7 +485,6 @@ bool tests_adaptation_class()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -28,7 +28,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                DETECTION:  is_comonad                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -122,7 +121,6 @@ bool tests_is_comonad_cvref_decays()
              ident_cref );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                FOCUS TYPE:  comonad_value_type                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -207,7 +205,6 @@ bool tests_co_value_type_present_absent()
              (!absent_vec) );
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -225,7 +222,6 @@ bool tests_is_comonad_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -247,7 +243,6 @@ bool tests_concept_comonad()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -337,7 +332,6 @@ dt::DBlockSpec comonad_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

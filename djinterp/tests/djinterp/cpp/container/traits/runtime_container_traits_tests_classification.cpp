@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Classification umbrellas
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // is a Storage statement with no shape test at all.  The header calls the
 // second a "stronger signal", which it is not - see
 // tests_requires_runtime_storage_is_independent.
-
 
 /*
 tests_is_runtime_container
@@ -598,7 +596,6 @@ bool tests_classification_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

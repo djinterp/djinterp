@@ -41,6 +41,7 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
+
 //==============================================================================
 // 1.  IS_INTEGRAL
 //==============================================================================
@@ -104,8 +105,6 @@ struct is_integral
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_INTEGRAL_HPP

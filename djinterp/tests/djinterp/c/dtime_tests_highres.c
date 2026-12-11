@@ -167,7 +167,6 @@ bool d_tests_dtime_clock_gettime(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_clock_getres
   Tests d_clock_getres for clock resolution retrieval.
@@ -274,7 +273,6 @@ bool d_tests_dtime_clock_getres(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_timespec_get
@@ -403,7 +401,6 @@ bool d_tests_dtime_timespec_get(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_high_resolution_time_all

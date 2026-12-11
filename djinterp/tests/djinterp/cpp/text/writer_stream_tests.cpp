@@ -108,7 +108,6 @@ protected:
     }
 };
 
-
 /*
 d_tests_writer_open
   Opens a file to read back, as std::fopen does. MSVC deprecates fopen, and
@@ -468,7 +467,6 @@ static void d_tests_writer_renderers()
 }
 
 #endif  // C++17
-
 
 /*
 d_tests_writer_all

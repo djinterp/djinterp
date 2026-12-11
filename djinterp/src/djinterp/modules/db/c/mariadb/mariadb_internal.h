@@ -118,14 +118,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_MARIADB == 1)
 
 
 //==============================================================================
 // 1.  REQUIREMENTS
 //==============================================================================
-
 
 // 1.1    Client floor
 //------------------------------------------------------------------------------
@@ -403,7 +401,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  HANDLES
 //==============================================================================
-
 
 // 2.1    The handle
 //------------------------------------------------------------------------------
@@ -821,7 +818,6 @@ int d_internal_mariadb_run_async(
 // 3.  NAMES
 //==============================================================================
 
-
 // 3.1    Checks
 //------------------------------------------------------------------------------
 // checks - none of these allocate or fail. _name_ok is false for a NULL or
@@ -869,7 +865,6 @@ struct dj_internal_db_quoting d_internal_mariadb_quoting(
 // number for the statement that failed, D_INTERNAL_MARIADB_OUT_OF_MEMORY when
 // the text could not be built, or D_DB_INVALID_ARGUMENT for a format it could
 // not read, or a value it could not write (NaN, say).
-
 
 // 4.1    Running
 //------------------------------------------------------------------------------
@@ -1032,7 +1027,6 @@ int d_internal_mariadb_collect_rows(
 // case, the lookup compares the names' bytes too, beside the comparison an
 // information_schema lookup is optimized for.
 
-
 // 5.1    Objects
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -1121,8 +1115,6 @@ enum dj_internal_db_format_status d_internal_mariadb_match(
     bool                          _exact
 );
 
-
 #endif  // D_INTERNAL_MARIADB
-
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_INTERNAL_H

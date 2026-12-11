@@ -105,6 +105,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_metadata.h"  // D_CFG/D_INTERNAL_TEST_METADATA_*
 #include "./test_object.h"                  // enum dj_test_object_result
 
+
 //   the framework root above is load-bearing, not conventional. This header
 // used to open with
 //
@@ -148,7 +149,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  THE ROW AND THE CONTAINER
 //==============================================================================
-
 
 // dj_test_key_id
 //   type: an interned metadata key. Width from D_CFG_TEST_KEY_ID_TYPE.
@@ -232,7 +232,6 @@ struct dj_test_metadata
 //==============================================================================
 //   moved here with the struct it describes. The container is pointer-bearing
 // and is asserted for order only.
-
 
 D_STATIC_ASSERT(offsetof(struct dj_test_metadata, count) >
                 offsetof(struct dj_test_metadata, rows),
@@ -369,7 +368,6 @@ d_test_metadata_row(
     size_t                         _index
 );
 
-
 D_EXTERN_C_END
 
 #else  // D_INTERNAL_TEST_METADATA
@@ -382,6 +380,5 @@ D_EXTERN_C_END
 struct dj_test_metadata;
 
 #endif  // D_INTERNAL_TEST_METADATA
-
 
 #endif  // DJINTERP_C_TEST_METADATA_H

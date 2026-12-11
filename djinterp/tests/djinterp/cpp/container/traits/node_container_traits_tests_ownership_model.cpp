@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // IV.  Ownership model classification
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // needs the complete type.  A forward-declared policy answers the first and
 // not the second, which is the situation this header creates for itself by
 // forward-declaring djinterp's three policies rather than including them.
-
 
 /*
 tests_ownership_model_enum
@@ -542,7 +540,6 @@ bool tests_ownership_model_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

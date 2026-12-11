@@ -99,7 +99,6 @@ TABLE OF CONTENTS
 // 1.  THE DJIN
 //==============================================================================
 
-
 // 1.1    The build and the variables
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -198,7 +197,6 @@ D_EXTERN_C_BEGIN
 struct dj_option_env*
 d_desc_djin(void);
 
-
 // 1.2    Registering
 //------------------------------------------------------------------------------
 /**
@@ -277,6 +275,5 @@ const char*
 d_desc_option_tree(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
-
 
 #endif  // DJINTERP_C_DESC_OPTIONS_H

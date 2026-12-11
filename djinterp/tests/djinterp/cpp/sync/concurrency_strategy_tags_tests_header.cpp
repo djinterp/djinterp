@@ -28,7 +28,6 @@
 // guard's arithmetic.
 #include "../../../../inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -260,7 +259,6 @@ bool tests_vocabulary_is_gated_to_cpp11()
 
     return (gate_is_on && vocabulary_present);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

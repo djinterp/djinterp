@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_count_holds
   count_holds - how many of `_Types...` satisfy `_Trait`.
@@ -373,7 +372,6 @@ bool tests_quantifier_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

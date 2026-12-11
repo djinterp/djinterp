@@ -168,7 +168,6 @@ public:
     }
 };
 
-
 // =========================================================================
 //  CONVENIENCE ALIASES
 // =========================================================================
@@ -198,7 +197,6 @@ using DSharedTreeContainer =
                    Allocator,
                    LockPolicy,
                    DSharedOwningPolicy>;
-
 
 NS_END  // djinterp
 

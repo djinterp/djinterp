@@ -23,15 +23,14 @@
 #include "./semigroup_tests.hpp"
 #include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/monoid.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -87,7 +86,6 @@ namespace
     }
 
 }   // namespace
-
 
 /*
 test_parity_c_kernel
@@ -154,7 +152,6 @@ bool test_parity_c_kernel()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

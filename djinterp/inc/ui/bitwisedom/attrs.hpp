@@ -81,5 +81,4 @@ uxoxo::option_set attrs(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_ATTRS_HPP

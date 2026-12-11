@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_lower_bounded
 //   a positive min_size() (or a valid size_interval).
 bool tests_is_lower_bounded()
@@ -45,7 +44,6 @@ bool tests_is_lower_bounded()
 
     return _ct_ok;
 }
-
 
 // tests_is_upper_bounded
 //   an array, a fixed size, or a bounded capacity (or a valid size_interval).
@@ -69,7 +67,6 @@ bool tests_is_upper_bounded()
 
     return _ct_ok;
 }
-
 
 // tests_is_unbounded_and_interval_bounded
 //   the two are exact complements over every type.
@@ -104,7 +101,6 @@ bool tests_is_unbounded_and_interval_bounded()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

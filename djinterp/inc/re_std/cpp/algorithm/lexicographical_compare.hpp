@@ -44,7 +44,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -118,8 +117,6 @@ lexicographical_compare(
     return (_first1 == _last1) && (_first2 != _last2);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_LEXICOGRAPHICAL_COMPARE_HPP

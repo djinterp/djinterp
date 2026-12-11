@@ -29,8 +29,8 @@
                            // WIFSIGNALED, WTERMSIG
 #endif
 
-
 #if (D_INTERNAL_FILE_HAS_PIPES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -297,6 +297,7 @@ d_internal_pipe_raw(
 }
 
 #endif  // D_INTERNAL_FILE_PIPE_MODE_CHAR, D_INTERNAL_FILE_PIPE_CLOEXEC
+
 
 //==============================================================================
 // 1.  PIPES

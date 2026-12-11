@@ -66,7 +66,6 @@ bool d_ext_cpp_accepts(
     return false;
 }
 
-
 /*
 d_ext_cpp_build
   Builds the node tree for C++ source.

@@ -72,7 +72,6 @@ bool d_tests_dfile_mkdir(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_mkdir_p
   Tests d_dir_create_parents for creating nested directories.
@@ -134,7 +133,6 @@ bool d_tests_dfile_mkdir_p(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_rmdir
   Tests d_dir_remove for removing directories.
@@ -187,7 +185,6 @@ bool d_tests_dfile_rmdir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_opendir_readdir_closedir
@@ -264,7 +261,6 @@ bool d_tests_dfile_opendir_readdir_closedir(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_rewinddir
   Tests d_dir_rewind for resetting directory position.
@@ -319,7 +315,6 @@ bool d_tests_dfile_rewinddir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_directory_operations_all

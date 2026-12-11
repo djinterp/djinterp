@@ -74,12 +74,10 @@ V.    DEMO                               (moved -> test_layout_suite.hpp)
 #include "./templates/document_renderer.hpp"    // DDocumentRenderer, DPlainDocumentRenderer
 #include "./templates/title_page.hpp"           // DTitlePage (cover lowers by driving it)
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    OP IDS                                                ///
@@ -100,7 +98,6 @@ enum class DReportOp
     section      // a numbered heading + children
     // (content / table are LEAVES - DLayoutAtom::body_ref - not ops)
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   LOWERINGS                                             ///
@@ -252,7 +249,6 @@ cover_lower(
     return;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  BUILDERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -350,7 +346,6 @@ D_NODISCARD inline DLayoutDoc<DReportOp> table(
         DLayoutAtom::body_ref(static_cast<std::string&&>(_name)));
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   SIGNATURE                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -380,7 +375,6 @@ D_NODISCARD inline DLayoutSignature<DReportOp> make_report_signature()
     return _sig;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    DEMO  (moved)                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -389,9 +383,7 @@ D_NODISCARD inline DLayoutSignature<DReportOp> make_report_signature()
 // It is a worked example AND an end-to-end check of the four interpreter
 // passes; as a test it is run, as a header function it was only compiled.
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

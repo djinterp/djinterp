@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_poly_var
   Exercises the recursive-position carrier poly_var<X> (F(X) = X).
@@ -56,7 +55,6 @@ bool tests_poly_var()
     return ok;
 }
 
-
 /*
 tests_poly_unit
   Exercises the unit carrier poly_unit<X> (F(X) = 1, X phantom).
@@ -82,7 +80,6 @@ bool tests_poly_unit()
 
     return ok;
 }
-
 
 /*
 tests_poly_const
@@ -123,7 +120,6 @@ bool tests_poly_const()
     return ok;
 }
 
-
 /*
 tests_poly_sum
   Exercises the binary-sum carrier poly_sum<L, R> (F = L + R).
@@ -161,7 +157,6 @@ bool tests_poly_sum()
     return ok;
 }
 
-
 /*
 tests_poly_product
   Exercises the binary-product carrier poly_product<F, G> (F = First x Second).
@@ -197,7 +192,6 @@ bool tests_poly_product()
 
     return ok;
 }
-
 
 /*
 tests_value_level_value_types
@@ -242,7 +236,6 @@ bool tests_value_level_value_types()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

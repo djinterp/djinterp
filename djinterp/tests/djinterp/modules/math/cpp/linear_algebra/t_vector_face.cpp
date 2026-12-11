@@ -428,7 +428,6 @@ static_assert(vector<double, 2>(1, 0).angle_to(vector<double, 2>(0, 1)) >
               "constexpr angle");
 #endif
 
-
 int
 main()
 {

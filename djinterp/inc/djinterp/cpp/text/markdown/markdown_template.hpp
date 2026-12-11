@@ -109,7 +109,6 @@ TABLE OF CONTENTS
 #include "./markdown.hpp"          // DMarkdownBlockKind, DMarkdownInlineKind,
                                   // the markdown vocabulary
 
-
 NS_DJINTERP
 
 namespace markdown {
@@ -175,7 +174,6 @@ NS_INTERNAL
         DMarkdownDefaultNode*                                   parent = nullptr;
     };
 
-
     // DMarkdownDefaultDocument
     //   struct: bundled in-memory storage type for documents.
     // Holds the root block subtree plus the document-level
@@ -209,7 +207,6 @@ public:
     //   type: the backend's block storage type.
     using node_type = typename Backend::block_type;
 
-
     /// constructors
 
     DMarkdownBlock()
@@ -223,7 +220,6 @@ public:
     :   m_node(_node)
     {}
 
-
     /// identity
 
     // valid
@@ -234,7 +230,6 @@ public:
     // backend_handle
     //   function: returns the raw backend node pointer.
     node_type* backend_handle() const { return m_node; }
-
 
     /// kind
 
@@ -260,7 +255,6 @@ public:
     bool is_table()   const  { return is_table_block_kind(this->block_kind()); }
     bool is_container() const{ return is_container_block_kind(this->block_kind()); }
     bool is_leaf()    const  { return is_leaf_block_kind(this->block_kind()); }
-
 
     /// content access
 
@@ -290,7 +284,6 @@ public:
         }
     }
 
-
     /// heading
 
     int heading_level() const
@@ -302,7 +295,6 @@ public:
     {
         return this->heading_level();
     }
-
 
     /// code blocks
 
@@ -320,7 +312,6 @@ public:
     {
         return (m_node != nullptr) ? m_node->info_string : s_empty();
     }
-
 
     /// lists
 
@@ -353,7 +344,6 @@ public:
 
         return;
     }
-
 
     /// task list items
 
@@ -396,7 +386,6 @@ public:
 
         return;
     }
-
 
     /// tables
 
@@ -444,7 +433,6 @@ public:
 
         return;
     }
-
 
     /// children
 
@@ -518,7 +506,6 @@ public:
             ::djinterp::internal::detached_access::adopt(m_node, _child));
     }
 
-
 private:
     static
     const DMarkdownString& s_empty()
@@ -533,7 +520,6 @@ private:
         static const std::vector<DMarkdownTableAlignment> e;
         return e;
     }
-
 
     // m_node
     //   field: raw pointer to the backend storage node.
@@ -557,7 +543,6 @@ class DMarkdownInline
 public:
     using node_type = typename Backend::inline_type;
 
-
     DMarkdownInline()
     :   m_node(nullptr)
     {}
@@ -569,12 +554,10 @@ public:
     :   m_node(_node)
     {}
 
-
     /// identity
 
     bool       valid() const          { return (m_node != nullptr); }
     node_type* backend_handle() const { return m_node; }
-
 
     /// kind
 
@@ -595,7 +578,6 @@ public:
     bool is_link()      const  { return is_link_inline_kind(this->inline_kind()); }
     bool is_image()     const  { return is_image_inline_kind(this->inline_kind()); }
     bool is_break()     const  { return is_break_inline_kind(this->inline_kind()); }
-
 
     /// content access
 
@@ -618,7 +600,6 @@ public:
             m_node->text = _text;
         }
     }
-
 
     /// link / image accessors
 
@@ -656,7 +637,6 @@ public:
     void set_title(const DMarkdownString& _v) { if (m_node) m_node->title = _v; }
     void set_alt  (const DMarkdownString& _v) { if (m_node) m_node->alt_text = _v; }
 
-
     /// children (for container inlines)
 
     std::size_t child_count() const
@@ -687,7 +667,6 @@ public:
             ::djinterp::internal::detached_access::adopt(m_node, _child));
     }
 
-
 private:
     static
     const DMarkdownString& s_empty()
@@ -696,10 +675,8 @@ private:
         return e;
     }
 
-
     node_type*  m_node;
 };
-
 
 // DMarkdownDetachedBlock
 //   type: the handle Markdown's block factories return, owning a block made
@@ -725,7 +702,6 @@ NS_INTERNAL
     //   type: a node's children, as the default backend holds them.
     typedef std::vector<std::unique_ptr<DMarkdownDefaultNode>>
         DMarkdownNodePtrs;
-
 
     /// escaping
 
@@ -753,7 +729,6 @@ NS_INTERNAL
         }
     }
 
-
     // markdown_html_attr_escape_helper
     //   function: like html_escape_helper but suitable for use
     // inside double-quoted attribute values.
@@ -765,7 +740,6 @@ NS_INTERNAL
     {
         markdown_html_escape_helper(_out, _in);
     }
-
 
     // markdown_md_escape_helper
     //   function: writes a markdown-escaped copy of `_in` to
@@ -797,7 +771,6 @@ NS_INTERNAL
             }
         }
     }
-
 
     // markdown_url_encode_helper
     //   function: a destination as an href or a src: percent-encoded
@@ -836,7 +809,6 @@ NS_INTERNAL
         markdown_html_escape_helper(_out, encoded);
     }
 
-
     // markdown_longest_run_helper
     //   function: the length of the longest run of `_c` in `_in`.
     inline
@@ -855,7 +827,6 @@ NS_INTERNAL
         return longest;
     }
 
-
     // markdown_trim_newlines_helper
     //   function: `_in` without its trailing newlines.
     inline
@@ -870,7 +841,6 @@ NS_INTERNAL
         }
         return _in.substr(0, end);
     }
-
 
     // markdown_interrupts_helper
     //   function: whether a block can follow a paragraph on the next
@@ -891,7 +861,6 @@ NS_INTERNAL
                (_node.block_kind == K::block_quote)       ||
                is_heading_block_kind(_node.block_kind);
     }
-
 
     // markdown_is_tight_helper
     //   function: whether a list is written tight: unless it says it
@@ -931,7 +900,6 @@ NS_INTERNAL
         return true;
     }
 
-
     /// HTML
 
     // markdown_inline_tag_helper
@@ -954,7 +922,6 @@ NS_INTERNAL
              :                               nullptr;
     }
 
-
     void markdown_emit_inline_html_helper(
         std::ostream&                _out,
         const DMarkdownDefaultNode&  _node);
@@ -975,7 +942,6 @@ NS_INTERNAL
             }
         }
     }
-
 
     // markdown_emit_link_html_helper
     //   function: a link, an image or an autolink, in HTML.
@@ -1022,7 +988,6 @@ NS_INTERNAL
         }
         _out << "</a>";
     }
-
 
     // markdown_emit_inline_html_helper
     //   function: walks an inline subtree under HTML emission
@@ -1081,7 +1046,6 @@ NS_INTERNAL
         }
     }
 
-
     void markdown_emit_block_html_helper(
         std::ostream&                _out,
         const DMarkdownDefaultNode&  _node);
@@ -1102,7 +1066,6 @@ NS_INTERNAL
             }
         }
     }
-
 
     // markdown_emit_item_html_helper
     //   function: one list item. In a tight list a paragraph is
@@ -1155,7 +1118,6 @@ NS_INTERNAL
         _out << "</li>\n";
     }
 
-
     // markdown_emit_list_html_helper
     //   function: an ordered or unordered list, and its items.
     inline
@@ -1196,7 +1158,6 @@ NS_INTERNAL
         _out << (ordered ? "</ol>\n" : "</ul>\n");
     }
 
-
     // markdown_emit_row_html_helper
     //   function: a table row: header cells as th, body cells as td,
     // each with its column's alignment, as GFM writes them.
@@ -1236,7 +1197,6 @@ NS_INTERNAL
         _out << "</tr>\n";
     }
 
-
     // markdown_emit_rows_html_helper
     //   function: a table section's rows, or a row standing directly
     // in the table.
@@ -1264,7 +1224,6 @@ NS_INTERNAL
             }
         }
     }
-
 
     // markdown_emit_table_html_helper
     //   function: a table: its header section as thead, its body
@@ -1294,7 +1253,6 @@ NS_INTERNAL
         _out << "</table>\n";
     }
 
-
     // markdown_emit_code_html_helper
     //   function: a code block, with its language as a class.
     inline
@@ -1314,7 +1272,6 @@ NS_INTERNAL
         markdown_html_escape_helper(_out, _node.text);
         _out << "</code></pre>\n";
     }
-
 
     // markdown_emit_block_html_helper
     //   function: walks a block subtree under HTML emission
@@ -1386,7 +1343,6 @@ NS_INTERNAL
         }
     }
 
-
     /// Markdown
 
     // markdown_emit_code_span_md_helper
@@ -1413,7 +1369,6 @@ NS_INTERNAL
         _out << fence << (pad ? " " : "") << _code << (pad ? " " : "")
              << fence;
     }
-
 
     // markdown_emit_destination_md_helper
     //   function: a link's destination: as it is, or in angle
@@ -1444,7 +1399,6 @@ NS_INTERNAL
         _out << '>';
     }
 
-
     // markdown_emit_title_md_helper
     //   function: a link's title, if it has one: quoted, with '"' and
     // '\' escaped.
@@ -1469,7 +1423,6 @@ NS_INTERNAL
         }
         _out << '"';
     }
-
 
     // markdown_emit_inline_md_helper
     //   function: round-trip emitter for an inline subtree.
@@ -1543,7 +1496,6 @@ NS_INTERNAL
         }
     }
 
-
     // markdown_emit_fenced_md_helper
     //   function: a fenced code block. The fence outnumbers any run
     // of its character in the code, so no line of the code can close
@@ -1583,7 +1535,6 @@ NS_INTERNAL
         _out << fence << "\n\n";
     }
 
-
     // markdown_emit_prefixed_md_helper
     //   function: writes `_text` a line at a time: the first line
     // after `_first`, every later line that isn't empty after
@@ -1618,7 +1569,6 @@ NS_INTERNAL
             start = nl + 1;
         }
     }
-
 
     void markdown_emit_block_md_helper(
         std::ostream&                _out,
@@ -1661,7 +1611,6 @@ NS_INTERNAL
         }
         return '-';
     }
-
 
     void markdown_emit_list_md_helper(
         std::ostream&                _out,
@@ -1730,7 +1679,6 @@ NS_INTERNAL
         return out;
     }
 
-
     // markdown_emit_item_md_helper
     //   function: one list item: its marker, a task's box, and its
     // blocks, every later line indented to the content's column so
@@ -1768,7 +1716,6 @@ NS_INTERNAL
                                          std::string(_marker.size(), ' '),
                                          "");
     }
-
 
     // markdown_emit_list_md_helper
     //   function: a list's items, each with its marker: an ordered
@@ -1812,7 +1759,6 @@ NS_INTERNAL
         }
         _out << '\n';
     }
-
 
     /// tables
 
@@ -1874,7 +1820,6 @@ NS_INTERNAL
         return !_rows.empty();
     }
 
-
     // markdown_table_cell_md_helper
     //   function: one cell's inlines as a pipe table writes them, on one
     // line, every '|' that would end the cell escaped: one in a code
@@ -1912,7 +1857,6 @@ NS_INTERNAL
         return true;
     }
 
-
     // markdown_emit_table_row_md_helper
     //   function: one row of a pipe table, `_columns` cells wide: its
     // own, then empty ones.
@@ -1930,7 +1874,6 @@ NS_INTERNAL
         }
         _out << '\n';
     }
-
 
     // markdown_emit_table_md_helper
     //   function: a table. With `_pipe`, a pipe table where one can hold
@@ -1996,7 +1939,6 @@ NS_INTERNAL
         }
         _out << '\n';
     }
-
 
     // markdown_emit_block_md_helper
     //   function: round-trip emitter for a block subtree. `_pipe`: a
@@ -2083,7 +2025,6 @@ NS_INTERNAL
         }
     }
 
-
     /// plain text
 
     // markdown_emit_block_plaintext_helper
@@ -2142,7 +2083,6 @@ NS_INTERNAL
         }
     }
 
-
     /// CommonMark XML
 
     // markdown_xml_escape_helper
@@ -2166,7 +2106,6 @@ NS_INTERNAL
             }
         }
     }
-
 
     // markdown_xml_name_helper
     //   function: a node's element name in CommonMark's XML: cmark's
@@ -2215,7 +2154,6 @@ NS_INTERNAL
              : (k == I::math_inline)     ? "math_inline"
              :                             "custom_inline";
     }
-
 
     // markdown_emit_xml_attributes_helper
     //   function: a node's attributes in CommonMark's XML: a
@@ -2286,7 +2224,6 @@ NS_INTERNAL
         }
     }
 
-
     // markdown_xml_literal_helper
     //   function: the text a node carries in CommonMark's XML as its
     // character data, or null for one whose children are its content.
@@ -2316,7 +2253,6 @@ NS_INTERNAL
                    ? nullptr
                    : &_node.text;
     }
-
 
     // markdown_emit_block_xml_helper
     //   function: a node and its subtree in CommonMark's XML, indented
@@ -2397,7 +2333,6 @@ public:
     using node_type     = typename Backend::block_type;
     using block_facade  = DMarkdownBlock<Backend>;
 
-
     /// constructors
 
     DMarkdownDocument()
@@ -2420,7 +2355,6 @@ public:
     :   m_doc(std::move(_doc))
     {}
 
-
     /// flavor
 
     // flavor
@@ -2442,7 +2376,6 @@ public:
     {
         m_doc.flavor = _flavor;
     }
-
 
     /// table form
 
@@ -2474,7 +2407,6 @@ public:
                  markdown_flavor_has_pipe_tables(m_doc.flavor) );
     }
 
-
     /// root access
 
     // root_block
@@ -2490,7 +2422,6 @@ public:
     {
         return m_doc;
     }
-
 
     /// rendering
 
@@ -2520,7 +2451,6 @@ public:
         return oss.str();
     }
 
-
     // render_to_html
     //   function: emits this document as an HTML5 fragment.
     void render_to_html(
@@ -2540,7 +2470,6 @@ public:
         this->render_to_html(oss);
         return oss.str();
     }
-
 
     // render_to_plaintext
     //   function: emits this document with all formatting
@@ -2562,7 +2491,6 @@ public:
         this->render_to_plaintext(oss);
         return oss.str();
     }
-
 
     // render_to_xml
     //   function: emits this document in CommonMark's XML form, as
@@ -2588,7 +2516,6 @@ public:
         this->render_to_xml(oss);
         return oss.str();
     }
-
 
 private:
     // m_doc
@@ -2651,7 +2578,6 @@ DMarkdownDocument<Backend> make_markdown_document(
     return DMarkdownDocument<Backend>(_flavor);
 }
 
-
 // make_paragraph
 //   function: returns a new freestanding paragraph block. Like every factory
 // below, it returns the node in a handle (DMarkdownDetachedBlock, or
@@ -2669,7 +2595,6 @@ DMarkdownDetachedBlock<Backend> make_paragraph()
     n->block_kind = DMarkdownBlockKind::paragraph;
     return made;
 }
-
 
 // make_heading
 //   function: returns a new freestanding heading block of the
@@ -2691,7 +2616,6 @@ DMarkdownDetachedBlock<Backend> make_heading(
     n->heading_level = _level;
     return made;
 }
-
 
 // make_fenced_code_block
 //   function: returns a new freestanding fenced code block
@@ -2715,7 +2639,6 @@ DMarkdownDetachedBlock<Backend> make_fenced_code_block(
     return made;
 }
 
-
 // make_thematic_break
 //   function: returns a new freestanding thematic break block.
 template<typename Backend>
@@ -2731,7 +2654,6 @@ DMarkdownDetachedBlock<Backend> make_thematic_break()
     return made;
 }
 
-
 // make_block_quote
 //   function: returns a new freestanding block quote.
 template<typename Backend>
@@ -2746,7 +2668,6 @@ DMarkdownDetachedBlock<Backend> make_block_quote()
     n->block_kind = DMarkdownBlockKind::block_quote;
     return made;
 }
-
 
 // make_list
 //   function: returns a new freestanding list block.
@@ -2769,7 +2690,6 @@ DMarkdownDetachedBlock<Backend> make_list(
     return made;
 }
 
-
 // make_list_item
 //   function: returns a new freestanding list item block.
 template<typename Backend>
@@ -2785,7 +2705,6 @@ DMarkdownDetachedBlock<Backend> make_list_item()
     n->list_bullet = D_MARKDOWN_DEFAULT_BULLET;
     return made;
 }
-
 
 // make_table
 //   function: returns a new freestanding table (GFM), with an alignment for
@@ -2809,7 +2728,6 @@ DMarkdownDetachedBlock<Backend> make_table(
     return made;
 }
 
-
 // make_table_header
 //   function: returns a new freestanding table header: the section holding
 // a table's first row, whose cells head their columns.
@@ -2825,7 +2743,6 @@ DMarkdownDetachedBlock<Backend> make_table_header()
     n->block_kind = DMarkdownBlockKind::table_header;
     return made;
 }
-
 
 // make_table_body
 //   function: returns a new freestanding table body: the section holding a
@@ -2843,7 +2760,6 @@ DMarkdownDetachedBlock<Backend> make_table_body()
     return made;
 }
 
-
 // make_table_row
 //   function: returns a new freestanding table row, holding cells.
 template<typename Backend>
@@ -2858,7 +2774,6 @@ DMarkdownDetachedBlock<Backend> make_table_row()
     n->block_kind = DMarkdownBlockKind::table_row;
     return made;
 }
-
 
 // make_table_cell
 //   function: returns a new freestanding table cell, whose content is
@@ -2875,7 +2790,6 @@ DMarkdownDetachedBlock<Backend> make_table_cell()
     n->block_kind = DMarkdownBlockKind::table_cell;
     return made;
 }
-
 
 // make_text
 //   function: returns a new freestanding text inline.
@@ -2895,7 +2809,6 @@ DMarkdownDetachedInline<Backend> make_text(
     return made;
 }
 
-
 // make_emphasis
 //   function: returns a new freestanding emphasis inline.
 template<typename Backend>
@@ -2911,7 +2824,6 @@ DMarkdownDetachedInline<Backend> make_emphasis()
     return made;
 }
 
-
 // make_strong
 //   function: returns a new freestanding strong inline.
 template<typename Backend>
@@ -2926,7 +2838,6 @@ DMarkdownDetachedInline<Backend> make_strong()
     n->inline_kind = DMarkdownInlineKind::strong;
     return made;
 }
-
 
 // make_code_span
 //   function: returns a new freestanding code span inline.
@@ -2945,7 +2856,6 @@ DMarkdownDetachedInline<Backend> make_code_span(
     n->text        = _code;
     return made;
 }
-
 
 // make_link
 //   function: returns a new freestanding link inline.
@@ -2966,7 +2876,6 @@ DMarkdownDetachedInline<Backend> make_link(
     n->title       = _title;
     return made;
 }
-
 
 // make_image
 //   function: returns a new freestanding image inline.
@@ -2990,7 +2899,6 @@ DMarkdownDetachedInline<Backend> make_image(
     return made;
 }
 
-
 // make_autolink
 //   function: returns a new freestanding autolink inline.
 template<typename Backend>
@@ -3009,7 +2917,6 @@ DMarkdownDetachedInline<Backend> make_autolink(
     return made;
 }
 
-
 // make_hard_break
 //   function: returns a new freestanding hard line break.
 template<typename Backend>
@@ -3024,7 +2931,6 @@ DMarkdownDetachedInline<Backend> make_hard_break()
     n->inline_kind = DMarkdownInlineKind::hard_break;
     return made;
 }
-
 
 }   // namespace markdown
 NS_END  // djinterp

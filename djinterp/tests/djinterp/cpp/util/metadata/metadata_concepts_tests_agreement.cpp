@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_concepts_agreement
   Every concept agrees with the trait of the same name.
@@ -186,7 +185,6 @@ bool tests_metadata_concepts_agreement_qualified()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

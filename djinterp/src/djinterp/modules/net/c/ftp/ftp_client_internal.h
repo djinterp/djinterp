@@ -50,7 +50,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONNECTIONS
 //==============================================================================
 
-
 // 1.1    Transfers
 //------------------------------------------------------------------------------
 // Reads, writes and closes go through the client's security layer while it
@@ -193,7 +192,6 @@ d_ftp_internal_client_drop(
 // 2.  CONTROL
 //==============================================================================
 
-
 // 2.1    Commands and replies
 //------------------------------------------------------------------------------
 // d_ftp_internal_client_reply() reads the next whole reply into `reply`;
@@ -266,8 +264,6 @@ d_ftp_internal_client_refusal(
     const struct dj_ftp_client* _client
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_FTP_FTP_CLIENT_INTERNAL_H

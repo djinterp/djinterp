@@ -21,8 +21,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_client.h"   // the kernel's client
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"   // dj_smtp_dialect
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
+
 
 //==============================================================================
 // 1.  SETUP
@@ -74,6 +74,7 @@ d_lmtp_client_init(
 
     return;
 }
+
 
 //==============================================================================
 // 2.  SESSIONS
@@ -154,6 +155,7 @@ d_lmtp_client_attach(
 
     return result;
 }
+
 
 //==============================================================================
 // 3.  TRANSACTIONS

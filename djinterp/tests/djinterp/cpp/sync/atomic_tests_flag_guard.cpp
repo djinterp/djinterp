@@ -37,10 +37,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 bool tests_flag_guard_was_set_false_on_clear_flag()
 {
@@ -51,7 +49,6 @@ bool tests_flag_guard_was_set_false_on_clear_flag()
 
     return true;
 }
-
 
 bool tests_flag_guard_sets_flag_on_construct()
 {
@@ -70,7 +67,6 @@ bool tests_flag_guard_sets_flag_on_construct()
     return true;
 }
 
-
 bool tests_flag_guard_clears_on_destruct()
 {
     std::atomic_flag flag = ATOMIC_FLAG_INIT;
@@ -87,7 +83,6 @@ bool tests_flag_guard_clears_on_destruct()
     return true;
 }
 
-
 bool tests_flag_guard_was_set_true_when_already_held()
 {
     std::atomic_flag flag = ATOMIC_FLAG_INIT;
@@ -100,7 +95,6 @@ bool tests_flag_guard_was_set_true_when_already_held()
 
     return true;
 }
-
 
 bool tests_flag_guard_one_shot_init_pattern()
 {
@@ -132,7 +126,6 @@ bool tests_flag_guard_one_shot_init_pattern()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

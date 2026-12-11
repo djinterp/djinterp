@@ -27,7 +27,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Scalars
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -89,7 +88,6 @@ struct dj_awk_array
 //==============================================================================
 // 2.  NUMERIC SCANNING
 //==============================================================================
-
 
 /*
 d_internal_scan
@@ -222,7 +220,6 @@ bool d_internal_scan(
     return true;
 }
 
-
 /*
 d_awk_looks_numeric
   Reports whether a whole byte string has awk's numeric shape.
@@ -273,7 +270,6 @@ bool d_awk_looks_numeric(
     return true;
 }
 
-
 /*
 d_awk_text_to_number
   Converts a byte string to a number using its longest numeric prefix.
@@ -296,7 +292,6 @@ double d_awk_text_to_number(
 
     return number;
 }
-
 
 /*
 d_awk_number_to_text
@@ -373,7 +368,6 @@ size_t d_awk_number_to_text(
 // 3.  SCALARS
 //==============================================================================
 
-
 /*
 d_internal_store_text
   Replaces a value's cached text, growing the buffer when needed.
@@ -422,7 +416,6 @@ bool d_internal_store_text(
     return true;
 }
 
-
 /*
 d_awk_value_new
   Allocates an uninitialised value.
@@ -436,7 +429,6 @@ struct dj_awk_value* d_awk_value_new(void)
 {
     return calloc(1, sizeof(struct dj_awk_value));
 }
-
 
 /*
 d_awk_value_free
@@ -462,7 +454,6 @@ void d_awk_value_free(
 
     return;
 }
-
 
 /*
 d_awk_value_set_uninit
@@ -492,7 +483,6 @@ void d_awk_value_set_uninit(
     return;
 }
 
-
 /*
 d_awk_value_set_number
   Assigns a numeric value.
@@ -518,7 +508,6 @@ void d_awk_value_set_number(
 
     return;
 }
-
 
 /*
 d_awk_value_set_string
@@ -557,7 +546,6 @@ bool d_awk_value_set_string(
 
     return true;
 }
-
 
 /*
 d_awk_value_set_input
@@ -602,7 +590,6 @@ bool d_awk_value_set_input(
     return true;
 }
 
-
 /*
 d_awk_value_set_extern
   Assigns an opaque host object together with the callback yielding its text.
@@ -634,7 +621,6 @@ void d_awk_value_set_extern(
     return;
 }
 
-
 /*
 d_awk_value_set_array
   Makes a value refer to an array.
@@ -664,7 +650,6 @@ bool d_awk_value_set_array(
 
     return true;
 }
-
 
 /*
 d_awk_value_copy
@@ -722,7 +707,6 @@ bool d_awk_value_copy(
     return true;
 }
 
-
 /*
 d_awk_value_tag_of
   Returns the tag of a value.
@@ -739,7 +723,6 @@ d_awk_value_tag_of(
 {
     return _value ? _value->tag : D_AWK_VAL_UNINIT;
 }
-
 
 /*
 d_awk_value_array_of
@@ -762,7 +745,6 @@ struct dj_awk_array* d_awk_value_array_of(
 
     return _value->array;
 }
-
 
 /*
 d_internal_effective_tag
@@ -805,7 +787,6 @@ d_internal_effective_tag(
          ? D_AWK_VAL_STRNUM
          : D_AWK_VAL_STRING;
 }
-
 
 /*
 d_internal_render_number
@@ -873,7 +854,6 @@ bool d_internal_render_number(
 
     return stored;
 }
-
 
 /*
 d_awk_value_text
@@ -965,7 +945,6 @@ const char* d_awk_value_text(
     return _value->text;
 }
 
-
 /*
 d_awk_value_number
   Returns the numeric value of a value.
@@ -1004,7 +983,6 @@ double d_awk_value_number(
 
     return _value->number;
 }
-
 
 /*
 d_awk_value_is_true
@@ -1057,7 +1035,6 @@ bool d_awk_value_is_true(
 
     return (length > 0);
 }
-
 
 /*
 d_awk_value_compare
@@ -1149,7 +1126,6 @@ int d_awk_value_compare(
 // 4.  ASSOCIATIVE ARRAYS
 //==============================================================================
 
-
 /*
 d_internal_hash
   Computes the FNV-1a hash of a key.
@@ -1176,7 +1152,6 @@ size_t d_internal_hash(
 
     return hash;
 }
-
 
 /*
 d_internal_rehash
@@ -1234,7 +1209,6 @@ bool d_internal_rehash(
     return true;
 }
 
-
 /*
 d_awk_array_new
   Allocates an empty array.
@@ -1263,7 +1237,6 @@ struct dj_awk_array* d_awk_array_new(void)
 
     return array;
 }
-
 
 /*
 d_awk_array_clear
@@ -1300,7 +1273,6 @@ void d_awk_array_clear(
     return;
 }
 
-
 /*
 d_awk_array_free
   Releases an array and everything in it.
@@ -1325,7 +1297,6 @@ void d_awk_array_free(
     return;
 }
 
-
 /*
 d_awk_array_count
   Returns the number of live elements.
@@ -1341,7 +1312,6 @@ size_t d_awk_array_count(
 {
     return _array ? _array->live : 0;
 }
-
 
 /*
 d_awk_array_find
@@ -1392,7 +1362,6 @@ struct dj_awk_value* d_awk_array_find(
 
     return NULL;
 }
-
 
 /*
 d_awk_array_lookup
@@ -1491,7 +1460,6 @@ struct dj_awk_value* d_awk_array_lookup(
     return value;
 }
 
-
 /*
 d_awk_array_delete
   Removes one element.
@@ -1561,7 +1529,6 @@ bool d_awk_array_delete(
     return false;
 }
 
-
 /*
 d_awk_array_next
   Advances an iteration over the live elements.
@@ -1625,7 +1592,6 @@ bool d_awk_array_next(
 
     return false;
 }
-
 
 /*
 d_awk_subscript_join

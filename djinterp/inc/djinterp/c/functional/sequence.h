@@ -104,6 +104,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -118,7 +119,6 @@ TABLE OF CONTENTS
 // the expander callback and the three bindings the operations below take. None
 // of them owns storage: a buffer a binding points at stays the caller's, and
 // must outlive the binding.
-
 
 // 1.1    Expansion
 //------------------------------------------------------------------------------
@@ -196,7 +196,6 @@ struct dj_comparator_binding
 // parameters are unusable writes nothing and returns `false`, 0 or NULL -
 // values an ordinary call can also return, so they do not by themselves show
 // misuse.
-
 
 // 2.1    Reversal
 //------------------------------------------------------------------------------
@@ -604,7 +603,6 @@ d_last_index_of(
 // stages for transducer.h chains. Each borrows a caller-owned binding, which
 // must outlive every drive of a chain holding the stage.
 
-
 // 3.1    Flat-map binding
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -681,7 +679,6 @@ d_transducer_flat_map(
 //==============================================================================
 // the Layout law: one declaration of each type, asserted in both of the
 // languages that compile this header.
-
 
 // 4.1    Binding layouts
 //------------------------------------------------------------------------------

@@ -34,8 +34,8 @@
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -520,6 +520,7 @@ static const char* const PWSH_LINES[] =
 static const size_t PWSH_LINE_COUNT =
     sizeof(PWSH_LINES) / sizeof(PWSH_LINES[0]);
 
+
 //==============================================================================
 // 1.  QUOTING
 //==============================================================================
@@ -805,6 +806,7 @@ d_arg_internal_complete_pwsh_name(
 
     return;
 }
+
 
 //==============================================================================
 // 2.  THE DATA
@@ -1328,6 +1330,7 @@ d_arg_internal_complete_pwsh_data(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE SCRIPT

@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -72,8 +71,6 @@ for_each_n(
     return _first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_FOR_EACH_N_HPP

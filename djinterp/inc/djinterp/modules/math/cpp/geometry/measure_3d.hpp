@@ -92,7 +92,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_MATH
 
-
 NS_INTERNAL
 
     // surface_tangents
@@ -485,7 +484,6 @@ NS_END  // internal
 // 1.  AREAS
 //==============================================================================
 
-
 // 1.1    patch_area
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -523,7 +521,6 @@ surface_area(const Shape& _s)
 //==============================================================================
 // 2.  VOLUMES AND CENTROIDS
 //==============================================================================
-
 
 // 2.1    volume
 //------------------------------------------------------------------------------
@@ -588,7 +585,6 @@ centroid_3d(const Shape& _s)
 //==============================================================================
 // 3.  BOUNDING BOXES
 //==============================================================================
-
 
 // bounding_box_of_surface
 //   function: the Cartesian box of (_nu + 1)(_nv + 1) points on a surface.
@@ -678,9 +674,7 @@ bounding_box_of_cylinder(const cylinder<System>& _cyl)
                                           bc[2] + _cyl.m_height));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_MEASURE_3D_HPP

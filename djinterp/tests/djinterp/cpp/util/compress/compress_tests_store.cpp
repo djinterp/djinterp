@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_store_roundtrip
   Confirms the store codec reproduces ordinary input through a compress /
@@ -206,7 +205,6 @@ bool tests_compress_store_null_zero_ok()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

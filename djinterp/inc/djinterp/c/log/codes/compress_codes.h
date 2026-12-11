@@ -56,13 +56,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-
 // d_log_module_compress, and a code apiece, numbered as enum dj_pack_status
 // numbers them: d_log_code_compress_corrupt_input, ...
 D_LOG_CODES_DECLARE(compress, D_COMPRESS_LOG_CODES)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_LOG_CODES_COMPRESS_CODES_H

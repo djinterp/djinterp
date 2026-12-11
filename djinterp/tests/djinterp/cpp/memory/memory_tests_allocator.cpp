@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_memory_allocator_node_pool
   DNodePool.
@@ -274,7 +273,6 @@ tests_memory_allocator_arena()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

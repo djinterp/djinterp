@@ -45,7 +45,6 @@
 // djinterp [test]
 #include "sort_support.hpp"
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -60,7 +59,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -169,13 +167,11 @@ void heap_sort_keyed_ordered_ascending(
     return;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // traits - heap_sort_traits
 bool tests_heap_sort_traits_values();
@@ -200,8 +196,6 @@ bool tests_heap_sort_entry_default();
 bool tests_heap_sort_entry_ordered();
 bool tests_heap_sort_entry_instability();
 bool tests_heap_sort_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -367,6 +361,5 @@ dt::DModuleSpec heap_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_HEAP_SORT_TESTS_

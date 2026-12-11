@@ -21,9 +21,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 bool test_equality()
 {
@@ -62,7 +60,6 @@ bool test_equality()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

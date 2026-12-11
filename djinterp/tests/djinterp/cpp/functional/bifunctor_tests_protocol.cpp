@@ -27,7 +27,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                DETECTION:  is_bifunctor                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -120,7 +119,6 @@ bool tests_is_bifunctor_cvref_decays()
              kv_volatile    &&
              two_const_ref );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                PARAMETER TYPES:  first_type / second_type                ///
@@ -225,7 +223,6 @@ bool tests_bi_types_present_absent()
              (!absent_vec) );
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -243,7 +240,6 @@ bool tests_is_bifunctor_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -265,7 +261,6 @@ bool tests_concept_bifunctor()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -355,7 +350,6 @@ dt::DBlockSpec bifunctor_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

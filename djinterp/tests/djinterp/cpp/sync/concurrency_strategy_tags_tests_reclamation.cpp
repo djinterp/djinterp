@@ -419,6 +419,5 @@ bool tests_reclamation_enumerators_do_not_collide_with_the_tags()
              the_obligation_still_reads );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

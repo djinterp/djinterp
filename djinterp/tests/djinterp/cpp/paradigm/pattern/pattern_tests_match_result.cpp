@@ -28,7 +28,6 @@ namespace
     using DMres = DPatternMatchResult<std::string, int>;
 }
 
-
 /*
 tests_match_result_default
   Verifies the default-constructed result.
@@ -134,7 +133,6 @@ bool tests_match_result_captures()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -32,8 +32,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -131,6 +131,7 @@ int d_internal_sqlite_bind_blob(
                              SQLITE_TRANSIENT);
 #endif
 }
+
 
 //==============================================================================
 // 1.  STATEMENTS
@@ -283,6 +284,7 @@ sqlite3* d_sqlite_statement_connection(
 {
     return (_statement) ? sqlite3_db_handle(_statement) : NULL;
 }
+
 
 //==============================================================================
 // 2.  VALUES
@@ -482,6 +484,7 @@ int d_sqlite_clear_bindings(
     return SQLITE_OK;
 }
 
+
 //==============================================================================
 // 3.  RUNNING
 //==============================================================================
@@ -648,6 +651,7 @@ int d_sqlite_close_cursor(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

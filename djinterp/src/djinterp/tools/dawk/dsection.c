@@ -27,7 +27,6 @@
 //   constant: the shortest run of fill that counts as a delimiter.
 #define D_SECTION_FILL_MIN 20u
 
-
 /*
 d_section_build
   C's delimiters, which open with `//`.
@@ -40,7 +39,6 @@ uint32_t d_section_build(
 {
     return d_section_build_marked(_tree, _file, _path, "//");
 }
-
 
 /*
 d_section_build_marked

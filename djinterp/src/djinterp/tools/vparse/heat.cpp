@@ -175,7 +175,6 @@ void add_frontier(
 
 }  // anonymous namespace
 
-
 /*
 build_heat
   One replay of the trace. The stack is kept as frames with parent links, and

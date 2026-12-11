@@ -102,5 +102,4 @@ d_tests_desc_of_test(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DESC_TESTS_H

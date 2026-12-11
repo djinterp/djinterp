@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. Node type extraction
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // every type - because it falls back to nonesuch rather than failing to
 // instantiate, which is what lets DNodeContainerClass name a node member for
 // any argument at all.
-
 
 /*
 tests_has_node_type
@@ -240,7 +238,6 @@ bool tests_node_type_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

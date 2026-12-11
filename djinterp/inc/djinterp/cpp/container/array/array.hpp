@@ -117,7 +117,6 @@ NS_DJINTERP
 // 1.  POLICY ENUMS AND TAG DISPATCH
 //==============================================================================
 
-
 // DArrayIterability and DArrayLifetime are defined in array_traits.hpp.
 // Re-exported by inclusion above.
 
@@ -258,7 +257,6 @@ NS_INTERNAL
 // 2.  UNIVERSAL-TO-ARRAY TRANSLATION HELPERS
 //==============================================================================
 
-
     // to_array_lifetime
     //   helper: translates a universal `DContainerLifetime` to the
     // corresponding `DArrayLifetime`.
@@ -343,7 +341,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  THE ARRAY (OPTIONS PACK)
 //==============================================================================
-
 
 // DArray
 //   class template: fixed- or dynamic-extent contiguous container.
@@ -728,7 +725,6 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
 // 4.  CONVENIENCE ALIASES
 //==============================================================================
 
-
 #if D_ENV_CPP_FEATURE_LANG_ALIAS_TEMPLATES
 
     template<typename    Type,
@@ -792,7 +788,6 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
 // 5.  FACTORIES
 //==============================================================================
 
-
 #if (D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES \
         && D_ENV_CPP_FEATURE_LANG_ALIAS_TEMPLATES)
 
@@ -845,7 +840,6 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
 //==============================================================================
 // 6.  BULK ALGORITHMS
 //==============================================================================
-
 
 /**
  * @brief Whether _a's and _b's elements are equal, element by element; a

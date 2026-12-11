@@ -50,7 +50,6 @@ II.   MAPPEND
       -------
 */
 
-
 #ifndef DJINTERP_TEST_SEMIGROUP_TESTS_
 #define DJINTERP_TEST_SEMIGROUP_TESTS_ 1
 
@@ -68,7 +67,6 @@ II.   MAPPEND
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -81,7 +79,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -91,7 +88,6 @@ namespace dt = ::djinterp::test;
 struct DNotSemigroup
 {
 };
-
 
 // DSgString
 //   fixture semigroup: std::string under concatenation.  Non-commutative and
@@ -110,7 +106,6 @@ bool operator==(
     return (_a.s == _b.s);
 }
 
-
 // DSgSum
 //   fixture semigroup: int under addition.  A literal type with a constexpr
 // combine, so mappend folds it at compile time.
@@ -127,7 +122,6 @@ bool operator==(
 {
     return (_a.v == _b.v);
 }
-
 
 // DSgMax
 //   fixture semigroup: int under max - commutative and idempotent
@@ -146,7 +140,6 @@ bool operator==(
     return (_a.v == _b.v);
 }
 
-
 // DSgFirst
 //   fixture semigroup: the left-projection combine(a, b) = a.  Associative but
 // emphatically non-commutative; literal type, constexpr combine.
@@ -163,7 +156,6 @@ bool operator==(
 {
     return (_a.v == _b.v);
 }
-
 
 // - the modular family (Z/nZ), detected via the _Enable SFINAE hook ------
 
@@ -218,7 +210,6 @@ struct is_modular<DZ5> : std::true_type
 {
 };
 
-
 // DSgNoMarker
 //   type: has a semigroup_traits specialisation with combine but WITHOUT the
 // is_specialized marker - is_semigroup must read false, since detection keys
@@ -227,7 +218,6 @@ struct DSgNoMarker
 {
     int v;
 };
-
 
 // - generic helper -------------------------------------------------------
 
@@ -260,8 +250,6 @@ struct can_mappend<
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    PROTOCOL + DETECTION                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -273,7 +261,6 @@ bool tests_is_semigroup_family_sfinae();
 bool tests_is_semigroup_requires_marker();
 bool tests_semigroup_traits_members();
 bool tests_semigroup_concept();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   MAPPEND                                               ///
@@ -292,7 +279,6 @@ bool tests_mappend_requires_same_type();
 bool tests_mappend_runtime_domain();
 
 bool test_parity_c_kernel();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -408,9 +394,7 @@ semigroup_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             FIXTURE SEMIGROUP INSTANCES  (djinterp scope)               ///
@@ -519,8 +503,6 @@ struct semigroup_traits<testing::DSgNoMarker, void>
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_SEMIGROUP_TESTS_

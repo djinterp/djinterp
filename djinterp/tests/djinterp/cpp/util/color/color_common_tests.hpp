@@ -44,7 +44,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -52,7 +51,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_common_check
 //   helper: reports a failed check with its expression and source location.
@@ -84,7 +82,6 @@ bool color_common_check(
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -150,7 +147,6 @@ struct cc_tag_member
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ------------------------------------
 
 // I.   CHANNEL SCALAR          (color_common_tests_channel.cpp)
@@ -197,7 +193,6 @@ bool tests_color_common_is_color_model_trait_shape();
 bool tests_color_common_is_color_model_v_matches_trait();
 bool tests_color_common_has_model_tag_helper_direct();
 bool tests_color_common_detail_void_maps_to_void();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -395,7 +390,6 @@ dt::DModuleSpec color_common_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

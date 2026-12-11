@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Sortedness classification
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // answer: an unordered container is read for its comparator, an ordered one
 // for its interval bounds or its explicit invariant, and anything else is not
 // a container at all.
-
 
 /*
 tests_sortedness_enum
@@ -479,7 +477,6 @@ bool tests_sortedness_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

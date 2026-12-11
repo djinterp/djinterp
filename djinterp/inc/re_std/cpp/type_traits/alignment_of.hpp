@@ -66,9 +66,7 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_ALIGNOF
 
-
 #if RE_STD_HAS_ALIGNOF
-
 
 namespace re_std
 {
@@ -99,11 +97,8 @@ struct alignment_of
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
 
-
 #endif  // RE_STD_HAS_ALIGNOF
-
 
 #endif  // RE_STD_TYPE_TRAITS_ALIGNMENT_OF_HPP

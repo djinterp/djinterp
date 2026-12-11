@@ -48,7 +48,6 @@ TABLE OF CONTENTS
 // `cr`, `control`, `zero-width`, `wide` and `malformed`.  A line's geometry is
 // its number, column 1, and its length.
 
-
 // 1.1    Building
 //------------------------------------------------------------------------------
 /**
@@ -83,6 +82,5 @@ uint32_t d_line_build_text(
     const char*          _text,
     size_t               _length
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DLINE_H

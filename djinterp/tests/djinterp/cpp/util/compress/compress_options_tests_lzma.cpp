@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_lzma_defaults
   Confirms the lzma block of a default-constructed compress_options is
@@ -171,7 +170,6 @@ bool tests_compress_options_lzma_layout()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

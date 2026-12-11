@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                map_first                                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -104,7 +103,6 @@ bool tests_map_first_custom()
 
     return (r == two<int, int>(4, 4));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                map_second                                                ///
@@ -185,7 +183,6 @@ bool tests_map_second_custom()
     return (r == two<int, int>(3, 8));
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                CONSISTENCY + RESULT TYPES                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -232,7 +229,6 @@ bool tests_onesided_result_types()
 
     return (first_type && second_type);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -308,7 +304,6 @@ dt::DBlockSpec bifunctor_onesided_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -142,7 +142,6 @@ D_STATIC_ASSERT((dm::has_closed_form_volume<
                      dm::triangle_mesh<dm::cartesian<3>, 4, 4> >::value),
                 "with a closed-form volume");
 
-
 int
 main()
 {

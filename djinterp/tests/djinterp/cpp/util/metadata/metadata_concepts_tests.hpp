@@ -123,7 +123,6 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -162,13 +161,11 @@ namespace dt = ::djinterp::test;
         }                                                                     \
     } while (0)
 
-
 #ifndef DTEST_SPEC_MODE
 
 static_assert(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
     "metadata_concepts_tests requires language concept support; the module "
     "under test compiles to nothing without it");
-
 
 // ===========================================================================
 // II.  shape fixtures
@@ -302,7 +299,6 @@ struct DMcAllNames
     DMcPayload metadata;
 };
 
-
 // ===========================================================================
 // III. constrained vehicles
 // ===========================================================================
@@ -365,7 +361,6 @@ struct mc_is_admissible<_Type,
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // ===========================================================================
 // IV.  test declarations
 // ===========================================================================
@@ -384,7 +379,6 @@ bool tests_metadata_concepts_agreement_qualified();
 bool tests_metadata_concepts_constrained_use();
 bool tests_metadata_concepts_subsumption();
 bool tests_metadata_concepts_reexports();
-
 
 // ===========================================================================
 // V.   spec provider
@@ -485,9 +479,7 @@ dt::DModuleSpec metadata_concepts_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_METADATA_CONCEPTS_TESTS_

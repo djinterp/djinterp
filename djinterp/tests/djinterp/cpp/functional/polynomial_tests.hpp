@@ -48,7 +48,6 @@ IV.   TRAVERSABLE INSTANCES
       ---------------------
 */
 
-
 #ifndef DJINTERP_TEST_POLYNOMIAL_TESTS_
 #define DJINTERP_TEST_POLYNOMIAL_TESTS_ 1
 
@@ -65,7 +64,6 @@ IV.   TRAVERSABLE INSTANCES
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -78,7 +76,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    TEST HELPERS                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -86,14 +83,12 @@ namespace dt = ::djinterp::test;
 // the poly_* vocabulary is djinterp's own (functional/polynomial.hpp), so
 // djinterp::testing names it unqualified; it was djinterp::parse's.
 
-
 // DNotAFunctor
 //   type: a plain struct with no functor_traits / traversable_traits
 // specialisation, used as the negative case in the detection-trait tests.
 struct DNotAFunctor
 {
 };
-
 
 // close_enough
 //   function: tolerant floating-point equality for the double-valued checks.
@@ -106,7 +101,6 @@ bool close_enough(
 {
     return (std::fabs(_a - _b) <= _epsilon);
 }
-
 
 // DTestMaybe
 //   type: the minimal applicative effect threaded by the traverse tests - an
@@ -151,7 +145,6 @@ DTestMaybe<_Value> t_nothing()
     return DTestMaybe<_Value>();
 }
 
-
 // nat_f
 //   alias: the Peano base functor 1 + X, assembled from the poly_* vocabulary
 // (poly_unit is the Zero arm, poly_var the Succ arm).  A single-argument
@@ -160,8 +153,6 @@ DTestMaybe<_Value> t_nothing()
 template<typename _X>
 using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    VALUE-LEVEL POLY VOCABULARY                           ///
@@ -176,7 +167,6 @@ bool tests_poly_sum();
 bool tests_poly_product();
 bool tests_value_level_value_types();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   TYPE-LEVEL SHAPES                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -189,7 +179,6 @@ bool tests_poly_sum_t();
 bool tests_poly_product_t();
 bool tests_poly_compose_t();
 bool tests_poly_mu_t();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  FUNCTOR INSTANCES                                     ///
@@ -210,7 +199,6 @@ bool tests_functor_law_identity();
 bool tests_functor_law_composition();
 bool tests_functor_cata_integration();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   TRAVERSABLE INSTANCES                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -225,7 +213,6 @@ bool tests_traverse_poly_unit();
 bool tests_traverse_poly_const();
 bool tests_sequence_poly_var();
 bool tests_sequence_poly_unit_const();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -388,9 +375,7 @@ polynomial_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             TEST-EFFECT MONAD INSTANCE  (djinterp scope)                ///
@@ -441,8 +426,6 @@ struct monad_traits<testing::DTestMaybe<_Value> >
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_POLYNOMIAL_TESTS_

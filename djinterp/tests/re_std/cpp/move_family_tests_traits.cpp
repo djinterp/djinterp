@@ -59,7 +59,6 @@ namespace
     };
 }
 
-
 /*
 tests_is_move_constructible
   Verifies is_move_constructible against a battery of types.
@@ -243,7 +242,6 @@ tests_traits_v_forms()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

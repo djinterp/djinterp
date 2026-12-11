@@ -10,14 +10,13 @@
 // djinterp
 #include "../../../cpp/container/write_only_container_tests.hpp" // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // the instance counters the probe element type keeps
 int wo_probe_type::s_live        = 0;
 int wo_probe_type::s_constructed = 0;
-
 
 /*
 tests_write_only_default_construction

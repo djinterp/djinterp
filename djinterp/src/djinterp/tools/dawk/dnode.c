@@ -52,7 +52,6 @@ struct dj_node_tree
     bool                      owns_symbols;
 };
 
-
 /*
 d_internal_node_hash
   FNV-1a over a counted string.
@@ -73,7 +72,6 @@ uint32_t d_internal_node_hash(
 
     return hash;
 }
-
 
 /*
 d_internal_node_rehash
@@ -122,7 +120,6 @@ bool d_internal_node_rehash(
 
     return true;
 }
-
 
 /*
 d_node_intern
@@ -223,7 +220,6 @@ uint32_t d_node_intern(
     return id;
 }
 
-
 /*
 d_node_tree_new
   Allocates an empty tree.
@@ -251,7 +247,6 @@ struct dj_node_tree* d_node_tree_new(void)
     return tree;
 }
 
-
 /*
 d_node_tree_new_shared
   The table outlives every clear: names are per run, texts per file.
@@ -275,7 +270,6 @@ struct dj_node_tree* d_node_tree_new_shared(
 
     return tree;
 }
-
 
 /*
 d_node_tree_free
@@ -304,7 +298,6 @@ void d_node_tree_free(
     return;
 }
 
-
 /*
 d_node_tree_clear
   Empties the tree without releasing its allocations, so a walk over many
@@ -331,7 +324,6 @@ void d_node_tree_clear(
 
     return;
 }
-
 
 /*
 d_node_add
@@ -414,7 +406,6 @@ uint32_t d_node_add(
 
     return at;
 }
-
 
 /*
 d_node_set_attribute
@@ -547,7 +538,6 @@ bool d_node_set_attribute(
     return true;
 }
 
-
 /*
 d_node_set_text
   Interns a node's own source text.
@@ -568,7 +558,6 @@ bool d_node_set_text(
 
     return (_tree->nodes[_node].text != D_DSS_NO_INDEX);
 }
-
 
 size_t d_node_count(
     const struct dj_node_tree* _tree

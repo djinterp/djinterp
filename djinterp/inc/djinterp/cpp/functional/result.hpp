@@ -86,7 +86,6 @@ VI.   FREE-FUNCTION HELPERS
       3.    to_maybe(result)                        (lossy: drops error)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_RESULT_HPP
 #define DJINTERP_FUNCTIONAL_RESULT_HPP 1
 
@@ -116,7 +115,6 @@ VI.   FREE-FUNCTION HELPERS
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    RESULT PRIMITIVE                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -140,7 +138,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // DResult
 //   class: holds either a value of type Type (ok) or an error of
@@ -735,7 +732,6 @@ template<typename Type,
          typename Error>
 using result = DResult<Type, Error>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 //                            EQUALITY OPERATORS                             //
 ///////////////////////////////////////////////////////////////////////////////
@@ -772,7 +768,6 @@ D_NODISCARD bool operator!=(
 {
     return !(_a == _b);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS            ///
@@ -819,7 +814,6 @@ NS_INTERNAL
         using error_type = Error;
     };
 
-
     // is_callable_with_helper
     //   helper: SFINAE-detects whether Fn can be invoked with a single
     // const Arg&. Return type is unconstrained - result's value / error
@@ -851,7 +845,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_result
 //   trait: true if Type is a result<U, F> specialization, after
 // stripping cv-qualifiers and references. False for every other type.
@@ -875,7 +868,6 @@ struct result_value_type
 template<typename Result>
 using result_value_type_t = typename result_value_type<Result>::type;
 
-
 // result_error_type
 //   trait: the error type Error of a result<Type, Error>. SFINAE-friendly.
 template<typename Result>
@@ -889,7 +881,6 @@ struct result_error_type
 //   alias: shorthand for result_error_type<Result>::type.
 template<typename Result>
 using result_error_type_t = typename result_error_type<Result>::type;
-
 
 // is_result_value_mapper
 //   trait: true if Fn is callable as Fn(const Type&) - the value-side
@@ -933,7 +924,6 @@ struct is_result_error_mapper
         is_result_error_mapper<Fn, Error>::value;
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // result_type
     //   concept: satisfied by any result<U, F> specialization (cv-ref
@@ -957,7 +947,6 @@ struct is_result_error_mapper
              typename Error>
     concept result_error_mapper_for = is_result_error_mapper<Fn, Error>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  FACTORIES                                             ///
@@ -987,7 +976,6 @@ D_NODISCARD D_CONSTEXPR DResult<Type, Error> ok(
         std::forward<Value>(_value));
 }
 
-
 // err
 //   function: builds an err result holding _error. Both Type and
 // Error must be specified explicitly.
@@ -1002,7 +990,6 @@ D_NODISCARD D_CONSTEXPR DResult<Type, Error> err(
         internal::DErrTag(internal::DErrTag::DConstructTag{}),
         std::forward<Value>(_error));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   COMBINATOR FACTORIES                                  ///
@@ -1042,7 +1029,6 @@ NS_INTERNAL
         Default m_default;
     };
 
-
     // DMapErrCombinator
     //   helper: stores an error-transform function; when piped,
     // forwards to result::map_err.
@@ -1072,7 +1058,6 @@ NS_INTERNAL
         Function m_function;
     };
 
-
     // DUnwrapCombinator
     //   helper: stores an error message; on pipe, returns the
     // value or throws std::runtime_error.
@@ -1100,7 +1085,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // or_value_with
 //   function: combinator that, when piped against a result,
 // returns the contained value if ok, otherwise _default.
@@ -1114,7 +1098,6 @@ D_NODISCARD D_CONSTEXPR internal::DOrValueCombinator<typename std::decay<Default
         typename std::decay<Default>::type>(
             std::forward<Default>(_default));
 }
-
 
 // map_err_with
 //   function: combinator that, when piped against a result,
@@ -1131,7 +1114,6 @@ D_NODISCARD D_CONSTEXPR internal::DMapErrCombinator<typename std::decay<Function
             std::forward<Function>(_function));
 }
 
-
 // unwrap_with
 //   function: combinator that, when piped against a result,
 // returns the value or throws std::runtime_error(_message).
@@ -1142,7 +1124,6 @@ internal::DUnwrapCombinator unwrap_with(
 {
     return internal::DUnwrapCombinator(std::move(_message));
 }
-
 
 // operator| (result | combinator)
 //   pipeline operator for result combinators. SFINAE-constrained
@@ -1162,7 +1143,6 @@ operator|(
 {
     return _combinator.apply(_r);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    MONAD TRAITS SPECIALIZATION                           ///
@@ -1215,7 +1195,6 @@ struct monad_traits<DResult<Type, Error>>
     }
 };
 
-
 // foldable_traits<result<Type, Error>>
 //   specialization: makes result participate in the generic foldable
 // protocol over its success type Type. An ok folds its one value; an err is
@@ -1254,7 +1233,6 @@ struct foldable_traits<
     }
 };
 
-
 NS_INTERNAL
 
     // DTraversableOkHelper
@@ -1275,7 +1253,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // traversable_traits<result<Type, Error>>
 //   specialization: result is Traversable over its success side. Traversing an
@@ -1319,7 +1296,6 @@ struct traversable_traits<
     }
 };
 
-
 // bifunctor_traits<result<Type, Error>>
 //   specialization: result is a Bifunctor over (success, error). bimap maps
 // the success side with f and the error side with g - exactly map followed by
@@ -1348,7 +1324,6 @@ struct bifunctor_traits<
         return _r.map(_f).map_err(_g);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   FREE-FUNCTION HELPERS                                 ///
@@ -1399,7 +1374,6 @@ collect(
         std::move(result_vec));
 }
 
-
 // combine (binary)
 //   function: combines two results via a binary function. Returns
 // ok(f(a, b)) if both are ok. Otherwise returns the first err.
@@ -1438,7 +1412,6 @@ D_NODISCARD auto combine(
         _function(_ra.value(), _rb.value()));
 }
 
-
 // to_maybe
 //   function: converts a result into a maybe by discarding the
 // error. Lossy; use only when the caller does not care about
@@ -1452,10 +1425,8 @@ D_NODISCARD DMaybe<Type> to_maybe(
     return _r.ok();
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_RESULT_HPP

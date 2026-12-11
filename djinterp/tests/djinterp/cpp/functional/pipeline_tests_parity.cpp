@@ -26,15 +26,14 @@
 // djinterp
 #include "./pipeline_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/pipeline.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -149,7 +148,6 @@ namespace
 
 }   // namespace
 
-
 /*
 test_parity_c_kernel
   Each chain over each input on both faces, the C one begun over a view and
@@ -248,7 +246,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

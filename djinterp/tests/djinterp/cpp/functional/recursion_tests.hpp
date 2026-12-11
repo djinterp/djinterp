@@ -67,7 +67,6 @@ V.    HYLO
       ----
 */
 
-
 #ifndef DJINTERP_TEST_RECURSION_TESTS_
 #define DJINTERP_TEST_RECURSION_TESTS_ 1
 
@@ -86,7 +85,6 @@ V.    HYLO
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -99,7 +97,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -110,7 +107,6 @@ namespace dt = ::djinterp::test;
 struct DNotRecursive
 {
 };
-
 
 // - base functor: nat_f<X> = 1 + X ---------------------------------------
 
@@ -151,7 +147,6 @@ nat_f<_X> nat_succ(
     _n.succ    = _x;
     return _n;
 }
-
 
 // - base functor: list_f<X> = 1 + Int * X --------------------------------
 
@@ -196,7 +191,6 @@ list_f<_X> list_cons(
     _l.tail   = _tail;
     return _l;
 }
-
 
 // - base functor: tree_f<X> = Int | X * X --------------------------------
 
@@ -248,7 +242,6 @@ tree_f<_X> tree_branch(
     return _t;
 }
 
-
 // - named algebra / coalgebra forms (for the callable-shape tests) -------
 //   cata / ana / hylo accept any callable; these let the tests confirm a free
 // function and a function object work, not only a lambda.
@@ -290,7 +283,6 @@ struct DNatSuccCo
         return (_n <= 0) ? nat_zero<int>() : nat_succ<int>(_n - 1);
     }
 };
-
 
 // - manual builders (direct In-nesting; no recursion scheme) -------------
 
@@ -354,7 +346,6 @@ DMu<tree_f> make_balanced_tree(
     DMu<tree_f> _sub = make_balanced_tree(_depth - 1);
     return make_branch(_sub, _sub);
 }
-
 
 // - manual verifiers (walk out() directly; no recursion scheme) ----------
 
@@ -422,8 +413,6 @@ int tree_height_manual(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MU                                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -434,7 +423,6 @@ bool tests_mu_out_returns_layer();
 bool tests_mu_layer_type();
 bool tests_mu_sharing();
 bool tests_mu_nested_navigation();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   TRAITS + DETECTION                                    ///
@@ -448,7 +436,6 @@ bool tests_traits_roundtrip();
 bool tests_is_recursive();
 bool tests_is_corecursive();
 bool tests_custom_carrier_registration();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  CATA                                                  ///
@@ -465,7 +452,6 @@ bool tests_cata_base_case();
 bool tests_cata_reflection_law();
 bool tests_cata_algebra_forms();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   ANA                                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -478,7 +464,6 @@ bool tests_ana_base_case();
 bool tests_ana_produces_structure();
 bool tests_ana_coalgebra_forms();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    HYLO                                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -490,7 +475,6 @@ bool tests_hylo_tree();
 bool tests_hylo_equals_cata_ana();
 bool tests_hylo_base_case();
 bool tests_hylo_forms();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -684,9 +668,7 @@ recursion_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             FIXTURE FUNCTOR + CARRIER INSTANCES  (djinterp scope)       ///
@@ -799,7 +781,6 @@ struct functor_traits<testing::tree_f<_X>, void>
     }
 };
 
-
 // recursive_traits<std::vector<int>>
 //   a native carrier folded as a list: project peels the front element as the
 // Cons payload and the remaining vector as the tail hole.
@@ -853,8 +834,6 @@ struct corecursive_traits<std::vector<int>, void>
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_RECURSION_TESTS_

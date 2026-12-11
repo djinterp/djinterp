@@ -343,8 +343,6 @@ private:
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // =============================================================================
 //  test function declarations
 // =============================================================================
@@ -402,7 +400,6 @@ bool tests_select_cursor_policy();
 
 // --- VIII. default policy aliases ---
 bool tests_default_policy_aliases();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -572,9 +569,7 @@ buffer_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_CONTAINER_BUFFER_

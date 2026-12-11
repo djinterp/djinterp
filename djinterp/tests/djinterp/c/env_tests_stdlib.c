@@ -184,7 +184,6 @@ bool d_tests_env_stdlib_c_standard_headers(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_stdlib_posix_headers
   Tests POSIX header availability macros.
@@ -283,7 +282,6 @@ bool d_tests_env_stdlib_posix_headers(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * STRING AND MEMORY FUNCTION TESTS
@@ -426,7 +424,6 @@ bool d_tests_env_stdlib_string_functions(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * FILE SYSTEM AND I/O TESTS
 ******************************************************************************/
@@ -533,7 +530,6 @@ bool d_tests_env_stdlib_file_io_features(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * TIME AND DATE TESTS
 ******************************************************************************/
@@ -625,7 +621,6 @@ bool d_tests_env_stdlib_time_features(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * MATH FEATURES TESTS
 ******************************************************************************/
@@ -716,7 +711,6 @@ bool d_tests_env_stdlib_math_features(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * NETWORK FEATURES TESTS
 ******************************************************************************/
@@ -798,7 +792,6 @@ bool d_tests_env_stdlib_network_features(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * PROCESS AND SYSTEM FEATURES TESTS
@@ -890,7 +883,6 @@ bool d_tests_env_stdlib_process_features(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * MEMORY MANAGEMENT FEATURES TESTS
 ******************************************************************************/
@@ -980,7 +972,6 @@ bool d_tests_env_stdlib_memory_features(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * SIMD AND HARDWARE INTRINSICS TESTS
@@ -1127,7 +1118,6 @@ bool d_tests_env_stdlib_simd_features(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * VLA AND SECURITY FEATURES TESTS
 ******************************************************************************/
@@ -1209,7 +1199,6 @@ bool d_tests_env_stdlib_vla_and_security(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * CONSISTENCY TESTS
@@ -1293,7 +1282,6 @@ bool d_tests_env_stdlib_consistency_check(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE TEST AGGREGATOR

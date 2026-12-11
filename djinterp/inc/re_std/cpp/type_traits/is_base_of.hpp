@@ -71,7 +71,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_BASE_OF
 
-
 namespace re_std
 {
 
@@ -156,8 +155,6 @@ RE_STD_CONSTEXPR bool is_base_of_v = is_base_of<Base, Derived>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_BASE_OF_HPP

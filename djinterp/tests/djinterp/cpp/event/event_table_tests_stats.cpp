@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_stats_struct_aggregate
 bool tests_stats_struct_aggregate()
 {
@@ -56,7 +55,6 @@ bool tests_stats_struct_aggregate()
     return ok;
 }
 
-
 // tests_stats_empty_table
 bool tests_stats_empty_table()
 {
@@ -79,7 +77,6 @@ bool tests_stats_empty_table()
 
     return ok;
 }
-
 
 // tests_stats_populated
 bool tests_stats_populated()
@@ -119,7 +116,6 @@ bool tests_stats_populated()
     return ok;
 }
 
-
 // tests_stats_after_clear
 bool tests_stats_after_clear()
 {
@@ -140,7 +136,6 @@ bool tests_stats_after_clear()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

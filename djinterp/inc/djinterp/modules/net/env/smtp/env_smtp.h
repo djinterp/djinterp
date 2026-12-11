@@ -71,7 +71,6 @@ TABLE OF CONTENTS
 // What a build can do beyond running a session over a connection it is
 // given, which every build can.
 
-
 // 1.1    Rolled-up capabilities
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -98,6 +97,5 @@ TABLE OF CONTENTS
 #ifndef D_ENV_SMTP_CAN_TLS
     #define D_ENV_SMTP_CAN_TLS D_ENV_SSL_AVAILABLE
 #endif  // D_ENV_SMTP_CAN_TLS
-
 
 #endif  // DJINTERP_ENV_NET_SMTP_ENV_SMTP_H

@@ -67,7 +67,6 @@
 //   constant: the bytes read from a module at a time.
 #define D_INTERNAL_DYNLOAD_CHUNK 16384u
 
-
 #if defined(_WIN32)
 
 /**

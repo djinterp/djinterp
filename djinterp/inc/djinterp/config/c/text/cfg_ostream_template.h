@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Templates
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -83,7 +82,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_OSTREAM_TEMPLATE_DEPTH
     #define D_CFG_OSTREAM_TEMPLATE_DEPTH 16
 #endif  // D_CFG_OSTREAM_TEMPLATE_DEPTH
-
 
 // 1.2    Text
 //------------------------------------------------------------------------------
@@ -120,7 +118,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
 #if ( ((D_CFG_OSTREAM_TEMPLATE_DEPTH + 0) < 1) ||                              \
@@ -138,6 +135,5 @@ TABLE OF CONTENTS
        D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE) )
     #error "D_CFG_OSTREAM_TEMPLATE_UTF8 must be _REPLACE or _REFUSE"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_OSTREAM_TEMPLATE_H

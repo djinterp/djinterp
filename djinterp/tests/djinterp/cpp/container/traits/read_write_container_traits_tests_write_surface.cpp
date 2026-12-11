@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I-b. The write surface
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // reachable on a NON-CONST instance.  Four of the five name value_type to
 // build their call; the clear probe does not, and that asymmetry is worth
 // knowing about - see tests_write_surface_value_type_asymmetry.
-
 
 /*
 tests_has_push_back_helper
@@ -457,7 +455,6 @@ bool tests_write_surface_std_types()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

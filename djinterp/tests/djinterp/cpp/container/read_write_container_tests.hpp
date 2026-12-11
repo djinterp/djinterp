@@ -102,7 +102,6 @@ VI.   ADAPTIVITY      (read_write_container_tests_adaptivity.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -117,7 +116,6 @@ NS_TESTING
 #ifdef DTEST_SPEC_MODE
 namespace dt = ::djinterp::test;
 #endif
-
 
 // read_write_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -161,13 +159,11 @@ bool read_write_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the wrapper lives in.
 namespace dj = ::djinterp;
-
 
 // rw_void_help
 //   type: maps any well-formed type list to void, the substrate every
@@ -226,7 +222,6 @@ D_RW_DETECT(rw_has_insert,
                                std::declval<typename _T::value_type>()));
 D_RW_DETECT(rw_has_erase,
     std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
-
 
 // rw_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -379,7 +374,6 @@ void rw_report_mismatch(
     return;
 }
 
-
 // rw_const_result
 //   trait: whether _T is a reference to const.
 template<typename _T>
@@ -393,7 +387,6 @@ template<typename _T>
 struct rw_const_pointee
     : std::is_const<typename std::remove_pointer<_T>::type>
 {};
-
 
 // rw_probe_type
 //   type: a value type with a two-argument constructor, so emplace_back can
@@ -418,7 +411,6 @@ struct rw_probe_type
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -476,7 +468,6 @@ bool tests_read_write_deque_and_string_surfaces();
 bool tests_read_write_is_the_unrestricted_sibling();
 bool tests_read_write_const_surface_is_constexpr();
 bool tests_read_write_detection_battery_is_sound();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -713,9 +704,7 @@ dt::DModuleSpec read_write_container_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_READ_WRITE_CONTAINER_TESTS_

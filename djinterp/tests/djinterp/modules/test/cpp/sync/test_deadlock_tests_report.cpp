@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_dreport_event_kind_values()
 {
     D_HD_CHECK(static_cast<int>(dt::DDeadlockEventKind::timeout)       == 0);
@@ -168,7 +167,6 @@ bool tests_dreport_to_test_object_custom_name()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -606,7 +606,6 @@ bool d_tests_dstring_trim_chars(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * II. NON-MODIFYING TRIMMING TESTS (RETURN NEW STRING)
  *****************************************************************************/
@@ -1024,7 +1023,6 @@ bool d_tests_dstring_trimmed_right(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * TRIM ALL - AGGREGATE RUNNER

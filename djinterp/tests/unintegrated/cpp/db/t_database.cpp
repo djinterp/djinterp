@@ -536,7 +536,6 @@ void d_tests_database_names(void)
     return;
 }
 
-
 // pool_counts
 //   struct: what the stand-in connections of one pool were asked, and how
 // they answer.

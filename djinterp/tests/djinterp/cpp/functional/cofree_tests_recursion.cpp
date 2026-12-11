@@ -39,7 +39,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  DEnvLayer AND ITS FUNCTOR                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -157,7 +156,6 @@ bool tests_env_layer_map_result_type()
         ::djinterp::DEnvLayer< int, opt, std::string > >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   RECURSION REGISTRATION                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -270,7 +268,6 @@ bool tests_project_leaf()
     return ( (peeled.ann == 5) &&
              (!peeled.layer.has) );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.  ANNOTATED FOLD                                       ///
@@ -404,7 +401,6 @@ bool tests_annotated_cata_result_type()
         std::string >::value;
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -419,7 +415,6 @@ bool tests_is_recursive_v_cofree()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -439,7 +434,6 @@ bool tests_recursive_concept_cofree()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -570,7 +564,6 @@ dt::DBlockSpec cofree_recursion_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

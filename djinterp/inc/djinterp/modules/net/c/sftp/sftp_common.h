@@ -113,13 +113,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_common.c.
@@ -129,7 +129,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-
 
 // 1.1    Protocol limits
 //------------------------------------------------------------------------------
@@ -150,7 +149,6 @@ D_EXTERN_C_BEGIN
 // D_SFTP_HANDLE_MAX
 //   constant: the longest handle a server may return (draft 02, section 6.2).
 #define D_SFTP_HANDLE_MAX 256u
-
 
 // 1.2    Transfer sizes
 //------------------------------------------------------------------------------
@@ -173,7 +171,6 @@ D_EXTERN_C_BEGIN
 //   constant: bytes kept of a status message, its terminator included: 256,
 // unless D_CFG_SFTP_MESSAGE_SIZE says otherwise.
 #define D_SFTP_MESSAGE_SIZE ((uint32_t)D_INTERNAL_SFTP_MESSAGE_SIZE)
-
 
 // 1.3    Attribute flags
 //------------------------------------------------------------------------------
@@ -210,7 +207,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Protocol vocabulary
 //------------------------------------------------------------------------------
@@ -294,7 +290,6 @@ enum dj_sftp_extension
     D_SFTP_EXT_EXPAND_PATH  = 0x0080   // expand-path@openssh.com
 };
 
-
 // 2.2    Errors
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -321,7 +316,6 @@ enum dj_sftp_error
     D_SFTP_ERROR_STATE             = 0x105,  // not open, or already open
     D_SFTP_ERROR_MESSAGE_TOO_LARGE = 0x106   // beyond a packet or buffer
 };
-
 
 // 2.3    Records
 //------------------------------------------------------------------------------
@@ -374,7 +368,6 @@ struct dj_sftp_limits
     uint64_t open_handles;   // most handles open at once
 };
 
-
 // 2.4    Packets
 //------------------------------------------------------------------------------
 // 2.4.1
@@ -403,7 +396,6 @@ struct dj_sftp_packet
 //==============================================================================
 // 3.  ERRORS
 //==============================================================================
-
 
 // 3.1    Error operations
 //------------------------------------------------------------------------------
@@ -441,7 +433,6 @@ d_sftp_error_from_net(
 //==============================================================================
 // 4.  ATTRIBUTES
 //==============================================================================
-
 
 // 4.1    Encoding
 //------------------------------------------------------------------------------
@@ -504,7 +495,6 @@ d_sftp_attributes_is_symlink(
 //==============================================================================
 // 5.  PACKETS
 //==============================================================================
-
 
 // 5.1    Building
 //------------------------------------------------------------------------------
@@ -583,7 +573,6 @@ d_sftp_packet_parse(
 //==============================================================================
 // 6.  RESPONSES
 //==============================================================================
-
 
 // 6.1    Replies
 //------------------------------------------------------------------------------
@@ -687,9 +676,7 @@ d_sftp_read_limits(
     struct dj_sftp_limits* _out
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "sftp_common.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

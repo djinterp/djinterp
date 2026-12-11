@@ -27,7 +27,6 @@ NS_TESTING
 
 using namespace byte_size_test_types;
 
-
 // =========================================================================
 // I.   EXACT sizeof
 // =========================================================================
@@ -60,7 +59,6 @@ static_assert(static_byte_size<std::array<int, 100>>::value
 static_assert(static_byte_size<inline_bag<int, 8>>::value == sizeof(inline_bag<int, 8>),
               "static: inline_bag object size");
 
-
 // =========================================================================
 // II.  clean_t STRIPPING
 // =========================================================================
@@ -74,7 +72,6 @@ static_assert(static_byte_size<volatile std::array<int, 4>>::value == sizeof(std
 static_assert(static_byte_size<const volatile int&>::value == sizeof(int),
               "static: cv-ref scalar strips to bare size");
 
-
 // =========================================================================
 // III. static_byte_size_v  (gated)
 // =========================================================================
@@ -87,7 +84,6 @@ static_assert(static_byte_size<const volatile int&>::value == sizeof(int),
     static_assert(static_byte_size_v<const std::string&> == sizeof(std::string),
                   "static_v: clean_t stripping under the alias");
 #endif
-
 
 // =========================================================================
 // IV.  RUN-TIME MIRRORS
@@ -134,7 +130,6 @@ bool tests_byte_size_static_v()
     return true;   // no variable templates in this mode; nothing to check
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

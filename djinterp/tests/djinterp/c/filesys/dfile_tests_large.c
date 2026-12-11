@@ -90,7 +90,6 @@ bool d_tests_dfile_fseeko(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_ftello
   Tests d_file_tell_stream for 64-bit position reporting.
@@ -153,7 +152,6 @@ bool d_tests_dfile_ftello(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_ftruncate
@@ -235,7 +233,6 @@ bool d_tests_dfile_ftruncate(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_ftruncate_stream
   Tests d_file_truncate_stream for stream-based file truncation.
@@ -293,7 +290,6 @@ bool d_tests_dfile_ftruncate_stream(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_large_file_support_all

@@ -24,9 +24,9 @@
 #include <cstring>  // std::memset
 #include <string>   // std::string
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_opt_defaults_numbering_timing
 //   numbering on, ordinal style, timing off, automatic unit.
@@ -266,7 +266,6 @@ bool tests_opt_keyed_access()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

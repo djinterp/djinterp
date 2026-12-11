@@ -26,7 +26,6 @@
 // too.)
 #include "../../../../inc/djinterp/cpp/sync/rcu.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -236,8 +235,6 @@ bool tests_read_lock_is_available_from_cpp11()
 
     return moves_but_never_copies;
 }
-
-
 
 NS_END  // testing
 NS_END  // djinterp

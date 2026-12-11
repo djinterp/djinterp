@@ -46,7 +46,6 @@ d_tests_xml_vocabulary_block(
     return;
 }
 
-
 /*
 d_tests_xml_dialect_block
   The block for xml_dialect.hpp, C++14 and up.
@@ -73,7 +72,6 @@ d_tests_xml_dialect_block(
 
     return;
 }
-
 
 /*
 d_tests_xml_tree_block
@@ -113,7 +111,6 @@ d_tests_xml_tree_block(
 
     return;
 }
-
 
 /*
 d_tests_xml_all

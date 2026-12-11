@@ -62,13 +62,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
 // the header compiles to nothing (the owner's ruling of 2026.10.03 on round 3's
 // question 1, (a)).
 #if RE_STD_HAS_INT64
-
 
 //   C linkage for everything below, so a C++ translation unit can consume this
 // header and link against the C archive. Both spellings expand to nothing
@@ -79,7 +79,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  FORMATTED INPUT
 //==============================================================================
-
 
 // 1.1    The scanf family
 //------------------------------------------------------------------------------
@@ -221,7 +220,6 @@ d_fscanf_s(
 // 2.  FORMATTED OUTPUT
 //==============================================================================
 
-
 // 2.1    The printf family
 //------------------------------------------------------------------------------
 /**
@@ -308,7 +306,6 @@ d_vsnprintf(
 // 3.  CHARACTER AND STRING I/O
 //==============================================================================
 
-
 // 3.1    Line and string I/O
 //------------------------------------------------------------------------------
 /**
@@ -362,7 +359,6 @@ d_fgets(
 // 4.  ERROR HANDLING
 //==============================================================================
 
-
 // 4.1    Stream error state
 //------------------------------------------------------------------------------
 /**
@@ -409,9 +405,7 @@ d_clearerr(
     FILE* _stream
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

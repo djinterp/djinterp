@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_string_instance
   Exercises the std::string instance (concatenation, identity "").
@@ -59,7 +58,6 @@ bool tests_string_instance()
 
     return ok;
 }
-
 
 /*
 tests_vector_instance
@@ -111,7 +109,6 @@ bool tests_vector_instance()
     return ok;
 }
 
-
 /*
 tests_sum_instance
   Exercises the sum<T> instance (addition, identity 0).
@@ -160,7 +157,6 @@ bool tests_sum_instance()
 
     return ok;
 }
-
 
 /*
 tests_product_instance
@@ -214,7 +210,6 @@ bool tests_product_instance()
     return ok;
 }
 
-
 /*
 tests_all_instance
   Exercises the all instance (logical AND, identity true).
@@ -256,7 +251,6 @@ bool tests_all_instance()
     return ok;
 }
 
-
 /*
 tests_any_instance
   Exercises the any instance (logical OR, identity false).
@@ -297,7 +291,6 @@ bool tests_any_instance()
 
     return ok;
 }
-
 
 /*
 tests_min_instance
@@ -352,7 +345,6 @@ bool tests_min_instance()
     return ok;
 }
 
-
 /*
 tests_max_instance
   Exercises the max<T> instance (maximum, identity numeric_limits::lowest()).
@@ -405,7 +397,6 @@ bool tests_max_instance()
 
     return ok;
 }
-
 
 /*
 tests_instance_is_specialized
@@ -462,7 +453,6 @@ bool tests_instance_is_specialized()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

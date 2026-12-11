@@ -31,11 +31,11 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX, int64_t
 
-
 // as its header: below the 64-bit floor there is nothing to define
 #if defined(INT64_MAX)
 
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -95,6 +95,7 @@ bool d_internal_postgres_upkeep_ok(
                           (d_internal_postgres_name_ok(_table)) )
                       : (!_schema) );
 }
+
 
 //==============================================================================
 // 1.  MAINTENANCE
@@ -298,6 +299,7 @@ int d_postgres_database_size(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

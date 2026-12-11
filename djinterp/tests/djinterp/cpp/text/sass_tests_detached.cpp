@@ -24,8 +24,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/css/sass/sass_template.hpp"  // tree
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // sass_backend, sass_sheet, sass_rule, sass_new, sass_css_new
 //   the default backend, its stylesheet and rule facades, the factories'
@@ -56,7 +56,6 @@ struct d_tests_sass_adopts<Parent,
                                         std::declval<Child>()))>
 :   public std::true_type
 {};
-
 
 /*
 d_tests_sass_detached_factories
@@ -90,7 +89,6 @@ d_tests_sass_detached_factories(void)
 
     return;
 }
-
 
 /*
 d_tests_sass_detached_adopt

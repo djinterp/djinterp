@@ -33,7 +33,6 @@
 #include "../type_utility.hpp"  // clean_t
 #include "../../sync/lock_policy.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -42,7 +41,6 @@ NS_DJINTERP
 // ==========================================================================
 //  THE POLICY CONTRACT
 // ==========================================================================
-
 
 // LockPolicy
 // concept: a well-formed lock policy: it names its mutex_type, read_lock_type
@@ -57,7 +55,6 @@ concept LockPolicy =
         typename clean_t<Type>::write_lock_type;
     };
 
-
 // SharedLockPolicy
 // concept: a policy that permits concurrent readers - is_shared. A
 // reader/writer lock, as against a plain exclusive one.
@@ -65,14 +62,12 @@ template<typename Type>
 concept SharedLockPolicy =
     LockPolicy<Type> && clean_t<Type>::is_shared;
 
-
 // TimedLockPolicy
 // concept: a policy whose acquisition can time out - is_timed. The only kind a
 // caller can wait on with a bound.
 template<typename Type>
 concept TimedLockPolicy =
     LockPolicy<Type> && clean_t<Type>::is_timed;
-
 
 // SynchronizingLockPolicy
 // concept: a policy that actually synchronises - is_threadsafe. The null
@@ -84,8 +79,6 @@ concept SynchronizingLockPolicy =
 
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 #endif  // DJINTERP_META_CONCEPTS_LOCK_POLICY_CONCEPTS_HPP

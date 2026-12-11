@@ -66,9 +66,9 @@ TABLE OF CONTENTS
 // make_index_sequence
 #include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 
-
 NS_DJINTERP
 NS_MATH
+
 
 //==============================================================================
 // 1.  SAMPLING
@@ -147,7 +147,6 @@ sample_over(const Expr& _e)
 
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

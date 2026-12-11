@@ -311,7 +311,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DSiblingRange
 //   class: lightweight forward range over an LCRS sibling chain. Holds a
 // single node pointer and exposes begin/end/empty. Returned by
@@ -372,7 +371,6 @@ public:
 private:
     NodeType* m_first;
 };
-
 
 // =========================================================================
 // II.  N-ARY TREE
@@ -511,7 +509,6 @@ public:
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
     // -----------------------------------------------------------------
     // 2.  iterators
     // -----------------------------------------------------------------
@@ -548,13 +545,11 @@ public:
     using sibling_range_type       = DSiblingRange<node_type>;
     using const_sibling_range_type = DSiblingRange<const node_type>;
 
-
     // -----------------------------------------------------------------
     // constructors - forward to base
     // -----------------------------------------------------------------
 
     using base::base;
-
 
     // -----------------------------------------------------------------
     // move semantics
@@ -596,7 +591,6 @@ public:
         return *this;
     }
 
-
     // -----------------------------------------------------------------
     // copy semantics - explicitly deleted
     // -----------------------------------------------------------------
@@ -610,7 +604,6 @@ public:
     DNaryTree(const DNaryTree&)            = delete;
     DNaryTree& operator=(const DNaryTree&) = delete;
 
-
     // -----------------------------------------------------------------
     // destructor - sweeps the entire owned graph
     // -----------------------------------------------------------------
@@ -618,7 +611,6 @@ public:
     {
         destroy_all();
     }
-
 
     // -----------------------------------------------------------------
     // 3.  topology
@@ -684,7 +676,6 @@ public:
                 ? base::entry_point()->first_child()
                 : nullptr);
     }
-
 
     // -----------------------------------------------------------------
     // 4.  measure: LEVEL is not DEPTH
@@ -770,7 +761,6 @@ public:
     {
         return static_cast<depth_type>(level(_node));
     }
-
 
     // -----------------------------------------------------------------
     // 5.  ADDRESSABILITY
@@ -1067,7 +1057,6 @@ public:
         return true;
     }
 
-
     // -----------------------------------------------------------------
     // 6.  iteration
     // -----------------------------------------------------------------
@@ -1254,7 +1243,6 @@ public:
         return const_cursor(base::entry_point());
     }
 
-
     // -----------------------------------------------------------------
     // capacity
     // -----------------------------------------------------------------
@@ -1287,7 +1275,6 @@ public:
 
         return n;
     }
-
 
     // -----------------------------------------------------------------
     // mutation: child insertion (O(1) - axis-aligned)
@@ -1331,7 +1318,6 @@ public:
         return n;
     }
 
-
     // -----------------------------------------------------------------
     // mutation: sibling insertion (O(1) - axis-aligned)
     // -----------------------------------------------------------------
@@ -1374,7 +1360,6 @@ public:
 
         return n;
     }
-
 
     // -----------------------------------------------------------------
     // mutation: structural moves
@@ -1473,7 +1458,6 @@ public:
         return true;
     }
 
-
     // -----------------------------------------------------------------
     // bulk operations
     // -----------------------------------------------------------------
@@ -1488,8 +1472,6 @@ public:
 
         return;
     }
-
-
 
     // -----------------------------------------------------------------
     // 8.  FILTERABILITY
@@ -1733,7 +1715,6 @@ public:
         return n;
     }
 
-
     // -----------------------------------------------------------------
     // 9.  TRANSFORMABILITY
     // -----------------------------------------------------------------
@@ -1859,7 +1840,6 @@ public:
 
         return true;
     }
-
 
     // -----------------------------------------------------------------
     // 10. SEQUENCE BRIDGE
@@ -2106,7 +2086,6 @@ private:
 
         return;
     }
-
 
     // -----------------------------------------------------------------
     // link helpers (private; preserve all five LCRS pointers)
@@ -2517,7 +2496,6 @@ template<typename ValueType,
          typename... Options>
 using nary_tree = DNaryTree<ValueType, Allocator, LockPolicy, OwnershipPolicy, Options...>;
 
-
 // =========================================================================
 // III. CONVENIENCE ALIASES
 // =========================================================================
@@ -2561,7 +2539,6 @@ using DNonOwningNaryTree = DNaryTree<ValueType,
                                        LockPolicy,
                                        DNonOwningPolicy,
                                        Options...>;
-
 
 NS_END  // djinterp
 

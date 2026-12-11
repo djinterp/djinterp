@@ -270,7 +270,6 @@ bool tests_select_growth_policy()
     return ok;
 }
 
-
 /*
 tests_select_cursor_policy
   Covers select_cursor_policy and its alias select_cursor_policy_t.
@@ -386,7 +385,6 @@ bool tests_select_cursor_policy()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -104,7 +104,6 @@ NS_DJINTERP
 // 1.  THE STORAGE KINDS
 //==============================================================================
 
-
 // DStorageKind
 //   enum: the storage discipline a strategy declares.
 //   A container reads this to decide what it may do - whether it can grow,
@@ -126,7 +125,6 @@ enum class DStorageKind
     // not a recognizable strategy
     unknown
 };
-
 
 NS_INTERNAL
 
@@ -317,7 +315,6 @@ struct has_extent<
 //==============================================================================
 // 3.  CLASSIFICATION
 //==============================================================================
-
 
 // 3.1    The contract and the element
 //------------------------------------------------------------------------------
@@ -605,7 +602,6 @@ concept growable_strategy_c = (memory_strategy_c<Type> &&
                                is_growable_strategy<Type>::value);
 
 #endif  // concepts
-
 
 NS_END  // djinterp
 

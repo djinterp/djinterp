@@ -31,7 +31,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_RTTI
 
     // std
@@ -48,7 +47,6 @@ D* get_deleter(const shared_ptr<T>& _p) RE_STD_NOEXCEPT
 {
     return static_cast<D*>(_p._sp_internal_get_deleter(typeid(D)));
 }
-
 
 }  // re_std
 #endif  // C++11+ && typeinfo

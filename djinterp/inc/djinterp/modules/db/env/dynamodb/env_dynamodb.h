@@ -155,7 +155,6 @@ TABLE OF CONTENTS
 // with no C client. Detection below is gated on
 // D_ENV_DYNAMODB_HEADER_INCLUDED.
 
-
 // 1.1    Vendor headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -241,7 +240,6 @@ TABLE OF CONTENTS
 // 2.  VERSION ENCODING
 //==============================================================================
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -275,7 +273,6 @@ TABLE OF CONTENTS
 // The AWS SDK for C++ exposes its version via AWS_SDK_VERSION_MAJOR /
 // _MINOR / _PATCH (declared in aws/core/VersionConfig.h). This is the only
 // software version DynamoDB detection can observe at compile time.
-
 
 // 3.1    Detected SDK
 //------------------------------------------------------------------------------
@@ -334,7 +331,6 @@ TABLE OF CONTENTS
     ( (D_ENV_DDB_SDK_DETECTED) ||                                              \
       (D_CFG_IS_ON(D_CFG_ENV_USING_DYNAMODB)) )
 
-
 // sections 4 to 17 exist only when D_ENV_DDB_DETECTED is 1; see 3.1.3
 #if D_ENV_DDB_DETECTED
 
@@ -342,7 +338,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  SDK VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 4.1    SDK comparisons
 //------------------------------------------------------------------------------
@@ -370,7 +365,6 @@ TABLE OF CONTENTS
 // cfg_env_dynamodb.h). These convenience macros expose it as boolean
 // flags. Several capability flags below differ between CLOUD and LOCAL.
 
-
 // 5.1    Target flags
 //------------------------------------------------------------------------------
     // 5.1.1
@@ -396,7 +390,6 @@ TABLE OF CONTENTS
 // capabilities read 0. Each opt-out resolves here to a 0 or 1 constant, so
 // that no capability macro below expands to a `defined` operator, which is
 // undefined behaviour inside an #if.
-
 
 // 6.1    Cloud opt-outs
 //------------------------------------------------------------------------------
@@ -505,7 +498,6 @@ TABLE OF CONTENTS
 // 7.  SDK CLIENT FEATURES
 //==============================================================================
 
-
 // 7.1    SDK client features
 //------------------------------------------------------------------------------
     // 7.1.1
@@ -538,7 +530,6 @@ TABLE OF CONTENTS
 // The DynamoDB data model is service-intrinsic and present on every
 // target (cloud and local). These flags are gated only on detection.
 
-
 // 8.1    Data model
 //------------------------------------------------------------------------------
     // D_ENV_DDB_HAS_PARTITION_KEY / SORT_KEY
@@ -563,7 +554,6 @@ TABLE OF CONTENTS
 // 9.  INDEXING
 //==============================================================================
 
-
 // 9.1    Indexes
 //------------------------------------------------------------------------------
     // 9.1.1
@@ -585,7 +575,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // These are cloud-only operational features; DynamoDB Local ignores
 // capacity settings entirely.
-
 
 // 10.1   Capacity and scaling
 //------------------------------------------------------------------------------
@@ -624,7 +613,6 @@ TABLE OF CONTENTS
 // These are protocol/API features available wherever the service (or its
 // local emulation) responds. Gated on detection, with opt-out for unusual
 // constrained environments.
-
 
 // 11.1   Requests and queries
 //------------------------------------------------------------------------------
@@ -683,7 +671,6 @@ TABLE OF CONTENTS
 // 12. STREAMS AND CHANGE DATA
 //==============================================================================
 
-
 // 12.1   Streams and change data
 //------------------------------------------------------------------------------
     // 12.1.1
@@ -707,7 +694,6 @@ TABLE OF CONTENTS
 // 13. REPLICATION, BACKUP, AND LIFECYCLE
 //==============================================================================
 // These are cloud-only managed features with no local emulation.
-
 
 // 13.1   Replication, backup and lifecycle
 //------------------------------------------------------------------------------
@@ -759,7 +745,6 @@ TABLE OF CONTENTS
 // 14. CACHING (DAX)
 //==============================================================================
 
-
 // 14.1   Caching
 //------------------------------------------------------------------------------
     // 14.1.1
@@ -774,7 +759,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 15. SECURITY
 //==============================================================================
-
 
 // 15.1   Security
 //------------------------------------------------------------------------------
@@ -824,7 +808,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 16. COMPOSITE CHECKS
 //==============================================================================
-
 
 // 16.1   Composite checks
 //------------------------------------------------------------------------------
@@ -887,7 +870,6 @@ TABLE OF CONTENTS
 // names in terms of that model. DynamoDB has no server version, so the public
 // version is the AWS SDK for C++'s, and D_ENV_DYNAMODB_API_VERSION carries the
 // wire API date, a fixed service constant.
-
 
 // 17.1   Consumer vocabulary
 //------------------------------------------------------------------------------
@@ -963,7 +945,6 @@ TABLE OF CONTENTS
 
     #endif  // D_ENV_DYNAMODB_DETECTED (compatibility layer)
 
-
 #else  // !D_ENV_DDB_DETECTED
 
     #ifndef D_ENV_DYNAMODB_DETECTED
@@ -971,6 +952,5 @@ TABLE OF CONTENTS
     #endif  // D_ENV_DYNAMODB_DETECTED
 
 #endif  // D_ENV_DDB_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_DYNAMODB_ENV_DYNAMODB_H

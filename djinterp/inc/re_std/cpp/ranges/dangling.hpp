@@ -80,8 +80,6 @@ public:
 #endif
 };
 
-
 }  // re_std
-
 
 #endif  // RE_STD_RANGES_DANGLING_HPP

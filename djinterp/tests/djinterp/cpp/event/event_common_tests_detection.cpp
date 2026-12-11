@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_has_payload_type
 bool tests_has_payload_type()
 {
@@ -46,7 +45,6 @@ bool tests_has_payload_type()
     return ok;
 }
 
-
 // tests_has_args_type
 bool tests_has_args_type()
 {
@@ -68,7 +66,6 @@ bool tests_has_args_type()
     return ok;
 }
 
-
 // tests_has_event_payload
 bool tests_has_event_payload()
 {
@@ -85,7 +82,6 @@ bool tests_has_event_payload()
 
     return ok;
 }
-
 
 // tests_event_payload_select
 bool tests_event_payload_select()
@@ -127,7 +123,6 @@ bool tests_event_payload_select()
     return ok;
 }
 
-
 // tests_has_event_name
 bool tests_has_event_name()
 {
@@ -148,7 +143,6 @@ bool tests_has_event_name()
     return ok;
 }
 
-
 // tests_is_tuple
 bool tests_is_tuple()
 {
@@ -165,7 +159,6 @@ bool tests_is_tuple()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

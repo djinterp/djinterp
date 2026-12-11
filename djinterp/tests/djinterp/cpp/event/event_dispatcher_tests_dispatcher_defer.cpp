@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_dispatcher_queue_pending
 bool tests_dispatcher_queue_pending()
 {
@@ -42,7 +41,6 @@ bool tests_dispatcher_queue_pending()
 
     return ok;
 }
-
 
 // tests_dispatcher_process_dispatches
 bool tests_dispatcher_process_dispatches()
@@ -64,7 +62,6 @@ bool tests_dispatcher_process_dispatches()
     return ok;
 }
 
-
 // tests_dispatcher_queue_then_bind_then_process
 bool tests_dispatcher_queue_then_bind_then_process()
 {
@@ -84,7 +81,6 @@ bool tests_dispatcher_queue_then_bind_then_process()
 
     return ok;
 }
-
 
 // tests_dispatcher_process_partial_and_all
 bool tests_dispatcher_process_partial_and_all()
@@ -114,7 +110,6 @@ bool tests_dispatcher_process_partial_and_all()
     return ok;
 }
 
-
 // tests_dispatcher_fire_vs_queue
 bool tests_dispatcher_fire_vs_queue()
 {
@@ -137,7 +132,6 @@ bool tests_dispatcher_fire_vs_queue()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

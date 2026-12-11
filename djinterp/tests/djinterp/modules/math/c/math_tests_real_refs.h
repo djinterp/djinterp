@@ -26,7 +26,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_REAL_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_REAL_REFS_H 1
 
-
 // dj_tests_real_ref
 //   struct: a point x = m 2^e and the exact value as text.
 struct dj_tests_real_ref
@@ -4707,6 +4706,5 @@ static const struct dj_tests_real_wide g_wide_exp[] =
       "1.00000061437997776953822504525840988287707973",
       "0.0177" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_REAL_REFS_H

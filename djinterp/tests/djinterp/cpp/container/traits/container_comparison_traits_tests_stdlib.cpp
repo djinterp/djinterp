@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_stdlib_content_rungs
   Where the standard library sits on the content hierarchy.
@@ -308,7 +307,6 @@ bool tests_stdlib_refinement()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

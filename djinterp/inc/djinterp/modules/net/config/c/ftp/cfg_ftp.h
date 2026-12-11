@@ -73,7 +73,6 @@ TABLE OF CONTENTS
 // every buffer large enough for the protocol and small enough that the
 // transfer chunks, which live on the stack, stay modest.
 
-
 // 1.1    Control connection
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -137,7 +136,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What ftp_client.h reads. Nothing outside this file resolves them.
 
-
 // 2.1    Read by the module
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -159,6 +157,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_FTP_CHUNK_SIZE
 //   resolved: the transfer chunk, in bytes.
 #define D_INTERNAL_FTP_CHUNK_SIZE D_CFG_NORM(D_CFG_FTP_CHUNK_SIZE)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_FTP_CFG_FTP_H

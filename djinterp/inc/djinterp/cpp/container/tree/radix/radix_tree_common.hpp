@@ -195,7 +195,6 @@ TABLE OF CONTENTS
 // There is nothing left for it to gate.
 #define D_RADIX_HAVE_TEXT_KEYS 1
 
-
 NS_DJINTERP
 
 
@@ -245,7 +244,6 @@ struct is_text_key
 
 #endif  // D_RADIX_HAVE_TEXT_KEYS
 
-
 // is_binary_key
 //   trait: a key the BINARY tree can descend - an integral or pointer scalar,
 // whose bit pattern is the label word and whose next bit is the child slot.
@@ -262,7 +260,6 @@ struct is_binary_key
             std::is_trivially_copyable<Type>::value )>
 {};
 
-
 // ---------------------------------------------------------------------------
 //  SFINAE guards
 // ---------------------------------------------------------------------------
@@ -278,7 +275,6 @@ using enable_if_text_key =
 template<typename Type>
 using enable_if_binary_key =
     typename std::enable_if<is_binary_key<Type>::value>::type;
-
 
 // ---------------------------------------------------------------------------
 //  key_bits_t  - the bit carrier
@@ -362,7 +358,6 @@ key_bits(
     return internal::key_bits_impl(
         _key, typename std::is_pointer<Key>::type());
 }
-
 
 // ---------------------------------------------------------------------------
 //  key_bit_width
@@ -582,7 +577,6 @@ struct is_radix_tree_base
             has_radix_value<Type>::value )>
 {};
 
-
 // ---------------------------------------------------------------------------
 //  _v shorthands
 // ---------------------------------------------------------------------------
@@ -664,7 +658,6 @@ D_STATIC_CONSTEXPR DContainerStructure radix_axis_structure =
 D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
     DContainerMultiplicity::unique;
 
-
 // ---------------------------------------------------------------------------
 //  DContainerOption  (bridge - retained, deprecated)
 // ---------------------------------------------------------------------------
@@ -701,7 +694,6 @@ enum class DContainerOption : unsigned
 
 // old name, until 0.9.0-rc.1
 using container_option = DContainerOption;
-
 
 // --- bitwise operators ---
 
@@ -765,7 +757,6 @@ DContainerOption& operator&=(
     return _lhs;
 }
 
-
 // --- axis masks ---
 //   These were object-like MACROS (D_CONTAINER_OPTION_*_MASK), which do not
 // respect scope and cannot be qualified. They are constants now.
@@ -793,7 +784,6 @@ D_STATIC_CONSTEXPR DContainerOption container_option_storage_mask =
     (::djinterp::container_option_ordering_mask)
 #define D_CONTAINER_OPTION_STORAGE_MASK \
     (::djinterp::container_option_storage_mask)
-
 
 // --- axis extraction ---
 
@@ -829,7 +819,6 @@ bool container_option_has(
 {
     return ((_flags & _bit) == _bit);
 }
-
 
 // --- axis validation ---
 
@@ -896,7 +885,6 @@ DContainerOption radix_tree_option_resolve(
                                    : DContainerOption::dynamic_size )
               : container_option_storage(_flags) ) );
 }
-
 
 // --- the bridge to the framework's axes ---
 
@@ -1198,7 +1186,6 @@ D_STATIC_CONSTEXPR std::size_t radix_binary_branches = 2u;
 
 #define D_RADIX_ALPHA_SIZE        (::djinterp::radix_alpha_size)
 #define D_RADIX_BINARY_BRANCHES   (::djinterp::radix_binary_branches)
-
 
 NS_END  // djinterp
 

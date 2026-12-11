@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 monad_tests_operations
   Exercises monad.hpp Section II core operations.
@@ -273,7 +272,6 @@ bool monad_tests_operations()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

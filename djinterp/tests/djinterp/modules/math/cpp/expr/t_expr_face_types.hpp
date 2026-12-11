@@ -18,7 +18,6 @@
 
 #include "./t_expr_face_helpers.hpp"    // the part before
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -139,7 +138,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 4.  TOKENS
@@ -328,7 +326,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 5.  OPERATORS
@@ -612,7 +609,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 6.  ATOMS AND TERMS
     //==========================================================================
@@ -862,7 +858,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 7.  TABLES
@@ -1240,6 +1235,5 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_TYPES_HPP

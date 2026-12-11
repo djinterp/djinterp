@@ -52,7 +52,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -67,7 +66,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -261,13 +259,11 @@ void merge_sort_keyed_ordered_ascending(
     return;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // traits - merge_sort_traits
 bool tests_merge_sort_traits_values();
@@ -299,8 +295,6 @@ bool tests_merge_sort_entry_default();
 bool tests_merge_sort_entry_ordered();
 bool tests_merge_sort_entry_stability();
 bool tests_merge_sort_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -505,6 +499,5 @@ dt::DModuleSpec merge_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_MERGE_SORT_TESTS_

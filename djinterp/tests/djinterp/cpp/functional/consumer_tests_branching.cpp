@@ -23,8 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // counting_predicate
@@ -54,7 +52,6 @@ namespace {
     };
 
 }  // namespace
-
 
 /*
 consumer_tests_branching
@@ -241,7 +238,6 @@ bool consumer_tests_branching()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -125,7 +125,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the
                                                // type-erased memento
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
     #include <functional>  // std::reference_wrapper, std::cref
@@ -180,8 +179,8 @@ TABLE OF CONTENTS
     #define D_MEMENTO_DEFAULT_HISTORY_CAPACITY 64
 #endif
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 2.  CAPABILITY TRAITS
@@ -478,7 +477,6 @@ struct DDeepCopySnapshot
 // old name, until 0.9.0-rc.1
 using deep_copy_snapshot = DDeepCopySnapshot;
 
-
 // 3.2    clone_snapshot
 //------------------------------------------------------------------------------
 
@@ -529,7 +527,6 @@ struct DCloneSnapshot
 
 // old name, until 0.9.0-rc.1
 using clone_snapshot = DCloneSnapshot;
-
 
 // 3.3    serialized_snapshot
 //------------------------------------------------------------------------------
@@ -583,7 +580,6 @@ struct DSerializedSnapshot
 
 // old name, until 0.9.0-rc.1
 using serialized_snapshot = DSerializedSnapshot;
-
 
 // 3.4    delta_snapshot
 //------------------------------------------------------------------------------
@@ -727,7 +723,6 @@ struct DDeltaSnapshot
 
 // old name, until 0.9.0-rc.1
 using delta_snapshot = DDeltaSnapshot;
-
 
 // 3.5    external_snapshot
 //------------------------------------------------------------------------------
@@ -1028,7 +1023,6 @@ struct DMementoMetadata
 // old name, until 0.9.0-rc.1
 using memento_metadata = DMementoMetadata;
 
-
 // 5.2    memento
 //------------------------------------------------------------------------------
 
@@ -1070,7 +1064,6 @@ struct DMemento
 // old name, until 0.9.0-rc.1
 template<typename Snapshot>
 using memento = DMemento<Snapshot>;
-
 
 // 5.3    memento_originator (CRTP)
 //------------------------------------------------------------------------------
@@ -1194,7 +1187,6 @@ private:
 template<typename Derived,
          typename SnapshotPolicy = DDeepCopySnapshot>
 using memento_originator = DMementoOriginator<Derived, SnapshotPolicy>;
-
 
 // 5.4    memento_caretaker
 //------------------------------------------------------------------------------
@@ -2269,10 +2261,8 @@ constrained_checkpoint(
 
 #endif  // D_MEMENTO_HAS_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_MOMENTO_MEMENTO_HPP

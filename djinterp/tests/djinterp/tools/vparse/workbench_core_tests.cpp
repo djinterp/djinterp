@@ -50,7 +50,6 @@
                                                             // list_saved,
                                                             // load_request
 
-
 namespace
 {
 

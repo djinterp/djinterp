@@ -65,6 +65,7 @@ d_internal_counter_mutex_take(
                                       (COUNTER)->ready)                       \
       : NULL )
 
+
 //==============================================================================
 // 2.  THE TYPED FUNCTIONS
 //==============================================================================
@@ -685,6 +686,7 @@ d_internal_counter_mutex_take(
 
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DEFINE_UNBOUNDED)
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DEFINE_BOUNDED)
+
 
 //==============================================================================
 // 3.  THE TABLES

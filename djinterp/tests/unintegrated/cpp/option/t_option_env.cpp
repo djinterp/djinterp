@@ -45,7 +45,6 @@
 
 D_OPTION_ENV_DJIN_DECLARE(tcpp, D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES);
 
-
 // D_TESTS_OPTION_ENV_CHECK
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
@@ -492,7 +491,6 @@ void declared()
 }
 
 }  // namespace
-
 
 // main
 //   function: every group, then the count.

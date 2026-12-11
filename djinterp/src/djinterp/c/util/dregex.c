@@ -34,7 +34,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Instruction program
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -184,7 +183,6 @@ struct dj_internal_emitter
 // 2.  CHARACTER CLASSES
 //==============================================================================
 
-
 /*
 d_internal_class_set
   Sets the bit for one byte in a 32-byte class bitmap.
@@ -206,7 +204,6 @@ void d_internal_class_set(
     return;
 }
 
-
 /*
 d_internal_class_test
   Reports whether a byte is a member of a class bitmap.
@@ -227,7 +224,6 @@ bool d_internal_class_test(
 {
     return ((_bitmap[_byte >> 3] & (unsigned char)(1u << (_byte & 7u))) != 0);
 }
-
 
 /*
 d_internal_class_add_named
@@ -325,12 +321,10 @@ bool d_internal_class_add_named(
 // concatenation, then repetition, then atoms.  An error latches in the parser
 // status and every production unwinds without further consumption.
 
-
 static
 int d_internal_parse_alternation(
     struct dj_internal_parser* _parser
 );
-
 
 /*
 d_internal_node_new
@@ -393,7 +387,6 @@ d_internal_node_new(
     return (int)(_parser->node_count++);
 }
 
-
 /*
 d_internal_class_new
   Appends a zeroed 32-byte class bitmap to the parser's class pool.
@@ -446,7 +439,6 @@ int d_internal_class_new(
     return (int)(_parser->class_count++);
 }
 
-
 /*
 d_internal_peek
   Returns the byte at the cursor without consuming it.
@@ -469,7 +461,6 @@ int d_internal_peek(
 
     return (int)(unsigned char)_parser->pattern[_parser->position];
 }
-
 
 /*
 d_internal_parse_escape_byte
@@ -537,7 +528,6 @@ int d_internal_parse_escape_byte(
 
     return next;
 }
-
 
 /*
 d_internal_parse_bracket_sub
@@ -787,7 +777,6 @@ int d_internal_parse_bracket(
     return node;
 }
 
-
 /*
 d_internal_parse_interval
   Attempts to read a `{n,m}` interval at the cursor.
@@ -911,7 +900,6 @@ bool d_internal_parse_interval(
 
     return true;
 }
-
 
 /*
 d_internal_parse_group
@@ -1084,7 +1072,6 @@ int d_internal_parse_atom(
     }
 }
 
-
 /*
 d_internal_parse_repeat
   Parses an atom together with any repetition operators applied to it.
@@ -1164,7 +1151,6 @@ int d_internal_parse_repeat(
     return result;
 }
 
-
 /*
 d_internal_parse_concat
   Parses a sequence of repeated atoms up to `|`, `)` or end of pattern.
@@ -1230,7 +1216,6 @@ int d_internal_parse_concat(
     return result;
 }
 
-
 /*
 d_internal_parse_alternation
   Parses one or more concatenations separated by `|`.
@@ -1289,7 +1274,6 @@ int d_internal_parse_alternation(
 // Thompson construction.  Each node lowers to a contiguous block of
 // instructions whose entry point is the first address emitted, so control flow
 // needs only forward patching of SPLIT and JMP targets.
-
 
 /*
 d_internal_emit
@@ -1350,14 +1334,12 @@ d_internal_emit(
     return (int)(_emitter->count++);
 }
 
-
 static
 bool d_internal_compile_node(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _index
 );
-
 
 /*
 d_internal_compile_copies
@@ -1743,7 +1725,6 @@ bool d_internal_compile_repeat(
                : true;
 }
 
-
 /*
 d_internal_compile_leaf
   Lowers a leaf - a byte, a class, the wildcard or an anchor - to its one
@@ -1963,7 +1944,6 @@ bool d_internal_compile_node(
 // threads are added before the freshly seeded one, the surviving duplicate is
 // always the leftmost, which is exactly the POSIX tie-break.
 
-
 /*
 d_internal_add_thread
   Adds a thread and its epsilon closure to a list.
@@ -2081,7 +2061,6 @@ void d_internal_add_thread(
 
     return;
 }
-
 
 /*
 d_internal_run_accept
@@ -2322,7 +2301,6 @@ bool d_internal_run(
 // divide it.  Anchoring both ends discards most candidate parses before they
 // are built, and the step budget bounds what remains.
 
-
 // 6.1    Backtracking state
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -2364,7 +2342,6 @@ struct dj_internal_capture_state
     size_t                    choice_count;
     size_t                    choice_capacity;
 };
-
 
 // 6.2    The pass's steps
 //------------------------------------------------------------------------------
@@ -2797,7 +2774,6 @@ d_internal_capture(
 // 7.  PUBLIC INTERFACE
 //==============================================================================
 
-
 /**
  * @brief Gives a compiled pattern the scratch buffers its simulation runs in:
  *        two thread lists, the seen marks and the closure stack, sized by its
@@ -2857,7 +2833,6 @@ d_internal_scratch_new(
              (_regex->seen)          &&
              (_regex->stack) );
 }
-
 
 /*
 d_internal_report
@@ -3064,7 +3039,6 @@ d_regex_compile(
     return regex;
 }
 
-
 /*
 d_regex_free
   Releases a compiled pattern and its scratch buffers.
@@ -3093,7 +3067,6 @@ void d_regex_free(
 
     return;
 }
-
 
 /*
 d_regex_search
@@ -3147,7 +3120,6 @@ bool d_regex_search(
     return found;
 }
 
-
 /*
 d_regex_match_at
   Reports the longest match beginning exactly at an offset.
@@ -3199,7 +3171,6 @@ bool d_regex_match_at(
     return found;
 }
 
-
 /*
 d_regex_test
   Reports whether a pattern matches anywhere in a subject.
@@ -3221,7 +3192,6 @@ bool d_regex_test(
 {
     return d_regex_search(_regex, _text, _length, 0, NULL);
 }
-
 
 /*
 d_regex_status_text
@@ -3248,7 +3218,6 @@ d_regex_status_text(
     }
 }
 
-
 /*
 d_regex_group_count
   Returns the number of capturing groups in a compiled pattern.
@@ -3272,7 +3241,6 @@ size_t d_regex_group_count(
 
     return _regex->group_count;
 }
-
 
 /**
  * @brief Allocates the capturing pass's buffers for one window: the marks,
@@ -3369,7 +3337,6 @@ d_internal_capture_state_new(
 
     return true;
 }
-
 
 /*
 d_regex_search_groups
@@ -3495,7 +3462,6 @@ d_regex_search_groups(
 
     return status;
 }
-
 
 /*
 d_regex_program_size

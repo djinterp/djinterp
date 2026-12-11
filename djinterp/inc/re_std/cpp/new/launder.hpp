@@ -85,7 +85,6 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 namespace re_std
 {
 
@@ -122,8 +121,6 @@ launder(
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_LAUNDER_HPP

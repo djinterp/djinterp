@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -231,8 +230,6 @@ minmax_element(
     return pair<ForwardIt, ForwardIt>(_min, _max);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_MINMAX_ELEMENT_HPP

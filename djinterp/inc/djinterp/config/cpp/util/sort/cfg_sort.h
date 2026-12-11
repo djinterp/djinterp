@@ -23,6 +23,7 @@
 // djinterp
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
 
+
 /*
 TABLE OF CONTENTS
 =================
@@ -49,7 +50,6 @@ TABLE OF CONTENTS
 #   define D_CFG_SORT_QUICK_INSERTION_THRESHOLD 16
 #endif
 
-
 // --- 0.2  Validation of the knobs ---
 
 //   The ceiling keeps the value inside an int on every platform, 16-bit ones
@@ -60,7 +60,6 @@ TABLE OF CONTENTS
 #   error "D_CFG_SORT_QUICK_INSERTION_THRESHOLD must be 0 to 32767"
 #endif
 
-
 // --- 0.3  Derived values (D_INTERNAL_*) ---
 
 // D_INTERNAL_SORT_QUICK_INSERTION_THRESHOLD
@@ -68,6 +67,5 @@ TABLE OF CONTENTS
 // holds.
 #define D_INTERNAL_SORT_QUICK_INSERTION_THRESHOLD                             \
     D_CFG_NORM(D_CFG_SORT_QUICK_INSERTION_THRESHOLD)
-
 
 #endif  // DJINTERP_CONFIG_CPP_UTIL_SORT_CFG_SORT_H

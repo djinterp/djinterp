@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_stdlib_array
   std::array - the case the whole header is aimed at.
@@ -288,7 +287,6 @@ bool tests_stdlib_tuple_pair()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

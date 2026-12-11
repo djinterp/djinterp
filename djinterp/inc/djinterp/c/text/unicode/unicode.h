@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 // 1.  REGIONAL INDICATORS
 //==============================================================================
 
-
 // the 26 regional indicator letters, A to Z: U+1F1E6 to U+1F1FF
 
 // D_UNICODE_RI_A
@@ -164,7 +163,6 @@ TABLE OF CONTENTS
 // 2.  VARIATION SELECTORS
 //==============================================================================
 
-
 // D_UNICODE_VS15
 //   constant: variation selector-15 (requests text presentation when
 // applicable).
@@ -180,7 +178,6 @@ TABLE OF CONTENTS
 // 3.  JOINERS
 //==============================================================================
 
-
 // D_UNICODE_ZWJ
 //   constant: zero width joiner (used to form zwj sequences).
 #define D_UNICODE_ZWJ            "\xE2\x80\x8D"     // U+200D
@@ -194,10 +191,8 @@ TABLE OF CONTENTS
 // 4.  COMBINING MARKS
 //==============================================================================
 
-
 // D_UNICODE_KEYCAP_SUFFIX
 //   constant: combining enclosing keycap.
 #define D_UNICODE_KEYCAP_SUFFIX  "\xE2\x83\xA3"     // U+20E3
-
 
 #endif  // DJINTERP_C_TEXT_UNICODE_H

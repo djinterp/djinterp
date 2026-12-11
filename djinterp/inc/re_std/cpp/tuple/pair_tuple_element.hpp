@@ -38,9 +38,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // std
 #include <cstddef>
@@ -73,11 +71,8 @@ struct tuple_element<1, pair<T1, T2> >
     typedef T2 type;
 };
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TUPLE_PAIR_TUPLE_ELEMENT_HPP

@@ -86,7 +86,6 @@ NS_TEST
 // 1.  THE CALLABLE TABLE
 //==============================================================================
 
-
 // 1.1    DTestCallableTable
 //------------------------------------------------------------------------------
 // DTestCallableTable
@@ -367,7 +366,6 @@ private:
 
     std::vector<thunk_type> m_thunks;  // the rows; id n at index n - 1
 };
-
 
 NS_END  // test
 NS_END  // djinterp

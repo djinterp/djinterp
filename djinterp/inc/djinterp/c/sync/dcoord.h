@@ -255,7 +255,6 @@ d_barrier_destroy(
     struct dj_barrier* _barrier
 );
 
-
 /**
  * @brief Arrives, and waits until the phase completes.
  *
@@ -600,8 +599,6 @@ d_start_line_ready_count(
     bool*                 _out_fired
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_SYNC_DCOORD_H

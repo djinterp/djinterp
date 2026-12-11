@@ -34,7 +34,6 @@
 #include "../../meta/concepts.hpp"   // D_CONCEPT_HAS_TYPE
 #include "../../sync/concurrency_strategy_tags.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -44,7 +43,6 @@ NS_DJINTERP
 //  SELF-DECLARED STRATEGY
 // ==========================================================================
 
-
 // StrategyTagged
 //   concept: carries a concurrency_strategy_tag - it names its own
 // synchronization strategy, and the trait system reads it directly instead of
@@ -52,11 +50,9 @@ NS_DJINTERP
 // classified by what it exposes.
 D_CONCEPT_HAS_TYPE(StrategyTagged, concurrency_strategy_tag)
 
-
 // ==========================================================================
 //  PROTECTION CONTRACTS  (the reclamation a strategy owes)
 // ==========================================================================
-
 
 // COWProtected
 //   concept: exposes a cow_state_type - copy-on-write: readers hold an
@@ -64,13 +60,11 @@ D_CONCEPT_HAS_TYPE(StrategyTagged, concurrency_strategy_tag)
 // snapshot's own lifetime.
 D_CONCEPT_HAS_TYPE(COWProtected, cow_state_type)
 
-
 // RCUProtected
 //   concept: exposes an rcu_protected_type - read-copy-update: readers never
 // block, and a freed cell waits for a grace period, because under concurrency
 // 'unlinked' does not imply 'unreachable by every agent'.
 D_CONCEPT_HAS_TYPE(RCUProtected, rcu_protected_type)
-
 
 // HazardProtected
 //   concept: exposes a hazard_domain_type - hazard pointers: a reader
@@ -80,8 +74,6 @@ D_CONCEPT_HAS_TYPE(HazardProtected, hazard_domain_type)
 
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 #endif  // DJINTERP_CONTAINER_CONCEPTS_CONCURRENCY_STRATEGY_TAG_CONCEPTS_HPP

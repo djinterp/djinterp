@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_comparison_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -45,7 +44,6 @@ NS_DJINTERP
 //  REALIZATION
 // ==========================================================================
 
-
 // realization_comparable_with
 //   concept: the two containers sit on axes that CAN be compared at all - the
 // precondition for every other concept here.
@@ -53,13 +51,11 @@ template<typename From, typename To>
 concept realization_comparable_with =
     realization_comparable<clean_t<From>, clean_t<To>>::value;
 
-
 // realization_equal_to
 //   concept: they occupy the SAME point on every axis.
 template<typename From, typename To>
 concept realization_equal_to =
     realization_equal<clean_t<From>, clean_t<To>>::value;
-
 
 // refines_container
 //   concept: From is a REFINEMENT of To: at least as restrictive on every
@@ -70,7 +66,6 @@ concept refines_container =
     refinement_of<clean_t<From>, clean_t<To>>::value;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

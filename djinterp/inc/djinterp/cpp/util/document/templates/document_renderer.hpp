@@ -728,7 +728,6 @@ private:
     std::vector<std::string>              m_row;       // table: row in progress
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

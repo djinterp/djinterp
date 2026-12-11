@@ -82,11 +82,9 @@ II.   TEST DECLARATIONS
 // header section relies on exactly that.
 #include "../../../../inc/djinterp/cpp/sync/sync_common.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "sync_common_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -163,7 +161,6 @@ struct plain_probe
     {}
 };
 
-
 // b.   instrumented callable for the scope guard
 //////////////////////////////////////////
 
@@ -184,7 +181,6 @@ struct counting_action
         ++(*counter);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -266,9 +262,7 @@ bool tests_scope_guard_accepts_a_function_object();
 
 bool tests_scope_guard_dismiss_is_noexcept();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SYNC_COMMON_

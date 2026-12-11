@@ -25,7 +25,6 @@ using namespace pwp_test_types;
 
 namespace pi = ::djinterp::internal;
 
-
 // =========================================================================
 // I.   NON-EMPTY OPERANDS  (order preserved)
 // =========================================================================
@@ -48,7 +47,6 @@ static_assert(std::is_same<pi::pwe_cat<std::tuple<group<slot<0>, slot<1>>>,
                            std::tuple<group<slot<0>, slot<1>>, DPassA>>::value,
               "cat: wrapped chunk + passthrough");
 
-
 // =========================================================================
 // II.  EMPTY OPERANDS
 // =========================================================================
@@ -62,7 +60,6 @@ static_assert(std::is_same<pi::pwe_cat<std::tuple<slot<0>>, std::tuple<>>::type,
 static_assert(std::is_same<pi::pwe_cat<std::tuple<>, std::tuple<>>::type,
                            std::tuple<>>::value,
               "cat: both empty");
-
 
 // =========================================================================
 // III. RUN-TIME MIRRORS
@@ -98,7 +95,6 @@ bool tests_pwp_cat_empty()
 
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

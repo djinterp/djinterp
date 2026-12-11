@@ -38,12 +38,12 @@
 #include "../../c/meta/type_info_common.h"    // the C type-info layout
 #include "../../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
+
 // a C++ header; the check reads env (through the includes above), which it
 // used to test before anything had defined it, so it fired in every C++ build
 #if !D_ENV_LANG_USING_CPP
     #error "type_info_cpp.hpp is C++; C code includes c/meta/type_info.h"
 #endif
-
 
 /*============================================================================*
  *                  BIT LAYOUT — C++ MODIFIERS (bits 32-47)                   *
@@ -163,6 +163,5 @@
 #if D_ENV_CPP_FEATURE_LANG_CONSTINIT
     #define D_TYPE_SET_CONSTINIT(info)  ((dj_type_info64)((info) | D_TYPE_CONSTINIT_BIT))
 #endif
-
 
 #endif  // DJINTERP_META_TYPE_INFO_CPP_HPP

@@ -270,6 +270,5 @@ bool tests_three_policies_share_the_exclusive_level()
     return (exclusive_and_recursive && spin_too);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

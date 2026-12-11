@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ---- per-tag payload shapes ------------------------------------------------
 
 // tests_event_on_session_start_has_empty_payload
@@ -52,7 +51,6 @@ bool tests_event_on_session_start_has_empty_payload()
     return true;
 }
 
-
 // tests_event_on_session_end_carries_two_counts
 //   payload (passed_count, failed_count) - two std::size_t, in that order.
 bool tests_event_on_session_end_carries_two_counts()
@@ -63,7 +61,6 @@ bool tests_event_on_session_end_carries_two_counts()
 
     return true;
 }
-
 
 // tests_event_module_tags_carry_the_node
 //   the interior-node lifecycle pair.
@@ -77,7 +74,6 @@ bool tests_event_module_tags_carry_the_node()
     return true;
 }
 
-
 // tests_event_test_lifecycle_tags_carry_the_node
 //   the leaf lifecycle pair (fired around the status-specific event).
 bool tests_event_test_lifecycle_tags_carry_the_node()
@@ -88,7 +84,6 @@ bool tests_event_test_lifecycle_tags_carry_the_node()
 
     return true;
 }
-
 
 // tests_event_terminal_status_tags_carry_the_node
 //   passed / failed / skipped resolve to the node alone - the status is implied
@@ -106,7 +101,6 @@ bool tests_event_terminal_status_tags_carry_the_node()
     return true;
 }
 
-
 // tests_event_on_test_error_carries_node_and_message
 //   payload (node, message); the message is a C-string and may be null.
 bool tests_event_on_test_error_carries_node_and_message()
@@ -118,7 +112,6 @@ bool tests_event_on_test_error_carries_node_and_message()
 
     return true;
 }
-
 
 // tests_event_on_status_change_carries_node_and_both_statuses
 //   payload (node, before, after) - the only tag carrying DTestStatus, and the
@@ -135,7 +128,6 @@ bool tests_event_on_status_change_carries_node_and_both_statuses()
     return true;
 }
 
-
 // tests_event_on_listener_threw_carries_two_c_strings
 //   the diagnostic summand: (event_name, what).  Note it does NOT carry a node
 //   -
@@ -149,7 +141,6 @@ bool tests_event_on_listener_threw_carries_two_c_strings()
 
     return true;
 }
-
 
 // ---- alphabet-wide invariants ----------------------------------------------
 
@@ -185,7 +176,6 @@ bool tests_event_every_tag_gives_its_table_name()
 
     return true;
 }
-
 
 // tests_event_every_tag_is_a_distinct_type
 //   THE TYPE IS THE REGISTRATION - so two tags collapsing onto one type would
@@ -249,7 +239,6 @@ bool tests_event_every_tag_is_a_distinct_type()
     return true;
 }
 
-
 // tests_event_every_tag_satisfies_event_traits
 //   every summand is a well-formed event as the subsystem defines one: a nested
 // payload_type that IS a std::tuple, plus a name.  (event_traits static_asserts
@@ -279,7 +268,6 @@ bool tests_event_every_tag_satisfies_event_traits()
     return true;
 }
 
-
 // tests_event_arity_agrees_with_payload_size
 //   arity is derived, not declared - so it must equal tuple_size of the payload
 // for every tag.  A mismatch would mean the traits and the tuple disagree about
@@ -307,7 +295,6 @@ bool tests_event_arity_agrees_with_payload_size()
 
     return true;
 }
-
 
 // tests_event_node_tags_all_share_one_payload_shape
 //   the PAYLOAD CONVENTION from the header: every node-scoped lifecycle tag
@@ -344,7 +331,6 @@ bool tests_event_node_tags_all_share_one_payload_shape()
     return true;
 }
 
-
 // tests_event_has_args_partitions_the_alphabet
 //   has_args splits the alphabet into the one empty summand and the eleven
 // argument-carrying ones.
@@ -367,7 +353,6 @@ bool tests_event_has_args_partitions_the_alphabet()
 
     return true;
 }
-
 
 // tests_event_tags_satisfy_the_event_concepts
 //   the C++20 face of the same requirements.  The header promises the tags plug
@@ -415,7 +400,6 @@ bool tests_event_tags_satisfy_the_event_concepts()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

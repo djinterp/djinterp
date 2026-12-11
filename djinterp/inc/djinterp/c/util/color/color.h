@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 #include "./color_ycbcr.h"    // struct dj_color_ycbcr
 #include "./color_convert.h"  // d_color_convert_*
 
-
 D_COLOR_NS_OPEN
+
 
 //==============================================================================
 // 1.  CONSTANTS
@@ -390,10 +390,8 @@ d_color_rgb_delta_e(
                            d_color_convert_rgb_to_lab(_rgb2));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_H

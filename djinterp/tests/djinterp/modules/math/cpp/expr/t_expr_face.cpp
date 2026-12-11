@@ -97,7 +97,6 @@
 *                                                            revised: 2026.11.21
 *******************************************************************************/
 
-
 // expr_antiderivative
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative.hpp"
 // ^, mod, the functions' evaluators
@@ -160,6 +159,7 @@
 #include "./t_expr_face_algebra.hpp"          // section 11's last third
 #include "./t_expr_face_handle.hpp"           // sections 12 to 14
 
+
 // D_TESTS_MODULE_READ
 //   1 where each of math/expr/'s twenty-six headers was read: at every
 // level, as each defines its guard before its floor.
@@ -193,7 +193,6 @@
 #else
     #define D_TESTS_MODULE_READ 0
 #endif
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -306,7 +305,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

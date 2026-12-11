@@ -26,15 +26,14 @@
 // djinterp
 #include "./functional_common_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/functional_common.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_parity_c_kernel
@@ -124,7 +123,6 @@ bool tests_parity_c_kernel()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

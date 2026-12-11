@@ -163,7 +163,6 @@ const char* d_mongodb_result_message(
                          "d_mongodb_error_message describes" );
 }
 
-
 #if (D_INTERNAL_MONGODB == 1)
 
 // the driver's domains, as mongodb_common.h names them without its header
@@ -173,6 +172,7 @@ D_STATIC_ASSERT( (D_MONGODB_DOMAIN_SERVER_SELECTION ==
                   (unsigned)MONGOC_ERROR_SERVER_SELECTION),
                  "D_MONGODB_DOMAIN_SERVER_SELECTION is the driver's server "
                  "selection domain" );
+
 
 //==============================================================================
 // 2.  LIBRARY
@@ -515,6 +515,7 @@ int d_mongodb_error_reply(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

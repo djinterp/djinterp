@@ -134,7 +134,6 @@ D_EXTERN_C_BEGIN
 // registered is still valid: HTTP extends both by registry, and a recipient
 // must handle what it does not know.
 
-
 // 1.1    Methods
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -290,7 +289,6 @@ enum dj_http_error
 // The canonical spellings of common field names, from IANA's field name
 // registry, and of common media types, as string literals, so that C++ can
 // make them constexpr. Field names compare without case; send these.
-
 
 // 2.1    Field names
 //------------------------------------------------------------------------------
@@ -461,7 +459,6 @@ enum dj_http_error
 // 3.  METHODS
 //==============================================================================
 
-
 // 3.1    Names
 //------------------------------------------------------------------------------
 // d_http_method_name - a method's name, or NULL for D_HTTP_METHOD_OTHER,
@@ -505,7 +502,6 @@ d_http_method_is_idempotent(
 // 4.  VERSIONS
 //==============================================================================
 
-
 // 4.1    Names
 //------------------------------------------------------------------------------
 // d_http_version_name - "HTTP/1.0", "HTTP/1.1", "HTTP/2", or "HTTP/3"; NULL
@@ -536,7 +532,6 @@ d_http_version_parse(
 //==============================================================================
 // 5.  STATUS CODES
 //==============================================================================
-
 
 // 5.1    Validity and parsing
 //------------------------------------------------------------------------------
@@ -596,7 +591,6 @@ d_http_status_is_redirect(
 // 6.  FIELD SYNTAX
 //==============================================================================
 
-
 // 6.1    Tokens and values
 //------------------------------------------------------------------------------
 // is_token - one or more tchar (RFC 9110, 5.6.2), as field names, methods,
@@ -634,7 +628,6 @@ d_http_field_name_equal(
 // 7.  ERRORS
 //==============================================================================
 
-
 // 7.1    Names
 //------------------------------------------------------------------------------
 // d_http_error_name - a short phrase for each error, for messages
@@ -652,8 +645,6 @@ d_http_error_to_net(
     enum dj_http_error _error
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_HTTP_H

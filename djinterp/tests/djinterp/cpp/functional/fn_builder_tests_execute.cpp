@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_execute()
 {
     bool verdict = true;
@@ -59,7 +58,6 @@ bool test_execute()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

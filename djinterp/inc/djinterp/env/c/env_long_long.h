@@ -66,5 +66,4 @@
     #endif
 #endif  // D_ENV_HAS_LONG_LONG
 
-
 #endif  // DJINTERP_ENV_C_ENV_LONG_H

@@ -48,6 +48,7 @@ using cli::testing::number;
 using cli::testing::DScratchDirectory;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -236,6 +237,7 @@ const char DEPARTED[] =
     "surrogate []\n";
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 1.  CASES
@@ -589,6 +591,7 @@ const std::size_t ENCODING_COUNT =
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 
 }  // namespace
+
 
 //==============================================================================
 // 2.  THE MODULE'S OWN
@@ -986,6 +989,7 @@ const std::size_t DEPARTED_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  CLI11'S SPLITTING AND ENCODING
 //==============================================================================
@@ -1044,6 +1048,7 @@ bool d_tests_arg_cpp_argv_encoding()
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 4.  THE FACE'S OWN
@@ -1117,6 +1122,7 @@ bool d_tests_arg_cpp_argv_wide()
                       WIDE);
 }
 
+
 //==============================================================================
 // 5.  DEPARTURES FROM CLI11
 //==============================================================================
@@ -1137,6 +1143,7 @@ bool d_tests_arg_cpp_argv_departures()
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 6.  THE SUITE

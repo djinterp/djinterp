@@ -12,9 +12,9 @@
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // DRrStreamable
 //   type: a small user-defined value the report subsystem knows nothing
@@ -40,7 +40,6 @@ std::ostream& operator<<(
 
     return _os;
 }
-
 
 /*
 tests_report_runner_run_named_tests_exit_code

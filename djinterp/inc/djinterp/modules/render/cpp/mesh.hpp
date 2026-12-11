@@ -60,7 +60,6 @@
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
-
 NS_DJINTERP
 namespace render3d
 {
@@ -312,6 +311,5 @@ make_mesh(
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_RENDER_MESH_HPP

@@ -39,7 +39,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    The reader
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -62,7 +61,6 @@ struct dj_internal_nmake
 // 2.  SCANNING
 //==============================================================================
 
-
 /**
  * @brief Reports whether a byte is a letter.
  *
@@ -79,7 +77,6 @@ bool d_internal_is_alpha(
              ( (_byte >= 'A') &&
                (_byte <= 'Z') ) );
 }
-
 
 /**
  * @brief Reports whether a place holds a word, compared in either case.
@@ -123,7 +120,6 @@ bool d_internal_is_keyword(
 
     return true;
 }
-
 
 /**
  * @brief Finds a macro's `=` or a rule's colon, whichever comes first.
@@ -173,7 +169,6 @@ size_t d_internal_separator(
 //==============================================================================
 // 3.  RECORDS
 //==============================================================================
-
 
 /**
  * @brief Records a statement over a line, with its word and its text to a
@@ -230,7 +225,6 @@ d_internal_record(
 
     return index;
 }
-
 
 /**
  * @brief Records a conditional, as the preprocessor counts them.
@@ -332,7 +326,6 @@ bool d_internal_conditional(
     return true;
 }
 
-
 /**
  * @brief Takes a preprocessing directive's line.
  *
@@ -433,7 +426,6 @@ bool d_internal_directive(
 // 4.  COMMANDS
 //==============================================================================
 
-
 /**
  * @brief Counts the inline files a command begins: each `<<` no `^`
  *        escapes.
@@ -470,7 +462,6 @@ size_t d_internal_inline_files(
 
     return count;
 }
-
 
 /**
  * @brief Records a command's line, and the inline files it begins.
@@ -587,7 +578,6 @@ bool d_internal_command(
 // 5.  LINES
 //==============================================================================
 
-
 /**
  * @brief Records a macro, or a rule, or a line with neither separator.
  *
@@ -687,7 +677,6 @@ bool d_internal_definition(
     return true;
 }
 
-
 /**
  * @brief Takes one line.
  *
@@ -753,7 +742,6 @@ bool d_internal_line(
 
     return d_internal_definition(_nmake, line);
 }
-
 
 /*
 d_make_read_nmake

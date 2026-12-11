@@ -401,6 +401,5 @@ bool tests_c_exclusive_try_lock_excludes_a_contending_thread()
     return (holder_in && contender_excluded);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -6,7 +6,6 @@
 * (modules/test/c/test_suite.h). One entry point builds the module
 * "ostream_template_refuse".
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -49,8 +48,6 @@ d_tests_template_refuse_all(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_REFUSE_TESTS_H

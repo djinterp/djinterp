@@ -70,7 +70,6 @@
                                                         // / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -79,7 +78,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper
-
 
 // =========================================================================
 //  shared check helper
@@ -104,7 +102,6 @@ bool test_handler_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  node fixtures
@@ -166,7 +163,6 @@ dt::DBasicTest make_interior()
 {
     return dt::DBasicTest(dt::DTestTypeId{2});
 }
-
 
 // =========================================================================
 //  lifecycle recorder
@@ -248,7 +244,6 @@ struct DLifecycleRecorder
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -346,7 +341,6 @@ bool tests_printer_dtor_unbinds();
 bool tests_sink_push_and_enumerate();
 
 bool tests_sink_clear();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -549,7 +543,6 @@ dt::DModuleSpec handler_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_TH_CHECK
 //   macro: evaluates its expression exactly once and routes the result through
 // test_handler_check, capturing the expression text and source location.
@@ -558,6 +551,5 @@ NS_END  // djinterp
 #define D_TH_CHECK(...)                                                        \
     ::djinterp::testing::test_handler_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_HANDLER_TESTS_

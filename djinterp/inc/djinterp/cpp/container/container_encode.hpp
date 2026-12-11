@@ -370,7 +370,6 @@ DByteString encode_container(
     return _out;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

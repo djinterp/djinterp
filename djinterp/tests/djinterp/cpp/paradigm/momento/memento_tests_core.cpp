@@ -36,7 +36,6 @@ namespace
     };
 }
 
-
 /*
 tests_memento_metadata_default
   Verifies the default-constructed metadata.
@@ -194,7 +193,6 @@ bool tests_originator_tagged()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

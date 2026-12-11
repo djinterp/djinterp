@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
@@ -85,7 +84,6 @@ enum class DCssRenderMode : re_std::uint8_t
     minified,   // render_to_minified_css  (whitespace-stripped)
     scss        // render_to_scss          (SCSS-flavoured)
 };
-
 
 namespace internal {
 
@@ -156,7 +154,6 @@ private:
     DCssRenderMode  m_mode;
 };
 
-
 // make_css_printer
 //   function: factory that deduces the sink type.
 template <typename Sink>
@@ -188,7 +185,6 @@ D_NODISCARD inline DCssString css_to_string(
 
     return internal::css_render(_sheet, _mode);
 }
-
 
 // css_to_stream
 //   function: writes the rendered CSS for _sheet to _os.
@@ -259,7 +255,6 @@ private:
     DCssRenderMode  m_mode;
 };
 
-
 // save_css_to_file
 //   function: render _sheet and write it to _path; returns whether
 // the file stream remained good.
@@ -278,10 +273,8 @@ bool save_css_to_file(
     return p.good();
 }
 
-
 }   // namespace css
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

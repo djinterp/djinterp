@@ -51,7 +51,6 @@ D_EXTERN_C_BEGIN
 // 1.  TOKENS
 //==============================================================================
 
-
 // 1.1    Scanning
 //------------------------------------------------------------------------------
 // A line is read as blank-separated tokens: skip_blanks() returns the first
@@ -94,7 +93,6 @@ d_ftp_internal_read_clock(
 // Each parse function reads one line of its dialect into `_out`, returning
 // D_FTP_LINE_ENTRY, D_FTP_LINE_SKIP for a line that names nothing, or
 // D_FTP_LINE_MALFORMED. The recognizers are what detection sniffs with.
-
 
 // 2.1    Unix
 //------------------------------------------------------------------------------
@@ -171,8 +169,6 @@ d_ftp_internal_parse_mlsx(
     struct dj_ftp_entry* _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_FTP_FTP_LISTING_INTERNAL_H

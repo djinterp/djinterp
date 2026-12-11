@@ -33,7 +33,6 @@
 #include <cstdio>   // std::printf
 #include <vector>   // std::vector
 
-
 namespace
 {
     namespace la = djinterp::math::linalg;
@@ -256,7 +255,6 @@ namespace
         return;
     }
 }  // namespace
-
 
 int
 main()

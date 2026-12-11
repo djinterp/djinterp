@@ -195,7 +195,6 @@ bool d_tests_dmacro_utility_ops(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * UTILITY OPERATORS MODULE AGGREGATOR
  *****************************************************************************/

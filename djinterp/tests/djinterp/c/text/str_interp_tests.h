@@ -30,7 +30,6 @@
 //   constant: deliberately small buffer for overflow tests.
 #define D_TEST_INTERP_SMALL_BUFFER     8
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
@@ -50,7 +49,6 @@ d_tests_str_interp_setup(void);
  */
 bool
 d_tests_str_interp_teardown(void);
-
 
 /******************************************************************************
  * CONTEXT MANAGEMENT TESTS
@@ -99,7 +97,6 @@ bool
 d_tests_str_interp_context_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * SPECIFIER MANAGEMENT TESTS
@@ -182,7 +179,6 @@ d_tests_str_interp_specifier_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * INTERPOLATION FUNCTION TESTS
  *****************************************************************************/
@@ -231,7 +227,6 @@ d_tests_str_interp_interp_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * CONVENIENCE FUNCTION TESTS
  *****************************************************************************/
@@ -257,7 +252,6 @@ bool
 d_tests_str_interp_convenience_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * UTILITY FUNCTION TESTS
@@ -285,7 +279,6 @@ d_tests_str_interp_utility_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MASTER TEST RUNNER
  *****************************************************************************/
@@ -300,6 +293,5 @@ bool
 d_tests_str_interp_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_STR_INTERP_TESTS_H

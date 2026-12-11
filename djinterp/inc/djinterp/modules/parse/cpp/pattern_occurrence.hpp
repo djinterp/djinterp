@@ -61,7 +61,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  positioned_match
 // ================================================================
@@ -88,7 +87,6 @@ struct positioned_match
           captures (_captures)
     {}
 };
-
 
 // ================================================================
 //  occurrence_producer
@@ -204,7 +202,6 @@ private:
     bool               m_done;
 };
 
-
 // ================================================================
 //  make_occurrence_producer
 // ================================================================
@@ -221,7 +218,6 @@ occurrence_producer<Pattern> make_occurrence_producer(
 {
     return occurrence_producer<Pattern>(_pattern, _buffer);
 }
-
 
 // ================================================================
 //  collect_occurrences
@@ -263,10 +259,8 @@ std::vector<positioned_match<typename Pattern::match_result_type> > collect_occu
     return out;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PATTERN_OCCURRENCE_HPP

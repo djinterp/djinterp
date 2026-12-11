@@ -148,7 +148,6 @@ D_EXTERN_C_BEGIN
 // 1.  RESULT
 //==============================================================================
 
-
 // dj_test_object_result
 //   enum: the outcome of a node or metadata operation. Pinned; recorded by
 // name.
@@ -178,7 +177,6 @@ enum dj_test_object_result
 //==============================================================================
 // 2.  THE NODE
 //==============================================================================
-
 
 // dj_test_object
 //   struct: one test element. Plain data, trivially copyable, identical under
@@ -238,7 +236,6 @@ struct dj_test_object
 //==============================================================================
 //   the three scalars are fixed-width and are asserted exactly.
 
-
 //   the node no longer stores a verdict, and that removed an assertion. A
 // `bool result` member sat at offset 0 until the verdict became derived, and
 // it forced `D_STATIC_ASSERT(sizeof(bool) == 1)`, because C's _Bool and C++'s
@@ -292,7 +289,6 @@ D_STATIC_ASSERT(D_TEST_STATUS_ERROR   == 4, "test_object: error must be 4");
 //==============================================================================
 //   the d_test_metadata_* operations are declared in test_metadata.h, not
 // here. A caller that wants both includes both.
-
 
 // 4.1    The node
 //------------------------------------------------------------------------------
@@ -442,7 +438,6 @@ d_test_object_result_name(
     enum dj_test_object_result _result
 );
 
-
 // 4.2    Construction helpers
 //------------------------------------------------------------------------------
 //   the C forms of make_test and make_interior. They return by value because
@@ -474,8 +469,6 @@ d_test_make_interior(
     dj_test_type_id _type_id
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_OBJECT_H

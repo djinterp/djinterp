@@ -62,7 +62,6 @@ d_tests_sync_wait_fired(
     return false;
 }
 
-
 /*
 d_tests_test_sync_deadlock_disarmed
   Tests the following:

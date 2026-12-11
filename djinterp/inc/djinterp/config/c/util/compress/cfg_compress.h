@@ -106,7 +106,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Aggregate
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -289,7 +288,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
 //   Boolean knobs are checked as literals, not arithmetically: `-DKNOB=yes`
@@ -347,7 +345,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -519,6 +516,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_COMPRESS_GZIP_OS
 //   resolved: D_CFG_COMPRESS_GZIP_OS.
 #define D_INTERNAL_COMPRESS_GZIP_OS         D_CFG_COMPRESS_GZIP_OS
-
 
 #endif  // DJINTERP_CONFIG_C_UTIL_COMPRESS_CFG_COMPRESS_H

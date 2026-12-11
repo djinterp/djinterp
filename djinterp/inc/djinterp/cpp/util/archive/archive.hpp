@@ -28,7 +28,6 @@
 *   Note: RAR creation requires the proprietary rar/WinRAR tool; no library can
 *   write RAR.
 *
-*
 *   RE-BASED ONTO THE SHARED KERNEL (2026-07-30)
 *   ============================================
 *   The public surface is unchanged.  `format_id`, the entry model and the
@@ -109,9 +108,8 @@ TABLE OF CONTENTS
 #include "../compress/compress.hpp"
 
 
-
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  ARCHIVE ENTRY MODEL
@@ -467,9 +465,7 @@ entry_list extract(
 
 #endif  // D_INTERNAL_COMPRESS_EXCEPTIONS
 
-
 NS_END  // djinterp
-
 
 #endif  // DTEST_PACK_USE_FACADE_DOUBLE
 

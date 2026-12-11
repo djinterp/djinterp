@@ -395,7 +395,6 @@ static_assert(matrix<double, 2, 2>::identity().scaled(2).norm() ==
               "constexpr Frobenius norm, correctly rounded");
 #endif
 
-
 int
 main()
 {

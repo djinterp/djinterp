@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_value_list_size_trait
   value_list_size is the value-domain analog of std::tuple_size.
@@ -50,7 +49,6 @@ bool tests_value_list_size_trait()
 
     return ok;
 }
-
 
 /*
 tests_value_list_size_integral_constant
@@ -83,7 +81,6 @@ bool tests_value_list_size_integral_constant()
     return ok;
 }
 
-
 /*
 tests_value_list_size_v_agrees
   The _v shorthand is exactly the trait's value.
@@ -111,7 +108,6 @@ bool tests_value_list_size_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_value_list_at_positions
@@ -141,7 +137,6 @@ bool tests_value_list_at_positions()
 
     return ok;
 }
-
 
 /*
 tests_value_list_at_preserves_value_type
@@ -175,7 +170,6 @@ bool tests_value_list_at_preserves_value_type()
     return ok;
 }
 
-
 /*
 tests_value_list_at_deep
   The accessor peels one head per index step, so a deep index exercises that
@@ -206,7 +200,6 @@ bool tests_value_list_at_deep()
     return ok;
 }
 
-
 /*
 tests_value_list_at_v_agrees
   The _v shorthand is exactly the trait's value, at every index.
@@ -236,7 +229,6 @@ bool tests_value_list_at_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_at_returns_carrier
@@ -273,7 +265,6 @@ bool tests_at_returns_carrier()
     return ok;
 }
 
-
 /*
 tests_at_feeds_the_carrier_pipeline
   The point of returning a carrier: at()'s result is exactly what append / prepend
@@ -308,7 +299,6 @@ bool tests_at_feeds_the_carrier_pipeline()
 
     return ok;
 }
-
 
 /*
 tests_traits_require_an_unqualified_list
@@ -362,7 +352,6 @@ bool tests_traits_require_an_unqualified_list()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

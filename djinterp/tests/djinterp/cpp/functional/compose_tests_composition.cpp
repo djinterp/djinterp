@@ -21,8 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // constexpr witness: compose must fold at compile time when its
@@ -40,7 +38,6 @@ namespace {
 #endif
 
 }  // namespace
-
 
 /*
 compose_tests_composition
@@ -185,7 +182,6 @@ bool compose_tests_composition()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

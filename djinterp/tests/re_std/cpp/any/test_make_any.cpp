@@ -17,16 +17,15 @@
 // djinterp
 #include "restd_any_tests.hpp"
 
-
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
 #include <vector>
 
+
 using re_std::any;
 using re_std::make_any;
 namespace tests = restd_any_tests;
-
 
 // ===========================================================================
 // MAKE_ANY - SBO TYPES
@@ -43,7 +42,6 @@ restd_any_make_any_sbo_int()
     return true;
 }
 
-
 static bool
 restd_any_make_any_sbo_double()
 {
@@ -54,7 +52,6 @@ restd_any_make_any_sbo_double()
 
     return true;
 }
-
 
 static bool
 restd_any_make_any_sbo_pointer()
@@ -67,7 +64,6 @@ restd_any_make_any_sbo_pointer()
 
     return true;
 }
-
 
 // ===========================================================================
 // MAKE_ANY - HEAP TYPES
@@ -85,7 +81,6 @@ restd_any_make_any_heap_string_default()
     return true;
 }
 
-
 static bool
 restd_any_make_any_heap_string_from_literal()
 {
@@ -96,7 +91,6 @@ restd_any_make_any_heap_string_from_literal()
     return true;
 }
 
-
 static bool
 restd_any_make_any_heap_string_with_args()
 {
@@ -106,7 +100,6 @@ restd_any_make_any_heap_string_with_args()
 
     return true;
 }
-
 
 static bool
 restd_any_make_any_heap_aggregate()
@@ -119,7 +112,6 @@ restd_any_make_any_heap_aggregate()
 
     return true;
 }
-
 
 static bool
 restd_any_make_any_heap_vector_initializer_list()
@@ -134,7 +126,6 @@ restd_any_make_any_heap_vector_initializer_list()
 
     return true;
 }
-
 
 static bool
 restd_any_make_any_heap_no_unnecessary_copies()
@@ -152,7 +143,6 @@ restd_any_make_any_heap_no_unnecessary_copies()
     return true;
 }
 #endif  // RE_STD_HAS_HEADER_NEW
-
 
 // ===========================================================================
 // MAKE_ANY - PERFECT FORWARDING
@@ -184,7 +174,6 @@ struct CountForward
 
 }  // namespace
 
-
 static bool
 restd_any_make_any_forwards_rvalue_correctly()
 {
@@ -196,7 +185,6 @@ restd_any_make_any_forwards_rvalue_correctly()
 
     return true;
 }
-
 
 static bool
 restd_any_make_any_forwards_lvalue_correctly()
@@ -225,7 +213,6 @@ restd_any_make_any_unavailable_on_cpp98()
 }
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // restd_any_make_any_rows
 //   constant: the block's rows, under the conditions their tests are;

@@ -183,7 +183,6 @@ bool d_tests_dtime_strptime(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_strftime_s_cases
   Tests d_strftime_s for safe string formatting of time.
@@ -353,7 +352,6 @@ bool d_tests_dtime_strftime_s_cases(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_string_parsing_formatting_all

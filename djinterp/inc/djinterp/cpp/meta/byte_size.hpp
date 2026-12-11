@@ -403,10 +403,8 @@ std::size_t total_byte_size(
          + dynamic_byte_size(_container);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_BYTE_SIZE_HPP

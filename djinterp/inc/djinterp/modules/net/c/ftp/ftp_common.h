@@ -77,7 +77,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // Numbers and syntax the protocol fixes.
 
-
 // 1.1    Well-known ports
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -118,7 +117,6 @@ D_EXTERN_C_BEGIN
 // Plain data, with no hidden state and nothing to destroy: callers declare
 // these on the stack or embed them, and zero-initialization is always a valid
 // starting point.
-
 
 // 2.1    Text
 //------------------------------------------------------------------------------
@@ -195,7 +193,6 @@ enum dj_ftp_error
 // 3.  TEXT AND ERRORS
 //==============================================================================
 
-
 // 3.1    Buffers
 //------------------------------------------------------------------------------
 /**
@@ -259,8 +256,6 @@ d_ftp_error_from_net(
     enum dj_net_error _error
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_COMMON_H

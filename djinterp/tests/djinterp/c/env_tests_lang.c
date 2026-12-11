@@ -136,7 +136,6 @@ bool d_tests_env_lang_c_standard_constants(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_cpp_standard_constants
   Tests C++ language standard version constant definitions.
@@ -266,7 +265,6 @@ bool d_tests_env_lang_cpp_standard_constants(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_standard_constant_ranges
   Tests that C and C++ standard constants don't overlap in problematic ways.
@@ -345,7 +343,6 @@ bool d_tests_env_lang_standard_constant_ranges(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * C STANDARD DETECTION TESTS
@@ -516,7 +513,6 @@ bool d_tests_env_lang_c_standard_detection(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_c_standard_fallback
   Tests C90 fallback behavior when __STDC_VERSION__ is not defined.
@@ -589,7 +585,6 @@ bool d_tests_env_lang_c_standard_fallback(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * C++ STANDARD DETECTION TESTS
@@ -803,7 +798,6 @@ bool d_tests_env_lang_cpp_standard_detection(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * VERSION COMPARISON MACRO TESTS
 ******************************************************************************/
@@ -943,7 +937,6 @@ bool d_tests_env_lang_c_version_comparison_macros(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_cpp_version_comparison_macros
   Tests C++ standard version comparison macros.
@@ -980,7 +973,6 @@ bool d_tests_env_lang_cpp_version_comparison_macros(
         bool is_cpp17 = D_ENV_LANG_IS_CPP17_OR_HIGHER;
         bool is_cpp20 = D_ENV_LANG_IS_CPP20_OR_HIGHER;
         bool is_cpp23 = D_ENV_LANG_IS_CPP23_OR_HIGHER;
-
 
         // verify monotonic property
         if (is_cpp23)
@@ -1096,7 +1088,6 @@ bool d_tests_env_lang_cpp_version_comparison_macros(
             all_assertions_passed = false;
         }
 
-
     #else
         // C mode: verify the C++ comparison macros are 0
 
@@ -1119,7 +1110,6 @@ bool d_tests_env_lang_cpp_version_comparison_macros(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_lang_version_comparison_boundary_cases
@@ -1243,7 +1233,6 @@ bool d_tests_env_lang_version_comparison_boundary_cases(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * CONVENIENCE MACRO TESTS
@@ -1380,7 +1369,6 @@ bool d_tests_env_lang_using_macros(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * MANUAL DETECTION (D_ENV_DETECTED_*) TESTS
 ******************************************************************************/
@@ -1440,7 +1428,6 @@ bool d_tests_env_lang_detected_vars_c(
     {
         all_assertions_passed = false;
     }
-
 
     // if manual detection is active (language bit set), verify mapping
     #if (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_LANG)
@@ -1510,7 +1497,6 @@ bool d_tests_env_lang_detected_vars_c(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_detected_vars_cpp
   Tests manual C++ standard configuration via D_ENV_DETECTED_CPP* variables.
@@ -1569,7 +1555,6 @@ bool d_tests_env_lang_detected_vars_cpp(
     {
         all_assertions_passed = false;
     }
-
 
     // if manual detection is active, verify mapping
     #if (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_LANG)
@@ -1648,7 +1633,6 @@ bool d_tests_env_lang_detected_vars_cpp(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * EDGE CASE AND INTEGRATION TESTS
@@ -1801,7 +1785,6 @@ bool d_tests_env_lang_consistency_check(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_lang_feature_test_macros
   Tests practical use of comparison macros for feature testing.
@@ -1871,7 +1854,6 @@ bool d_tests_env_lang_feature_test_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE TEST AGGREGATOR

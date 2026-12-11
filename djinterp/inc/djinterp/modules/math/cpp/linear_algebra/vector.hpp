@@ -110,7 +110,6 @@ namespace linalg
 // 1.  VECTOR
 //==============================================================================
 
-
 // 1.1    vector
 //------------------------------------------------------------------------------
 // vector
@@ -815,7 +814,6 @@ private:
 // 2.  FREE FUNCTIONS
 //==============================================================================
 
-
 // 2.1    Operators
 //------------------------------------------------------------------------------
 // A scalar factor is any arithmetic type, converted to Type; the constraint
@@ -1072,7 +1070,6 @@ approx_equal(
     return _a.equals(_b, _tol);
 }
 
-
 // 2.3    Vectors of complex numbers
 //------------------------------------------------------------------------------
 // A vector of math::complex<T>'s inner product and norms (S322, S354). dot
@@ -1197,7 +1194,6 @@ distance(
 //==============================================================================
 // The alias templates are C++11's; the double ones are types at every level.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename Type = double> using vector2 = vector<Type, 2>;
 template<typename Type = double> using vector3 = vector<Type, 3>;
@@ -1208,10 +1204,8 @@ typedef vector<double, 2> vec2d;
 typedef vector<double, 3> vec3d;
 typedef vector<double, 4> vec4d;
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_VECTOR_HPP

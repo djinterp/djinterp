@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // parsed
 //   helper: run the parser over a stream, seeded with setting as the key type
@@ -33,7 +32,6 @@ template<auto... _Args>
 using parsed =
     typename ::djinterp::internal::parse_stream<setting, std::tuple<>, _Args...>::type;
 #endif
-
 
 ::djinterp::test::DBlockSpec option_generator_parse_block()
 {
@@ -213,7 +211,6 @@ using parsed =
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

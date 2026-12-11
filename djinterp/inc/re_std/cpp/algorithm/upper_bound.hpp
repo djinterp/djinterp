@@ -48,7 +48,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -132,8 +131,6 @@ upper_bound(
     return _first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_UPPER_BOUND_HPP

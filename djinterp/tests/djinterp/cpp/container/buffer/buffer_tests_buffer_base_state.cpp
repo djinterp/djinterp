@@ -170,7 +170,6 @@ bool tests_buffer_base_aliases()
     return ok;
 }
 
-
 /*
 tests_buffer_base_constants
   Verifies DBufferBase's static constant members.
@@ -277,7 +276,6 @@ bool tests_buffer_base_constants()
     return ok;
 }
 
-
 /*
 tests_buffer_base_empty
   Covers empty() across both cursor models.
@@ -350,7 +348,6 @@ bool tests_buffer_base_empty()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_full
@@ -450,7 +447,6 @@ bool tests_buffer_base_full()
     return ok;
 }
 
-
 /*
 tests_buffer_base_size
   Covers size() across both cursor models.
@@ -520,7 +516,6 @@ bool tests_buffer_base_size()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_writable_and_position
@@ -625,7 +620,6 @@ bool tests_buffer_base_writable_and_position()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

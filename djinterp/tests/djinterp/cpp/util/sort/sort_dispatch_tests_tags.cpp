@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_dispatch_tag_values
 bool tests_sort_dispatch_tag_values()
 {
@@ -34,7 +33,6 @@ bool tests_sort_dispatch_tag_values()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_tag_properties
 bool tests_sort_dispatch_tag_properties()
@@ -106,7 +104,6 @@ bool tests_sort_dispatch_tag_properties()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_tag_names
 bool tests_sort_dispatch_tag_names()
 {
@@ -128,7 +125,6 @@ bool tests_sort_dispatch_tag_names()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_tag_apply
 bool tests_sort_dispatch_tag_apply()
@@ -162,7 +158,6 @@ bool tests_sort_dispatch_tag_apply()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_is_sort_tag
 bool tests_sort_dispatch_is_sort_tag()
 {
@@ -193,7 +188,6 @@ bool tests_sort_dispatch_is_sort_tag()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_default_tag
 bool tests_sort_dispatch_default_tag()
 {
@@ -210,7 +204,6 @@ bool tests_sort_dispatch_default_tag()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

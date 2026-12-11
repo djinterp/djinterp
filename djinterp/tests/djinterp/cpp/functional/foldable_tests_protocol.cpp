@@ -25,7 +25,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                DETECTION:  is_foldable                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -98,7 +97,6 @@ bool tests_is_foldable_cvref_decays()
              as_volatile   &&
              seq_const_ref );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                INNER TYPE:  foldable_value_type / has_value_type         ///
@@ -173,7 +171,6 @@ bool tests_value_type_present_absent()
              (!absent_string) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                THE std::vector INSTANCE                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -226,7 +223,6 @@ bool tests_vector_traits_fold_left_direct()
     return (sum == 10);
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -244,7 +240,6 @@ bool tests_is_foldable_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -267,7 +262,6 @@ bool tests_concept_foldable()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -352,7 +346,6 @@ dt::DBlockSpec foldable_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

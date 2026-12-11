@@ -39,9 +39,7 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 // re_std
 #include "./partial_ordering.hpp"
@@ -49,7 +47,6 @@
 
 namespace re_std
 {
-
 
 namespace _partial_order_cpo
 {
@@ -95,7 +92,6 @@ namespace _partial_order_cpo
 
 }  // namespace _partial_order_cpo
 
-
 namespace _partial_order_cpo_obj
 {
 
@@ -125,14 +121,10 @@ namespace _partial_order_cpo_obj
 
 }  // namespace _partial_order_cpo_obj
 
-
 inline constexpr _partial_order_cpo_obj::partial_order_fn partial_order = {};
-
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_PARTIAL_ORDER_HPP

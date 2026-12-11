@@ -46,7 +46,6 @@ using recm = model_of_t<DTableBuilder<DColumns<int, std::string, double>, DRow<A
 
 }  // namespace
 
-
 /*
 tests_table_model_compile_time
   the compile-time model, and the builder-to-model arrow

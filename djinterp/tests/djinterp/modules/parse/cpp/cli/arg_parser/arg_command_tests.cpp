@@ -46,6 +46,7 @@ using cli::testing::escape;
 using cli::testing::number;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -947,6 +948,7 @@ const char BORROWED[] =
     "help [d\\n\\n\\nprog [OPTIONS] [SUBCOMMANDS]\\n\\n\\nOPTIONS:\\n  -h, "
     "--help \\n            Print this help message and exit\\n  -n        a "
     "number described at length\\n\\nSUBCOMMANDS:\\n  sub       \\n]\n";
+
 
 //==============================================================================
 // 1.  CASES
@@ -3614,6 +3616,7 @@ const std::size_t LIFECYCLE_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 2.  THE MODULE'S OWN
 //==============================================================================
@@ -4135,6 +4138,7 @@ const std::size_t BORROWED_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  THE HANDLES
 //==============================================================================
@@ -4157,6 +4161,7 @@ bool d_tests_arg_cpp_command_handles()
                       HANDLES_COUNT,
                       HANDLES);
 }
+
 
 //==============================================================================
 // 4.  OPTIONS
@@ -4238,6 +4243,7 @@ bool d_tests_arg_cpp_command_special_config()
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 5.  SUBCOMMANDS AND GROUPS
 //==============================================================================
@@ -4314,6 +4320,7 @@ bool d_tests_arg_cpp_command_removal()
                       REMOVAL_COUNT,
                       REMOVAL);
 }
+
 
 //==============================================================================
 // 6.  SETTINGS
@@ -4408,6 +4415,7 @@ bool d_tests_arg_cpp_command_relations()
                       RELATIONS);
 }
 
+
 //==============================================================================
 // 7.  QUERIES
 //==============================================================================
@@ -4465,6 +4473,7 @@ bool d_tests_arg_cpp_command_text_config()
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
+
 //==============================================================================
 // 8.  UTILITIES
 //==============================================================================
@@ -4503,6 +4512,7 @@ bool d_tests_arg_cpp_command_lifecycle()
                       LIFECYCLE_COUNT,
                       LIFECYCLE);
 }
+
 
 //==============================================================================
 // 9.  DEPARTURES FROM CLI11
@@ -4590,6 +4600,7 @@ bool d_tests_arg_cpp_command_borrowed()
                       BORROWED_COUNT,
                       BORROWED);
 }
+
 
 //==============================================================================
 // 10. THE SUITE

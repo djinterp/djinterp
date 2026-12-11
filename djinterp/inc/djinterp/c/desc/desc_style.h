@@ -339,8 +339,6 @@ d_desc_evidence_fold(
     const struct dj_desc_evidence* _from
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_STYLE_H

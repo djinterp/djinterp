@@ -72,6 +72,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -83,7 +84,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BIT LAYOUT — C STORAGE CLASS (BITS 24-31)
 //==============================================================================
-
 
 // 1.1
 // D_TYPE_RESTRICT_SHIFT
@@ -150,7 +150,6 @@ TABLE OF CONTENTS
 // 2.  MODIFIER MACROS — C STORAGE CLASS
 //==============================================================================
 
-
 // 2.1
 // D_TYPE_SET_RESTRICT
 //   macro: info with its restrict qualifier bit set.
@@ -192,7 +191,6 @@ TABLE OF CONTENTS
 // 3.  PREDEFINED TYPE CONSTANTS (FOR _GENERIC)
 //==============================================================================
 
-
 // 3.1
 // D_INTERNAL_PRIM_CONST
 //   macro: X-macro callback that expands each primitive entry into a
@@ -215,7 +213,6 @@ static const dj_type_info16 D_TYPE_C_CUSTOM   = D_TYPE_CUSTOM_();
 //==============================================================================
 // 4.  _GENERIC TYPE DETECTION (C11)
 //==============================================================================
-
 
 #if D_ENV_LANG_IS_C11_OR_HIGHER
 

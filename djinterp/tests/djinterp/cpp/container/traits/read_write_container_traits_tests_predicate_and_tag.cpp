@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. The read_write predicate, and tag re-emission
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // then converts the verdict back into a capability TAG TYPE, closing the loop
 // with the access/ headers that define the vocabulary - so a classified type
 // can be tag-dispatched downstream.
-
 
 /*
 tests_is_read_write_container
@@ -412,7 +410,6 @@ bool tests_predicate_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

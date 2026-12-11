@@ -2192,7 +2192,6 @@ element_template inspector_tool(
 
 // ---------------------------------------------------------- the tool windows
 
-
 element_template operations_tab(
     const model& _model
 )
@@ -4315,7 +4314,6 @@ element_template options_window(
 }
 
 }  // anonymous namespace
-
 
 /*
 build_ui

@@ -20,7 +20,6 @@
 // function - recorded in the report and echoed to the live console.
 #define D_CTR_RUN(_fn)   rb.run(#_fn, &::djinterp::testing::_fn)
 
-
 int main()
 {
     ::djinterp::test::DReportBuilder rb;

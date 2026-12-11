@@ -21,8 +21,8 @@
 // djinterp
 #include "file_tests.h"
 
-
 #if D_FILE_BACKEND_IS_STDC
+
 
 /******************************************************************************
  * ISO C BACKEND: every descriptor call is ENOSYS
@@ -135,7 +135,6 @@ void d_fs_tests_desc_open(
     D_FS_CHECK(_suite, d_file_open(path, O_RDONLY) == -1);
 }
 
-
 /******************************************************************************
  * III.b  d_file_descriptor_stream
  *****************************************************************************/
@@ -169,7 +168,6 @@ void d_fs_tests_desc_fileno(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * III.c  d_file_dup_fd
@@ -208,7 +206,6 @@ void d_fs_tests_desc_dup(
     D_FS_CHECK(_suite, d_file_dup_fd(-1) == -1);
     D_FS_CHECK(_suite, errno == EBADF);
 }
-
 
 /******************************************************************************
  * III.d  d_file_dup2_fd
@@ -273,7 +270,6 @@ void d_fs_tests_desc_dup2(
     }
 }
 
-
 /******************************************************************************
  * III.e  d_file_close_fd
  *****************************************************************************/
@@ -300,7 +296,6 @@ void d_fs_tests_desc_close(
 }
 
 #endif  // D_FILE_BACKEND_IS_STDC
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -394,7 +389,6 @@ bool d_tests_file_open_close(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_dup
   Tests d_file_dup_fd / d_file_dup2_fd, and the close-on-exec property POSIX would silently
@@ -483,7 +477,6 @@ bool d_tests_file_dup(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_fileno
   Tests d_file_descriptor_stream.
@@ -518,7 +511,6 @@ bool d_tests_file_fileno(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_desc_all

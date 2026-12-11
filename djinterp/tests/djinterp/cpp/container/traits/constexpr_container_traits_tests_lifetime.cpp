@@ -19,14 +19,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // p_nested_type
 //   probe: does the instantiated trait carry a nested `type`?  Probed rather
 // than named, because naming a member that is not there is a hard error, not a
 // false - which is the whole reason the DSizeLifetime / container_lifetime
 // asymmetry below is checkable at all.
 D_TEST_TYPE_PROBE(p_nested_type, typename Type::type)
-
 
 /*
 tests_size_lifetime_disjuncts
@@ -439,7 +437,6 @@ bool tests_container_lifetime_value_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

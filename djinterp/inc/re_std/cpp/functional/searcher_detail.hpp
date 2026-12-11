@@ -51,6 +51,7 @@
 #include "../type_traits/type_traits.hpp"
 #include "./hash.hpp"
 
+
 namespace re_std
 {
 namespace internal
@@ -130,7 +131,6 @@ public:
     Type&       operator[](size_t i)       { return m_data[i]; }
     const Type& operator[](size_t i) const { return m_data[i]; }
 };
-
 
 // =============================================================================
 // BAD-CHARACTER TABLE

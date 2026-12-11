@@ -25,7 +25,6 @@
 // hold; the successful build IS tests_header_is_idempotent's assertion.
 #include "../../../../inc/djinterp/cpp/sync/condvar.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -310,7 +309,6 @@ bool tests_sections_three_and_four_are_gated_to_cpp11()
              gated_sections_are_present  &&
              ungated_sections_are_present );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

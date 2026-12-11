@@ -40,5 +40,4 @@
     #define NS_PARSE                    D_NAMESPACE(D_KEYWORD_PARSE)
 #endif  // NS_PARSE
 
-
 #endif  // DJINTERP_PARSE_SUBSTRATE_HPP

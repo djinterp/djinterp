@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_status_codes
   Verifies the standard publish status constants.
@@ -162,7 +161,6 @@ bool tests_token_id_type()
 
     return std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -35,8 +35,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
 #include "./arg_internal.h"  // spans, splitting, escapes, lists
 
-
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
+
 
 //==============================================================================
 // 1.  TEXT
@@ -509,6 +509,7 @@ d_arg_internal_config_getline(
     return true;
 }
 
+
 //==============================================================================
 // 2.  ITEMS
 //==============================================================================
@@ -936,6 +937,7 @@ d_arg_internal_config_merge(
     return status;
 }
 
+
 //==============================================================================
 // 3.  QUOTES
 //==============================================================================
@@ -1153,6 +1155,7 @@ d_arg_internal_config_unquote(
            ? d_arg_internal_config_secondary(_out)
            : status;
 }
+
 
 //==============================================================================
 // 4.  SECTIONS
@@ -1741,6 +1744,7 @@ d_arg_internal_config_header_comment(
 
     return;
 }
+
 
 //==============================================================================
 // 5.  VALUES
@@ -2485,6 +2489,7 @@ d_arg_internal_config_split_line(
                                     d_arg_internal_span("true",
                                                         4u));
 }
+
 
 //==============================================================================
 // 6.  ENTRIES

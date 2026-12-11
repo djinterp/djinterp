@@ -56,7 +56,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_FINAL
 
-
 namespace re_std
 {
 
@@ -96,8 +95,6 @@ RE_STD_CONSTEXPR bool is_final_v = is_final<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_FINAL_HPP

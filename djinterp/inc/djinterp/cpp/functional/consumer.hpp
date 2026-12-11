@@ -79,7 +79,6 @@ TABLE OF CONTENTS
     2.    box                                 (any consumer -> DBoxedConsumer)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_CONSUMER_HPP
 #define DJINTERP_FUNCTIONAL_CONSUMER_HPP 1
 
@@ -103,7 +102,6 @@ TABLE OF CONTENTS
 #include "./functional_common.hpp"   // is_predicate
 NS_DJINTERP
 
-
 //   DUAL DOMAIN (boundary).  A consumer's purpose is a side effect - printing,
 // writing, counting through an out-parameter - which is inherently a RUNTIME
 // act and has no constant-evaluation analog.  What lifts to compile time is
@@ -115,6 +113,7 @@ NS_DJINTERP
 // value-domain RUNTIME sink of the dataflow; there is deliberately no
 // type-level or compile-time "consumption", because a side effect cannot occur
 // during translation.
+
 
 //==============================================================================
 // 0.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
@@ -398,7 +397,6 @@ NS_INTERNAL
         Sep      m_sep;
     };
 
-
     // DWriteToHelper
     //   helper: appends each received element to a container via
     // push_back. The container is held by pointer to allow non-const
@@ -427,7 +425,6 @@ NS_INTERNAL
         Container* m_container;
     };
 
-
     // DDiscardHelper
     //   helper: ignores every input. Useful as a default sink or as
     // an explicit "drain" terminal.
@@ -442,7 +439,6 @@ NS_INTERNAL
             return;
         }
     };
-
 
     // DCountIntoHelper
     //   helper: increments an externally-held counter on every input,
@@ -471,7 +467,6 @@ NS_INTERNAL
     private:
         std::size_t* m_counter;
     };
-
 
     // DFilteredConsumerHelper
     //   helper: forwards an input to the inner consumer only when the
@@ -510,7 +505,6 @@ NS_INTERNAL
         Predicate m_predicate;
     };
 
-
     // DMappedConsumerHelper
     //   helper: applies a transformer to inputs before they reach the
     // inner consumer. This is the contramap operation: f : A -> B
@@ -545,7 +539,6 @@ NS_INTERNAL
         Consumer m_consumer;
         Function m_function;
     };
-
 
     // DTeeConsumerHelper
     //   helper: variadic broadcast. Holds N consumers in a tuple and
@@ -653,7 +646,6 @@ NS_INTERNAL
         mutable std::size_t m_count;
     };
 
-
     // DTakeConsumerHelper
     //   helper: forwards at most _n inputs to the inner consumer; all
     // subsequent inputs are silently dropped.
@@ -691,7 +683,6 @@ NS_INTERNAL
         std::size_t         m_n;
         mutable std::size_t m_seen;
     };
-
 
     // DDropConsumerHelper
     //   helper: silently drops the first _n inputs; thereafter forwards
@@ -733,7 +724,6 @@ NS_INTERNAL
         std::size_t         m_n;
         mutable std::size_t m_seen;
     };
-
 
     // conditional_consumer_helper
     //   helper: routes each input to one of two inner consumers based
@@ -850,7 +840,6 @@ print_to(
             std::forward<Sep>(_separator));
 }
 
-
 // print_to (default separator)
 //   function: as print_to(stream, sep), with sep = '\n'.
 template<typename Stream>
@@ -863,7 +852,6 @@ print_to(
     return internal::DPrintToHelper<Stream,
                                         char>(_stream, '\n');
 }
-
 
 // write_to
 //   function: builds a consumer that appends each input to the
@@ -878,7 +866,6 @@ internal::DWriteToHelper<Container> write_to(
     return internal::DWriteToHelper<Container>(_container);
 }
 
-
 // discard
 //   function: builds a consumer that drops every input. Useful as
 // a default sink in branching constructs (conditional, fallback).
@@ -887,7 +874,6 @@ internal::DDiscardHelper discard()
 {
     return internal::DDiscardHelper{};
 }
-
 
 // count_into
 //   function: builds a consumer that increments _counter for each
@@ -899,7 +885,6 @@ internal::DCountIntoHelper count_into(
 {
     return internal::DCountIntoHelper(_counter);
 }
-
 
 // filtered
 //   function: wraps a consumer with a predicate gate. Only inputs
@@ -922,7 +907,6 @@ filtered(
             std::forward<Predicate>(_predicate));
 }
 
-
 // mapped
 //   function: wraps a consumer<B> with a transform f : A -> B,
 // producing a consumer<A>. This is the contramap operation.
@@ -944,7 +928,6 @@ mapped(
             std::forward<Function>(_function));
 }
 
-
 // tee
 //   function: variadic broadcast. Returns a consumer that invokes
 // each of its inner consumers in order for every received value.
@@ -961,7 +944,6 @@ tee(
         typename std::decay<Consumers>::type...>(
             std::forward<Consumers>(_consumers)...);
 }
-
 
 // batched
 //   function: wraps a consumer so that it fires only every _stride
@@ -981,7 +963,6 @@ batched(
             std::forward<Consumer>(_consumer), _stride);
 }
 
-
 // take
 //   function: wraps a consumer to fire on at most the first _n
 // inputs; all subsequent inputs are silently dropped.
@@ -1000,7 +981,6 @@ take(
             std::forward<Consumer>(_consumer), _n);
 }
 
-
 // drop
 //   function: wraps a consumer to silently drop the first _n
 // inputs and fire on all subsequent inputs.
@@ -1017,7 +997,6 @@ drop(
         typename std::decay<Consumer>::type>(
             std::forward<Consumer>(_consumer), _n);
 }
-
 
 // conditional
 //   function: returns a consumer that routes each input to
@@ -1045,7 +1024,6 @@ conditional(
             std::forward<IfFalse>(_if_false));
 }
 
-
 // fallback
 //   function: returns a consumer that invokes _primary; if it
 // throws, the exception is caught and _secondary is invoked
@@ -1066,6 +1044,7 @@ fallback(
             std::forward<Primary>(_primary),
             std::forward<Secondary>(_secondary));
 }
+
 
 //==============================================================================
 // 3.  TYPE ERASURE
@@ -1099,10 +1078,8 @@ DBoxedConsumer<Type> box(
     return DBoxedConsumer<Type>(std::forward<Consumer>(_consumer));
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_CONSUMER_HPP

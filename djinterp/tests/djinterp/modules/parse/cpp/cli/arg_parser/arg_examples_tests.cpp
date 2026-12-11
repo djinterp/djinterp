@@ -44,6 +44,7 @@
 *******************************************************************************/
 #include "./arg_examples_tests.hpp"  // corresponding header
 
+
 // the examples are C++11, and so is everything they include: below it there
 // is no suite
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -68,7 +69,6 @@
 #include "./arg_tests_support.hpp"  // run, steps, transcripts
 #include "../../../c/tests_section.h"                      // dj_tests_section
 
-
 namespace
 {
 
@@ -80,6 +80,7 @@ using cli::testing::file_entry;
 using cli::testing::escape;
 using cli::testing::DScratchDirectory;
 using cli::testing::steps_hold;
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -655,6 +656,7 @@ const char TEST_EXE[] =
     "main -1\n"
     "value =27\n"
     "after Args:-v 13 --val prefix \n";
+
 
 //==============================================================================
 // 1.  CASES
@@ -3842,6 +3844,7 @@ const std::size_t TEST_EXE_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 2.  CLI11'S EXAMPLES
 //==============================================================================
@@ -4312,6 +4315,7 @@ bool d_tests_arg_cpp_examples_test_exe()
                       TEST_EXE_COUNT,
                       TEST_EXE);
 }
+
 
 //==============================================================================
 // 3.  THE SUITE

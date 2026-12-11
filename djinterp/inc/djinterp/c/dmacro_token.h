@@ -59,7 +59,6 @@ TABLE OF CONTENTS
 // 1.  TOKEN MACROS
 //==============================================================================
 
-
 // 1.1    Pasting and stringification
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -122,6 +121,5 @@ TABLE OF CONTENTS
 //   macro: no token at all, for macros that take their separator as an
 // argument.
 #define D_SEPARATOR_SPACE
-
 
 #endif  // DJINTERP_C_DMACRO_TOKEN_H

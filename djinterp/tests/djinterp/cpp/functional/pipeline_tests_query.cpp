@@ -22,9 +22,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 bool test_query()
 {
@@ -65,7 +63,6 @@ bool test_query()
     return verdict;
 }
 
-
 bool test_for_each()
 {
     bool verdict = true;
@@ -88,7 +85,6 @@ bool test_for_each()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

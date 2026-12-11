@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicates_equal_under
   Verifies equal_under derives an equivalence predicate from a comparator via
@@ -34,7 +33,6 @@ bool test_predicates_equal_under()
 
     return true;
 }
-
 
 /*
 test_predicates_equal_under_by_key
@@ -61,7 +59,6 @@ bool test_predicates_equal_under_by_key()
     return true;
 }
 
-
 /*
 test_predicates_less_than
   Verifies less_than binds the second operand of a comparator, yielding the
@@ -82,7 +79,6 @@ bool test_predicates_less_than()
     return true;
 }
 
-
 /*
 test_predicates_greater_than
   Verifies greater_than binds the first operand of a comparator, yielding the
@@ -102,7 +98,6 @@ bool test_predicates_greater_than()
 
     return true;
 }
-
 
 /*
 test_predicates_boundary
@@ -133,7 +128,6 @@ bool test_predicates_boundary()
     return true;
 }
 
-
 /*
 test_predicates_with_reversed
   Confirms the binders carry whatever ordering the comparator defines: bound
@@ -154,7 +148,6 @@ bool test_predicates_with_reversed()
     return true;
 }
 
-
 /*
 run_predicates_tests
   Aggregates every derived-predicate test.
@@ -170,7 +163,6 @@ bool run_predicates_tests()
              test_predicates_boundary()            &&
              test_predicates_with_reversed() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

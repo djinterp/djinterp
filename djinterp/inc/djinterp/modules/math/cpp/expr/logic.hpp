@@ -106,7 +106,6 @@ NS_MATH
 // What the relations, logic and piecewise compute, as the banner says: in a
 // floating-point type, its booleans 1 and 0; and as a value, booleans.
 
-
 // 1.1    In a floating-point type
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -562,12 +561,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_LOGIC_HPP

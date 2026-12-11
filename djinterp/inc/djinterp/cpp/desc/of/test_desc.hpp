@@ -47,8 +47,8 @@ TABLE OF CONTENTS
 #include "./desc_of.hpp"                   // D_DESC_OF_UNITS
 #include "../../../c/desc/of/test_desc.h"  // the describers
 
-
 #if D_INTERNAL_DESC_OF_TEST
+
 
 NS_DJINTERP
 D_NAMESPACE(desc)
@@ -57,7 +57,6 @@ D_NAMESPACE(desc)
 //==============================================================================
 // 1.  UNITS
 //==============================================================================
-
 
 // 1.1    DTest's types
 //------------------------------------------------------------------------------
@@ -86,11 +85,9 @@ D_DESC_OF_UNITS(dj_test_block_spec);
 //   trait: a test spec's units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_case_spec);
 
-
 NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_DESC_OF_TEST
-
 
 #endif  // DJINTERP_DESC_OF_TEST_DESC_HPP

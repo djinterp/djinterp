@@ -37,7 +37,6 @@ D_EXTERN_C_BEGIN
 // 1.  SECTIONS
 //==============================================================================
 
-
 // 1.1    Entry points
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -52,8 +51,6 @@ d_tests_sftp(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_SFTP_SFTP_TESTS_H

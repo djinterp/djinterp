@@ -66,7 +66,6 @@ II.   GENERIC ALTERNATIVE OPERATIONS
       3.    asum                                    (choose across a foldable)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_ALTERNATIVE_HPP
 #define DJINTERP_FUNCTIONAL_ALTERNATIVE_HPP 1
 
@@ -87,7 +86,6 @@ II.   GENERIC ALTERNATIVE OPERATIONS
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    ALTERNATIVE PROTOCOL                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -107,7 +105,6 @@ NS_DJINTERP
 template<typename Alternative,
          typename Enable = void>
 struct alternative_traits;
-
 
 NS_INTERNAL
 
@@ -137,7 +134,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_alternative
 //   trait: true if Type has a specialization of alternative_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic operations.
@@ -147,14 +143,12 @@ struct is_alternative
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_alternative_v
 //   value: convenience alias for is_alternative<Type>::value.
 template<typename Type>
 static constexpr bool is_alternative_v = is_alternative<Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -166,7 +160,6 @@ static constexpr bool is_alternative_v = is_alternative<Type>::value;
     concept Alternative = is_alternative<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS                    ///
@@ -194,7 +187,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // alternative_value_type
 //   trait: the inner value type A of an alternative F. SFINAE-friendly.
 template<typename Alternative>
@@ -209,7 +201,6 @@ struct alternative_value_type
 template<typename Alternative>
 using alternative_value_type_t =
     typename alternative_value_type<Alternative>::type;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC ALTERNATIVE OPERATIONS                        ///
@@ -232,7 +223,6 @@ auto aempty() -> decltype(alternative_traits<Alternative>::empty())
     return alternative_traits<Alternative>::empty();
 }
 
-
 // alt
 //   function: associative choice between two contexts of the same alternative
 //   (Haskell's `<|>`). maybe keeps the first that holds a value; a view or
@@ -254,7 +244,6 @@ auto alt(
         std::forward<AlternativeA>(_a),
         std::forward<AlternativeB>(_b));
 }
-
 
 NS_INTERNAL
 
@@ -279,7 +268,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // asum
 //   function: chooses across every element of a Foldable whose elements are
 // themselves a (uniform) alternative - folding from aempty with alt. Returns
@@ -302,10 +290,8 @@ foldable_value_type_t<Foldable> asum(
         internal::DAlternativeChoiceHelper<alternative_t>());
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_ALTERNATIVE_HPP

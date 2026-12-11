@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_common_is_comparator_trait
 bool tests_sort_common_is_comparator_trait()
 {
@@ -49,7 +48,6 @@ bool tests_sort_common_is_comparator_trait()
 
     return result.ok();
 }
-
 
 // tests_sort_common_natural_matches_less
 bool tests_sort_common_natural_matches_less()
@@ -86,7 +84,6 @@ bool tests_sort_common_natural_matches_less()
     return result.ok();
 }
 
-
 // tests_sort_common_reversed_matches_greater
 bool tests_sort_common_reversed_matches_greater()
 {
@@ -118,7 +115,6 @@ bool tests_sort_common_reversed_matches_greater()
 
     return result.ok();
 }
-
 
 // tests_sort_common_composed_comparator_sorts
 bool tests_sort_common_composed_comparator_sorts()
@@ -166,7 +162,6 @@ bool tests_sort_common_composed_comparator_sorts()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

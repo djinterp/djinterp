@@ -113,7 +113,6 @@ IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -121,7 +120,6 @@ NS_TESTING
 //   type: names the entities under test (djinterp::test).  Unconditional,
 // because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
-
 
 // report_runner_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -164,7 +162,6 @@ bool report_runner_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
@@ -291,7 +288,6 @@ std::size_t rr_count(
     return n;
 }
 
-
 // DRrCapture
 //   class: a scratch file standing in for the console sink, so a test can
 // hand DReportBuilder a FILE* and read back exactly what it emitted.
@@ -401,7 +397,6 @@ private:
     std::FILE*  m_file;
 };
 
-
 // - option setters --------------------------------------------------------
 //
 //   DReportBuilder exposes conveniences for document / output_file / split /
@@ -478,7 +473,6 @@ void rr_set_entries(
 
     return;
 }
-
 
 // - container and codec readers -------------------------------------------
 //
@@ -584,7 +578,6 @@ std::string rr_gunzip(
 
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE
 
-
 // - sample predicates -----------------------------------------------------
 
 // rr_pass / rr_fail
@@ -614,7 +607,6 @@ int rr_counted(
 
     return _v;
 }
-
 
 // - sample builders -------------------------------------------------------
 
@@ -662,7 +654,6 @@ dt::DTestOptionSet rr_pdf_options()
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -844,7 +835,6 @@ bool tests_report_runner_compress_per_module_each();
 bool tests_report_runner_compress_store_is_loose();
 
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1256,9 +1246,7 @@ dt::DModuleSpec report_runner_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_TEST_REPORT_RUNNER_TESTS_

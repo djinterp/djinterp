@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -159,8 +158,6 @@ set_symmetric_difference(
     return _d_first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SET_SYMMETRIC_DIFFERENCE_HPP

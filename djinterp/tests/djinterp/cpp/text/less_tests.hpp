@@ -38,5 +38,4 @@ void d_tests_less_detached_factories(void);
 void d_tests_less_detached_adopt(void);
 #endif  // C++17
 
-
 #endif  // DJINTERP_TESTS_CPP_TEXT_LESS_TESTS_HPP

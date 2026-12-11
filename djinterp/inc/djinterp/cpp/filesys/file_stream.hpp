@@ -97,7 +97,6 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_stat.h"  // d_file_stat_fd, dj_stat_t
 #include "../../c/filesys/file_temp.h"  // d_file_temp_stream
 
-
 NS_DJINTERP
 
 
@@ -110,7 +109,6 @@ NS_DJINTERP
 // copy of that kit (D_FILE_*) as a stopgap; this is the promoted,
 // single-source version, one spelling every C++ module shares rather than a
 // fourth re-derivation waiting to drift.
-
 
 // DFile
 //   class: owns an open file. Non-copyable on every tier; movable on C++11+.
@@ -909,7 +907,6 @@ private:
 
     FILE* m_stream;
 };
-
 
 NS_END  // djinterp
 

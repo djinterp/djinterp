@@ -213,7 +213,6 @@ struct cie_lab : dj_color_lab
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

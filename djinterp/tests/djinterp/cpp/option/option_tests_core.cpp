@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // unary form  option<_Key>
 // ===========================================================================
@@ -75,7 +74,6 @@ bool core_unary_member_surface()
     static_assert(ok, "unary option<K> surface: no args_type");
     return ok;
 }
-
 
 // ===========================================================================
 // args form  option<_Key, _First, _Rest...>
@@ -172,7 +170,6 @@ bool core_arg_count_matches_tuple_size()
     return ok;
 }
 
-
 // ===========================================================================
 // key NTTP variety   (key_type == decltype(_Key))
 // ===========================================================================
@@ -246,7 +243,6 @@ bool core_key_pointer()
     return ok;
 }
 
-
 // ===========================================================================
 // args storage semantics   (verbatim, ordered, no flatten, no dedup)
 // ===========================================================================
@@ -302,7 +298,6 @@ bool core_args_ref_cv_ptr()
     return ok;
 }
 
-
 // ===========================================================================
 // type identity
 // ===========================================================================
@@ -341,7 +336,6 @@ bool core_type_identity_distinct()
     static_assert(ok, "any key/arg/order difference => distinct type");
     return ok;
 }
-
 
 // ---------------------------------------------------------------------------
 // block provider
@@ -403,7 +397,6 @@ bool core_type_identity_distinct()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

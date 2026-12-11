@@ -40,7 +40,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_broker_default_state
   Verifies a freshly constructed broker.
@@ -653,7 +652,6 @@ bool tests_broker_not_directly_constructible()
     return ( !std::is_default_constructible<base_type>::value &&
               std::is_default_constructible<string_bus>::value );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

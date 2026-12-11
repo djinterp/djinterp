@@ -53,7 +53,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   SPLIT_VIEW
 // ===========================================================================
@@ -68,11 +67,9 @@ public:
     typedef View   base_view;
     typedef Delim  delimiter_type;
 
-
 private:
     View   m_base;
     Delim  m_delim;
-
 
 public:
     // =======================================================
@@ -103,14 +100,12 @@ public:
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-
     private:
         iterator_t<View>       m_chunk_start;
         iterator_t<View>       m_chunk_end;
         iterator_t<View>       m_base_begin;  // R28: enables operator-- termination
         bool                    m_at_end;
         split_view const*       m_parent;
-
 
         // find_chunk_end
         //   function: from m_chunk_start, scans forward to the next
@@ -126,7 +121,6 @@ public:
                 ++m_chunk_end;
             }
         }
-
 
     public:
         RE_STD_CONSTEXPR
@@ -152,7 +146,6 @@ public:
             find_chunk_end();
         }
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
@@ -166,13 +159,11 @@ public:
             return m_at_end;
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return reference(m_chunk_start, m_chunk_end);
         }
-
 
         // operator++ (pre)
         //   function: if chunk_end is at base_end, the just-yielded
@@ -203,7 +194,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: backs out of the at_end state by clearing the
@@ -259,7 +249,6 @@ public:
             return tmp;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -279,7 +268,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -290,7 +278,6 @@ public:
         RE_STD_CONSTEXPR
         sentinel()
         {}
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -329,7 +316,6 @@ public:
         }
     };
 
-
 public:
     RE_STD_CONSTEXPR
     split_view()
@@ -346,7 +332,6 @@ public:
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -360,7 +345,6 @@ public:
         return m_delim;
     }
 
-
     iterator
     begin() const
     {
@@ -373,7 +357,6 @@ public:
         return sentinel();
     }
 };
-
 
 // ===========================================================================
 // II.  SPLIT_CLOSURE (bound form for pipe syntax)
@@ -416,7 +399,6 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::SPLIT
 // ===========================================================================
@@ -456,11 +438,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_SPLIT_VIEW_HPP

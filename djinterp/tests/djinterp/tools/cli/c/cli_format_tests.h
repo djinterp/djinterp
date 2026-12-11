@@ -110,5 +110,4 @@ d_tests_cli_format_json(void);
 extern const struct dj_test_case_spec  d_tests_cli_format[];
 extern const struct dj_test_block_spec d_tests_cli_format_block;
 
-
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_FORMAT_TESTS_H

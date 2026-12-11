@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a value with no placeholders passes straight through
@@ -36,7 +35,6 @@ bool test_recursive_flat()
     return true;
 }
 
-
 // a one-level nested value is expanded
 bool test_recursive_nested()
 {
@@ -47,7 +45,6 @@ bool test_recursive_nested()
 
     return true;
 }
-
 
 // several levels expand fully
 bool test_recursive_deep()
@@ -61,7 +58,6 @@ bool test_recursive_deep()
     return true;
 }
 
-
 // a budget of 0 emits the value as-is (no expansion)
 bool test_recursive_depth_zero()
 {
@@ -72,7 +68,6 @@ bool test_recursive_depth_zero()
 
     return true;
 }
-
 
 // a budget of 1 expands exactly one level
 bool test_recursive_depth_one()
@@ -86,7 +81,6 @@ bool test_recursive_depth_one()
     return true;
 }
 
-
 // a self-referential binding terminates at the budget, leaving the placeholder
 bool test_recursive_self_ref()
 {
@@ -99,7 +93,6 @@ bool test_recursive_self_ref()
     return true;
 }
 
-
 // nested keys resolve independently; an unbound nested key passes through
 bool test_recursive_partial()
 {
@@ -110,7 +103,6 @@ bool test_recursive_partial()
 
     return true;
 }
-
 
 // a miss of the inner resolver stays a miss
 bool test_recursive_miss()
@@ -123,7 +115,6 @@ bool test_recursive_miss()
     return true;
 }
 
-
 // a nested value is re-scanned with the chosen scanner (here, sigil)
 bool test_recursive_custom_scanner()
 {
@@ -135,7 +126,6 @@ bool test_recursive_custom_scanner()
 
     return true;
 }
-
 
 // a recursive resolver drives the engine like any other
 bool test_recursive_via_engine()
@@ -153,7 +143,6 @@ bool test_recursive_via_engine()
     return true;
 }
 
-
 // the recursive frame owns a string value
 bool test_recursive_value_type()
 {
@@ -167,7 +156,6 @@ bool test_recursive_value_type()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec recursive_block()
 {
@@ -193,7 +181,6 @@ dt::DBlockSpec recursive_block()
     return dt::DBlockSpec{ "recursive", "recursive expansion (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

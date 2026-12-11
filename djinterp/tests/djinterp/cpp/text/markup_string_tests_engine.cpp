@@ -25,15 +25,14 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/markup_string_template.hpp"  // engine
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // xml_template, xml_context
 //   the template under test, escaping for XML, and its context.
 typedef djinterp::DMarkupStringTemplate<djinterp::DXmlEscapePolicy>
     xml_template;
 typedef xml_template::context_t xml_context;
-
 
 /*
 d_tests_markup_string_escaped
@@ -51,7 +50,6 @@ d_tests_markup_string_escaped(
 
     return out.str();
 }
-
 
 /*
 d_tests_markup_string_escape
@@ -101,7 +99,6 @@ d_tests_markup_string_escape(void)
     return;
 }
 
-
 /*
 d_tests_markup_string_variables
   Tests the following:
@@ -144,7 +141,6 @@ d_tests_markup_string_variables(void)
 
     return;
 }
-
 
 /*
 d_tests_markup_string_sections
@@ -219,7 +215,6 @@ d_tests_markup_string_sections(void)
     return;
 }
 
-
 /*
 d_tests_markup_string_literals
   Tests the following:
@@ -260,7 +255,6 @@ d_tests_markup_string_literals(void)
 
     return;
 }
-
 
 /*
 d_tests_markup_string_partials
@@ -321,7 +315,6 @@ d_tests_markup_string_partials(void)
     return;
 }
 
-
 /*
 d_tests_markup_string_syntax_one
   The output of one syntax's source, with h bound to "<b>", s truthy and a
@@ -343,7 +336,6 @@ d_tests_markup_string_syntax_one(
 
     return tpl.render(ctx);
 }
-
 
 /*
 d_tests_markup_string_syntax
@@ -419,7 +411,6 @@ d_tests_markup_string_syntax(void)
 
     return;
 }
-
 
 /*
 d_tests_markup_string_lifecycle

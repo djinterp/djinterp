@@ -10,14 +10,13 @@
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // ta_npos
 //   constant: the not-found value zip_find_eocd returns.
 static const std::size_t ta_npos = static_cast<std::size_t>(-1);
-
 
 /*
 tests_archive_zip_find_eocd_locates_record

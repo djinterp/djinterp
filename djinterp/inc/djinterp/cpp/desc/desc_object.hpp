@@ -224,9 +224,7 @@ object_cast(
                : D_NULLPTR;
 }
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_OBJECT_HPP

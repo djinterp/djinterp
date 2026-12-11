@@ -69,7 +69,6 @@
 // djinterp
 #include "./file_tree_common.hpp"   // also pulls in cfg_filesys.h
 
-
 // ----------------------------------------------------------------
 //  backend inclusion
 // ----------------------------------------------------------------
@@ -107,9 +106,7 @@
     #include "./file_tree_windows.hpp"
 #endif
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  os_scanner  (operating_system -> scanner policy)
@@ -146,7 +143,6 @@ struct os_scanner
     using type = DNullScanner;
 };
 
-
 // --- detected-backend selector for `automatic` ------------------- Resolve
 // the detected target onto its concrete selector. The native
 // backend is always enabled, so the corresponding specialization below always
@@ -180,7 +176,6 @@ struct os_scanner
     D_STATIC_CONSTEXPR DOperatingSystem detected_os =
         DOperatingSystem::none;
 #endif
-
 
 // --- per-selector specializations (only for enabled backends) ---- Each is
 // defined iff its backend header was included above. A
@@ -227,7 +222,6 @@ struct os_scanner
 template<> struct os_scanner<DOperatingSystem::none>
 { using type = DNullScanner; };
 
-
 NS_INTERNAL
 
     // resolve_os
@@ -249,7 +243,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // ================================================================
 //  file_tree
@@ -282,7 +275,6 @@ template<DOperatingSystem OS    = DOperatingSystem::automatic,
          typename...      Options>
 using file_tree = DFileTree<OS, Pool, Options...>;
 
-
 // DFileTreeDefault
 //   type: the detected-backend file tree, for code that wants a plain
 // non-template name. NOTE that `DFileTree` is a template ALIAS - naming it
@@ -292,7 +284,6 @@ using DFileTreeDefault = DFileTree<DOperatingSystem::automatic>;
 
 // old name, until 0.9.0-rc.1
 using file_tree_default = DFileTreeDefault;
-
 
 NS_END  // djinterp
 

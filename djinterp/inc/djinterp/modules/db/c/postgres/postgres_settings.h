@@ -55,7 +55,6 @@ D_EXTERN_C_BEGIN
 // the caller releases with d_db_free - or a failure as the set_ does, writing
 // nothing.
 
-
 // 1.1    Isolation levels
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -163,8 +162,6 @@ int d_postgres_get_parameter(
     char**          _value
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_SETTINGS_H

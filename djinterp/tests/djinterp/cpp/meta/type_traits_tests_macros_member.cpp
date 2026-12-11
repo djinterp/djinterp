@@ -114,7 +114,6 @@ struct unrelated_t {};
 
 }  // namespace
 
-
 // =========================================================================
 // I.   D_TYPE_TRAIT_HAS_METHOD  (compile-time)
 // =========================================================================
@@ -138,7 +137,6 @@ static_assert(has_push_back<int>::value == false,
     static_assert(has_push_back_v<DBareClass>          == false,
                   "D_TYPE_TRAIT_HAS_METHOD _v alias (false case)");
 #endif
-
 
 // =========================================================================
 // II.  D_TYPE_TRAIT_HAS_METHOD_ARGS  (compile-time, single-arg form only)
@@ -169,7 +167,6 @@ static_assert(has_erase_unrelated<DContainerLike>::value == false,
     static_assert(has_erase_int_v<DBareClass>          == false,
                   "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (false)");
 #endif
-
 
 // =========================================================================
 // III. D_TYPE_TRAIT_HAS_TYPE  (compile-time)
@@ -208,7 +205,6 @@ static_assert(has_element_t_alias<has_value_type_no_methods>::value == false,
                   "D_TYPE_TRAIT_HAS_TYPE _v alias (false)");
 #endif
 
-
 // =========================================================================
 // IV.  D_TYPE_TRAIT_HAS_STATIC_MEMBER  (compile-time)
 // =========================================================================
@@ -231,7 +227,6 @@ static_assert(has_magic_static<int>::value == false,
     static_assert(has_magic_static_v<DBareClass>      == false,
                   "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (false)");
 #endif
-
 
 // =========================================================================
 // V.   D_TYPE_TRAIT_MEMBER_TYPE_OR  (compile-time)
@@ -291,7 +286,6 @@ static_assert(std::is_same<typename value_type_or_long<DBareClass>::type,
 static_assert(std::is_same<typename value_type_or_long<DContainerLike>::type,
                            int>::value,
               "MEMBER_TYPE_OR: present typedef wins over fall-back");
-
 
 // =========================================================================
 // VI.  RUNTIME DRIVER
@@ -368,7 +362,6 @@ bool type_traits_tests_macros_member()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

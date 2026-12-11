@@ -34,8 +34,8 @@
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_text_core_align
@@ -89,7 +89,6 @@ d_tests_text_core_align(void)
 }
 
 #endif  // C++11
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -146,7 +145,6 @@ d_tests_text_core_template_parser(void)
     return;
 }
 
-
 /*
 d_tests_text_core_template_dialect
   Tests the following:
@@ -201,7 +199,6 @@ d_tests_text_core_template_dialect(void)
     return;
 }
 
-
 /*
 d_tests_text_core_template_render
   Tests the following:
@@ -254,7 +251,6 @@ d_tests_text_core_template_render(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_template_lookups
@@ -312,7 +308,6 @@ d_tests_text_core_template_lookups(void)
     return;
 }
 
-
 /*
 d_tests_text_core_template_copies
   Tests the following:
@@ -358,7 +353,6 @@ d_tests_text_core_template_copies(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_template_pattern

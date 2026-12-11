@@ -37,7 +37,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -69,8 +68,6 @@ any_of(
     return false;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_ANY_OF_HPP

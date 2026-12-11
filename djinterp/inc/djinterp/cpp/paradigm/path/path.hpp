@@ -109,7 +109,6 @@
 //   keyword: resolves to `path`.
 #define D_KEYWORD_PATH              path
 
-
 NS_DJINTERP
 
 // ================================================================
@@ -142,7 +141,6 @@ path_is_separator(
     return ( (_c == '/') ||
              (_c == '\\') );
 }
-
 
 // ================================================================
 //  path_component
@@ -227,7 +225,6 @@ struct DPathComponent
 
 // old name, until 0.9.0-rc.1
 using path_component = DPathComponent;
-
 
 // ================================================================
 //  path_split
@@ -328,7 +325,6 @@ path_split_strings(
 
     return result;
 }
-
 
 // ================================================================
 //  path_join
@@ -437,7 +433,6 @@ path_join_components(
     return result;
 }
 
-
 // path_from_components
 /**
  * @brief Renders a word of labels back into a path string.
@@ -490,7 +485,6 @@ path_from_components(
 
     return result;
 }
-
 
 // ================================================================
 //  path_label_is_renderable
@@ -569,7 +563,6 @@ path_labels_are_renderable(
 
     return true;
 }
-
 
 // ================================================================
 //  path_normalize
@@ -661,7 +654,6 @@ path_normalize(
     return result;
 }
 
-
 // ================================================================
 //  path_parent
 // ================================================================
@@ -726,7 +718,6 @@ path_parent(
                         parent_end);
 }
 
-
 // ================================================================
 //  path_filename
 // ================================================================
@@ -775,7 +766,6 @@ path_filename(
     return _path.substr(start,
                         end - start);
 }
-
 
 // ================================================================
 //  path_stem / path_extension
@@ -875,7 +865,6 @@ path_replace_extension(
                      stem + _new_ext);
 }
 
-
 // ================================================================
 //  path_is_absolute
 // ================================================================
@@ -948,7 +937,6 @@ path_is_relative(
 {
     return !path_is_absolute(_path);
 }
-
 
 // ================================================================
 //  path_level
@@ -1045,7 +1033,6 @@ path_depth(
     return path_level(_path);
 }
 
-
 // ================================================================
 //  path_meet
 // ================================================================
@@ -1139,7 +1126,6 @@ path_common_prefix(
                      _sep);
 }
 
-
 // ================================================================
 //  path_relative_to
 // ================================================================
@@ -1213,7 +1199,6 @@ path_relative_to(
     return path_join_components(parts,
                                 _sep);
 }
-
 
 // ================================================================
 //  path_starts_with / path_ends_with
@@ -1304,7 +1289,6 @@ path_ends_with(
     return true;
 }
 
-
 // ================================================================
 //  path_to_posix / path_to_windows
 // ================================================================
@@ -1361,10 +1345,8 @@ path_to_windows(
     return result;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_PATH_HPP

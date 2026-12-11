@@ -370,5 +370,4 @@ TABLE OF CONTENTS
 //   brief: which source d_mem_source_default() returns.
 #define D_INTERNAL_MEM_SOURCE_DEFAULT  D_CFG_NORM(D_CFG_MEM_SOURCE_DEFAULT)
 
-
 #endif  // DJINTERP_CONFIG_C_MEMORY_CFG_MEM_SOURCE_H

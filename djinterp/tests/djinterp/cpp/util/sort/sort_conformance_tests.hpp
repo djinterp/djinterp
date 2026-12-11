@@ -45,7 +45,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -60,7 +59,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   UNQUALIFIED-CALL PROBE                          ///
@@ -132,7 +130,6 @@ struct DUnqualifiedSort2Probe
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  ORDERED-ENTRY UNIFORMITY PROBES                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -148,13 +145,11 @@ D_TESTS_SORT_ORDERED_PROBE(conf_merge,     ::djinterp::merge_sort_ordered)
 D_TESTS_SORT_ORDERED_PROBE(conf_quick,     ::djinterp::quick_sort_ordered)
 D_TESTS_SORT_ORDERED_PROBE(conf_heap,      ::djinterp::heap_sort_ordered)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    III. UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // adl - djinterp::sort must be usable unqualified
 bool tests_sort_conformance_unqualified_sort_unambiguous();
@@ -163,8 +158,6 @@ bool tests_sort_conformance_qualified_sort_dispatches();
 // surface - subsystem-wide claims
 bool tests_sort_conformance_ordered_surface_is_uniform();
 bool tests_sort_conformance_ordered_means_the_same();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -239,6 +232,5 @@ dt::DModuleSpec sort_conformance_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_CONFORMANCE_TESTS_

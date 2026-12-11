@@ -182,7 +182,6 @@ private:
     to_pointer(It _it) { return _it.operator->(); }
 };
 
-
 // ---- non-member relational ----
 
 template<typename A, typename B>
@@ -229,7 +228,6 @@ RE_STD_CONSTEXPR bool operator>=(const reverse_iterator<A>& _x,
     return _x.base() <= _y.base();
 }
 
-
 // ---- non-member arithmetic ----
 
 template<typename Iter>
@@ -263,7 +261,6 @@ operator-(const reverse_iterator<Iter>& _x,
 }
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 // ---- make_reverse_iterator ----
 // Added in C++14 std; provided unconditionally on C++11+.
 
@@ -273,8 +270,6 @@ RE_STD_CONSTEXPR reverse_iterator<Iter> make_reverse_iterator(Iter _it)
     return reverse_iterator<Iter>(_it);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ITERATOR_REVERSE_ITERATOR_HPP

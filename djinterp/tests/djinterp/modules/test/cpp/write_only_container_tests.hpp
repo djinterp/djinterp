@@ -48,7 +48,6 @@
 * operations are constexpr only where C++14 relaxed constexpr permits a
 * non-const member to be one.  Built at C++20 by the DTest CMake helper.
 *
-*
 * TABLE OF CONTENTS
 * =================
 *
@@ -100,7 +99,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -111,7 +109,6 @@ NS_TESTING
 #ifdef DTEST_SPEC_MODE
 namespace dt = ::djinterp::test;
 #endif
-
 
 // write_only_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -155,13 +152,11 @@ bool write_only_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the wrapper lives in.
 namespace dj = ::djinterp;
-
 
 // wo_void_help
 //   type: maps any well-formed type list to void, the substrate every
@@ -224,7 +219,6 @@ D_WO_DETECT(wo_has_insert,
                                std::declval<typename _T::value_type>()));
 D_WO_DETECT(wo_has_erase,
     std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
-
 
 // wo_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -319,7 +313,6 @@ bool wo_any_positional_edit(
              _c.erase );
 }
 
-
 // wo_probe_type
 //   type: a value type with a two-argument constructor, so emplace_back can
 // be shown to forward more than one argument.  It counts its own live
@@ -380,7 +373,6 @@ struct wo_probe_type
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -450,7 +442,6 @@ bool tests_write_only_is_stricter_than_read_write();
 bool tests_write_only_is_disjoint_from_read_only();
 
 bool tests_write_only_detection_battery_is_sound();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -632,9 +623,7 @@ dt::DModuleSpec write_only_container_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TESTS_

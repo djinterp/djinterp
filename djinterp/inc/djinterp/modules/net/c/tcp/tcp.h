@@ -108,7 +108,6 @@ D_EXTERN_C_BEGIN
 // under BSD sockets, a SOCKET under Winsock. Neither backend's headers are
 // needed to hold one.
 
-
 // 1.1    Handles
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -128,7 +127,6 @@ typedef intptr_t dj_tcp_socket;
 //==============================================================================
 // The structures are public so they can live in caller storage. Their
 // fields are the module's: read them through the functions below.
-
 
 // 2.1    Options
 //------------------------------------------------------------------------------
@@ -190,7 +188,6 @@ struct dj_tcp_listener
 //==============================================================================
 // 3.  THE BACKEND
 //==============================================================================
-
 
 // 3.1    Availability
 //------------------------------------------------------------------------------
@@ -260,7 +257,6 @@ d_tcp_host_name(
 // 4.  OPTIONS
 //==============================================================================
 
-
 // 4.1    Defaults
 //------------------------------------------------------------------------------
 // d_tcp_options_init - no connect or I/O timeout, cfg_tcp.h's backlog,
@@ -279,7 +275,6 @@ d_tcp_options_init(
 //==============================================================================
 // Every function accepts a closed connection. NULL is refused where an error
 // can be reported and ignored elsewhere.
-
 
 // 5.1    Opening
 //------------------------------------------------------------------------------
@@ -486,7 +481,6 @@ d_tcp_connection_release(
 // 6.  LISTENERS
 //==============================================================================
 
-
 // 6.1    Opening
 //------------------------------------------------------------------------------
 // d_tcp_listener_init - a closed listener; a NULL argument is ignored
@@ -603,8 +597,6 @@ d_tcp_listener_close(
     struct dj_tcp_listener* _listener
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_TCP_H

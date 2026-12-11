@@ -65,7 +65,6 @@ II.   GENERIC FUNCTOR OPERATIONS
       1.    functor_map                             (fmap, the one operation)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_FUNCTOR_HPP
 #define DJINTERP_FUNCTIONAL_FUNCTOR_HPP 1
 
@@ -85,7 +84,6 @@ II.   GENERIC FUNCTOR OPERATIONS
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    FUNCTOR PROTOCOL                                      ///
@@ -110,7 +108,6 @@ NS_DJINTERP
 template<typename Functor,
          typename Enable = void>
 struct functor_traits;
-
 
 // functor_traits<Functor> (monad bridge)
 //   specialization: every monad is a functor. Keyed on is_monad, this
@@ -145,7 +142,6 @@ struct functor_traits<
     }
 };
 
-
 NS_INTERNAL
 
     // is_functor_helper
@@ -174,7 +170,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_functor
 //   trait: true if Type has a specialization of functor_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic functor operations.
@@ -184,14 +179,12 @@ struct is_functor
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_functor_v
 //   value: convenience alias for is_functor<Type>::value.
 template<typename Type>
 static constexpr bool is_functor_v = is_functor<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -239,7 +232,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // functor_value_type
 //   trait: the inner value type T of a functor F, i.e.
 // functor_traits<F>::value_type. SFINAE-friendly: has a `::type` only
@@ -255,7 +247,6 @@ struct functor_value_type
 //   type: convenience alias for functor_value_type<F>::type.
 template<typename Functor>
 using functor_value_type_t = typename functor_value_type<Functor>::type;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC FUNCTOR OPERATIONS                            ///
@@ -287,7 +278,6 @@ auto functor_map(
         std::forward<Function>(_function));
 }
 
-
 NS_INTERNAL
 
     // is_fmappable_helper (well-formed specialization)
@@ -303,7 +293,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_fmappable
 //   trait: true when functor_map(declval<F>(), declval<Fn>()) is a
 // well-formed expression.
@@ -312,7 +301,6 @@ template<typename Functor,
 struct is_fmappable
     : internal::is_fmappable_helper<void, Functor, Function>
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -323,7 +311,6 @@ struct is_fmappable
     constexpr bool is_fmappable_v = is_fmappable<Functor, Function>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -342,10 +329,8 @@ struct is_fmappable
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FUNCTOR_HPP

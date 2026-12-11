@@ -24,7 +24,6 @@
 // std
 #include <type_traits>  // std::is_same
 
-
 NS_DJINTERP
 NS_TESTING
 

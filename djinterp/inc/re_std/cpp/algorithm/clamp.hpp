@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -98,8 +97,6 @@ clamp(
         : ( _comp(_hi, _v) ? _hi : _v );
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_CLAMP_HPP

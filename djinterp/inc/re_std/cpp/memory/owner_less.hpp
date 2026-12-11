@@ -39,7 +39,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/shared_ptr.hpp"
@@ -52,7 +51,6 @@ namespace re_std
 // Primary template: intentionally undefined. Matches std.
 template<typename T = void>
 struct owner_less;
-
 
 // owner_less<shared_ptr<T>>
 template<typename T>
@@ -77,7 +75,6 @@ struct owner_less<shared_ptr<T> >
     }
 };
 
-
 // owner_less<weak_ptr<T>>
 template<typename T>
 struct owner_less<weak_ptr<T> >
@@ -101,7 +98,6 @@ struct owner_less<weak_ptr<T> >
     }
 };
 
-
 // owner_less<void>  -  heterogeneous (transparent)
 template<>
 struct owner_less<void>
@@ -114,7 +110,6 @@ struct owner_less<void>
         return _a.owner_before(_b);
     }
 };
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

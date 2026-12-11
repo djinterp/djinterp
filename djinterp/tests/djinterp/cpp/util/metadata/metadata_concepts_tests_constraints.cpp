@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_concepts_constrained_use
   The concepts work where concepts are meant to be used.
@@ -171,7 +170,6 @@ bool tests_metadata_concepts_reexports()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

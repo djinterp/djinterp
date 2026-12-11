@@ -19,7 +19,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/iterator/rbegin.hpp"
@@ -33,7 +32,6 @@ RE_STD_CONSTEXPR auto crbegin(const C& _c) -> decltype(re_std::rbegin(_c))
 {
     return re_std::rbegin(_c);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

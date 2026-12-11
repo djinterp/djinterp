@@ -21,15 +21,14 @@
 // djinterp
 #include "./compose_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/compose.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -66,7 +65,6 @@ namespace
     }
 
 }   // namespace
-
 
 /*
 test_parity_c_kernel
@@ -131,7 +129,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

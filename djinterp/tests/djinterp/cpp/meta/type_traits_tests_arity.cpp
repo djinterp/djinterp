@@ -49,7 +49,6 @@ static_assert(is_zero<100>::value == false,
 static_assert(is_zero<SIZE_MAX>::value == false,
               "is_zero<SIZE_MAX> -> false");
 
-
 // =========================================================================
 // II.  is_nonzero  (compile-time)
 // =========================================================================
@@ -75,7 +74,6 @@ static_assert(is_zero<7>::value != is_nonzero<7>::value,
     static_assert(is_nonzero_v<5> == true,
                   "is_nonzero_v<5> -> true");
 #endif
-
 
 // =========================================================================
 // III. is_single_arg  (compile-time)
@@ -114,7 +112,6 @@ static_assert(is_single_arg<int, int>::value == false,
                   "is_single_arg_v<int, char> -> false");
 #endif
 
-
 // =========================================================================
 // IV.  is_single_type_arg  (compile-time)
 // =========================================================================
@@ -149,7 +146,6 @@ static_assert(is_single_type_arg<int, int, int>::value == false,
     static_assert(is_single_type_arg_v<int, char> == false,
                   "is_single_type_arg_v<int, char> -> false (matches struct)");
 #endif
-
 
 // =========================================================================
 // V.   RUNTIME DRIVER
@@ -228,7 +224,6 @@ bool type_traits_tests_arity()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

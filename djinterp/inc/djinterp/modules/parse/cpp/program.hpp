@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, int32_t,
                                              // uint16_t, uint32_t, ...
 
-
 NS_DJINTERP
 NS_PARSE
 
@@ -76,7 +75,6 @@ NS_PARSE
 //==============================================================================
 // 1.  THE INSTRUCTION
 //==============================================================================
-
 
 // 1.1    Types
 //------------------------------------------------------------------------------
@@ -121,7 +119,6 @@ DOpShape shape(
                      static_cast<re_std::uint8_t>(_b) };
 }
 
-
 // 1.2    Construction
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -142,7 +139,6 @@ DInstr make_instr(
 //==============================================================================
 // 2.  THE PROGRAM
 //==============================================================================
-
 
 // 2.1    The container
 //------------------------------------------------------------------------------
@@ -419,7 +415,6 @@ public:
     }
 };
 
-
 // 2.2    Self-contained storage
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -453,7 +448,6 @@ private:
     dj_parse_pool_entry m_entries[PoolEntries];
 };
 
-
 // 2.3    Layout guarantees
 //------------------------------------------------------------------------------
 //   The instruction assertions are the load-bearing ones: everything the
@@ -482,11 +476,9 @@ static_assert(alignof(program) == alignof(dj_parse_program),
 static_assert(std::is_standard_layout<program>::value,
               "parse::program must remain standard-layout");
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PROGRAM_HPP

@@ -46,7 +46,6 @@
 #include "../../../inc/djinterp/tools/vparse/run.hpp"   // part_names,
                                                            // part_title
 
-
 namespace
 {
 
@@ -363,7 +362,6 @@ wb::model tab_of(
     return _model;
 }
 
-
 /*
 tests_workbench_imgui_frames
   Every state of the model, on every tab, draws, and drawing alone asks for
@@ -601,7 +599,6 @@ bool tests_workbench_imgui_click()
              (ui.errors() == 0) );
 }
 
-
 // SECTIONS
 //   constant: the suite, in the order it runs.
 const section SECTIONS[] =
@@ -612,7 +609,6 @@ const section SECTIONS[] =
 };
 
 }  // anonymous namespace
-
 
 /*
 main

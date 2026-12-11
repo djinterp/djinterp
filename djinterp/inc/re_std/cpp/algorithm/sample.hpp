@@ -248,8 +248,6 @@ sample(
     return _sample_impl_(_first, _last, _out, _n, _g, _Cat());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SAMPLE_HPP

@@ -212,7 +212,6 @@ static_assert(dm::pi_v<double> == dm::pi_of<double>(), "pi_v (C++14)");
 static_assert(dm::is_edge_v<t_edge>, "is_edge_v (C++14)");
 #endif
 
-
 int
 main()
 {

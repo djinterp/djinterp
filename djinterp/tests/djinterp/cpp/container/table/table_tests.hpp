@@ -57,7 +57,6 @@ NS_TESTING
 // dt names DTest's entities (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 // table_check
 //   function: routes one D_TBL_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
@@ -93,7 +92,6 @@ bool table_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // tbl_throws
@@ -116,7 +114,6 @@ bool tbl_throws(Fn _fn)
 }
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // Declarations  (grouped by section file)
@@ -227,7 +224,6 @@ bool tests_table_parser();
 
 // template: table_template.hpp
 bool tests_table_template();
-
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -593,6 +589,5 @@ dt::DModuleSpec table_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_TABLE_TESTS_

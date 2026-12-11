@@ -9,7 +9,6 @@
 // co-compiled runner never collides on the macro name.
 #define D_AT_RUN(_fn)   rb.run(#_fn, &::djinterp::testing::_fn)
 
-
 int main()
 {
     ::djinterp::test::DReportBuilder rb;

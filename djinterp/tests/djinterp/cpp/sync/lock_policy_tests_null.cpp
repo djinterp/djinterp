@@ -230,6 +230,5 @@ bool tests_null_policy_level_is_none()
     return (DNullLockPolicy::level == DThreadSafetyLeavel::none);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

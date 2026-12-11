@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 #include "./table_options.hpp"                  // table_strictness (placeholder_fit)
 #include "../../../config/cpp/container/table/cfg_table.h"   // the markers
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
@@ -101,7 +100,6 @@ TABLE OF CONTENTS
 #include "../../functional/interpolate.hpp"      // DBraceScanner, DInterpStringSink,
                                                  // interpolate_into (flat in
                                                  // djinterp)
-
 
 NS_DJINTERP
 
@@ -611,9 +609,7 @@ D_NODISCARD DTableModelValue<Cell, Metadata> interpolate_cells(
     return _out;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

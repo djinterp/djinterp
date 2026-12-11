@@ -32,7 +32,6 @@
 #define D_TESTS_FACE_BELOW \
     "the bridge is from C++11, v1's floor, and needs the full core"
 
-
 #if (D_TESTS_FACE_BRIDGE == 1)
 
 using djinterp::parse::expr::DTerm;
@@ -48,7 +47,6 @@ using DTestsFaceV1 = djinterp::expression<re_std::uint32_t, std::string>;
 //==============================================================================
 // HELPERS
 //==============================================================================
-
 
 /*
 d_tests_face_v1_text
@@ -261,7 +259,6 @@ d_tests_face_annotation_size(
 //==============================================================================
 // TESTS
 //==============================================================================
-
 
 /*
 d_tests_face_bridge_to
@@ -495,7 +492,6 @@ d_tests_face_bridge_from(void)
     D_TEST_SKIP(D_TESTS_FACE_BELOW);
 #endif  // D_TESTS_FACE_BRIDGE
 }
-
 
 /*
 d_tests_face_bridge_annotated

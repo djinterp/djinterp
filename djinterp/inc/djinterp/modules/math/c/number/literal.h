@@ -100,7 +100,6 @@ TABLE OF CONTENTS
 // 1.  LAYOUT
 //==============================================================================
 
-
 // 1.1    Forms
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -508,7 +507,6 @@ d_internal_math_literal_scan(
 // 4.  READING
 //==============================================================================
 
-
 // 4.1    Decimal numbers
 //------------------------------------------------------------------------------
 // A decimal is the integer its digits make, d, times 10^e. For e at least 0
@@ -835,7 +833,6 @@ d_internal_math_literal_fraction(
 // 5.  THE CONVERSIONS
 //==============================================================================
 
-
 // 5.1    d_math_literal_length
 //------------------------------------------------------------------------------
 // the length of the literal at the start of _text, the longest there; 0
@@ -887,6 +884,5 @@ d_math_literal_to_value(
 
     return true;
 }
-
 
 #endif  // DJINTERP_C_MATH_NUMBER_LITERAL_H

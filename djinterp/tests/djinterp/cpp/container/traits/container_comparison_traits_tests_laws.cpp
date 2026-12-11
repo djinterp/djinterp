@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -47,7 +46,6 @@ D_TEST_STATIC(order_relation_meet(DOrderRelation::incomparable,
 D_TEST_STATIC(order_relation_meet(DOrderRelation::less,
                                   DOrderRelation::greater) ==
               DOrderRelation::incomparable);
-
 
 /*
 tests_law_reflexivity
@@ -460,7 +458,6 @@ bool tests_axis_coupling()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

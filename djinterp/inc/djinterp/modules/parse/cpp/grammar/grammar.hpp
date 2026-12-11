@@ -84,6 +84,7 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_PARSE
 
+
 //==============================================================================
 // 1.  production
 //==============================================================================
@@ -146,7 +147,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // grammar
 //   struct: a formal grammar G = (N, Σ, P, S).  The grammar tuple
@@ -231,7 +231,6 @@ struct is_production : internal::is_production_helper<T>
     static constexpr bool is_production_v = is_production<T>::value;
 #endif
 
-
 NS_INTERNAL
 
     // is_grammar_helper
@@ -262,7 +261,6 @@ struct is_grammar : internal::is_grammar_helper<T>
     template<typename T>
     static constexpr bool is_grammar_v = is_grammar<T>::value;
 #endif
-
 
 NS_INTERNAL
 
@@ -375,6 +373,5 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_GRAMMAR_HPP

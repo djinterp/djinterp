@@ -23,11 +23,11 @@
 // djinterp
 #include "./fn_builder_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/fn_builder.h"  // the C kernel
 }
-
 
 NS_DJINTERP
 NS_TESTING
@@ -98,7 +98,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 bool test_parity_c_kernel()
 {
@@ -212,7 +211,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

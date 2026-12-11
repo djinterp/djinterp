@@ -140,7 +140,6 @@ NS_DJINTERP
 //
 // On DNullLockPolicy, every lock method inlines to nothing.
 
-
 template<typename Derived,
          typename Policy = DDefaultLockPolicy>
 class DThreadsafeContainerBase
@@ -327,7 +326,6 @@ private:
 //       auto cref = make_const_locked_ref(ts_vec);
 //       int first = (*cref)[0];
 //   } // read lock released
-
 
 struct DAtomicState;
 
@@ -580,7 +578,6 @@ locked_apply_read(
 // On C++98/03 this section is unavailable (requires
 // <atomic>).
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DAtomicState
@@ -790,7 +787,6 @@ internal::DWriteCount::~DWriteCount()
 // read-mostly container, write-contention-free for readers, at the cost of
 // reader retries while a writer is in progress; the retry budget is bounded
 // and falls back to a real read lock.
-
 
 // is_seqlock_element
 //   trait: true when Type can be copied with relaxed atomic loads and stores
@@ -1193,7 +1189,6 @@ private:
 // allocated nodes owes a safe-reclamation discipline
 // (hazard pointers or RCU, from the sync module).
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DExponentialBackoff
@@ -1344,7 +1339,6 @@ cas_loop(
 // only briefly rather than for the whole iteration - the
 // value is frozen by COPY rather than by exclusion.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DSnapshotView
@@ -1443,7 +1437,6 @@ private:
 //       container.push_back_unsafe(2);
 //       container.push_back_unsafe(3);
 //   } // all three insertions are visible atomically
-
 
 template<typename Policy>
 class DBatchGuard
@@ -1570,7 +1563,6 @@ private:
 // can block writers.  For long iterations, prefer
 // DSnapshotView instead (snapshot by copy - writers are
 // excluded only during the copy).
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

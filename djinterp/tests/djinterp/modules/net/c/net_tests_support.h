@@ -25,7 +25,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 // dj_tests_net_mock
 //   struct: a scripted connection over caller memory. Reads deliver `input`,
 // at most `read_limit` bytes at a time, then report `read_error` - the end of
@@ -104,8 +103,6 @@ d_tests_net_pattern(
     unsigned int   _seed
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_NET_TESTS_SUPPORT_H

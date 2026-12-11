@@ -26,10 +26,10 @@
 #include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
                                        // prepared_statement, failure_kind
 
-
 NS_DJINTERP
 NS_DB
 namespace mysql {
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -84,6 +84,7 @@ const char* server_name(
 }
 
 }  // namespace
+
 
 //==============================================================================
 // 3.  MYSQL-FAMILY CONNECTION

@@ -123,7 +123,6 @@ RE_STD_LONG_LONG_DIAG_PUSH
 #include "../type_traits/remove_pointer.hpp"     // remove_pointer
 #include "../type_traits/underlying_type.hpp"    // underlying_type
 
-
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
@@ -131,10 +130,8 @@ RE_STD_LONG_LONG_DIAG_PUSH
 // resolves to nullptr. On C++98/03, resolves to 0.
 // NOTE: should migrate to the core header in future.
 
-
 namespace re_std
 {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   TYPE IDENTITY                                       ///
@@ -194,7 +191,6 @@ struct any_type_id_of
     RE_STD_CONSTEXPR any_type_id any_type_id_of_v = any_type_id_of<Type>::value;
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  STORAGE CATEGORY                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -218,7 +214,6 @@ struct DAnyCategory
         cat_heap     = 7
     };
 };
-
 
 namespace internal
 {
@@ -460,7 +455,6 @@ namespace internal
 
 }  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SBO STORAGE UNION                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -539,7 +533,6 @@ namespace internal
 
 }  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  HEAP CONTROL BLOCK                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -601,7 +594,6 @@ namespace internal
 }  // internal
 
 #endif  // RE_STD_HAS_HEADER_NEW
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   ANY CLASS                                           ///
@@ -1839,11 +1831,9 @@ private:
 #endif
 };
 
-
 }  // re_std
 
 RE_STD_LONG_LONG_DIAG_POP
 #endif  // RE_STD_HAS_LONG_LONG
-
 
 #endif  // RE_STD_ANY_ANY_HPP

@@ -22,6 +22,7 @@
 #include "../../../../inc/djinterp/cpp/functional/maybe.hpp"
 #include "../../../../inc/djinterp/cpp/functional/result.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/functor.h"  // the C kernel
@@ -29,14 +30,11 @@ extern "C"
     #include "../../../../inc/djinterp/c/functional/result.h"
 }
 
-
 D_MAYBE_DECLARE(dj_parity_functor_maybe_int, int);
 D_RESULT_DECLARE(dj_parity_functor_result_int, int, int);
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -63,7 +61,6 @@ namespace
     }
 
 }   // namespace
-
 
 /*
 test_parity_c_kernel
@@ -142,7 +139,6 @@ bool test_parity_c_kernel()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_class_members
   DConstexprContainerClass - the six members it exposes.
@@ -236,7 +235,6 @@ bool tests_class_is_constexpr_and_empty()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

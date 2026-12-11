@@ -313,7 +313,6 @@ D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1) ||
 // caller's type is narrowed on the way in. What they return is a status, so
 // that is dj_test_status.
 
-
 // 3.1    Classification
 //------------------------------------------------------------------------------
 /**
@@ -471,8 +470,6 @@ d_test_status_worse_of(
     return (dj_test_status)( (k_rank[_a] >= k_rank[_b]) ? _a : _b );
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_COMMON_H

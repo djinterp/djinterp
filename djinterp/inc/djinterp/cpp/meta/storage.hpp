@@ -456,10 +456,8 @@ struct is_hybrid_storage_type
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hybrid_storage_type)
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_STORAGE_HPP

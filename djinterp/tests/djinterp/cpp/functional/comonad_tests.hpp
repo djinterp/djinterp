@@ -65,10 +65,8 @@
 #include "djinterp/cpp/functional/comonad.hpp"
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CUSTOM COMONAD FIXTURE:  ident<A>  (Identity)        ///
@@ -108,7 +106,6 @@ struct ident
         return (!(_a == _b));
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  CO-KLEISLI FUNCTORS                                  ///
@@ -209,7 +206,6 @@ struct DKvKeyFocus
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. COMPILE-TIME DETECTOR:  has_co_value_type<T>         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -237,7 +233,6 @@ struct has_co_value_type<
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -248,10 +243,8 @@ struct has_co_value_type<
 ::djinterp::test::DBlockSpec comonad_duplicate_block();
 ::djinterp::test::DBlockSpec comonad_instances_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   CUSTOM FIXTURE PROTOCOL SPECIALIZATION              ///
@@ -297,6 +290,5 @@ struct comonad_traits< ::djinterp::testing::ident<_A>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_COMONAD_TESTS_

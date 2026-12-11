@@ -77,7 +77,6 @@ IV.   PIPELINE OPERATORS
       1.    operator|(monad, combinator)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_MONAD_HPP
 #define DJINTERP_FUNCTIONAL_MONAD_HPP 1
 
@@ -97,7 +96,6 @@ IV.   PIPELINE OPERATORS
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MONAD PROTOCOL                                        ///
@@ -120,7 +118,6 @@ NS_DJINTERP
 // template-resolution error.
 template<typename Monad>
 struct monad_traits;
-
 
 NS_INTERNAL
 
@@ -150,7 +147,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_monad
 //   trait: true if Type has a specialization of monad_traits.
 // Used to SFINAE-constrain generic monadic operations.
@@ -161,12 +157,10 @@ struct is_monad
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
 static constexpr bool is_monad_v = is_monad<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -433,7 +427,6 @@ struct is_monad_combinator
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC MONADIC OPERATIONS                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -464,7 +457,6 @@ auto monad_unit(
     return monad_traits<Monad>::unit(std::forward<Value>(_value));
 }
 
-
 // monad_bind
 //   function: threads the value inside _monad through _function,
 // which must return a monad of the same kind. Semantically:
@@ -482,7 +474,6 @@ D_NODISCARD D_CONSTEXPR auto monad_bind(
         std::forward<Monad>(_monad),
         std::forward<Function>(_function));
 }
-
 
 // monad_map
 //   function: functorial map. Applies _function : T -> U to the
@@ -512,7 +503,6 @@ auto monad_map(
         });
 }
 
-
 // monad_join
 //   function: flattens a monad of monads. join(M<M<T>>) -> M<T>.
 // Implemented in terms of bind with identity.
@@ -536,7 +526,6 @@ auto monad_join(
         std::forward<OuterMonad>(_monad),
         [](const inner_monad_t& _inner) { return _inner; });
 }
-
 
 // monad_then
 //   function: sequence two monads, discarding the value of the
@@ -567,7 +556,6 @@ auto monad_then(
         std::forward<Monad1>(_first),
         [second_copy](const inner_t&) { return second_copy; });
 }
-
 
 NS_INTERNAL
 
@@ -607,7 +595,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // kleisli_compose
 //   function: composes two monadic functions f : A -> M<B> and
 // g : B -> M<C> into a single function A -> M<C> that threads
@@ -633,7 +620,6 @@ kleisli_compose
             std::forward<F>(_f),
             std::forward<G>(_g));
 }
-
 
 // lift_m2
 //   function: applicative-style binary lift. Given a binary
@@ -685,7 +671,6 @@ auto lift_m2(
         });
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  PIPELINE COMBINATORS                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -725,7 +710,6 @@ NS_INTERNAL
         Function m_function;
     };
 
-
     // DMapCombinator
     //   helper: as DBindCombinator, but invokes monad_map. Used
     // when the function does not produce a monad and only the
@@ -755,7 +739,6 @@ NS_INTERNAL
     private:
         Function m_function;
     };
-
 
     // DThenCombinator
     //   helper: stores a second monad to be sequenced after the
@@ -842,7 +825,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // bind_with
 //   function: builds a combinator that, when piped against a
 // monad, threads the monad's value through _function (which
@@ -860,7 +842,6 @@ internal::DBindCombinator<typename std::decay<Function>::type> bind_with(
             std::forward<Function>(_function));
 }
 
-
 // map_with
 //   function: builds a combinator that, when piped against a
 // monad, applies _function to the inner value via monad_map.
@@ -875,7 +856,6 @@ D_NODISCARD D_CONSTEXPR internal::DMapCombinator<typename std::decay<Function>::
             std::forward<Function>(_function));
 }
 
-
 // then_with
 //   function: builds a combinator that sequences the LHS monad
 // with _other (discarding the LHS value).
@@ -889,7 +869,6 @@ D_NODISCARD D_CONSTEXPR internal::DThenCombinator<typename std::decay<Monad>::ty
         typename std::decay<Monad>::type>(
             std::forward<Monad>(_other));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   PIPELINE OPERATORS                                    ///
@@ -917,10 +896,8 @@ operator|(
     return _combinator.apply(std::forward<Monad>(_monad));
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_MONAD_HPP

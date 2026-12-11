@@ -60,7 +60,6 @@ bool d_ext_c_accepts(
     return false;
 }
 
-
 /*
 d_ext_c_build
   Builds the node tree for C source.

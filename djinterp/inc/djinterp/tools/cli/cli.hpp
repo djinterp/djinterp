@@ -45,5 +45,4 @@
 #include "./cli_plugin.hpp"   // modules
 #include "./cli_program.hpp"  // the program
 
-
 #endif  // DJINTERP_TOOLS_CLI_HPP

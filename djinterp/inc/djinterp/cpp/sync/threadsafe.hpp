@@ -63,8 +63,6 @@
 #include "./hazard_pointer.hpp"  // DHazardDomain, DScopedHazard and kin
 #include "./rcu.hpp"             // DRcuProtected, DEpochRegistry and kin
 
-
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_THREADSAFE_HPP

@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace {
 
 // hy_spin_until
@@ -55,7 +54,6 @@ bool hy_spin_until(
 }
 
 }  // anonymous namespace
-
 
 bool tests_barrier_construct()
 {
@@ -240,7 +238,6 @@ bool tests_barrier_arrive_and_drop_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

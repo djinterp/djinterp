@@ -296,7 +296,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // partition_tuples
 //   trait: partitions a type pack (or tuple) into N sub-tuples of
 // the sizes specified in `Sizes`, plus a final remainder tuple.
@@ -391,7 +390,6 @@ NS_INTERNAL
         N, std::index_sequence<>, Count>::type;
 
 NS_END  // internal
-
 
 // partition_tuples_sized
 //   trait: like `partition_tuples` but every chunk is the same size
@@ -500,7 +498,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // copy_tuples_sized
 //   function (pack form): copies a runtime parameter pack into a
@@ -690,7 +687,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // copy_tuples
 //   function (pack form): copies a runtime parameter pack into a
 // tuple-of-tuples with chunks of the requested variable sizes.
@@ -791,7 +787,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // partition_tuples_sized
 //   function (pack form): MOVES a runtime parameter pack into a
@@ -919,7 +914,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // partition_tuples
 //   function (pack form): MOVES a runtime parameter pack into a
 // tuple-of-tuples with chunks of the requested variable sizes.
@@ -989,7 +983,6 @@ auto partition_tuples(
             return std::get<I>(std::tuple{Vs...});
         }
     };
-
 
     NS_INTERNAL
 
@@ -1093,7 +1086,6 @@ auto partition_tuples(
 
     NS_END  // internal
 
-
     // partition_pack
     //   trait: variable-sized NTTP partitioning.  Result is a
     // std::tuple of DNttpChunk types — one per requested size,
@@ -1130,7 +1122,6 @@ auto partition_tuples(
     using partition_pack_t =
         typename partition_pack<Sizes, Vs...>::type;
 
-
     // DPartitionPackSized
     //   trait: uniform-sized NTTP partitioning.  Same as
     // `partition_pack` but every chunk is the same size `N`.
@@ -1162,10 +1153,8 @@ auto partition_tuples(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_PARAMETER_AUTO
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 #endif  // DJINTERP_META_TUPLE_PARTITION_HPP

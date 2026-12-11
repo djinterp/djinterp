@@ -21,7 +21,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - III. EVENT SYSTEM                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -93,7 +92,6 @@ static_assert(!std::is_aggregate<DTestEvent>::value,
               "the user-declared ctor must make test_event a non-aggregate");
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - III. EVENT SYSTEM                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -140,7 +138,6 @@ bool tests_test_event_id()
 
     return ok;
 }
-
 
 /*
 tests_test_event
@@ -276,7 +273,6 @@ bool tests_test_event()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

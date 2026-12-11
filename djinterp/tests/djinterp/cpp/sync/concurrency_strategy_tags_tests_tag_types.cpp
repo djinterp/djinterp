@@ -447,6 +447,5 @@ bool tests_tag_types_are_cpp98_pods()
     return pods;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

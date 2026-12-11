@@ -112,7 +112,6 @@ bool d_tests_dmacro_for_each_data_comma(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_STRUCT_ARRAY_INIT TESTS
  *****************************************************************************/
@@ -229,7 +228,6 @@ bool d_tests_dmacro_struct_array_init(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * POINTER ARRAY MODULE AGGREGATOR

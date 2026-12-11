@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_mu_default_empty
   A default-constructed mu holds no layer.
@@ -35,7 +34,6 @@ bool tests_mu_default_empty()
 
     return ok;
 }
-
 
 /*
 tests_mu_in_nonempty
@@ -55,7 +53,6 @@ bool tests_mu_in_nonempty()
 
     return ok;
 }
-
 
 /*
 tests_mu_out_returns_layer
@@ -78,7 +75,6 @@ bool tests_mu_out_returns_layer()
     return ok;
 }
 
-
 /*
 tests_mu_layer_type
   The layer_type alias is exactly F applied to the fixed point.
@@ -99,7 +95,6 @@ bool tests_mu_layer_type()
 
     return true;
 }
-
 
 /*
 tests_mu_sharing
@@ -136,7 +131,6 @@ bool tests_mu_sharing()
     return ok;
 }
 
-
 /*
 tests_mu_nested_navigation
   A multi-layer value can be walked one layer at a time through out(), and the
@@ -165,7 +159,6 @@ bool tests_mu_nested_navigation()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_collectors_joining
   Concatenates stringified elements with a separator.
@@ -47,7 +46,6 @@ bool test_collectors_joining()
 
     return true;
 }
-
 
 /*
 test_collectors_to_vector
@@ -78,7 +76,6 @@ bool test_collectors_to_vector()
     return true;
 }
 
-
 /*
 test_collectors_histogram
   Counts occurrences per distinct key.
@@ -106,7 +103,6 @@ bool test_collectors_histogram()
     return true;
 }
 
-
 /*
 test_collectors_to_map_by
   Indexes elements by a projected key, last-write-wins.
@@ -129,7 +125,6 @@ bool test_collectors_to_map_by()
 
     return true;
 }
-
 
 /*
 test_collectors_group_by
@@ -157,7 +152,6 @@ bool test_collectors_group_by()
 
     return true;
 }
-
 
 /*
 test_collectors_top_k
@@ -206,7 +200,6 @@ bool test_collectors_top_k()
     return true;
 }
 
-
 /*
 run_collectors_tests
   Aggregates every collectors-section test.
@@ -222,7 +215,6 @@ bool run_collectors_tests()
              test_collectors_group_by()   &&
              test_collectors_top_k() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

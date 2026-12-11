@@ -52,7 +52,6 @@
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named23.hpp can only be used in C++ compilation mode"
@@ -76,7 +75,6 @@
 #if D_ENV_CPP_FEATURE_STL_MDSPAN
     #include <mdspan>
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
-
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -145,7 +143,6 @@ D_NAMESPACE(concepts)
         { _dst = std::declval<T&&>() } -> std::same_as<T&>;
     };
 
-
     // =====================================================================
     // II.  NOTHROW COMPOUND CONCEPTS (C++23)
     // =====================================================================
@@ -177,7 +174,6 @@ D_NAMESPACE(concepts)
           nothrow_copy_assignable<T>       &&
           nothrow_move_assignable<T>       &&
           nothrow_destructible<T> );
-
 
     // =====================================================================
     // III. EXPRESSION-BASED COMPARISON CONCEPTS (C++23)
@@ -228,7 +224,6 @@ D_NAMESPACE(concepts)
 NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // =========================================================================
 // III. STATIC ASSERTION DIAGNOSTIC HELPERS (C++23)
@@ -294,7 +289,6 @@ NS_END  // concepts
     D_STATIC_ASSERT_MOVE_ASSIGNABLE(T);                                   \
     D_STATIC_ASSERT_DESTRUCTIBLE(T)
 
-
 // =========================================================================
 // IV.  IMPLICIT LIFETIME TYPE TRAIT (C++23)
 // =========================================================================
@@ -349,7 +343,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // V.   TYPE CLASSIFICATION STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -380,7 +373,6 @@ NS_END  // concepts
     static_assert(                                                         \
         std::is_trivial_v<T>,                                             \
         "Type " #T " does not satisfy TrivialType (required for POD)")
-
 
 // =========================================================================
 // VI.  CONTAINER EXPRESSION-BASED CONCEPTS (C++23)
@@ -496,7 +488,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // VII. CONTAINER STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -544,7 +535,6 @@ NS_END  // concepts
     static_assert(                                                         \
         djinterp::re_std::is_unordered_associative_container_v<C>,        \
         "Type " #C " does not satisfy UnorderedAssociativeContainer")
-
 
 // =========================================================================
 // VIII. CONTAINER ELEMENT EXPRESSION-BASED CONCEPTS (C++23)
@@ -605,7 +595,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // IX.  CONTAINER ELEMENT STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -649,7 +638,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
         "Type " #T " does not satisfy Erasable")
 
 D_ENV_PP_VARIADIC_QUIET_END
-
 
 // =========================================================================
 // X.   ITERATOR CONCEPTS (C++23)
@@ -743,7 +731,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // XI.  ITERATOR STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -791,7 +778,6 @@ NS_END  // concepts
     static_assert(                                                         \
         djinterp::re_std::is_legacy_random_access_iterator_v<I>,          \
         "Type " #I " does not satisfy LegacyRandomAccessIterator")
-
 
 // =========================================================================
 // XII. STREAM I/O AND RANDOM EXPRESSION-BASED CONCEPTS (C++23)
@@ -880,7 +866,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // XIII. STREAM I/O AND RANDOM STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -936,7 +921,6 @@ NS_END  // concepts
     static_assert(                                                         \
         djinterp::re_std::is_random_number_distribution_v<D>,             \
         "Type " #D " does not satisfy RandomNumberDistribution")
-
 
 // =========================================================================
 // XIV. CONCURRENCY EXPRESSION-BASED CONCEPTS (C++23)
@@ -1012,7 +996,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // XV.  CONCURRENCY STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -1056,7 +1039,6 @@ NS_END  // concepts
         djinterp::re_std::is_shared_mutex_v<M>,                           \
         "Type " #M " does not satisfy SharedMutex")
 
-
 // =========================================================================
 // XVI. RANGE EXPRESSION-BASED CONCEPTS (C++23)
 // =========================================================================
@@ -1091,7 +1073,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_STL_RANGES
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // =========================================================================
 // XVII. MULTIDIMENSIONAL VIEW CUSTOMIZATION TRAITS (C++23)
@@ -1309,7 +1290,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // XVIII. MDSPAN STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -1336,7 +1316,6 @@ NS_END  // concepts
         "Type " #A " does not satisfy AccessorPolicy")
 
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
-
 
 // =========================================================================
 // XIX. MISCELLANEOUS EXPRESSION-BASED CONCEPTS (C++23)
@@ -1402,7 +1381,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // XX.  MISCELLANEOUS STATIC ASSERTION MACROS (C++23)
 // =========================================================================
@@ -1443,11 +1421,9 @@ NS_END  // concepts
         djinterp::re_std::is_regex_traits_v<Tr>,                          \
         "Type " #Tr " does not satisfy RegexTraits")
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP23_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED23_HPP

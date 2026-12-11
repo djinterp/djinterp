@@ -24,13 +24,8 @@
 #include <type_traits>
 // djinterp
 
-
 namespace djinterp
 {
-
-
-
-
 
 };  // djinterp
 

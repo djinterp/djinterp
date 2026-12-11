@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // V.   Node container identity
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // the four shape predicates layered on it.  The shapes are NOT a partition:
 // they are independent conjunctions over the same base, so a type may answer
 // to several at once.  Resolving that overlap is section VI's job, not theirs.
-
 
 /*
 tests_is_node_container
@@ -586,7 +584,6 @@ bool tests_identity_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

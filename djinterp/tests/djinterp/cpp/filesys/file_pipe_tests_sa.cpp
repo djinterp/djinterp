@@ -57,6 +57,7 @@ VI.   OWNERSHIP         move handoff (C++11+); non-copyable is compile-time
 // djinterp
 #include "../../../../inc/djinterp/cpp/filesys/file_pipe.hpp"
 
+
 // d_tests_sa_fopen
 //   function: _path opened in _mode by the C library itself, or nullptr, so
 // a fixture leans on nothing it tests. Microsoft's runtime is given fopen_s:
@@ -82,7 +83,6 @@ std::FILE* d_tests_sa_fopen(
 #endif  // _MSC_VER
 }
 
-
 // T_PRINT, T_SINK, T_COPY_TO, T_FALSE, T_MISSING_STATUS_OK
 //   the shell commands the pipe tests run, in the shell d_pipe_open uses:
 // /bin/sh on POSIX, cmd.exe on Windows, whose more stands in for cat (and
@@ -101,8 +101,6 @@ std::FILE* d_tests_sa_fopen(
     #define T_FALSE                      "false"
     #define T_MISSING_STATUS_OK(_status) ((_status) == 127)
 #endif
-
-
 
 // ===========================================================================
 // 0.   STANDALONE HARNESS   (identical in shape to the sibling suites)
@@ -204,7 +202,6 @@ void d_tests_proc_print(
     }
 }
 
-
 // ===========================================================================
 // I.   READ OUTPUT
 // ===========================================================================
@@ -254,7 +251,6 @@ struct dj_test_object* d_tests_proc_read(void)
     return d_tests_proc_group("read output", items, idx);
 }
 
-
 // ===========================================================================
 // II.  EXIT STATUS
 // ===========================================================================
@@ -297,7 +293,6 @@ struct dj_test_object* d_tests_proc_exit(void)
 
     return d_tests_proc_group("exit status", items, idx);
 }
-
 
 // ===========================================================================
 // III. WRITE INPUT
@@ -353,7 +348,6 @@ struct dj_test_object* d_tests_proc_write(void)
     return d_tests_proc_group("write input", items, idx);
 }
 
-
 // ===========================================================================
 // IV.  FAILURE STATUS
 // ===========================================================================
@@ -398,7 +392,6 @@ struct dj_test_object* d_tests_proc_failure(void)
     return d_tests_proc_group("failure status", items, idx);
 }
 
-
 // ===========================================================================
 // V.   LIFECYCLE
 // ===========================================================================
@@ -432,7 +425,6 @@ struct dj_test_object* d_tests_proc_lifecycle(void)
 
     return d_tests_proc_group("lifecycle", items, idx);
 }
-
 
 // ===========================================================================
 // VI.  OWNERSHIP
@@ -495,7 +487,6 @@ struct dj_test_object* d_tests_proc_ownership(void)
                items,
                idx);
 }
-
 
 // ===========================================================================
 //      MASTER RUNNER

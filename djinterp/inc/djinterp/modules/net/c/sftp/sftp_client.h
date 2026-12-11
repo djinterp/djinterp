@@ -94,13 +94,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_client.c.
@@ -110,7 +110,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-
 
 // 1.1    Client sizes
 //------------------------------------------------------------------------------
@@ -130,7 +129,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Callbacks
 //------------------------------------------------------------------------------
@@ -161,7 +159,6 @@ typedef enum dj_sftp_error (*dj_sftp_source_fn)(void*   _context,
 typedef enum dj_sftp_error (*dj_sftp_entry_fn)(
                              void*                      _context,
                              const struct dj_sftp_name* _entry);
-
 
 // 2.2    Clients
 //------------------------------------------------------------------------------
@@ -201,7 +198,6 @@ struct dj_sftp_client
 //==============================================================================
 // 3.  CLIENT
 //==============================================================================
-
 
 // 3.1    Lifetime
 //------------------------------------------------------------------------------
@@ -742,9 +738,7 @@ d_sftp_client_put(
     void*                            _context
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "sftp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

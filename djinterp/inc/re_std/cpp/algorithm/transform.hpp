@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -104,8 +103,6 @@ transform(
     return _d_first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_TRANSFORM_HPP

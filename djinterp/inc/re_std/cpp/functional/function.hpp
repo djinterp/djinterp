@@ -589,9 +589,7 @@ operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
 
 }  // re_std
 
-
 #else  // C++98
-
 
 // std
 #include <cstdlib>   // std::abort, where exceptions are off
@@ -602,10 +600,8 @@ operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
 // re_std
 #include "re_std/cpp/functional/bad_function_call.hpp"
 
-
 namespace re_std
 {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                THE C++98 TIER                                           ///
@@ -1065,7 +1061,6 @@ namespace internal
     };
 
 }  // internal
-
 
 // function
 //   class: primary template, intentionally undefined. Below C++11 only a
@@ -1972,7 +1967,6 @@ swap(
 
     return;
 }
-
 
 }  // re_std
 

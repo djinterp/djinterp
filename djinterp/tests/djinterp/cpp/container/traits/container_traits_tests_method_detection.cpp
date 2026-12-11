@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_size_capacity_detection
 //   data() / size() / max_size() / min_size() / capacity() detection.
 bool tests_size_capacity_detection()
@@ -74,7 +73,6 @@ bool tests_size_capacity_detection()
     return _ct_ok;
 }
 
-
 // tests_type_member_detection
 //   comparator / hasher / interval / underlying / depth type aliases.
 bool tests_type_member_detection()
@@ -115,7 +113,6 @@ bool tests_type_member_detection()
     return _ct_ok;
 }
 
-
 // tests_hierarchical_detection
 //   parent() / children() / root() / depth() / max_depth() / min_depth().
 bool tests_hierarchical_detection()
@@ -137,7 +134,6 @@ bool tests_hierarchical_detection()
 
     return _ct_ok;
 }
-
 
 // tests_mutation_detection
 //   push_back / insert(hint,value) / erase(iterator) / clear.
@@ -174,7 +170,6 @@ bool tests_mutation_detection()
     return _ct_ok;
 }
 
-
 // tests_iteration_detection
 //   begin/end/cbegin/cend (forward) + rbegin/rend (reverse).
 bool tests_iteration_detection()
@@ -203,7 +198,6 @@ bool tests_iteration_detection()
     return _ct_ok;
 }
 
-
 // tests_invariant_detection
 //   unique() / value_comp() / key_comp() / multiplicity_min() / multiplicity_max().
 bool tests_invariant_detection()
@@ -231,7 +225,6 @@ bool tests_invariant_detection()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

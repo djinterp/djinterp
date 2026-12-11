@@ -43,7 +43,6 @@ D_EXTERN_C_BEGIN
 // 1.  THE FAKE
 //==============================================================================
 
-
 // 1.1    Its parts
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -80,8 +79,6 @@ d_tests_ftp_fake_on(
     enum dj_net_error         _write_error
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_FTP_FTP_TESTS_FAKE_H

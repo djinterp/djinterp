@@ -41,17 +41,14 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
 // re_std
 #include "./tuple.hpp"
 #include "./tuple_get.hpp"      // re_std::get<I>(tuple)
-
 
 namespace re_std
 {
@@ -100,7 +97,6 @@ namespace internal
     };
 
 }  // internal
-
 
 // operator==
 //   function: lexicographic equality of two equal-arity tuples.
@@ -181,7 +177,6 @@ namespace internal
 
 }  // internal
 
-
 // operator<
 //   function: lexicographic less-than.
 template<typename... A,
@@ -237,11 +232,8 @@ operator>=(
     return !(_lhs < _rhs);
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_TUPLE_COMPARE_HPP

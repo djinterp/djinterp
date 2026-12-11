@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_lifetime_classification
 //   is_compile_time_container and its negation.
 bool tests_lifetime_classification()
@@ -56,7 +55,6 @@ bool tests_lifetime_classification()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

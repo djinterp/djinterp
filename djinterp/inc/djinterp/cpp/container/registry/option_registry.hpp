@@ -118,7 +118,6 @@ VI.   operators                (reg << opt, reg <<= opt)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   materialisation traits
 // ===========================================================================
@@ -134,7 +133,6 @@ NS_DJINTERP
 // key_type.
 template<typename Option>
 inline constexpr auto option_key_v = clean_t<Option>::key;
-
 
 // option_ct_value
 //   trait: the compile-time value an option carries, if any. ::has is true
@@ -166,7 +164,6 @@ NS_END  // internal
 template<typename Option>
 struct option_ct_value : internal::option_ct_value_impl<clean_t<Option>>
 {};
-
 
 // ===========================================================================
 // II.  apply outcome
@@ -202,7 +199,6 @@ struct DOptionApplyResult
 // old name, until 0.9.0-rc.1
 template<typename SizeType = std::size_t>
 using option_apply_result = DOptionApplyResult<SizeType>;
-
 
 // ===========================================================================
 // III. apply_option - the primitive
@@ -264,7 +260,6 @@ DOptionApplyResult<typename Reg::size_type> apply_option(
         DOptionApplyStatus::absent, _reg.npos };
 }
 
-
 // apply_key (key-only)
 //   ensure _key is present; when absent and permitted, establish it with a
 // value-initialised value (requires a default value and a (key, value)-shaped
@@ -310,7 +305,6 @@ DOptionApplyResult<typename Reg::size_type> apply_key(
         DOptionApplyStatus::absent, _reg.npos };
 }
 
-
 // apply_option (DKvPair)
 //   the runtime pair form - unpack and place.
 template<typename Reg,
@@ -324,7 +318,6 @@ DOptionApplyResult<typename Reg::size_type> apply_option(
 {
     return apply_option(_reg, _pair.key, _pair.value, _insert_if_absent);
 }
-
 
 // apply_option (option)
 //   the compile-time option form. Materialise: key = option key, value =
@@ -352,7 +345,6 @@ apply_option(
         return apply_key(_reg, Key, _insert_if_absent);
     }
 }
-
 
 // ===========================================================================
 // IV.  apply_all - sets / packs
@@ -422,7 +414,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // apply_all (option_set)
 //   apply a whole set / subset: every option placed under its key. Returns the
 // registry for chaining.
@@ -444,7 +435,6 @@ Reg& apply_all(
     return _reg;
 }
 
-
 // apply_all (pack)
 //   apply a pack of options / pairs in order. Returns the registry for
 // chaining. (An option_set argument routes to the overload above, which is
@@ -463,7 +453,6 @@ Reg& apply_all(
 
     return _reg;
 }
-
 
 // ===========================================================================
 // V.   place_at<J>
@@ -510,7 +499,6 @@ place_at(
             std::get<J>(_rec) = _value;
         });
 }
-
 
 // ===========================================================================
 // VI.  operators   (stream-style apply idiom)
@@ -613,7 +601,6 @@ operator<<=(
 
     return _reg;
 }
-
 
 NS_END  // djinterp
 

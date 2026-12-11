@@ -58,10 +58,8 @@ RE_STD_NOEXCEPT
     return;
 }
 
-
 }  // re_std
 
 #endif  // RE_STD_HAS_LONG_LONG
-
 
 #endif  // RE_STD_ANY_ANY_SWAP_HPP

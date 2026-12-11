@@ -35,7 +35,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -82,7 +81,6 @@ struct dj_internal_values
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_index
   An argument's text, and an argument as an index from 1: a value below 1,
@@ -95,7 +93,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_index(
@@ -112,7 +109,6 @@ size_t d_internal_index(
 
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_copy
@@ -145,7 +141,6 @@ char* d_internal_copy(
     return copy;
 }
 
-
 /*
 d_internal_fail
   Gives -1 for a failure a program can recover from, git_error() saying
@@ -174,7 +169,6 @@ bool d_internal_fail(
     return true;
 }
 
-
 /*
 d_internal_set_text, d_internal_set_bytes, d_internal_set_number,
 d_internal_set_flag, d_internal_set_index
@@ -191,7 +185,6 @@ bool d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
-
 static
 bool d_internal_set_bytes(
     struct dj_awk_value* _out,
@@ -202,7 +195,6 @@ bool d_internal_set_bytes(
     return d_awk_value_set_string(_out, (_bytes) ? _bytes : "",
                                   (_bytes) ? _length : 0u);
 }
-
 
 static
 bool d_internal_set_number(
@@ -215,7 +207,6 @@ bool d_internal_set_number(
     return true;
 }
 
-
 static
 bool d_internal_set_flag(
     struct dj_awk_value* _out,
@@ -224,7 +215,6 @@ bool d_internal_set_flag(
 {
     return d_internal_set_number(_out, (_flag) ? 1.0 : 0.0);
 }
-
 
 static
 bool d_internal_set_index(
@@ -236,7 +226,6 @@ bool d_internal_set_index(
                                        ? 0.0
                                        : (double)(_index + 1u));
 }
-
 
 /*
 d_internal_set_span
@@ -263,7 +252,6 @@ bool d_internal_set_span(
 
     return d_awk_value_set_string(_out, &text[_start], _end - _start);
 }
-
 
 /*
 d_internal_set_buffer
@@ -294,7 +282,6 @@ bool d_internal_set_buffer(
     return set;
 }
 
-
 /*
 d_internal_set_hex
   Gives an object's name in hex.
@@ -312,7 +299,6 @@ bool d_internal_set_hex(
 
     return d_internal_set_text(_out, hex);
 }
-
 
 /*
 d_internal_field
@@ -338,7 +324,6 @@ size_t d_internal_field(
     return _count;
 }
 
-
 /*
 d_internal_unknown_field
   Gives "" for a field not known, git_error() saying so.
@@ -355,7 +340,6 @@ bool d_internal_unknown_field(
 
     return d_awk_value_set_string(_out, "", 0u);
 }
-
 
 /*
 d_internal_add_path
@@ -395,7 +379,6 @@ void d_internal_add_path(
     return;
 }
 
-
 /*
 d_internal_dup
   A string, allocated.
@@ -416,7 +399,6 @@ char* d_internal_dup(
 
     return copy;
 }
-
 
 /*
 d_internal_join
@@ -442,7 +424,6 @@ char* d_internal_join(
 //==============================================================================
 // 3.  HANDLES
 //==============================================================================
-
 
 /*
 d_internal_slot_of
@@ -471,7 +452,6 @@ struct dj_internal_slot* d_internal_slot_of(
     return &_host->slots[handle - 1u];
 }
 
-
 /*
 d_internal_doc, d_internal_repo
   The file, or the repository, a handle names, or NULL, git_error() saying
@@ -498,7 +478,6 @@ struct dj_git_doc* d_internal_doc(
     return (slot) ? slot->doc : NULL;
 }
 
-
 static
 struct dj_git_repo* d_internal_repo(
     struct dj_host_git*  _host,
@@ -519,7 +498,6 @@ struct dj_git_repo* d_internal_repo(
 
     return (slot) ? slot->repo : NULL;
 }
-
 
 /*
 d_internal_add_slot
@@ -562,7 +540,6 @@ bool d_internal_add_slot(
     return d_internal_set_number(_out, (double)_host->slot_count);
 }
 
-
 /*
 d_internal_changed
   Gives 1 for a change kept, or -1 for one refused, the file saying why.
@@ -583,7 +560,6 @@ bool d_internal_changed(
 
     return d_internal_set_number(_out, 1.0);
 }
-
 
 /*
 d_internal_record
@@ -623,7 +599,6 @@ struct dj_git_doc* d_internal_record(
     return doc;
 }
 
-
 /*
 d_internal_lines_of, d_internal_patterns_of, d_internal_sections_of,
 d_internal_entries_of, d_internal_problems_of
@@ -637,7 +612,6 @@ size_t d_internal_lines_of(
     return _text->line_count;
 }
 
-
 static
 size_t d_internal_patterns_of(
     const struct dj_git_text* _text
@@ -645,7 +619,6 @@ size_t d_internal_patterns_of(
 {
     return _text->pattern_count;
 }
-
 
 static
 size_t d_internal_sections_of(
@@ -655,7 +628,6 @@ size_t d_internal_sections_of(
     return _text->section_count;
 }
 
-
 static
 size_t d_internal_entries_of(
     const struct dj_git_text* _text
@@ -664,7 +636,6 @@ size_t d_internal_entries_of(
     return _text->entry_count;
 }
 
-
 static
 size_t d_internal_problems_of(
     const struct dj_git_text* _text
@@ -672,7 +643,6 @@ size_t d_internal_problems_of(
 {
     return _text->problem_count;
 }
-
 
 /*
 d_internal_count
@@ -698,7 +668,6 @@ bool d_internal_count(
                                  (double)_count(d_git_doc_records(doc)));
 }
 
-
 /*
 d_internal_repo_fail
   Gives -1, git_error() saying why the repository refused.
@@ -717,7 +686,6 @@ bool d_internal_repo_fail(
 //==============================================================================
 // 4.  FILES
 //==============================================================================
-
 
 /*
 d_internal_kind_arg
@@ -741,7 +709,6 @@ d_internal_kind_arg(
 
     return kind;
 }
-
 
 /*
 git_open(path[, kind]), git_new(path[, kind[, text]])
@@ -789,7 +756,6 @@ bool d_internal_git_open(
     return (doc) ? d_internal_add_slot(host, _out, doc, NULL)
                  : d_internal_fail(host, _out, why);
 }
-
 
 static
 bool d_internal_git_new(
@@ -845,7 +811,6 @@ bool d_internal_git_new(
                  : d_internal_fail(host, _out, why);
 }
 
-
 /*
 git_save(f[, path])
   1 written, 0 unchanged - the file there holds the text already - or
@@ -898,7 +863,6 @@ bool d_internal_git_save(
     return d_internal_set_flag(_out, (saved == D_GIT_SAVE_WRITTEN));
 }
 
-
 /*
 git_close(h)
   1, the file or repository let go of; 0 for nothing open.
@@ -932,7 +896,6 @@ bool d_internal_git_close(
     return d_internal_set_flag(_out, (slot != NULL));
 }
 
-
 /*
 git_error()
   Why the last failure failed.
@@ -957,7 +920,6 @@ bool d_internal_git_error(
     return d_internal_set_text(_out, host->error);
 }
 
-
 // dj_internal_about
 //   enum: what of a file git_path and its kin give.
 enum dj_internal_about
@@ -967,7 +929,6 @@ enum dj_internal_about
     D_INTERNAL_ABOUT_TEXT,
     D_INTERNAL_ABOUT_CHANGES
 };
-
 
 /*
 d_internal_about_doc
@@ -1010,7 +971,6 @@ d_internal_about_doc(
     }
 }
 
-
 /*
 git_path(f), git_kind(f), git_text(f), git_changes(f)
 */
@@ -1031,7 +991,6 @@ bool d_internal_git_path(
     return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_PATH);
 }
 
-
 static
 bool d_internal_git_kind(
     void*                 _user,
@@ -1048,7 +1007,6 @@ bool d_internal_git_kind(
 
     return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_KIND);
 }
-
 
 static
 bool d_internal_git_text(
@@ -1067,7 +1025,6 @@ bool d_internal_git_text(
     return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_TEXT);
 }
 
-
 static
 bool d_internal_git_changes(
     void*                 _user,
@@ -1085,7 +1042,6 @@ bool d_internal_git_changes(
     return d_internal_about_doc(_user, _args[0], _out,
                                 D_INTERNAL_ABOUT_CHANGES);
 }
-
 
 /*
 git_kind_of(path)
@@ -1111,7 +1067,6 @@ bool d_internal_git_kind_of(
                                              d_internal_text(_args[0]))));
 }
 
-
 /*
 git_problems(f), git_problem(f, i, field)
   What git refuses in a file: line, what.
@@ -1132,7 +1087,6 @@ bool d_internal_git_problems(
 
     return d_internal_count(_user, _args[0], _out, d_internal_problems_of);
 }
-
 
 static
 bool d_internal_git_problem(
@@ -1181,7 +1135,6 @@ bool d_internal_git_problem(
 // 5.  LINES
 //==============================================================================
 
-
 /*
 d_internal_line_kind_name
   A line's kind as a program names it.
@@ -1204,7 +1157,6 @@ d_internal_line_kind_name(
     }
 }
 
-
 /*
 git_lines(f), git_line(f, i, field)
   A file's lines: kind, text - the first's past a byte-order mark, as a
@@ -1226,7 +1178,6 @@ bool d_internal_git_lines(
 
     return d_internal_count(_user, _args[0], _out, d_internal_lines_of);
 }
-
 
 static
 bool d_internal_git_line(
@@ -1277,7 +1228,6 @@ bool d_internal_git_line(
     }
 }
 
-
 // dj_internal_line_change
 //   enum: what git_insert_line and its kin do to a line.
 enum dj_internal_line_change
@@ -1287,7 +1237,6 @@ enum dj_internal_line_change
     D_INTERNAL_LINE_SET,
     D_INTERNAL_LINE_REMOVE
 };
-
 
 /*
 d_internal_change_line
@@ -1354,7 +1303,6 @@ d_internal_change_line(
     return d_internal_set_index(_out, made);
 }
 
-
 /*
 git_insert_line(f, before, text), git_add_line(f, text),
 git_set_line(f, i, text), git_remove_line(f, i)
@@ -1377,7 +1325,6 @@ bool d_internal_git_insert_line(
                                   D_INTERNAL_LINE_INSERT);
 }
 
-
 static
 bool d_internal_git_add_line(
     void*                 _user,
@@ -1395,7 +1342,6 @@ bool d_internal_git_add_line(
     return d_internal_change_line(_user, _args, _out, D_INTERNAL_LINE_ADD);
 }
 
-
 static
 bool d_internal_git_set_line(
     void*                 _user,
@@ -1412,7 +1358,6 @@ bool d_internal_git_set_line(
 
     return d_internal_change_line(_user, _args, _out, D_INTERNAL_LINE_SET);
 }
-
 
 static
 bool d_internal_git_remove_line(
@@ -1437,7 +1382,6 @@ bool d_internal_git_remove_line(
 // 6.  PATTERNS
 //==============================================================================
 
-
 /*
 git_patterns(f), git_pattern(f, i, field)
   An ignore or attribute file's patterns: line, text, pattern, negated,
@@ -1459,7 +1403,6 @@ bool d_internal_git_patterns(
 
     return d_internal_count(_user, _args[0], _out, d_internal_patterns_of);
 }
-
 
 static
 bool d_internal_git_pattern(
@@ -1516,7 +1459,6 @@ bool d_internal_git_pattern(
     }
 }
 
-
 /*
 d_internal_state_name
   A state as a program names it.
@@ -1535,7 +1477,6 @@ d_internal_state_name(
         default:                     return "value";
     }
 }
-
 
 /*
 git_state(f, i, n, field)
@@ -1593,7 +1534,6 @@ bool d_internal_git_state(
         default: return d_internal_unknown_field(host, _out, field);
     }
 }
-
 
 /*
 git_set_state(f, i, state), git_remove_state(f, i, name)
@@ -1655,7 +1595,6 @@ bool d_internal_git_set_state(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_git_remove_state(
     void*                 _user,
@@ -1693,7 +1632,6 @@ bool d_internal_git_remove_state(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 /*
 d_internal_query_of
   A path as a lookup asks of it: a directory's when it ends with `/`, the
@@ -1723,7 +1661,6 @@ struct dj_git_text_query d_internal_query_of(
     return query;
 }
 
-
 /*
 d_internal_file_scope
   A file as the one scope of a lookup, from the top of the work tree, its
@@ -1742,7 +1679,6 @@ struct dj_git_text_scope d_internal_file_scope(
 
     return scope;
 }
-
 
 /*
 d_internal_file_match
@@ -1786,7 +1722,6 @@ size_t d_internal_file_match(
     return D_GIT_TEXT_NONE;
 }
 
-
 /*
 git_match(f, path)
   The pattern that decides a path, from 1; 0 for none.
@@ -1825,7 +1760,6 @@ bool d_internal_git_match(
 // 7.  CONFIGURATION FILES
 //==============================================================================
 
-
 /*
 git_sections(f), git_section(f, i, field)
   A configuration's sections: name, subsection, prefix, line, legacy,
@@ -1847,7 +1781,6 @@ bool d_internal_git_sections(
 
     return d_internal_count(_user, _args[0], _out, d_internal_sections_of);
 }
-
 
 static
 bool d_internal_git_section(
@@ -1904,7 +1837,6 @@ bool d_internal_git_section(
     }
 }
 
-
 /*
 git_entries(f), git_entry(f, i, field)
   A configuration's entries: key, name, value, has_value, raw, line,
@@ -1926,7 +1858,6 @@ bool d_internal_git_entries(
 
     return d_internal_count(_user, _args[0], _out, d_internal_entries_of);
 }
-
 
 static
 bool d_internal_git_entry(
@@ -1985,7 +1916,6 @@ bool d_internal_git_entry(
     }
 }
 
-
 /*
 d_internal_canonical
   A key as git compares keys, or - `_section` - a section's name,
@@ -2035,7 +1965,6 @@ char* d_internal_canonical(
     return d_git_buffer_take(&canonical);
 }
 
-
 /*
 git_find_entry(f, key[, after]), git_find_section(f, name[, after])
   The first entry of a key, or section of a name, after `after`; 0 for
@@ -2076,7 +2005,6 @@ bool d_internal_find(
     return d_internal_set_index(_out, found);
 }
 
-
 static
 bool d_internal_git_find_entry(
     void*                 _user,
@@ -2092,7 +2020,6 @@ bool d_internal_git_find_entry(
 
     return d_internal_find(_user, _args, _count, _out, false);
 }
-
 
 static
 bool d_internal_git_find_section(
@@ -2110,7 +2037,6 @@ bool d_internal_git_find_section(
     return d_internal_find(_user, _args, _count, _out, true);
 }
 
-
 // dj_internal_config_change
 //   enum: what git_set and its kin do to a configuration.
 enum dj_internal_config_change
@@ -2121,7 +2047,6 @@ enum dj_internal_config_change
     D_INTERNAL_CONFIG_RENAME,
     D_INTERNAL_CONFIG_REMOVE
 };
-
 
 /*
 d_internal_change_config
@@ -2185,7 +2110,6 @@ d_internal_change_config(
     return d_internal_changed(_host, _out, doc, ok);
 }
 
-
 /*
 git_set(f, key, value), git_add(f, key, value), git_unset(f, key[, all]),
 git_rename_section(f, name, to), git_remove_section(f, name)
@@ -2207,7 +2131,6 @@ bool d_internal_git_set(
                                     D_INTERNAL_CONFIG_SET);
 }
 
-
 static
 bool d_internal_git_add(
     void*                 _user,
@@ -2224,7 +2147,6 @@ bool d_internal_git_add(
     return d_internal_change_config(_user, _args, _count, _out,
                                     D_INTERNAL_CONFIG_ADD);
 }
-
 
 static
 bool d_internal_git_unset(
@@ -2243,7 +2165,6 @@ bool d_internal_git_unset(
                                     D_INTERNAL_CONFIG_UNSET);
 }
 
-
 static
 bool d_internal_git_rename_section(
     void*                 _user,
@@ -2261,7 +2182,6 @@ bool d_internal_git_rename_section(
                                     D_INTERNAL_CONFIG_RENAME);
 }
 
-
 static
 bool d_internal_git_remove_section(
     void*                 _user,
@@ -2278,7 +2198,6 @@ bool d_internal_git_remove_section(
     return d_internal_change_config(_user, _args, _count, _out,
                                     D_INTERNAL_CONFIG_REMOVE);
 }
-
 
 /*
 git_set_entry(f, i[, value]), git_remove_entry(f, i)
@@ -2318,7 +2237,6 @@ bool d_internal_change_entry(
     return d_internal_changed(_host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_git_set_entry(
     void*                 _user,
@@ -2334,7 +2252,6 @@ bool d_internal_git_set_entry(
 
     return d_internal_change_entry(_user, _args, _count, _out, false);
 }
-
 
 static
 bool d_internal_git_remove_entry(
@@ -2356,7 +2273,6 @@ bool d_internal_git_remove_entry(
 //==============================================================================
 // 8.  CONFIGURATION
 //==============================================================================
-
 
 /*
 d_internal_values_add
@@ -2391,7 +2307,6 @@ void d_internal_values_add(
 
     return;
 }
-
 
 /*
 d_internal_values_of
@@ -2473,7 +2388,6 @@ bool d_internal_values_of(
     return true;
 }
 
-
 // dj_internal_config_read
 //   enum: what git_config and its kin give of a key's values.
 enum dj_internal_config_read
@@ -2484,7 +2398,6 @@ enum dj_internal_config_read
     D_INTERNAL_READ_BOOL,
     D_INTERNAL_READ_INT
 };
-
 
 /*
 d_internal_read_typed
@@ -2528,7 +2441,6 @@ bool d_internal_read_typed(
            ? d_internal_set_number(_out, (double)number)
            : d_internal_fail(_host, _out, "a number git would refuse");
 }
-
 
 /*
 d_internal_read_config
@@ -2596,7 +2508,6 @@ d_internal_read_config(
     return set;
 }
 
-
 /*
 git_config(h, key), git_config_all(h, key), git_config_count(h, key),
 git_config_bool(h, key[, default]), git_config_int(h, key[, default])
@@ -2618,7 +2529,6 @@ bool d_internal_git_config(
                                   D_INTERNAL_READ_LAST);
 }
 
-
 static
 bool d_internal_git_config_all(
     void*                 _user,
@@ -2635,7 +2545,6 @@ bool d_internal_git_config_all(
     return d_internal_read_config(_user, _args, _count, _out,
                                   D_INTERNAL_READ_ALL);
 }
-
 
 static
 bool d_internal_git_config_count(
@@ -2654,7 +2563,6 @@ bool d_internal_git_config_count(
                                   D_INTERNAL_READ_COUNT);
 }
 
-
 static
 bool d_internal_git_config_bool(
     void*                 _user,
@@ -2671,7 +2579,6 @@ bool d_internal_git_config_bool(
     return d_internal_read_config(_user, _args, _count, _out,
                                   D_INTERNAL_READ_BOOL);
 }
-
 
 static
 bool d_internal_git_config_int(
@@ -2694,7 +2601,6 @@ bool d_internal_git_config_int(
 //==============================================================================
 // 9.  TEXT
 //==============================================================================
-
 
 /*
 git_wildmatch(pattern, text[, flags])
@@ -2742,7 +2648,6 @@ bool d_internal_git_wildmatch(
     return d_internal_set_flag(_out, matched);
 }
 
-
 /*
 git_key(key)
   A key as git compares keys; "" for one git refuses.
@@ -2770,7 +2675,6 @@ bool d_internal_git_key(
     return set;
 }
 
-
 // dj_internal_quoting
 //   enum: how git_quote_value and its kin quote text.
 enum dj_internal_quoting
@@ -2780,7 +2684,6 @@ enum dj_internal_quoting
     D_INTERNAL_QUOTE_PATH,
     D_INTERNAL_UNQUOTE
 };
-
 
 /*
 d_internal_quote
@@ -2838,7 +2741,6 @@ d_internal_quote(
     return d_internal_set_buffer(_host, _out, &quoted);
 }
 
-
 /*
 git_quote_value(value), git_quote_subsection(name), git_quote_path(path),
 git_unquote(text)
@@ -2860,7 +2762,6 @@ bool d_internal_git_quote_value(
     return d_internal_quote(_user, _args[0], _out, D_INTERNAL_QUOTE_VALUE);
 }
 
-
 static
 bool d_internal_git_quote_subsection(
     void*                 _user,
@@ -2879,7 +2780,6 @@ bool d_internal_git_quote_subsection(
                             D_INTERNAL_QUOTE_SUBSECTION);
 }
 
-
 static
 bool d_internal_git_quote_path(
     void*                 _user,
@@ -2896,7 +2796,6 @@ bool d_internal_git_quote_path(
 
     return d_internal_quote(_user, _args[0], _out, D_INTERNAL_QUOTE_PATH);
 }
-
 
 static
 bool d_internal_git_unquote(
@@ -2919,7 +2818,6 @@ bool d_internal_git_unquote(
 //==============================================================================
 // 10. REPOSITORIES
 //==============================================================================
-
 
 /*
 git_repo([path])
@@ -2963,7 +2861,6 @@ bool d_internal_git_repo(
                   : d_internal_fail(host, _out, why);
 }
 
-
 // d_internal_place
 //   enum: which of a repository's places git_dir and its kin give.
 enum dj_internal_place
@@ -2973,7 +2870,6 @@ enum dj_internal_place
     D_INTERNAL_PLACE_WORK_TREE,
     D_INTERNAL_PLACE_HASH
 };
-
 
 /*
 d_internal_place_of
@@ -3011,7 +2907,6 @@ d_internal_place_of(
     }
 }
 
-
 /*
 git_dir(r), git_common_dir(r), git_work_tree(r), git_hash(r)
 */
@@ -3033,7 +2928,6 @@ bool d_internal_git_dir(
                                D_INTERNAL_PLACE_GIT_DIR);
 }
 
-
 static
 bool d_internal_git_common_dir(
     void*                 _user,
@@ -3051,7 +2945,6 @@ bool d_internal_git_common_dir(
     return d_internal_place_of(_user, _args[0], _out,
                                D_INTERNAL_PLACE_COMMON_DIR);
 }
-
 
 static
 bool d_internal_git_work_tree(
@@ -3071,7 +2964,6 @@ bool d_internal_git_work_tree(
                                D_INTERNAL_PLACE_WORK_TREE);
 }
 
-
 static
 bool d_internal_git_hash(
     void*                 _user,
@@ -3088,7 +2980,6 @@ bool d_internal_git_hash(
 
     return d_internal_place_of(_user, _args[0], _out, D_INTERNAL_PLACE_HASH);
 }
-
 
 /*
 d_internal_readable
@@ -3109,7 +3000,6 @@ bool d_internal_readable(
 
     return (file != NULL);
 }
-
 
 /*
 d_internal_global_file
@@ -3152,7 +3042,6 @@ char* d_internal_global_file(void)
 
     return user;
 }
-
 
 /*
 d_internal_config_path
@@ -3198,7 +3087,6 @@ char* d_internal_config_path(
     return d_internal_join(d_git_repo_common_dir(_repo), "config");
 }
 
-
 /*
 git_config_file(r[, scope])
   The file git config --scope writes - local, worktree, global, system -
@@ -3237,7 +3125,6 @@ bool d_internal_git_config_file(
     return set;
 }
 
-
 /*
 git_settings(r), git_setting(r, i, field)
   A repository's settings, in git's order: key, value, has_value, file,
@@ -3268,7 +3155,6 @@ bool d_internal_git_settings(
 
     return d_internal_set_number(_out, (double)d_git_repo_settings(repo));
 }
-
 
 static
 bool d_internal_git_setting(
@@ -3325,7 +3211,6 @@ bool d_internal_git_setting(
 // 11. OBJECTS
 //==============================================================================
 
-
 /*
 d_internal_rev
   What a revision names, as git rev-parse names it; false, git_error()
@@ -3354,7 +3239,6 @@ bool d_internal_rev(
 
     return found;
 }
-
 
 /*
 d_internal_peel
@@ -3400,7 +3284,6 @@ d_internal_peel(
     return false;
 }
 
-
 /*
 git_rev(r, name), git_short(r, name[, least]), git_exists(r, name)
   A revision's object in hex, whole or as short as git rev-parse --short
@@ -3433,7 +3316,6 @@ bool d_internal_git_rev(
 
     return d_internal_set_hex(_out, repo, &oid);
 }
-
 
 static
 bool d_internal_git_short(
@@ -3472,7 +3354,6 @@ bool d_internal_git_short(
     return d_internal_set_text(_out, hex);
 }
 
-
 static
 bool d_internal_git_exists(
     void*                 _user,
@@ -3503,7 +3384,6 @@ bool d_internal_git_exists(
                                  (d_git_repo_has(repo, &oid)) ));
 }
 
-
 // dj_internal_object_part
 //   enum: what of an object git_type and its kin give.
 enum dj_internal_object_part
@@ -3512,7 +3392,6 @@ enum dj_internal_object_part
     D_INTERNAL_PART_SIZE,
     D_INTERNAL_PART_CONTENT
 };
-
 
 /*
 d_internal_object_part_of
@@ -3568,7 +3447,6 @@ d_internal_object_part_of(
     return set;
 }
 
-
 /*
 git_type(r, name), git_size(r, name), git_cat(r, name)
   An object's type, its size, and its content, as git cat-file gives
@@ -3592,7 +3470,6 @@ bool d_internal_git_type(
                                      D_INTERNAL_PART_TYPE);
 }
 
-
 static
 bool d_internal_git_size(
     void*                 _user,
@@ -3611,7 +3488,6 @@ bool d_internal_git_size(
                                      D_INTERNAL_PART_SIZE);
 }
 
-
 static
 bool d_internal_git_cat(
     void*                 _user,
@@ -3629,7 +3505,6 @@ bool d_internal_git_cat(
     return d_internal_object_part_of(_user, _args, _out,
                                      D_INTERNAL_PART_CONTENT);
 }
-
 
 /*
 d_internal_paragraphs
@@ -3702,7 +3577,6 @@ bool d_internal_paragraphs(
     return d_internal_set_bytes(_out, &_message[at], _length - at);
 }
 
-
 /*
 d_internal_person_field
   Gives a person's name, address, time or zone, by the field's place past
@@ -3726,7 +3600,6 @@ bool d_internal_person_field(
         default: return d_internal_set_text(_out, _person->zone);
     }
 }
-
 
 /*
 d_internal_parents
@@ -3755,7 +3628,6 @@ bool d_internal_parents(
 
     return d_internal_set_buffer(_host, _out, &parents);
 }
-
 
 /*
 d_internal_commit_field
@@ -3793,7 +3665,6 @@ bool d_internal_commit_field(
                                               (_field == 15u));
     }
 }
-
 
 /*
 git_commit(r, name, field)
@@ -3856,7 +3727,6 @@ bool d_internal_git_commit(
 
     return set;
 }
-
 
 /*
 git_tag(r, name, field)
@@ -3928,7 +3798,6 @@ bool d_internal_git_tag(
     return set;
 }
 
-
 /*
 d_internal_list_tree
   A tree's entries added to a list as git ls-tree writes them - mode,
@@ -3992,7 +3861,6 @@ bool d_internal_list_tree(
              (!_prefix->failed) );
 }
 
-
 /*
 git_tree(r, name[, deep])
   A tree's entries - a commit's or tag's tree - as git ls-tree, or
@@ -4051,7 +3919,6 @@ bool d_internal_git_tree(
     return d_internal_set_buffer(host, _out, &list);
 }
 
-
 /*
 git_hash_object(r, content[, type])
   The name git gives content of a type - a blob's, without one - as git
@@ -4098,7 +3965,6 @@ bool d_internal_git_hash_object(
 //==============================================================================
 // 12. REFS AND HISTORY
 //==============================================================================
-
 
 /*
 git_refs(r[, prefix])
@@ -4153,7 +4019,6 @@ bool d_internal_git_refs(
 
     return d_internal_set_buffer(host, _out, &list);
 }
-
 
 /*
 git_ref(r, ref, field)
@@ -4217,7 +4082,6 @@ bool d_internal_git_ref(
     return set;
 }
 
-
 /*
 git_symbolic(r, ref), git_branch(r)
   The ref a symbolic ref names, "" for one that is not; HEAD's branch
@@ -4259,7 +4123,6 @@ bool d_internal_symbolic(
     return set;
 }
 
-
 static
 bool d_internal_git_symbolic(
     void*                 _user,
@@ -4277,7 +4140,6 @@ bool d_internal_git_symbolic(
     return d_internal_symbolic(_user, _args[0], _args[1], _out);
 }
 
-
 static
 bool d_internal_git_branch(
     void*                 _user,
@@ -4294,7 +4156,6 @@ bool d_internal_git_branch(
 
     return d_internal_symbolic(_user, _args[0], NULL, _out);
 }
-
 
 /*
 d_internal_set_oids
@@ -4325,7 +4186,6 @@ bool d_internal_set_oids(
 
     return d_internal_set_buffer(_host, _out, &list);
 }
-
 
 /*
 d_internal_words
@@ -4371,7 +4231,6 @@ bool d_internal_words(
 
     return (*_out != NULL);
 }
-
 
 /*
 git_log(r, revisions[, most[, path[, first_parent]]])
@@ -4439,7 +4298,6 @@ bool d_internal_git_log(
     return d_internal_set_oids(host, _out, repo, &oids);
 }
 
-
 /*
 git_merge_base(r, a, b)
   The best common ancestors of two commits, as git merge-base --all gives
@@ -4491,7 +4349,6 @@ bool d_internal_git_merge_base(
 // 13. THE INDEX AND THE WORK TREE
 //==============================================================================
 
-
 /*
 git_index(r), git_index_entry(r, i, field)
   The index's entries, by path and stage: path, mode, oid, stage, size,
@@ -4525,7 +4382,6 @@ bool d_internal_git_index(
 
     return d_internal_set_number(_out, (double)count);
 }
-
 
 static
 bool d_internal_git_index_entry(
@@ -4586,7 +4442,6 @@ bool d_internal_git_index_entry(
     }
 }
 
-
 /*
 git_index_find(r, path[, stage])
   The index's entry of a path, at a stage - 0 without one - from 1; 0
@@ -4629,7 +4484,6 @@ bool d_internal_git_index_find(
 
     return d_internal_set_index(_out, found);
 }
-
 
 /*
 d_internal_ignore_of
@@ -4702,7 +4556,6 @@ bool d_internal_ignore_of(
     return (slot != NULL);
 }
 
-
 /*
 git_ignored(h, path), git_ignore_rule(h, path)
   1 when a repository's rules, or one ignore file, ignore a path, else 0;
@@ -4746,7 +4599,6 @@ bool d_internal_ignore(
     return d_internal_set_flag(_out, ignored);
 }
 
-
 static
 bool d_internal_git_ignored(
     void*                 _user,
@@ -4764,7 +4616,6 @@ bool d_internal_git_ignored(
     return d_internal_ignore(_user, _args, _out, false);
 }
 
-
 static
 bool d_internal_git_ignore_rule(
     void*                 _user,
@@ -4781,7 +4632,6 @@ bool d_internal_git_ignore_rule(
 
     return d_internal_ignore(_user, _args, _out, true);
 }
-
 
 /*
 d_internal_attributes_of
@@ -4839,7 +4689,6 @@ bool d_internal_attributes_of(
     return d_git_text_attributes(&scope, 1u, &query, _out);
 }
 
-
 /*
 d_internal_add_state
   An attribute's state added to text: set, unset, or its value.
@@ -4863,7 +4712,6 @@ void d_internal_add_state(
 
     return;
 }
-
 
 /*
 git_attr(h, path[, name])
@@ -4937,7 +4785,6 @@ bool d_internal_git_attr(
     return d_internal_set_buffer(host, _out, &text);
 }
 
-
 /*
 d_internal_status_options
   Status's options from their words, as git status takes them: -uno,
@@ -4981,7 +4828,6 @@ bool d_internal_status_options(
 
     return ok;
 }
-
 
 /*
 git_status(r[, options])
@@ -5055,7 +4901,6 @@ bool d_internal_git_status(
 //==============================================================================
 // 14. THE EXTENSION
 //==============================================================================
-
 
 /*
 d_internal_functions
@@ -5155,12 +5000,10 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-
 struct dj_host_git* d_host_git_new(void)
 {
     return calloc(1u, sizeof(struct dj_host_git));
 }
-
 
 void d_host_git_free(
     struct dj_host_git* _host
@@ -5184,7 +5027,6 @@ void d_host_git_free(
 
     return;
 }
-
 
 bool d_host_git_install(
     struct dj_host_git*   _host,

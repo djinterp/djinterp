@@ -62,7 +62,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -370,7 +369,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // unique_ptr<T[], D>  -  array specialisation
 // =============================================================================
@@ -646,7 +644,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // comparison operators  (unique_ptr <=> unique_ptr)
 // =============================================================================
@@ -715,7 +712,6 @@ inline bool operator>=
 {
     return !(_a < _b);
 }
-
 
 // =============================================================================
 // comparison operators  (unique_ptr <=> nullptr)
@@ -840,7 +836,6 @@ inline bool operator>=
 {
     return !(RE_STD_NULLPTR < _a);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

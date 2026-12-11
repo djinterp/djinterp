@@ -180,7 +180,6 @@ struct DPatternCapture
     {}
 };
 
-
 // DPatternCaptureMap
 //   class: ordered list of DPatternCapture entries with by-key
 // lookup.  Preserves insertion order (matching DTextTemplate's
@@ -579,7 +578,6 @@ struct DPatternMatchResult
 // moved; nothing defined those, so naming one was an incomplete type. It
 // went 2026-11-09.)
 
-
 // DPattern
 //   class: generic CRTP base for all concrete pattern types.
 // Provides the four public faces (operator(), match, extract,
@@ -931,7 +929,6 @@ using pattern = DPattern<Derived>;
 #endif
 
 
-
 //==============================================================================
 // 6.  COMBINATORS
 //==============================================================================
@@ -1106,7 +1103,6 @@ private:
     PatternB m_b;
 };
 
-
 // pattern_and
 /**
  * @brief Constructs a DPatternAndCombinator from two patterns of matching type.
@@ -1132,7 +1128,6 @@ pattern_and
             std::forward<PatternA>(_a),
             std::forward<PatternB>(_b));
 }
-
 
 // =================================================================
 //  b. pattern_or
@@ -1301,7 +1296,6 @@ private:
     PatternB m_b;
 };
 
-
 // pattern_or
 /**
  * @brief Constructs a DPatternOrCombinator.
@@ -1327,7 +1321,6 @@ pattern_or
             std::forward<PatternA>(_a),
             std::forward<PatternB>(_b));
 }
-
 
 // =================================================================
 //  c. pattern_not
@@ -1446,7 +1439,6 @@ private:
     Pattern m_p;
 };
 
-
 // pattern_not
 /**
  * @brief Constructs a DPatternNotCombinator.
@@ -1483,10 +1475,8 @@ concept pattern_type = is_pattern<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_PATTERN_HPP

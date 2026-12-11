@@ -46,7 +46,6 @@ D_EXTERN_C_BEGIN
 // 1.  TRANSACTIONS
 //==============================================================================
 
-
 // 1.1    Modes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -111,7 +110,6 @@ bool d_sqlite_in_transaction(
 // 2.  SAVEPOINTS
 //==============================================================================
 
-
 // 2.1    Savepoints
 //------------------------------------------------------------------------------
 // savepoints - each takes the savepoint's name, which is quoted, and returns
@@ -133,8 +131,6 @@ int d_sqlite_rollback_to_savepoint(
     const char*     _name
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_TRANSACTION_H

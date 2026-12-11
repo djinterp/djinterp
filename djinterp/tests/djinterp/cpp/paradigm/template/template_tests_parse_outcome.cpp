@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_parse_success_construction
   Verifies the success factory.
@@ -472,7 +471,6 @@ bool tests_parse_outcome_is_constexpr()
 
     return (good.is_ok() && bad.is_err());
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -230,7 +230,6 @@ TABLE OF CONTENTS
 // 1.  VERSION CONSTANTS
 //==============================================================================
 
-
 // 1.1    Major versions
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -397,7 +396,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  DETECTION AND BUILD CONFIGURATION
 //==============================================================================
-
 
 // 2.1    Presence and version
 //------------------------------------------------------------------------------
@@ -672,7 +670,6 @@ TABLE OF CONTENTS
 // Module detection reads the QT_<MODULE>_LIB macros, which the build system
 // defines for each module the target links (qmake's QT += ..., or CMake's
 // Qt6:: targets). A flag therefore means "this build links the module".
-
 
 // 3.1    Essential modules
 //------------------------------------------------------------------------------
@@ -1189,7 +1186,6 @@ TABLE OF CONTENTS
 // 4.  PLATFORM INTEGRATION
 //==============================================================================
 
-
 // 4.1    Platform backends
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1374,7 +1370,6 @@ TABLE OF CONTENTS
 // 5.  OPENGL AND RENDERING
 //==============================================================================
 
-
 // 5.1    OpenGL and rendering
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -1460,7 +1455,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  FEATURE FLAGS
 //==============================================================================
-
 
 // 6.1    Accessibility
 //------------------------------------------------------------------------------
@@ -1632,7 +1626,6 @@ TABLE OF CONTENTS
 // 7.  C++ STANDARD AND DEPRECATION
 //==============================================================================
 
-
 // 7.1    C++ standard interplay
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -1768,7 +1761,6 @@ TABLE OF CONTENTS
 // Declared here and defined in the Qt implementation; unlike the macros
 // above, they report on the Qt the program actually runs against.
 
-
 // 8.1    Runtime queries
 //------------------------------------------------------------------------------
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
@@ -1826,7 +1818,6 @@ d_env_qt_print_info(void);
 //==============================================================================
 // 9.  CONVENIENCE MACROS
 //==============================================================================
-
 
 // 9.1    Combined predicates
 //------------------------------------------------------------------------------
@@ -1900,6 +1891,5 @@ d_env_qt_print_info(void);
 // (Qt 6.0+).
 #define D_ENV_QT_HAS_QPROPERTY()                                               \
     ( D_ENV_QT_IS_QT6 )
-
 
 #endif  // DJINTERP_ENV_UI_ENV_QT_H

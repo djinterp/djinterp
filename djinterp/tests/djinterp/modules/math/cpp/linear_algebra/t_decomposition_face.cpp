@@ -180,7 +180,6 @@ static_assert(d_tests_constexpr_det() == 10.0,
               "an LU determinant as a constant expression, from C++14");
 #endif
 
-
 int
 main()
 {

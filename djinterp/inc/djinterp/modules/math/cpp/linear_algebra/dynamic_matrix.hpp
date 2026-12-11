@@ -105,6 +105,7 @@ NS_MATH
 namespace linalg
 {
 
+
 //==============================================================================
 // 1.  DYNAMIC MATRIX
 //==============================================================================
@@ -918,6 +919,5 @@ approx_equal(
 
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_DYNAMIC_MATRIX_HPP

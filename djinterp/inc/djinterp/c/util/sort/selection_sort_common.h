@@ -108,7 +108,6 @@ D_EXTERN_C_BEGIN
 // 1.  PROPERTIES
 //==============================================================================
 
-
 // D_SELECTION_SORT_IS_STABLE
 //   macro: 0 - exchanging the winner into place evicts the element that was
 // there to an arbitrary slot, past any number of elements equal to it.
@@ -127,7 +126,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  SELECTION
 //==============================================================================
-
 
 /**
  * @brief The index of the element that belongs first in the run [`_begin`,
@@ -175,8 +173,6 @@ d_selection_pass(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_SELECTION_SORT_COMMON_H

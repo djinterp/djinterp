@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What a STARTTLS protocol module checks before it builds.
 
-
 // 1.1    Rolled-up availability
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -75,6 +74,5 @@ TABLE OF CONTENTS
 #ifndef D_ENV_STARTTLS_AVAILABLE
     #define D_ENV_STARTTLS_AVAILABLE D_ENV_SSL_AVAILABLE
 #endif  // D_ENV_STARTTLS_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_STARTTLS_ENV_STARTTLS_H

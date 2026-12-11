@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_value_list_positive
   Any DValueList specialization is recognised.
@@ -41,7 +40,6 @@ bool tests_is_value_list_positive()
 
     return ok;
 }
-
 
 /*
 tests_is_value_list_negative
@@ -70,7 +68,6 @@ bool tests_is_value_list_negative()
     return ok;
 }
 
-
 /*
 tests_is_value_list_exact
   Detection is specialization-based, so it is EXACT: mimicking the interface does
@@ -98,7 +95,6 @@ bool tests_is_value_list_exact()
     return ok;
 }
 
-
 /*
 tests_is_value_list_cvref
   clean_t is applied first, so cv-qualifiers and references are stripped before
@@ -123,7 +119,6 @@ bool tests_is_value_list_cvref()
 
     return ok;
 }
-
 
 /*
 tests_is_value_list_v_agrees
@@ -151,7 +146,6 @@ bool tests_is_value_list_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_concept_value_list
@@ -195,7 +189,6 @@ bool tests_concept_value_list()
     return ok;
 }
 
-
 /*
 tests_concept_value_list_gating
   The concept face is gated to C++20, one tier above the module's own C++17 floor,
@@ -227,7 +220,6 @@ bool tests_concept_value_list_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

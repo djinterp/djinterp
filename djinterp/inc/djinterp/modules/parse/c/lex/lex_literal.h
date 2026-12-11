@@ -75,6 +75,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -86,7 +87,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
-
 
 // 1.1    Constants
 //------------------------------------------------------------------------------
@@ -278,7 +278,6 @@ struct dj_lex_literal
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Targets
 //------------------------------------------------------------------------------
 /**
@@ -345,7 +344,6 @@ d_lex_literal_decode_token(
     struct dj_parse_diag_sink*  _sink,
     struct dj_lex_literal*      _out
 );
-
 
 #endif  // defined(INT64_MAX)
 

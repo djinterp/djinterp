@@ -89,7 +89,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // ================================================================
 //  internal — shape helpers
 // ================================================================
@@ -344,7 +343,6 @@ seq_parser<P, Q> seq(
         static_cast<Q&&>(_q));
 }
 
-
 // seq_l_parser
 //   class: run _p then _q; both must succeed; return _p's result
 // (keep left).
@@ -418,7 +416,6 @@ seq_l_parser<P, Q> seq_l(
         static_cast<Q&&>(_q));
 }
 
-
 // seq_r_parser
 //   class: run _p then _q; both must succeed; return _q's result
 // (keep right).
@@ -484,7 +481,6 @@ seq_r_parser<P, Q> seq_r(
         static_cast<P&&>(_p),
         static_cast<Q&&>(_q));
 }
-
 
 // ap_parser
 //   class: applicative apply.  Pf is a parser producing a callable;
@@ -724,7 +720,6 @@ many_parser<P> many(
     return many_parser<P>(static_cast<P&&>(_p));
 }
 
-
 // many1_parser
 //   class: one or more applications.  Fails iff the first iteration
 // fails.
@@ -805,7 +800,6 @@ many1_parser<P> many1(
     return many1_parser<P>(static_cast<P&&>(_p));
 }
 
-
 // skip_many_parser
 //   class: zero or more applications, results discarded.
 template<typename P>
@@ -871,7 +865,6 @@ skip_many_parser<P> skip_many(
 
     return skip_many_parser<P>(static_cast<P&&>(_p));
 }
-
 
 // skip_many1_parser
 //   class: one or more applications, results discarded.
@@ -945,7 +938,6 @@ skip_many1_parser<P> skip_many1(
 
     return skip_many1_parser<P>(static_cast<P&&>(_p));
 }
-
 
 // count_parser
 //   class: exactly _n applications; fails on any iteration failure.
@@ -1077,7 +1069,6 @@ optional_parser<P> optional(
     return optional_parser<P>(static_cast<P&&>(_p));
 }
 
-
 // sep_by1_parser
 //   class: one or more applications of _p separated by _sep, i.e.
 // p (sep p)*.  Returns the collected values.
@@ -1176,7 +1167,6 @@ sep_by1_parser<P, Sep> sep_by1(
         static_cast<Sep&&>(_sep));
 }
 
-
 // sep_by_parser
 //   class: zero or more _p separated by _sep.  Always succeeds;
 // empty input yields an empty vector.
@@ -1248,7 +1238,6 @@ sep_by_parser<P, Sep> sep_by(
         static_cast<Sep&&>(_sep));
 }
 
-
 // end_by_parser
 //   class: zero or more applications of _p followed by _sep:
 // (p sep)*.  Each element is required to have a trailing sep.
@@ -1308,7 +1297,6 @@ end_by_parser<P, Sep> end_by(
         static_cast<P&&>(_p),
         static_cast<Sep&&>(_sep));
 }
-
 
 // between_parser
 //   class: open _p close — succeeds iff all three succeed; returns
@@ -1461,7 +1449,6 @@ look_ahead_parser<P> look_ahead(
     return look_ahead_parser<P>(static_cast<P&&>(_p));
 }
 
-
 // not_followed_by_parser
 //   class: succeeds with `true` iff _p would fail at the current
 // offset; never consumes input.  PEG's negative look-ahead.
@@ -1522,7 +1509,6 @@ not_followed_by_parser<P> not_followed_by(
 
     return not_followed_by_parser<P>(static_cast<P&&>(_p));
 }
-
 
 // try_parser
 //   class: runs _p; on failure restores the input offset.  Ordered
@@ -1649,11 +1635,9 @@ label_parser<P> label(
     return label_parser<P>(static_cast<P&&>(_p), _message);
 }
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSER_COMBINATORS_HPP

@@ -64,8 +64,8 @@ TABLE OF CONTENTS
 #include "../../../c/option/option_env.h" // struct dj_option_env
 #include "./djin.h"                   // struct dj_djin
 
-
 #if RE_STD_HAS_INT64
+
 
 D_EXTERN_C_BEGIN
 
@@ -73,7 +73,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  DESCRIBING A DJIN
 //==============================================================================
-
 
 // 1.1    D_DJIN_DESC_SHAPE
 //------------------------------------------------------------------------------
@@ -144,8 +143,6 @@ d_djin_command_describer(
 
 D_EXTERN_C_END
 
-
 #endif  // RE_STD_HAS_INT64
-
 
 #endif  // DJINTERP_C_INTERP_DJIN_DESC_H

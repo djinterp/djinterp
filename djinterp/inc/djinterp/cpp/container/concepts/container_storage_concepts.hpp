@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_storage_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  WHERE THE CELLS LIVE
 // ==========================================================================
 
-
 // StaticStorageContainer
 //   concept: the cells sit in the container's own footprint - an extent or a
 // tuple_size. Storage answers WHERE; Lifetime answers WHEN, and the two are
@@ -55,13 +53,11 @@ NS_DJINTERP
 template<typename Type>
 concept StaticStorageContainer = is_static_storage_container_v<Type>;
 
-
 // DynamicStorageContainer
 //   concept: the cells are acquired out of line - an allocator_type or a
 // reserve(n). Static storage takes no allocator, so either probe is decisive.
 template<typename Type>
 concept DynamicStorageContainer = is_dynamic_storage_container_v<Type>;
-
 
 // HybridStorageContainer
 //   concept: the siting spans both - small-buffer optimisation. Only ever
@@ -70,17 +66,14 @@ concept DynamicStorageContainer = is_dynamic_storage_container_v<Type>;
 template<typename Type>
 concept HybridStorageContainer = is_hybrid_storage_container_v<Type>;
 
-
 // ==========================================================================
 //  COMPONENTS  (the ones to use when hybrid should count on both sides)
 // ==========================================================================
-
 
 // HasStaticStorage
 //   concept: the siting INCLUDES an inline part - static or hybrid.
 template<typename Type>
 concept HasStaticStorage = has_static_storage_component_container_v<Type>;
-
 
 // HasDynamicStorage
 //   concept: the siting INCLUDES an out-of-line part - dynamic or hybrid.
@@ -88,7 +81,6 @@ template<typename Type>
 concept HasDynamicStorage = has_dynamic_storage_component_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

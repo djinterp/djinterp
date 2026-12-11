@@ -287,6 +287,5 @@ bool tests_c_spinlock_descriptors_and_level()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

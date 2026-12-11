@@ -22,7 +22,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - III. forwarded set surface + iteration                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -55,7 +54,6 @@ bool tests_set_size_empty()
     return ok;
 }
 
-
 /*
 tests_set_clear
   Verifies the forwarded clear().
@@ -82,7 +80,6 @@ bool tests_set_clear()
 
     return ok;
 }
-
 
 /*
 tests_set_insert
@@ -120,7 +117,6 @@ bool tests_set_insert()
     return ok;
 }
 
-
 /*
 tests_set_erase
   Verifies the forwarded erase().
@@ -146,7 +142,6 @@ bool tests_set_erase()
 
     return ok;
 }
-
 
 /*
 tests_set_find
@@ -177,7 +172,6 @@ bool tests_set_find()
 
     return ok;
 }
-
 
 /*
 tests_set_iteration
@@ -226,7 +220,6 @@ bool tests_set_iteration()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

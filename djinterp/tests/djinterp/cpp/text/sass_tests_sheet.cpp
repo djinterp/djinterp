@@ -25,14 +25,13 @@
 #include "../../../../inc/djinterp/cpp/text/css/sass/sass_printer.hpp"
                                                       // the printer
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // sass_sheet
 //   the default backend's stylesheet, shortly.
 typedef djinterp::sass::DSassStylesheet<djinterp::sass::DSassDefaultBackend>
     sass_sheet;
-
 
 /*
 d_tests_sass_sample
@@ -62,7 +61,6 @@ d_tests_sass_sample(
 
     return;
 }
-
 
 /*
 d_tests_sass_vocabulary
@@ -108,7 +106,6 @@ d_tests_sass_vocabulary(void)
     return;
 }
 
-
 /*
 d_tests_sass_sheet_build
   Tests the following:
@@ -149,7 +146,6 @@ d_tests_sass_sheet_build(void)
     return;
 }
 
-
 /*
 d_tests_sass_sheet_scss
   Tests the following:
@@ -179,7 +175,6 @@ d_tests_sass_sheet_scss(void)
     return;
 }
 
-
 /*
 d_tests_sass_sheet_indented
   Tests the following:
@@ -206,7 +201,6 @@ d_tests_sass_sheet_indented(void)
 
     return;
 }
-
 
 /*
 d_tests_sass_printer

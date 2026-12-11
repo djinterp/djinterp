@@ -320,7 +320,6 @@ d_desc_elicit_gloss(
     size_t                _capacity
 );
 
-
 /**
  * @brief The names of every question a form on a word of its category can
  *        ask, in its language's order: CATEGORY.form's one a form, the role
@@ -340,6 +339,5 @@ d_desc_elicit_names(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_ELICIT_H

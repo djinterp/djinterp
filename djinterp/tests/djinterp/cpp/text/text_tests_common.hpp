@@ -10,7 +10,6 @@
 * d_tests_text_bind before its first group, and unbinds it (NULL) after its
 * last; text_tests_common.cpp goes into each suite's leaf.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  CHECKS
@@ -130,6 +129,5 @@ void d_tests_text_run(dj_test_suite* _suite,
 #else
     #define D_TESTS_TEXT_AT_CPP20(group) NULL
 #endif
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_TEXT_TESTS_COMMON_HPP

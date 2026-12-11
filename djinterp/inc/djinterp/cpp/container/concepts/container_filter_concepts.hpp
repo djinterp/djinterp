@@ -36,7 +36,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_filter_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -46,14 +45,12 @@ NS_DJINTERP
 //  FILTERABILITY
 // ==========================================================================
 
-
 // filterable_container
 //   concept: can be filtered into a container of its own kind - it can be
 // walked AND rebuilt.
 template<typename Type>
 concept filterable_container =
     is_container_filterable_v<clean_t<Type>>;
-
 
 // natively_filterable_container
 //   concept: carries its OWN filter - so filtering need not go through the
@@ -63,7 +60,6 @@ template<typename Type>
 concept natively_filterable_container =
     has_native_filter_v<clean_t<Type>>;
 
-
 // filter_source_container
 //   concept: can be filtered FROM even if not INTO. A container that can be
 // read but not rebuilt elementwise - a radix tree is exactly this, because an
@@ -72,7 +68,6 @@ template<typename Type>
 concept filter_source_container =
     is_filter_source_v<clean_t<Type>>;
 
-
 // filter_input_only_container
 //   concept: the explicit statement of that asymmetry: readable, not
 // rebuildable.
@@ -80,11 +75,9 @@ template<typename Type>
 concept filter_input_only_container =
     is_filter_input_only_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  WHAT SURVIVES A FILTER
 // ==========================================================================
-
 
 // order_preserving_filter
 //   concept: filtering keeps the order. A filter removes elements; whether the
@@ -94,14 +87,12 @@ template<typename Type>
 concept order_preserving_filter =
     filter_preserves_order_v<clean_t<Type>>;
 
-
 // uniqueness_preserving_filter
 //   concept: filtering cannot introduce duplicates - a restriction of an
 // injective map is injective.
 template<typename Type>
 concept uniqueness_preserving_filter =
     filter_preserves_uniqueness_v<clean_t<Type>>;
-
 
 // sortedness_preserving_filter
 //   concept: filtering keeps the sort - a subsequence of a sorted sequence is
@@ -111,7 +102,6 @@ concept sortedness_preserving_filter =
     filter_preserves_sortedness_v<clean_t<Type>>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

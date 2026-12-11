@@ -37,6 +37,7 @@
 #include "movable.hpp"
 #include "assignable_from.hpp"
 
+
 namespace re_std
 {
 

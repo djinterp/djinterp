@@ -129,7 +129,6 @@ namespace mysql {
 // protocol's MYSQL_TYPE_* codes, as mysql_field_type, and
 // mysql_type_to_field_type() are mariadb.hpp's, for the whole family.
 
-
 // 1.1    Compile-time capabilities
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -268,7 +267,6 @@ struct mysql_client_capabilities
         false;
     #endif  // D_ENV_MYSQL_HAS_EXPLAIN_ANALYZE
 
-
     // X Protocol
     static constexpr bool has_x_protocol =
     #if D_ENV_MYSQL_HAS_X_PROTOCOL
@@ -328,7 +326,6 @@ struct mysql_client_capabilities
         false;
     #endif  // D_ENV_MYSQL_HAS_DATA_DICTIONARY
 
-
     // authentication
     static constexpr bool has_auth_caching_sha2 =
     #if D_ENV_MYSQL_HAS_AUTH_CACHING_SHA2
@@ -344,7 +341,6 @@ struct mysql_client_capabilities
         false;
     #endif  // D_ENV_MYSQL_HAS_MULTI_FACTOR_AUTH
 
-
     // security
     static constexpr bool has_roles =
     #if D_ENV_MYSQL_HAS_ROLES
@@ -359,7 +355,6 @@ struct mysql_client_capabilities
     #else
         false;
     #endif  // D_ENV_MYSQL_HAS_PARTIAL_REVOKE
-
 
     // C API
     static constexpr bool has_async_api =
@@ -389,7 +384,6 @@ struct mysql_client_capabilities
     #else
         false;
     #endif  // D_ENV_MYSQL_HAS_QUERY_ATTRS
-
 
     // composite
     static constexpr bool has_modern_sql =
@@ -498,7 +492,6 @@ using mysql_feature_support [[deprecated("mysql_client_capabilities")]] =
 // 2.  VERSION INFORMATION
 //==============================================================================
 
-
 // 2.1    The version
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -544,7 +537,6 @@ struct mysql_version_info
 //==============================================================================
 // 3.  CONNECTION CONFIGURATION
 //==============================================================================
-
 
 // 3.1    TLS modes
 //------------------------------------------------------------------------------
@@ -636,7 +628,6 @@ struct oracle_mysql_connect_config
 //==============================================================================
 // 4.  MYSQL CONNECTION
 //==============================================================================
-
 
 // 4.1    The class
 //------------------------------------------------------------------------------
@@ -821,7 +812,6 @@ extern template class mysql_common_connection<mysql_connection,
                                               database_type::mysql>;
 
 
-
 //==============================================================================
 // 5.  EXPRESSION DETECTORS
 //==============================================================================
@@ -830,7 +820,6 @@ extern template class mysql_common_connection<mysql_connection,
 // (mysql_common.hpp): as traits from C++17 and as concepts under C++20, all
 // prefixed mysql_ora_. A detector is the type of one member's call, which
 // is_detected tests.
-
 
 // 5.1    Connection reset
 //------------------------------------------------------------------------------
@@ -895,7 +884,6 @@ using mysql_ora_list_tables_t =
 //==============================================================================
 // Each trait is a type with ::value, true where every detector it names finds
 // its member; name_v is the value, where the language has variable templates.
-
 
 // 6.1    Traits
 //------------------------------------------------------------------------------
@@ -980,7 +968,6 @@ struct is_mysql_ora_connection : djinterp::conjunction<
 // The same capabilities as constexpr bool variable templates, for a condition
 // that needs no type: one member each, then the sets.
 
-
 // 7.1    Individual capabilities
 //------------------------------------------------------------------------------
 // mysql_ora_can_reset_connection
@@ -1049,7 +1036,6 @@ constexpr bool mysql_ora_is_full_connection =
 // 8.  SFINAE HELPERS
 //==============================================================================
 
-
 // 8.1    enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_mysql_ora_connection
@@ -1091,7 +1077,6 @@ using enable_if_has_mysql_ora_query_attributes =
 // family's concepts are mysql_common.hpp's (mysql_family_connection,
 // non_mysql_connection, mysql_full_connection), so MySQL's own take the
 // mysql_ora_ prefix its traits use.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -1299,9 +1284,7 @@ template<typename Type>
 concept mysql_ora_full_connection =
     concepts::mysql_ora_full_connection<Type>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace mysql
 NS_END  // db

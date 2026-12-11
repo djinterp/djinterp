@@ -42,7 +42,6 @@
 #include <cstdio>   // std::printf
 #include <cstring>  // std::memcpy
 
-
 namespace
 {
     long g_checks   = 0;
@@ -75,7 +74,6 @@ namespace
         d_tests_expect((ok), (what), __LINE__)
 
 }  // namespace
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -521,7 +519,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

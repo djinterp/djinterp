@@ -38,7 +38,6 @@
     #include <unistd.h>   // getpid
 #endif
 
-
 #if D_ENV_COMPILER_MSVC_FAMILY
     // D_TESTS_LOG_PID
     //   macro: the process's id, as log_writers.c reads it for the
@@ -50,6 +49,7 @@
     // resource's process.pid.
     #define D_TESTS_LOG_PID() ((long)getpid())
 #endif
+
 
 //==============================================================================
 // 1.  THE MODULE
@@ -440,6 +440,7 @@ d_tests_log_named_is(
 #define D_TESTS_LOG_TEXT                                                       \
     "2025-11-13T15:04:05.123Z error t.net.connect_timeout: connecting to "     \
     "db 1 took over 500 ms host=\"db 1\" timeout_ms=500\n"
+
 
 //==============================================================================
 // 2.  THE TESTS
@@ -2063,6 +2064,7 @@ d_tests_log_below(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE SECTION

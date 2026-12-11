@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -65,8 +64,6 @@ iter_swap(
     swap(*_a, *_b);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_ITER_SWAP_HPP

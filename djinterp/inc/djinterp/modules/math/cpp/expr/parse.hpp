@@ -172,7 +172,6 @@ NS_MATH
 // 1.  PARSING
 //==============================================================================
 
-
 // 1.1    The tokens as the climber reads them
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -1860,12 +1859,9 @@ expr_parse(
     return internal::expr_parse_at(tokens.value(), _syntax, _text.size());
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_PARSE_HPP

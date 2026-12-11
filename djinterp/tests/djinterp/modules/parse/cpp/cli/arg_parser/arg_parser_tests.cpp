@@ -50,6 +50,7 @@ using cli::testing::number;
 using cli::testing::DScratchDirectory;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -451,6 +452,7 @@ const char DEPARTED[] =
     "cmd app n=1 miss=[--nope] subs=[] order=[-n]\n"
     "opt number n=1 res=[x]\n"
     "went on, left: [--nope]\n";
+
 
 //==============================================================================
 // 1.  CASES
@@ -993,6 +995,7 @@ const step_fn STATE_STEPS[] =
 const std::size_t STATE_COUNT = sizeof(STATE_STEPS) / sizeof(STATE_STEPS[0]);
 
 }  // namespace
+
 
 //==============================================================================
 // 2.  THE MODULE'S OWN
@@ -1849,6 +1852,7 @@ const std::size_t DEPARTED_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  ENDINGS
 //==============================================================================
@@ -1888,6 +1892,7 @@ bool d_tests_arg_cpp_parser_macro()
                       MACRO_COUNT,
                       MACRO);
 }
+
 
 //==============================================================================
 // 4.  PARSES
@@ -1994,6 +1999,7 @@ bool d_tests_arg_cpp_parser_state()
                       STATE_COUNT,
                       STATE);
 }
+
 
 //==============================================================================
 // 5.  THE PARSER'S OWN
@@ -2158,6 +2164,7 @@ bool d_tests_arg_cpp_parser_completion_flag()
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
+
 //==============================================================================
 // 6.  ZERO OVERHEAD
 //==============================================================================
@@ -2200,6 +2207,7 @@ bool d_tests_arg_cpp_parser_traits()
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 //==============================================================================
 // 7.  DEPARTURES FROM CLI11
 //==============================================================================
@@ -2219,6 +2227,7 @@ bool d_tests_arg_cpp_parser_departures()
                       DEPARTED_COUNT,
                       DEPARTED);
 }
+
 
 //==============================================================================
 // 8.  THE SUITE

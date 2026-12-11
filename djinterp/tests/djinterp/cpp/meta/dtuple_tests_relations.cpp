@@ -49,7 +49,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   NORMALIZE_TUPLE  (compile-time)
 // =========================================================================
@@ -105,7 +104,6 @@ static_assert(std::is_same<normalize_tuple_t<const std::tuple<const int&, volati
                            std::tuple<int, char>>::value,
               "normalize_tuple_t deep cleaning: outer const+ref and inner cv+ref");
 
-
 // =========================================================================
 // II.  TUPLE_ALL_ELEMENTS_SAME_AS  (compile-time)
 // =========================================================================
@@ -153,7 +151,6 @@ static_assert(tuple_all_elements_same_as<std::tuple<int>, const int>::value == f
 // alpha-only tuple
 static_assert(tuple_all_elements_same_as<std::tuple<alpha, alpha, alpha>, alpha>::value == true,
               "tuple_all_elements_same_as<tuple<alpha * 3>, alpha>::value should be true");
-
 
 // =========================================================================
 // III. ALL_INNER_TUPLE_ELEMENTS_ONE_TYPE  (compile-time)
@@ -255,7 +252,6 @@ static_assert(all_inner_tuple_elements_one_type<std::tuple<std::tuple<alpha>,
     static_assert(all_inner_tuple_elements_one_type_v<int>                                   == false,
                   "all_inner_tuple_elements_one_type_v<int> should be false");
 #endif
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -365,7 +361,6 @@ bool dtuple_tests_relations_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

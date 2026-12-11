@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicate_not
   Tests the not combinator and its factory.
@@ -34,7 +33,6 @@ test_predicate_not
 bool test_predicate_not()
 {
     bool verdict = true;
-
 
     // ---- basic negation truth table ----
     {
@@ -127,7 +125,6 @@ bool test_predicate_not()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/node_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  NODE SHAPE
 // ==========================================================================
 
-
 // NodeContainer
 //   concept: exposes a node_type. Named `declares_` because `DNodeContainer`
 // is a CLASS in this namespace - a concept of that name is a hard
@@ -55,13 +53,11 @@ NS_DJINTERP
 template<typename Type>
 concept NodeContainer = has_node_type_v<Type>;
 
-
 // HasEntryPoint
 //   concept: exposes an entry point into the node graph - the handle
 // everything else is reached through.
 template<typename Type>
 concept HasEntryPoint = has_entry_point_method_v<Type>;
-
 
 // RootedNodeContainer
 //   concept: exposes a root - a node container with a distinguished entry,
@@ -69,12 +65,10 @@ concept HasEntryPoint = has_entry_point_method_v<Type>;
 template<typename Type>
 concept RootedNodeContainer = has_root_method_v<Type>;
 
-
 // LinkedNodeContainer
 //   concept: exposes a head - a node container threaded as a list.
 template<typename Type>
 concept LinkedNodeContainer = has_head_method_v<Type>;
-
 
 // DeclaresOwnershipPolicy
 //   concept: states who owns its nodes. Ownership is a policy, not a shape,
@@ -85,7 +79,6 @@ template<typename Type>
 concept DeclaresOwnershipPolicy = has_ownership_policy_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

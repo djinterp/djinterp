@@ -98,5 +98,4 @@ d_tests_arg_process_configuration_environment(void);
 extern const struct dj_tests_section d_tests_arg_process[];
 extern const size_t                 d_tests_arg_process_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_PROCESS_TESTS_H

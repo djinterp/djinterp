@@ -86,10 +86,10 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
+
 //==============================================================================
 // 1.  THE WRITER
 //==============================================================================
-
 
 // 1.1    The record
 //------------------------------------------------------------------------------
@@ -120,7 +120,6 @@ struct dj_cli_json
     size_t                count[D_CLI_JSON_DEPTH + 1];
     bool                  named;
 };
-
 
 // 1.2    Writing
 //------------------------------------------------------------------------------
@@ -298,7 +297,6 @@ d_cli_json_finish(
 // 2.  THE DESCRIPTION
 //==============================================================================
 
-
 // 2.1    Its shape
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -307,7 +305,6 @@ d_cli_json_finish(
 // a member added is a minor step, which a reader passes over; a member
 // removed, or its meaning changed, is a major one.
 #define D_CLI_HELP_SHAPE "djinterp.help/1.0"
-
 
 // 2.2    Writing it
 //------------------------------------------------------------------------------
@@ -363,6 +360,5 @@ d_cli_program_set_help_json(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_HELP_H

@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_zstd_defaults
   Confirms the zstd block of a default-constructed compress_options is
@@ -185,7 +184,6 @@ bool tests_compress_options_zstd_layout()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

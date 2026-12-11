@@ -20,8 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 monad_tests_protocol
   Exercises monad.hpp Section I (is_monad, monad_traits).
@@ -147,7 +145,6 @@ bool monad_tests_protocol()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

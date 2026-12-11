@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_quick_sort_entry_default
 bool tests_quick_sort_entry_default()
 {
@@ -35,7 +34,6 @@ bool tests_quick_sort_entry_default()
 
     return result.ok();
 }
-
 
 // tests_quick_sort_entry_comparator
 bool tests_quick_sort_entry_comparator()
@@ -60,7 +58,6 @@ bool tests_quick_sort_entry_comparator()
 
     return result.ok();
 }
-
 
 // tests_quick_sort_entry_ordered
 bool tests_quick_sort_entry_ordered()
@@ -118,7 +115,6 @@ bool tests_quick_sort_entry_ordered()
     return result.ok();
 }
 
-
 // tests_quick_sort_entry_short_range_guard
 bool tests_quick_sort_entry_short_range_guard()
 {
@@ -159,7 +155,6 @@ bool tests_quick_sort_entry_short_range_guard()
     return result.ok();
 }
 
-
 // tests_quick_sort_entry_pointer_iterators
 bool tests_quick_sort_entry_pointer_iterators()
 {
@@ -169,7 +164,6 @@ bool tests_quick_sort_entry_pointer_iterators()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -22,7 +22,6 @@
     #error "file_tree_windows_probe.cpp is compiled for Windows only"
 #endif
 
-
 int main()
 {
     djinterp::DFileTree<djinterp::DOperatingSystem::windows>   plain;

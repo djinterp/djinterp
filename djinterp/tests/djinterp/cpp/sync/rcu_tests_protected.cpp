@@ -320,6 +320,5 @@ bool tests_protected_modify_is_visible_to_readers()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

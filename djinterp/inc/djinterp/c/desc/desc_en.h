@@ -62,8 +62,8 @@ TABLE OF CONTENTS
 #include "./desc_language.h"                       // dj_desc_language
 #include "../../config/c/desc/cfg_desc_session.h"  // D_CFG_DESC_ENGLISH
 
-
 #if D_CFG_DESC_ENGLISH
+
 
 D_EXTERN_C_BEGIN
 
@@ -249,10 +249,8 @@ d_internal_desc_en_number_write(
     size_t                         _capacity
 );
 
-
 D_EXTERN_C_END
 
 #endif  // D_CFG_DESC_ENGLISH
-
 
 #endif  // DJINTERP_C_DESC_EN_H

@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_cpipeline_construct()
 {
     dt::DPipelineRunner pipe(4);
@@ -199,7 +198,6 @@ bool tests_cpipeline_barrier_ordering()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

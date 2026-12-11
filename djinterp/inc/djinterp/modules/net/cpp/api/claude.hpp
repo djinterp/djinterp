@@ -92,7 +92,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
-
 // D_KEYWORD_VENDOR
 //   keyword: resolves to `vendor`. Namespace tag grouping third-party service
 // integrations. Guarded for forward compatibility with the core.
@@ -106,7 +105,6 @@ TABLE OF CONTENTS
     #define D_KEYWORD_CLAUDE            claude
 #endif  // D_KEYWORD_CLAUDE
 
-
 NS_DJINTERP
 NS_NET
 D_NAMESPACE(D_KEYWORD_VENDOR)
@@ -116,7 +114,6 @@ D_NAMESPACE(D_KEYWORD_CLAUDE)
 //==============================================================================
 // 0.  CONSTANTS
 //==============================================================================
-
 
 // api_base_url
 //   constant: default Anthropic API origin.
@@ -157,7 +154,6 @@ D_CONSTEXPR const char* const default_model   = model::opus;
 //==============================================================================
 // 1.  MINIMAL JSON WRITER + STRING READER
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -733,7 +729,6 @@ NS_END  // internal
 // 2.  MESSAGES: ROLE, MESSAGE, REQUEST, RESPONSE
 //==============================================================================
 
-
 // role_type
 //   enum: the author of a message in a conversation. (The type is named
 // role_type so that message may carry a natural `role` member without the name
@@ -1095,7 +1090,6 @@ struct message_response
 // 3.  SERVER-SENT-EVENTS PARSER
 //==============================================================================
 
-
 // sse_parser
 //   class: an incremental parser for the text/event-stream framing the
 // streaming Messages API emits. Bytes are handed in via feed() as they arrive;
@@ -1294,7 +1288,6 @@ private:
 //==============================================================================
 // 4.  CLIENT + CONVENIENCE
 //==============================================================================
-
 
 // client
 //   class: a configured entry point to the Messages API. Holds the API key and
@@ -1513,11 +1506,9 @@ quick_message(
     return c.send(req);
 }
 
-
 NS_END  // claude
 NS_END  // vendor
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_API_CLAUDE_HPP

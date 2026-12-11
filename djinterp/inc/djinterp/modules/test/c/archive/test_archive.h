@@ -92,7 +92,6 @@ D_EXTERN_C_BEGIN
 // 1.  ENTRIES
 //==============================================================================
 
-
 // 1.1    Making them
 //------------------------------------------------------------------------------
 
@@ -798,8 +797,6 @@ d_test_archive_roundtrip_preserves_files(
     return kept;
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_ARCHIVE_H

@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 // 1.  USER KNOBS
 //==============================================================================
 
-
 // D_CFG_TEST_KEY_ID_TYPE
 //   knob: type of dj_test_key_id, the metadata key. Must be an unsigned
 // integral type.
@@ -118,7 +117,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_BOOL(D_CFG_TEST_METADATA)
     #error "D_CFG_TEST_METADATA must be 0 or 1"
 #endif
@@ -145,7 +143,6 @@ TABLE OF CONTENTS
 // was anywhere that said so, and rev07 recorded the off path as tested when it
 // had been tested in a build the oracle does not use.
 
-
 // D_INTERNAL_TEST_METADATA_MAX
 //   internal: D_CFG_TEST_METADATA_MAX, passed through after validation.
 #define D_INTERNAL_TEST_METADATA_MAX D_CFG_TEST_METADATA_MAX
@@ -169,6 +166,5 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_TEST_METADATA_REPLACE 0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_METADATA_H

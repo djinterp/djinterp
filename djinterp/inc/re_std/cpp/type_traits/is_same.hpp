@@ -74,8 +74,6 @@ struct is_same<A, A> : true_type
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_SAME_HPP

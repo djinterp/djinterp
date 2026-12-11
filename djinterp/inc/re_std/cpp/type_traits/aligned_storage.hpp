@@ -50,7 +50,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -59,7 +58,6 @@
 
 namespace re_std
 {
-
 
     namespace internal
     {
@@ -86,7 +84,6 @@ namespace re_std
 
     }  // internal
 
-
     // aligned_storage
     //   trait: yields `type` as a POD struct suitable for use as
     //          uninitialized storage for an object of at most Len
@@ -101,7 +98,6 @@ namespace re_std
         };
     };
 
-
     // aligned_storage_t
     //   alias: convenience alias yielding aligned_storage<...>::type
     //          directly. Available wherever alias templates are.
@@ -111,9 +107,7 @@ namespace re_std
         using aligned_storage_t = typename aligned_storage<Len, Align>::type;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

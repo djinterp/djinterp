@@ -79,7 +79,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Timestamps
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -162,7 +161,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_FILE_STAT_NSEC)
@@ -182,7 +180,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -289,7 +286,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -304,6 +300,5 @@ TABLE OF CONTENTS
 // Linux it answers for a translation unit built as file_stat.c is, with
 // _GNU_SOURCE; one built without reads 0 even where the library reports one.
 #define D_FILE_STAT_HAS_BIRTHTIME D_INTERNAL_FILE_STAT_BIRTHTIME
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_STAT_H

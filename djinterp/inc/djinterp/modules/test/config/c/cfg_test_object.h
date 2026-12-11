@@ -70,7 +70,6 @@ TABLE OF CONTENTS
 // 1.  USER KNOBS
 //==============================================================================
 
-
 // D_CFG_TEST_STATUS_TYPE
 //   knob: type of dj_test_status. Must be a signed integral type: the value
 // set is dense from 0 and d_test_status_is_valid rejects on `< 0`, which an
@@ -110,7 +109,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_BOOL(D_CFG_TEST_OBJECT_VALIDATE_STATUS)
     #error "D_CFG_TEST_OBJECT_VALIDATE_STATUS must be 0 or 1"
 #endif
@@ -123,7 +121,6 @@ TABLE OF CONTENTS
 // says, as cfg_test_counter.h forces its bounds check: the oracle's whole job
 // is to catch the case the knob would hide.
 
-
 // D_INTERNAL_TEST_OBJECT_VALIDATE_STATUS
 //   internal: 1 when set_status stores an out-of-range status as ERROR:
 // D_CFG_TEST_OBJECT_VALIDATE_STATUS, forced on in a test build.
@@ -133,6 +130,5 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_TEST_OBJECT_VALIDATE_STATUS 0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_OBJECT_H

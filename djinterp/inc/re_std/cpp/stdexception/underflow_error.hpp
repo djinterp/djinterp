@@ -27,6 +27,7 @@
     // std
     #include <stdexcept>
 
+
 namespace re_std
 {
     // underflow_error

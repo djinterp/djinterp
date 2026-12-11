@@ -257,7 +257,6 @@ NS_MATH
 // 1.  WHAT A FOLD IS GIVEN
 //==============================================================================
 
-
 // 1.1    Bindings
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -351,13 +350,11 @@ at(
 }
 
 
-
 //==============================================================================
 // 2.  THE OPERATIONS
 //==============================================================================
 // What each fold does at a node: its errors, and what it computes there; the
 // arithmetic itself, beyond value.h's, is arithmetic.hpp's and logic.hpp's.
-
 
 // 2.1    What a fold cannot compute
 //------------------------------------------------------------------------------
@@ -866,7 +863,6 @@ NS_INTERNAL
                                                       _x.size(),
                                                       _context);
         }
-
 
         static answer
         result(
@@ -1388,7 +1384,6 @@ NS_INTERNAL
             return call(_function, _x.data(), _x.size(), _context);
         }
 
-
         static answer
         result(
             const carried& _folded
@@ -1488,7 +1483,6 @@ NS_END  // internal
 // answer of a step: an operand's error passes, the first, and an operator
 // is applied only to the operands it takes, a function only to the
 // arguments it takes.
-
 
 // 3.1    In a floating-point type
 //------------------------------------------------------------------------------
@@ -1772,12 +1766,9 @@ expr_evaluate(
         });
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_EVALUATE_HPP

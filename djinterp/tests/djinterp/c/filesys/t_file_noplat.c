@@ -61,7 +61,6 @@ static int g_failures = 0;
                _what);                                                         \
     } while (0)
 
-
 /*
 t_noplat_directories
   Directories and resolution need the platform; joining names does not.
@@ -148,7 +147,6 @@ void t_noplat_streams(void)
 
     return;
 }
-
 
 int main(void)
 {

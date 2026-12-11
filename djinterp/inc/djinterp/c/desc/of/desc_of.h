@@ -78,7 +78,6 @@ D_EXTERN_C_BEGIN
 // 1.  LAYOUTS
 //==============================================================================
 
-
 // 1.1    Rows
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -117,7 +116,6 @@ struct dj_desc_of_layout
       sizeof(((const struct record_*)0)->field_),                              \
       sizeof(((const struct type_*)0)->field_) }
 
-
 // 1.2    A module's layout
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -131,7 +129,6 @@ typedef size_t (*fn_desc_of_layout)(const struct dj_desc_of_layout** _rows);
 //==============================================================================
 // 2.  CHECKING
 //==============================================================================
-
 
 /**
  * @brief Whether every row of a layout table holds: each recorded size,
@@ -221,8 +218,6 @@ d_desc_of_agree(
              (_built_count == _here_count) ) ? 1 : 0;
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_OF_H

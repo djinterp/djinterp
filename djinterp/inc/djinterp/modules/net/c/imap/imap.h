@@ -236,7 +236,6 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 //   C linkage for everything below, so a C++ translation unit can consume this
 // header and link against the C object. Both spellings expand to nothing
 // under a C compiler, so a C-only build sees no trace of them.
@@ -249,7 +248,6 @@ D_EXTERN_C_BEGIN
 // Every implementation an IMAP module can sit on. The values are env_imap.h's
 // D_ENV_IMAP_BACKEND_* identifiers; imap.c asserts the identity, so that this
 // header need not include the detection layer to state it.
-
 
 // 1.1    Backend identifiers
 //------------------------------------------------------------------------------
@@ -300,7 +298,6 @@ d_imap_backend_default(void);
 // first group; the others exist so that a caller sees the same codes whichever
 // backend it runs on. Every fallible function returns enum dj_imap_error, and
 // D_IMAP_OK is 0, so `if (error)` tests for failure.
-
 
 // 2.1    Error codes
 //------------------------------------------------------------------------------
@@ -384,7 +381,6 @@ d_imap_error_to_net(
 // 3.  PROTOCOL CONSTANTS
 //==============================================================================
 
-
 // 3.1    Ports
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -447,7 +443,6 @@ d_imap_error_to_net(
 //==============================================================================
 // The connection state machine of RFC 9051 section 3, the commands and the
 // states each is valid in, and the tags a client prefixes to its commands.
-
 
 // 4.1    Connection states
 //------------------------------------------------------------------------------
@@ -644,7 +639,6 @@ d_imap_tag_matches(
 // AUTHENTICATE names, together with the LOGIN command, which is not SASL but
 // is chosen among them.
 
-
 // 5.1    Transport security
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -766,7 +760,6 @@ d_imap_auth_from_name(
 // [CAPABILITY ...] response code. A parse replaces a set rather than merging
 // into it, since each advertisement is complete, and the one after STARTTLS
 // or authentication supersedes the one before.
-
 
 // 6.1    Capability vocabulary
 //------------------------------------------------------------------------------
@@ -914,7 +907,6 @@ d_imap_capabilities_parse(
 // and the defaults are secure: implicit TLS, full certificate verification,
 // and no credential sent in the clear.
 
-
 // 7.1    Option flags
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -1044,7 +1036,6 @@ d_imap_auth_select(
 // The flags on a message, the attributes on a mailbox name, and the items a
 // STATUS command asks for. Names compare case-insensitively; anything outside
 // a vocabulary is counted, not rejected, since servers extend all three.
-
 
 // 8.1    Message flags
 //------------------------------------------------------------------------------
@@ -1328,7 +1319,6 @@ d_imap_status_data_parse(
 // hold a prefix of the output. A caller needing all-or-nothing writes into a
 // buffer sink first.
 
-
 // 9.1    String forms
 //------------------------------------------------------------------------------
 // 9.1.1
@@ -1551,7 +1541,6 @@ d_imap_mailbox_is_inbox(
 // the largest number in use, and "4:2" means the same as "2:4". The saved
 // search result "$" (RFC 5182) is not represented.
 
-
 // 10.1   Ranges
 //------------------------------------------------------------------------------
 // 10.1.1
@@ -1631,7 +1620,6 @@ d_imap_seqset_contains(
 // SEARCH takes a date ("1-Feb-2026"); APPEND and INTERNALDATE carry a quoted
 // date-time with a numeric zone ("\" 1-Feb-2026 09:05:07 -0500\""). Years
 // are four digits, 0000 through 9999, in the proleptic Gregorian calendar.
-
 
 // 11.1   Broken-down time
 //------------------------------------------------------------------------------
@@ -1754,7 +1742,6 @@ d_imap_datetime_parse(
 // continuation request ("+ ..."). A status response carries a condition, an
 // optional bracketed response code, and human-readable text; an untagged data
 // response carries a keyword, perhaps a leading number, and data.
-
 
 // 12.1   Conditions
 //------------------------------------------------------------------------------
@@ -1942,7 +1929,6 @@ d_imap_response_parse(
 // ("BODY[TEXT]") but ordinary characters in a mailbox name ("[Gmail]/Sent").
 // A lexer is a plain value; copying it saves a position to return to.
 
-
 // 13.1   Tokens
 //------------------------------------------------------------------------------
 // 13.1.1
@@ -2064,7 +2050,6 @@ d_imap_lexer_rest(
 // "LIST", after "SEARCH". FLAGS, STATUS, and CAPABILITY data parse through
 // sections 6 and 8; the lexer serves the rest.
 
-
 // 14.1   String values
 //------------------------------------------------------------------------------
 /**
@@ -2170,9 +2155,7 @@ d_imap_search_parse(
     uint64_t*           _modseq
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "imap.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

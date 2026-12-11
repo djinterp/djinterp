@@ -333,6 +333,5 @@ bool tests_condvar_instances_are_independent()
              woke );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

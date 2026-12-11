@@ -40,5 +40,4 @@ void d_tests_sass_detached_adopt(void);
 void d_tests_sass_printer(void);
 #endif  // C++17
 
-
 #endif  // DJINTERP_TESTS_CPP_TEXT_SASS_TESTS_HPP

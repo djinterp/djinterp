@@ -74,8 +74,6 @@ struct remove_volatile<volatile Type>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_REMOVE_VOLATILE_HPP

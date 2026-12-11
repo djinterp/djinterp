@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_fact.c.
 D_EXTERN_C_BEGIN
@@ -84,7 +83,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-
 
 // 1.1    Buffer sizes
 //------------------------------------------------------------------------------
@@ -98,7 +96,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Timestamps
 //------------------------------------------------------------------------------
@@ -122,7 +119,6 @@ struct dj_ftp_time
 //==============================================================================
 // 3.  TIMESTAMPS AND SIZES
 //==============================================================================
-
 
 // 3.1    Timestamps
 //------------------------------------------------------------------------------
@@ -218,9 +214,7 @@ d_ftp_parse_size(
     uint64_t*   _out_size
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftp_fact.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

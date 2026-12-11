@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_creport_outcome_enum_values()
 {
     D_HC_CHECK(static_cast<int>(dt::DConcurrentRunOutcome::success)      == 0);
@@ -176,7 +175,6 @@ bool tests_creport_to_test_object_custom_name()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

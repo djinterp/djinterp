@@ -53,7 +53,6 @@ namespace
     };
 }
 
-
 /*
 tests_make_bus
   Verifies make_bus yields a usable synchronous bus.
@@ -142,7 +141,6 @@ bool tests_make_message()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

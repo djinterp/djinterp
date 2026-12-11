@@ -222,7 +222,6 @@ enum dj_pdf_document_status
 // 1.  PROTOCOL VALIDATION
 //==============================================================================
 
-
 /**
  * @brief Whether a backend table can be dispatched through.
  *
@@ -242,7 +241,6 @@ d_pdf_backend_is_valid(
 //==============================================================================
 // 2.  FACADE LIFECYCLE
 //==============================================================================
-
 
 /**
  * @brief Makes a facade over a backend.
@@ -302,7 +300,6 @@ d_pdf_document_dispose(
 // 3.  PAGES
 //==============================================================================
 
-
 /**
  * @brief Starts a page, ending the one before; opens the document first when it
  *        is not open.
@@ -323,7 +320,6 @@ d_pdf_document_add_page(
 //==============================================================================
 // 4.  DRAWING
 //==============================================================================
-
 
 /**
  * @brief Draws text, through the table's draw_text slot.
@@ -446,7 +442,6 @@ d_pdf_document_restore_state(
 // 5.  METADATA, CAPABILITIES, OUTPUT
 //==============================================================================
 
-
 /**
  * @brief Sets one entry of the document's information dictionary; opens the
  *        document first when it is not open.
@@ -519,7 +514,6 @@ d_pdf_document_save_to(
 // 6.  STATUS
 //==============================================================================
 
-
 /**
  * @brief A facade status's name.
  *
@@ -548,7 +542,6 @@ d_pdf_document_last_status(
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(D_PDF_DOC_OK == 0,
                 "success must be the zero status - a zeroed status field "
                 "means nothing has gone wrong yet");
@@ -559,6 +552,5 @@ D_STATIC_ASSERT(offsetof(struct dj_pdf_backend,
                 "reading it must not depend on the rest of the layout");
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_DOCUMENT_H

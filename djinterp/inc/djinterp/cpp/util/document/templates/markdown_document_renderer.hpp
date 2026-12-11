@@ -649,7 +649,6 @@ private:
     bool                        m_head_open;  // header + delimiter emitted?
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

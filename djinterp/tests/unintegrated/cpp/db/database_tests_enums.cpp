@@ -11,6 +11,7 @@
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 // djinterp
 // tests for db/database.hpp section II (enumerations + type aliases)
 #include "database_tests.hpp"

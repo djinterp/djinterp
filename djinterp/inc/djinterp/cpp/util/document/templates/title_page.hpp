@@ -355,7 +355,6 @@ private:
     bool                    m_page_break;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

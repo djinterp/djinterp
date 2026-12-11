@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // 1.  BACKEND
 //==============================================================================
 
-
 // 1.1    Selection
 //------------------------------------------------------------------------------
 // D_ATOMIC_USE_STDATOMIC
@@ -148,7 +147,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ATOMIC_USE_SYNC
 
-
 // 1.2    Includes
 //------------------------------------------------------------------------------
 // the backend's own header; C++'s names are brought in, so one spelling
@@ -187,7 +185,6 @@ TABLE OF CONTENTS
     #include <intrin.h>   // their intrinsics
 #endif  // D_ATOMIC_USE_STDATOMIC
 
-
 // C linkage from here: the backend selection above is macros only, and the
 // includes above stay outside the block, since <atomic> holds templates,
 // which may not have C linkage
@@ -197,7 +194,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Integer widths
 //------------------------------------------------------------------------------
@@ -437,7 +433,6 @@ D_LONG_LONG_DIAG_POP
 // 3.  THE INTEGER WIDTHS
 //==============================================================================
 
-
 // 3.1    The table
 //------------------------------------------------------------------------------
 // D_INTERNAL_ATOMIC_LONG_LONG_TYPES
@@ -548,7 +543,6 @@ D_LONG_LONG_DIAG_POP
 //==============================================================================
 // 4.  OPERATIONS
 //==============================================================================
-
 
 // 4.1    Flag
 //------------------------------------------------------------------------------
@@ -839,7 +833,6 @@ d_atomic_is_lock_free_4(void);
  */
 bool
 d_atomic_is_lock_free_8(void);
-
 
 D_EXTERN_C_END
 

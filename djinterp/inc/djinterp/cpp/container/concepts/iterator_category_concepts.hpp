@@ -39,7 +39,6 @@
 #include "../../djinterp.hpp"
 #include "../iterator/iterator_category_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -49,7 +48,6 @@ NS_DJINTERP
 //  STANDARD CATEGORY, AT THE CONTAINER LEVEL
 // ==========================================================================
 
-
 // ForwardIterableContainer
 //   concept: its begin() iterator is at least forward. These are
 // CONTAINER-level - they read the category of the container's iterator - as
@@ -58,18 +56,15 @@ NS_DJINTERP
 template<typename Type>
 concept ForwardIterableContainer = is_forward_iterable_v<Type>;
 
-
 // BidirectionalIterableContainer
 //   concept: its iterator can step backward as well as forward.
 template<typename Type>
 concept BidirectionalIterableContainer = is_bidirectional_iterable_v<Type>;
 
-
 // RandomAccessIterableContainer
 //   concept: its iterator supports O(1) jumps - indexing, not just stepping.
 template<typename Type>
 concept RandomAccessIterableContainer = is_random_access_iterable_v<Type>;
-
 
 // ContiguousIterableContainer
 //   concept: random-access AND its elements are contiguous in memory - it
@@ -79,7 +74,6 @@ template<typename Type>
 concept ContiguousIterableContainer = is_contiguous_iterable_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -5,7 +5,6 @@
 *   The first block holds the register's decisions on string_fn (#11, #12 and
 * #30 of docs/djinterp_decisions.html, Part B), each with a regression test.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -48,7 +47,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The register's decisions
 //------------------------------------------------------------------------------
 bool d_tests_string_fn_strerror_r(void);
@@ -61,7 +59,6 @@ bool d_tests_string_fn_casestr_embedded_nul(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -132,7 +129,6 @@ bool d_tests_string_fn_prefix_suffix_all(struct dj_test_suite* _suite);
 
 bool d_tests_string_fn_validation_all(struct dj_test_suite* _suite);
 
-
 #endif  // DTEST_SPEC_MODE
 
 
@@ -175,7 +171,6 @@ bool d_tests_string_fn_validation_all(struct dj_test_suite* _suite);
 // D_TEST_DSTRING_SMALL_BUFFER
 //   constant: small buffer size for overflow tests.
 #define D_TEST_DSTRING_SMALL_BUFFER     10
-
 
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
@@ -342,8 +337,6 @@ bool d_tests_string_fn_run_all(struct dj_test_suite* _suite);
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_STRING_FN_TESTS_H

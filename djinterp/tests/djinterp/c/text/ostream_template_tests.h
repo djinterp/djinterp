@@ -7,7 +7,6 @@
 * are in ostream_template_tests.c, ostream_template_tests_json.c and
 * ostream_template_tests_choices.c, which share the helpers below.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -215,8 +214,6 @@ d_tests_template_grouping_record(void);
 void
 d_tests_template_code_tables(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_TESTS_H

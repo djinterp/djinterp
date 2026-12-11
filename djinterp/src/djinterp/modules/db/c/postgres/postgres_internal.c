@@ -38,8 +38,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -627,6 +627,7 @@ int d_internal_postgres_settle(
                      NULL)
                : _result;
 }
+
 
 //==============================================================================
 // 2.  RESULTS
@@ -1246,6 +1247,7 @@ const char* d_internal_postgres_clause(
 {
     return ((_flags & _flag) != 0u) ? _words : "";
 }
+
 
 //==============================================================================
 // 4.  STATEMENTS
@@ -2014,6 +2016,7 @@ int d_internal_postgres_tolerate(
 
     return d_internal_postgres_settle(_db, result, _tolerated, guarded);
 }
+
 
 //==============================================================================
 // 5.  CATALOGUE

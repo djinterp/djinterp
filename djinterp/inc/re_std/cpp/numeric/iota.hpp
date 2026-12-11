@@ -41,6 +41,5 @@ RE_STD_CONSTEXPR_CPP14 void iota
     }
 }
 
-
 }  // re_std
 #endif  // RE_STD_NUMERIC_IOTA_HPP

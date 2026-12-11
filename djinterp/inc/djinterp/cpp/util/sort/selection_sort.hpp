@@ -79,7 +79,6 @@ TABLE OF CONTENTS
 #include "./sort_common.hpp"            // sort_order,
                                         // internal::DOrderComparator
 
-
 NS_DJINTERP
 
 
@@ -203,8 +202,6 @@ void selection_sort_ordered(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_SELECTION_SORT_HPP

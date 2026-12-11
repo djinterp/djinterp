@@ -159,7 +159,6 @@ TABLE OF CONTENTS
                                                    // buffered_result_set,
                                                    // internal::session
 
-
 NS_DJINTERP
 NS_DB
 namespace mongodb {
@@ -171,7 +170,6 @@ namespace mongodb {
 // BSON (Binary JSON) is MongoDB's own format for documents. Every value has
 // a type byte the BSON specification defines, stable across every release,
 // as libbson's bson_type_t names them (bsonspec.org).
-
 
 // 1.1    The codes
 //------------------------------------------------------------------------------
@@ -312,7 +310,6 @@ const char* field_type_to_bson_type_name(
 // detection (D_CFG_ENV_USING_MONGODB) or supplies its results, and a
 // server-gated one too unless a target server is configured. What the server
 // connected has, mongo_connection's supports_* members ask at run time.
-
 
 // 2.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -769,7 +766,6 @@ using mongo_feature_support [[deprecated("mongo_client_capabilities")]] =
 // 3.  VERSION INFORMATION
 //==============================================================================
 
-
 // 3.1    The versions
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -838,7 +834,6 @@ struct mongo_version_info
 //==============================================================================
 // 4.  SETTINGS
 //==============================================================================
-
 
 // 4.1    Concerns and preferences
 //------------------------------------------------------------------------------
@@ -935,7 +930,6 @@ enum class mongo_auth_mechanism : re_std::uint8_t
 //==============================================================================
 // 5.  CONNECTION CONFIGURATION
 //==============================================================================
-
 
 // 5.1    The configuration
 //------------------------------------------------------------------------------
@@ -1066,7 +1060,6 @@ struct mongo_connect_config
 //==============================================================================
 // 6.  MONGODB CONNECTION
 //==============================================================================
-
 
 // 6.1    Results
 //------------------------------------------------------------------------------
@@ -2220,7 +2213,6 @@ private:
 // many writes bulk_write, its concerns JSON, and an index takes a name, as
 // the layer's do; start_session, which no member is, went).
 
-
 // 7.1    Documents
 //------------------------------------------------------------------------------
 // mongo_insert_one_t
@@ -2428,7 +2420,6 @@ using mongo_set_write_concern_t =
 // 8.  TAGGED CAPABILITY TRAITS
 //==============================================================================
 
-
 // 8.1    Traits
 //------------------------------------------------------------------------------
 // 8.1.1
@@ -2548,7 +2539,6 @@ struct is_mongo_connection
 // 9.  TAGLESS CAPABILITY TRAITS
 //==============================================================================
 
-
 // 9.1    Individual capabilities
 //------------------------------------------------------------------------------
 // mongo_can_insert, ... - whether T has the member each detector names
@@ -2653,7 +2643,6 @@ constexpr bool mongo_is_full_connection =
 // 10. SFINAE HELPERS
 //==============================================================================
 
-
 // 10.1   enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_mongo_connection, ... - void where T has what the trait of the
@@ -2684,7 +2673,6 @@ using enable_if_has_mongo_gridfs =
 // constrains; each former name in db::mongodb forwards to its concept for one
 // release (2026.10.28, as PostgreSQL's did on 2026.10.21). They exist where
 // the compiler has concepts; the traits serve at C++17 without them.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -3286,7 +3274,6 @@ concept mongo_full_connection =
     concepts::mongo_full_connection<Type>;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace mongodb
 NS_END  // db

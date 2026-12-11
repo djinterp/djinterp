@@ -31,7 +31,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     #include "re_std/cpp/iterator/random_access_iterator_tag.hpp"
@@ -43,7 +42,6 @@ namespace re_std
 struct contiguous_iterator_tag : public random_access_iterator_tag
 {
 };
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER

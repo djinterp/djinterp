@@ -103,11 +103,9 @@ II.   TEST DECLARATIONS
 #include "djinterp/cpp/djinterp.hpp"
 #include "../../../../inc/djinterp/cpp/sync/rcu.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "rcu_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -209,7 +207,6 @@ bool spin_until_count(
     return true;
 }
 
-
 // b.   instrumented types
 //////////////////////////////////////////
 
@@ -276,7 +273,6 @@ struct rc_node
         , value(_v)
     {}
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -440,9 +436,7 @@ bool tests_threads_overflow_reads_hold_back_reclamation();
 
 bool tests_threads_a_read_after_overflow_takes_a_slot_again();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_RCU_

@@ -124,17 +124,14 @@ NS_DJINTERP
 // other NS_* macros if the macro idiom is preferred.
 namespace css {
 
-
 // DCssString
 //   type: alias for the string type used throughout the css
 // module. `std::string` matches the rest of the framework.
 using DCssString  = std::string;
 
-
 // DCssSize
 //   type: alias for the size type used for counts and indices.
 using DCssSize    = std::size_t;
-
 
 // D_CSS_DEFAULT_INDENT
 //   constant: default whitespace string used per indentation
@@ -143,14 +140,12 @@ using DCssSize    = std::size_t;
     #define D_CSS_DEFAULT_INDENT        "  "
 #endif
 
-
 // D_CSS_DEFAULT_NEWLINE
 //   constant: default line terminator emitted between rules
 // and declarations.
 #ifndef D_CSS_DEFAULT_NEWLINE
     #define D_CSS_DEFAULT_NEWLINE       "\n"
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.   CSS LEVEL & SYNTAX MODE                            ///
@@ -172,7 +167,6 @@ enum class DCssLevel : re_std::uint8_t
     unspecified
 };
 
-
 // DCssSyntaxMode
 //   enum: identifies dialect-level differences in source syntax
 // (vanilla CSS, SCSS, Sass-indented, Less, Stylus, native CSS
@@ -190,7 +184,6 @@ enum class DCssSyntaxMode : re_std::uint8_t
     custom,
     unspecified
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.   RULE KIND ENUM                                    ///
@@ -239,7 +232,6 @@ enum class DCssRuleKind : re_std::uint8_t
     unknown = 255
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.   AT-RULE KIND ENUM                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -273,7 +265,6 @@ enum class DCssAtRuleKind : re_std::uint8_t
     unknown = 255
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   DECLARATION ORIGIN / IMPORTANCE                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -293,7 +284,6 @@ enum class DCssOrigin : re_std::uint8_t
     unknown
 };
 
-
 // DCssImportance
 //   enum: identifies whether a declaration carries `!important`.
 enum class DCssImportance : re_std::uint8_t
@@ -301,7 +291,6 @@ enum class DCssImportance : re_std::uint8_t
     normal,
     important
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.   SELECTOR / COMBINATOR ENUMS                        ///
@@ -329,7 +318,6 @@ enum class DCssSelectorKind : re_std::uint8_t
     unknown = 255
 };
 
-
 // DCssSelectorCombinator
 //   enum: identifies a combinator between compound selectors.
 enum class DCssSelectorCombinator : re_std::uint8_t
@@ -343,7 +331,6 @@ enum class DCssSelectorCombinator : re_std::uint8_t
     nesting,                // & (used to splice in parent context)
     unknown = 255
 };
-
 
 // DCssAttributeMatch
 //   enum: identifies the match operator inside an attribute
@@ -359,7 +346,6 @@ enum class DCssAttributeMatch : re_std::uint8_t
     substring,              // [attr*=value]
     unknown = 255
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII.   VALUE TYPE ENUM                                   ///
@@ -396,7 +382,6 @@ enum class DCssPropertyValueKind : re_std::uint8_t
     unknown = 255
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                VIII.   RULE CATEGORY CLASSIFICATION                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -422,7 +407,6 @@ enum DCssRuleCategory : unsigned
     crc_declaration    = 1u << 12,  // bare declaration block
     crc_nestable       = 1u << 13   // may host nested rules (CSS Nesting)
 };
-
 
 // css_category_for_rule_kind
 //   function: returns the category bitmask for a rule kind.
@@ -476,7 +460,6 @@ unsigned css_category_for_rule_kind(
          :    crc_none;
 }
 
-
 // is_at_rule_kind
 //   function: true if the rule kind is an at-rule (any flavour).
 D_CONSTEXPR_INLINE
@@ -486,7 +469,6 @@ bool is_at_rule_kind(
 {
     return ((css_category_for_rule_kind(_k) & crc_at) != 0u);
 }
-
 
 // is_conditional_rule_kind
 //   function: true for @media, @supports, @container, @scope,
@@ -499,7 +481,6 @@ bool is_conditional_rule_kind(
     return ((css_category_for_rule_kind(_k) & crc_conditional) != 0u);
 }
 
-
 // is_grouping_rule_kind
 //   function: true if the rule kind hosts nested rules.
 D_CONSTEXPR_INLINE
@@ -509,7 +490,6 @@ bool is_grouping_rule_kind(
 {
     return ((css_category_for_rule_kind(_k) & crc_grouping) != 0u);
 }
-
 
 // is_descriptor_rule_kind
 //   function: true if the rule kind's body is a list of
@@ -523,7 +503,6 @@ bool is_descriptor_rule_kind(
     return ((css_category_for_rule_kind(_k) & crc_descriptor) != 0u);
 }
 
-
 // is_nestable_rule_kind
 //   function: true if the rule kind may itself host nested
 // style rules (CSS Nesting). Style rules and conditional
@@ -536,7 +515,6 @@ bool is_nestable_rule_kind(
     return ((css_category_for_rule_kind(_k) & crc_nestable) != 0u);
 }
 
-
 // is_keyframes_rule_kind
 //   function: true for @keyframes and single keyframe rules.
 D_CONSTEXPR_INLINE
@@ -546,7 +524,6 @@ bool is_keyframes_rule_kind(
 {
     return ((css_category_for_rule_kind(_k) & crc_keyframes) != 0u);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IX.   PROPERTY NAME NAMESPACE                            ///
@@ -749,7 +726,6 @@ namespace props {
 
 }   // namespace props
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                X.   AT-RULE NAME NAMESPACE                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -779,7 +755,6 @@ namespace at_rules {
     D_STATIC_CONSTEXPR const char* apply               = "apply";
 
 }   // namespace at_rules
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XI.   PSEUDO-CLASS / PSEUDO-ELEMENT NAMESPACES           ///
@@ -843,7 +818,6 @@ namespace pseudo_classes {
 
 }   // namespace pseudo_classes
 
-
 // pseudo_elements
 //   namespace: name constants for standard pseudo-elements
 // (without the leading `::`).
@@ -867,7 +841,6 @@ namespace pseudo_elements {
 
 }   // namespace pseudo_elements
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XII.   KIND <-> NAME MAPPING                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -890,7 +863,6 @@ bool css_internal_streq(
                (css_internal_streq(_a + 1, _b + 1)) ) );
 }
 
-
 // css_internal_lower
 //   function: an ASCII letter in lower case; any other byte as it is.
 D_CONSTEXPR inline
@@ -900,7 +872,6 @@ char css_internal_lower(
 {
     return ( (_c >= 'A') && (_c <= 'Z') ) ? static_cast<char>(_c + 32) : _c;
 }
-
 
 // css_internal_streq_ci
 //   function: constexpr string equality ignoring ASCII case, as CSS
@@ -916,7 +887,6 @@ bool css_internal_streq_ci(
              ( (*_a == '\0') ||
                (css_internal_streq_ci(_a + 1, _b + 1)) ) );
 }
-
 
 // at_rule_kind_from_name
 //   function: maps an at-keyword (without the leading `@`) to
@@ -951,7 +921,6 @@ DCssAtRuleKind at_rule_kind_from_name(
          :    K::unknown;
 }
 
-
 // name_from_at_rule_kind
 //   function: maps a `DCssAtRuleKind` to its at-keyword
 // string (without the leading `@`).
@@ -981,7 +950,6 @@ const char* name_from_at_rule_kind(
          : (_k == K::apply)               ? at_rules::apply
          :    "";
 }
-
 
 // rule_kind_from_at_rule_kind
 //   function: maps an at-rule subkind to the corresponding
@@ -1015,7 +983,6 @@ DCssRuleKind rule_kind_from_at_rule_kind(
          :    R::at_rule;
 }
 
-
 // is_custom_property_name
 //   function: true if `_name` begins with the CSS custom-
 // property prefix (`--`) and has more after it: `--` alone is
@@ -1030,7 +997,6 @@ bool is_custom_property_name(
              (_name[1] == '-')   &&
              (_name[2] != '\0') );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XIII.   BACKEND TAG DISPATCH                             ///
@@ -1068,7 +1034,6 @@ struct DCssStyloBackendTag : DCssBackendTag
 struct DCssPostcssBackendTag : DCssBackendTag
 {};
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XIV.   BACKEND DETECTION                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1100,7 +1065,6 @@ NS_INTERNAL
 NS_END  // internal
 namespace css {
 
-
 // is_css_backend
 //   trait: true if `Type` has a nested `DCssBackendTag`
 // type.
@@ -1112,7 +1076,6 @@ struct is_css_backend
             clean_t<Type>>::value;
 };
 
-
 // is_css_backend_v
 //   constant: convenience accessor.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -1121,10 +1084,8 @@ struct is_css_backend
         is_css_backend<Type>::value;
 #endif
 
-
 }   // namespace css
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XV.   FOLDED TRAITS & CONCEPTS                                ///
@@ -1138,7 +1099,6 @@ NS_END  // djinterp
 NS_DJINTERP
 
 namespace css {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   RULE KIND ACCESSOR DETECTION                        ///
@@ -1156,7 +1116,6 @@ struct has_rule_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_rule_kind_method
 template<typename Type, typename = void>
 struct has_get_rule_kind_method : std::false_type
@@ -1168,7 +1127,6 @@ struct has_get_rule_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_rule_kind_access
 //   trait: true if either form is available.
 template<typename Type>
@@ -1178,7 +1136,6 @@ struct has_rule_kind_access
         ( has_rule_kind_method<Type>::value ||
           has_get_rule_kind_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.   AT-RULE ACCESSOR DETECTION                         ///
@@ -1207,7 +1164,6 @@ struct has_at_rule_kind_access
           has_get_at_rule_kind_method<Type>::value );
 };
 
-
 // has_at_keyword_method / has_get_at_keyword_method
 template<typename Type, typename = void>
 struct has_at_keyword_method : std::false_type {};
@@ -1231,7 +1187,6 @@ struct has_at_keyword_access
           has_get_at_keyword_method<Type>::value );
 };
 
-
 // has_prelude_method / has_get_prelude_method
 template<typename Type, typename = void>
 struct has_prelude_method : std::false_type {};
@@ -1254,7 +1209,6 @@ struct has_prelude_access
         ( has_prelude_method<Type>::value ||
           has_get_prelude_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.   SELECTOR ACCESSOR DETECTION                       ///
@@ -1283,7 +1237,6 @@ struct has_selector_access
           has_get_selector_method<Type>::value );
 };
 
-
 // has_selectors_method
 //   trait: true if `Type` exposes `selectors()` const
 // returning a list of selector strings (or selector facades).
@@ -1296,7 +1249,6 @@ struct has_selectors_method<Type, void_t<
     decltype(std::declval<const Type&>().selectors())
 >> : std::true_type {};
 
-
 // has_set_selector_method
 template<typename Type, typename = void>
 struct has_set_selector_method : std::false_type {};
@@ -1305,7 +1257,6 @@ struct has_set_selector_method<Type, void_t<
     decltype(std::declval<Type&>().set_selector(
         std::declval<const std::string&>()))
 >> : std::true_type {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.   DECLARATION ACCESSOR DETECTION                     ///
@@ -1334,7 +1285,6 @@ struct has_property_access
           has_get_property_method<Type>::value );
 };
 
-
 // has_value_method / has_get_value_method
 template<typename Type, typename = void>
 struct has_value_method : std::false_type {};
@@ -1357,7 +1307,6 @@ struct has_value_access
         ( has_value_method<Type>::value ||
           has_get_value_method<Type>::value );
 };
-
 
 // has_importance_method / has_is_important_method
 template<typename Type, typename = void>
@@ -1382,7 +1331,6 @@ struct has_importance_access
           has_is_important_method<Type>::value );
 };
 
-
 // has_origin_method
 template<typename Type, typename = void>
 struct has_origin_method : std::false_type {};
@@ -1390,7 +1338,6 @@ template<typename Type>
 struct has_origin_method<Type, void_t<
     decltype(std::declval<const Type&>().origin())
 >> : std::true_type {};
-
 
 // has_set_property_method
 template<typename Type, typename = void>
@@ -1401,7 +1348,6 @@ struct has_set_property_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type {};
 
-
 // has_set_value_method
 template<typename Type, typename = void>
 struct has_set_value_method : std::false_type {};
@@ -1410,7 +1356,6 @@ struct has_set_value_method<Type, void_t<
     decltype(std::declval<Type&>().set_value(
         std::declval<const std::string&>()))
 >> : std::true_type {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   DECLARATION BLOCK ACCESSORS                         ///
@@ -1426,7 +1371,6 @@ struct has_declarations_method<Type, void_t<
     decltype(std::declval<const Type&>().declarations())
 >> : std::true_type {};
 
-
 // has_get_declarations_method
 template<typename Type, typename = void>
 struct has_get_declarations_method : std::false_type {};
@@ -1434,7 +1378,6 @@ template<typename Type>
 struct has_get_declarations_method<Type, void_t<
     decltype(std::declval<const Type&>().get_declarations())
 >> : std::true_type {};
-
 
 // has_declarations_access
 template<typename Type>
@@ -1445,7 +1388,6 @@ struct has_declarations_access
           has_get_declarations_method<Type>::value );
 };
 
-
 // has_declaration_count_method
 template<typename Type, typename = void>
 struct has_declaration_count_method : std::false_type {};
@@ -1453,7 +1395,6 @@ template<typename Type>
 struct has_declaration_count_method<Type, void_t<
     decltype(std::declval<const Type&>().declaration_count())
 >> : std::true_type {};
-
 
 // has_find_declaration_method
 //   trait: true if `Type` exposes `find_declaration(name)`.
@@ -1465,7 +1406,6 @@ struct has_find_declaration_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type {};
 
-
 // has_add_declaration_method
 template<typename Type, typename = void>
 struct has_add_declaration_method : std::false_type {};
@@ -1475,7 +1415,6 @@ struct has_add_declaration_method<Type, void_t<
         std::declval<const std::string&>(),
         std::declval<const std::string&>()))
 >> : std::true_type {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.   NESTED RULES / CHILDREN ACCESSORS                  ///
@@ -1492,7 +1431,6 @@ struct has_rules_method<Type, void_t<
     decltype(std::declval<const Type&>().rules())
 >> : std::true_type {};
 
-
 // has_get_rules_method
 template<typename Type, typename = void>
 struct has_get_rules_method : std::false_type {};
@@ -1500,7 +1438,6 @@ template<typename Type>
 struct has_get_rules_method<Type, void_t<
     decltype(std::declval<const Type&>().get_rules())
 >> : std::true_type {};
-
 
 // has_rules_access
 template<typename Type>
@@ -1511,7 +1448,6 @@ struct has_rules_access
           has_get_rules_method<Type>::value );
 };
 
-
 // has_rule_count_method
 template<typename Type, typename = void>
 struct has_rule_count_method : std::false_type {};
@@ -1520,7 +1456,6 @@ struct has_rule_count_method<Type, void_t<
     decltype(std::declval<const Type&>().rule_count())
 >> : std::true_type {};
 
-
 // has_add_rule_method
 template<typename Type, typename = void>
 struct has_add_rule_method : std::false_type {};
@@ -1528,7 +1463,6 @@ template<typename Type>
 struct has_add_rule_method<Type, void_t<
     decltype(std::declval<Type&>().add_rule())
 >> : std::true_type {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII.   STYLESHEET LEVEL / SYNTAX MODE DETECTION          ///
@@ -1544,7 +1478,6 @@ struct has_css_level_method<Type, void_t<
     decltype(std::declval<const Type&>().level())
 >> : std::true_type {};
 
-
 // has_get_css_level_method
 template<typename Type, typename = void>
 struct has_get_css_level_method : std::false_type {};
@@ -1552,7 +1485,6 @@ template<typename Type>
 struct has_get_css_level_method<Type, void_t<
     decltype(std::declval<const Type&>().get_level())
 >> : std::true_type {};
-
 
 // has_css_level_access
 template<typename Type>
@@ -1563,7 +1495,6 @@ struct has_css_level_access
           has_get_css_level_method<Type>::value );
 };
 
-
 // has_syntax_mode_method
 template<typename Type, typename = void>
 struct has_syntax_mode_method : std::false_type {};
@@ -1571,7 +1502,6 @@ template<typename Type>
 struct has_syntax_mode_method<Type, void_t<
     decltype(std::declval<const Type&>().syntax_mode())
 >> : std::true_type {};
-
 
 // has_get_syntax_mode_method
 template<typename Type, typename = void>
@@ -1581,7 +1511,6 @@ struct has_get_syntax_mode_method<Type, void_t<
     decltype(std::declval<const Type&>().get_syntax_mode())
 >> : std::true_type {};
 
-
 // has_syntax_mode_access
 template<typename Type>
 struct has_syntax_mode_access
@@ -1590,7 +1519,6 @@ struct has_syntax_mode_access
         ( has_syntax_mode_method<Type>::value ||
           has_get_syntax_mode_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VIII.   RENDER METHOD DETECTION                          ///
@@ -1607,7 +1535,6 @@ struct has_render_to_css_method<Type, void_t<
         std::declval<std::ostream&>()))
 >> : std::true_type {};
 
-
 // has_render_to_minified_css_method
 template<typename Type, typename = void>
 struct has_render_to_minified_css_method : std::false_type {};
@@ -1617,7 +1544,6 @@ struct has_render_to_minified_css_method<Type, void_t<
         std::declval<std::ostream&>()))
 >> : std::true_type {};
 
-
 // has_render_to_scss_method
 template<typename Type, typename = void>
 struct has_render_to_scss_method : std::false_type {};
@@ -1626,7 +1552,6 @@ struct has_render_to_scss_method<Type, void_t<
     decltype(std::declval<const Type&>().render_to_scss(
         std::declval<std::ostream&>()))
 >> : std::true_type {};
-
 
 // has_any_render_method
 template<typename Type>
@@ -1638,7 +1563,6 @@ struct has_any_render_method
         || has_render_to_scss_method<Type>::value
     );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IX.   COMPOSITE CLASSIFIERS                              ///
@@ -1655,7 +1579,6 @@ struct is_css_declaration
           has_value_access<Type>::value );
 };
 
-
 // is_css_declaration_loose
 //   trait: looser variant - property-name accessor alone.
 template<typename Type>
@@ -1664,7 +1587,6 @@ struct is_css_declaration_loose
     D_STATIC_CONSTEXPR bool value =
         has_property_access<Type>::value;
 };
-
 
 // is_css_rule
 //   trait: true if `Type` satisfies the rule protocol -
@@ -1681,7 +1603,6 @@ struct is_css_rule
             has_rules_access<Type>::value ) );
 };
 
-
 // is_css_rule_loose
 //   trait: looser variant - rule-kind accessor alone.
 template<typename Type>
@@ -1690,7 +1611,6 @@ struct is_css_rule_loose
     D_STATIC_CONSTEXPR bool value =
         has_rule_kind_access<Type>::value;
 };
-
 
 // is_css_style_rule
 //   trait: true if `Type` is identifiable as a style rule -
@@ -1703,7 +1623,6 @@ struct is_css_style_rule
           has_declarations_access<Type>::value );
 };
 
-
 // is_css_at_rule
 //   trait: true if `Type` is identifiable as an at-rule -
 // has at-keyword access.
@@ -1713,7 +1632,6 @@ struct is_css_at_rule
     D_STATIC_CONSTEXPR bool value =
         has_at_keyword_access<Type>::value;
 };
-
 
 // is_css_stylesheet
 //   trait: true if `Type` satisfies the stylesheet protocol
@@ -1727,7 +1645,6 @@ struct is_css_stylesheet
           has_rules_access<Type>::value );
 };
 
-
 // is_css_stylesheet_loose
 //   trait: looser variant - rules access alone.
 template<typename Type>
@@ -1736,7 +1653,6 @@ struct is_css_stylesheet_loose
     D_STATIC_CONSTEXPR bool value =
         has_rules_access<Type>::value;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                X.   CLASSIFICATION STRUCTS                              ///
@@ -1763,7 +1679,6 @@ struct DCssDeclarationClass
     D_STATIC_CONSTEXPR bool has_set_value   =
         has_set_value_method<Type>::value;
 };
-
 
 // DCssRuleClass
 //   struct: comprehensive classification of a rule-shaped
@@ -1799,7 +1714,6 @@ struct DCssRuleClass
         has_add_declaration_method<Type>::value;
 };
 
-
 // DCssStylesheetClass
 //   struct: comprehensive classification of a stylesheet-
 // shaped type.
@@ -1822,7 +1736,6 @@ struct DCssStylesheetClass
         has_render_to_scss_method<Type>::value;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XI.   BACKEND COMPLETENESS                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1836,7 +1749,6 @@ struct has_rule_type_alias<Type, void_t<
     typename clean_t<Type>::rule_type
 >> : std::true_type {};
 
-
 // has_declaration_type_alias
 template<typename Type, typename = void>
 struct has_declaration_type_alias : std::false_type {};
@@ -1845,7 +1757,6 @@ struct has_declaration_type_alias<Type, void_t<
     typename clean_t<Type>::declaration_type
 >> : std::true_type {};
 
-
 // has_stylesheet_type_alias
 template<typename Type, typename = void>
 struct has_stylesheet_type_alias : std::false_type {};
@@ -1853,7 +1764,6 @@ template<typename Type>
 struct has_stylesheet_type_alias<Type, void_t<
     typename clean_t<Type>::stylesheet_type
 >> : std::true_type {};
-
 
 // has_make_stylesheet_method
 //   trait: true if `Type` exposes a static factory
@@ -1864,7 +1774,6 @@ template<typename Type>
 struct has_make_stylesheet_method<Type, void_t<
     decltype(clean_t<Type>::make_stylesheet())
 >> : std::true_type {};
-
 
 // is_css_backend_complete
 //   trait: true if `Type` exposes the full CSS backend
@@ -1877,7 +1786,6 @@ struct is_css_backend_complete
           has_declaration_type_alias<Type>::value &&
           has_stylesheet_type_alias<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XII.   VARIABLE TEMPLATES                                ///
@@ -1955,21 +1863,17 @@ struct is_css_backend_complete
 
 #endif  // variable templates
 
-
 }   // namespace css
 NS_END  // djinterp
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // std
 #include <concepts>
 
-
 NS_DJINTERP
 
 namespace css {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   DECLARATION CONCEPTS                                ///
@@ -1982,13 +1886,11 @@ template<typename Type>
 concept css_declaration_type =
     is_css_declaration<Type>::value;
 
-
 // css_declaration_loose_type
 //   concept: looser variant - property accessor alone.
 template<typename Type>
 concept css_declaration_loose_type =
     is_css_declaration_loose<Type>::value;
-
 
 // important_aware_declaration
 //   concept: a declaration exposing importance state.
@@ -1997,14 +1899,12 @@ concept important_aware_declaration =
        ( css_declaration_type<Type> )
     && ( has_importance_access<Type>::value );
 
-
 // origin_aware_declaration
 //   concept: a declaration exposing cascade-origin state.
 template<typename Type>
 concept origin_aware_declaration =
        ( css_declaration_type<Type> )
     && ( has_origin_method<Type>::value );
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.   RULE CONCEPTS                                      ///
@@ -2018,13 +1918,11 @@ template<typename Type>
 concept css_rule_type =
     is_css_rule<Type>::value;
 
-
 // css_rule_loose_type
 //   concept: looser variant - rule-kind accessor alone.
 template<typename Type>
 concept css_rule_loose_type =
     is_css_rule_loose<Type>::value;
-
 
 // css_style_rule_type
 //   concept: a rule identifiable as a style rule (selector +
@@ -2033,14 +1931,12 @@ template<typename Type>
 concept css_style_rule_type =
     is_css_style_rule<Type>::value;
 
-
 // css_at_rule_type
 //   concept: a rule identifiable as an at-rule (has at-keyword
 // access).
 template<typename Type>
 concept css_at_rule_type =
     is_css_at_rule<Type>::value;
-
 
 // nestable_css_rule_type
 //   concept: a rule whose body may host nested rules (CSS
@@ -2050,7 +1946,6 @@ concept nestable_css_rule_type =
        ( css_rule_type<Type> )
     && ( has_rules_access<Type>::value );
 
-
 // declaration_holding_rule_type
 //   concept: a rule whose body is a declaration block.
 template<typename Type>
@@ -2058,14 +1953,12 @@ concept declaration_holding_rule_type =
        ( css_rule_type<Type> )
     && ( has_declarations_access<Type>::value );
 
-
 // queryable_rule_type
 //   concept: a rule supporting find_declaration().
 template<typename Type>
 concept queryable_rule_type =
        ( css_rule_type<Type> )
     && ( has_find_declaration_method<Type>::value );
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.   STYLESHEET CONCEPTS                               ///
@@ -2078,13 +1971,11 @@ template<typename Type>
 concept css_stylesheet_type =
     is_css_stylesheet<Type>::value;
 
-
 // css_stylesheet_loose_type
 //   concept: looser variant - rules access alone.
 template<typename Type>
 concept css_stylesheet_loose_type =
     is_css_stylesheet_loose<Type>::value;
-
 
 // levelled_css_stylesheet
 //   concept: a stylesheet exposing the css-level accessor.
@@ -2093,14 +1984,12 @@ concept levelled_css_stylesheet =
        ( css_stylesheet_type<Type> )
     && ( has_css_level_access<Type>::value );
 
-
 // flavoured_css_stylesheet
 //   concept: a stylesheet exposing the syntax-mode accessor.
 template<typename Type>
 concept flavoured_css_stylesheet =
        ( css_stylesheet_type<Type> )
     && ( has_syntax_mode_access<Type>::value );
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.   CAPABILITY CONCEPTS                                ///
@@ -2115,14 +2004,12 @@ concept mutable_css_declaration =
     && ( has_set_property_method<Type>::value )
     && ( has_set_value_method<Type>::value );
 
-
 // mutable_css_rule
 //   concept: a rule exposing the add_declaration mutator.
 template<typename Type>
 concept mutable_css_rule =
        ( css_rule_type<Type> )
     && ( has_add_declaration_method<Type>::value );
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   RENDER-TARGET CONCEPTS                              ///
@@ -2134,20 +2021,17 @@ template<typename Type>
 concept css_renderable_stylesheet =
     has_render_to_css_method<Type>::value;
 
-
 // minifiable_stylesheet
 //   concept: a stylesheet exposing render_to_minified_css.
 template<typename Type>
 concept minifiable_stylesheet =
     has_render_to_minified_css_method<Type>::value;
 
-
 // scss_renderable_stylesheet
 //   concept: a stylesheet exposing render_to_scss.
 template<typename Type>
 concept scss_renderable_stylesheet =
     has_render_to_scss_method<Type>::value;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.   COMPOSITE CONCEPTS                                 ///
@@ -2165,7 +2049,6 @@ concept full_css_stylesheet =
     && ( minifiable_stylesheet<Type> )
     && ( scss_renderable_stylesheet<Type> );
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII.   BACKEND CONCEPTS                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -2177,7 +2060,6 @@ template<typename Type>
 concept css_backend_type =
     is_css_backend<Type>::value;
 
-
 // complete_css_backend
 //   concept: a CSS backend that additionally exposes the full
 // nested-type-alias protocol AND a make_stylesheet factory.
@@ -2187,15 +2069,10 @@ concept complete_css_backend =
     && ( is_css_backend_complete<Type>::value )
     && ( has_make_stylesheet_method<Type>::value );
 
-
 }   // namespace css
 NS_END  // djinterp
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XVI.   NATIVE COLOR & FONT  ->  CSS VALUE FORMATTING      ///
@@ -2204,7 +2081,6 @@ NS_END  // djinterp
 NS_DJINTERP
 
 namespace css {
-
 
 // css_channel_to_255
 //   helper: maps a normalized [0,1] color channel to an 8-bit
@@ -2217,7 +2093,6 @@ int css_channel_to_255(
     int i = static_cast<int>(_v * 255.0f + 0.5f);
     return (i < 0) ? 0 : ((i > 255) ? 255 : i);
 }
-
 
 // to_css_color
 //   function: formats a native color as a CSS color value.  An rgb
@@ -2259,7 +2134,6 @@ to_css_color(
 {
     return to_css_color(::djinterp::color_cast< ::djinterp::rgb >(_c));
 }
-
 
 // to_css_font_family / size / weight / style
 //   functions: project a native djinterp::DFont onto the individual
@@ -2303,7 +2177,6 @@ DCssString to_css_font_style(
     }
 }
 
-
 // to_css_font
 //   function: the CSS `font` shorthand for a native font -
 // "[style] [weight] size family" (size and family are mandatory in
@@ -2324,7 +2197,6 @@ DCssString to_css_font(
     os << to_css_font_size(_f) << " " << to_css_font_family(_f);
     return os.str();
 }
-
 
 }   // namespace css
 NS_END  // djinterp

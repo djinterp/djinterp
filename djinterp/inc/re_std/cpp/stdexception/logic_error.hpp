@@ -31,6 +31,7 @@
     // std
     #include <stdexcept>
 
+
 namespace re_std
 {
     // logic_error

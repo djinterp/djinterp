@@ -109,7 +109,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // Numbers the RFCs fix, and the sizes of the kernel's own fixed buffers.
 
-
 // 1.1    Ports
 //------------------------------------------------------------------------------
 // D_SMTP_PORT
@@ -184,7 +183,6 @@ enum dj_smtp_dialect
 //==============================================================================
 // The error vocabulary shared by every SMTP module, and the caller-owned
 // buffer the kernel writes into.
-
 
 // 2.1    Error codes
 //------------------------------------------------------------------------------
@@ -376,7 +374,6 @@ d_smtp_buffer_append_number(
 // section 4.2); with ENHANCEDSTATUSCODES each line also opens with a
 // class.subject.detail status (RFC 2034, RFC 3463).
 
-
 // 3.1    Reply types
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -498,7 +495,6 @@ d_smtp_reply_format(
 //==============================================================================
 // What a server offers, as discovered from its EHLO reply.
 
-
 // 4.1    Capability types
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -589,7 +585,6 @@ d_smtp_auth_from_name(
 // Validation keeps malformed or injected text off the wire; parsing is what a
 // server needs to read commands. Validation also rejects CR, LF and NUL
 // everywhere, which is the kernel's defence against command injection.
-
 
 // 5.1    Validation
 //------------------------------------------------------------------------------
@@ -729,7 +724,6 @@ d_smtp_parameter_next(
 // doubling) and normalizes every line ending to CRLF, since RFC 5321 forbids
 // bare CR and bare LF on the wire.
 
-
 // 6.1    Base64
 //------------------------------------------------------------------------------
 // SASL's base64, into a buffer: the encoding itself is net's
@@ -826,8 +820,6 @@ d_smtp_data_unstuff(
     size_t*      _payload_length
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_SMTP_COMMON_H

@@ -46,6 +46,7 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_HAS_LONG_LONG
 
+
 // re_std
                                       // _EXCEPTION
 #include "./any.hpp"                             // any, internal::is_sbo_type
@@ -56,7 +57,6 @@ TABLE OF CONTENTS
 #include "../type_traits/remove_cv.hpp"          // remove_cv
 #include "../type_traits/remove_reference.hpp"   // remove_reference
 #include "../type_traits/true_type.hpp"          // true_type
-
 
 namespace re_std
 {
@@ -313,10 +313,8 @@ any_cast(
 }
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-
 }  // re_std
 
 #endif  // RE_STD_HAS_LONG_LONG
-
 
 #endif  // RE_STD_ANY_ANY_CAST_HPP

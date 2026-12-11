@@ -39,7 +39,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #if RE_STD_HAS_EXCEPTIONS
@@ -51,10 +50,8 @@
     #include <cstdlib>
 #endif
 
-
 namespace re_std
 {
-
 
     // bad_optional_access
     //   class: exception type thrown by optional<T>::value() when the
@@ -88,7 +85,6 @@ namespace re_std
         }
 
     };  // class bad_optional_access
-
 
 namespace internal
 {
@@ -129,9 +125,7 @@ namespace internal
 
 }  // internal
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

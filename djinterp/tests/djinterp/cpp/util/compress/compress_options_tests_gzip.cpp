@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_gzip_defaults
   Confirms the gzip block of a default-constructed compress_options is
@@ -104,7 +103,6 @@ bool tests_compress_options_gzip_layout()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

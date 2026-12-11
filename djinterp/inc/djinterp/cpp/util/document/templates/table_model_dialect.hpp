@@ -39,7 +39,6 @@
 
 NS_DJINTERP
 
-
 // render_table_model_to_string
 //   function: render _model as a COMPLETE document in _format, with that
 // dialect's span / header defaults already applied.  Yields an empty string for
@@ -71,7 +70,6 @@ D_NODISCARD inline std::string render_table_model_to_string(
 
     return _dialect.str();
 }
-
 
 NS_END  // djinterp
 

@@ -161,6 +161,7 @@ static const struct dj_option_env_var SCHEMA_LA[5] =
                                 "the most Ms repeat writes, 4 to 700")
 };
 
+
 //==============================================================================
 // 2.  THE DJINS
 //==============================================================================
@@ -271,6 +272,7 @@ static struct dj_internal_nts_djin_5 d_internal_nts_la =
     .storage = { .var_block = { &SCHEMA_LA[0], &SCHEMA_LA[1], &SCHEMA_LA[2],
                                 &SCHEMA_LA[3], &SCHEMA_LA[4] } }
 };
+
 
 //==============================================================================
 // 3.  THE CALLS

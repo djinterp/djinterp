@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_filter_class
 //   the assembled snapshot, over one representative type per shape.
 bool tests_container_filter_class()
@@ -117,7 +116,6 @@ bool tests_container_filter_class()
     return _cf_ok;
 }
 
-
 // tests_filter_variable_templates
 //   the `_v` companions agree with their `::value` / member counterparts.  Gated
 //   on variable-template support exactly as the header emits them, so the suite
@@ -185,7 +183,6 @@ bool tests_filter_variable_templates()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

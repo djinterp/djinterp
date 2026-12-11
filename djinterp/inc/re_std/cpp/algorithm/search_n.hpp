@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -174,8 +173,6 @@ search_n(
     return _last;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SEARCH_N_HPP

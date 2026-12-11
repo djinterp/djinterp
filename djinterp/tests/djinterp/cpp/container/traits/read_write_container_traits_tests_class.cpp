@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // IV.  The aggregate snapshot
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // members.  It introduces no new detection, so the tests here are about
 // WIRING - that each member is fed from the trait it claims to restate, and
 // that no two members are crossed.
-
 
 /*
 tests_access_container_class_bits
@@ -346,7 +344,6 @@ bool tests_access_container_class_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_take_skip()
 {
     bool verdict = true;
@@ -66,7 +65,6 @@ bool test_take_skip()
     return verdict;
 }
 
-
 bool test_distinct()
 {
     bool verdict = true;
@@ -86,7 +84,6 @@ bool test_distinct()
 
     return verdict;
 }
-
 
 bool test_reverse_sort()
 {
@@ -120,7 +117,6 @@ bool test_reverse_sort()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

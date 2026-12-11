@@ -82,7 +82,6 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 NS_DJINTERP
 NS_TESTING
 
-
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
 // ===========================================================================
 // I.   FIXTURES
@@ -118,7 +117,6 @@ struct DOsPassthrough
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // II.  TEST DECLARATIONS
@@ -177,7 +175,6 @@ bool concept_option_set_findable();
 bool concept_option_set_non_empty();
 #endif
 
-
 // ===========================================================================
 // III. BLOCK PROVIDERS
 // ===========================================================================
@@ -191,7 +188,6 @@ bool concept_option_set_non_empty();
 ::djinterp::test::DBlockSpec option_set_values_block();
 ::djinterp::test::DBlockSpec option_set_queries_block();
 ::djinterp::test::DBlockSpec option_set_concepts_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -218,9 +214,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_SET_TESTS_

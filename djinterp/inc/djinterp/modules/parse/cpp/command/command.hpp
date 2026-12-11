@@ -24,9 +24,7 @@
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint64_t,
                                                 // uint8_t
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  symbol_kind  (shared C/C++)
@@ -84,7 +82,6 @@ bool is_symbol_kind(
 {
     return (_kind <= 0x00FF);
 }
-
 
 // ================================================================
 //  symbol_kind classification predicates
@@ -146,7 +143,6 @@ bool is_scope_kind(
              (_kind >= 0x00A0 && _kind <= 0x00A6) );
 }
 
-
 // ================================================================
 //  symbol_kind to string
 // ================================================================
@@ -181,7 +177,6 @@ const char* symbol_kind_to_string(
 
     return nullptr;
 }
-
 
 // ================================================================
 //  qualifier  (shared C/C++)
@@ -230,7 +225,6 @@ namespace qualifier
 
     constexpr re_std::uint64_t none         = 0;
 };
-
 
 // ================================================================
 //  qualifier predicates (shared)
@@ -306,7 +300,6 @@ bool is_inline(
 
 }  // namespace qualifier
 
-
 // ================================================================
 //  access_specifier  (used by C++ but defined here because the
 //  uint8_t encoding doesn't overlap with qualifiers)
@@ -343,10 +336,8 @@ const char* access_specifier_to_string(
     return "unspecified";
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_COMMAND_HPP

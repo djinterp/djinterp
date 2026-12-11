@@ -20,6 +20,7 @@
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dbanner.h"  // D_BANNER_LINE_MAX
 
+
 /*
 d_internal_ancestor_attribute
   Returns the value of an attribute on this node or the nearest ancestor that
@@ -67,7 +68,6 @@ const char* d_internal_ancestor_attribute(
 
     return NULL;
 }
-
 
 /*
 d_registry_derive
@@ -183,7 +183,6 @@ double d_registry_number(
     return -1.0;
 }
 
-
 /*
 d_registry_evaluate
   Applies one declaration to one matched node and reports whether it held.
@@ -266,9 +265,6 @@ bool d_registry_evaluate(
 
     return true;
 }
-
-
-
 
 /*
 d_registry_repair
@@ -410,4 +406,3 @@ bool d_registry_repair(
 
     return false;
 }
-

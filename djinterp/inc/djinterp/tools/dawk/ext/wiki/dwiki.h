@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -441,7 +440,6 @@ struct dj_wiki_buffer
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Dialects
 //------------------------------------------------------------------------------
 // d_wiki_dialect_of names a page's dialect by its file's name, in any case;
@@ -724,6 +722,5 @@ bool d_wiki_write_toc(
     size_t                 _least,
     size_t                 _most
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_H

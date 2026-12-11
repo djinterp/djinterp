@@ -34,5 +34,4 @@
 #include "../../c/ftp/ftp.h"  // the C foundation and client
 #include "./ftp_client.hpp"   // the C++ client
 
-
 #endif  // DJINTERP_NET_FTP_HPP

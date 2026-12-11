@@ -134,7 +134,6 @@ XIII. Factory Functions                 (djinterp::container::map)
 NS_DJINTERP
 NS_CONTAINER
 
-
 // =============================================================================
 // I.   Namespace and Keywords
 // =============================================================================
@@ -146,7 +145,6 @@ NS_CONTAINER
 #ifndef NS_MAP
     #define NS_MAP          D_NAMESPACE(D_KEYWORD_MAP)
 #endif
-
 
 // =============================================================================
 // II.  Vocabulary Types                     (djinterp::container::map)
@@ -187,7 +185,6 @@ using map_result = DMapResult<Iterator>;
 
 NS_END  // map
 
-
 // =============================================================================
 // III. Map Overlay Strategy Enum            (djinterp::container::traits)
 // =============================================================================
@@ -218,7 +215,6 @@ enum class DMapOverlayStrategy
     // fallback: no acceleration structure. O(n) key search on every operation.
     linear_scan = 4
 };
-
 
 // =============================================================================
 // IV.  Backing Requirement Traits           (djinterp::container::traits)
@@ -348,7 +344,6 @@ template<typename Container>
 using pair_mapped_type_of_t =
     typename pair_mapped_type_of<Container>::type;
 
-
 // --- backing requirement compounds ---
 
 // is_map_backing_iterable
@@ -404,7 +399,6 @@ struct is_map_backing_compatible
 template<typename Container>
 inline constexpr bool is_map_backing_compatible_v =
     is_map_backing_compatible<Container>::value;
-
 
 // =============================================================================
 // V.   Element Compatibility Traits         (djinterp::container::traits)
@@ -483,7 +477,6 @@ template<typename Container,
 inline constexpr bool has_compatible_map_entry_v =
     has_compatible_map_entry<
         Container, Key, Value>::value;
-
 
 // =============================================================================
 // VI.  Strategy Deduction                   (djinterp::container::traits)
@@ -607,7 +600,6 @@ template<typename Container>
 inline constexpr bool has_sorted_node_layout_v =
     has_sorted_node_layout<Container>::value;
 
-
 // --- strategy deduction ---
 
 // map_overlay_strategy_for
@@ -638,7 +630,6 @@ template<typename Container>
 inline constexpr DMapOverlayStrategy
     map_overlay_strategy_for_v =
         map_overlay_strategy_for<Container>::value;
-
 
 // =============================================================================
 // VII. Combined Classification              (djinterp::container::traits)
@@ -706,7 +697,6 @@ template<typename Container,
          typename Value>
 using map_overlay_class = DMapOverlayClass<Container, Key, Value>;
 
-
 // =============================================================================
 // VIII. Zero-Overhead Validation            (djinterp::container::traits)
 // =============================================================================
@@ -743,7 +733,6 @@ template<typename Container>
 inline constexpr bool is_efficient_map_overlay_v =
     is_efficient_map_overlay<Container>::value;
 
-
 // =============================================================================
 // IX.  C++20 Concepts                       (djinterp::container::traits)
 // =============================================================================
@@ -779,7 +768,6 @@ inline constexpr bool is_efficient_map_overlay_v =
 #endif  // C++20
 
 NS_END  // traits
-
 
 // =============================================================================
 // X.   Map Overlay CRTP Base                (djinterp::container::map)
@@ -1203,7 +1191,6 @@ private:
         return _end;
     }
 
-
     // -----------------------------------------------------------------
     // insertion dispatch (private)
     // -----------------------------------------------------------------
@@ -1323,7 +1310,6 @@ template<typename Derived,
          typename Compare = std::less<Key>>
 using map_overlay_base = DMapOverlayBase<Derived, Key, Value, Backing, Compare>;
 
-
 // =============================================================================
 // XI.  Key-Projected Iterators              (djinterp::container::map)
 // =============================================================================
@@ -1437,7 +1423,6 @@ private:
 template<typename Iterator>
 using key_iterator = DKeyIterator<Iterator>;
 
-
 // =============================================================================
 // XII. Value-Projected Iterators            (djinterp::container::map)
 // =============================================================================
@@ -1549,7 +1534,6 @@ private:
 template<typename Iterator>
 using value_iterator = DValueIterator<Iterator>;
 
-
 // =============================================================================
 // XIII. Factory Functions                   (djinterp::container::map)
 // =============================================================================
@@ -1573,7 +1557,6 @@ DValueIterator<Iterator> make_value_iterator(
 {
     return DValueIterator<Iterator>(_it);
 }
-
 
 NS_END  // map
 NS_END  // container

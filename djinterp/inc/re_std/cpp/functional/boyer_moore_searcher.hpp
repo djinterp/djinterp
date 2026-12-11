@@ -76,6 +76,7 @@
 #include "./equal_to.hpp"
 #include "./searcher_detail.hpp"
 
+
 namespace re_std
 {
 

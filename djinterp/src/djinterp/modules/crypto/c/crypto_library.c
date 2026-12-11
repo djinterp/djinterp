@@ -80,7 +80,6 @@ d_crypto_internal_tools(
     return D_INTERNAL_CRYPTO_TOOLS;
 }
 
-
 #if (D_ENV_CRYPTO_LOADER == D_ENV_CRYPTO_LOADER_DLOPEN)
 
 /*

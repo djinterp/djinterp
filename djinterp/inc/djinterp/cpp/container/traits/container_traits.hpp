@@ -130,7 +130,6 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   Method Detection
 // ===========================================================================
@@ -315,7 +314,6 @@ D_TYPE_TRAIT_TRUE(has_key_comp_method,
 // --- value_type detection ---
 //   has_value_type is owned by meta/member_types.hpp (included above); the
 // local duplicate was removed. See the type-members note above.
-
 
 // ===========================================================================
 // II.  Constexpr Detection (internal)
@@ -507,7 +505,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ===========================================================================
 // III. Public Constexpr Traits
 // ===========================================================================
@@ -632,7 +629,6 @@ template<typename Type>
 inline constexpr bool has_valid_multiplicity_interval_v =
     has_valid_multiplicity_interval<Type>::value;
 
-
 #endif
 // ===========================================================================
 // IV.  Array Detection
@@ -664,7 +660,6 @@ struct is_std_array<std::array<Type, N>> : std::true_type
 template<typename Type>
 inline constexpr bool is_std_array_v =
     is_std_array<Type>::value;
-
 
 #endif
 // ===========================================================================
@@ -726,7 +721,6 @@ struct is_not_compile_time_container
 template<typename Type>
 inline constexpr bool is_not_compile_time_container_v =
     is_not_compile_time_container<Type>::value;
-
 
 #endif
 // ===========================================================================
@@ -795,7 +789,6 @@ struct is_unbounded
 template<typename Type>
 inline constexpr bool is_unbounded_v =
     is_unbounded<Type>::value;
-
 
 #endif
 
@@ -883,7 +876,6 @@ struct is_interval_bounded
 // so callers see the same answer for canonical STL types and strictly more
 // answers for user-defined ones.
 
-
 // ===========================================================================
 // XI.  Reverse Iteration Classification
 // ===========================================================================
@@ -895,7 +887,6 @@ struct is_interval_bounded
 // resulting one-definition-rule conflict.  Use the iterator_traits.hpp
 // version directly - the snapshot in section XVII below references it
 // by its public name, no aliasing or forwarding required.
-
 
 // ===========================================================================
 // XII. Uniqueness and Multiplicity Classification
@@ -1028,7 +1019,6 @@ template<typename Type>
 using underlying_container_type_of_t =
     typename underlying_container_type_of<Type>::type;
 
-
 // ===========================================================================
 // XV.  Interval Extraction
 // ===========================================================================
@@ -1138,7 +1128,6 @@ template<typename Type>
 using multiplicity_interval_of_t =
     typename multiplicity_interval_of<Type>::type;
 
-
 // ===========================================================================
 // XVI. Combined Classification
 // ===========================================================================
@@ -1183,7 +1172,6 @@ struct DContainerClass
     static constexpr bool is_underlying         = is_underlying_container_v<Type>;
     static constexpr bool is_fundamental        = is_fundamental_container_v<Type>;
 };
-
 
 NS_END  // djinterp
 

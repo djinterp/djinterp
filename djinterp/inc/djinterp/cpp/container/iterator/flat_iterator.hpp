@@ -63,7 +63,6 @@
 
 NS_DJINTERP
 
-
 // DFlatIterator
 //   class: a random-access iterator over a flat container's contiguous
 // storage. Parameterised on the element type and on constness; the latter
@@ -279,7 +278,6 @@ template<typename Type,
          bool     Const = false>
 using flat_iterator = DFlatIterator<Type, Const>;
 
-
 // operator+ (n + it)
 //   the symmetric scalar-plus-iterator form.
 template<typename Type,
@@ -292,7 +290,6 @@ DFlatIterator<Type, Const> operator+(
 {
     return _it + _n;
 }
-
 
 // ===========================================================================
 //  factories
@@ -319,7 +316,6 @@ DFlatIterator<Type, true> make_const_flat_iterator(
 {
     return DFlatIterator<Type, true>(_ptr);
 }
-
 
 NS_END  // djinterp
 

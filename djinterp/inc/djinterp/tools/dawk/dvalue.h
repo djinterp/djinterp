@@ -65,7 +65,6 @@ extern "C" {
 // The scalar tags, the opaque scalar and array handles, and the default
 // formats a caller supplies when none has been set by the program.
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -133,7 +132,6 @@ typedef const char*
 // text-assigning entry points differ in exactly that: d_awk_value_set_string
 // always yields a STRING, while d_awk_value_set_input applies the numeric
 // string test and may yield a STRNUM.
-
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
@@ -238,7 +236,6 @@ int d_awk_value_compare(
 // observable awk behaviour, not an implementation detail, so the two are
 // separate entry points rather than one with a flag.
 
-
 // 3.1    Lifecycle
 //------------------------------------------------------------------------------
 struct dj_awk_array* d_awk_array_new(void);
@@ -293,10 +290,8 @@ size_t d_awk_subscript_join(
     const char*        _subsep
 );
 
-
 #ifdef __cplusplus
 }
 #endif
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DVALUE_H

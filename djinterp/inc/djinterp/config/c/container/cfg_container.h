@@ -114,7 +114,6 @@ TABLE OF CONTENTS
 // 1.  ALL-CONTAINER TOGGLE
 //==============================================================================
 
-
 // 1.1
 // D_CFG_CONTAINER_ALL
 //   configuration: optional aggregate for the container subframework's
@@ -148,7 +147,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CATEGORY-LEVEL TOGGLES
 //==============================================================================
-
 
 // 2.1
 // D_CFG_CONTAINER_ARRAY_FILTER
@@ -203,7 +201,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // these are convenience aliases that group categories differently. Each
 // inherits from D_CFG_CONTAINER_FILTER unless overridden.
-
 
 // 3.1
 // D_CFG_CONTAINER_FILTER_ORDERED
@@ -264,7 +261,6 @@ TABLE OF CONTENTS
 // these macros are used by individual container headers to resolve their
 // own toggle from the category they belong to.  They are NOT intended for
 // direct use by consumers.
-
 
 // 4.1
 // D_INTERNAL_CFG_CONTAINER_RESOLVE

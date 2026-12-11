@@ -30,7 +30,6 @@
     _Static_assert((long long)(_ours) == (long long)(_theirs),                \
                    #_ours " is " #_theirs)
 
-
 // the fields: the family is every bit the ABI's mask is not
 SAME(MACH_CPU_ARCH_MASK, CPU_ARCH_MASK);
 SAME(MACH_CPU_FAMILY, ~CPU_ARCH_MASK);

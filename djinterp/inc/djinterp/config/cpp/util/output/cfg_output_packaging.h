@@ -27,6 +27,7 @@
 // djinterp
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
 
+
 /*
 TABLE OF CONTENTS
 =================
@@ -70,7 +71,6 @@ TABLE OF CONTENTS
 #   define D_CFG_OUTPUT_FORMAT 0
 #endif
 
-
 // --- 0.2  Validation of the knobs ---
 
 #if ( (D_CFG_NORM(D_CFG_OUTPUT_PACK) < 0) ||                                  \
@@ -86,7 +86,6 @@ TABLE OF CONTENTS
 #   error "D_CFG_OUTPUT_FORMAT must be a dj_format_id number, 0 to 5"
 #endif
 
-
 // --- 0.3  Derived values (D_INTERNAL_*) ---
 
 // D_INTERNAL_OUTPUT_PACK / _CODEC / _FORMAT
@@ -95,6 +94,5 @@ TABLE OF CONTENTS
 #define D_INTERNAL_OUTPUT_PACK    D_CFG_NORM(D_CFG_OUTPUT_PACK)
 #define D_INTERNAL_OUTPUT_CODEC   D_CFG_NORM(D_CFG_OUTPUT_CODEC)
 #define D_INTERNAL_OUTPUT_FORMAT  D_CFG_NORM(D_CFG_OUTPUT_FORMAT)
-
 
 #endif  // DJINTERP_CONFIG_CPP_UTIL_OUTPUT_CFG_OUTPUT_PACKAGING_H

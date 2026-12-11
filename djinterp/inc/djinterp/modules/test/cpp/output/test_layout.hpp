@@ -353,7 +353,6 @@ render_test_report(
     return;
 }
 
-
 NS_END  // test
 NS_END  // djinterp
 

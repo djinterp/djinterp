@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_session_run_transitions_and_noops
   Verifies the zero-argument run(): idle -> running, and a no-op from every
@@ -291,7 +290,6 @@ bool tests_session_timer_tracks_state()
              finish_stopped &&
              reset_cleared );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -39,11 +39,9 @@ TABLE OF CONTENTS
 #include "./conditional.hpp"
 #include "./false_type.hpp"
 
-
 // gate: variadic + alias templates
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES &&                               \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
-
 
 namespace re_std
 {
@@ -92,11 +90,8 @@ struct disjunction<B1, Bn...>
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
 
-
 #endif  // alias templates && variadic templates
-
 
 #endif  // RE_STD_TYPE_TRAITS_DISJUNCTION_HPP

@@ -39,7 +39,6 @@ namespace
     using message = DPubsubMessage<std::string, int>;
 }
 
-
 /*
 tests_message_default
   Verifies the default-constructed message.
@@ -126,7 +125,6 @@ bool tests_message_typedefs()
     return ( std::is_same<message::topic_type, std::string>::value &&
              std::is_same<message::payload_type, int>::value );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

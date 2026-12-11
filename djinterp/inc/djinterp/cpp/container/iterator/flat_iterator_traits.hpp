@@ -73,6 +73,7 @@ NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
+
 //==============================================================================
 // 1.  Nested Iterable Detection
 //==============================================================================
@@ -506,7 +507,6 @@ struct DFlatIteratorClass
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using flat_iterator_class = DFlatIteratorClass<Type>;
-
 
 NS_END  // traits
 NS_END  // container

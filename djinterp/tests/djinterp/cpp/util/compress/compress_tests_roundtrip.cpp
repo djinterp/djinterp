@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // sweep_codec
@@ -113,7 +112,6 @@ namespace
         return true;
     }
 }  // namespace
-
 
 /*
 tests_compress_roundtrip_deflate
@@ -279,7 +277,6 @@ bool tests_compress_roundtrip_signatures()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

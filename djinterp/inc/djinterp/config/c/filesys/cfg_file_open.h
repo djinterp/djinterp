@@ -88,7 +88,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Secure variants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -233,7 +232,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_FILE_OPEN_USE_FOPEN_S)
@@ -270,7 +268,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -380,6 +377,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_OPEN_BUFFER_SIZE
 //   resolved: the buffer size that call asks for, in bytes.
 #define D_INTERNAL_FILE_OPEN_BUFFER_SIZE D_CFG_FILE_OPEN_BUFFER_SIZE
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_OPEN_H

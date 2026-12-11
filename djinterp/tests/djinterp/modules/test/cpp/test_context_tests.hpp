@@ -64,7 +64,6 @@
                                                         // / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -74,7 +73,6 @@ namespace dt = ::djinterp::test;
 
 // fixture + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  shared check helper
@@ -100,7 +98,6 @@ bool test_context_check(
     return _condition;
 }
 
-
 // =========================================================================
 //  shared fixture - one of each report node, for distinct focus addresses
 // =========================================================================
@@ -121,7 +118,6 @@ struct DReportFixture
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -154,7 +150,6 @@ bool tests_builder_const_pointees();
 bool tests_builder_index_verbatim();
 
 bool tests_builder_focus_depth_invariant();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -244,7 +239,6 @@ dt::DModuleSpec context_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_CTX_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through test_context_check, capturing the expression text and source
@@ -254,6 +248,5 @@ NS_END  // djinterp
 #define D_CTX_CHECK(...)                                                       \
     ::djinterp::testing::test_context_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_CONTEXT_TESTS_

@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_imonitor_default_construct()
 {
     dt::DInvariantMonitor mon;
@@ -373,7 +372,6 @@ bool tests_imonitor_success_and_violation_count()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

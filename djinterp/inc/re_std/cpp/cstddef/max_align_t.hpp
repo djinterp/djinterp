@@ -38,14 +38,13 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 // std
 //   permitted: fundamental types only.
 // std
 #include <cstddef>
-
 
 // RE_STD_HAS_STD_MAX_ALIGN_T
 //   constant: 1 if std::max_align_t is declared by <cstddef>.
@@ -57,7 +56,6 @@
         #define RE_STD_HAS_STD_MAX_ALIGN_T  1
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -98,8 +96,6 @@ namespace re_std
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_CSTDDEF_MAX_ALIGN_T_HPP

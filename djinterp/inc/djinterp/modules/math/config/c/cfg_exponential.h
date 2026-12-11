@@ -134,5 +134,4 @@ TABLE OF CONTENTS
     #error "cfg_exponential.h: D_CFG_MATH_LOG_FAST must name one of its values"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_EXPONENTIAL_H

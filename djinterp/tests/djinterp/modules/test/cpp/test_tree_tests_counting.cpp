@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_count_by_status_empty_all_zero
   Verifies every count is zero on an empty forest (the walk visits nothing).
@@ -237,7 +236,6 @@ bool tests_tree_any_failed_false_when_none()
     return ( (populated.any_failed() == false) &&
              (empty.any_failed()     == false) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

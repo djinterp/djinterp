@@ -111,7 +111,6 @@ template<typename Carrier,
          typename Enable   = void>
 struct compose_traits;
 
-
 NS_INTERNAL
 
     // is_composable_helper
@@ -143,7 +142,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // is_composable
 //   trait: true iff T has both a recursive_traits structure map
@@ -259,7 +257,6 @@ public:
           m_compose(static_cast<compose_fn&&>(_compose))
     {}
 
-
     // parse
     //   method: the partial direction Σ* ⇀ μF.  Returns success on
     // every s ∈ Lang and an error otherwise.
@@ -320,7 +317,6 @@ private:
     parser_type m_parse;
     compose_fn  m_compose;
 };
-
 
 // make_prism
 //   factory: build a prism from a parser-side leg and a compose-
@@ -482,9 +478,7 @@ bool check_parse_compose(
     return (_p.compose(r.value()) == _s);
 }
 
-
 NS_END  // parse
-
 
 // ================================================================
 //  profunctor_traits<prism<Carrier, Element>>
@@ -548,22 +542,17 @@ struct profunctor_traits<parse::prism<Carrier, Element>, void>
     }
 };
 
-
 NS_END  // djinterp
-
 
 NS_DJINTERP
 NS_PARSE
 
-
 // (parse:: namespace is reopened so a downstream include sees it
 // in the expected scope; nothing further is declared in this file.)
-
 
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PRISM_HPP

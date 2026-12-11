@@ -36,7 +36,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TUPLE_APPLY_ALL  (compile-time)
 // =========================================================================
@@ -115,7 +114,6 @@ static_assert(std::is_same<tuple_apply_all_t<std::add_pointer_t,
                            std::tuple<int*, char*, float*>>::value,
               "tuple_apply_all_t<add_pointer_t, std::tuple<int, char, float>> should be std::tuple<int*, char*, float*>");
 
-
 // =========================================================================
 // II.  RUNTIME DRIVER
 // =========================================================================
@@ -173,7 +171,6 @@ bool dtuple_tests_transformation_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

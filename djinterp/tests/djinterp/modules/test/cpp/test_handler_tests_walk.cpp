@@ -22,9 +22,9 @@
 // djinterp
 #include "test_handler_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_walk_leaf_status_counters
 //   one leaf per status tallies each counter and the running total (covers
@@ -320,7 +320,6 @@ bool tests_walk_start_resets_counters()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

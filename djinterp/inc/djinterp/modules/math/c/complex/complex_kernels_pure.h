@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // kernel, and once in each family's type on the C library's real
 // functions, the library bodies': one text, the same algorithms.
 
-
 // 3.1    Pure arithmetic, in long double
 //------------------------------------------------------------------------------
 
@@ -286,7 +285,6 @@ d_internal_complex_real_tanh_ldbl(
 {
     return d_internal_math_tanh_pure_ldbl(_x);
 }
-
 
 // d_internal_complex_exp_times_pure_ldbl
 //   e^_x _c, _x finite, without the overflow of e^_x where the product is in
@@ -882,7 +880,6 @@ d_internal_complex_pow_general_pure_ldbl(
         }
     }
 }
-
 
 // dj_internal_complex_power_ldbl
 //   struct: a whole power as it is formed, (re + i im) 2^e, each part a pair,

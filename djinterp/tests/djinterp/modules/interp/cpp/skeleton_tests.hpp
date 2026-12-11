@@ -37,8 +37,8 @@
 #include "../../../../../inc/djinterp/env/env.h"  // language levels
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /**
  * @brief Tests reading a line's terms: commands, `|`, `;`, newlines and
@@ -133,6 +133,5 @@ d_tests_interp_run_compare();
 
 // the suite as a module of the C face's spec form: no blocks below C++11
 extern const struct dj_test_module_spec d_tests_interp_skeleton_module;
-
 
 #endif  // DJINTERP_INTERP_SKELETON_TESTS_HPP

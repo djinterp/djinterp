@@ -44,7 +44,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // D_INTERNAL_STORY_PART, D_INTERNAL_STORY_RELS
 //   constant: where the story part and its relationships are taken to be.
 #define D_INTERNAL_STORY_PART "story/story.xml"
@@ -201,7 +200,6 @@ struct dj_internal_slide_part
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_problem
   Writes a reason into a caller's buffer, which may be NULL; always false.
@@ -227,7 +225,6 @@ bool d_internal_problem(
 
     return false;
 }
-
 
 /*
 d_internal_ends_with
@@ -264,7 +261,6 @@ bool d_internal_ends_with(
     return true;
 }
 
-
 /*
 d_internal_attribute
   An attribute's value, decoded, as an allocated string; NULL when the tag
@@ -295,7 +291,6 @@ char* d_internal_attribute(
 
     return value;
 }
-
 
 /*
 d_internal_read_part
@@ -334,7 +329,6 @@ char* d_internal_read_part(
 
     return (char*)bytes;
 }
-
 
 /*
 d_internal_resolve
@@ -411,7 +405,6 @@ char* d_internal_resolve(
     return out;
 }
 
-
 /*
 d_internal_rels_of
   The relationship part of a part: dir/_rels/name.rels.  `_out_directory`
@@ -452,7 +445,6 @@ char* d_internal_rels_of(
 //==============================================================================
 // 3.  MD5
 //==============================================================================
-
 
 /*
 d_internal_md5
@@ -591,7 +583,6 @@ void d_internal_md5(
     return;
 }
 
-
 /*
 d_internal_spell
   Spells a digest the three ways the XML might record it: lower-case hex,
@@ -648,7 +639,6 @@ void d_internal_spell(
 //==============================================================================
 // 4.  READING THE PACKAGE
 //==============================================================================
-
 
 /*
 d_internal_each_media
@@ -718,7 +708,6 @@ bool d_internal_each_media(
     return ok;
 }
 
-
 /*
 d_internal_count_use
   Counts one use of a media part, as d_internal_each_media visits it.
@@ -764,7 +753,6 @@ bool d_internal_count_use(
 
     return true;
 }
-
 
 /*
 d_internal_count_uses
@@ -816,7 +804,6 @@ bool d_internal_count_uses(
     return true;
 }
 
-
 /*
 d_internal_add_part
   Appends a slide part to the list being built.
@@ -849,7 +836,6 @@ bool d_internal_add_part(
 
     return true;
 }
-
 
 /*
 d_internal_relationship_target
@@ -902,7 +888,6 @@ char* d_internal_relationship_target(
     return found;
 }
 
-
 /*
 d_internal_slide_id
   The relationship id an <sldId> holds: as an r:id or id attribute, or as its
@@ -943,7 +928,6 @@ char* d_internal_slide_id(
 
     return id;
 }
-
 
 /*
 d_internal_scene_slides
@@ -1045,7 +1029,6 @@ bool d_internal_scene_slides(
                                    NULL);
 }
 
-
 /*
 d_internal_compare_parts
   Orders slide parts by the number in their names, slide2 before slide10.
@@ -1063,7 +1046,6 @@ int d_internal_compare_parts(
          : (left->order > right->order) ?  1
          :                                 0;
 }
-
 
 /*
 d_internal_named_slides
@@ -1118,7 +1100,6 @@ bool d_internal_named_slides(
     return true;
 }
 
-
 /*
 d_internal_slide_name
   The name the root <sld> of a slide part gives it; "" when it gives none.
@@ -1156,7 +1137,6 @@ char* d_internal_slide_name(
     return name;
 }
 
-
 // dj_internal_slide_media
 //   struct: the slide whose media are being added, as the visitor below is
 //   handed it.
@@ -1165,7 +1145,6 @@ struct dj_internal_slide_media
     struct dj_story* story;
     size_t          slide;
 };
-
 
 /*
 d_internal_add_slide_media
@@ -1183,7 +1162,6 @@ bool d_internal_add_slide_media(
     return (d_story_add_media(target->story, target->slide, _part) !=
             D_STORY_NONE);
 }
-
 
 /*
 d_internal_build
@@ -1250,7 +1228,6 @@ bool d_internal_build(
 // every copy of an asset in every XML part by that checksum - the theme
 // keeps one - and every sound by its asset's GUID.
 
-
 // D_INTERNAL_GRID
 //   constant: Storyline's timeline steps, in milliseconds: a layer made
 //   longer ends on one.
@@ -1260,7 +1237,6 @@ bool d_internal_build(
 //   constant: where the samples begin in the decoded copy Storyline keeps
 //   of a clip, as each props element of a real course records it.
 #define D_INTERNAL_START_POINT 78ul
-
 
 // 5.1    Small things
 //------------------------------------------------------------------------------
@@ -1286,7 +1262,6 @@ char* d_internal_copy_text(
     return copy;
 }
 
-
 /*
 d_internal_grid
   A length rounded up to the timeline's step.
@@ -1299,7 +1274,6 @@ long d_internal_grid(
     return ((_milliseconds + D_INTERNAL_GRID - 1L) / D_INTERNAL_GRID) *
            D_INTERNAL_GRID;
 }
-
 
 /*
 d_internal_random
@@ -1328,7 +1302,6 @@ unsigned long long d_internal_random(
 
     return z ^ (z >> 31);
 }
-
 
 /*
 d_internal_new_guid
@@ -1375,7 +1348,6 @@ void d_internal_new_guid(
     return;
 }
 
-
 /*
 d_internal_new_word
   _count random letters and digits, as Storyline's media names and morph
@@ -1400,7 +1372,6 @@ void d_internal_new_word(
 
     return;
 }
-
 
 /*
 d_internal_now
@@ -1455,7 +1426,6 @@ void d_internal_now(
     return;
 }
 
-
 /*
 d_internal_hex_digest
   A digest read from 32 hex digits, of either case; false for anything
@@ -1495,7 +1465,6 @@ bool d_internal_hex_digest(
     return true;
 }
 
-
 /*
 d_internal_base_name
   A path's last part, after any `/` or `\`.
@@ -1519,7 +1488,6 @@ const char* d_internal_base_name(
     return last;
 }
 
-
 // 5.2    Text with edits
 //------------------------------------------------------------------------------
 // 5.2.1
@@ -1542,7 +1510,6 @@ struct dj_internal_edits
     size_t                   capacity;
     bool                     failed;
 };
-
 
 /*
 d_internal_edit
@@ -1592,7 +1559,6 @@ void d_internal_edit(
     return;
 }
 
-
 /*
 d_internal_edit_number
   An edit putting a number in place of an attribute's value.
@@ -1612,7 +1578,6 @@ void d_internal_edit_number(
 
     return;
 }
-
 
 /*
 d_internal_release_edits
@@ -1634,7 +1599,6 @@ void d_internal_release_edits(
     return;
 }
 
-
 /*
 d_internal_compare_edits
   By place; an insertion before a replacement at the same place.
@@ -1655,7 +1619,6 @@ int d_internal_compare_edits(
 
     return (a->length < b->length) ? -1 : (a->length > b->length) ? 1 : 0;
 }
-
 
 /*
 d_internal_apply_edits
@@ -1728,7 +1691,6 @@ bool d_internal_apply_edits(
     return ok;
 }
 
-
 /*
 d_internal_escaped
   A value as XML text in an attribute: the five characters that would end
@@ -1783,7 +1745,6 @@ char* d_internal_escaped(
     return out;
 }
 
-
 /*
 d_internal_value_at
   Where an attribute's value is in the scanned text, and how long it is;
@@ -1809,7 +1770,6 @@ bool d_internal_value_at(
 
     return true;
 }
-
 
 /*
 d_internal_set_attribute
@@ -1849,7 +1809,6 @@ void d_internal_set_attribute(
     return;
 }
 
-
 /*
 d_internal_set_number
   An edit putting a number in place of an attribute's value, where the tag
@@ -1875,7 +1834,6 @@ void d_internal_set_number(
     return;
 }
 
-
 /*
 d_internal_has_attribute
   Whether a tag has an attribute.
@@ -1891,7 +1849,6 @@ bool d_internal_has_attribute(
 
     return d_xml_attribute(_token, _name, &raw, &length);
 }
-
 
 /*
 d_internal_long_attribute
@@ -1921,7 +1878,6 @@ long d_internal_long_attribute(
 
     return strtol(digits, NULL, 10);
 }
-
 
 /*
 d_internal_guid_attribute
@@ -1956,7 +1912,6 @@ void d_internal_guid_attribute(
 
     return;
 }
-
 
 // 5.3    A slide's layers
 //------------------------------------------------------------------------------
@@ -2013,7 +1968,6 @@ struct dj_internal_slide_map
     long                          height;
 };
 
-
 /*
 d_internal_release_map
   Frees a slide map.
@@ -2041,7 +1995,6 @@ void d_internal_release_map(
 
     return;
 }
-
 
 /*
 d_internal_map_layer
@@ -2076,7 +2029,6 @@ struct dj_internal_layer_map* d_internal_map_layer(
 
     return layer;
 }
-
 
 /*
 d_internal_map_timed
@@ -2114,7 +2066,6 @@ struct dj_internal_timed* d_internal_map_timed(
     return timed;
 }
 
-
 /*
 d_internal_named
   Whether an element's local name, held by start and length, is _name.
@@ -2133,7 +2084,6 @@ bool d_internal_named(
     return (strlen(_name) == size) &&
            (memcmp(local, _name, size) == 0);
 }
-
 
 /*
 d_internal_map_slide
@@ -2361,7 +2311,6 @@ bool d_internal_map_slide(
     return true;
 }
 
-
 // 5.4    The story part's assets
 //------------------------------------------------------------------------------
 
@@ -2487,7 +2436,6 @@ bool d_internal_read_assets(
     return ok;
 }
 
-
 /*
 d_internal_asset_of
   The asset a GUID names, or NULL.
@@ -2508,7 +2456,6 @@ const struct dj_internal_asset* d_internal_asset_of(
 
     return NULL;
 }
-
 
 /*
 d_internal_caption_of
@@ -2533,7 +2480,6 @@ const char* d_internal_caption_of(
     return "";
 }
 
-
 /*
 d_internal_part_of_digest
   The media part of the story whose bytes have a checksum, or NULL: what
@@ -2555,7 +2501,6 @@ const char* d_internal_part_of_digest(
 
     return NULL;
 }
-
 
 /*
 d_internal_same_audio
@@ -2582,7 +2527,6 @@ const char* d_internal_same_audio(
 
     return NULL;
 }
-
 
 /*
 d_internal_set_digest
@@ -2625,7 +2569,6 @@ bool d_internal_set_digest(
 
     return true;
 }
-
 
 /*
 d_internal_digest_media
@@ -2715,7 +2658,6 @@ bool d_internal_digest_media(
     return true;
 }
 
-
 /*
 d_internal_place
   Records a sound read from a slide, where the model has it.
@@ -2760,7 +2702,6 @@ bool d_internal_place(
 
     return true;
 }
-
 
 /*
 d_internal_build_layers
@@ -2860,7 +2801,6 @@ bool d_internal_build_layers(
     return ok;
 }
 
-
 // 5.5    Lengths in the model
 //------------------------------------------------------------------------------
 
@@ -2890,7 +2830,6 @@ void d_internal_lengthen(
 
     return;
 }
-
 
 /*
 d_internal_measured
@@ -2971,7 +2910,6 @@ void d_internal_measured(
     return;
 }
 
-
 // 5.6    Adding
 //------------------------------------------------------------------------------
 
@@ -2996,7 +2934,6 @@ struct dj_internal_addition* d_internal_addition_of(
 
     return NULL;
 }
-
 
 /*
 d_internal_add_audio
@@ -3147,7 +3084,6 @@ bool d_internal_add_audio(
     return true;
 }
 
-
 // 5.7    Saving
 //------------------------------------------------------------------------------
 
@@ -3221,7 +3157,6 @@ char* d_internal_asset_text(
 
     return out;
 }
-
 
 /*
 d_internal_sound_text
@@ -3320,7 +3255,6 @@ char* d_internal_sound_text(
     return out;
 }
 
-
 /*
 d_internal_pending
   Whether a save has anything here to write: a replacement not yet applied,
@@ -3349,7 +3283,6 @@ bool d_internal_pending(
 
     return false;
 }
-
 
 /*
 d_internal_write_assets
@@ -3645,7 +3578,6 @@ bool d_internal_write_assets(
     return ok;
 }
 
-
 /*
 d_internal_write_slide
   One slide part: each sound of a replaced part plays as long as its new
@@ -3841,7 +3773,6 @@ bool d_internal_write_slide(
     return ok;
 }
 
-
 /*
 d_internal_write_relationships
   Each added clip related from its slide: a media relationship in the
@@ -3939,7 +3870,6 @@ bool d_internal_write_relationships(
     return ok;
 }
 
-
 /*
 d_internal_write_content_types
   The package's content types given MP3, where an added clip needs it and
@@ -4023,7 +3953,6 @@ bool d_internal_write_content_types(
     return ok;
 }
 
-
 /*
 d_internal_write_sounds
   Everything a save writes for sounds, before the checksums are rewritten:
@@ -4079,7 +4008,6 @@ bool d_internal_write_sounds(
 // 6.  THE DRIVER'S OPERATIONS
 //==============================================================================
 
-
 /*
 d_internal_claims
   A .story file, in any case.
@@ -4091,7 +4019,6 @@ bool d_internal_claims(
 {
     return d_internal_ends_with(_path, ".story");
 }
-
 
 /*
 d_internal_close
@@ -4163,7 +4090,6 @@ void d_internal_close(
 
     return;
 }
-
 
 /*
 d_internal_open
@@ -4254,7 +4180,6 @@ bool d_internal_open(
     return true;
 }
 
-
 /*
 d_internal_change_of
   The record of a part's replacement, made when the part is first replaced.
@@ -4329,7 +4254,6 @@ struct dj_internal_change* d_internal_change_of(
 
     return change;
 }
-
 
 /*
 d_internal_replace
@@ -4486,7 +4410,6 @@ bool d_internal_replace(
     return true;
 }
 
-
 /*
 d_internal_rewrite
   Rewrites every spelling of one checksum in one part's text, in place: each
@@ -4530,7 +4453,6 @@ size_t d_internal_rewrite(
 
     return rewritten;
 }
-
 
 /*
 d_internal_apply_checksums
@@ -4620,7 +4542,6 @@ bool d_internal_apply_checksums(
     return ok;
 }
 
-
 /*
 d_internal_save
   The sounds, then the checksums, then the package.
@@ -4639,7 +4560,6 @@ bool d_internal_save(
            (d_internal_apply_checksums(state, _problem, _capacity)) &&
            (d_zip_save(state->zip, _path, _problem, _capacity));
 }
-
 
 /*
 d_articulate_driver

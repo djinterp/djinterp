@@ -59,7 +59,6 @@ bool d_tests_dfile_tmpfile(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_tmpfile_s
   Tests d_file_temp_stream_s for secure temporary file creation.
@@ -102,7 +101,6 @@ bool d_tests_dfile_tmpfile_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_mkstemp
@@ -152,7 +150,6 @@ bool d_tests_dfile_mkstemp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_tmpnam_s
   Tests d_file_temp_name for generating temporary filenames.
@@ -201,7 +198,6 @@ bool d_tests_dfile_tmpnam_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_tempdir
   Tests d_dir_temp for getting system temp directory.
@@ -245,7 +241,6 @@ bool d_tests_dfile_tempdir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_temporary_files_all

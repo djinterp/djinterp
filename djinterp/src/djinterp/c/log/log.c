@@ -37,7 +37,6 @@
     #include "../../../../inc/djinterp/c/sync/dmutex.h"            // the lock
 #endif
 
-
 #if !D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
     #error "the log collects facts with desc's collecting machine: build it"
 #endif
@@ -49,6 +48,7 @@
 // D_INTERNAL_LOG_OPTIONS
 //   constant: 1 when the log has its djin.
 #define D_INTERNAL_LOG_OPTIONS  (D_CFG_LOG_OPTIONS)
+
 
 //==============================================================================
 // 1.  THE STATE
@@ -102,6 +102,7 @@ static struct dj_internal_log d_internal_log;
 static dj_once_flag_t d_internal_log_once       = D_ONCE_FLAG_INIT;
 static dj_once_flag_t d_internal_log_cache_once = D_ONCE_FLAG_INIT;
 #endif
+
 
 //==============================================================================
 // 2.  LEVELS
@@ -334,6 +335,7 @@ d_log_level_add(
 #endif
 }
 
+
 //==============================================================================
 // 3.  CODES
 //==============================================================================
@@ -552,6 +554,7 @@ d_internal_log_scope_name(
 
     return;
 }
+
 
 //==============================================================================
 // 4.  THE DJIN
@@ -1429,6 +1432,7 @@ d_log_settings(
     return;
 }
 
+
 //==============================================================================
 // 5.  THE DESTINATION, THE WRITER AND THE CLOCK
 //==============================================================================
@@ -1841,6 +1845,7 @@ d_log_failures(void)
 {
     return d_internal_log.failures;
 }
+
 
 //==============================================================================
 // 6.  RECORDS

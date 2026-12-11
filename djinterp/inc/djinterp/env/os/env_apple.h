@@ -215,7 +215,6 @@ TABLE OF CONTENTS
 // the canonical platform macros; these refine them into the full Apple
 // platform matrix.
 
-
 // 1.1    Platform flags
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -388,7 +387,6 @@ TABLE OF CONTENTS
 // encode as MMmmPP (101500 = 10.15.0, 130000 = 13.0.0), except 10.9 and
 // earlier, which used the four-digit form 1090; from macOS 11 the patch
 // digits are 00.
-
 
 // 2.1    Version constants
 //------------------------------------------------------------------------------
@@ -582,7 +580,6 @@ TABLE OF CONTENTS
 // 3.  DARWIN AND TOOLCHAIN
 //==============================================================================
 
-
 // 3.1    Darwin kernel and XNU
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -768,7 +765,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Frameworks available across more than one Apple platform (macOS, iOS, tvOS,
 // watchOS, visionOS).
-
 
 // 4.1    Core frameworks
 //------------------------------------------------------------------------------
@@ -1084,7 +1080,6 @@ TABLE OF CONTENTS
 // 5.  MACOS-SPECIFIC FEATURES
 //==============================================================================
 
-
 // 5.1    App Sandbox and Hardened Runtime
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -1229,7 +1224,6 @@ TABLE OF CONTENTS
 // 6.  HARDWARE
 //==============================================================================
 
-
 // 6.1    Architecture and processor features
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -1304,7 +1298,6 @@ TABLE OF CONTENTS
 // 7.  BSD, POSIX, AND FILESYSTEM
 //==============================================================================
 // Darwin inherits from FreeBSD and provides many BSD functions.
-
 
 // 7.1    BSD and POSIX extensions
 //------------------------------------------------------------------------------
@@ -1455,7 +1448,6 @@ TABLE OF CONTENTS
 // Declared here and defined in the Apple implementation; unlike the macros
 // above, they report on the machine the program runs on.
 
-
 // 8.1    Runtime queries
 //------------------------------------------------------------------------------
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
@@ -1526,7 +1518,6 @@ d_env_apple_print_info(void);
 // 9.  CONVENIENCE MACROS
 //==============================================================================
 
-
 // 9.1    Combined predicates
 //------------------------------------------------------------------------------
 // 9.1.1
@@ -1582,6 +1573,5 @@ d_env_apple_print_info(void);
     ( (D_ENV_MACOS_HAS_SIP)              &&                                    \
       (D_ENV_MACOS_HAS_HARDENED_RUNTIME) &&                                    \
       (D_ENV_MACOS_HAS_NOTARIZATION) )
-
 
 #endif  // DJINTERP_ENV_OS_ENV_APPLE_H

@@ -73,8 +73,6 @@ struct subrange_kind
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 }  // re_std
-
 
 #endif  // RE_STD_RANGES_SUBRANGE_KIND_HPP

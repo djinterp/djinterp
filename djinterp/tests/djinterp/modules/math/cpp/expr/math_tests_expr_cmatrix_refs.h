@@ -19,7 +19,6 @@
 #ifndef DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_CMATRIX_REFS_H
 #define DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_CMATRIX_REFS_H 1
 
-
 // dj_tests_cmatrix_ref
 //   struct: a matrix's text, its size, and its eigenvalues' parts as text,
 // by real part, then by imaginary part.
@@ -175,6 +174,5 @@ static const struct dj_tests_cmatrix_ref g_expr_cmatrix_refs[] =
         "-9.23879532511286756128183189396788286822416626e-1",
         "3.82683432365089771728459984030398866761344562e-1" } },
 };
-
 
 #endif  // DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_CMATRIX_REFS_H

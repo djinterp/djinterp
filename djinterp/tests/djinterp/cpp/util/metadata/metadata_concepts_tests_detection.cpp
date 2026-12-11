@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_concepts_shapes
   The `metadata` concepts detect each shape independently.
@@ -172,7 +171,6 @@ bool tests_metadata_concepts_edge_shapes()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

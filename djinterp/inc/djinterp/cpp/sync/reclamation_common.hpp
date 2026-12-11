@@ -92,7 +92,6 @@ NS_DJINTERP
 // 1.  THE RETIRED-NODE LIST
 //==============================================================================
 
-
 // the store of nodes awaiting reclamation. A writer that unlinks a node
 // retire()s it here instead of freeing it, because a reader may still be
 // looking at the node; later a scan frees every node the caller's predicate
@@ -322,7 +321,6 @@ private:
 // 2.  THE PUBLISHED POINTER
 //==============================================================================
 
-
 // a single-writer / many-reader atomic pointer. Readers load() with acquire
 // ordering to see a fully-constructed value; the writer publish()es a new one
 // with release ordering and gets the previous pointer back to retire(). This
@@ -448,10 +446,8 @@ private:
     std::atomic<Type*> m_ptr;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_RECLAMATION_COMMON_HPP

@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_carrier_is_type_carrier
   Verifies is_type_carrier accepts type_t specializations (the raw success
@@ -37,7 +36,6 @@ bool tests_carrier_is_type_carrier()
 
     return true;
 }
-
 
 /*
 tests_carrier_is_type_carrier_rejects
@@ -67,7 +65,6 @@ bool tests_carrier_is_type_carrier_rejects()
     return true;
 }
 
-
 /*
 tests_carrier_is_value_carrier
   Verifies is_value_carrier accepts val_t specializations (the C++17 raw
@@ -95,7 +92,6 @@ bool tests_carrier_is_value_carrier()
     return true;
 }
 
-
 /*
 tests_carrier_is_value_carrier_rejects
   Verifies is_value_carrier rejects non-carriers, including a decoy that has a
@@ -119,7 +115,6 @@ bool tests_carrier_is_value_carrier_rejects()
     return true;
 }
 
-
 /*
 tests_carrier_is_carrier_accepts_type
   Verifies is_carrier is satisfied via its FIRST disjunct (the type-carrier
@@ -138,7 +133,6 @@ bool tests_carrier_is_carrier_accepts_type()
 
     return true;
 }
-
 
 /*
 tests_carrier_is_carrier_accepts_value
@@ -165,7 +159,6 @@ bool tests_carrier_is_carrier_accepts_value()
     return true;
 }
 
-
 /*
 tests_carrier_is_carrier_rejects
   Verifies is_carrier is false when BOTH disjuncts are false.
@@ -183,7 +176,6 @@ bool tests_carrier_is_carrier_rejects()
 
     return true;
 }
-
 
 /*
 tests_carrier_v_companions
@@ -215,7 +207,6 @@ bool tests_carrier_v_companions()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

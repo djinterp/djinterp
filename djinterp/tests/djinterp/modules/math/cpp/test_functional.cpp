@@ -24,6 +24,7 @@
 // djinterp
 #include "djinterp/modules/math/cpp/functional.hpp"
 
+
 using namespace djinterp::math;
 using namespace djinterp::math::variables;  // x to phi (S403)
 namespace mf = djinterp::math::functional;

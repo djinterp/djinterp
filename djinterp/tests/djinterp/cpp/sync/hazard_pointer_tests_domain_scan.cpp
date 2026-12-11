@@ -447,6 +447,5 @@ bool tests_a_zero_capacity_domain_always_wants_to_scan()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

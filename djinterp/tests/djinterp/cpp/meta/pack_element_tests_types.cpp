@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_pack_element_type_preservation
   Elements come back EXACTLY as they went in.
@@ -200,7 +199,6 @@ bool tests_pack_element_duplicates()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -14,14 +14,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   SFINAE mutator detection
 // ===========================================================================
 //   One test per signal, each run against the std battery (the realism check)
 // and against the mc_* probes (the precision check).  A probe carries exactly
 // one lit signal, so a regression names the detector at fault.
-
 
 /*
 tests_has_push_back_signal
@@ -541,7 +539,6 @@ bool tests_signal_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

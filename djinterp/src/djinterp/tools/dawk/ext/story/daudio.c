@@ -26,7 +26,6 @@
 // 1.  MPEG FRAMES
 //==============================================================================
 
-
 // dj_internal_frame
 //   struct: one MPEG audio frame header, read: its MPEG version (3 for 1, 2
 //   for 2, 0 for 2.5), its layer, its sample rate, its size in bytes, the
@@ -73,7 +72,6 @@ static const unsigned long g_rates[4][3] =
     { 22050, 24000, 16000 },  // MPEG 2
     { 44100, 48000, 32000 }   // MPEG 1
 };
-
 
 /*
 d_internal_frame
@@ -152,7 +150,6 @@ bool d_internal_frame(
     return (_out->size >= 4u);
 }
 
-
 /*
 d_internal_alike
   Whether two frames are of one stream: version, layer and rate.
@@ -167,7 +164,6 @@ bool d_internal_alike(
            (_a->layer == _b->layer) &&
            (_a->rate == _b->rate);
 }
-
 
 /*
 d_internal_settled
@@ -197,7 +193,6 @@ bool d_internal_settled(
              (d_internal_alike(_out, &next)) );
 }
 
-
 /*
 d_internal_big
   A big-endian 32-bit word.
@@ -210,7 +205,6 @@ unsigned long d_internal_big(
     return ((unsigned long)_at[0] << 24) | ((unsigned long)_at[1] << 16) |
            ((unsigned long)_at[2] << 8) | (unsigned long)_at[3];
 }
-
 
 /*
 d_internal_after_id3
@@ -238,7 +232,6 @@ size_t d_internal_after_id3(
 
     return (at < _length) ? at : _length;
 }
-
 
 /*
 d_internal_lame
@@ -282,7 +275,6 @@ bool d_internal_lame(
 
     return true;
 }
-
 
 /*
 d_internal_mp3
@@ -420,7 +412,6 @@ bool d_internal_mp3(
 // 2.  RIFF WAVE
 //==============================================================================
 
-
 /*
 d_internal_little
   A little-endian word of _size bytes, up to 4.
@@ -440,7 +431,6 @@ unsigned long d_internal_little(
 
     return value;
 }
-
 
 /*
 d_internal_wav
@@ -520,7 +510,6 @@ bool d_internal_wav(
 // 3.  READING
 //==============================================================================
 
-
 /*
 d_audio_facts
   WAV by its header, else MP3 by its frames.
@@ -555,7 +544,6 @@ bool d_audio_facts(
 
     return true;
 }
-
 
 /*
 d_audio_format_name

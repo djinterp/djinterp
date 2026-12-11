@@ -23,7 +23,6 @@
 * idiom uses void_t (C++17 std, polyfilled to void_t for
 * earlier standards).
 *
-*
 *            constexpr_iterator_traits.hpp
 *
 *
@@ -136,7 +135,6 @@ struct has_constexpr_end_method<Type, void_t<
         has_constexpr_end_method<Type>::value;
 #endif
 
-
 // ===========================================================================
 // II.  Nested Type Detection
 // ===========================================================================
@@ -165,7 +163,6 @@ struct has_constexpr_iterator_alias<Type, void_t<
     constexpr bool has_constexpr_iterator_alias_v =
         has_constexpr_iterator_alias<Type>::value;
 #endif
-
 
 // ===========================================================================
 // III. Iteration Probes
@@ -199,7 +196,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ===========================================================================
 // IV.  has_constexpr_iteration
 // ===========================================================================
@@ -228,7 +224,6 @@ public:
     constexpr bool has_constexpr_iteration_v =
         has_constexpr_iteration<Type>::value;
 #endif
-
 
 // ===========================================================================
 // V.   is_constexpr_iterable
@@ -266,7 +261,6 @@ public:
         is_constexpr_iterable<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VI.  Combined Classification
 // ===========================================================================
@@ -288,7 +282,6 @@ struct constexpr_iterator_class
     static constexpr bool is_constexpr_iter_able =
         is_constexpr_iterable<Type>::value;
 };
-
 
 NS_END  // djinterp
 

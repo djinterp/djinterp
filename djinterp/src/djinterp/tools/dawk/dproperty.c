@@ -20,6 +20,7 @@
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dlayout.h"  // d_layout_table_holds
 
+
 /*
 d_internal_ancestor_attribute
   Returns the value of an attribute on this node or the nearest ancestor that
@@ -67,8 +68,6 @@ const char* d_internal_ancestor_attribute(
 
     return NULL;
 }
-
-
 
 /*
 d_internal_table_lookup
@@ -136,7 +135,6 @@ const char* d_internal_table_lookup(
 
     return NULL;
 }
-
 
 /*
 d_internal_guard_name
@@ -253,7 +251,6 @@ bool d_internal_guard_name(
     return true;
 }
 
-
 /*
 d_internal_format_of
   Returns the pattern string of a `format:` declaration's function argument -
@@ -289,7 +286,6 @@ const char* d_internal_format_of(
 
     return NULL;
 }
-
 
 /*
 d_internal_format_matches_at
@@ -331,7 +327,6 @@ bool d_internal_format_matches_at(
 
     return true;
 }
-
 
 /*
 d_property_format_extract
@@ -578,7 +573,6 @@ double d_property_number(
     return -1.0;
 }
 
-
 /*
 d_property_evaluate
   Applies one declaration to one matched node and reports whether it held.
@@ -718,9 +712,6 @@ bool d_property_evaluate(
 
     return true;
 }
-
-
-
 
 /*
 d_property_repair
@@ -939,8 +930,6 @@ bool d_property_repair(
     return false;
 }
 
-
-
 // d_internal_lint_properties
 //   constant: every property a lint sheet may declare, sorted by name.  The
 // evaluable ones share d_property_evaluate, which dispatches within; the
@@ -964,7 +953,6 @@ static const struct dj_schema_property d_internal_lint_properties[] =
     { "violation",    false, NULL, NULL, d_property_evaluate, NULL },
     { "width",        false, NULL, NULL, d_property_evaluate, NULL }
 };
-
 
 const struct dj_schema* d_property_schema(void)
 {

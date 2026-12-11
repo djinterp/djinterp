@@ -263,6 +263,5 @@ bool tests_swap_is_noexcept()
     return (member_is_noexcept && free_is_noexcept);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -84,7 +84,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED FIXTURES                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -149,8 +148,6 @@ struct wide_cell { char _bytes[32]; };
 }  // namespace byte_size_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -193,7 +190,6 @@ bool tests_byte_size_total_identity();
 bool tests_byte_size_total_static_sited();
 bool tests_byte_size_total_const_input();
 bool tests_byte_size_integration();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -321,9 +317,7 @@ byte_size_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_BYTE_SIZE_TESTS_

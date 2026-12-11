@@ -131,7 +131,6 @@ TABLE OF CONTENTS
 // zero for success, a negative number for each reason it did not. A load
 // that fails for any reason leaves nothing loaded and nothing referenced.
 
-
 // 1.1    Status codes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -288,7 +287,6 @@ D_EXTERN_C_END
 //==============================================================================
 // 2.  SIGNATURES
 //==============================================================================
-
 
 // 2.1    Types
 //------------------------------------------------------------------------------
@@ -466,7 +464,6 @@ D_EXTERN_C_END
 // 3.  VERSIONS
 //==============================================================================
 
-
 // 3.1    Reading and comparing
 //------------------------------------------------------------------------------
 D_EXTERN_C_BEGIN
@@ -503,6 +500,5 @@ d_dynload_version_compare(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DYNLOAD_SIG_H

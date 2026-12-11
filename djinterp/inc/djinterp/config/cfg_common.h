@@ -71,7 +71,6 @@ TABLE OF CONTENTS
 // 1.  CONFIG COMMON
 //==============================================================================
 
-
 // 1.1    Boolean sentinels
 //------------------------------------------------------------------------------
 //   Framework convention: every config knob is the integer 0 or 1.
@@ -477,7 +476,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_CUSTOM)
 #  error "D_CFG_CUSTOM must be 0 or 1"
 #endif
-
 
 // djinterp's settings carried into re_std's own switches (the owner's ruling
 // of 2026.10.02); last, so D_CFG_TESTING is resolved first

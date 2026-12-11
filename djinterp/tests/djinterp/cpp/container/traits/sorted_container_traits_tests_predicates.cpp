@@ -14,14 +14,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. Classification predicates
 // ===========================================================================
 //   Four convenience predicates over the five states.  Three name a single
 // state; one - admits_sorted_enumeration - names a union, and it is that union
 // which carries the header's real dispatch question.
-
 
 /*
 tests_is_sorted_container
@@ -526,7 +524,6 @@ bool tests_predicates_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

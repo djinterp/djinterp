@@ -50,7 +50,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Control flow
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -272,7 +271,6 @@ struct dj_internal_place
     size_t              field;
 };
 
-
 static
 bool d_internal_eval(
     struct dj_awk_interp* _in,
@@ -336,7 +334,6 @@ int d_internal_stream_flush(
     const char*           _name
 );
 
-
 /*
 d_internal_fail
   Records a runtime diagnostic and raises the error flow.
@@ -363,7 +360,6 @@ bool d_internal_fail(
 
     return false;
 }
-
 
 /*
 d_internal_fail_about
@@ -392,7 +388,6 @@ bool d_internal_fail_about(
 // 2.  TEMPORARIES AND VARIABLES
 //==============================================================================
 
-
 /*
 d_internal_acquire
   Takes a scratch cell from the free list, or makes one.
@@ -419,7 +414,6 @@ struct dj_awk_value* d_internal_acquire(
 
     return d_awk_value_new();
 }
-
 
 /*
 d_internal_release
@@ -470,7 +464,6 @@ void d_internal_release(
     return;
 }
 
-
 /*
 d_internal_local
   Finds a parameter or local of the innermost call, if any.
@@ -514,7 +507,6 @@ struct dj_internal_frame* d_internal_local(
     return NULL;
 }
 
-
 /*
 d_internal_cell
   Resolves a scalar variable to its cell, creating a global if needed.
@@ -548,7 +540,6 @@ struct dj_awk_value* d_internal_cell(
 
     return d_awk_array_lookup(_in->globals, _name, strlen(_name));
 }
-
 
 /*
 d_internal_array
@@ -631,7 +622,6 @@ struct dj_awk_array* d_internal_array(
     return d_awk_value_array_of(cell);
 }
 
-
 /*
 d_internal_special
   Returns the text of a special variable, or a default when it is unset.
@@ -679,7 +669,6 @@ const char* d_internal_special(
 // The two validity flags are the whole of the lazy discipline.  Reading a
 // field or NF forces a split; writing a field invalidates $0; writing $0
 // invalidates the fields.  Nothing else may touch them.
-
 
 /*
 d_internal_set_record
@@ -784,7 +773,6 @@ bool d_internal_set_record(
     return true;
 }
 
-
 /*
 d_internal_push_field
   Appends one field to the field vector.
@@ -855,7 +843,6 @@ bool d_internal_push_field(
 
     return true;
 }
-
 
 /*
 d_internal_split_into
@@ -1026,7 +1013,6 @@ bool d_internal_split_into(
     return ok;
 }
 
-
 /*
 d_internal_field_sink
   Appends one piece to the interpreter's field vector.
@@ -1053,7 +1039,6 @@ bool d_internal_field_sink(
 
     return d_internal_push_field(_in, _text, _length);
 }
-
 
 /*
 d_internal_ensure_fields
@@ -1092,7 +1077,6 @@ bool d_internal_ensure_fields(
                                  d_internal_field_sink,
                                  NULL);
 }
-
 
 /*
 d_internal_ensure_record
@@ -1171,7 +1155,6 @@ bool d_internal_ensure_record(
     return ok;
 }
 
-
 /*
 d_internal_field_count
   Returns NF, forcing a split if needed.
@@ -1190,7 +1173,6 @@ size_t d_internal_field_count(
 
     return _in->field_count;
 }
-
 
 /*
 d_internal_invalidate_record
@@ -1236,7 +1218,6 @@ void d_internal_invalidate_record(
 
     return;
 }
-
 
 /*
 d_internal_set_field
@@ -1305,7 +1286,6 @@ bool d_internal_set_field(
 //==============================================================================
 // 4.  EXPRESSIONS
 //==============================================================================
-
 
 /*
 d_internal_regex_of
@@ -1378,7 +1358,6 @@ struct dj_regex* d_internal_regex_of(
     return regex;
 }
 
-
 /*
 d_internal_truth
   Evaluates a node and reports its truth.
@@ -1412,7 +1391,6 @@ bool d_internal_truth(
 
     return truth;
 }
-
 
 /*
 d_internal_subscript
@@ -1505,7 +1483,6 @@ bool d_internal_subscript(
     return true;
 }
 
-
 /*
 d_internal_field_number
   Evaluates the number of a field reference.
@@ -1561,7 +1538,6 @@ bool d_internal_field_number(
 
     return true;
 }
-
 
 /*
 d_internal_field_value
@@ -1619,7 +1595,6 @@ bool d_internal_field_value(
          : d_internal_fail(_in, "out of memory");
 }
 
-
 /*
 d_internal_set_nf
   Assigns NF, which is computed rather than stored: shrinking it discards
@@ -1675,7 +1650,6 @@ bool d_internal_set_nf(
 
     return true;
 }
-
 
 /*
 d_internal_place_of
@@ -1761,7 +1735,6 @@ bool d_internal_place_of(
          : d_internal_fail(_in, "out of memory");
 }
 
-
 /*
 d_internal_place_read
   Reads the value at a place.
@@ -1792,7 +1765,6 @@ bool d_internal_place_read(
     return d_internal_field_value(_in, _place->field, _out);
 }
 
-
 /*
 d_internal_place_write
   Stores a value at a place.  The container owns the cell, so assignment
@@ -1821,7 +1793,6 @@ bool d_internal_place_write(
 
     return d_internal_set_field(_in, _place->field, _value);
 }
-
 
 /*
 d_internal_assign_to
@@ -1858,7 +1829,6 @@ bool d_internal_assign_to(
 //==============================================================================
 // 5.  FORMATTED OUTPUT
 //==============================================================================
-
 
 /*
 d_internal_grow
@@ -1917,7 +1887,6 @@ bool d_internal_grow(
 
     return true;
 }
-
 
 /*
 d_internal_append_formatted
@@ -1998,7 +1967,6 @@ bool d_internal_append_formatted(
 
     return true;
 }
-
 
 /*
 d_internal_format_integer
@@ -2095,7 +2063,6 @@ bool d_internal_format_integer(
                                        bits);
 }
 
-
 /*
 d_internal_star
   Converts a `*` argument to the int its width or precision takes.  A value an
@@ -2126,7 +2093,6 @@ int d_internal_star(
 
     return (int)_number;
 }
-
 
 /*
 d_internal_format
@@ -2420,7 +2386,6 @@ bool d_internal_format(
 // 6.  BUILTIN FUNCTIONS
 //==============================================================================
 
-
 /*
 d_internal_substitute
   Implements sub and gsub.
@@ -2689,7 +2654,6 @@ bool d_internal_substitute(
     return ok;
 }
 
-
 /*
 d_internal_split_sink
   Appends one piece to the array a split is filling.
@@ -2741,7 +2705,6 @@ bool d_internal_split_sink(
          ? true
          : d_internal_fail(_in, "out of memory");
 }
-
 
 /*
 d_internal_builtin
@@ -3205,7 +3168,6 @@ bool d_internal_builtin(
 // 7.  USER FUNCTIONS
 //==============================================================================
 
-
 /*
 d_internal_call_host
   Calls the host function a name denotes, when an extension added one; a call
@@ -3321,7 +3283,6 @@ bool d_internal_call_host(
 
     return ok;
 }
-
 
 /*
 d_internal_call
@@ -3549,7 +3510,6 @@ bool d_internal_call(
 //==============================================================================
 // 8.  EVALUATION
 //==============================================================================
-
 
 static
 bool d_internal_eval(
@@ -4126,7 +4086,6 @@ bool d_internal_eval(
 // A stream is identified by its name AND its direction, so "f" open for
 // reading and "f" open for writing are two entries and close("f") shuts both.
 
-
 /*
 d_internal_stream_open
   Finds a named stream, opening it on first use.
@@ -4251,7 +4210,6 @@ d_internal_stream_open(
     return handle;
 }
 
-
 /*
 d_internal_stream_ahead
   The bytes read ahead of the input stream open on a handle, for getline.
@@ -4282,7 +4240,6 @@ struct dj_internal_ahead* d_internal_stream_ahead(
 
     return NULL;
 }
-
 
 /*
 d_internal_stream_close
@@ -4345,7 +4302,6 @@ int d_internal_stream_close(
     return found ? status : -1;
 }
 
-
 /*
 d_internal_put
   Writes bytes to an output: to a file or a command as it stands, to standard
@@ -4405,7 +4361,6 @@ bool d_internal_put(
     return true;
 }
 
-
 /*
 d_internal_flush_main
   Flushes the main output: standard output, or the host's sink, which may
@@ -4430,7 +4385,6 @@ int d_internal_flush_main(
 
     return (fflush(stdout) == 0) ? 0 : -1;
 }
-
 
 /*
 d_internal_flush_error
@@ -4457,7 +4411,6 @@ int d_internal_flush_error(
 
     return (fflush(stderr) == 0) ? 0 : -1;
 }
-
 
 /*
 d_internal_stream_flush
@@ -4521,7 +4474,6 @@ int d_internal_stream_flush(
 //==============================================================================
 // 10. STATEMENTS
 //==============================================================================
-
 
 /*
 d_internal_output
@@ -4648,7 +4600,6 @@ bool d_internal_output(
 
     return d_internal_put(_in, sink, ors, strlen(ors));
 }
-
 
 static
 bool d_internal_exec(
@@ -5075,7 +5026,6 @@ bool d_internal_exec(
 // 11. THE MAIN LOOP
 //==============================================================================
 
-
 /*
 d_internal_text_of
   Finds the text a host handed in as an ARGV entry, when the entry still
@@ -5113,7 +5063,6 @@ const struct dj_internal_text* d_internal_text_of(
     return NULL;
 }
 
-
 /*
 d_internal_ahead_reset
   Empties an input's bytes read ahead, for an input that ends or changes.
@@ -5135,7 +5084,6 @@ void d_internal_ahead_reset(
 
     return;
 }
-
 
 /*
 d_internal_read_byte
@@ -5193,7 +5141,6 @@ int d_internal_read_byte(
     return byte;
 }
 
-
 /*
 d_internal_unread_byte
   Gives back the byte d_internal_read_byte last read, so the next read
@@ -5238,7 +5185,6 @@ void d_internal_unread_byte(
 
     return;
 }
-
 
 /*
 d_internal_hold_record
@@ -5286,7 +5232,6 @@ bool d_internal_hold_record(
 
     return true;
 }
-
 
 /*
 d_internal_rs_regex
@@ -5344,7 +5289,6 @@ struct dj_regex* d_internal_rs_regex(
     return regex;
 }
 
-
 /*
 d_internal_rs_search
   Finds the leftmost-longest match of RS at or after a place that matches
@@ -5390,7 +5334,6 @@ bool d_internal_rs_search(
 
     return false;
 }
-
 
 /*
 d_internal_ahead_fill
@@ -5456,7 +5399,6 @@ bool d_internal_ahead_fill(
     return true;
 }
 
-
 /*
 d_internal_ahead_compact
   Moves a stream's unread bytes to the front of its buffer, behind a byte the
@@ -5520,7 +5462,6 @@ bool d_internal_ahead_compact(
 
     return true;
 }
-
 
 /*
 d_internal_read_regex
@@ -5604,7 +5545,6 @@ bool d_internal_read_regex(
     }
 }
 
-
 /*
 d_internal_read_regex_text
   Reads one record from the text the main input is reading, whose RS is a
@@ -5662,7 +5602,6 @@ bool d_internal_read_regex_text(
                                   _out_length);
 }
 
-
 /*
 d_internal_read_rs
   Reads one record by an RS that is a regular expression, from a stream or
@@ -5700,7 +5639,6 @@ bool d_internal_read_rs(
          ? d_internal_read_regex(_in, _stream, _ahead, regex, _out_length)
          : d_internal_read_regex_text(_in, regex, _out_length);
 }
-
 
 /*
 d_internal_next_stream
@@ -5815,7 +5753,6 @@ bool d_internal_next_stream(
     return false;
 }
 
-
 /*
 d_internal_read_one
   Reads one record from a stream, honouring RS: a character, paragraphs when
@@ -5854,7 +5791,6 @@ bool d_internal_read_one(
 
     return d_internal_read_chars(_in, _stream, _ahead, rs, _out_length);
 }
-
 
 /*
 d_internal_read_chars
@@ -5982,7 +5918,6 @@ bool d_internal_read_chars(
     return true;
 }
 
-
 /*
 d_internal_next_record
   Yields the next record from the host source when one is installed, and from
@@ -6044,7 +5979,6 @@ bool d_internal_next_record(
     return true;
 }
 
-
 /*
 d_internal_next_main_record
   Reads the next record from the main input, advancing between operands.
@@ -6101,7 +6035,6 @@ bool d_internal_next_main_record(
     }
 }
 
-
 /*
 d_internal_read_named
   Reads one record from an input stream the program opened by name, after
@@ -6128,7 +6061,6 @@ bool d_internal_read_named(
                                d_internal_stream_ahead(_in, _stream),
                                _out_length);
 }
-
 
 /*
 d_internal_getline
@@ -6256,7 +6188,6 @@ bool d_internal_getline(
     return true;
 }
 
-
 /*
 d_internal_run_rules
   Runs the main rules against the current record.
@@ -6380,7 +6311,6 @@ bool d_internal_run_rules(
 // 12. PUBLIC INTERFACE
 //==============================================================================
 
-
 /*
 d_awk_interp_new
   Creates an interpreter over a parsed program.
@@ -6455,7 +6385,6 @@ struct dj_awk_interp* d_awk_interp_new(
 
     return interp;
 }
-
 
 /*
 d_awk_interp_free
@@ -6562,7 +6491,6 @@ void d_awk_interp_free(
     return;
 }
 
-
 /*
 d_internal_is_name_byte
   Reports whether a byte may stand in an awk name: a letter of the portable
@@ -6582,7 +6510,6 @@ bool d_internal_is_name_byte(
              ( (!_first)                         &&
                (_byte >= '0') && (_byte <= '9') ) );
 }
-
 
 /*
 d_awk_interp_assign
@@ -6645,7 +6572,6 @@ bool d_awk_interp_assign(
     return ok;
 }
 
-
 /*
 d_awk_interp_set_variable
   The name is checked as d_awk_interp_assign checks one, but whole: every byte
@@ -6686,7 +6612,6 @@ bool d_awk_interp_set_variable(
     return (cell) &&
            (d_awk_value_set_input(cell, (_value) ? _value : "", _length));
 }
-
 
 /*
 d_awk_interp_add_input
@@ -6746,7 +6671,6 @@ bool d_awk_interp_add_input(
 
     return true;
 }
-
 
 /*
 d_awk_interp_add_text
@@ -6822,7 +6746,6 @@ bool d_awk_interp_add_text(
     return true;
 }
 
-
 /*
 d_awk_interp_set_output
   The sink is copied, so the caller's descriptor need not outlive the call;
@@ -6854,7 +6777,6 @@ bool d_awk_interp_set_output(
 
     return true;
 }
-
 
 /*
 d_awk_interp_set_error_output
@@ -6888,7 +6810,6 @@ bool d_awk_interp_set_error_output(
     return true;
 }
 
-
 /*
 d_awk_interp_set_poll
   Gives the run a function to ask, every D_AWK_POLL_EVERY statements, whether
@@ -6913,7 +6834,6 @@ bool d_awk_interp_set_poll(
 
     return true;
 }
-
 
 /*
 d_awk_interp_set_limits
@@ -6944,7 +6864,6 @@ bool d_awk_interp_set_limits(
 
     return true;
 }
-
 
 /*
 d_awk_interp_set_source
@@ -6986,7 +6905,6 @@ bool d_awk_interp_set_source(
 
 #endif  // D_AWK_STRICT_POSIX
 }
-
 
 /*
 d_awk_interp_add_functions
@@ -7071,7 +6989,6 @@ bool d_awk_interp_add_functions(
 #endif  // D_AWK_STRICT_POSIX
 }
 
-
 /*
 d_awk_interp_set_environ
   Fills ENVIRON from a `name=value` vector.
@@ -7128,7 +7045,6 @@ bool d_awk_interp_set_environ(
 
     return true;
 }
-
 
 /*
 d_awk_interp_run
@@ -7288,7 +7204,6 @@ int d_awk_interp_run(
 
     return _interp->exit_status;
 }
-
 
 /*
 d_awk_interp_error

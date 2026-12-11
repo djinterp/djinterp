@@ -49,9 +49,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
-
 D_COLOR_NS_OPEN
-
 
 // dj_color_cmyk
 //   POD: CMYK color, channels in [0, 1].
@@ -128,10 +126,8 @@ d_color_cmyk_clamp(
                              d_color_clamp_01(_cmyk.k));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_CMYK_H

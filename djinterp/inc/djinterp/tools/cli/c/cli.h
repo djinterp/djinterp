@@ -45,5 +45,4 @@
 #include "./cli_program.h"                               // the program
 #include "./cli_settings.h"                              // the settings
 
-
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_H

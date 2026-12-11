@@ -23,7 +23,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t
 
-
 // d_internal_sha256_k
 //   constant: SHA-256's round constants, the first 32 bits of the
 //   fractional parts of the cube roots of the first 64 primes.
@@ -47,7 +46,6 @@ static const uint32_t d_internal_sha256_k[64] =
     0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
 };
 
-
 /*
 d_internal_rotl, d_internal_rotr, d_internal_big
   A word rotated left or right, and four bytes read big-endian.
@@ -61,7 +59,6 @@ uint32_t d_internal_rotl(
     return (uint32_t)((_word << _by) | (_word >> (32u - _by)));
 }
 
-
 static
 uint32_t d_internal_rotr(
     uint32_t _word,
@@ -70,7 +67,6 @@ uint32_t d_internal_rotr(
 {
     return (uint32_t)((_word >> _by) | (_word << (32u - _by)));
 }
-
 
 static
 uint32_t d_internal_big(
@@ -82,7 +78,6 @@ uint32_t d_internal_big(
            ((uint32_t)_bytes[2] << 8)  |
            (uint32_t)_bytes[3];
 }
-
 
 /*
 d_internal_sha1_round
@@ -113,7 +108,6 @@ uint32_t d_internal_sha1_round(
 
     return (_b ^ _c ^ _d) + 0xca62c1d6u;
 }
-
 
 /*
 d_internal_sha1_block
@@ -167,7 +161,6 @@ void d_internal_sha1_block(
 
     return;
 }
-
 
 /*
 d_internal_sha256_block
@@ -233,7 +226,6 @@ void d_internal_sha256_block(
     return;
 }
 
-
 /*
 d_internal_compress
   A full block compressed, by the hash's kind.
@@ -257,7 +249,6 @@ void d_internal_compress(
     return;
 }
 
-
 size_t
 d_git_hash_size(
     enum dj_git_hash_kind _kind
@@ -265,7 +256,6 @@ d_git_hash_size(
 {
     return (_kind == D_GIT_HASH_SHA256) ? 32u : 20u;
 }
-
 
 void
 d_git_hash_begin(
@@ -294,7 +284,6 @@ d_git_hash_begin(
 
     return;
 }
-
 
 void d_git_hash_feed(
     struct dj_git_hash* _hash,
@@ -327,7 +316,6 @@ void d_git_hash_feed(
 
     return;
 }
-
 
 void d_git_hash_end(
     struct dj_git_hash* _hash,

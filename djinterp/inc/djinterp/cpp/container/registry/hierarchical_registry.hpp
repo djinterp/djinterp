@@ -115,7 +115,6 @@ III.  hkey_registry (kv-leaf convenience alias)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   is_hierarchical_registry (detection trait)
 // ===========================================================================
@@ -150,7 +149,6 @@ template<typename Type>
 inline constexpr bool is_hierarchical_registry_v =
     is_hierarchical_registry<Type>::value;
 #endif
-
 
 // ===========================================================================
 // II.  hierarchical_registry (class)
@@ -792,7 +790,6 @@ void swap(
     _a.swap(_b);
 }
 
-
 // ===========================================================================
 // III. hkey_registry
 // ===========================================================================
@@ -811,7 +808,6 @@ template<typename Key,
          typename Value,
          typename KeyCompare = std::less<>>
 using hkey_registry = DHkeyRegistry<Key, Value, KeyCompare>;
-
 
 NS_END  // djinterp
 

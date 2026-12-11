@@ -252,9 +252,7 @@ private:
     storage m_bits;
 };
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_FEATURES_HPP

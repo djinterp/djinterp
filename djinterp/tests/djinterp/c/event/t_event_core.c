@@ -37,7 +37,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // SIZE_MAX
 
-
 static int g_checks   = 0;
 static int g_failures = 0;
 

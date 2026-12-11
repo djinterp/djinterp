@@ -81,7 +81,6 @@
     #include "re_std/cpp/utility/forward.hpp"
 #endif
 
-
 namespace re_std
 {
 
@@ -281,7 +280,6 @@ public:
     #endif
 };
 
-
 // =============================================================================
 // allocator<void>  -  void specialisation
 // =============================================================================
@@ -328,7 +326,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // operator==  /  operator!=
 // =============================================================================
@@ -357,7 +354,6 @@ RE_STD_CONSTEXPR_INLINE bool operator!=
 {
     return false;
 }
-
 
 }  // re_std
 #endif  // RE_STD_MEMORY_ALLOCATOR_HPP

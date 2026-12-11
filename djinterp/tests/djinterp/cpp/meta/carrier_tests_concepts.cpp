@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 namespace
@@ -47,7 +46,6 @@ namespace
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 /*
 tests_carrier_concept_type_carrier
   Verifies the TypeCarrier concept face (C++20).
@@ -70,7 +68,6 @@ bool tests_carrier_concept_type_carrier()
     return true;
 }
 
-
 /*
 tests_carrier_concept_value_carrier
   Verifies the ValueCarrier concept face (C++20).
@@ -91,7 +88,6 @@ bool tests_carrier_concept_value_carrier()
 
     return true;
 }
-
 
 /*
 tests_carrier_concept_carrier
@@ -114,7 +110,6 @@ bool tests_carrier_concept_carrier()
     return true;
 }
 
-
 /*
 tests_carrier_concept_constrains
   Verifies the Carrier concept actually constrains overload resolution - its
@@ -136,7 +131,6 @@ bool tests_carrier_concept_constrains()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -81,7 +81,6 @@ TABLE OF CONTENTS
     #define NS_DESC D_NAMESPACE(D_KEYWORD_DESC)
 #endif  // NS_DESC
 
-
 NS_DJINTERP
 NS_DESC
 
@@ -175,9 +174,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_COMMON_HPP

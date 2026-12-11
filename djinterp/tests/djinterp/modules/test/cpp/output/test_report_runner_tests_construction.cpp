@@ -10,9 +10,9 @@
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_report_runner_default_construction

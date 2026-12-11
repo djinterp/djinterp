@@ -17,9 +17,9 @@
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
-
 // the syntax items are built only where parse may allocate
 #if (D_INTERNAL_PARSE_HEAP == 1)
+
 
 /*
 d_tests_syntax_cpp_template_args

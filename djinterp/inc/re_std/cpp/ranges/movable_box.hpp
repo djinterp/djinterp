@@ -75,7 +75,6 @@ class movable_box
 private:
     optional<T>    m_value;
 
-
 public:
     // -------- ctors --------
 
@@ -124,7 +123,6 @@ public:
         : m_value(static_cast<optional<T>&&>(_other.m_value))
     {}
 
-
     // -------- assignment via destroy + reconstruct --------
 
     // copy assign — if other has a value, replace ours with a copy;
@@ -170,7 +168,6 @@ public:
         return *this;
     }
 
-
     // -------- accessors --------
     RE_STD_CONSTEXPR bool
     has_value() const
@@ -192,7 +189,6 @@ public:
     {
         return *m_value;
     }
-
 
     // -------- mutators --------
     template<typename A1>
@@ -218,7 +214,6 @@ public:
     {
         m_value.reset();
     }
-
 
 private:
     // _default_init
@@ -253,12 +248,9 @@ private:
     }
 };
 
-
 }  // internal
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_MOVABLE_BOX_HPP

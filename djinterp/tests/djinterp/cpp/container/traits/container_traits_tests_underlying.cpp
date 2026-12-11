@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_underlying_container
 //   an underlying_container_type alias marks a delegating container.
 bool tests_is_underlying_container()
@@ -39,7 +38,6 @@ bool tests_is_underlying_container()
 
     return _ct_ok;
 }
-
 
 // tests_is_fundamental_container
 //   provides own storage: an array, or anything without an underlying type.
@@ -64,7 +62,6 @@ bool tests_is_fundamental_container()
     return _ct_ok;
 }
 
-
 // tests_underlying_container_type_of
 //   yields the underlying_container_type, or void when absent.
 bool tests_underlying_container_type_of()
@@ -80,7 +77,6 @@ bool tests_underlying_container_type_of()
 
     return _ct_ok;
 }
-
 
 // tests_interval_extraction
 //   size / depth / multiplicity_interval_of - void unless a VALID interval alias
@@ -101,7 +97,6 @@ bool tests_interval_extraction()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

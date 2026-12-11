@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
                                               // int64_t
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -116,7 +115,6 @@ D_EXTERN_C_BEGIN
 // result code, a MariaDB error number - so that the vendor's error functions
 // still describe it. The values below cover what a vendor has no code for, and
 // are negative so that they can never collide with one.
-
 
 // 1.1    Status codes
 //------------------------------------------------------------------------------
@@ -271,67 +269,28 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 
 // D_DB_LOG_CODES
 //   table: db's own results, "db", numbered as dj_db_status numbers them.
-#define D_DB_LOG_CODES(X, m)                                                   \
-    X(m, -1, unsupported, OPERATION_UNSUPPORTED, REJECTED,                     \
-      "{?operation}{operation}: {/}the library or server in use cannot do "    \
-      "this", (operation))                                                     \
-    X(m, -2, exists, CONSTRAINT_VIOLATED, FAILED,                              \
-      "{?name}{name}: {/}already exists", (name))                              \
-    X(m, -3, not_found, LOOKUP_NOT_FOUND, FAILED,                              \
-      "{?name}{name}: {/}not found", (name))                                   \
-    X(m, -4, invalid_argument, ARGUMENT_INVALID, REJECTED,                     \
-      "{?operation}{operation}: {/}an argument cannot be right", (operation))  \
-    X(m, -5, mismatch, TYPE_MISMATCH, FAILED,                                  \
-      "{?column}column {column}: {/}the value is not of the type asked for",   \
-      (column))                                                                \
-    X(m, -6, wait, IO_WOULD_BLOCK, SOFT,                                       \
-      "{?operation}{operation}: {/}not finished; wait, then continue it",      \
-      (operation))
+#define D_DB_LOG_CODES(X, m)                                                                                                                          \
+    X(m, -1, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?operation}{operation}: {/}the library or server in use cannot do " "this", (operation)) \
+    X(m, -2, exists, CONSTRAINT_VIOLATED, FAILED, "{?name}{name}: {/}already exists", (name))                                                         \
+    X(m, -3, not_found, LOOKUP_NOT_FOUND, FAILED, "{?name}{name}: {/}not found", (name))                                                              \
+    X(m, -4, invalid_argument, ARGUMENT_INVALID, REJECTED, "{?operation}{operation}: {/}an argument cannot be right", (operation))                    \
+    X(m, -5, mismatch, TYPE_MISMATCH, FAILED, "{?column}column {column}: {/}the value is not of the type asked for", (column))                        \
+    X(m, -6, wait, IO_WOULD_BLOCK, SOFT, "{?operation}{operation}: {/}not finished; wait, then continue it", (operation))
 
 // D_DB_VENDOR_LOG_CODES
 //   table: the kinds, "db.vendor", numbered as dj_db_vendor_kind numbers
 // them; none has no row.
-#define D_DB_VENDOR_LOG_CODES(X, m)                                            \
-    X(m, 1, connection, IO_FAILED, FAILED,                                     \
-      "{?system}{system}: {/}the connection failed"                            \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 2, auth, ACCESS_UNAUTHENTICATED, FAILED,                              \
-      "{?system}{system}: {/}the client was not accepted"                      \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 3, constraint, CONSTRAINT_VIOLATED, FAILED,                           \
-      "{?system}{system}: {/}a constraint refused the change"                  \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 4, syntax, SYNTAX_UNEXPECTED, REJECTED,                               \
-      "{?system}{system}: {/}the statement does not parse"                     \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 5, not_found, LOOKUP_NOT_FOUND, REJECTED,                             \
-      "{?system}{system}: {/}the statement names what is not there"            \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 6, busy, SYNC_BUSY, SOFT,                                             \
-      "{?system}{system}: {/}busy; the statement may be retried"               \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 7, data, VALUE_RANGE, REJECTED,                                       \
-      "{?system}{system}: {/}a value does not fit or convert"                  \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 8, unsupported, OPERATION_UNSUPPORTED, REJECTED,                      \
-      "{?system}{system}: {/}the database cannot do this"                      \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 9, internal, GENERIC_CALLEE, FAILED,                                  \
-      "{?system}{system}: {/}the database failed in itself"                    \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))                          \
-    X(m, 10, denied, ACCESS_DENIED, FAILED,                                    \
-      "{?system}{system}: {/}the client may not do this"                       \
-      "{?message}: {message}{/}",                                              \
-      (system, code, sqlstate, status_code, message))
+#define D_DB_VENDOR_LOG_CODES(X, m)                                                                                                                                                          \
+    X(m, 1, connection, IO_FAILED, FAILED, "{?system}{system}: {/}the connection failed" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))                         \
+    X(m, 2, auth, ACCESS_UNAUTHENTICATED, FAILED, "{?system}{system}: {/}the client was not accepted" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))            \
+    X(m, 3, constraint, CONSTRAINT_VIOLATED, FAILED, "{?system}{system}: {/}a constraint refused the change" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))     \
+    X(m, 4, syntax, SYNTAX_UNEXPECTED, REJECTED, "{?system}{system}: {/}the statement does not parse" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))            \
+    X(m, 5, not_found, LOOKUP_NOT_FOUND, REJECTED, "{?system}{system}: {/}the statement names what is not there" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message)) \
+    X(m, 6, busy, SYNC_BUSY, SOFT, "{?system}{system}: {/}busy; the statement may be retried" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))                    \
+    X(m, 7, data, VALUE_RANGE, REJECTED, "{?system}{system}: {/}a value does not fit or convert" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))                 \
+    X(m, 8, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?system}{system}: {/}the database cannot do this" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))    \
+    X(m, 9, internal, GENERIC_CALLEE, FAILED, "{?system}{system}: {/}the database failed in itself" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))              \
+    X(m, 10, denied, ACCESS_DENIED, FAILED, "{?system}{system}: {/}the client may not do this" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))
 
 // D_DB_VENDOR_LOG_NAMES
 //   table: OpenTelemetry's names for the kinds' facts (the log's decision
@@ -344,13 +303,13 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, system,      "db.system.name")                                        \
     X(m, status_code, "db.response.status_code")
 
+
 //==============================================================================
 // 2.  FLAGS
 //==============================================================================
 // Flags are unsigned bit constants rather than enumerators: C++20 deprecates
 // combining two different enumeration types with `|`, and a call routinely
 // mixes the shared flags with a vendor's own.
-
 
 // 2.1    Definition flags
 //------------------------------------------------------------------------------
@@ -406,7 +365,6 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 // A column described once creates the same table on every vendor: each layer
 // maps dj_db_type to its own spelling, and documents the mapping. Where a
 // vendor's own type is wanted, `type_sql` names it and the mapping is skipped.
-
 
 // 3.1    Types
 //------------------------------------------------------------------------------
@@ -473,7 +431,6 @@ const char* d_db_type_name(
 // points into, together. Release it with the matching function below and with
 // nothing else - on Windows the caller's free() may belong to another C
 // runtime than the layer's.
-
 
 // 4.1    Result types
 //------------------------------------------------------------------------------
@@ -562,7 +519,6 @@ void d_db_free(
 // is `long long`: a 32-bit target, 64-bit Windows or macOS - this section
 // compiles to nothing.
 #if defined(INT64_MAX)
-
 
 // 5.1    Values
 //------------------------------------------------------------------------------
@@ -700,11 +656,8 @@ void d_db_rows_free(
     struct dj_db_rows* _rows
 ) D_NOTHROW;
 
-
 #endif  // defined(INT64_MAX)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_DB_COMMON_H

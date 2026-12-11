@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a seeded interpolation with no bindings reproduces the template
@@ -37,7 +36,6 @@ bool test_builder_identity()
     return true;
 }
 
-
 // a single appended resolver frame resolves its key
 bool test_builder_single_frame()
 {
@@ -50,7 +48,6 @@ bool test_builder_single_frame()
     return true;
 }
 
-
 // the inline {key,value} overload is a convenience over the resolver form
 bool test_builder_bindings_convenience()
 {
@@ -62,7 +59,6 @@ bool test_builder_bindings_convenience()
 
     return true;
 }
-
 
 // consecutive frames collapse into a single pass
 bool test_builder_chain_frames()
@@ -77,7 +73,6 @@ bool test_builder_chain_frames()
     return true;
 }
 
-
 // an earlier frame wins over a later one for the same key
 bool test_builder_frame_order()
 {
@@ -91,7 +86,6 @@ bool test_builder_frame_order()
     return true;
 }
 
-
 // unknown keys pass through the whole chain
 bool test_builder_partial()
 {
@@ -103,7 +97,6 @@ bool test_builder_partial()
 
     return true;
 }
-
 
 // interpolate_if with an open gate resolves the key
 bool test_builder_if_open()
@@ -118,7 +111,6 @@ bool test_builder_if_open()
     return true;
 }
 
-
 // interpolate_if with a closed gate leaves the placeholder
 bool test_builder_if_closed()
 {
@@ -132,7 +124,6 @@ bool test_builder_if_closed()
     return true;
 }
 
-
 // .recursive() wraps the chain so resolved values are themselves interpolated
 bool test_builder_recursive()
 {
@@ -145,7 +136,6 @@ bool test_builder_recursive()
 
     return true;
 }
-
 
 // .into() renders into a caller-supplied sink
 bool test_builder_into()
@@ -162,7 +152,6 @@ bool test_builder_into()
     return true;
 }
 
-
 // conversion to a string forces a render (the value face)
 bool test_builder_conversion()
 {
@@ -173,7 +162,6 @@ bool test_builder_conversion()
 
     return true;
 }
-
 
 // template_view() and resolver() expose the bound state
 bool test_builder_accessors()
@@ -190,7 +178,6 @@ bool test_builder_accessors()
     return true;
 }
 
-
 // make_interpolation seeds with a resolver already bound
 bool test_builder_make_interpolation()
 {
@@ -203,7 +190,6 @@ bool test_builder_make_interpolation()
 
     return true;
 }
-
 
 // the placeholder syntax is a scanner knob on the seed
 bool test_builder_custom_scanner()
@@ -218,7 +204,6 @@ bool test_builder_custom_scanner()
     return true;
 }
 
-
 // construction and template_view() are constant expressions
 bool test_builder_constexpr()
 {
@@ -230,7 +215,6 @@ bool test_builder_constexpr()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec builder_block()
 {
@@ -260,7 +244,6 @@ dt::DBlockSpec builder_block()
     return dt::DBlockSpec{ "builder", "the lazy functor (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

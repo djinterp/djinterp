@@ -44,7 +44,6 @@ TABLE OF CONTENTS
     #include <exception>
 #endif
 
-
 namespace re_std
 {
 
@@ -120,8 +119,6 @@ public:
 
 #endif  // RE_STD_HAS_RTTI / RE_STD_HAS_EXCEPTIONS
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ANY_BAD_ANY_CAST_HPP

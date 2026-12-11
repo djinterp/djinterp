@@ -124,5 +124,4 @@ reference_wrapper(Type&) -> reference_wrapper<Type>;
 
 #endif  // floor, for now
 
-
 #endif  // RE_STD_FUNCTIONAL_REFERENCE_WRAPPER_HPP

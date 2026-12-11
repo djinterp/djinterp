@@ -62,8 +62,8 @@ TABLE OF CONTENTS
 #include "./desc_en_grammar.hpp"       // en::*, English's constructions
 #include "../../c/desc/desc_en.h"      // English, in C
 
-
 #if D_CFG_DESC_ENGLISH
+
 
 NS_DJINTERP
 NS_DESC
@@ -216,11 +216,9 @@ english_article(
                                            _flags));
 }
 
-
 NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_CFG_DESC_ENGLISH
-
 
 #endif  // DJINTERP_DESC_EN_HPP

@@ -23,8 +23,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/html/html_template.hpp"  // tree
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
+
 
 // html_backend, html_element, html_new
 //   the default backend, its element facade, and the factories' handle.
@@ -69,7 +69,6 @@ d_tests_html_attribute(
     return (found) ? found->value : std::string("(none)");
 }
 
-
 /*
 d_tests_html_detached_factories
   Tests the following:
@@ -113,7 +112,6 @@ d_tests_html_detached_factories(void)
 
     return;
 }
-
 
 /*
 d_tests_html_detached_adopt

@@ -62,7 +62,6 @@
 NS_DJINTERP
 NS_CSS
 
-
 // ================================================================
 //  matched_declaration
 // ================================================================
@@ -88,7 +87,6 @@ struct matched_declaration
     {}
 };
 
-
 // ================================================================
 //  resolved_property_map
 // ================================================================
@@ -99,7 +97,6 @@ struct matched_declaration
 // substitute their own container by using the `matched_rules`
 // API directly.
 typedef std::map<std::string, css_value_list>      resolved_property_map;
-
 
 // ================================================================
 //  css_engine
@@ -215,7 +212,6 @@ private:
     bucket_map          m_type_bucket;
     record_vector       m_universal_bucket;
 };
-
 
 // ================================================================
 //  css_engine - inline definitions
@@ -438,7 +434,6 @@ void css_engine::matched_rules(
     return;
 }
 
-
 // ================================================================
 //  cascade resolution
 // ================================================================
@@ -524,7 +519,6 @@ void css_engine::resolve(
     return;
 }
 
-
 // ================================================================
 //  parse_stylesheet  -  free-function convenience
 // ================================================================
@@ -557,11 +551,9 @@ parse::parse_result<css_stylesheet> parse_stylesheet(
     return parse_stylesheet(_source.data(), _source.size());
 }
 
-
 NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CSS_ENGINE_HPP

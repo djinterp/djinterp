@@ -68,7 +68,6 @@
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // NS_TESTING / D_KEYWORD_TESTING may not be defined by the core headers; mirror
 // the defensive guard test_common.hpp uses so this header stands alone.
 #ifndef D_KEYWORD_TESTING
@@ -78,7 +77,6 @@
 #ifndef NS_TESTING
     #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 // D_STG_CHECK
 //   macro: the per-suite runtime check (unique letters: STG = SToraGe).  Records
@@ -95,7 +93,6 @@
         }                                                                     \
     } while (false)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -108,7 +105,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // Shared helpers
@@ -125,7 +121,6 @@ bool stg_cstr_eq(
 {
     return (*_a == *_b) && (*_a == '\0' ? true : stg_cstr_eq(_a + 1, _b + 1));
 }
-
 
 // ===========================================================================
 // Helper container-shaped types (each isolates a signal / siting branch)
@@ -183,8 +178,6 @@ struct no_signal
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
@@ -210,7 +203,6 @@ bool tests_static_storage_implies_constexpr_size();
 // - V.   Aggregate snapshot + variable-template companions -
 bool tests_container_storage_class();
 bool tests_storage_variable_templates();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -309,9 +301,7 @@ container_storage_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_

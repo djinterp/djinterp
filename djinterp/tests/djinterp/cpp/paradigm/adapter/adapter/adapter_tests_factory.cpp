@@ -78,7 +78,6 @@ namespace
     };
 }
 
-
 /*
 tests_make_object_adapter
   Verifies make_object_adapter (deduces a by_reference object_adapter).
@@ -267,7 +266,6 @@ bool tests_make_adapted_view()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

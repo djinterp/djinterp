@@ -31,6 +31,7 @@ D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_PREFIX) > 1,
 D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_SUFFIX) > 1,
                 "D_CFG_TEXT_TEMPLATE_SUFFIX must not be empty");
 
+
 //==============================================================================
 // 1.  FORWARD DECLARATIONS FOR INTERNAL HELPERS
 //==============================================================================
@@ -86,6 +87,7 @@ size_t
 d_internal_template_digit_count(
     size_t _value
 );
+
 
 //==============================================================================
 // 2.  TEMPLATE LIFECYCLE
@@ -334,6 +336,7 @@ d_text_template_clear(
     return;
 }
 
+
 //==============================================================================
 // 3.  MARKER CONFIGURATION
 //==============================================================================
@@ -444,6 +447,7 @@ d_text_template_get_suffix(
     return _template->marker.suffix;
 }
 
+
 //==============================================================================
 // 4.  NESTING DEPTH CONFIGURATION
 //==============================================================================
@@ -484,6 +488,7 @@ d_text_template_get_max_depth(
 
     return _template->max_nesting_depth;
 }
+
 
 //==============================================================================
 // 5.  INTERNAL: BINDING ARRAY CAPACITY MANAGEMENT
@@ -570,6 +575,7 @@ d_internal_template_ensure_capacity(
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
+
 //==============================================================================
 // 6.  INTERNAL: BINDING LOOKUP
 //==============================================================================
@@ -609,6 +615,7 @@ d_internal_template_find_binding(
 
     return -1;
 }
+
 
 //==============================================================================
 // 7.  BINDING MANAGEMENT
@@ -1215,6 +1222,7 @@ d_text_template_binding_count(
     return _template->binding_count;
 }
 
+
 //==============================================================================
 // 8.  INTERNAL: NUMBER FORMATTING HELPERS
 //==============================================================================
@@ -1322,6 +1330,7 @@ d_internal_template_format_padded(
 
     return;
 }
+
 
 //==============================================================================
 // 9.  INTERNAL: BINDING RESOLUTION
@@ -1919,6 +1928,7 @@ d_internal_template_resolve_value(
     return D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
 }
 
+
 //==============================================================================
 // 10. INTERNAL: INTERP CONTEXT BUILDER
 //==============================================================================
@@ -2019,6 +2029,7 @@ d_internal_template_build_interp_context(
 
     return D_TEXT_TEMPLATE_SUCCESS;
 }
+
 
 //==============================================================================
 // 11. RENDERING (TEMPLATE EXPANSION)
@@ -2221,6 +2232,7 @@ d_text_template_render_length(
 
     return D_TEXT_TEMPLATE_SUCCESS;
 }
+
 
 //==============================================================================
 // 12. KEY WRAPPING UTILITY
@@ -2438,6 +2450,7 @@ d_text_template_wrap_keys_alloc(
 
     return D_TEXT_TEMPLATE_SUCCESS;
 }
+
 
 //==============================================================================
 // 13. UTILITY FUNCTIONS

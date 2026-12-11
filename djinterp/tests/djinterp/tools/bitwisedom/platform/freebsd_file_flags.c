@@ -23,7 +23,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // the halves
 SAME(FBSD_UF_SETTABLE, UF_SETTABLE);
 SAME(FBSD_SF_SETTABLE, SF_SETTABLE);

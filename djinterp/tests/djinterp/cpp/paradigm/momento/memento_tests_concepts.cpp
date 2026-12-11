@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_memento_source_concept
   Verifies the memento_source concept.
@@ -130,7 +129,6 @@ bool tests_constrained_checkpoint()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

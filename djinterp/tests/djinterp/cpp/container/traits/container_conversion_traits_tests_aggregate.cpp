@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_conversion_class
 //   the five assembled members, over one pair per tier plus the two contrasting
 //   `none` shapes.
@@ -104,7 +103,6 @@ bool tests_conversion_class()
     return _ccv_ok;
 }
 
-
 // tests_conversion_variable_templates
 //   the `_v` companions agree with their `::value` / member counterparts.
 //   Gated on variable-template support exactly as the header emits them, so the
@@ -150,7 +148,6 @@ bool tests_conversion_variable_templates()
 
     return _ccv_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

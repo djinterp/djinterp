@@ -48,7 +48,6 @@ NS_DJINTERP
 
 namespace html {
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                HTML STRING TEMPLATE FACADE                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -71,7 +70,6 @@ public:
     using base_type::base_type;
 };
 
-
 // DHtmlStringTemplate
 //   class: thin facade over
 // `DMarkupStringTemplate<DHtmlEscapePolicy>`. Inherits every
@@ -88,7 +86,6 @@ public:
 
     using base_type::base_type;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                HTML-FLAVOURED ALIASES                                   ///
@@ -113,7 +110,6 @@ using DHtmlStringTemplateSyntaxSquare       =
 using DHtmlStringTemplateSyntaxPhp          =
     ::djinterp::DMarkupStringTemplateSyntaxPhp;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                FACTORY HELPERS                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -131,7 +127,6 @@ DHtmlStringTemplate make_html_string_template(
     return DHtmlStringTemplate(_source, _syntax_tag);
 }
 
-
 // make_shared_html_string_template
 //   function: factory that returns a shared_ptr-wrapped HTML
 // template, ready to be registered as a partial.
@@ -144,7 +139,6 @@ std::shared_ptr<DHtmlStringTemplate> make_shared_html_string_template(
 {
     return std::make_shared<DHtmlStringTemplate>(_source, _syntax_tag);
 }
-
 
 }   // namespace html
 NS_END  // djinterp

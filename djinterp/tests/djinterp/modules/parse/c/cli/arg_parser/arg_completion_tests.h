@@ -31,8 +31,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
 #include "../../tests_section.h"  // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 // 1.  SHELL NAMES
 bool
@@ -131,6 +131,5 @@ extern const struct dj_tests_section d_tests_arg_completion[];
 extern const size_t                 d_tests_arg_completion_count;
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMPLETION_TESTS_H

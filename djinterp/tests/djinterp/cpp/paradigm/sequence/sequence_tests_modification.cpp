@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_push_back_copy
   Verifies appending a copy.
@@ -316,7 +315,6 @@ bool tests_resize_zero()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
+
 static int failures = 0;
 
 struct result { struct d_lex_literal lit; int ok; int tokens; int code;

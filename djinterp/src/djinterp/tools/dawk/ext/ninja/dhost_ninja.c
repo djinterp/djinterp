@@ -33,7 +33,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -67,7 +66,6 @@ struct dj_internal_lines
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_index
   An argument's text, and an argument as an index from 1: a value below 1,
@@ -80,7 +78,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_index(
@@ -97,7 +94,6 @@ size_t d_internal_index(
 
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_copy_arg
@@ -121,7 +117,6 @@ char* d_internal_copy_arg(
 
     return copy;
 }
-
 
 /*
 d_internal_fail
@@ -151,7 +146,6 @@ bool d_internal_fail(
     return true;
 }
 
-
 /*
 d_internal_clear
   Clears the last failure, as each call but ninja_error() does first, so
@@ -169,7 +163,6 @@ void d_internal_clear(
     return;
 }
 
-
 /*
 d_internal_set_text, d_internal_set_input, d_internal_set_number
   Gives a string; text of a file, which compares as a number when it looks
@@ -185,7 +178,6 @@ bool d_internal_set_text(
                                   (_text) ? strlen(_text) : 0u);
 }
 
-
 static
 bool d_internal_set_input(
     struct dj_awk_value* _out,
@@ -195,7 +187,6 @@ bool d_internal_set_input(
 {
     return d_awk_value_set_input(_out, _text, _length);
 }
-
 
 static
 bool d_internal_set_number(
@@ -207,7 +198,6 @@ bool d_internal_set_number(
 
     return true;
 }
-
 
 /*
 d_internal_set_owned
@@ -234,7 +224,6 @@ bool d_internal_set_owned(
     return set;
 }
 
-
 /*
 d_internal_field
   A field's place among a table of names; `_count` for none.
@@ -259,7 +248,6 @@ size_t d_internal_field(
     return _count;
 }
 
-
 /*
 d_internal_unknown_field
   Gives "" for a field not known, ninja_error() saying so.
@@ -276,7 +264,6 @@ bool d_internal_unknown_field(
 
     return d_awk_value_set_string(_out, "", 0u);
 }
-
 
 /*
 d_internal_add_line
@@ -337,7 +324,6 @@ void d_internal_add_line(
     return;
 }
 
-
 /*
 d_internal_give_lines
   Gives the lines joined, and frees them.
@@ -367,7 +353,6 @@ bool d_internal_give_lines(
     return set;
 }
 
-
 /*
 d_internal_section
   A section by its name, or -1 for a name none has.
@@ -392,7 +377,6 @@ int d_internal_section(
 //==============================================================================
 // 3.  FILES
 //==============================================================================
-
 
 /*
 d_internal_file
@@ -419,7 +403,6 @@ struct dj_ninja_doc* d_internal_file(
 
     return _host->files[handle - 1u];
 }
-
 
 /*
 d_internal_add_file
@@ -457,7 +440,6 @@ bool d_internal_add_file(
     return d_internal_set_number(_out, (double)_host->file_count);
 }
 
-
 /*
 ninja_open(path), ninja_new(path[, text])
 */
@@ -491,7 +473,6 @@ bool d_internal_ninja_open(
 
     return d_internal_add_file(host, _out, doc);
 }
-
 
 static
 bool d_internal_ninja_new(
@@ -536,7 +517,6 @@ bool d_internal_ninja_new(
 
     return d_internal_add_file(host, _out, doc);
 }
-
 
 /*
 ninja_save(f[, path]), ninja_close(f), ninja_error()
@@ -583,7 +563,6 @@ bool d_internal_ninja_save(
                                  (saved == D_NINJA_SAVE_WRITTEN) ? 1.0 : 0.0);
 }
 
-
 static
 bool d_internal_ninja_close(
     void*                 _user,
@@ -617,7 +596,6 @@ bool d_internal_ninja_close(
     return d_internal_set_number(_out, 1.0);
 }
 
-
 static
 bool d_internal_ninja_error(
     void*                 _user,
@@ -637,7 +615,6 @@ bool d_internal_ninja_error(
 
     return d_internal_set_text(_out, host->error);
 }
-
 
 /*
 d_internal_file_fact
@@ -689,7 +666,6 @@ bool d_internal_file_fact(
     return d_internal_set_number(_out, (double)records->comment_count);
 }
 
-
 /*
 ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
 ninja_comments(f)
@@ -713,7 +689,6 @@ bool d_internal_ninja_path(
     return d_internal_file_fact(_user, _args[0], _out, 0);
 }
 
-
 static
 bool d_internal_ninja_text(
     void*                 _user,
@@ -732,7 +707,6 @@ bool d_internal_ninja_text(
 
     return d_internal_file_fact(_user, _args[0], _out, 1);
 }
-
 
 static
 bool d_internal_ninja_changes(
@@ -753,7 +727,6 @@ bool d_internal_ninja_changes(
     return d_internal_file_fact(_user, _args[0], _out, 2);
 }
 
-
 static
 bool d_internal_ninja_statements(
     void*                 _user,
@@ -772,7 +745,6 @@ bool d_internal_ninja_statements(
 
     return d_internal_file_fact(_user, _args[0], _out, 3);
 }
-
 
 static
 bool d_internal_ninja_comments(
@@ -797,7 +769,6 @@ bool d_internal_ninja_comments(
 //==============================================================================
 // 4.  STATEMENTS
 //==============================================================================
-
 
 /*
 d_internal_statement_at
@@ -839,7 +810,6 @@ const struct dj_ninja_statement* d_internal_statement_at(
     return &records->statements[n - 1u];
 }
 
-
 /*
 d_internal_unparsed
   A value unparsed, for the caller to free; "" for none.
@@ -868,7 +838,6 @@ char* d_internal_unparsed(
     return out;
 }
 
-
 /*
 d_internal_set_written
   Gives a value as written.
@@ -891,7 +860,6 @@ bool d_internal_set_written(
     return d_internal_set_input(_out, &_ninja->text[value->start],
                                 value->end - value->start);
 }
-
 
 /*
 d_internal_statement_field
@@ -963,7 +931,6 @@ bool d_internal_statement_field(
     return d_internal_unknown_field(_host, _out, _field);
 }
 
-
 /*
 ninja_statement(f, n, field)
 */
@@ -1004,7 +971,6 @@ bool d_internal_ninja_statement(
 
     return ok;
 }
-
 
 /*
 d_internal_names
@@ -1054,7 +1020,6 @@ bool d_internal_names(
 
     return found;
 }
-
 
 /*
 ninja_find(f, kind[, name[, after]])
@@ -1127,7 +1092,6 @@ bool d_internal_ninja_find(
 // 5.  PATHS AND BINDINGS
 //==============================================================================
 
-
 /*
 ninja_paths(f, n[, section])
 */
@@ -1182,7 +1146,6 @@ bool d_internal_ninja_paths(
 
     return d_internal_set_number(_out, (double)count);
 }
-
 
 /*
 ninja_path_at(f, n, k[, field])
@@ -1270,7 +1233,6 @@ bool d_internal_ninja_path_at(
     return ok;
 }
 
-
 /*
 ninja_bindings(f, n)
 */
@@ -1304,7 +1266,6 @@ bool d_internal_ninja_bindings(
 
     return d_internal_set_number(_out, (double)statement->binding_count);
 }
-
 
 /*
 ninja_binding(f, n, k[, field])
@@ -1389,7 +1350,6 @@ bool d_internal_ninja_binding(
     return ok;
 }
 
-
 /*
 ninja_find_binding(f, n, name)
 */
@@ -1452,7 +1412,6 @@ bool d_internal_ninja_find_binding(
 //==============================================================================
 // 6.  COMMENTS
 //==============================================================================
-
 
 /*
 ninja_comment(f, i, field)
@@ -1530,7 +1489,6 @@ bool d_internal_ninja_comment(
 // 7.  CHANGES
 //==============================================================================
 
-
 // d_internal_edit
 //   enum: the changes ninja_set_value ... ninja_remove make.
 enum dj_internal_edit
@@ -1547,7 +1505,6 @@ enum dj_internal_edit
     D_INTERNAL_REMOVE
 };
 
-
 /*
 d_internal_less_one
   An index from 1 as an index from 0; one that names nothing, 0 here, is
@@ -1562,7 +1519,6 @@ size_t d_internal_less_one(
 
     return (index > 0u) ? (index - 1u) : D_NINJA_NONE;
 }
-
 
 /*
 d_internal_insert_path
@@ -1587,7 +1543,6 @@ bool d_internal_insert_path(
                                    (enum dj_ninja_section)section,
                                    d_internal_less_one(_args[3]), _text);
 }
-
 
 /*
 d_internal_edit_doc
@@ -1650,7 +1605,6 @@ d_internal_edit_doc(
                                              : n);
 }
 
-
 /*
 d_internal_edit_arguments
   Which arguments hold a change's name and its text: 0 for none.
@@ -1670,7 +1624,6 @@ d_internal_edit_arguments(
 
     return;
 }
-
 
 /*
 d_internal_edit
@@ -1741,7 +1694,6 @@ d_internal_edit(
     return d_internal_set_number(_out, 1.0);
 }
 
-
 /*
 ninja_set_value, ninja_set_name, ninja_set_binding, ninja_remove_binding,
 ninja_set_path, ninja_insert_path, ninja_remove_path, ninja_insert,
@@ -1765,7 +1717,6 @@ bool d_internal_ninja_set_value(
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_VALUE);
 }
 
-
 static
 bool d_internal_ninja_set_name(
     void*                 _user,
@@ -1783,7 +1734,6 @@ bool d_internal_ninja_set_name(
 
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_NAME);
 }
-
 
 static
 bool d_internal_ninja_set_binding(
@@ -1804,7 +1754,6 @@ bool d_internal_ninja_set_binding(
                            D_INTERNAL_SET_BINDING);
 }
 
-
 static
 bool d_internal_ninja_remove_binding(
     void*                 _user,
@@ -1824,7 +1773,6 @@ bool d_internal_ninja_remove_binding(
                            D_INTERNAL_REMOVE_BINDING);
 }
 
-
 static
 bool d_internal_ninja_set_path(
     void*                 _user,
@@ -1842,7 +1790,6 @@ bool d_internal_ninja_set_path(
 
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_PATH);
 }
-
 
 static
 bool d_internal_ninja_insert_path(
@@ -1863,7 +1810,6 @@ bool d_internal_ninja_insert_path(
                            D_INTERNAL_INSERT_PATH);
 }
 
-
 static
 bool d_internal_ninja_remove_path(
     void*                 _user,
@@ -1883,7 +1829,6 @@ bool d_internal_ninja_remove_path(
                            D_INTERNAL_REMOVE_PATH);
 }
 
-
 static
 bool d_internal_ninja_insert(
     void*                 _user,
@@ -1902,7 +1847,6 @@ bool d_internal_ninja_insert(
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_INSERT);
 }
 
-
 static
 bool d_internal_ninja_replace(
     void*                 _user,
@@ -1920,7 +1864,6 @@ bool d_internal_ninja_replace(
 
     return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_REPLACE);
 }
-
 
 static
 bool d_internal_ninja_remove(
@@ -1944,7 +1887,6 @@ bool d_internal_ninja_remove(
 //==============================================================================
 // 8.  WRITING
 //==============================================================================
-
 
 /*
 ninja_escape(text[, how])
@@ -2001,7 +1943,6 @@ bool d_internal_ninja_escape(
     return set;
 }
 
-
 /*
 ninja_canonical(path[, win32]), ninja_shell_escape(path[, win32])
 */
@@ -2039,7 +1980,6 @@ bool d_internal_ninja_canonical(
 
     return set;
 }
-
 
 static
 bool d_internal_ninja_shell_escape(
@@ -2082,7 +2022,6 @@ bool d_internal_ninja_shell_escape(
 // 9.  BUILDS
 //==============================================================================
 
-
 /*
 d_internal_graph
   The build a handle names, or NULL, ninja_error() saying why.
@@ -2108,7 +2047,6 @@ struct dj_ninja_graph* d_internal_graph(
 
     return _host->graphs[handle - 1u];
 }
-
 
 /*
 ninja_load(path[, directory[, version]])
@@ -2185,7 +2123,6 @@ bool d_internal_ninja_load(
     return d_internal_set_number(_out, (double)host->graph_count);
 }
 
-
 /*
 ninja_unload(g)
 */
@@ -2222,7 +2159,6 @@ bool d_internal_ninja_unload(
     return d_internal_set_number(_out, 1.0);
 }
 
-
 /*
 d_internal_node_lines
   Nodes' paths, a line each.
@@ -2248,7 +2184,6 @@ bool d_internal_node_lines(
 
     return d_internal_give_lines(_host, _out, &lines);
 }
-
 
 /*
 d_internal_number_lines
@@ -2276,7 +2211,6 @@ bool d_internal_number_lines(
 
     return d_internal_give_lines(_host, _out, &lines);
 }
-
 
 /*
 ninja_edges(g), ninja_nodes(g)
@@ -2310,7 +2244,6 @@ bool d_internal_ninja_edges(
     return d_internal_set_number(_out, (double)d_ninja_edge_count(graph));
 }
 
-
 static
 bool d_internal_ninja_nodes(
     void*                 _user,
@@ -2339,7 +2272,6 @@ bool d_internal_ninja_nodes(
 
     return d_internal_set_number(_out, (double)d_ninja_node_count(graph));
 }
-
 
 /*
 d_internal_edge_at
@@ -2377,7 +2309,6 @@ size_t d_internal_edge_at(
 
     return e - 1u;
 }
-
 
 /*
 ninja_edge(g, e, field)
@@ -2466,7 +2397,6 @@ bool d_internal_ninja_edge(
     return ok;
 }
 
-
 /*
 ninja_edge_var(g, e, name[, raw])
 */
@@ -2511,7 +2441,6 @@ bool d_internal_ninja_edge_var(
 
     return d_internal_set_owned(host, _out, value, why);
 }
-
 
 /*
 ninja_node(g, n, field)
@@ -2588,7 +2517,6 @@ bool d_internal_ninja_node(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 ninja_find_node(g, path)
 */
@@ -2626,7 +2554,6 @@ bool d_internal_ninja_find_node(
                                  (node == D_NINJA_NONE) ? 0.0
                                                         : (double)(node + 1u));
 }
-
 
 /*
 d_internal_build_list
@@ -2686,7 +2613,6 @@ bool d_internal_build_list(
     return d_internal_give_lines(host, _out, &lines);
 }
 
-
 /*
 ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
 ninja_files(g), ninja_warnings(g)
@@ -2710,7 +2636,6 @@ bool d_internal_ninja_defaults(
     return d_internal_build_list(_user, _args[0], _out, 0);
 }
 
-
 static
 bool d_internal_ninja_roots(
     void*                 _user,
@@ -2729,7 +2654,6 @@ bool d_internal_ninja_roots(
 
     return d_internal_build_list(_user, _args[0], _out, 1);
 }
-
 
 static
 bool d_internal_ninja_rules(
@@ -2750,7 +2674,6 @@ bool d_internal_ninja_rules(
     return d_internal_build_list(_user, _args[0], _out, 2);
 }
 
-
 static
 bool d_internal_ninja_pools(
     void*                 _user,
@@ -2769,7 +2692,6 @@ bool d_internal_ninja_pools(
 
     return d_internal_build_list(_user, _args[0], _out, 3);
 }
-
 
 static
 bool d_internal_ninja_files(
@@ -2790,7 +2712,6 @@ bool d_internal_ninja_files(
     return d_internal_build_list(_user, _args[0], _out, 4);
 }
 
-
 static
 bool d_internal_ninja_warnings(
     void*                 _user,
@@ -2809,7 +2730,6 @@ bool d_internal_ninja_warnings(
 
     return d_internal_build_list(_user, _args[0], _out, 5);
 }
-
 
 /*
 d_internal_rule_named
@@ -2833,7 +2753,6 @@ size_t d_internal_rule_named(
 
     return D_NINJA_NONE;
 }
-
 
 /*
 d_internal_rule_names
@@ -2871,7 +2790,6 @@ bool d_internal_rule_names(
 
     return d_internal_give_lines(_host, _out, &lines);
 }
-
 
 /*
 ninja_rule(g, name[, binding])
@@ -2934,7 +2852,6 @@ bool d_internal_ninja_rule(
     return d_internal_set_owned(host, _out, value, "out of memory");
 }
 
-
 /*
 ninja_pool(g, name), ninja_variable(g, name)
 */
@@ -2977,7 +2894,6 @@ bool d_internal_ninja_pool(
     return d_internal_set_number(_out, (double)depth);
 }
 
-
 static
 bool d_internal_ninja_variable(
     void*                 _user,
@@ -3014,7 +2930,6 @@ bool d_internal_ninja_variable(
 //==============================================================================
 // 10. THE EXTENSION
 //==============================================================================
-
 
 /*
 d_internal_functions
@@ -3082,12 +2997,10 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-
 struct dj_host_ninja* d_host_ninja_new(void)
 {
     return calloc(1u, sizeof(struct dj_host_ninja));
 }
-
 
 void d_host_ninja_free(
     struct dj_host_ninja* _host
@@ -3117,7 +3030,6 @@ void d_host_ninja_free(
 
     return;
 }
-
 
 bool d_host_ninja_install(
     struct dj_host_ninja* _host,

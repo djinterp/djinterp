@@ -83,7 +83,6 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // 1.  LINK-PRESENCE DETECTION
 // ===========================================================================
@@ -269,7 +268,6 @@ struct has_node_payload
     inline constexpr bool has_node_payload_v= has_node_payload<Type>::value;
 #endif
 
-
 // ===========================================================================
 // 2.  NODE-SHAPE CLASSIFICATION
 // ===========================================================================
@@ -348,7 +346,6 @@ struct is_linked_list_node
         is_linked_list_node<Type>::value;
 #endif
 
-
 // ===========================================================================
 // 3.  SENTINEL DETECTION
 // ===========================================================================
@@ -412,7 +409,6 @@ struct has_any_sentinel
     inline constexpr bool has_any_sentinel_v =
         has_any_sentinel<Type>::value;
 #endif
-
 
 // ===========================================================================
 // 4.  LIST END-POINTER DETECTION
@@ -509,7 +505,6 @@ struct is_head_tail_list
         is_head_tail_list<Type>::value;
 #endif
 
-
 // ===========================================================================
 // 5.  TOPOLOGY DETECTION
 // ===========================================================================
@@ -537,7 +532,6 @@ struct is_circular_list
     inline constexpr bool is_circular_list_v =
         is_circular_list<Type>::value;
 #endif
-
 
 // ===========================================================================
 // 6.  OWNERSHIP DETECTION
@@ -577,7 +571,6 @@ struct is_owning_list
     inline constexpr bool is_owning_list_v =
         is_owning_list<Type>::value;
 #endif
-
 
 // ===========================================================================
 // 7.  COMPOSITE LIST CLASSIFICATION
@@ -718,7 +711,6 @@ struct is_linked_list
     inline constexpr bool is_linked_list_v =
         is_linked_list<Type>::value;
 #endif
-
 
 // ===========================================================================
 // 8.  linked_list_option ENUM
@@ -904,7 +896,6 @@ bool linked_list_option_axis_valid(
           <= 1u ) );
 }
 
-
 // ===========================================================================
 // 9.  AGGREGATE CLASSIFICATION STRUCT
 // ===========================================================================
@@ -944,7 +935,6 @@ struct DLinkedListClass
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using linked_list_class = DLinkedListClass<Type>;
-
 
 // ===========================================================================
 // 10.   SFINAE GUARDS
@@ -1006,7 +996,6 @@ struct enable_if_linked_list_node
 template<typename Type>
 using enable_if_linked_list_node_t =
     typename enable_if_linked_list_node<Type>::type;
-
 
 NS_END  // djinterp
 

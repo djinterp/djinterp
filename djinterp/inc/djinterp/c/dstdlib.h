@@ -64,7 +64,6 @@ D_EXTERN_C_BEGIN
 // A name is refused, as EINVAL, when it is NULL, empty, or holds an '=',
 // which no variable's name can.
 
-
 // 1.1    Reading a variable
 //------------------------------------------------------------------------------
 /**
@@ -140,8 +139,6 @@ d_unsetenv(
     const char* _name
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DSTDLIB_H

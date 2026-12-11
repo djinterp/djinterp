@@ -115,10 +115,8 @@ TABLE OF CONTENTS
     #include <compare>           // std::partial_ordering
 #endif
 
-
 NS_DJINTERP
 NS_MATH
-
 
 #if D_ENV_HAS_LONG_LONG
 D_LONG_LONG_DIAG_PUSH
@@ -135,7 +133,6 @@ class value;
 //==============================================================================
 // 1.  THE INLINE VALUE
 //==============================================================================
-
 
 // 1.1    value.h's operations, by type
 //------------------------------------------------------------------------------
@@ -757,7 +754,6 @@ private:
 //==============================================================================
 // 2.  THE VALUE
 //==============================================================================
-
 
 // 2.1    value
 //------------------------------------------------------------------------------
@@ -1459,7 +1455,6 @@ private:
 // traits, and the type each makes with the other and with the arithmetic
 // types. The concept number is number_traits.hpp's; both classes satisfy it.
 
-
 // 3.1    The square root
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -1961,9 +1956,7 @@ struct common_number<Other, value>
     : internal::value_common_number<value, Other>
 {};
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_VALUE_HPP

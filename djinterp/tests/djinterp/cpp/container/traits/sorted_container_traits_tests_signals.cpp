@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Sortedness signals
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // comparator alias, a pair of interval bounds, or an explicit opt-in constant.
 // The first two only NAME what they look for; the third READS it, which is the
 // difference that decides how each behaves at its edges.
-
 
 /*
 tests_has_key_compare_helper
@@ -381,7 +379,6 @@ bool tests_signals_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_index_sequence
 bool tests_index_sequence()
 {
@@ -46,7 +45,6 @@ bool tests_index_sequence()
     return ok;
 }
 
-
 // tests_make_index_sequence
 bool tests_make_index_sequence()
 {
@@ -65,7 +63,6 @@ bool tests_make_index_sequence()
 
     return ok;
 }
-
 
 // tests_apply_impl_direct
 bool tests_apply_impl_direct()
@@ -91,7 +88,6 @@ bool tests_apply_impl_direct()
 
     return ok;
 }
-
 
 // tests_apply_tuple_arities
 bool tests_apply_tuple_arities()
@@ -134,7 +130,6 @@ bool tests_apply_tuple_arities()
     return ok;
 }
 
-
 // tests_apply_tuple_values
 bool tests_apply_tuple_values()
 {
@@ -169,7 +164,6 @@ bool tests_apply_tuple_values()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

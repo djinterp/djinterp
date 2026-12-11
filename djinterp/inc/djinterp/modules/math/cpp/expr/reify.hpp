@@ -116,7 +116,6 @@ TABLE OF CONTENTS
 #include "./operator.hpp"               // expr_op, expr_op_kind
 #include "./term.hpp"                   // expr_term and its constructors
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -139,7 +138,6 @@ NS_INTERNAL
     {
         static const bool value = false;
     };
-
 
 // 1.1    Numbers
 //------------------------------------------------------------------------------
@@ -240,7 +238,6 @@ NS_INTERNAL
             return expr_application(expr_op_kind::vector, elements);
         }
     };
-
 
 // 1.2    Operators
 //------------------------------------------------------------------------------
@@ -363,7 +360,6 @@ NS_INTERNAL
         : expr_reify_kind<expr_op_kind::eq> {};
     template<> struct expr_reify_op<rel_ne>
         : expr_reify_kind<expr_op_kind::ne> {};
-
 
 // 1.3    Nodes
 //------------------------------------------------------------------------------
@@ -757,12 +753,9 @@ reify(
         internal::expr_reify_names(given, given + (1 + sizeof...(Rest))));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_REIFY_HPP

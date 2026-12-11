@@ -31,7 +31,6 @@ namespace
     void obs_bump(int _x) { g_obs_sum += _x; }
 }
 
-
 /*
 tests_observer_default_state
   Verifies a default-constructed observer.
@@ -337,7 +336,6 @@ bool tests_observer_multi_arg()
 
     return (sum == 19);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

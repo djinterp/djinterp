@@ -71,8 +71,6 @@ public:
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_BAD_ARRAY_NEW_LENGTH_HPP

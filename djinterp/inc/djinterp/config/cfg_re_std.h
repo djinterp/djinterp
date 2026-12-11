@@ -75,5 +75,4 @@
     #endif  // RE_STD_CFG_TESTING
 #endif
 
-
 #endif  // DJINTERP_CONFIG_CFG_RE_STD_H

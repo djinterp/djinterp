@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // 1.1    Positions and forms
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -148,7 +147,6 @@ TABLE OF CONTENTS
 // D_PARSE_EXPR_ASSOC_CHAIN
 //   constant: a run such as `a < b <= c` is collected as a chain.
 #define D_PARSE_EXPR_ASSOC_CHAIN        4u
-
 
 // 1.2    Flags
 //------------------------------------------------------------------------------
@@ -214,7 +212,6 @@ TABLE OF CONTENTS
 //   constant: the token never begins a juxtaposed operand.
 #define D_PARSE_EXPR_ROLE_NO_JUXTAPOSE  0x0008u
 
-
 // 1.3    Limits
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -237,7 +234,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Operators
 //------------------------------------------------------------------------------
@@ -290,7 +286,6 @@ struct dj_parse_expr_op
     struct dj_parse_expr_mixfix mixfix;
 };
 
-
 // 2.2    Roles
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -334,7 +329,6 @@ struct dj_parse_expr_role
     dj_parse_expr_custom_fn custom;
     void*                   custom_ctx;
 };
-
 
 // 2.3    The signature
 //------------------------------------------------------------------------------
@@ -385,7 +379,6 @@ struct dj_parse_expr_signature
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -630,6 +623,5 @@ d_parse_expr_find_roles(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_SIGNATURE_H

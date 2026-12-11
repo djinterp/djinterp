@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // render a brace template through a resolver into a fresh string
@@ -40,7 +39,6 @@ std::string render_brace(
     return _out;
 }
 
-
 // a literal-only template is emitted verbatim
 bool test_engine_literal_only()
 {
@@ -49,7 +47,6 @@ bool test_engine_literal_only()
 
     return true;
 }
-
 
 // a hit's value replaces the placeholder
 bool test_engine_hit()
@@ -60,7 +57,6 @@ bool test_engine_hit()
     return true;
 }
 
-
 // a miss leaves the raw placeholder untouched (what makes partial well-defined)
 bool test_engine_miss_passthrough()
 {
@@ -69,7 +65,6 @@ bool test_engine_miss_passthrough()
 
     return true;
 }
-
 
 // literals and hits interleave correctly
 bool test_engine_mixed()
@@ -81,7 +76,6 @@ bool test_engine_mixed()
     return true;
 }
 
-
 // a partial render fills known keys and passes the rest through
 bool test_engine_partial()
 {
@@ -91,7 +85,6 @@ bool test_engine_partial()
     return true;
 }
 
-
 // escapes collapse to their literal brace on the way through
 bool test_engine_escapes()
 {
@@ -100,7 +93,6 @@ bool test_engine_escapes()
 
     return true;
 }
-
 
 // the engine dispatches literal() for literals AND misses, value() for hits
 bool test_engine_dispatch()
@@ -122,7 +114,6 @@ bool test_engine_dispatch()
     return true;
 }
 
-
 // the engine is scanner-agnostic: a sigil scanner drives it identically
 bool test_engine_sigil()
 {
@@ -137,7 +128,6 @@ bool test_engine_sigil()
 
     return true;
 }
-
 
 // a replay scanner over a scanned cache renders identically
 bool test_engine_replay()
@@ -158,7 +148,6 @@ bool test_engine_replay()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec engine_block()
 {
@@ -182,7 +171,6 @@ dt::DBlockSpec engine_block()
     return dt::DBlockSpec{ "engine", "the fold engine (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

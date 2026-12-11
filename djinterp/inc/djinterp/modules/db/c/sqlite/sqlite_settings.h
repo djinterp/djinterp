@@ -59,7 +59,6 @@ D_EXTERN_C_BEGIN
 // 1.  VALUES
 //==============================================================================
 
-
 // 1.1    Enumerated settings
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -92,7 +91,6 @@ enum dj_sqlite_synchronous
 //==============================================================================
 // 2.  CONNECTION SETTINGS
 //==============================================================================
-
 
 // 2.1    Foreign keys
 //------------------------------------------------------------------------------
@@ -146,7 +144,6 @@ int d_sqlite_get_busy_timeout(
 // SQLITE_OK, the SQLite result code of a failure (SQLITE_ERROR for a schema
 // that is not attached), or SQLITE_MISUSE for a NULL argument, an empty
 // schema or a value outside its enumeration. A get writes only on success.
-
 
 // 3.1    Journal mode
 //------------------------------------------------------------------------------
@@ -212,7 +209,6 @@ int d_sqlite_get_application_id(
 // 4.  ANY PRAGMA
 //==============================================================================
 
-
 // 4.1    Setting and getting
 //------------------------------------------------------------------------------
 /**
@@ -255,8 +251,6 @@ int d_sqlite_get_pragma(
     char**          _value
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_SETTINGS_H

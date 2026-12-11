@@ -64,6 +64,7 @@
 #include <cstring>  // std::strlen
 #include <limits>   // std::numeric_limits
 
+
 // the wide integer's boxes come from the test, which counts them: its two
 // knobs, set before value_wide.h is first included
 void* d_tests_allocate(std::size_t _size);
@@ -73,7 +74,6 @@ void  d_tests_give_back(void* _box);
 // djinterp
 // a boxed kind
 #include "../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
-
 
 namespace
 {
@@ -129,7 +129,6 @@ d_tests_give_back(
 
     return;
 }
-
 
 namespace
 {
@@ -195,7 +194,6 @@ namespace
         return ( (_x.kind() == _kind) &&
                  (_x.compare(_want) == D_MATH_VALUE_EQUAL) );
     }
-
 
     //==========================================================================
     // 2.  TYPES
@@ -484,7 +482,6 @@ namespace
     };
 }  // namespace
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -674,7 +671,6 @@ struct number_traits<t_quat>
 
 NS_END  // math
 NS_END  // djinterp
-
 
 namespace
 {
@@ -925,7 +921,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 4.  NUMBER_TRAITS OF THE VALUE CLASSES
     //==========================================================================
@@ -1088,7 +1083,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 5.  COMMON NUMBER
@@ -1261,7 +1255,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 6.  LINEAR ALGEBRA OVER A VALUE
@@ -1563,7 +1556,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 7.  LINEAR ALGEBRA OVER THE TEST'S OWN RATIONAL
     //==========================================================================
@@ -1705,7 +1697,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 8.  CONSTANT EVALUATION
@@ -1858,7 +1849,6 @@ namespace
         return;
     }
 }  // namespace
-
 
 int
 main()

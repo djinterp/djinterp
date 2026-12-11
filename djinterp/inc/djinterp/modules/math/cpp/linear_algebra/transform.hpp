@@ -111,7 +111,6 @@ TABLE OF CONTENTS
     #include <array>               // std::array
 #endif
 
-
 NS_DJINTERP
 NS_MATH
 namespace linalg
@@ -121,7 +120,6 @@ namespace linalg
 //==============================================================================
 // 1.  SCALING
 //==============================================================================
-
 
 // scaling_2d
 //   function: a 2x2 non-uniform scaling matrix.
@@ -174,7 +172,6 @@ scaling_3d(Type _s) D_NOEXCEPT
 // only. The cosine and sine are the C library's at run time at every level
 // and constant expressions from C++20, in the element type for float,
 // double and long double and through double for any other.
-
 
 NS_INTERNAL
 
@@ -297,7 +294,6 @@ rotation_axis(
 // 3.  HOMOGENEOUS EMBEDDING
 //==============================================================================
 
-
 // homogeneous
 //   function: an N x N linear transform as an (N+1) x (N+1) homogeneous
 // transform with zero translation.
@@ -386,7 +382,6 @@ translation_3d(
 //==============================================================================
 // 4.  HOMOGENEOUS COORDINATES
 //==============================================================================
-
 
 // to_homogeneous
 //   function: an N-vector lifted to its (N+1)-dimensional homogeneous form
@@ -494,7 +489,6 @@ transform_direction(
 // From C++11, where std::array exists; to_array is a constant expression
 // from C++11, by pack expansion into an aggregate initialization.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 NS_INTERNAL
 
@@ -536,10 +530,8 @@ to_vector(const std::array<Type, N>& _a) noexcept
 }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_TRANSFORM_HPP

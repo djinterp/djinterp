@@ -26,7 +26,6 @@
  * MODULE-LEVEL TEST RUNNERS
  *****************************************************************************/
 
-
 bool d_tests_djinterp_run_index_macros(
     struct dj_test_suite* _suite
 )
@@ -35,11 +34,9 @@ bool d_tests_djinterp_run_index_macros(
     return d_tests_djinterp_index_macros_all(_suite);
 }
 
-
 /******************************************************************************
  * CATEGORY-LEVEL TEST RUNNERS
  *****************************************************************************/
-
 
 bool d_tests_djinterp_run_all_macros(
     struct dj_test_suite* _suite
@@ -49,7 +46,6 @@ bool d_tests_djinterp_run_all_macros(
 
     return true;
 }
-
 
 /******************************************************************************
  * MASTER TEST RUNNER
@@ -64,9 +60,6 @@ bool d_tests_djinterp_run_all(
     return true;
 }
 
-
 /******************************************************************************
  * UTILITY FUNCTIONS
  *****************************************************************************/
-
-

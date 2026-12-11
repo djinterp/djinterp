@@ -50,7 +50,6 @@
                                                         // run_module
 #endif
 
-
 // D_TT_CHECK
 //   macro: evaluates a boolean condition inside a DTestTimer test. on failure
 //   it
@@ -72,7 +71,6 @@
     }                                                                   \
     while (0)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -81,10 +79,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + check-macro support: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // -----------------------------------------------------------------
 // deterministic clock + timer-under-test instantiation
@@ -150,7 +146,6 @@ struct test_clock
 // whole suite shares a single instantiation with deterministic timing.
 using tt = test::DTestTimer<test_clock, DMsec>;
 
-
 // -----------------------------------------------------------------
 // the suite's events
 // -----------------------------------------------------------------
@@ -174,9 +169,7 @@ void reset_clock() D_NOEXCEPT
     return;
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // -----------------------------------------------------------------
 // test declarations
@@ -222,7 +215,6 @@ bool tests_test_timer_elapsed_ms();
 bool tests_test_timer_event_span();
 
 bool tests_test_timer_event_unbind();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -329,9 +321,7 @@ dt::DModuleSpec timer_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_TIMER_TESTS_

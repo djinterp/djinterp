@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -161,11 +160,8 @@ bit_cast(
 
 #endif  // RE_STD_HAS_BUILTIN_BIT_CAST
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BIT_BIT_CAST_HPP

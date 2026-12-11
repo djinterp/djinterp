@@ -68,7 +68,6 @@ extern "C" {
 // The callback a source supplies, the callback that releases it, and the
 // descriptor an interpreter holds.
 
-
 // 1.1    Hook types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -104,10 +103,8 @@ struct dj_awk_source
     dj_awk_fn_release_source release;      // releases `user`; may be NULL
 };
 
-
 #ifdef __cplusplus
 }
 #endif
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DSOURCE_H

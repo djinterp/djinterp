@@ -30,14 +30,13 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 // std
 //   permitted: fundamental types only.
 // std
 #include <cstddef>
-
 
 namespace re_std
 {
@@ -49,8 +48,6 @@ namespace re_std
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_CSTDDEF_NULLPTR_T_HPP

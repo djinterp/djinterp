@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tag_basic
   has_constexpr_container_tag - the opt-in `is_constexpr_container` member.
@@ -467,7 +466,6 @@ bool tests_signal_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

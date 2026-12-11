@@ -79,10 +79,8 @@ public:
     typedef basic_const_iterator<iterator_t<View> >        iterator;
     typedef sentinel_t<View>                               sentinel;
 
-
 private:
     View   m_base;
-
 
 public:
     // -------- ctors --------
@@ -98,14 +96,12 @@ public:
         : m_base(static_cast<View&&>(_base))
     {}
 
-
     // -------- base accessor --------
     RE_STD_CONSTEXPR View
     base() const
     {
         return m_base;
     }
-
 
     // -------- begin / end --------
     //   function: begin() wraps the underlying begin in a
@@ -136,7 +132,6 @@ public:
     {
         return re_std::end(m_base);
     }
-
 
     // -------- size --------
     RE_STD_CONSTEXPR_CPP14
@@ -196,11 +191,8 @@ namespace views
 #endif
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_AS_CONST_VIEW_HPP

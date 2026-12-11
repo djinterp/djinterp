@@ -57,7 +57,6 @@
 #include "../../modules/math/cpp/coordinate/coordinate.hpp"  // cylindrical, spherical
 #include "./types.hpp"               // DCoordinateSystem, DScalar
 
-
 NS_DJINTERP
 NS_UI
 
@@ -94,7 +93,6 @@ public:
     DCoordinateSystem system() const noexcept = 0;
 };
 
-
 // DCartesianMapper
 //   class: the identity bridge; coordinates are already Cartesian.
 class DCartesianMapper final : public DCoordinateMapper
@@ -125,7 +123,6 @@ public:
         return DCoordinateSystem::cartesian;
     }
 };
-
 
 // DPolarMapper
 //   class: bridges (rho, phi, z) through the maths cylindrical system.
@@ -160,7 +157,6 @@ public:
     }
 };
 
-
 // DSphericalMapper
 //   class: bridges (r, theta, phi) through the maths spherical system.
 class DSphericalMapper final : public DCoordinateMapper
@@ -193,7 +189,6 @@ public:
         return DCoordinateSystem::spherical;
     }
 };
-
 
 /**
  * @brief Makes the mapper for a coordinate system chosen at run time.
@@ -228,6 +223,5 @@ NS_END  // ui
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_TOOLS_UI_COORDINATE_MAPPER_HPP

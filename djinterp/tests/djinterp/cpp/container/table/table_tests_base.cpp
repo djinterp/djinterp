@@ -64,7 +64,6 @@ struct tb_shape_only
 
 }  // namespace
 
-
 /*
 tests_table_base_row_view
   basic_row_view: the rank-1 subtable T[r]

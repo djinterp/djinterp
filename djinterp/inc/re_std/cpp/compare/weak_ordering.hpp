@@ -50,9 +50,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "./literal_zero_helper.hpp"
@@ -114,7 +112,6 @@ private:
     //   +1: greater
     _value_type m_value;
 
-
     // private ctor — instances are produced only via the three
     // static const members.
     RE_STD_CONSTEXPR
@@ -125,14 +122,12 @@ private:
         : m_value(_v)
     {}
 
-
 public:
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
     static const weak_ordering less;
     static const weak_ordering equivalent;
     static const weak_ordering greater;
 #endif  // below C++17 they are inherited; see weak_ordering_values
-
 
     // ---------------------------------------------------------------
     // Conversion to partial_ordering (the weaker category)
@@ -149,7 +144,6 @@ public:
              : (m_value == 0) ? partial_ordering::equivalent
                               : partial_ordering::greater;
     }
-
 
     // ---------------------------------------------------------------
     // Comparison vs literal 0
@@ -266,7 +260,6 @@ public:
     }
 };
 
-
 // the values: inline constexpr from C++17, so usable in constant
 // expressions; below it, static members of weak_ordering_values, which a
 // header may define at any tier
@@ -289,11 +282,8 @@ const weak_ordering
 internal::weak_ordering_values<Unused>::greater = weak_ordering(1);
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_WEAK_ORDERING_HPP

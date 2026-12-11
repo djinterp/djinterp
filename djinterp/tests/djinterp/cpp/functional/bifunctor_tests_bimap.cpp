@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                bimap OVER std::pair                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -123,7 +122,6 @@ bool tests_bimap_pair_result_type()
         std::pair<std::string, double> >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                bimap OVER DKvPair                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -174,7 +172,6 @@ bool tests_bimap_kv_result_type()
         ::djinterp::DKvPair<std::string, double> >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                bimap OVER THE CUSTOM two<A,B>                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -208,7 +205,6 @@ bool tests_bimap_custom_type_change()
     return ( (r.a == "2") &&
              (r.b == 3.0) );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -279,7 +275,6 @@ dt::DBlockSpec bifunctor_bimap_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

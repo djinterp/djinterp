@@ -99,7 +99,6 @@ bool d_tests_dstring_new(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_new_with_capacity
 ******************************************************************************/
@@ -253,7 +252,6 @@ bool d_tests_dstring_new_with_capacity(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_new_from_cstr
@@ -410,7 +408,6 @@ bool d_tests_dstring_new_from_cstr(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_new_from_cstr_n
 ******************************************************************************/
@@ -540,7 +537,6 @@ bool d_tests_dstring_new_from_cstr_n(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_new_from_buffer
@@ -681,7 +677,6 @@ bool d_tests_dstring_new_from_buffer(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_new_copy
@@ -824,7 +819,6 @@ bool d_tests_dstring_new_copy(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_new_fill
@@ -970,7 +964,6 @@ bool d_tests_dstring_new_fill(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_new_formatted
 ******************************************************************************/
@@ -1111,7 +1104,6 @@ bool d_tests_dstring_new_formatted(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_free
 ******************************************************************************/
@@ -1206,7 +1198,6 @@ bool d_tests_dstring_free(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_free_contents
 ******************************************************************************/
@@ -1285,7 +1276,6 @@ bool d_tests_dstring_free_contents(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_creation_all

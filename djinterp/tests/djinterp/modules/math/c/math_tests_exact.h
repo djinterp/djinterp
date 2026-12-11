@@ -1007,5 +1007,4 @@ d_tests_exact_cmp_real(
     return (order < 0) ? -1 : ((order > 0) ? 1 : 0);
 }
 
-
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_EXACT_H

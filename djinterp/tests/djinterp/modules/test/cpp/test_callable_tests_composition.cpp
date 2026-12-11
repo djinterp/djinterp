@@ -25,9 +25,9 @@
 // djinterp
 #include "test_callable_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_compose_and_truth_table
 //   compose_and yields (existing AND clause) across all four operand pairs.
@@ -349,7 +349,6 @@ bool tests_compose_survives_reallocation()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

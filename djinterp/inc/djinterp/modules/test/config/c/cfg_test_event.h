@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 // 1.  USER KNOBS
 //==============================================================================
 
-
 // D_CFG_TEST_EVENT_ID_TYPE
 //   knob: type of dj_test_event_id. Must be an unsigned integral type.
 //   The default is uint64_t, and that is a deliberate change. The type was
@@ -121,7 +120,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if ( D_CFG_NORM(D_CFG_TEST_EVENT_MAX_LISTENERS) < 1 )
     #error "D_CFG_TEST_EVENT_MAX_LISTENERS must be at least 1"
 #endif
@@ -136,10 +134,8 @@ TABLE OF CONTENTS
 // knob would hide, and with the check gone the preset has no opinion about
 // this module.
 
-
 // D_INTERNAL_TEST_EVENT_MAX_LISTENERS
 //   internal: D_CFG_TEST_EVENT_MAX_LISTENERS, passed through after validation.
 #define D_INTERNAL_TEST_EVENT_MAX_LISTENERS D_CFG_TEST_EVENT_MAX_LISTENERS
-
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_EVENT_H

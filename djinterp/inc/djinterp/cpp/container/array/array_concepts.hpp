@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // ===========================================================================
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_DJINTERP
 
 // ===========================================================================
@@ -124,7 +123,6 @@ concept std_array_like = is_std_array_v<clean_t<Type>>;
 template<typename Type>
 concept static_extent_array =
     has_static_extent_v<clean_t<Type>>;
-
 
 // ===========================================================================
 // III. Capacity Model Concepts
@@ -162,7 +160,6 @@ concept classified_array =
     ( capacity_model_of_v<clean_t<Type>> !=
       DCapacityModel::none );
 
-
 // ===========================================================================
 // IV.  Contiguity Concepts
 // ===========================================================================
@@ -179,7 +176,6 @@ template<typename Type>
 concept non_contiguous_array =
     ( array_like<Type>                                                    &&
       !contiguous_array<Type> );
-
 
 // ===========================================================================
 // V.   Circular Buffer Concepts
@@ -203,7 +199,6 @@ template<typename Type>
 concept pop_front_array =
     has_pop_front_method_v<clean_t<Type>>;
 
-
 // ===========================================================================
 // VI.  Chunked Array Concepts
 // ===========================================================================
@@ -219,7 +214,6 @@ concept chunked_array =
 template<typename Type>
 concept chunk_addressable_array =
     has_chunk_at_method_v<clean_t<Type>>;
-
 
 // ===========================================================================
 // VII. Element Concepts
@@ -256,7 +250,6 @@ template<typename Type>
 concept trivially_relocatable_array =
     is_trivially_relocatable_array_v<clean_t<Type>>;
 
-
 // ===========================================================================
 // VIII. Shift and Rotation Concepts
 // ===========================================================================
@@ -285,7 +278,6 @@ concept shift_right_array =
 template<typename Type>
 concept rotatable_array =
     has_rotate_method_v<clean_t<Type>>;
-
 
 // ===========================================================================
 // IX.  Growth Policy Concepts
@@ -328,7 +320,6 @@ concept growth_factor_array =
     ( has_growth_factor_field_v<clean_t<Type>>                    ||
       has_growth_factor_method_v<clean_t<Type>> );
 
-
 // ===========================================================================
 // X.   Lifetime Concepts
 // ===========================================================================
@@ -353,7 +344,6 @@ template<typename Type>
 concept mutable_array =
     is_mutable_array_v<Type>;
 
-
 // ===========================================================================
 // XI.  Iterability Concepts
 // ===========================================================================
@@ -369,7 +359,6 @@ concept iterable_array =
 template<typename Type>
 concept non_iterable_array =
     is_non_iterable_array_v<clean_t<Type>>;
-
 
 // ===========================================================================
 // XII. Strategy Concepts
@@ -410,9 +399,7 @@ concept generic_strategy_array =
     ( array_strategy_v<clean_t<Type>> ==
       DArrayOperationsStrategy::generic );
 
-
 NS_END  // djinterp
-
 
 #endif  // C++20 + concepts
 

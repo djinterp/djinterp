@@ -64,14 +64,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  CONNECTIONS
 //==============================================================================
-
 
 // 1.1    Options
 //------------------------------------------------------------------------------
@@ -354,11 +352,8 @@ int d_mongodb_last_insert_id(
     char**                   _id
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
 
-
 #endif  // defined(INT64_MAX)
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_CONNECTION_H

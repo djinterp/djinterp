@@ -53,6 +53,7 @@ copies it - a requirement that rejects perfectly good callables.
 #include "./invoke.hpp"
 #include "./func_storage.hpp"
 
+
 namespace re_std
 {
 
@@ -61,7 +62,6 @@ namespace re_std
 // specialisations are valid, so a non-signature argument is a clear error.
 template<typename Signature>
 class move_only_function;
-
 
 // move_only_function<Result(Args...)>
 //   class: target invoked as the target&.

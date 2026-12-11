@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_trait_has_subscribe
   Verifies pubsub_has_subscribe detects subscribe(topic, handler).
@@ -228,7 +227,6 @@ bool tests_concept_handler_for()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

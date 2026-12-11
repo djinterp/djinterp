@@ -37,7 +37,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include "re_std/cpp/type_traits/enable_if.hpp"
     #include "re_std/cpp/type_traits/is_convertible.hpp"
@@ -94,7 +93,6 @@ struct default_delete
         delete _p;
     }
 };
-
 
 // =============================================================================
 // default_delete<T[]>  -  array specialisation
@@ -157,7 +155,6 @@ struct default_delete<T[]>
 
     #endif
 };
-
 
 }  // re_std
 #endif  // RE_STD_MEMORY_DEFAULT_DELETE_HPP

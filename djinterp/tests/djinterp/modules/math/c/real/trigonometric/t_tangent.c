@@ -62,7 +62,6 @@
 // tests
 #include "../../math_tests_random.h"  // d_tests_seed, d_tests_below ...
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation (an x87's, at a 32-bit target)
 static float       (*volatile g_tanf)(float)              = tanf;

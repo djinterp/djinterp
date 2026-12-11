@@ -161,6 +161,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t, int32_t, uint64_t
 
+
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
 // a source that allocates includes arena.h itself.
@@ -173,7 +174,6 @@ struct dj_arena;
 //==============================================================================
 // 1.  OPTIONS
 //==============================================================================
-
 
 // 1.1    Constants
 //------------------------------------------------------------------------------
@@ -269,7 +269,6 @@ struct dj_arena;
 //   constant: the terminal for the end of the input - always terminal 0.
 #define D_PARSEGEN_LR_END               0u
 
-
 // 1.2    The example hook
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -281,7 +280,6 @@ struct dj_arena;
 typedef const char* (*dj_parsegen_example_fn)(void*       _ctx,
                                               uint32_t    _terminal,
                                               const char* _name);
-
 
 // 1.3    dj_parsegen_lr_options
 //------------------------------------------------------------------------------
@@ -308,7 +306,6 @@ struct dj_parsegen_lr_options
 //==============================================================================
 // 2.  THE TABLES
 //==============================================================================
-
 
 // 2.1    Entries
 //------------------------------------------------------------------------------
@@ -374,7 +371,6 @@ struct dj_parsegen_item
 //   flag: the symbol is a capture's helper.
 #define D_PARSEGEN_SYMBOL_CAPTURE       0x04u
 
-
 // 2.2    Conflicts
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -396,7 +392,6 @@ struct dj_parsegen_conflict
     uint32_t declared;
     uint32_t own;
 };
-
 
 // 2.3    dj_parsegen_tables
 //------------------------------------------------------------------------------
@@ -458,7 +453,6 @@ struct dj_parsegen_tables
 // byte to its terminal.
 #define D_PARSEGEN_TABLES_BYTES         0x0001u
 
-
 // 2.4    Diagnostic codes
 //------------------------------------------------------------------------------
 // 2.4.1
@@ -497,7 +491,6 @@ enum dj_parsegen_family_diag
 // 3.  COUNTEREXAMPLES
 //==============================================================================
 
-
 // 3.1    dj_parsegen_derivation
 //------------------------------------------------------------------------------
 // dj_parsegen_derivation
@@ -512,7 +505,6 @@ struct dj_parsegen_derivation
     uint32_t first_child;
     uint32_t child_count;
 };
-
 
 // 3.2    dj_parsegen_counterexample
 //------------------------------------------------------------------------------
@@ -538,7 +530,6 @@ struct dj_parsegen_counterexample
 //==============================================================================
 // 4.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -864,7 +855,6 @@ struct dj_parsegen_stage
 d_parsegen_lr_stage(void);
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

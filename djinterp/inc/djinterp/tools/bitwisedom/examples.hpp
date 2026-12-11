@@ -97,7 +97,6 @@ make_example(
 
 }  // namespace bitwisedom
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_EXAMPLES_HPP

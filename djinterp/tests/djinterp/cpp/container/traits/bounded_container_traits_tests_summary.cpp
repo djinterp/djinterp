@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_capacity_bound_enumerators
   The capacity_bound enum itself.
@@ -313,7 +312,6 @@ bool tests_capacity_bound_of_value_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

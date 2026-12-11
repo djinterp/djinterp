@@ -82,7 +82,6 @@ NS_DJINTERP
 // 1.  OWNERSHIP BASES
 //==============================================================================
 
-
 // two tiny bases that state, once, what a type's copy/move story is - so the
 // sync types stop hand-writing four deleted/defaulted members apiece. Both
 // have protected special members, so they are usable only as a base.
@@ -163,7 +162,6 @@ protected:
 //==============================================================================
 // 2.  SPIN BACKOFF
 //==============================================================================
-
 
 // the module has spin loops in several places (the C spinlock, the hazard
 // scan, RCU) and none of them backed off - they either burned the core or
@@ -256,7 +254,6 @@ private:
 //==============================================================================
 // 3.  SCOPE GUARD
 //==============================================================================
-
 
 // the general form of "release in the destructor" that the lock / hazard /
 // epoch guards each special-case. Use it for ad hoc cleanup - unregister a
@@ -353,10 +350,8 @@ make_scope_guard(
     return DScopeGuard<Fn>(std::move(_fn));
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_COMMON_HPP

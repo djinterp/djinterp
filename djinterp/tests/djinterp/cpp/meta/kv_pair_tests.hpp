@@ -67,7 +67,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -77,7 +76,6 @@ NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY.
 namespace dt = ::djinterp::test;
-
 
 // kv_pair_check
 //   function: routes one D_KV_CHECK evaluation.  Prints the failing expression
@@ -114,7 +112,6 @@ bool kv_pair_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -125,7 +122,6 @@ bool kv_pair_check(
 //   alias: the common DKvPair<int, int>, so a body reads ii(1, 2) rather than
 // restating the type each time.
 using ii = DKvPair<int, int>;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.2   MOVE-OBSERVING VALUE                                  ///
@@ -160,7 +156,6 @@ struct tracked
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // I.   CONSTRUCTION   (kv_pair_tests_construction.cpp)
@@ -182,7 +177,6 @@ bool tests_comparison_with_string_keys();
 // III. CONTRACT     (kv_pair_tests_contract.cpp)
 bool tests_contract_is_kv_pair();
 bool tests_contract_members_are_the_contracts();
-
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -296,9 +290,7 @@ dt::DModuleSpec kv_pair_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_KV_PAIR_TESTS_

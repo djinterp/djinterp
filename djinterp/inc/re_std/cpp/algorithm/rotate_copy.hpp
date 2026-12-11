@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -79,8 +78,6 @@ rotate_copy(
     return _d_first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_ROTATE_COPY_HPP

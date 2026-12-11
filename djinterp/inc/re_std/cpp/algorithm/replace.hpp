@@ -36,7 +36,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -67,8 +66,6 @@ replace(
     }
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_REPLACE_HPP

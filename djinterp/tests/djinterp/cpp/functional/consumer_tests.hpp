@@ -113,7 +113,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -150,8 +149,6 @@ void run_unit_test(
 //   macro: one check of a converted body, its text the message.
 #define D_CONSUMER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED HELPER CALLABLES & PROBES                     ///
@@ -300,8 +297,6 @@ public:
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SECTION FUNCTION DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -317,7 +312,6 @@ bool consumer_tests_flow();
 bool consumer_tests_branching();
 bool consumer_tests_erasure();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE WIRING                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -331,7 +325,6 @@ bool consumer_tests_erasure();
 // consumer_module_run_all
 //   function: schedules every consumer.hpp test section against the
 // runner engine in document order.
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -418,9 +411,7 @@ consumer_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_CONSUMER_

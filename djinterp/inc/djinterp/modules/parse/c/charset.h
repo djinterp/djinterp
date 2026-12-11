@@ -74,7 +74,6 @@ TABLE OF CONTENTS
 // 1.  THE SET
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -86,7 +85,6 @@ TABLE OF CONTENTS
 // D_PARSE_CHARSET_VALUES
 //   constant: how many distinct values the set can hold.
 #define D_PARSE_CHARSET_VALUES      256u
-
 
 // 1.2    The type
 //------------------------------------------------------------------------------
@@ -104,7 +102,6 @@ struct dj_parse_charset
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -341,6 +338,5 @@ d_parse_charset_render(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CHARSET_H

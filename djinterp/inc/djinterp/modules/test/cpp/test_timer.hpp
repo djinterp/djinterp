@@ -110,7 +110,6 @@ public:
     }
 };
 
-
 NS_END  // test
 NS_END  // djinterp
 

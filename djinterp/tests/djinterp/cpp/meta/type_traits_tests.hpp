@@ -51,7 +51,6 @@
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
 #define DJINTERP_TEST_TYPE_TRAITS_TESTS_ 1
 
-
 // std
 #include <cstdio>
 #include <array>
@@ -105,7 +104,6 @@ void record_assertion(
 
     return;
 }
-
 
 // record_assertion (with detail)
 //   function: the five-argument form the bodies also used: the detail and
@@ -168,7 +166,6 @@ void run_unit_test(
 //   macro: one check of a converted body, its text the message.
 #define D_TYPE_TRAITS_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
-
 
 // =========================================================================
 // I.   SHARED HELPER TYPES
@@ -328,9 +325,7 @@ enum unscoped_enum_t
 
 }  // namespace type_traits_test_types
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // =========================================================================
 // III. PER-SECTION WORKER DECLARATIONS  (defined in the .cpp files)
@@ -356,7 +351,6 @@ bool type_traits_tests_arity();
 bool type_traits_tests_template();
 bool type_traits_tests_tuple();
 
-
 // =========================================================================
 // IV.  MODULE SPEC  (the data view the spec-based runner consumes)
 // =========================================================================
@@ -367,7 +361,6 @@ bool type_traits_tests_tuple();
 // the section .cpp files, built without DTEST_SPEC_MODE, define the
 // workers.
 #ifdef DTEST_SPEC_MODE
-
 
 // type_traits_spec
 //   provider: the whole type_traits suite as one DModuleSpec - a single
@@ -459,12 +452,9 @@ dt::DModuleSpec type_traits_spec()
     return _module;
 }
 
-
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_TYPE_TRAITS_TESTS_

@@ -86,7 +86,6 @@ NS_MATH
 // 1.  THE SPHERICAL COORDINATE SYSTEM
 //==============================================================================
 
-
 // 1.1    spherical
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -349,7 +348,6 @@ D_CONSTEXPR_VAR std::size_t spherical<ValueType>::PHI;
 // 2.  TYPE ALIASES
 //==============================================================================
 
-
 // spherical_f, spherical_d, spherical_ld
 //   type: the spherical system in float, double and long double.
 typedef spherical<float>       spherical_f;
@@ -363,9 +361,7 @@ template<typename ValueType = double>
 using spherical_point = typename spherical<ValueType>::point_type;
 #endif
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COORDINATE_SPHERICAL_HPP

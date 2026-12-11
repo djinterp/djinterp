@@ -213,7 +213,6 @@ D_EXTERN_C_BEGIN
 // is gone. It renamed one macro to another and put the answer in a third
 // file; nothing read it except this typedef.
 
-
 // dj_test_event_id
 //   type: a lightweight numeric identifier for a lifecycle event.
 //
@@ -245,7 +244,6 @@ D_STATIC_ASSERT( ( (sizeof(dj_test_event_id) == 1) ||
 //   independent of everything below it. A module that wants to record what
 // happened to a node needs this and none of the alphabet; a module that
 // dispatches needs the alphabet and none of this.
-
 
 // dj_test_event
 //   struct: what happened, in what state, with an optional message. Plain
@@ -325,7 +323,6 @@ struct dj_test_event
 // waiting to happen; one table both faces read ends it, and the parity test
 // holds it.
 
-
 // dj_test_event_kind
 //   enum: the built-in lifecycle summands; a user tag takes a kind at or above
 // D_TEST_EVENT_KIND_COUNT.
@@ -396,7 +393,6 @@ enum dj_test_event_kind
 //==============================================================================
 // 4.  PAYLOAD
 //==============================================================================
-
 
 // dj_test_event_payload
 //   struct: a fired event: its kind, and a pointer to its arguments.
@@ -492,7 +488,6 @@ struct dj_test_event_payload
 // against std::tuple_size<payload_type>. d_test_event_arity is the runtime half
 // of the same claim, and the two are tied in the .c.
 
-
 // D_TEST_EVENT_ARITY_SESSION_START
 //   constant: the arity of D_TEST_EVENT_SESSION_START: none.
 #define D_TEST_EVENT_ARITY_SESSION_START  0
@@ -553,7 +548,6 @@ struct dj_test_event_payload
 //==============================================================================
 // 6.  DISPATCH
 //==============================================================================
-
 
 // 6.1    The verdict set
 //------------------------------------------------------------------------------
@@ -630,7 +624,6 @@ D_STATIC_ASSERT(D_TEST_VERDICT_CONSUME == 1,
 // law that can be recorded.
 #define D_TEST_VERDICT_COMBINE(_acc, _next)                                    \
     (D_TEST_VERDICT_CONSUMED(_acc) ? (int)D_TEST_VERDICT_CONSUME : (int)(_next))
-
 
 // 6.2    Listeners and the table
 //------------------------------------------------------------------------------
@@ -727,7 +720,6 @@ enum dj_test_dispatch_result
 // asserted for order only, since where the padding lands is a data-model
 // property and nothing here reads it.
 
-
 //   the record. Its offsets are asserted against the id type, not against
 // size_t. The assertion read `>= sizeof(size_t)` while the field was size_t;
 // with the type configurable that form fails on a correct 32-bit-id build
@@ -763,7 +755,6 @@ D_STATIC_ASSERT(offsetof(struct dj_test_dispatch, count) >
 //==============================================================================
 // 8.  OPERATIONS
 //==============================================================================
-
 
 // 8.1    The record
 //------------------------------------------------------------------------------
@@ -808,7 +799,6 @@ d_test_event_make(
     const void*      _context
 );
 
-
 // 8.2    The alphabet
 //------------------------------------------------------------------------------
 //   kind_name returns the summand's name from test_event_names.h, the one its
@@ -850,7 +840,6 @@ int
 d_test_event_kind_is_builtin(
     int32_t _kind
 );
-
 
 // 8.3    Payload construction
 //------------------------------------------------------------------------------
@@ -914,7 +903,6 @@ d_test_event_payload_make(
     enum dj_test_event_kind _kind,
     const void*             _context
 );
-
 
 // 8.4    Dispatch
 //------------------------------------------------------------------------------
@@ -1010,8 +998,6 @@ d_test_dispatch_result_name(
     enum dj_test_dispatch_result _r
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_EVENT_H

@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_has_match_result_type_positive
   A type exposing the pattern protocol's extraction-face result is detected.
@@ -43,7 +42,6 @@ bool tests_has_match_result_type_positive()
 
     return ok;
 }
-
 
 /*
 tests_has_match_result_type_negative
@@ -66,7 +64,6 @@ bool tests_has_match_result_type_negative()
     return ok;
 }
 
-
 /*
 tests_has_match_result_type_cvref
   The generated detector strips cv-qualifiers and references before looking.
@@ -86,7 +83,6 @@ bool tests_has_match_result_type_cvref()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_positive
@@ -109,7 +105,6 @@ bool tests_has_find_method_positive()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_scan_protocol
@@ -150,7 +145,6 @@ bool tests_has_find_method_scan_protocol()
     return ok;
 }
 
-
 /*
 tests_has_find_method_negative
   Types that do not carry the shape are rejected, cleanly.
@@ -171,7 +165,6 @@ bool tests_has_find_method_negative()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_return_conversion
@@ -201,7 +194,6 @@ bool tests_has_find_method_return_conversion()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_const_lvalue
@@ -233,7 +225,6 @@ bool tests_has_find_method_const_lvalue()
     return ok;
 }
 
-
 /*
 tests_has_find_method_parameter_binding
   The probe passes lvalues - a const Input&, a size_t&, and a Result& - so any
@@ -251,7 +242,6 @@ bool tests_has_find_method_parameter_binding()
 
     return ok;
 }
-
 
 /*
 tests_has_find_method_cvref
@@ -277,7 +267,6 @@ bool tests_has_find_method_cvref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

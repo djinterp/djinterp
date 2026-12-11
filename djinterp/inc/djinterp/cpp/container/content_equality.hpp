@@ -512,7 +512,6 @@ bool content_equal(
                 native_content_level_of<clean_t<Right>>::value)>{});
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

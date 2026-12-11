@@ -116,10 +116,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  REBUILDING AN OPTION
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -153,7 +153,6 @@ NS_INTERNAL
     using option_args_as_tuple_t =
         typename option_args_as_tuple<Opt>::type;
 
-
     // 1.1.3
     // rebuild_option_from_tuple
     //   trait: rebuilds option<Key, args...> from a std::tuple
@@ -180,7 +179,6 @@ NS_INTERNAL
     {
         using type = option<Key, Args...>;
     };
-
 
     // 1.1.6
     // replace_or_append_arg
@@ -236,7 +234,6 @@ NS_INTERNAL
             Tail...>::type;
     };
 
-
     // 1.1.7
     // option_swap_arg
     //   trait: produce a new option<Key, ...> with the same args as
@@ -286,7 +283,6 @@ NS_END  // internal
 // 2.  MERGING ARGUMENTS
 //==============================================================================
 
-
 // NOTE: `merge_actual_only` was removed here.  It belonged to the
 // obsolete `actual<>` value-merge feature: it depended on the
 // `is_actual` / `option_actual_tag_t<>` / `option_has_actual_v<>`
@@ -297,7 +293,6 @@ NS_END  // internal
 // The generic swap helpers in section I (option_swap_arg,
 // replace_or_append_arg, rebuild_option_from_tuple) are left in place
 // but are now unused; remove them too if a full cleanup is desired.
-
 
 // 2.1    Merging arguments
 //------------------------------------------------------------------------------
@@ -370,7 +365,6 @@ struct merge_args_union<option<Key>, option<Key>>
 // 3.  LAZY DELTA SELECTION
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 3.1    Lazy delta selection
@@ -402,7 +396,6 @@ NS_INTERNAL
         using type = dropped;
     };
 
-
     // 3.1.3
     // append_if_kept
     //   trait: appends Type to a std::tuple<...> unless Type is the
@@ -431,7 +424,6 @@ NS_END  // internal
 //==============================================================================
 // 4.  THE OVERRIDE ENGINE
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -505,7 +497,6 @@ NS_INTERNAL
             Policy, B, next_acc, Tail...>::type;
     };
 
-
     // 4.1.5
     // override_walk_b_extras
     //   trait: walk B's options, emit on_delta_only for keys NOT
@@ -549,7 +540,6 @@ NS_INTERNAL
             Policy, A, next_acc, Tail...>::type;
     };
 
-
     // 4.1.7
     // tuple_to_option_set
     //   trait: lift a std::tuple<options...> back into option_set<...>.
@@ -566,7 +556,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // 4.1.9
 // option_set_override
@@ -657,7 +646,6 @@ using option_set_override_t =
 // 5.  READY-MADE POLICIES
 //==============================================================================
 
-
 // the paradigm's primitives, given names that read well at call sites in
 // the option vocabulary
 
@@ -695,7 +683,6 @@ using DOverrideFilter = DDropUnmatchedBase;
 // first-match semantics.
 using DArgUnionDelta =
     DWithOnBoth<DKeepDelta, merge_args_union>;
-
 
 NS_END  // djinterp
 

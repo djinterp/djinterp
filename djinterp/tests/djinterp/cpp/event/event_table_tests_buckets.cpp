@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_entries_for_missing_null
 bool tests_entries_for_missing_null()
 {
@@ -41,7 +40,6 @@ bool tests_entries_for_missing_null()
 
     return ok;
 }
-
 
 // tests_entries_for_present_contents
 bool tests_entries_for_present_contents()
@@ -79,7 +77,6 @@ bool tests_entries_for_present_contents()
     return ok;
 }
 
-
 // tests_has_entries_for
 bool tests_has_entries_for()
 {
@@ -102,7 +99,6 @@ bool tests_has_entries_for()
 
     return ok;
 }
-
 
 // tests_count_for
 bool tests_count_for()
@@ -128,7 +124,6 @@ bool tests_count_for()
 
     return ok;
 }
-
 
 // tests_type_key_count
 bool tests_type_key_count()
@@ -156,7 +151,6 @@ bool tests_type_key_count()
 
     return ok;
 }
-
 
 // tests_for_each_entry
 bool tests_for_each_entry()
@@ -192,7 +186,6 @@ bool tests_for_each_entry()
     return ok;
 }
 
-
 // tests_for_each_entry_for
 bool tests_for_each_entry_for()
 {
@@ -219,7 +212,6 @@ bool tests_for_each_entry_for()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

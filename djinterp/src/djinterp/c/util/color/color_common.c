@@ -15,8 +15,8 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_common.h"  // corresponding header
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 float
 d_color_max3(

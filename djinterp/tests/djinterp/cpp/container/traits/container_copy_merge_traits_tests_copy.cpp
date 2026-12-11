@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  Copy
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // true_type recording a guarantee the spec supplies, detected from nothing.
 // The tests keep the two apart, since reading the second as if it were the
 // first is the mistake its shape invites.
-
 
 /*
 tests_is_copyable_container
@@ -314,7 +312,6 @@ bool tests_copy_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -191,7 +191,6 @@ bool d_tests_env_arch_type_constants(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * ENDIANNESS CONSTANTS TESTS
 ******************************************************************************/
@@ -256,7 +255,6 @@ bool d_tests_env_arch_endian_constants(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * ARCHITECTURE DETECTION TESTS
@@ -628,7 +626,6 @@ bool d_tests_env_arch_detection_all(
     return true;
 }
 
-
 /******************************************************************************
 * ARCHITECTURE FAMILY MACROS TESTS
 ******************************************************************************/
@@ -758,7 +755,6 @@ bool d_tests_env_arch_family_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * BIT WIDTH MACROS TESTS
@@ -907,7 +903,6 @@ bool d_tests_env_arch_bitwidth_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * ENDIANNESS MACROS TESTS
@@ -1077,7 +1072,6 @@ bool d_tests_env_arch_utility_macros_all(
 
     return true;
 }
-
 
 /******************************************************************************
 * ARCHITECTURE CONSISTENCY TESTS
@@ -1284,7 +1278,6 @@ bool d_tests_env_arch_consistency_check(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE AGGREGATOR

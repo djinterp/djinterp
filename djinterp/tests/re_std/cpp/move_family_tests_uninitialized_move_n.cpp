@@ -67,7 +67,6 @@ namespace
     int throw_probe_n::throw_at = -1;
 }
 
-
 /*
 tests_uninitialized_move_n_basic
   Verifies the sized move-construct and its returned iterator pair.
@@ -171,7 +170,6 @@ tests_uninitialized_move_n_exception_safety()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

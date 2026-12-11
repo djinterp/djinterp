@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 //   The release process changes the five parts and the string together;
 // scripts/ci/check_version.py fails a build where they disagree.
 
-
 // 1.1    Its parts
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -94,7 +93,6 @@ TABLE OF CONTENTS
 // can tell the two apart.
 #define D_VERSION_IS_RELEASE   1
 
-
 // 1.2    Its forms
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -121,6 +119,5 @@ TABLE OF CONTENTS
     ( (D_VERSION_NUMBER) >= ( ((major) * 1000000L) +                           \
                               ((minor) * 1000L)    +                           \
                               (patch) ) )
-
 
 #endif  // DJINTERP_C_DVERSION_H

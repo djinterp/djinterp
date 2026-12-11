@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_heap_sort_traits_values
 bool tests_heap_sort_traits_values()
 {
@@ -38,7 +37,6 @@ bool tests_heap_sort_traits_values()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

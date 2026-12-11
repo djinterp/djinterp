@@ -33,7 +33,6 @@
                                                      // UINT32_MAX, UINT64_MAX,
                                                      // UINT64_C
 
-
 // imap.h restates env_imap.h's backend identifiers rather than include the
 // detection layer; these make the identity a checked fact, not a comment
 D_STATIC_ASSERT(D_IMAP_BACKEND_NONE == D_ENV_IMAP_BACKEND_NONE,

@@ -158,7 +158,6 @@ TABLE OF CONTENTS
 // 1.  LAYOUT
 //==============================================================================
 
-
 // 1.1    Kinds and errors
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -385,7 +384,6 @@ d_internal_math_value_blank(
 
     return result;
 }
-
 
 // 2.1    None, errors and booleans
 //------------------------------------------------------------------------------
@@ -658,7 +656,6 @@ d_math_boxed_unhold(
 //==============================================================================
 // 3.  QUERIES AND CONVERSIONS
 //==============================================================================
-
 
 // 3.1    d_math_value_is_number, d_math_value_is_exact
 //------------------------------------------------------------------------------
@@ -948,7 +945,6 @@ d_math_value_to_rational(
 // A result's flags are its operands', and D_MATH_VALUE_FLAG_INEXACT where an
 // exact result did not fit. Floating-point arithmetic is one operation per
 // statement, rounded to its type as it is assigned.
-
 
 // 4.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1541,7 +1537,6 @@ d_math_value_div(
 // 5.  COMPARISON
 //==============================================================================
 
-
 // 5.1    Internal helpers
 //------------------------------------------------------------------------------
 
@@ -1799,6 +1794,5 @@ d_math_value_eq(
 {
     return (d_math_value_cmp(_a, _b) == D_MATH_VALUE_EQUAL);
 }
-
 
 #endif  // DJINTERP_C_MATH_NUMBER_VALUE_H

@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_evaluate_applies_transformer
   Verifies ev applies a source-transformer to a source and returns the sink.
@@ -498,7 +497,6 @@ bool tests_algebra_is_constexpr()
 
     return (sink == 42);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

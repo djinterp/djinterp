@@ -690,10 +690,14 @@ they are included.</p>
 one line whenever doing so is readable. Additional comment lines may be
 used when they improve readability. When a summary continues onto
 another line, align the continuation with the first summary when
-practical.</p>
+practical. A summary continues between its items, never inside one: a
+summary that is one phrase stays whole on the include's line.</p>
 <p>Align trailing include comments vertically within an include group
-whenever practical. There should be at least two spaces between the end
-of the include directive and the beginning of its trailing
+whenever practical: wherever one column keeps every line of the group
+within 80 characters. An include that the group's column would push past
+80 takes its comment two spaces after its own path, and the group's other
+comments keep their column. There should be at least two spaces between
+the end of the include directive and the beginning of its trailing
 <code>//</code> comment whenever possible.</p>
 <p>An include of <code>djinterp.h</code> or <code>djinterp.hpp</code>,
 regardless of its relative path, must use the exact summary
@@ -1251,11 +1255,12 @@ after the closing
 <code>//==============================================================================</code>
 line, with no empty line before the description. Omit the description
 when it would merely repeat the section name.</p>
-<p>Use <strong>two empty lines</strong> after the section-description
+<p>Use <strong>one empty line</strong> after the section-description
 block before the first subsection. When a section has no description,
-use two empty lines after the closing
+use one empty line after the closing
 <code>//==============================================================================</code>
-delimiter before its first subsection.</p>
+delimiter before its first subsection. The two empty lines a section
+takes come before its opening delimiter, never after its closing one.</p>
 <h4 id="subsection-delineation">Subsection Delineation</h4>
 <p>Subsection names use their complete hierarchical number with no
 trailing period, followed by a line of hyphens. Use at least two spaces
@@ -2173,9 +2178,13 @@ require</p></li>
 files</p></li>
 <li><p>After the last <code>#include</code>, use exactly two empty lines
 before the first function comment.</p></li>
-<li><p>No other location in a <code>.cpp</code> file should contain two
-consecutive empty lines. Elsewhere, use at most one empty line between
-logical units.</p></li>
+<li><p>Two consecutive empty lines appear in three places only, in every
+file: the two empty <code>*</code> lines before the banner's
+<code>path:</code> line, the two after the last <code>#include</code>,
+and the two before a section's opening
+<code>//==============================================================================</code>
+delimiter. Everywhere else, use at most one empty line between logical
+units, before <code>NS_END</code> and a namespace's close as well.</p></li>
 </ul>
 <h2 id="definition-comments">Definition Comments</h2>
 <p>All C++ definitions (types, traits, classes, concepts, structs, etc.)

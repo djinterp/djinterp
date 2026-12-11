@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_container_shape
 //   a value_type AND a const-callable size().
 bool tests_is_container_shape()
@@ -52,7 +51,6 @@ bool tests_is_container_shape()
     return _hc_ok;
 }
 
-
 // tests_has_node_summand
 //   a node_type that is ITSELF container-shaped (the strong tell).
 bool tests_has_node_summand()
@@ -75,7 +73,6 @@ bool tests_has_node_summand()
     return _hc_ok;
 }
 
-
 // tests_has_structure_category
 //   detects an opt-in structure_category alias, whatever kind it carries.
 bool tests_has_structure_category()
@@ -94,7 +91,6 @@ bool tests_has_structure_category()
 
     return _hc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

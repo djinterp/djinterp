@@ -183,7 +183,6 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
-
 namespace
 {
     using djinterp::math::closed_interval;
@@ -633,7 +632,6 @@ namespace
     }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 }  // namespace
-
 
 int main()
 {

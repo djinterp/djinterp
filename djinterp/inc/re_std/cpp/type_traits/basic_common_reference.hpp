@@ -61,13 +61,11 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 namespace re_std
 {
-
 
     // basic_common_reference
     //   trait: customization-point primary template for common_reference.
@@ -81,9 +79,7 @@ namespace re_std
     struct basic_common_reference
     {};
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

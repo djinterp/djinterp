@@ -27,7 +27,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                std::pair Env INSTANCE                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -115,7 +114,6 @@ bool tests_pair_direct_extend_result_type()
             std::declval< DCoFocusShow >())),
         std::pair<std::string, std::string> >::value;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                DKvPair Env INSTANCE                                      ///
@@ -212,7 +210,6 @@ bool tests_kv_extend_key_only_equality()
              (mapped.key == 5) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -277,7 +274,6 @@ dt::DBlockSpec comonad_instances_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

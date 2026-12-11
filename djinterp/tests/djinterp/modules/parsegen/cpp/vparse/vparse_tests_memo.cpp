@@ -446,7 +446,6 @@ bool agrees_with_trace(
 
 }  // anonymous namespace
 
-
 /*
 tests_memo_layout
   Where a program's rules are, and what memoizing some of them changes.

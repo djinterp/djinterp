@@ -439,6 +439,5 @@ bool tests_the_tag_predicate_rejects_non_tags()
     return rejected;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

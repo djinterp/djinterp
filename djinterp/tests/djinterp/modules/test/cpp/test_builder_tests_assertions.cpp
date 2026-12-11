@@ -21,9 +21,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_assert_value_true_false
 //   a bare boolean value drives the leaf's verdict directly.
@@ -183,7 +183,6 @@ bool tests_assert_pending_without_clause()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

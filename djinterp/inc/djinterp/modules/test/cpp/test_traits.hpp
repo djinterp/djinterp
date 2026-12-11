@@ -161,7 +161,6 @@ TABLE OF CONTENTS
     #define NS_FIXTURES D_NAMESPACE(D_KEYWORD_FIXTURES)
 #endif  // NS_FIXTURES
 
-
 NS_DJINTERP
 NS_TEST
 
@@ -198,7 +197,6 @@ NS_TEST
 // alias template, so a probe of a private member would be detected there
 // (the fixture DPrivateMembers). In a partial specialization's argument
 // every compiler checks it. The probe is still the expression's decltype.
-
 
 // 1.1    D_TEST_TYPE_PROBE
 //------------------------------------------------------------------------------
@@ -372,7 +370,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 // X?), detected_t<P, T...> (the result type, or `nonesuch`) and
 // detected_or_t<D, P, T...> (the result type, or D). What follows is only
 // what those cannot say.
-
 
 // 2.1    is_nothrow_probe
 //------------------------------------------------------------------------------
@@ -554,7 +551,6 @@ is_valid(
 // derive from it.  A trait that hard-errors on the fourth of five types
 // therefore breaks the build here instead of hiding behind the third.
 
-
 // 3.1    count_true
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -690,7 +686,6 @@ struct holds_for_none
 // suite thinks to write and then break at the first use site that leans on
 // the contract.  is_bool_trait is that missing test.
 
-
 // 4.1    is_bool_trait
 //------------------------------------------------------------------------------
 // is_bool_trait
@@ -821,7 +816,6 @@ struct trait_is_well_formed
 // the one fact worth reporting: WHICH form broke.  DCvrefReport keeps the
 // cells, so a failing suite says "const volatile Type" instead of "cvref:
 // FAIL".
-
 
 // 5.1    The cells
 //------------------------------------------------------------------------------
@@ -1054,7 +1048,6 @@ struct trait_ignores_cvref
 //   The fixtures declare, and mostly do not define, their members: a trait
 // only ever names them in unevaluated operands, which does not odr-use them,
 // so there is nothing to link.
-
 
 // 6.1    Class types
 //------------------------------------------------------------------------------
@@ -1512,7 +1505,6 @@ NS_END  // fixtures
 // 7.  PINS IN THE BUILD
 //==============================================================================
 
-
 // 7.1    D_TEST_STATIC
 //------------------------------------------------------------------------------
 // D_TEST_STATIC
@@ -1546,7 +1538,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 // overload and the concept-constrained overload begin to disagree about the
 // same type, and nothing in the build says so. The two checks below are the
 // ones that say so.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -1649,7 +1640,6 @@ D_ENV_PP_VARIADIC_QUIET_END
     {};
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_END  // test
 NS_END  // djinterp

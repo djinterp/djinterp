@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_DESC
 
-
 class DLanguage;
 
 NS_INTERNAL
@@ -478,9 +477,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_LANGUAGE_HPP

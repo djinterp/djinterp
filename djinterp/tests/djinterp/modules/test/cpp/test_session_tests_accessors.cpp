@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_session_tree_accessor_mutable_and_const
   Verifies both overloads of tree() expose the one owned tree.
@@ -144,7 +143,6 @@ bool tests_session_save_load_are_noops()
              (s.passed().value()  == 7)    &&
              (s.tree().size()     == 2) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -326,7 +326,6 @@ template<typename Key,
          bool     UniqueKeys = true>
 using fixed_kv_registry = DFixedKvRegistry<Key, Value, KeyCompare, UniqueKeys>;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

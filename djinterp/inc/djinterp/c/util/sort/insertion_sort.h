@@ -83,7 +83,6 @@ D_EXTERN_C_BEGIN
 // 1.  SORTING
 //==============================================================================
 
-
 /**
  * @brief Sorts the range in place by placing each element into the ordered
  *        prefix behind it.
@@ -106,8 +105,6 @@ d_insertion_sort(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_INSERTION_SORT_H

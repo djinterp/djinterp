@@ -120,10 +120,8 @@ public:
     typedef iter_const_reference_t<I>                      reference;
     typedef void                                            pointer;
 
-
 private:
     I  m_it;
-
 
 public:
     // -------- ctors --------
@@ -139,14 +137,12 @@ public:
         : m_it(_it)
     {}
 
-
     // -------- base accessor --------
     RE_STD_CONSTEXPR I const&
     base() const RE_STD_NOEXCEPT
     {
         return m_it;
     }
-
 
     // -------- deref --------
     //   function: routes the underlying deref through the const
@@ -157,7 +153,6 @@ public:
     {
         return static_cast<reference>(*m_it);
     }
-
 
     // -------- forward / bidirectional ops --------
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
@@ -189,7 +184,6 @@ public:
         --m_it;
         return tmp;
     }
-
 
     // -------- random-access ops --------
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
@@ -253,7 +247,6 @@ public:
         return static_cast<reference>(m_it[_n]);
     }
 
-
     // -------- comparisons --------
     RE_STD_CONSTEXPR bool
     operator==(basic_const_iterator const& _r) const { return m_it == _r.m_it; }
@@ -272,7 +265,6 @@ public:
 
     RE_STD_CONSTEXPR bool
     operator>=(basic_const_iterator const& _r) const { return m_it >= _r.m_it; }
-
 
     // -------- cross-comparison with the underlying iterator --------
     //   function: lets basic_const_iterator compare against the
@@ -306,11 +298,8 @@ public:
     }
 };
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_ITERATOR_BASIC_CONST_ITERATOR_HPP

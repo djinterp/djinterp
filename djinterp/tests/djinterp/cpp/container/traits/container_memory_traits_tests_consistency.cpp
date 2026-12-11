@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_memory_consistent
 //   the discipline<->siting bridge across all three holding clauses and the one
 //   contradiction.
@@ -59,7 +58,6 @@ bool tests_container_memory_consistent()
 
     return _cm_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

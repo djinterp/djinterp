@@ -55,10 +55,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 bool tests_atomic_size_concurrent_increment()
 {
@@ -88,7 +86,6 @@ bool tests_atomic_size_concurrent_increment()
 
     return true;
 }
-
 
 bool tests_atomic_size_concurrent_inc_dec()
 {
@@ -120,7 +117,6 @@ bool tests_atomic_size_concurrent_inc_dec()
     return true;
 }
 
-
 bool tests_atomic_version_concurrent_bump()
 {
     const int kThreads = 8;
@@ -146,7 +142,6 @@ bool tests_atomic_version_concurrent_bump()
 
     return true;
 }
-
 
 bool tests_atomic_size_concurrent_cas()
 {
@@ -183,7 +178,6 @@ bool tests_atomic_size_concurrent_cas()
     return true;
 }
 
-
 bool tests_atomic_flag_guard_concurrent_churn()
 {
     std::atomic_flag flag = ATOMIC_FLAG_INIT;
@@ -215,7 +209,6 @@ bool tests_atomic_flag_guard_concurrent_churn()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

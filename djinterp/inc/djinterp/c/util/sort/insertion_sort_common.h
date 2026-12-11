@@ -94,7 +94,6 @@ D_EXTERN_C_BEGIN
 // 1.  PROPERTIES
 //==============================================================================
 
-
 // D_INSERTION_SORT_IS_STABLE
 //   macro: 1 - placement stops at the first element the candidate does not
 // strictly precede, so equivalent elements keep their input order.
@@ -120,7 +119,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  PLACEMENT
 //==============================================================================
-
 
 /**
  * @brief Places the element at `_index` into the ordered run [`_lower`,
@@ -171,8 +169,6 @@ d_insertion_pass(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_INSERTION_SORT_COMMON_H

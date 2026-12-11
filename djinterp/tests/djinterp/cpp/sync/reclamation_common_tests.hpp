@@ -90,11 +90,9 @@ II.   TEST DECLARATIONS
 //   reclamation_common.hpp includes the core itself, so it may stand first.
 #include "../../../../inc/djinterp/cpp/sync/reclamation_common.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "reclamation_common_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -178,7 +176,6 @@ struct reclaim_log
     }
 };
 
-
 // b.   the two scheme predicates, as the real call sites spell them
 //////////////////////////////////////////
 
@@ -228,7 +225,6 @@ struct pointer_is_unprotected
         return true;
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -334,9 +330,7 @@ bool tests_published_store_is_noexcept();
 
 bool tests_published_pairs_with_the_reclaim_list();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_RECLAMATION_COMMON_

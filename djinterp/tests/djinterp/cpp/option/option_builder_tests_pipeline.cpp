@@ -38,7 +38,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // pipeline_partition_stage
 //   the partition/wrap stage in isolation: partition_wrap_except_t with
 // option_partition_wrap as the wrapper yields the intermediate tuple of
@@ -156,7 +155,6 @@ bool pipeline_empty_schema()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -190,7 +188,6 @@ bool pipeline_empty_schema()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

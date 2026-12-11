@@ -38,8 +38,8 @@
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
+
 
 //==============================================================================
 // 1.  RECORDS
@@ -354,6 +354,7 @@ d_arg_internal_member_copy(
     return copy;
 }
 
+
 //==============================================================================
 // 2.  FILTERS AND KEYS
 //==============================================================================
@@ -644,6 +645,7 @@ d_arg_internal_member_filtered(
     return (*_converts) ? keyed : D_ARG_OK;
 }
 
+
 //==============================================================================
 // 3.  SEARCH
 //==============================================================================
@@ -875,6 +877,7 @@ d_arg_internal_member_find(
 
     return status;
 }
+
 
 //==============================================================================
 // 4.  VALIDATORS
@@ -1424,6 +1427,7 @@ static const struct dj_arg_internal_member_kind MEMBER_CHECKED =
     d_arg_internal_member_checked_describe,  // describe
     d_arg_internal_member_each_value         // choices
 };
+
 
 //==============================================================================
 // 5.  CONSTRUCTION

@@ -40,7 +40,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 namespace dp = ::djinterp::parse;
 
-
 // left_plus100 : produces a (L -> R) handler that maps a Left payload; used as
 // the handler-effect for sel_select.
 struct make_plus100
@@ -50,7 +49,6 @@ struct make_plus100
         return std::function<int(int)>([](int _l) { return _l + 100; });
     }
 };
-
 
 /*
 tests_sel_pure
@@ -75,7 +73,6 @@ bool tests_sel_lift()
     return ( (run(dp::sel_lift(atom_char('a')), "abc").value() == 'a') &&
              (run_pos(dp::sel_lift(atom_char('a')), "abc") == 1) );
 }
-
 
 // ---------------------------------------------------------------------------
 //  The following predicates require the selective.hpp monad-bridge fix (see
@@ -182,7 +179,6 @@ bool tests_sel_branch_right()
 }
 #endif  // DJINTERP_FREE_TESTS_SELECTIVE_BRIDGE_FIXED
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -217,7 +213,6 @@ dt::DBlockSpec free_selective_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

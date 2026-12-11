@@ -32,8 +32,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -362,6 +362,7 @@ bool d_internal_sqlite_names_word(
     return false;
 }
 
+
 //==============================================================================
 // 2.  NAMES
 //==============================================================================
@@ -442,6 +443,7 @@ bool d_internal_sqlite_runtime_at_least(
 {
     return (sqlite3_libversion_number() >= _version);
 }
+
 
 //==============================================================================
 // 3.  STATEMENTS

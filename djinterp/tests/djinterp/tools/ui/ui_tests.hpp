@@ -228,5 +228,4 @@ tests_scene_projection();
 }  // namespace testing
 }  // namespace djinterp
 
-
 #endif  // DJINTERP_TESTS_UI_UI_TESTS_HPP

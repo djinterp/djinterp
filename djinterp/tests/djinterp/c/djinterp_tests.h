@@ -6,7 +6,6 @@
 * (docs/djinterp_decisions.html, Part B): the index macros go through
 * d_index_is_valid.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -47,7 +46,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The register's decisions
 //------------------------------------------------------------------------------
 bool d_tests_djinterp_index_macros(void);
@@ -58,7 +56,6 @@ bool d_tests_djinterp_index_most_negative(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -114,7 +111,6 @@ bool d_tests_djinterp_run_all(struct dj_test_suite* _suite);
 
 bool d_tests_djinterp_core_all_extended(struct dj_test_suite* _suite);
 
-
 #endif  // DTEST_SPEC_MODE
 
 
@@ -136,7 +132,6 @@ bool d_tests_djinterp_core_all_extended(struct dj_test_suite* _suite);
 // d_index_is_valid() tests
 
 // Comprehensive dj_index function tests
-
 
 /******************************************************************************
  * MODULE 2: INDEX MANIPULATION MACRO TESTS (djinterp_tests_sa_index_macros.c)
@@ -180,7 +175,6 @@ bool d_tests_djinterp_index_macros_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MODULE 3: ARRAY UTILITY MACRO TESTS (djinterp_tests_sa_array.c)
  *****************************************************************************/
@@ -188,7 +182,6 @@ bool d_tests_djinterp_index_macros_all(
 // Array macro tests
 
 // Comprehensive array macro tests
-
 
 /******************************************************************************
  * MODULE 4: BOOLEAN CONSTANT/MACRO TESTS (djinterp_tests_sa_boolean.c)
@@ -200,7 +193,6 @@ bool d_tests_djinterp_index_macros_all(
 
 // Comprehensive boolean tests
 
-
 /******************************************************************************
  * MODULE 5: FUNCTION POINTER TESTS (djinterp_tests_sa_function_ptr.c)
  *****************************************************************************/
@@ -208,7 +200,6 @@ bool d_tests_djinterp_index_macros_all(
 // Function pointer type tests
 
 // Comprehensive function pointer tests
-
 
 /******************************************************************************
  * MODULE 6: EDGE CASE TESTS (djinterp_tests_sa_edge.c)
@@ -219,7 +210,6 @@ bool d_tests_djinterp_index_macros_all(
 // Special size tests
 
 // Comprehensive edge case tests
-
 
 /******************************************************************************
  * MASTER TEST RUNNERS (djinterp_tests_sa.c)
@@ -241,7 +231,6 @@ bool d_tests_djinterp_run_all(
 );
 
 // Utility functions
-
 
 // `ssize64` creation and access tests
 bool d_tests_djinterp_ssize64_creation(
@@ -285,8 +274,6 @@ bool d_tests_djinterp_ssize64_edge_cases(
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_DJINTERP_TESTS_H

@@ -240,7 +240,6 @@ bool tests_buffer_base_write()
     return ok;
 }
 
-
 /*
 tests_buffer_base_write_byte
   Covers the single-byte write_byte() entry point.
@@ -347,7 +346,6 @@ bool tests_buffer_base_write_byte()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_write_fill
@@ -566,7 +564,6 @@ bool tests_buffer_base_write_fill()
     return ok;
 }
 
-
 /*
 tests_buffer_base_write_head_commit
   Covers the direct-write workflow: write_head() + commit().
@@ -673,7 +670,6 @@ bool tests_buffer_base_write_head_commit()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

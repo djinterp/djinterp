@@ -511,7 +511,6 @@ namespace
 }  // namespace
 #endif
 
-
 int
 main()
 {

@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -56,7 +55,6 @@ D_EXTERN_C_BEGIN
 // Each takes the database, NULL meaning the current one, and the table, and
 // returns as the banner says, or D_DB_INVALID_ARGUMENT for a NULL handle or
 // table, or an empty name.
-
 
 // 1.1    Statistics and storage
 //------------------------------------------------------------------------------
@@ -92,9 +90,7 @@ int d_mariadb_checksum_table(
     uint64_t*          _checksum
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

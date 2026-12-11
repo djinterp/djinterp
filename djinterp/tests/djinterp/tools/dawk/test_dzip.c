@@ -26,7 +26,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -48,7 +47,6 @@ void d_tests_check(
 
     return;
 }
-
 
 // the archive, as Python wrote it: stored.txt, fixed.xml, dynamic.xml,
 // level0.bin and empty, in that order
@@ -153,7 +151,6 @@ static const unsigned char ARCHIVE[] =
     0x00, 0x5e, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
 
-
 /*
 d_tests_write
   Writes bytes to a file.
@@ -180,7 +177,6 @@ bool d_tests_write(
     return ok;
 }
 
-
 /*
 d_tests_entry_is
   Whether an entry reads as the bytes expected.
@@ -206,7 +202,6 @@ bool d_tests_entry_is(
 
     return same;
 }
-
 
 /*
 d_tests_reading
@@ -314,7 +309,6 @@ void d_tests_reading(
     return;
 }
 
-
 /*
 d_tests_saving
   Tests the following:
@@ -409,7 +403,6 @@ void d_tests_saving(
 
     return;
 }
-
 
 /*
 main

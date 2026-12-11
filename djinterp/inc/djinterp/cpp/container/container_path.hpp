@@ -128,7 +128,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  container_path_policy concept
 // ================================================================
@@ -158,7 +157,6 @@ NS_DJINTERP
 // by container_path_is_separating.  A tree that does not separate is at best
 // MULTI-addressable: a label names a SET of children, and no resolve inverts
 // addressing.
-
 
 // ================================================================
 //  component_view
@@ -208,7 +206,6 @@ struct DComponentView
 // old name, until 0.9.0-rc.1
 using component_view = DComponentView;
 
-
 // ================================================================
 //  path_address
 // ================================================================
@@ -254,7 +251,6 @@ struct DPathAddress
 // old name, until 0.9.0-rc.1
 template<typename Component>
 using path_address = DPathAddress<Component>;
-
 
 // ================================================================
 //  container_path_resolve (generic)
@@ -343,7 +339,6 @@ Index container_path_resolve(
         _components.size());
 }
 
-
 // ================================================================
 //  container_path_root / container_path_level
 // ================================================================
@@ -378,7 +373,6 @@ Index container_path_root(
 
     return _policy.null_index();
 }
-
 
 // container_path_level
 //   function: the LEVEL (lambda) of _id - the number of parent links from _id
@@ -427,7 +421,6 @@ std::size_t container_path_level(
     return path_level(_policy, _container, _id, _anchor);
 }
 
-
 // container_path_depth
 //   function: the retained spelling of container_path_level. It counts parent
 // links upward, which is the LEVEL; the spec reserves `depth` for a node's
@@ -443,7 +436,6 @@ std::size_t container_path_depth(
 {
     return container_path_level(_policy, _container, _id);
 }
-
 
 // ================================================================
 //  container_path_address / container_path_collect
@@ -511,7 +503,6 @@ std::vector<typename Policy::component_type> container_path_address(
     return word;
 }
 
-
 // container_path_collect
 //   function: the ABSOLUTE address of _id - its label word from the root of
 // its own tree. The compatibility spelling of container_path_address.
@@ -553,7 +544,6 @@ std::vector<typename Policy::component_type> container_path_collect(
 {
     return container_path_address(_policy, _container, _anchor, _id);
 }
-
 
 // ================================================================
 //  container_path_ancestors
@@ -633,7 +623,6 @@ std::vector<Index> container_path_ancestor_chain(
     return chain;
 }
 
-
 // ================================================================
 //  container_path_lca
 // ================================================================
@@ -695,7 +684,6 @@ Index container_path_lca(
     return ca;
 }
 
-
 // ================================================================
 //  container_path_relative
 // ================================================================
@@ -751,7 +739,6 @@ DPathAddress<typename Policy::component_type> container_path_relative(
     return result;
 }
 
-
 // ================================================================
 //  container_path_is_ancestor
 // ================================================================
@@ -772,7 +759,6 @@ bool container_path_is_ancestor_or_self(
 {
     return path_reaches(_policy, _container, _descendant, _ancestor);
 }
-
 
 // container_path_is_ancestor
 //   function: true if _ancestor is a STRICT ancestor of _descendant - a
@@ -799,7 +785,6 @@ bool container_path_is_ancestor(
         _descendant);
 }
 
-
 // ================================================================
 //  Separation
 // ================================================================
@@ -822,7 +807,6 @@ bool container_path_is_separating(
 {
     return tree_children_separating(_policy, _container, _node);
 }
-
 
 // container_path_is_separating_subtree
 //   function: true if EVERY node of the subtree rooted at _root separates -
@@ -854,7 +838,6 @@ bool container_path_is_separating_subtree(
 
     return true;
 }
-
 
 // container_path_round_trips
 //   function: the PROPOSITION of the Addressability axis, made executable -
@@ -899,7 +882,6 @@ bool container_path_round_trips(
     return true;
 }
 
-
 // ================================================================
 //  String Convenience
 // ================================================================
@@ -916,7 +898,6 @@ bool container_path_round_trips(
 // A label that does contain it is silently torn into two on the way back, and
 // the round trip fails.  container_path_build_is_faithful decides this; nothing
 // here escapes on your behalf, because the right escape depends on the format.
-
 
 // container_path_resolve (string overload)
 //   function: splits a path string into labels and resolves it. path_split
@@ -977,7 +958,6 @@ Index container_path_resolve(
         _path.size());
 }
 
-
 // container_path_build_from
 //   function: renders the address of _id relative to _anchor as a string,
 // labels joined by _sep. The ANCHOR contributes no segment, so the result has
@@ -1013,7 +993,6 @@ std::string container_path_build_from(
     return result;
 }
 
-
 // container_path_build
 //   function: renders the ABSOLUTE address of _id - from the root of its own
 // tree - as a separated string.
@@ -1039,7 +1018,6 @@ std::string container_path_build(
         _id,
         _sep);
 }
-
 
 // container_path_build_is_faithful
 //   function: true if the address of _id can be rendered with _sep and parsed
@@ -1084,7 +1062,6 @@ bool container_path_build_is_faithful(
 
     return true;
 }
-
 
 // container_path_relative_string
 //   function: renders the relative address from _from to _to as a string with
@@ -1149,7 +1126,6 @@ std::string container_path_relative_string(
 
     return result;
 }
-
 
 NS_END  // djinterp
 

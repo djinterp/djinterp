@@ -66,7 +66,6 @@ D_EXTERN_C_BEGIN
 // fit. A path is never truncated to fit - a prefix of a path is how a program
 // deletes the wrong directory.
 
-
 // 1.1    Decomposition
 //------------------------------------------------------------------------------
 /**
@@ -260,8 +259,6 @@ d_path_normalize(
     size_t      _bufsize
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_PATH_H

@@ -21,7 +21,6 @@
 using re_std::any;
 namespace tests = restd_any_tests;
 
-
 // ===========================================================================
 // GET<T> - SBO PATH
 // ===========================================================================
@@ -38,7 +37,6 @@ restd_any_retrieval_get_bool_roundtrip()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_signed_full_range()
 {
@@ -48,7 +46,6 @@ restd_any_retrieval_get_signed_full_range()
 
     return true;
 }
-
 
 static bool
 restd_any_retrieval_get_unsigned_full_range()
@@ -60,7 +57,6 @@ restd_any_retrieval_get_unsigned_full_range()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_floating_double()
 {
@@ -71,7 +67,6 @@ restd_any_retrieval_get_floating_double()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_floating_float()
 {
@@ -81,7 +76,6 @@ restd_any_retrieval_get_floating_float()
 
     return true;
 }
-
 
 static bool
 restd_any_retrieval_get_pointer_identity()
@@ -97,7 +91,6 @@ restd_any_retrieval_get_pointer_identity()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_const_pointer_identity()
 {
@@ -111,7 +104,6 @@ restd_any_retrieval_get_const_pointer_identity()
 
     return true;
 }
-
 
 // ===========================================================================
 // GET<T> - HEAP PATH
@@ -134,7 +126,6 @@ restd_any_retrieval_get_heap_string()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_heap_aggregate()
 {
@@ -151,7 +142,6 @@ restd_any_retrieval_get_heap_aggregate()
 
     return true;
 }
-
 
 static bool
 restd_any_retrieval_get_heap_largetype()
@@ -170,7 +160,6 @@ restd_any_retrieval_get_heap_largetype()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // GET_REF<T> - HEAP-ONLY
@@ -191,7 +180,6 @@ restd_any_retrieval_get_ref_mutates_underlying()
     return true;
 }
 
-
 static bool
 restd_any_retrieval_get_ref_const_overload()
 {
@@ -203,7 +191,6 @@ restd_any_retrieval_get_ref_const_overload()
 
     return true;
 }
-
 
 static bool
 restd_any_retrieval_get_ref_independent_per_any()
@@ -217,13 +204,11 @@ restd_any_retrieval_get_ref_independent_per_any()
 }
 #endif
 
-
 // ===========================================================================
 // TYPE COERCION (NEGATIVE - get<T> WITH WRONG T IS UNDEFINED)
 // ===========================================================================
 // We don't test wrong-type get<T>() directly because it's undefined.
 // Use any_cast for checked retrieval; tested in test_any_cast.cpp.
-
 
 // ===========================================================================
 // CHAINED RETRIEVAL
@@ -240,7 +225,6 @@ restd_any_retrieval_get_multiple_times()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_retrieval_get_ref_then_mutate_then_get()
@@ -255,7 +239,6 @@ restd_any_retrieval_get_ref_then_mutate_then_get()
     return true;
 }
 #endif
-
 
 // restd_any_retrieval_rows
 //   constant: the block's rows, under the conditions their tests are;

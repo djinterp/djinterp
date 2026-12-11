@@ -43,7 +43,6 @@ namespace
     }
 }
 
-
 /*
 tests_iter_move_default_type
   Verifies the default path casts the dereference to its rvalue reference.
@@ -125,7 +124,6 @@ tests_iter_move_moves()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

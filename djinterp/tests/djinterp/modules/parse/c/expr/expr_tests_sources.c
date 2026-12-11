@@ -13,10 +13,10 @@
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
-
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
 
 #if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
+
 
 // dj_tests_expr_scanned
 //   struct: a token the scanner must give: its class, place and flags.

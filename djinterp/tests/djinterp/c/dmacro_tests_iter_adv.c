@@ -119,7 +119,6 @@ bool d_tests_dmacro_adjacent_pair(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * ADVANCED ITERATION MODULE AGGREGATOR
  *****************************************************************************/

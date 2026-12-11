@@ -79,7 +79,6 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
-
 // D_INTERNAL_TRD_CHECK
 //   macro: returns false from the enclosing test the moment a condition
 // fails. Wrapped in a do/while so it is a single statement.
@@ -92,7 +91,6 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
         }                                                                     \
     } while (0)
 
-
 // DJINTERP_TEST_TRANSDUCER_ENABLED
 //   The module compiles only on C++14+ (generic lambdas + deduced returns).
 // Mirror that gate here so the suite degrades to trivially-passing stubs
@@ -104,14 +102,12 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
     #define DJINTERP_TEST_TRANSDUCER_ENABLED 0
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
@@ -131,7 +127,6 @@ struct square
     }
 };
 
-
 // plus_one
 //   struct: transform incrementing an int (for chained map composition).
 struct plus_one
@@ -144,7 +139,6 @@ struct plus_one
     }
 };
 
-
 // is_even
 //   struct: predicate, true for even ints.
 struct is_even
@@ -156,7 +150,6 @@ struct is_even
         return (_x % 2 == 0);
     }
 };
-
 
 // under
 //   struct: predicate, true while an int is strictly below a stored bound
@@ -179,7 +172,6 @@ struct under
     }
 };
 
-
 // counter
 //   struct: side effect counting invocations through a shared count (for
 // tap). Holds a pointer so copies of the closure share one tally.
@@ -201,7 +193,6 @@ struct counter
     }
 };
 
-
 // expand
 //   struct: one-to-many expansion for flat_map: maps n to the vector
 // {n, n} (each value duplicated). Returns an iterable as required.
@@ -217,7 +208,6 @@ struct expand
         return out;
     }
 };
-
 
 // DIntSumAcc
 //   struct: minimal accumulator-protocol fixture for
@@ -245,7 +235,6 @@ struct DIntSumAcc
         return total;
     }
 };
-
 
 // DRangeProducer
 //   struct: minimal producer-protocol fixture for
@@ -291,7 +280,6 @@ struct DRangeProducer
     }
 };
 
-
 // DIntReducer
 //   struct: a reducer over (DReducingState<int>&, const int&) that sums into
 // the accumulator. Named so the traits section can take its type.
@@ -306,7 +294,6 @@ struct DIntReducer
     }
 };
 
-
 // DNotAReducer
 //   struct: negative fixture for the reducer / transducer traits. No usable
 // call operator of the reducer shape.
@@ -314,7 +301,6 @@ struct DNotAReducer
 {
     int x;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                        ///
@@ -379,7 +365,6 @@ bool test_traits_concepts();
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -392,7 +377,6 @@ bool run_drivers_tests();
 bool run_traits_tests();
 
 bool test_parity_c_kernel();
-
 
 // run_all_transducer_tests
 //   function: drives every section runner. Returns true only when all
@@ -408,7 +392,6 @@ bool run_all_transducer_tests()
              run_drivers_tests()      &&
              run_traits_tests() );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
@@ -517,9 +500,7 @@ dt::DModuleSpec transducer_spec()
 
 #endif  // DTEST_SPEC_MODE && DJINTERP_TEST_TRANSDUCER_ENABLED
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_TRANSDUCER_

@@ -66,7 +66,6 @@ NS_DJINTERP
 // 1.  NUMBER FORMATTING
 //==============================================================================
 
-
 // 1.1    Doubles
 //------------------------------------------------------------------------------
 /**
@@ -137,7 +136,6 @@ inline bool write_formatted(
 
     return result != 0;
 }
-
 
 // 1.3    Locales
 //------------------------------------------------------------------------------
@@ -286,8 +284,6 @@ inline bool write_double(
                                     _locale.get()) != 0;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEXT_OUTPUT_FORMAT_HPP

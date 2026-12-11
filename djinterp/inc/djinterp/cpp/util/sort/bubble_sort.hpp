@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 #include "./sort_common.hpp"         // sort_order,
                                      // internal::DOrderComparator
 
-
 NS_DJINTERP
 
 
@@ -205,8 +204,6 @@ void bubble_sort_ordered(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_BUBBLE_SORT_HPP

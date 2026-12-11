@@ -45,7 +45,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -60,7 +59,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   HELPERS                                         ///
@@ -160,13 +158,11 @@ const std::vector<int>& view_sample_storage()
     return data;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // terminals - internal::DSortDefaultTerminal / DSortWithTerminal
 bool tests_sort_view_default_terminal_applies();
@@ -182,8 +178,6 @@ bool tests_sort_view_sorted_by_comparator();
 bool tests_sort_view_sorted_by_explicit_algorithm();
 bool tests_sort_view_pipe_from_container();
 bool tests_sort_view_pipe_from_adapted_view();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -293,6 +287,5 @@ dt::DModuleSpec sort_view_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_VIEW_TESTS_

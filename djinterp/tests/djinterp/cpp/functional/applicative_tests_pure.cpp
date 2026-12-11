@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_pure_box_bridge
   Tests the following:
@@ -102,7 +101,6 @@ bool tests_pure_type_identity()
     return (box_type && ident_type);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -142,7 +140,6 @@ dt::DBlockSpec applicative_pure_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

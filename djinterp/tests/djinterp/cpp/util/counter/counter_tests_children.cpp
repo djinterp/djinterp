@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_add_child
   Verifies add_child() with default arguments.
@@ -45,7 +44,6 @@ bool tests_counter_add_child()
     return true;
 }
 
-
 /*
 tests_counter_add_child_with_bounds
   Verifies add_child(initial, min, max) sets the child's fields.
@@ -67,7 +65,6 @@ bool tests_counter_add_child_with_bounds()
 
     return true;
 }
-
 
 /*
 tests_counter_multiple_children
@@ -92,7 +89,6 @@ bool tests_counter_multiple_children()
     return true;
 }
 
-
 /*
 tests_counter_child_access
   Verifies the non-const child() accessor returns a mutable reference.
@@ -112,7 +108,6 @@ bool tests_counter_child_access()
 
     return true;
 }
-
 
 /*
 tests_counter_child_access_const
@@ -135,7 +130,6 @@ bool tests_counter_child_access_const()
 
     return true;
 }
-
 
 /*
 tests_counter_child_count
@@ -160,7 +154,6 @@ bool tests_counter_child_count()
     return true;
 }
 
-
 /*
 tests_counter_children_independent
   Verifies children hold independent state.
@@ -182,7 +175,6 @@ bool tests_counter_children_independent()
 
     return true;
 }
-
 
 /*
 tests_counter_copy_deep_copies_children
@@ -212,7 +204,6 @@ bool tests_counter_copy_deep_copies_children()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

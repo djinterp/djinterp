@@ -132,7 +132,6 @@ NS_DJINTERP
 // 1.  HANDLER IDENTIFICATION
 //==============================================================================
 
-
 // 1.1    The handle
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -183,7 +182,6 @@ struct DHandlerId
 // 2.  HANDLER INVOCATION
 //==============================================================================
 // A handler's result normalized to a verdict.
-
 
 NS_INTERNAL
 
@@ -290,7 +288,6 @@ NS_END  // internal
 // 3.  HANDLER COMPATIBILITY DETECTION
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 3.1    Invocability
@@ -366,7 +363,6 @@ NS_END  // internal
 // 4.  HANDLER TRAITS
 //==============================================================================
 
-
 // 4.1    Compatibility
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -436,7 +432,6 @@ public:
 // registry's dispatch (event_registry.hpp) is the fold of seq over the
 // effective word; these combinators make the monoid first-class for
 // composition and for testing its laws.
-
 
 // 5.1    The unit
 //------------------------------------------------------------------------------
@@ -539,9 +534,7 @@ seq(
 //==============================================================================
 // From C++20, where concepts compile.
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // 6.1    Handlers
 //------------------------------------------------------------------------------
@@ -590,7 +583,6 @@ concept throwing_handler_for =
     ( (handler_for<Callable, Event>) &&
       (!handler_traits<clean_t<Callable>, clean_t<Event>>::is_nothrow) );
 
-
 // 6.2    Return types
 //------------------------------------------------------------------------------
 // 6.2.1
@@ -610,7 +602,6 @@ template<typename Callable,
 concept verdict_handler_for =
     ( (handler_for<Callable, Event>) &&
       (handler_traits<clean_t<Callable>, clean_t<Event>>::returns_verdict) );
-
 
 // 6.3    Arity
 //------------------------------------------------------------------------------
@@ -671,10 +662,8 @@ concept variadic_handler_for =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_EVENT_HANDLER_HPP

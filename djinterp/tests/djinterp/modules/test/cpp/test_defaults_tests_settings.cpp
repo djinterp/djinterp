@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // the C++ face's enums are the C face's constants, value for value
 static_assert(static_cast<int>(dt::DTestColor::automatic) ==
                   D_TEST_SUITE_COLOR_AUTO,
@@ -180,7 +179,6 @@ namespace
 #endif  // D_ENV_COMPILER_MSVC_FAMILY
     }
 }
-
 
 // tests_settings_defaults
 //   the option set's defaults are the C face's knobs.
@@ -591,7 +589,6 @@ bool tests_settings_argv()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

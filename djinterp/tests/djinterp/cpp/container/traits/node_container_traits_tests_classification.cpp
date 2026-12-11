@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // VI.  Combined classification
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // header as one flat snapshot.  The snapshot adds no logic, so the test that
 // matters most is the agreement test: every member must equal the trait it
 // mirrors.
-
 
 /*
 tests_node_container_shape_enum
@@ -691,7 +689,6 @@ bool tests_node_container_class_edge_types()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

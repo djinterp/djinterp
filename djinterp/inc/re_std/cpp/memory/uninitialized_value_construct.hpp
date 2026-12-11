@@ -81,11 +81,9 @@ void uninitialized_value_construct
     #endif
 }
 
-
 }  // re_std
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_HPP

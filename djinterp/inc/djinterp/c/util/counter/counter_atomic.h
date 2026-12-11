@@ -100,7 +100,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The types an atomic counter counts in
 //------------------------------------------------------------------------------
 // D_INTERNAL_COUNTER_ATOMIC_TYPES_64
@@ -308,7 +307,6 @@ extern const struct dj_counter_ops d_counter_atomic_bounded_ops;
 // volatile, since an atomic may be one where the build has no <stdatomic.h>.
 // Values are biased, as counter.h's masters' are. None is thread-safe for
 // init; the rest are.
-
 
 // 2.1    The 32-bit class
 //------------------------------------------------------------------------------
@@ -546,7 +544,6 @@ d_internal_counter_atomic_merge64(
 // Init is not thread-safe, and is called before the counter is shared; every
 // other function is. A query loads the value once, so what it answers was
 // true at one moment.
-
 
 // 3.1    Unbounded
 //------------------------------------------------------------------------------
@@ -1149,8 +1146,6 @@ d_internal_counter_atomic_merge64(
 D_COUNTER_ATOMIC_TYPES(D_INTERNAL_COUNTER_ATOMIC_UNBOUNDED)
 D_COUNTER_ATOMIC_TYPES(D_INTERNAL_COUNTER_ATOMIC_BOUNDED)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_COUNTER_ATOMIC_H

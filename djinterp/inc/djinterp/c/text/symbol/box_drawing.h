@@ -59,7 +59,6 @@ TABLE OF CONTENTS
 // 1.  CONFIGURATION
 //==============================================================================
 
-
 // 1.1    The knob
 //------------------------------------------------------------------------------
 // D_BOX_ASCII
@@ -68,7 +67,6 @@ TABLE OF CONTENTS
 #ifndef D_BOX_ASCII
     #define D_BOX_ASCII 0
 #endif  // D_BOX_ASCII
-
 
 // 1.2    Validation
 //------------------------------------------------------------------------------
@@ -81,7 +79,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CODE POINTS
 //==============================================================================
-
 
 // 2.1    UTF-8
 //------------------------------------------------------------------------------
@@ -172,7 +169,6 @@ TABLE OF CONTENTS
 // D_UTF8_U256C
 //   constant: U+256C, box drawings double vertical and horizontal, in UTF-8.
 #define D_UTF8_U256C   "\xE2\x95\xAC"
-
 
 // 2.2    ASCII stand-ins
 //------------------------------------------------------------------------------
@@ -269,7 +265,6 @@ TABLE OF CONTENTS
 // 3.  NAMES
 //==============================================================================
 
-
 // 3.1    The choice
 //------------------------------------------------------------------------------
 // D_INTERNAL_BOX_PICK
@@ -281,7 +276,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_BOX_PICK(code)  D_UTF8_U##code
 #endif  // D_BOX_ASCII
-
 
 // 3.2    Light lines
 //------------------------------------------------------------------------------
@@ -340,7 +334,6 @@ TABLE OF CONTENTS
 // or D_ASCII_U253C where D_BOX_ASCII is 1.
 #define D_CHAR_BOX_CROSS              D_INTERNAL_BOX_PICK(253C)
 
-
 // 3.3    Double lines
 //------------------------------------------------------------------------------
 // D_CHAR_BOX_DOUBLE_HORIZONTAL
@@ -397,6 +390,5 @@ TABLE OF CONTENTS
 //   constant: U+256C, box drawings double vertical and horizontal:
 // D_UTF8_U256C, or D_ASCII_U256C where D_BOX_ASCII is 1.
 #define D_CHAR_BOX_DOUBLE_CROSS       D_INTERNAL_BOX_PICK(256C)
-
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_BOX_DRAWING_H

@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_bool_trait_positive
   is_bool_trait - the shape check.  The types that pass.
@@ -411,7 +410,6 @@ bool tests_shape_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

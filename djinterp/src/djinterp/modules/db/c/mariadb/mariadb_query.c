@@ -40,8 +40,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -127,6 +127,7 @@ int d_internal_mariadb_bind_attributes(
 }
 
 #endif  // D_INTERNAL_MARIADB_QUERY_ATTRIBUTES
+
 
 //==============================================================================
 // 1.  QUERIES
@@ -599,6 +600,7 @@ char* d_mariadb_quote_literal(
     return quoted.data;
 }
 
+
 //==============================================================================
 // 2.  QUERY ATTRIBUTES
 //==============================================================================
@@ -750,6 +752,7 @@ int d_mariadb_clear_query_attributes(
 
     return 0;
 }
+
 
 //==============================================================================
 // 3.  STATEMENTS SENT
@@ -1267,6 +1270,7 @@ int d_mariadb_next_result_continue(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

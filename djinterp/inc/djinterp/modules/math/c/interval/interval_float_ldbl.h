@@ -56,6 +56,7 @@ TABLE OF CONTENTS
 #include "./interval.h"           // dj_interval_bound, the formatting helpers
 #include "../core/math_common.h"  // D_MATH_FN, dj_math_umax, dj_math_ratio
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -68,7 +69,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 3.1    Layout
 //------------------------------------------------------------------------------

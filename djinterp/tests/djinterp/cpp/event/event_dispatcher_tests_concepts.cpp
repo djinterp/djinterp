@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_concepts_core
 bool tests_concepts_core()
 {
@@ -59,7 +58,6 @@ bool tests_concepts_core()
 #endif
 }
 
-
 // tests_concepts_typed_capability
 bool tests_concepts_typed_capability()
 {
@@ -87,7 +85,6 @@ bool tests_concepts_typed_capability()
 #endif
 }
 
-
 // tests_concepts_composite
 bool tests_concepts_composite()
 {
@@ -110,7 +107,6 @@ bool tests_concepts_composite()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

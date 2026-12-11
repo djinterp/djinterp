@@ -23,7 +23,6 @@
 * not a linked_list under our trait family because its node type is
 * implementation-private.
 *
-*
 *   PORTABILITY:
 *   C++11 baseline.  All `_v` aliases gated on
 * D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES.  C++20 concepts live in
@@ -85,7 +84,6 @@ VII.  SFINAE guards
 
 
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   LIST-METHOD DETECTION
@@ -448,7 +446,6 @@ struct has_list_reverse_method
         has_list_reverse_method<Type>::value;
 #endif
 
-
 // ===========================================================================
 // II.  ITERATOR-RETURN METHOD DETECTION
 // ===========================================================================
@@ -538,7 +535,6 @@ struct has_iter_insert_method
         has_iter_insert_method<Type>::value;
 #endif
 
-
 // ===========================================================================
 // III. STABILITY-TAG DETECTION
 // ===========================================================================
@@ -575,7 +571,6 @@ struct has_node_stable_tag
     inline constexpr bool has_node_stable_tag_v =
         has_node_stable_tag<Type>::value;
 #endif
-
 
 // ===========================================================================
 // IV.  COMPOSITE LIST CLASSIFICATION
@@ -617,7 +612,6 @@ struct is_node_stable_list
     inline constexpr bool is_node_stable_list_v =
         is_node_stable_list<Type>::value;
 #endif
-
 
 // ===========================================================================
 // V.   CAPABILITY SUBSETS
@@ -722,7 +716,6 @@ struct is_full_list
         is_full_list<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VI.  AGGREGATE SNAPSHOT
 // ===========================================================================
@@ -781,7 +774,6 @@ struct list_class
     static constexpr bool is_reversible    =
         is_reversible_list<Type>::value;
 };
-
 
 // ===========================================================================
 // VII. SFINAE GUARDS
@@ -872,7 +864,6 @@ struct enable_if_full_list
 template<typename Type>
 using enable_if_full_list_t =
     typename enable_if_full_list<Type>::type;
-
 
 NS_END  // djinterp
 

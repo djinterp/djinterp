@@ -41,7 +41,6 @@
 NS_DJINTERP
 NS_PARSEGEN
 
-
 // feature
 //   enum: one capability a grammar may use or a stage may handle.  A scoped
 // enum over the C bits, so a capability cannot be passed where an opcode or a
@@ -71,7 +70,6 @@ enum class feature : re_std::uint64_t
     memoization         = D_PARSEGEN_MEMOIZATION,
     incremental         = D_PARSEGEN_INCREMENTAL
 };
-
 
 // DFeatureSet
 //   class: a set of capabilities.  One word, constexpr throughout, and
@@ -197,7 +195,6 @@ private:
     dj_parsegen_features m_bits;
 };
 
-
 // operator|
 //   function: builds a set from two capabilities, so a profile reads as
 // `feature::ordered_choice | feature::capture`.
@@ -210,7 +207,6 @@ DFeatureSet operator|(
     return DFeatureSet(_left) | DFeatureSet(_right);
 }
 
-
 // DStageKind
 //   enum: what part of the pipeline a stage occupies.
 enum class DStageKind : re_std::uint32_t
@@ -221,12 +217,10 @@ enum class DStageKind : re_std::uint32_t
     backend  = D_PARSEGEN_STAGE_BACKEND
 };
 
-
 // stage
 //   type: one registrable stage, unchanged.  An alias rather than a derived
 // type, because a registry is an array of them.
 using stage = ::dj_parsegen_stage;
-
 
 // registry
 //   class: the stages a pipeline can be built from, with lifetime.  Move-only,
@@ -388,7 +382,6 @@ public:
     }
 };
 
-
 // fixed_registry
 //   class: a registry carrying its own table.  The usual shape: a build links
 // in the stages it wants and registers them once, allocating nothing.
@@ -407,7 +400,6 @@ private:
     stage m_stages[Capacity];
 };
 
-
 //   The claim these types cost nothing over the C ones, checked.
 static_assert(sizeof(DFeatureSet) == sizeof(dj_parsegen_features),
               "parsegen::feature_set must be exactly the mask it wraps");
@@ -420,11 +412,9 @@ static_assert(alignof(registry) == alignof(dj_parsegen_registry),
 static_assert(std::is_standard_layout<registry>::value,
               "parsegen::registry must remain standard-layout");
 
-
 NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSEGEN_REGISTRY_HPP

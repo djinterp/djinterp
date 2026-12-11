@@ -67,6 +67,7 @@
 #include <cstddef>
 #include <atomic>
 
+
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
@@ -85,12 +86,10 @@
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // DModuleSpec + run_module
 #endif
 
-
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
 // alias below, even in the normal face where test_defaults.hpp is not pulled
 // in (re-opening an existing namespace is a no-op in the spec face).
 namespace djinterp { namespace test {} }
-
 
 NS_DJINTERP
 NS_TESTING
@@ -98,7 +97,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test). Declared UNCONDITIONALLY,
 // because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // D_CS_CHECK
 //   check: evaluate the (possibly comma-bearing) expression once; on failure
@@ -117,7 +115,6 @@ namespace dt = ::djinterp::test;
         }                                                                 \
     }                                                                     \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
@@ -254,7 +251,6 @@ using real_mhaz_t   = DMultiHazardDomain<2>;    // DHazardStrategyTag
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes -------------------------
 // One flat list, grouped by section; each banner names the .cpp that defines
 // the group.
@@ -311,7 +307,6 @@ bool tests_real_rcu_protected();
 bool tests_real_atomic_types();
 bool tests_real_hazard_domains();
 bool tests_real_tag_over_structure();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -530,11 +525,9 @@ dt::DModuleSpec concurrency_strategy_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_

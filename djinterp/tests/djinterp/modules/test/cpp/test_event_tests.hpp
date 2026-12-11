@@ -80,16 +80,13 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // dt
 //   alias: the namespace under test.  verdict / event_traits / DEventDispatcher
 // live one level up in ::djinterp and resolve unqualified from here.
 namespace dt = ::djinterp::test;
-
 
 // D_TE_CHECK
 //   macro: assert inside a test body; on failure it reports the expression and
@@ -108,10 +105,8 @@ namespace dt = ::djinterp::test;
     }                                                                          \
     while (0)
 
-
 // fixtures: normal (section-file) mode only (they depend on event_traits)
 #ifndef DTEST_SPEC_MODE
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                FIXTURES                                                  ///
@@ -127,7 +122,6 @@ const char* k_node_name()
     return "the fixture node";
 }
 
-
 // make_node
 //   a real DBasicTest carrying a type id and a metadata name.  The lifecycle
 // tags all carry `const DBasicTest*`, so this is the payload every node-scoped
@@ -141,7 +135,6 @@ D_NODISCARD inline dt::DBasicTest make_node()
     return _n;
 }
 
-
 // payload_of
 //   alias: the payload tuple the event subsystem derives for a tag.  Every
 // payload assertion in the suite goes through event_traits (rather than reading
@@ -150,11 +143,9 @@ D_NODISCARD inline dt::DBasicTest make_node()
 template<typename _Event>
 using payload_of = typename ::djinterp::event_traits<_Event>::payload_type;
 
-
 // DNodePayload
 //   the payload shape shared by every node-scoped lifecycle tag.
 using DNodePayload = std::tuple<const dt::DBasicTest*>;
-
 
 // DCallLog
 //   a shared, copyable record of what a bound listener saw.  Listeners are
@@ -179,9 +170,7 @@ D_NODISCARD inline DLogPtr make_log()
     return std::make_shared<DCallLog>();
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   NODE FORWARD DECLARATIONS  (…_tests_node.cpp)        ///
@@ -200,7 +189,6 @@ bool tests_event_node_payload_is_a_pointer_not_a_value();
 bool tests_event_tags_work_against_an_incomplete_node_type();
 
 bool tests_event_forward_declaration_accepts_the_option_pack();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  BUILT-IN ALPHABET  (…_tests_alphabet.cpp)            ///
@@ -236,7 +224,6 @@ bool tests_event_has_args_partitions_the_alphabet();
 
 bool tests_event_tags_satisfy_the_event_concepts();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. CUSTOM EVENT MACROS  (…_tests_macros.cpp)            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -262,7 +249,6 @@ bool tests_event_custom_tags_are_distinct_from_each_other();
 bool tests_event_macros_are_namespace_agnostic();
 
 bool tests_event_custom_tags_satisfy_event_traits();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  DISPATCH ROUND TRIP  (…_tests_dispatch.cpp)          ///
@@ -296,7 +282,6 @@ bool tests_event_dispatch_unbound_tag_invokes_nothing();
 
 bool tests_event_dispatch_unbind_removes_the_listener();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   C AND C++ PARITY  (…_tests_parity.cpp)              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -310,7 +295,6 @@ bool tests_event_parity_names_are_test_names();
 bool tests_event_parity_keys_are_distinct();
 
 bool tests_event_parity_custom_kind_is_not_named();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -544,7 +528,6 @@ dt::DModuleSpec event_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

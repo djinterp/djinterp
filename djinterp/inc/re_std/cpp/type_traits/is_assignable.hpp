@@ -42,16 +42,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "./integral_constant.hpp"
 #include "./true_type.hpp"
 #include "./false_type.hpp"
 #include "./add_rvalue_reference.hpp"
-
 
 #ifndef RE_STD_HAS_IS_ASSIGNABLE
     #if defined(__has_builtin)
@@ -70,7 +67,6 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 namespace re_std
 {
 
@@ -88,7 +84,6 @@ namespace re_std
     {};
 
 #else
-
 
     namespace internal
     {
@@ -121,14 +116,12 @@ namespace re_std
 
     }  // internal
 
-
     template<typename To,
              typename From>
     struct is_assignable
         : integral_constant<bool,
               internal::is_assign_probe<To, From>::value>
     {};
-
 
 #endif  // RE_STD_HAS_IS_ASSIGNABLE
 
@@ -145,11 +138,8 @@ namespace re_std
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_ASSIGNABLE_HPP

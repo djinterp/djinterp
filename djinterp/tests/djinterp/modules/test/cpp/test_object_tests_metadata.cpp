@@ -20,7 +20,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - DTestMetadata                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -36,7 +35,6 @@ static_assert(!std::is_trivially_copyable<DTestMetadata>::value,
               "trivially copyable");
 static_assert(noexcept(std::declval<const DTestMetadata&>().size()),
               "test_metadata::size() must be noexcept");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - DTestMetadata                                          ///
@@ -72,7 +70,6 @@ bool tests_test_metadata_types()
 
     return ok;
 }
-
 
 /*
 tests_test_metadata_set
@@ -111,7 +108,6 @@ bool tests_test_metadata_set()
 
     return ok;
 }
-
 
 /*
 tests_test_metadata_get
@@ -158,7 +154,6 @@ bool tests_test_metadata_get()
     return ok;
 }
 
-
 /*
 tests_test_metadata_contains
   Verifies key presence checks.
@@ -184,7 +179,6 @@ bool tests_test_metadata_contains()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_boxed()
 {
     bool verdict = true;
@@ -69,7 +68,6 @@ bool test_boxed()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

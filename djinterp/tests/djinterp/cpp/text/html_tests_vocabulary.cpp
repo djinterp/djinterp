@@ -26,8 +26,8 @@
 #include "../../../../inc/djinterp/cpp/text/html/html.hpp"  // vocabulary
 #include "../../../../inc/djinterp/cpp/text/html/html_dialect.hpp"  // dialects
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // PROBES
@@ -187,7 +187,6 @@ d_tests_html_versions(void)
     return;
 }
 
-
 /*
 d_tests_html_kinds
   Tests the following:
@@ -258,7 +257,6 @@ d_tests_html_kinds(void)
 
     return;
 }
-
 
 /*
 d_tests_html_categories
@@ -339,7 +337,6 @@ d_tests_html_categories(void)
 
     return;
 }
-
 
 /*
 d_tests_html_traits
@@ -425,8 +422,8 @@ d_tests_html_traits(void)
 
 #endif  // C++11
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
+
 
 //==============================================================================
 // html_dialect.hpp
@@ -439,7 +436,6 @@ static_assert(djinterp::html::DHtmlDialectHtml5::is_valid_element_kind(
 static_assert(!djinterp::html::DHtmlDialectHtml4Strict::is_valid_element_kind(
                   djinterp::html::DHtmlElementKind::main_),
               "and not HTML 4's");
-
 
 /*
 d_tests_html_dialect_families
@@ -482,7 +478,6 @@ d_tests_html_dialect_families(void)
 
     return;
 }
-
 
 /*
 d_tests_html_dialect_rules

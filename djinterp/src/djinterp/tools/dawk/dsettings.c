@@ -27,7 +27,6 @@
 //   constant: the longest value text accepted.
 #define D_SETTINGS_VALUE_MAX 128
 
-
 // dj_internal_entry
 //   struct: one registered setting and its current value.
 struct dj_internal_entry
@@ -56,7 +55,6 @@ struct dj_settings
     size_t                    key_capacity;
 };
 
-
 static
 int d_internal_key_compare(
     const void* _left,
@@ -66,7 +64,6 @@ int d_internal_key_compare(
     return strcmp(((const struct dj_internal_key*)_left)->key,
                   ((const struct dj_internal_key*)_right)->key);
 }
-
 
 /*
 d_internal_find
@@ -104,7 +101,6 @@ size_t d_internal_find(
 
     return _settings->entry_count;
 }
-
 
 /*
 d_internal_distance
@@ -162,7 +158,6 @@ size_t d_internal_distance(
 
     return (row[m] > 3u) ? 4u : row[m];
 }
-
 
 /*
 d_internal_validate
@@ -267,12 +262,10 @@ bool d_internal_validate(
     return false;
 }
 
-
 struct dj_settings* d_settings_new(void)
 {
     return calloc(1u, sizeof(struct dj_settings));
 }
-
 
 void d_settings_free(
     struct dj_settings* _settings
@@ -287,7 +280,6 @@ void d_settings_free(
 
     return;
 }
-
 
 /*
 d_internal_add_key
@@ -324,7 +316,6 @@ bool d_internal_add_key(
 
     return true;
 }
-
 
 /*
 d_settings_register
@@ -408,7 +399,6 @@ bool d_settings_register(
     return true;
 }
 
-
 bool
 d_settings_set(
     struct dj_settings*    _settings,
@@ -476,7 +466,6 @@ d_settings_set(
 
     return true;
 }
-
 
 /*
 d_settings_apply
@@ -554,7 +543,6 @@ d_settings_apply(
 
     return true;
 }
-
 
 const char* d_settings_text(
     const struct dj_settings* _settings,
@@ -650,7 +638,6 @@ d_settings_source_name(enum dj_setting_source _source)
     return ((unsigned)_source < 4u) ? names[_source] : "?";
 }
 
-
 /*
 d_settings_take_option
   Consumes one command-line setting: `--set name=value`, `--name=value`,
@@ -720,7 +707,6 @@ int d_settings_take_option(
     return d_settings_set(_settings, name, value, D_SETTING_COMMAND_LINE,
                           _error, _error_size) ? 1 : -1;
 }
-
 
 /*
 d_settings_describe

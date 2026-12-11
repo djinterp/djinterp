@@ -26,7 +26,6 @@
 // time: the first inclusion already brought djinterp.hpp in behind it.
 #include "../../../../inc/djinterp/cpp/sync/cow.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -288,7 +287,6 @@ bool tests_header_defines_no_stray_macros()
 
     return names_are_types;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

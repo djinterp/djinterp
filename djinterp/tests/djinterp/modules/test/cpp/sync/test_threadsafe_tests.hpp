@@ -58,12 +58,10 @@
                                                         // run_module (spec)
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HU_CHECK - unique two-letter suffix (hU = umbrella).
 inline
@@ -86,7 +84,6 @@ bool hu_check(
     ::djinterp::testing::hu_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
 
-
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // DHuProbe
@@ -106,7 +103,6 @@ struct DHuPlain
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -158,7 +154,6 @@ bool tests_uintegration_concurrent_and_invariant();
 bool tests_uintegration_stress_over_concurrent();
 
 bool tests_uintegration_race_over_concurrent();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -288,7 +283,6 @@ dt::DModuleSpec threadsafe_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

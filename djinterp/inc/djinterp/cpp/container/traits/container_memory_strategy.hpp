@@ -77,7 +77,6 @@ TABLE OF CONTENTS
                                                    // is_stable_strategy
 #include "../../memory/memory_strategy.hpp"         // DAllocatorMemoryStrategy
 
-
 NS_DJINTERP
 
 
@@ -163,7 +162,6 @@ NS_INTERNAL
     using cms_value_type_alias = typename Type::value_type;
 
 NS_END  // internal
-
 
 // DStaticExtentStrategy
 //   type: a descriptive strategy for a container with a static extent and no
@@ -285,7 +283,6 @@ template<typename Container>
 using container_memory_strategy_t =
     typename DContainerMemoryStrategy<Container>::type;
 
-
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Container>
     inline constexpr bool container_uses_static_storage_v =
@@ -318,7 +315,6 @@ using container_memory_strategy_t =
         container_uses_dynamic_storage_v<clean_t<Type>>;
 
 #endif
-
 
 NS_END  // djinterp
 

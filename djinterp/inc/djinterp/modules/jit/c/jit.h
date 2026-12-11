@@ -310,7 +310,6 @@ D_EXTERN_C_END
     #define D_JIT_LABEL_MAX_REFS 16
 #endif  // D_JIT_LABEL_MAX_REFS
 
-
 //   C linkage for everything below, so a C++ translation unit can consume this
 // header and link against the C archive. Both spellings expand to nothing
 // under a C compiler, so a C-only build sees no trace of them.
@@ -435,7 +434,6 @@ d_jit_label_reference(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

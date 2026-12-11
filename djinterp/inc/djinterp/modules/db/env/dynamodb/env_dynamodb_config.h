@@ -48,7 +48,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    SDK header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -75,7 +74,6 @@ TABLE OF CONTENTS
 // 2.  DETECTION MODE
 //==============================================================================
 
-
 // 2.1    SDK detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -97,7 +95,6 @@ TABLE OF CONTENTS
 // emulated on Local, so the target must be declared for feature gating to
 // branch.
 
-
 // 3.1    Deployment target
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -118,6 +115,5 @@ TABLE OF CONTENTS
         #define D_CFG_ENV_DYNAMODB_TARGET D_CFG_ENV_DYNAMODB_TARGET_CLOUD
     #endif
 #endif  // D_CFG_ENV_DYNAMODB_TARGET
-
 
 #endif  // DJINTERP_ENV_DB_DYNAMODB_ENV_DYNAMODB_CONFIG_H

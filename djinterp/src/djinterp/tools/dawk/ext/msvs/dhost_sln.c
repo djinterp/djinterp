@@ -47,7 +47,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -76,7 +75,6 @@ struct dj_internal_span
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_number
   An argument's text, and an argument as a number from 1: a value below 1
@@ -89,7 +87,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_number(
@@ -107,7 +104,6 @@ size_t d_internal_number(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-
 /*
 d_internal_copy_arg
   An argument's text into a buffer of the caller's, cut to fit.
@@ -123,7 +119,6 @@ void d_internal_copy_arg(
 
     return;
 }
-
 
 /*
 d_internal_fail
@@ -143,7 +138,6 @@ bool d_internal_fail(
 
     return true;
 }
-
 
 /*
 d_internal_solution
@@ -166,7 +160,6 @@ struct dj_msvs_doc* d_internal_solution(
 
     return _host->solutions[number - 1u];
 }
-
 
 /*
 d_internal_folder_of
@@ -225,7 +218,6 @@ void d_internal_folder_of(
     return;
 }
 
-
 /*
 d_internal_project_at
   The index of the project with a path, or D_MSVS_NONE.
@@ -248,7 +240,6 @@ size_t d_internal_project_at(
 
     return D_MSVS_NONE;
 }
-
 
 /*
 d_internal_folder_at
@@ -273,7 +264,6 @@ size_t d_internal_folder_at(
 
     return D_MSVS_NONE;
 }
-
 
 /*
 d_internal_upper
@@ -302,7 +292,6 @@ void d_internal_upper(
     return;
 }
 
-
 /*
 d_internal_eol
   The line ending the solution uses.
@@ -314,7 +303,6 @@ const char* d_internal_eol(
 {
     return (d_msvs_doc_records(_doc)->crlf) ? "\r\n" : "\n";
 }
-
 
 /*
 d_internal_line_start, d_internal_line_end
@@ -338,7 +326,6 @@ size_t d_internal_line_start(
     return at;
 }
 
-
 static
 size_t d_internal_line_end(
     const struct dj_msvs* _records,
@@ -356,7 +343,6 @@ size_t d_internal_line_end(
 
     return (at < _records->length) ? (at + 1u) : at;
 }
-
 
 /*
 d_internal_trimmed
@@ -395,7 +381,6 @@ void d_internal_trimmed(
 
     return;
 }
-
 
 /*
 d_internal_left_is
@@ -443,7 +428,6 @@ bool d_internal_left_is(
     return (d_msvs_compare_paths(left, _left) == 0);
 }
 
-
 /*
 d_internal_type_of
   The project type a .sln names a project by, from its file's ending.
@@ -487,7 +471,6 @@ const char* d_internal_type_of(
     return "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942";
 }
 
-
 /*
 d_internal_is_cpp
   Whether a project is one that names x86 Win32: a C++ project's.
@@ -506,7 +489,6 @@ bool d_internal_is_cpp(
                (d_msvs_compare_paths(&_path[length - 9u], ".vcxitems")
                 == 0) ) );
 }
-
 
 /*
 d_internal_project_id
@@ -618,7 +600,6 @@ void d_internal_project_id(
     return;
 }
 
-
 /*
 d_internal_stem
   A path's file name without its extension.
@@ -653,7 +634,6 @@ void d_internal_stem(
     return;
 }
 
-
 /*
 d_internal_splice_text
   Splices a terminated text in at an offset.
@@ -672,7 +652,6 @@ bool d_internal_splice_text(
 //==============================================================================
 // 3.  .SLNX
 //==============================================================================
-
 
 /*
 d_internal_slnx_place
@@ -737,7 +716,6 @@ size_t d_internal_slnx_place(
                                  : ahead;
 }
 
-
 /*
 d_internal_slnx_named
   The child of an element named `_name` whose `_attribute` is `_value`, or
@@ -777,7 +755,6 @@ size_t d_internal_slnx_named(
 
     return D_MSVS_NONE;
 }
-
 
 /*
 d_internal_slnx_add_folder
@@ -836,7 +813,6 @@ size_t d_internal_slnx_add_folder(
     return folder;
 }
 
-
 /*
 d_internal_slnx_add_project
   A <Project> in order beneath its folder, or the solution.
@@ -871,7 +847,6 @@ bool d_internal_slnx_add_project(
                                                     NULL),
                               &made) != D_MSVS_NONE);
 }
-
 
 /*
 d_internal_slnx_remove_dependencies
@@ -924,7 +899,6 @@ bool d_internal_slnx_remove_dependencies(
 
     return ok;
 }
-
 
 /*
 d_internal_slnx_configurations
@@ -980,7 +954,6 @@ size_t d_internal_slnx_configurations(
 
     return held;
 }
-
 
 /*
 d_internal_slnx_add_config
@@ -1050,7 +1023,6 @@ bool d_internal_slnx_add_config(
 // 4.  .SLN
 //==============================================================================
 
-
 /*
 d_internal_sln_section
   The index of a global section by its name, or D_MSVS_NONE.
@@ -1072,7 +1044,6 @@ size_t d_internal_sln_section(
 
     return D_MSVS_NONE;
 }
-
 
 /*
 d_internal_sln_global
@@ -1101,7 +1072,6 @@ bool d_internal_sln_global(
 
     return d_internal_splice_text(_doc, records->length, text);
 }
-
 
 /*
 d_internal_sln_ensure
@@ -1172,7 +1142,6 @@ size_t d_internal_sln_ensure(
     return d_internal_sln_section(d_msvs_doc_records(_doc), _name);
 }
 
-
 /*
 d_internal_sln_add_line
   A line, indented twice, at the end of a global section.
@@ -1201,7 +1170,6 @@ bool d_internal_sln_add_line(
     return d_internal_splice_text(_doc, records->sections[section].close,
                                   text);
 }
-
 
 /*
 d_internal_sln_project_lines
@@ -1238,7 +1206,6 @@ bool d_internal_sln_project_lines(
     return d_internal_splice_text(_doc, records->global_start, text);
 }
 
-
 /*
 d_internal_sln_nest
   Nests one thing in a folder: a line of NestedProjects.
@@ -1260,7 +1227,6 @@ bool d_internal_sln_nest(
 
     return d_internal_sln_add_line(_doc, "NestedProjects", line);
 }
-
 
 /*
 d_internal_sln_add_folder
@@ -1339,7 +1305,6 @@ bool d_internal_sln_add_folder(
     return true;
 }
 
-
 /*
 d_internal_sln_platform
   The platform a project builds for a solution's: Win32 for a C++ project's
@@ -1355,7 +1320,6 @@ const char* d_internal_sln_platform(
              (d_msvs_compare_paths(_platform, "x86") == 0) ) ? "Win32"
                                                              : _platform;
 }
-
 
 /*
 d_internal_sln_build_lines
@@ -1402,7 +1366,6 @@ bool d_internal_sln_build_lines(
     return d_internal_sln_add_line(_doc, "ProjectConfigurationPlatforms",
                                    line);
 }
-
 
 /*
 d_internal_lines_add_project
@@ -1456,7 +1419,6 @@ bool d_internal_lines_add_project(
              (d_internal_sln_nest(_doc, id, folder)) );
 }
 
-
 /*
 d_internal_compare_spans
   Spans by where they start, the last first.
@@ -1474,7 +1436,6 @@ int d_internal_compare_spans(
          : (left->start < right->start) ?  1
          :                                 0;
 }
-
 
 /*
 d_internal_sln_remove_spans
@@ -1508,7 +1469,6 @@ bool d_internal_sln_remove_spans(
 
     return true;
 }
-
 
 /*
 d_internal_sln_pick
@@ -1560,7 +1520,6 @@ size_t d_internal_sln_pick(
 
     return count;
 }
-
 
 /*
 d_internal_lines_tidy
@@ -1619,7 +1578,6 @@ bool d_internal_lines_tidy(
         }
     }
 }
-
 
 /*
 d_internal_lines_remove_project
@@ -1695,7 +1653,6 @@ bool d_internal_lines_remove_project(
     return ok;
 }
 
-
 /*
 d_internal_sln_add_dependency
   A line in the project's ProjectDependencies, which is made before its
@@ -1747,7 +1704,6 @@ bool d_internal_sln_add_dependency(
                                   text);
 }
 
-
 /*
 d_internal_sln_config_of
   The configuration a ProjectConfigurationPlatforms line names, between
@@ -1795,7 +1751,6 @@ bool d_internal_sln_config_of(
 
     return true;
 }
-
 
 /*
 d_internal_sln_remove_config
@@ -1873,7 +1828,6 @@ bool d_internal_sln_remove_config(
 // 5.  FILES
 //==============================================================================
 
-
 /*
 d_internal_take
   Makes a document a solution open, and gives its number.
@@ -1920,7 +1874,6 @@ bool d_internal_take(
     return true;
 }
 
-
 /*
 sln_open(path)
   The solution's number, or -1.
@@ -1952,7 +1905,6 @@ bool d_internal_sln_open(
 
     return d_internal_take(_user, doc, _out);
 }
-
 
 /*
 sln_new(path)
@@ -2039,7 +1991,6 @@ bool d_internal_sln_new(
     return d_internal_take(_user, doc, _out);
 }
 
-
 /*
 sln_save(s[, path])
   1 written, 2 the file held it already, or -1.
@@ -2079,7 +2030,6 @@ bool d_internal_sln_save(
     return true;
 }
 
-
 /*
 sln_close(s)
   1, or 0 for a number naming nothing.
@@ -2113,7 +2063,6 @@ bool d_internal_sln_close(
     return true;
 }
 
-
 /*
 sln_error(), sln_path(s), sln_form(s), sln_changes(s)
   The last failure, and what a solution is.
@@ -2138,7 +2087,6 @@ bool d_internal_sln_error(
     return d_awk_value_set_string(_out, host->error, strlen(host->error));
 }
 
-
 static
 bool d_internal_sln_path(
     void*                 _user,
@@ -2159,7 +2107,6 @@ bool d_internal_sln_path(
 
     return d_awk_value_set_string(_out, path, strlen(path));
 }
-
 
 static
 bool d_internal_sln_form(
@@ -2184,7 +2131,6 @@ bool d_internal_sln_form(
 
     return d_awk_value_set_string(_out, form, strlen(form));
 }
-
 
 static
 bool d_internal_sln_changes(
@@ -2214,7 +2160,6 @@ bool d_internal_sln_changes(
 // 6.  READING
 //==============================================================================
 
-
 /*
 sln_projects(s), sln_folders(s), sln_configs(s)
   How many of each the solution has.
@@ -2240,7 +2185,6 @@ bool d_internal_sln_count(
     return true;
 }
 
-
 static
 bool d_internal_sln_projects(
     void*                 _user,
@@ -2257,7 +2201,6 @@ bool d_internal_sln_projects(
 
     return d_internal_sln_count(_user, _args[0], _out, 0);
 }
-
 
 static
 bool d_internal_sln_folders(
@@ -2276,7 +2219,6 @@ bool d_internal_sln_folders(
     return d_internal_sln_count(_user, _args[0], _out, 1);
 }
 
-
 static
 bool d_internal_sln_configs(
     void*                 _user,
@@ -2293,7 +2235,6 @@ bool d_internal_sln_configs(
 
     return d_internal_sln_count(_user, _args[0], _out, 2);
 }
-
 
 /*
 d_internal_project_of
@@ -2317,7 +2258,6 @@ const struct dj_msvs_project* d_internal_project_of(
 
     return &d_msvs_doc_records(_doc)->projects[number - 1u];
 }
-
 
 /*
 sln_project(s, i, field)
@@ -2369,7 +2309,6 @@ bool d_internal_sln_project(
     return d_awk_value_set_string(_out, value, strlen(value));
 }
 
-
 /*
 sln_find(s, path)
   The project's number, or 0.
@@ -2400,7 +2339,6 @@ bool d_internal_sln_find(
     return true;
 }
 
-
 /*
 sln_dependencies(s, i), sln_dependency(s, i, k)
   How many projects project i builds after, and the path of the k-th.
@@ -2429,7 +2367,6 @@ bool d_internal_sln_dependencies(
 
     return true;
 }
-
 
 static
 bool d_internal_sln_dependency(
@@ -2464,7 +2401,6 @@ bool d_internal_sln_dependency(
 
     return d_awk_value_set_string(_out, path, strlen(path));
 }
-
 
 /*
 sln_folder(s, i), sln_config(s, i)
@@ -2501,7 +2437,6 @@ bool d_internal_sln_folder(
 
     return d_awk_value_set_string(_out, path, strlen(path));
 }
-
 
 static
 bool d_internal_sln_config(
@@ -2540,7 +2475,6 @@ bool d_internal_sln_config(
 // 7.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_changed
   1 for a change kept, or -1 with the document's reason.
@@ -2563,7 +2497,6 @@ bool d_internal_changed(
 
     return true;
 }
-
 
 /*
 sln_add_project(s, path[, folder[, id]])
@@ -2632,7 +2565,6 @@ bool d_internal_sln_add_project(
     return true;
 }
 
-
 /*
 sln_remove_project(s, path)
   1, 0 for none, or -1.
@@ -2687,7 +2619,6 @@ bool d_internal_sln_remove_project(
                               d_internal_lines_remove_project(doc, at));
 }
 
-
 /*
 sln_add_folder(s, folder)
   The folder, and each holding it.
@@ -2732,7 +2663,6 @@ bool d_internal_sln_add_folder_fn(
                               : d_internal_sln_add_folder(doc, folder, id));
 }
 
-
 /*
 d_internal_both
   The two projects a dependency joins, each listed; false with the failure
@@ -2773,7 +2703,6 @@ bool d_internal_both(
 
     return true;
 }
-
 
 /*
 sln_add_dependency(s, path, on)
@@ -2836,7 +2765,6 @@ bool d_internal_sln_add_dependency_fn(
                               d_msvs_doc_insert(doc, element, D_MSVS_NONE,
                                                 &made) != D_MSVS_NONE);
 }
-
 
 /*
 sln_remove_dependency(s, path, on)
@@ -2906,7 +2834,6 @@ bool d_internal_sln_remove_dependency_fn(
 
     return true;
 }
-
 
 /*
 sln_add_config(s, config)
@@ -2996,7 +2923,6 @@ bool d_internal_sln_add_config_fn(
 
     return d_internal_changed(_user, _out, doc, kept);
 }
-
 
 /*
 sln_remove_config(s, config)
@@ -3092,11 +3018,9 @@ bool d_internal_sln_remove_config_fn(
 // 8.  THE EXTENSION
 //==============================================================================
 
-
 // D_INTERNAL_SLN_FUNCTIONS
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_SLN_FUNCTIONS 24u
-
 
 /*
 d_internal_functions
@@ -3140,7 +3064,6 @@ const struct dj_awk_host_function* d_internal_functions(void)
     return functions;
 }
 
-
 /*
 d_host_sln_new
   An extension with no solution open.
@@ -3157,7 +3080,6 @@ struct dj_host_sln* d_host_sln_new(void)
 
     return host;
 }
-
 
 /*
 d_host_sln_free
@@ -3183,7 +3105,6 @@ void d_host_sln_free(
 
     return;
 }
-
 
 /*
 d_host_sln_install

@@ -168,9 +168,6 @@ operator>=(
     return !(_lhs < _rhs);
 }
 
-
 }  // re_std
-
-
 
 #endif  // RE_STD_ARRAY_ARRAY_COMPARE_HPP

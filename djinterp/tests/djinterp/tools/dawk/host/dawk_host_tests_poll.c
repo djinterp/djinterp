@@ -41,7 +41,6 @@ d_tests_dawk_poll(
              (state->asked < state->stop_from) );
 }
 
-
 /*
 d_tests_dawk_poll_every
   A run asks every D_AWK_POLL_EVERY statements, and goes on when told to.

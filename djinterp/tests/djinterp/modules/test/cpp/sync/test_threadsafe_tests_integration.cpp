@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_uintegration_thread_and_sync()
 {
     // DTestThreadGroup (DTestThread) coordinated by a latch (test_sync)
@@ -172,7 +171,6 @@ bool tests_uintegration_race_over_concurrent()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

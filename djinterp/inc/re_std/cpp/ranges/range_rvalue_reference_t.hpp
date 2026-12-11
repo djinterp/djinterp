@@ -33,7 +33,6 @@
 namespace re_std
 {
 
-
 // range_rvalue_reference<R>
 //   trait: iter_rvalue_reference<iterator_t<R>>.
 template<typename R>
@@ -47,11 +46,8 @@ template<typename R>
 using range_rvalue_reference_t = typename range_rvalue_reference<R>::type;
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_RANGE_RVALUE_REFERENCE_T_HPP

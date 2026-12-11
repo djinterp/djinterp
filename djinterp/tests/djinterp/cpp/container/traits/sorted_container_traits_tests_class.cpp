@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // V.   Aggregate snapshot
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // a diagnostic or a dispatch site can read every answer without naming eight
 // traits.  It must therefore agree with those traits exactly: the aggregate is
 // a view, never a second opinion.
-
 
 /*
 tests_sorted_container_class_signals
@@ -316,7 +314,6 @@ bool tests_sorted_container_class_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -38,7 +38,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Documents
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -124,7 +123,6 @@ struct dj_internal_expect
 // 2.  BUFFERS
 //==============================================================================
 
-
 /*
 d_internal_add, d_internal_add_char
   Appends to a buffer, which remembers a failure and takes nothing more.
@@ -179,7 +177,6 @@ bool d_internal_add(
     return true;
 }
 
-
 static
 bool d_internal_add_char(
     struct dj_internal_buffer* _buffer,
@@ -188,7 +185,6 @@ bool d_internal_add_char(
 {
     return d_internal_add(_buffer, &_c, 1u);
 }
-
 
 static
 void d_internal_buffer_free(
@@ -200,7 +196,6 @@ void d_internal_buffer_free(
 
     return;
 }
-
 
 /*
 d_internal_copy
@@ -224,7 +219,6 @@ char* d_internal_copy(
     return copy;
 }
 
-
 /*
 d_internal_same_text
   Whether two spans hold the same bytes.
@@ -246,7 +240,6 @@ bool d_internal_same_text(
 //==============================================================================
 // 3.  DOCUMENTS
 //==============================================================================
-
 
 /*
 d_internal_new
@@ -295,7 +288,6 @@ struct dj_ninja_doc* d_internal_new(
     return doc;
 }
 
-
 struct dj_ninja_doc* d_ninja_doc_read(
     const char* _path,
     char*       _problem,
@@ -325,7 +317,6 @@ struct dj_ninja_doc* d_ninja_doc_read(
     return d_internal_new(_path, text, length, _problem, _capacity);
 }
 
-
 struct dj_ninja_doc* d_ninja_doc_make(
     const char* _path,
     const char* _text,
@@ -350,7 +341,6 @@ struct dj_ninja_doc* d_ninja_doc_make(
                           _capacity);
 }
 
-
 void d_ninja_doc_free(
     struct dj_ninja_doc* _doc
 )
@@ -369,14 +359,12 @@ void d_ninja_doc_free(
     return;
 }
 
-
 const struct dj_ninja* d_ninja_doc_records(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? &_doc->records : NULL;
 }
-
 
 const char* d_ninja_doc_path(
     const struct dj_ninja_doc* _doc
@@ -385,14 +373,12 @@ const char* d_ninja_doc_path(
     return (_doc) ? _doc->path : "";
 }
 
-
 size_t d_ninja_doc_changes(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
-
 
 bool d_ninja_doc_changed(
     const struct dj_ninja_doc* _doc,
@@ -429,14 +415,12 @@ bool d_ninja_doc_changed(
     return true;
 }
 
-
 const char* d_ninja_doc_problem(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? _doc->problem : "";
 }
-
 
 const char* d_ninja_doc_text(
     const struct dj_ninja_doc* _doc,
@@ -451,7 +435,6 @@ const char* d_ninja_doc_text(
 
     return (_doc) ? _doc->text : "";
 }
-
 
 /*
 d_internal_fail
@@ -473,7 +456,6 @@ bool d_internal_fail(
 // 4.  COMPARING RECORDS
 //==============================================================================
 
-
 /*
 d_internal_moved
   A place, or a line, of the old text as it is in the new: moved when it is
@@ -487,7 +469,6 @@ size_t d_internal_moved(
 {
     return (size_t)((ptrdiff_t)_at + _shift);
 }
-
 
 /*
 d_internal_same_value
@@ -516,7 +497,6 @@ bool d_internal_same_value(
              (d_internal_moved(a->end, _shift) == b->end) &&
              (a->piece_count == b->piece_count) );
 }
-
 
 /*
 d_internal_same_statement
@@ -595,7 +575,6 @@ bool d_internal_same_statement(
     return true;
 }
 
-
 /*
 d_internal_mapped_within
   Whether a comment's statement in the old records is its statement in the
@@ -627,7 +606,6 @@ bool d_internal_mapped_within(
              (_new >= _candidate->before) &&
              (_new < _candidate->new_after) );
 }
-
 
 /*
 d_internal_place_statements
@@ -681,7 +659,6 @@ bool d_internal_place_statements(
                (fresh->statement_count - right) ) );
 }
 
-
 /*
 d_internal_outside_statements
   Whether every statement outside the splice is the file's own; gives the
@@ -726,7 +703,6 @@ bool d_internal_outside_statements(
 
     return true;
 }
-
 
 /*
 d_internal_outside_comments
@@ -826,7 +802,6 @@ bool d_internal_outside_comments(
 // 5.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_with_endings
   Text with each lone line feed written as the file ends its lines.
@@ -858,7 +833,6 @@ bool d_internal_with_endings(
     return !_out->failed;
 }
 
-
 /*
 d_internal_count_lines
   How many line feeds a span holds.
@@ -880,7 +854,6 @@ ptrdiff_t d_internal_count_lines(
     return count;
 }
 
-
 static
 void d_internal_discard(
     struct dj_internal_candidate* _candidate
@@ -892,7 +865,6 @@ void d_internal_discard(
 
     return;
 }
-
 
 /*
 d_internal_build
@@ -952,7 +924,6 @@ bool d_internal_build(
 
     return true;
 }
-
 
 /*
 d_internal_try
@@ -1026,7 +997,6 @@ bool d_internal_try(
     return true;
 }
 
-
 /*
 d_internal_commit
   Keeps a candidate: the file is its text and records now.
@@ -1051,7 +1021,6 @@ bool d_internal_commit(
 
     return true;
 }
-
 
 bool d_ninja_doc_splice(
     struct dj_ninja_doc* _doc,
@@ -1085,7 +1054,6 @@ bool d_ninja_doc_splice(
 // 6.  READING BACK
 //==============================================================================
 
-
 /*
 d_internal_unparsed
   A value of a reading, unparsed, for the caller to free; NULL when memory
@@ -1115,7 +1083,6 @@ char* d_internal_unparsed(
     return out;
 }
 
-
 /*
 d_internal_same_unparsed
   Whether two values, each of its own reading, unparse alike.
@@ -1139,7 +1106,6 @@ bool d_internal_same_unparsed(
 
     return same;
 }
-
 
 /*
 d_internal_raw_is
@@ -1174,7 +1140,6 @@ bool d_internal_raw_is(
     return same;
 }
 
-
 /*
 d_internal_name_is
   Whether a span of a reading's text is a name.
@@ -1190,7 +1155,6 @@ bool d_internal_name_is(
     return d_internal_same_text(&_ninja->text[_start], _end - _start, _name,
                                 strlen(_name));
 }
-
 
 /*
 d_internal_alike
@@ -1259,7 +1223,6 @@ bool d_internal_alike(
     return true;
 }
 
-
 /*
 d_internal_paths_back
   Whether the new statement's paths are the old's, but for the one the
@@ -1326,7 +1289,6 @@ bool d_internal_paths_back(
     return true;
 }
 
-
 /*
 d_internal_removed
   Whether an old binding is among those the change removes.
@@ -1349,7 +1311,6 @@ bool d_internal_removed(
 
     return false;
 }
-
 
 /*
 d_internal_bindings_back
@@ -1430,7 +1391,6 @@ bool d_internal_bindings_back(
     return true;
 }
 
-
 /*
 d_internal_statement_change
   Tries a splice within statement `_n`, and keeps it if the statement reads
@@ -1507,7 +1467,6 @@ bool d_internal_statement_change(
     return d_internal_commit(_doc, &candidate);
 }
 
-
 /*
 d_internal_expect_none
   An expectation that the statement is left as it was.
@@ -1525,7 +1484,6 @@ void d_internal_expect_none(
 
     return;
 }
-
 
 /*
 d_internal_statement_at
@@ -1554,7 +1512,6 @@ const struct dj_ninja_statement* d_internal_statement_at(
 // 7.  VALUES, NAMES AND BINDINGS
 //==============================================================================
 
-
 /*
 d_internal_after_equals
   The text a value is spliced in as: a space before it where the value
@@ -1580,7 +1537,6 @@ bool d_internal_after_equals(
 
     return !_out->failed;
 }
-
 
 bool d_ninja_doc_set_value(
     struct dj_ninja_doc* _doc,
@@ -1627,7 +1583,6 @@ bool d_ninja_doc_set_value(
     return kept;
 }
 
-
 bool d_ninja_doc_set_name(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
@@ -1672,7 +1627,6 @@ bool d_ninja_doc_set_name(
                                        statement->name_end, _name);
 }
 
-
 /*
 d_internal_last_binding
   The last binding of a name of a statement, from 0 among its bindings, or
@@ -1704,7 +1658,6 @@ size_t d_internal_last_binding(
     return found;
 }
 
-
 /*
 d_internal_line_ending
   Where the line ending a statement's last line stands: the CR of a CR LF,
@@ -1728,7 +1681,6 @@ size_t d_internal_line_ending(
     return ( (end >= 2u) &&
              (_doc->text[end - 2u] == '\r') ) ? (end - 2u) : (end - 1u);
 }
-
 
 /*
 d_internal_new_binding
@@ -1767,7 +1719,6 @@ bool d_internal_new_binding(
 
     return !_out->failed;
 }
-
 
 /*
 d_ninja_doc_set_binding
@@ -1843,7 +1794,6 @@ bool d_ninja_doc_set_binding(
 
     return kept;
 }
-
 
 /*
 d_ninja_doc_remove_binding
@@ -1938,7 +1888,6 @@ bool d_ninja_doc_remove_binding(
 // 8.  PATHS
 //==============================================================================
 
-
 /*
 d_internal_path_value
   The value of a statement's path `_k`.
@@ -1954,7 +1903,6 @@ const struct dj_ninja_value* d_internal_path_value(
 
     return &_doc->records.values[value];
 }
-
 
 bool d_ninja_doc_set_path(
     struct dj_ninja_doc* _doc,
@@ -1995,7 +1943,6 @@ bool d_ninja_doc_set_path(
     return d_internal_statement_change(_doc, _statement, &expect,
                                        value->start, value->end, _text);
 }
-
 
 /*
 d_internal_section_place
@@ -2087,7 +2034,6 @@ d_internal_section_place(
     return true;
 }
 
-
 bool
 d_ninja_doc_insert_path(
     struct dj_ninja_doc*  _doc,
@@ -2155,7 +2101,6 @@ d_ninja_doc_insert_path(
     return kept;
 }
 
-
 /*
 d_internal_back_over_blanks
   Back from a place over the blanks before it, and over each line
@@ -2210,7 +2155,6 @@ size_t d_internal_back_over_blanks(
     return at;
 }
 
-
 /*
 d_internal_path_span
   The span a path takes with it: the blanks before it, and its section's
@@ -2264,7 +2208,6 @@ void d_internal_path_span(
     return;
 }
 
-
 bool d_ninja_doc_remove_path(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
@@ -2309,7 +2252,6 @@ bool d_ninja_doc_remove_path(
 // 9.  STATEMENTS
 //==============================================================================
 
-
 /*
 d_internal_read_alone
   Reads a text of statements alone: false, the document saying why, when it
@@ -2345,7 +2287,6 @@ bool d_internal_read_alone(
     return true;
 }
 
-
 /*
 d_internal_with_ending
   A text, a line ending added when its last line has none.
@@ -2376,7 +2317,6 @@ bool d_internal_with_ending(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_statements_change
@@ -2429,7 +2369,6 @@ bool d_internal_statements_change(
     return d_internal_commit(_doc, &candidate);
 }
 
-
 /*
 d_internal_lead
   The first line of the comments that lead into a statement: each comment
@@ -2470,7 +2409,6 @@ size_t d_internal_lead(
 
     return start;
 }
-
 
 bool d_ninja_doc_insert_statements(
     struct dj_ninja_doc* _doc,
@@ -2528,7 +2466,6 @@ bool d_ninja_doc_insert_statements(
     return kept;
 }
 
-
 bool d_ninja_doc_set_statement(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
@@ -2584,7 +2521,6 @@ bool d_ninja_doc_set_statement(
     return kept;
 }
 
-
 bool d_ninja_doc_remove_statements(
     struct dj_ninja_doc* _doc,
     size_t               _first,
@@ -2618,7 +2554,6 @@ bool d_ninja_doc_remove_statements(
 //==============================================================================
 // 10. SAVING
 //==============================================================================
-
 
 enum dj_ninja_saved
 d_ninja_doc_save(

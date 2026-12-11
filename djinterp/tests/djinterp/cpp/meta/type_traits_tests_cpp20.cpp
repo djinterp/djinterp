@@ -70,7 +70,6 @@ static_assert(is_bounded_array<std::vector<int>>::value == false,
                   "is_bounded_array_v<int>   -> false");
 #endif
 
-
 // =========================================================================
 // II.  is_unbounded_array  (compile-time)
 // =========================================================================
@@ -100,7 +99,6 @@ static_assert(is_unbounded_array<int*>::value == false,
                   "is_unbounded_array_v<int[5]> -> false");
 #endif
 
-
 // =========================================================================
 // III. is_bounded_array / is_unbounded_array  mutual exclusion
 // =========================================================================
@@ -116,7 +114,6 @@ static_assert(is_bounded_array<int[]>::value !=
 static_assert(is_bounded_array<int>::value ==
               is_unbounded_array<int>::value,
               "Both false for non-array (int)");
-
 
 // =========================================================================
 // IV.  remove_cvref / remove_cvref_t  (compile-time)
@@ -170,7 +167,6 @@ struct DTestClass { int v; };
 static_assert(std::is_same<remove_cvref_t<const DTestClass&>, DTestClass>::value,
               "remove_cvref_t<const test_class&> -> test_class");
 
-
 // =========================================================================
 // V.   type_identity / type_identity_t  (compile-time)
 // =========================================================================
@@ -208,7 +204,6 @@ static_assert(std::is_same<type_identity_t<int(int)>, int(int)>::value,
 // void
 static_assert(std::is_same<type_identity_t<void>, void>::value,
               "type_identity_t<void> -> void");
-
 
 // =========================================================================
 // VI.  RUNTIME DRIVER
@@ -300,7 +295,6 @@ bool type_traits_tests_cpp20()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

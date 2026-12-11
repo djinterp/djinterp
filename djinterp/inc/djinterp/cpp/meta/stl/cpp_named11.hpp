@@ -141,7 +141,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named11.hpp can only be used in C++ compilation mode"
@@ -163,9 +162,9 @@ TABLE OF CONTENTS
 #include <type_traits>
 #include <utility>
 
-
 NS_DJINTERP
 D_NAMESPACE(stl)
+
 
 //==============================================================================
 // 1.  NAMED REQUIREMENT TRAITS (C++11)
@@ -764,7 +763,6 @@ struct is_compare
 };
 
 #else
-
 
 // is_callable
 //   trait: evaluates to true if F can be invoked with Args...
@@ -2458,11 +2456,9 @@ struct is_literal_type_
                 typename std::remove_all_extents<T>::type>::value ) );
 };
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED11_HPP

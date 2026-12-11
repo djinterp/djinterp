@@ -552,6 +552,5 @@ bool tests_scan_on_an_empty_list_is_a_no_op()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

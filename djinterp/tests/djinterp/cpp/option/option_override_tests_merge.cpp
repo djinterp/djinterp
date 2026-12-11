@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // merge_both_have_args
@@ -139,7 +138,6 @@ bool merge_preserves_arg_qualifiers()
 
 #endif  // C++20 concepts available
 
-
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
@@ -179,7 +177,6 @@ bool merge_preserves_arg_qualifiers()
 
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

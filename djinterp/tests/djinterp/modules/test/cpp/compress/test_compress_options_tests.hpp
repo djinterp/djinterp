@@ -93,7 +93,6 @@ V.    BUILDERS     (test_compress_options_tests_builders.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -101,7 +100,6 @@ NS_TESTING
 //   type: names the entities under test (djinterp::test).  Unconditional,
 // because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
-
 
 // compress_options_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -145,13 +143,11 @@ bool compress_options_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the option vocabulary lives in.
 namespace dj = ::djinterp;
-
 
 // co_bump
 //   function: the next value of a numeric or enumerated field.  Adding one to
@@ -178,7 +174,6 @@ std::size_t co_bump_size(
     return (_v + 1u);
 }
 
-
 // co_mutator_fn
 //   type: moves exactly one field of an option set.
 typedef void (*co_mutator_fn)(dj::compress_options&);
@@ -203,7 +198,6 @@ struct co_field
           apply(_apply)
     {}
 };
-
 
 // - the fifty mutators ----------------------------------------------------
 //   One per field of compress_options, named after the field it moves.
@@ -320,7 +314,6 @@ inline void co_m_brotli_mode(dj::compress_options& o)
 inline void co_m_brotli_large_window(dj::compress_options& o)
     { o.brotli.large_window = !o.brotli.large_window; }
 
-
 // co_all_mutators
 //   function: the complete field table - one row per field of
 // compress_options, in the order describe_compress_option_diff walks them.
@@ -409,7 +402,6 @@ std::vector<co_field> co_all_mutators()
 
     return t;
 }
-
 
 // co_mutated
 //   function: a pristine option set with row _i of the table applied.
@@ -506,7 +498,6 @@ std::vector<std::string> co_split_csv(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
 // I.   BLOCKS   (test_compress_options_tests_blocks.cpp)
@@ -581,7 +572,6 @@ bool tests_compress_options_deflate_builder_args();
 bool tests_compress_options_zstd_builder_scope();
 
 bool tests_compress_options_zstd_vs_generic_level();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -771,9 +761,7 @@ dt::DModuleSpec compress_options_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_TEST_COMPRESS_OPTIONS_TESTS_

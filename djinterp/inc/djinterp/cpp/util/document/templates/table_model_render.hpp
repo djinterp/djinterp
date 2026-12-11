@@ -109,7 +109,6 @@ enum class DSpanPolicy
     fill
 };
 
-
 // DHeaderLevelPolicy
 //   enum: how the coarser (grouping) header levels reach a protocol that has
 // one header row.  `join` folds them into the column's header text; `rows`
@@ -164,7 +163,6 @@ struct DTableRenderOptions
           column_aligns   ()
     {}
 };
-
 
 // table_render_defaults
 //   function: the options that suit _format.  A markup dialect expresses merges
@@ -276,7 +274,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // render_table_model
 //   function: stream _model through _renderer as one table, honouring the
@@ -503,7 +500,6 @@ void render_table_model(
 // includes every renderer; this header deliberately needs none of them, so a
 // caller that already holds a renderer pays for nothing extra.  Same split as
 // document_format.hpp / document_format_policy.hpp.
-
 
 NS_END  // djinterp
 

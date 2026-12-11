@@ -229,7 +229,6 @@ struct has_metadata_container_type
 // member function's return. The result is cleaned of cv and reference
 // qualifiers by clean_t. A type with no shape fails substitution.
 
-
 // 4.1    The dispatchers (internal)
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -407,7 +406,6 @@ using metadata_container_type_t =
         has_metadata_container_type_data_member<Type>::value,
         has_metadata_container_type_method<Type>::value
     >::type;
-
 
 NS_END  // djinterp
 

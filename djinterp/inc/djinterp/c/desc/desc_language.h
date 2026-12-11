@@ -720,8 +720,6 @@ d_desc_rules_lemma(
     size_t                           _capacity
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_LANGUAGE_H

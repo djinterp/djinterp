@@ -80,5 +80,4 @@ bool d_tests_arg_cpp_type_departures_wide();
 extern const dj_tests_section d_tests_arg_cpp_type[];
 extern const std::size_t     d_tests_arg_cpp_type_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_TYPE_TESTS_HPP

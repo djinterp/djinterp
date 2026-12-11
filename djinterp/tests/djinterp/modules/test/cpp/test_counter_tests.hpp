@@ -51,7 +51,6 @@
                                                         // run_module
 #endif
 
-
 // D_TC_CHECK
 //   macro: evaluates a boolean condition inside a test_counter test. on failure
 // it prints the failing expression and source location, then returns false from
@@ -72,7 +71,6 @@
     }                                                                   \
     while (0)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -81,10 +79,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + check-macro support: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // -----------------------------------------------------------------
 // types under test
@@ -99,7 +95,6 @@ using tc = test::DTestCounter<int>;
 // tl
 //   type: the DTestTally over tc.
 using tl = test::DTestTally<int>;
-
 
 // -----------------------------------------------------------------
 // the suite's events
@@ -117,9 +112,7 @@ D_EVENT(DTcBytes, "t.test.counter.bytes", int);
 //   event: an event nothing counts, to show a counter ignores it.
 D_EVENT_EMPTY(DTcMiss, "t.test.counter.miss");
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // -----------------------------------------------------------------
 // test declarations
@@ -177,7 +170,6 @@ bool tests_test_counter_event_operations();
 bool tests_test_counter_event_unbind();
 
 bool tests_test_tally_event();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -308,9 +300,7 @@ dt::DModuleSpec counter_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_COUNTER_TESTS_

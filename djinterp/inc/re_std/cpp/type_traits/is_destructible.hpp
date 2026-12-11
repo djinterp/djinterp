@@ -50,9 +50,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "./integral_constant.hpp"
@@ -63,7 +61,6 @@ TABLE OF CONTENTS
 #include "./is_reference.hpp"
 #include "./is_unbounded_array.hpp"
 #include "./remove_all_extents.hpp"
-
 
 #ifndef RE_STD_HAS_IS_DESTRUCTIBLE
     #if defined(__has_builtin)
@@ -78,7 +75,6 @@ TABLE OF CONTENTS
         #define RE_STD_HAS_IS_DESTRUCTIBLE         0
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -96,7 +92,6 @@ namespace re_std
     {};
 
 #else
-
 
     namespace internal
     {
@@ -157,13 +152,11 @@ namespace re_std
 
     }  // internal
 
-
     template<typename Type>
     struct is_destructible
         : integral_constant<bool,
               internal::is_destructible_dispatch<Type>::value>
     {};
-
 
 #endif  // RE_STD_HAS_IS_DESTRUCTIBLE
 
@@ -179,11 +172,8 @@ namespace re_std
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_DESTRUCTIBLE_HPP

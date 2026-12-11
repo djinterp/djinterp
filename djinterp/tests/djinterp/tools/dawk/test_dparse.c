@@ -24,7 +24,6 @@ static int  g_failed = 0;
 static char g_out[4096];
 static size_t g_used;
 
-
 /*
 d_tests_emit
   Appends formatted text to the rendering buffer.
@@ -39,7 +38,6 @@ void d_tests_emit(
     const char* _format,
     ...
 );
-
 
 #include <stdarg.h>  // va_list, va_start, va_end
 
@@ -69,12 +67,10 @@ void d_tests_emit(
     return;
 }
 
-
 static
 void d_tests_show(
     struct dj_awk_node* _node
 );
-
 
 /*
 d_tests_show_list
@@ -105,7 +101,6 @@ void d_tests_show_list(
 
     return;
 }
-
 
 /*
 d_tests_show
@@ -346,7 +341,6 @@ void d_tests_show(
     return;
 }
 
-
 /*
 d_tests_expect
   Parses a program and compares its rendered tree against an expectation.
@@ -466,7 +460,6 @@ void d_tests_expect(
     return;
 }
 
-
 /*
 d_tests_precedence
   brief description
@@ -505,7 +498,6 @@ void d_tests_precedence(void)
     return;
 }
 
-
 /*
 d_tests_patterns
   brief description
@@ -533,7 +525,6 @@ void d_tests_patterns(void)
 
     return;
 }
-
 
 /*
 d_tests_statements
@@ -593,7 +584,6 @@ void d_tests_statements(void)
     return;
 }
 
-
 /*
 d_tests_getline
   brief description
@@ -646,7 +636,6 @@ void d_tests_getline(void)
 
     return;
 }
-
 
 /*
 d_tests_lexical
@@ -707,7 +696,6 @@ void d_tests_lexical(void)
     return;
 }
 
-
 /*
 d_tests_builtins
   brief description
@@ -738,7 +726,6 @@ void d_tests_builtins(void)
 
     return;
 }
-
 
 /*
 main

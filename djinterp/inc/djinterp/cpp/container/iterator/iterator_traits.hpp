@@ -92,7 +92,6 @@ VII.  Combined Classification
                                            // iterator_category_of (canonical
                                            // home)
 
-
 NS_DJINTERP
 
 // ===========================================================================
@@ -322,7 +321,6 @@ struct is_contiguous_iterator
         is_contiguous_iterator<Type>::value;
 #endif
 
-
 // ===========================================================================
 // II.  Iterator Category Extraction
 // ===========================================================================
@@ -395,7 +393,6 @@ NS_INTERNAL
         typename safe_begin_iterator<C>::type;
 
 NS_END  // internal
-
 
 // ===========================================================================
 // III. Container-Level Iterability
@@ -498,7 +495,6 @@ struct is_output_iterable<Type,
 // See the section III banner comment; the duplicates that used to live here
 // were removed to resolve the ODR conflict.
 
-
 // ===========================================================================
 // IV.  Const / Reverse Iteration Detection
 // ===========================================================================
@@ -595,7 +591,6 @@ public:
     inline constexpr bool has_const_reverse_iteration_v = has_const_reverse_iteration<Type>::value;
 #endif
 
-
 // ===========================================================================
 // V.   Iterator Compatibility
 // ===========================================================================
@@ -626,7 +621,6 @@ struct iterators_compatible<A, B, void_t<
     constexpr bool iterators_compatible_v =
         iterators_compatible<A, B>::value;
 #endif
-
 
 // ===========================================================================
 // VI.  DIteratorLevel Enum
@@ -700,7 +694,6 @@ struct container_iterator_level
         container_iterator_level<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VII. Combined Classification
 // ===========================================================================
@@ -738,7 +731,6 @@ struct container_iterator_class
     static constexpr DIteratorLevel level =
         container_iterator_level<Type>::value;
 };
-
 
 NS_END  // djinterp
 

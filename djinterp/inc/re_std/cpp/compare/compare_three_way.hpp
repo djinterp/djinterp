@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 
@@ -79,11 +78,8 @@ struct compare_three_way
     typedef void is_transparent;
 };
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_COMPARE_THREE_WAY_HPP

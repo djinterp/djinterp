@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_equality
   Verifies equality of two sequences with the same contents.
@@ -168,7 +167,6 @@ bool tests_inequality()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

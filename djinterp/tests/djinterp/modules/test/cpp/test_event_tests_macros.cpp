@@ -70,10 +70,8 @@ NS_TEST
 NS_END
 NS_END
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_event_d_test_event_declares_a_node_tag
 //   the plain form: payload is exactly (const DBasicTest*).
@@ -85,7 +83,6 @@ bool tests_event_d_test_event_declares_a_node_tag()
 
     return true;
 }
-
 
 // tests_event_d_test_event_matches_the_builtin_lifecycle_shape
 //   the header says D_TEST_EVENT matches "the built-in lifecycle shape".  Not
@@ -102,7 +99,6 @@ bool tests_event_d_test_event_matches_the_builtin_lifecycle_shape()
     return true;
 }
 
-
 // tests_event_d_test_event_msg_declares_a_node_plus_message_tag
 bool tests_event_d_test_event_msg_declares_a_node_plus_message_tag()
 {
@@ -114,7 +110,6 @@ bool tests_event_d_test_event_msg_declares_a_node_plus_message_tag()
     return true;
 }
 
-
 // tests_event_d_test_event_msg_matches_the_on_test_error_shape
 //   the second documented equivalence, likewise asserted as type identity.
 bool tests_event_d_test_event_msg_matches_the_on_test_error_shape()
@@ -124,7 +119,6 @@ bool tests_event_d_test_event_msg_matches_the_on_test_error_shape()
 
     return true;
 }
-
 
 // tests_event_d_test_event_x_appends_one_extra_domain
 //   the node comes FIRST, the caller's domains after - order matters, since the
@@ -148,7 +142,6 @@ bool tests_event_d_test_event_x_appends_one_extra_domain()
     return true;
 }
 
-
 // tests_event_d_test_event_x_appends_several_extra_domains
 //   the variadic tail really is variadic.
 bool tests_event_d_test_event_x_appends_several_extra_domains()
@@ -160,7 +153,6 @@ bool tests_event_d_test_event_x_appends_several_extra_domains()
 
     return true;
 }
-
 
 // tests_event_custom_tags_give_their_declared_names
 //   D_TEST_EVENT forwards its name to D_EVENT, so name() is the literal the
@@ -191,7 +183,6 @@ bool tests_event_custom_tags_give_their_declared_names()
     return true;
 }
 
-
 // tests_event_custom_tags_are_distinct_from_builtins
 //   a custom tag with the built-in payload shape is still its OWN channel:
 // binding to it must not catch DOnTestFailed, and vice versa.  That is only
@@ -214,7 +205,6 @@ bool tests_event_custom_tags_are_distinct_from_builtins()
     return true;
 }
 
-
 // tests_event_custom_tags_are_distinct_from_each_other
 bool tests_event_custom_tags_are_distinct_from_each_other()
 {
@@ -234,7 +224,6 @@ bool tests_event_custom_tags_are_distinct_from_each_other()
     return true;
 }
 
-
 // tests_event_macros_are_namespace_agnostic
 //   the claim made structurally: tags declared in a user namespace, at global
 // scope, and inside djinterp::test all resolve their node type correctly and
@@ -253,7 +242,6 @@ bool tests_event_macros_are_namespace_agnostic()
 
     return true;
 }
-
 
 // tests_event_custom_tags_satisfy_event_traits
 //   a macro-declared tag is a first-class summand: the subsystem accepts it on
@@ -278,7 +266,6 @@ bool tests_event_custom_tags_satisfy_event_traits()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

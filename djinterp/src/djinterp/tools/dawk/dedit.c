@@ -44,7 +44,6 @@ size_t d_edit_trim_end(
     return _length;
 }
 
-
 /*
 d_edit_read_line
   Returns one line of a file by number, without its terminator.  A repair
@@ -192,7 +191,6 @@ bool d_edit_rewrite_line(
     return true;
 }
 
-
 /*
 d_edit_delete_line
   Removes one line, terminator and all.  Every later line moves up by one, so
@@ -285,7 +283,6 @@ bool d_edit_delete_line(
 
     return true;
 }
-
 
 /*
 d_edit_insert_line
@@ -390,7 +387,6 @@ bool d_edit_insert_line(
     return ok;
 }
 
-
 /**
  * @brief Reads a whole file into memory.
  *
@@ -433,7 +429,6 @@ char* d_internal_edit_load(
 
     return source;
 }
-
 
 /**
  * @brief Reports whether one line can move `_delta` columns.
@@ -487,7 +482,6 @@ bool d_internal_edit_line_may_shift(
     return ((points + (size_t)_delta) <= LINE_LIMIT);
 }
 
-
 /**
  * @brief Finds the offset at which a file's line begins.
  *
@@ -524,7 +518,6 @@ bool d_internal_edit_line_start(
 
     return (line == _line);
 }
-
 
 /**
  * @brief Reports, or makes, the move of lines `_first` to `_last`.
@@ -640,7 +633,6 @@ bool d_internal_edit_shift(
     return ok;
 }
 
-
 /*
 d_edit_replace_lines
   Finds the run's first byte, the end of its last line and that line's
@@ -731,7 +723,6 @@ bool d_edit_replace_lines(
     return ok;
 }
 
-
 /*
 d_edit_may_shift_lines
   The same walk as d_edit_shift_lines, with nothing written, so the answer
@@ -763,7 +754,6 @@ bool d_edit_may_shift_lines(
 
     return may;
 }
-
 
 /*
 d_edit_shift_lines

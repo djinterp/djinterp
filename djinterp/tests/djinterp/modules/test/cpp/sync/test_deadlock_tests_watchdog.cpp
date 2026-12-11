@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_dwatchdog_default_construct()
 {
     dt::DDeadlockWatchdog wd;
@@ -344,7 +343,6 @@ bool tests_dwatchdog_destructor_disarms()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

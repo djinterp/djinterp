@@ -30,8 +30,8 @@
 #include "../../../../inc/djinterp/cpp/text/html/html_printer.hpp"  // printer
 #include "../../../../inc/djinterp/cpp/text/xml/xml_template.hpp"  // XML tree
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
+
 
 // html_document, html_element, xml_node
 //   the tree on its default backend.
@@ -40,7 +40,6 @@ typedef djinterp::html::DHtmlDocument<djinterp::html::DHtmlDefaultBackend>
 typedef djinterp::html::DHtmlElement<djinterp::html::DHtmlDefaultBackend>
     html_element;
 typedef djinterp::xml::DXmlNode<djinterp::html::DHtmlDefaultBackend> xml_node;
-
 
 /*
 d_tests_html_tree_elements
@@ -95,7 +94,6 @@ d_tests_html_tree_elements(void)
 
     return;
 }
-
 
 /*
 d_tests_html_tree_documents
@@ -159,7 +157,6 @@ d_tests_html_tree_documents(void)
     return;
 }
 
-
 /*
 d_tests_html_tree_write
   Tests the following:
@@ -208,7 +205,6 @@ d_tests_html_tree_write(void)
 
     return;
 }
-
 
 /*
 d_tests_html_tree_traits

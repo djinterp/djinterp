@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_producer_adapters
   Tests the wrapping producers and the inherited collect() terminal.
@@ -48,7 +47,6 @@ test_producer_adapters
 bool test_producer_adapters()
 {
     bool verdict = true;
-
 
     // ---- take_n bounds an infinite producer ----
     {
@@ -240,7 +238,6 @@ bool test_producer_adapters()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

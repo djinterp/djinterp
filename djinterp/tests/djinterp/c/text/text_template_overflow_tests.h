@@ -7,7 +7,6 @@
 * includes text_template.c whole, to reach the static growth, so the leaf
 * builds it alone and does not link text_template.c again.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -49,8 +48,6 @@ d_tests_tt_overflow_all(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEXT_TEMPLATE_OVERFLOW_TESTS_H

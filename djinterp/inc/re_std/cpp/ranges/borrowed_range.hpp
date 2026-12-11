@@ -39,7 +39,6 @@ TABLE OF CONTENTS
 #include "./range.hpp"
 #include "./enable_borrowed_range.hpp"
 
-
 namespace re_std
 {
 
@@ -78,11 +77,8 @@ RE_STD_CONSTEXPR bool borrowed_range_v = borrowed_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_BORROWED_RANGE_HPP

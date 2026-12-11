@@ -40,10 +40,8 @@ TABLE OF CONTENTS
 #include "./range.hpp"
 #include "./iterator_t.hpp"
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -84,11 +82,8 @@ RE_STD_CONSTEXPR bool random_access_range_v = random_access_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_RANDOM_ACCESS_RANGE_HPP

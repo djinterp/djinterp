@@ -134,7 +134,6 @@ TABLE OF CONTENTS
 // 1.  PREDICATES AND COMPARATORS
 //==============================================================================
 
-
 // 1.1
 // fn_predicate
 //   function pointer: function returning bool for a given element.
@@ -166,7 +165,6 @@ typedef int (*fn_function_comparator)(const void* _element1,
 // 2.  TRANSFORMERS AND MAPPERS
 //==============================================================================
 
-
 // 2.1
 // fn_transformer
 //   function pointer: function transforming input to output.
@@ -185,7 +183,6 @@ typedef fn_transformer dj_mapper;
 //==============================================================================
 // 3.  CONSUMERS AND PRODUCERS
 //==============================================================================
-
 
 // 3.1
 // fn_consumer
@@ -215,7 +212,6 @@ typedef bool (*fn_producer)(void* _output,
 // 4.  ACCUMULATORS AND REDUCERS
 //==============================================================================
 
-
 // 4.1
 // fn_accumulator
 //   function pointer: function combining accumulated value with new element.
@@ -239,7 +235,6 @@ typedef bool (*fn_reducer)(const void* _element1,
 //==============================================================================
 // 5.  GENERIC CALLBACKS AND OPERATIONS
 //==============================================================================
-
 
 // 5.1
 // fn_unary_operation
@@ -278,7 +273,6 @@ typedef bool (*fn_cloner)(const void* _source,
 //==============================================================================
 // 6.  INLINE AND COMPOSITION MACROS
 //==============================================================================
-
 
 // 6.1
 // D_FUNCTIONAL_LAMBDA
@@ -361,7 +355,6 @@ typedef bool (*fn_cloner)(const void* _source,
 // 7.  TYPE-GENERIC HELPERS (C11+)
 //==============================================================================
 
-
 #if D_ENV_LANG_IS_C11_OR_HIGHER
 
 // 7.1
@@ -386,7 +379,6 @@ typedef bool (*fn_cloner)(const void* _source,
 //==============================================================================
 // 8.  USER-DEFINED FUNCTION WRAPPERS
 //==============================================================================
-
 
 // 8.1
 // D_FUNCTIONAL_DEFINE_PREDICATE
@@ -517,7 +509,6 @@ typedef bool (*fn_cloner)(const void* _source,
 //==============================================================================
 // 9.  UTILITY FUNCTIONS
 //==============================================================================
-
 
 // 9.1    Identity functions
 //------------------------------------------------------------------------------
@@ -711,7 +702,6 @@ d_functional_is_not_null(
 //==============================================================================
 // 10.  HIGHER-ORDER FUNCTIONS
 //==============================================================================
-
 
 // 10.1   Map and filter
 //------------------------------------------------------------------------------

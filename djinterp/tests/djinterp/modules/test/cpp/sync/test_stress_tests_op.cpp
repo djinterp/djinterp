@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_sop_default_construct()
 {
     dt::DStressOp op;
@@ -95,7 +94,6 @@ bool tests_sop_assignable()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

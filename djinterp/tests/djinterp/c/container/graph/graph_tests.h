@@ -85,7 +85,6 @@ D_EXTERN_C_BEGIN
 // 1.  FIXTURE
 //==============================================================================
 
-
 #ifndef DTEST_SPEC_MODE
 
 // 1.1    Codes
@@ -227,7 +226,6 @@ d_tests_graph_log_visitor(
 // 2.  TESTS
 //==============================================================================
 
-
 // 2.1    Handles and lifetime (graph_tests_handle.c)
 //------------------------------------------------------------------------------
 bool d_tests_graph_handle_none(void);
@@ -294,7 +292,6 @@ bool d_tests_graph_path_readers(void);
 //==============================================================================
 // 3.  SPEC
 //==============================================================================
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -531,8 +528,6 @@ d_tests_graph_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_CONTAINER_GRAPH_TESTS_H

@@ -42,7 +42,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The watchdog
 //------------------------------------------------------------------------------
 bool
@@ -50,7 +49,6 @@ d_tests_test_suite_limits_watchdog_ends(void);
 
 bool
 d_tests_test_suite_limits_watchdog_quiet(void);
-
 
 // 1.2    Isolation
 //------------------------------------------------------------------------------
@@ -67,7 +65,6 @@ d_tests_test_suite_limits_isolate_results(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -139,8 +136,6 @@ d_tests_test_suite_limits_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEST_SUITE_LIMITS_TESTS_H

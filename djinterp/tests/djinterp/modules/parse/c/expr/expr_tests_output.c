@@ -12,7 +12,6 @@
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
-
 #if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1) && \
       (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
 

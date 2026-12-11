@@ -33,5 +33,4 @@
 #include "./sqlite_settings.h"     // foreign keys, journal, versions, pragmas
 #include "./sqlite_maintenance.h"  // vacuum, analyze, checks, backups
 
-
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_H

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_callable_positive
   The ordinary callable shapes the combinators take are all recognised.
@@ -50,7 +49,6 @@ bool tests_is_callable_positive()
     return ok;
 }
 
-
 /*
 tests_is_callable_negative
   Non-callables and wrong call shapes are rejected, cleanly (SFINAE, not a hard
@@ -76,7 +74,6 @@ bool tests_is_callable_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_callable_const_lvalue
@@ -105,7 +102,6 @@ bool tests_is_callable_const_lvalue()
     return ok;
 }
 
-
 /*
 tests_is_callable_templated_operator
   The trait probes an expression, so it succeeds on generic lambdas and other
@@ -129,7 +125,6 @@ bool tests_is_callable_templated_operator()
     return ok;
 }
 
-
 /*
 tests_is_callable_overload_set
   For an overload set the trait resolves against _Args, accepting exactly the
@@ -149,7 +144,6 @@ bool tests_is_callable_overload_set()
 
     return ok;
 }
-
 
 /*
 tests_is_callable_arg_categories
@@ -173,7 +167,6 @@ bool tests_is_callable_arg_categories()
     return ok;
 }
 
-
 /*
 tests_is_callable_arity_spread
   _Args is a pack, so the trait works at any arity.
@@ -195,7 +188,6 @@ bool tests_is_callable_arity_spread()
 
     return ok;
 }
-
 
 /*
 tests_is_callable_integral_constant
@@ -226,7 +218,6 @@ bool tests_is_callable_integral_constant()
     const bool b = is_callable<const_fn, int>();
     return b;
 }
-
 
 /*
 tests_is_callable_reuses_invocable_with
@@ -265,7 +256,6 @@ bool tests_is_callable_reuses_invocable_with()
     return ok;
 }
 
-
 /*
 tests_callable_result_basic
   callable_result_t is the type the call yields.
@@ -292,7 +282,6 @@ bool tests_callable_result_basic()
     return true;
 }
 
-
 // DHasType
 //   trait: true when Trait has a nested `type` - how a caller sees whether
 // callable_result found a well-formed call.
@@ -304,7 +293,6 @@ struct DHasType : std::false_type
 template<typename Trait>
 struct DHasType<Trait, void_t<typename Trait::type> > : std::true_type
 {};
-
 
 /*
 tests_callable_result_absent
@@ -338,7 +326,6 @@ bool tests_callable_result_absent()
     return true;
 }
 
-
 /*
 tests_callable_result_preserves_reference
   The alias reports the call's DECLARED result type - references are preserved,
@@ -361,7 +348,6 @@ bool tests_callable_result_preserves_reference()
     f(n) = 42;
     return (n == 42);
 }
-
 
 /*
 tests_callable_result_agrees
@@ -390,7 +376,6 @@ bool tests_callable_result_agrees()
     return true;
 }
 
-
 /*
 tests_reexports_function_traits
   The header re-exports function_traits.hpp, so a single include carries both the
@@ -414,7 +399,6 @@ bool tests_reexports_function_traits()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

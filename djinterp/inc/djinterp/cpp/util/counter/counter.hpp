@@ -83,7 +83,6 @@ NS_DJINTERP
 // 1.  THE COUNTER
 //==============================================================================
 
-
 // 1.1    DCounter
 //------------------------------------------------------------------------------
 // DCounter
@@ -674,7 +673,6 @@ private:
     children_type m_children;
     observed_type m_observed;
 };
-
 
 NS_END  // djinterp
 

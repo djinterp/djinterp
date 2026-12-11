@@ -38,7 +38,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Construction
 //------------------------------------------------------------------------------
 uint32_t d_include_build(
@@ -46,6 +45,5 @@ uint32_t d_include_build(
     uint32_t             _file,
     const char*          _path
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DINCLUDE_H

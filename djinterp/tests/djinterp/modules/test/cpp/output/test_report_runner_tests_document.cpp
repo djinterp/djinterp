@@ -10,6 +10,7 @@
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
 
+
 // The PDF tests here are about the loose document, so each sets the pack knob
 // to none itself: a build whose knobs package DTest's reports by default
 // (D_CFG_TEST_OUTPUT_PACK) still tests the loose path.  The archive and
@@ -17,7 +18,6 @@
 
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_report_runner_txt_writes_no_file

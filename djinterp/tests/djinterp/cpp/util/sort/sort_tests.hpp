@@ -42,7 +42,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -58,13 +57,11 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // surface - what sort.hpp includes
 bool tests_sort_facade_include_guards();
@@ -75,8 +72,6 @@ bool tests_sort_facade_core_symbols_visible();
 bool tests_sort_facade_every_algorithm_agrees();
 bool tests_sort_facade_dispatch_and_monoid_agree();
 bool tests_sort_facade_comparator_algebra_end_to_end();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -161,6 +156,5 @@ dt::DModuleSpec sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_TESTS_

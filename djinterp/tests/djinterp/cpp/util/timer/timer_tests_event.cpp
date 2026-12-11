@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_timer_event_span
   Timing between two events.
@@ -151,7 +150,6 @@ bool tests_timer_event_mutex_timer()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

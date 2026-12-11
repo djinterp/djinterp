@@ -738,9 +738,7 @@ private:
     std::shared_ptr<DSharedState> m_shared;  // the shared block
 };
 
-
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // DTestThread
 //   class: the stub on one thread: each operation runs at once on the calling
@@ -862,7 +860,6 @@ private:
     DTestThreadState m_state;   // where it is
     bool             m_failed;  // always false
 };
-
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1341,7 +1338,6 @@ make_named_test_thread(
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 NS_TRAITS
-
 
 // 5.1    From concurrency_strategy_traits
 //------------------------------------------------------------------------------
@@ -1989,7 +1985,6 @@ concept race_testable_type =
 NS_END  // traits
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // test
 NS_END  // djinterp

@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -73,8 +72,6 @@ copy_backward(
     return _d_last;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_COPY_BACKWARD_HPP

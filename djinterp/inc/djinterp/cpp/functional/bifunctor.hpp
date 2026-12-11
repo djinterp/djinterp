@@ -62,7 +62,6 @@ III.  INSTANCES
       2.    DKvPair<K, V>
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_HPP
 #define DJINTERP_FUNCTIONAL_BIFUNCTOR_HPP 1
 
@@ -82,7 +81,6 @@ III.  INSTANCES
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    BIFUNCTOR PROTOCOL                                    ///
@@ -105,7 +103,6 @@ NS_DJINTERP
 template<typename Bifunctor,
          typename Enable = void>
 struct bifunctor_traits;
-
 
 NS_INTERNAL
 
@@ -135,7 +132,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_bifunctor
 //   trait: true if Type has a specialization of bifunctor_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic operations.
@@ -145,14 +141,12 @@ struct is_bifunctor
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_bifunctor_v
 //   value: convenience alias for is_bifunctor<Type>::value.
 template<typename Type>
 static constexpr bool is_bifunctor_v = is_bifunctor<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -209,7 +203,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // bifunctor_first_type / bifunctor_second_type
 //   traits: the first and second parameter types of a bifunctor F.
 // SFINAE-friendly.
@@ -235,7 +228,6 @@ using bifunctor_first_type_t = typename bifunctor_first_type<Bifunctor>::type;
 template<typename Bifunctor>
 using bifunctor_second_type_t = typename bifunctor_second_type<Bifunctor>::type;
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Bifunctor
@@ -245,7 +237,6 @@ using bifunctor_second_type_t = typename bifunctor_second_type<Bifunctor>::type;
     concept Bifunctor = is_bifunctor<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC BIFUNCTOR OPERATIONS                          ///
@@ -275,7 +266,6 @@ auto bimap(
         _g);
 }
 
-
 // map_first
 //   function: maps only the first parameter (f : A -> C), leaving the second
 // untouched - bimap with identity on the right. For result this is its map.
@@ -294,7 +284,6 @@ auto map_first(
         internal::DBifunctorIdentityHelper());
 }
 
-
 // map_second
 //   function: maps only the second parameter (g : B -> D), leaving the first
 // untouched - bimap with identity on the left. For result this is its map_err.
@@ -312,7 +301,6 @@ auto map_second(
         internal::DBifunctorIdentityHelper(),
         _g);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  INSTANCES                                             ///
@@ -351,7 +339,6 @@ struct bifunctor_traits<std::pair<A, B>, void>
     }
 };
 
-
 // bifunctor_traits<DKvPair<Key, Value>>
 //   instance: maps the key and the value. Note DKvPair's equality / ordering
 // compare keys only, so mapping the value preserves identity while mapping the
@@ -389,10 +376,8 @@ struct bifunctor_traits<DKvPair<Key, Value>, void>
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_BIFUNCTOR_HPP

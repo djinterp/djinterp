@@ -40,5 +40,4 @@
 #include "./mongodb_gridfs.h"       // files in a bucket
 #include "./mongodb_maintenance.h"  // sizes, compact, validate
 
-
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_H

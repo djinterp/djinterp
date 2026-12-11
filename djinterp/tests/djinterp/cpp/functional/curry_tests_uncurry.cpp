@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_uncurry
   Exercises uncurry() and both operator() overloads of DUncurryHelper.
@@ -70,7 +69,6 @@ bool test_uncurry()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -135,7 +135,6 @@ bool d_tests_dmacro_for_each_pair(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_for_each_pair_sep
   Tests D_FOR_EACH_PAIR_SEP concept with custom separators.
@@ -211,7 +210,6 @@ bool d_tests_dmacro_for_each_pair_sep(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * D_FOR_EACH_TRIPLE TESTS
@@ -294,7 +292,6 @@ bool d_tests_dmacro_for_each_triple(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_FOR_EACH_4TUPLE TESTS
  *****************************************************************************/
@@ -355,7 +352,6 @@ bool d_tests_dmacro_for_each_4tuple(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * INDEXED ITERATION TESTS
@@ -454,7 +450,6 @@ bool d_tests_dmacro_for_each_indexed(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * PAIR AND INDEXED ITERATION MODULE AGGREGATOR

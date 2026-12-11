@@ -107,10 +107,8 @@ RE_STD_CONSTEXPR bool is_convertible_v = is_convertible<From, To>::value;
 
 #endif
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_CONVERTIBLE_HPP

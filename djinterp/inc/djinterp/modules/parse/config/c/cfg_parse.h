@@ -155,7 +155,6 @@ TABLE OF CONTENTS
 // boolean knobs. Each falls back to the optional aggregate D_CFG_PARSE_ALL and
 // then to its own hard default, so an individual override always wins.
 
-
 // 1.1    Aggregate
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -243,7 +242,6 @@ TABLE OF CONTENTS
 #   endif
 #endif  // D_CFG_PARSE_JSON_HEAP
 
-
 // 1.3    Optional facilities
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -329,7 +327,6 @@ TABLE OF CONTENTS
 #   endif
 #endif  // D_CFG_PARSE_SETTINGS
 
-
 // 1.3.7
 // D_CFG_PARSE_DIAG_TEXT
 //   brief: 1 lets a diagnostic carry its text: a sink stores it, and the
@@ -397,7 +394,6 @@ TABLE OF CONTENTS
 #   define D_CFG_PARSE_LIBCLANG             0
 #endif  // D_CFG_PARSE_LIBCLANG
 
-
 // 1.4    Validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_DIAG_HEAP)
@@ -459,7 +455,6 @@ TABLE OF CONTENTS
 // non-boolean knobs. These are read by the module directly rather than through
 // a D_INTERNAL_ alias, because there is nothing to derive: the value the user
 // sets is the value the module uses.
-
 
 // 2.1    Diagnostic sink
 //------------------------------------------------------------------------------
@@ -621,7 +616,6 @@ TABLE OF CONTENTS
 // 3.  DERIVED VALUES
 //==============================================================================
 // the effective symbols the modules read. Nothing below is user-settable.
-
 
 // 3.1    Effective gates
 //------------------------------------------------------------------------------
@@ -816,6 +810,5 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_PARSE_HEAP            0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_PARSE_CFG_PARSE_H

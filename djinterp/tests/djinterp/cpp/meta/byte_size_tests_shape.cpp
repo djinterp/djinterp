@@ -36,7 +36,6 @@ using namespace byte_size_test_types;
 
 namespace bi = ::djinterp::internal;
 
-
 // =========================================================================
 // I.   byte_shape_of  (all three shapes; every conjunction failure)
 // =========================================================================
@@ -68,7 +67,6 @@ static_assert(bi::byte_shape_of<inline_bag<int, 3>>() == bi::byte_shape::static_
               "shape: inline_bag -> static");
 static_assert(bi::byte_shape_of<has_nothing>() == bi::byte_shape::static_sited,
               "shape: no signals -> static");
-
 
 // =========================================================================
 // II.  RUN-TIME MIRRORS
@@ -180,7 +178,6 @@ bool tests_byte_size_own_static()
 
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -11,6 +11,7 @@
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 // djinterp
 // tests for db/database.hpp section IX (connection_pool / pooled_connection)
 #include "database_tests.hpp"

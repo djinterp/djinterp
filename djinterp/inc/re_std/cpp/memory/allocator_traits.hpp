@@ -63,7 +63,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include <cstddef>  // size_t
@@ -780,9 +779,6 @@ struct allocator_traits
         return internal::alloc_socc_dispatch(_a, 0);
     }
 };
-
-
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

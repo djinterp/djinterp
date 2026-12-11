@@ -61,6 +61,7 @@
 // std
 #include <cstddef>
 
+
 extern "C"
 {
     #include "../../c/functional/reducer.h"
@@ -76,7 +77,6 @@ extern "C"
     #include "../../c/functional/extractor.h"
     #include "../../c/functional/interpolate.h"
 }
-
 
 namespace djinterp
 {
@@ -495,6 +495,5 @@ D_STATIC_ASSERT(sizeof(DReducer) == (sizeof(fn_reducer_step) + sizeof(void*)),
 }   // namespace djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FUNCTIONAL_FACE_HPP

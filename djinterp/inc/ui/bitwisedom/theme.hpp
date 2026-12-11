@@ -120,5 +120,4 @@ float ui_scale();
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_THEME_HPP

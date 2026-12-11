@@ -21,8 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 monad_tests_composition
   Exercises monad.hpp Section II sequencing/composition.
@@ -236,7 +234,6 @@ bool monad_tests_composition()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

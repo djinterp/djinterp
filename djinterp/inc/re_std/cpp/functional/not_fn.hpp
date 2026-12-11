@@ -31,7 +31,6 @@
 #include "re_std/cpp/utility/forward.hpp"
 #include "re_std/cpp/functional/invoke.hpp"
 
-
 namespace re_std
 {
 

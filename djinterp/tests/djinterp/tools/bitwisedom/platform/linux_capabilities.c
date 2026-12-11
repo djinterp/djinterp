@@ -24,7 +24,6 @@
     _Static_assert((uint64_t)(_ours) == (uint64_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // each capability: its bit is the kernel's number, and its _BIT that
 // number
 SAME(LINUX_CAP_CHOWN, 1ull << CAP_CHOWN);

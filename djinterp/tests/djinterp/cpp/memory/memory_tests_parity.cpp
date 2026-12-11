@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_memory_parity_layout
   The cost law, at run time.
@@ -132,7 +131,6 @@ tests_memory_parity_pool()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

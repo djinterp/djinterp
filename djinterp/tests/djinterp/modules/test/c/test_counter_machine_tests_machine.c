@@ -17,8 +17,8 @@
 #include <stdio.h>   // snprintf
 #include <string.h>  // strcmp
 
-
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
+
 
     // dj_tests_test_counter_machine_storage
     //   struct: room for one frame that declares the schema and binds each

@@ -42,6 +42,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -137,7 +138,6 @@ namespace
         return n;
     }
 }
-
 
 // tests_integration_tree_shape
 //   build_enriched_tree lowers the fixture and evaluates it: the leaf verdicts
@@ -370,7 +370,6 @@ bool tests_integration_describe_summary()
 
     return ok;
 }
-
 
 // tests_integration_run_module_ostream
 //   the options' ostream takes run_module's whole console: the tree, the

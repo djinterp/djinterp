@@ -44,7 +44,6 @@
 #include "djinterp/modules/test/cpp/archive/test_archive.hpp"
                                         // shared archive verifiers
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -87,7 +86,6 @@ byte_blob binary_sample()
 
     return byte_blob(raw, sizeof(raw));
 }
-
 
 // =============================================================================
 // TEST DECLARATIONS  (grouped by module section; defined in the section .cpp)
@@ -145,10 +143,8 @@ bool tests_throwing_roundtrip();
 bool tests_throwing_error_on_create();
 bool tests_throwing_error_on_extract();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // =============================================================================
 // PER-SUITE CHECK MACROS  (letters: AR)
@@ -208,6 +204,5 @@ NS_END  // djinterp
         }                                                                      \
     }                                                                          \
     while (false)
-
 
 #endif  // DJINTERP_ARCHIVE_TESTS_

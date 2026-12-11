@@ -60,13 +60,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/publisher/publisher.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED FIXTURES                                          ///
@@ -105,7 +105,6 @@ struct delivery
     {}
 };
 
-
 // recorder
 //   type: a handler-shaped functor that appends every delivery to a
 // caller-owned log.  It holds only a pointer, so it stays copyable and can be
@@ -133,7 +132,6 @@ struct recorder
         return;
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
@@ -249,7 +247,6 @@ bool tests_concept_handler_for();
 bool tests_make_bus();
 bool tests_make_bus_custom_handler();
 bool tests_make_message();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -598,11 +595,9 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_TEST_PUBLISHER_TESTS_

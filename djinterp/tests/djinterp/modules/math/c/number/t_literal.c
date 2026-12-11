@@ -52,7 +52,6 @@
 #include "../../../../../../inc/djinterp/modules/math/c/number/literal.h"
 #include "../math_tests_exact.h"  // the exact reference
 
-
 #define D_TESTS_WORD        ((int)D_INTERNAL_RATIONAL_WORD_BITS)
 #define D_TESTS_TEXT_SIZE   4096
 #define D_TESTS_LONG_ZEROS  1000005L
@@ -767,7 +766,6 @@ d_tests_check(
 //==============================================================================
 // 4.  THE TEXTS
 //==============================================================================
-
 
 // 4.1    The syntax
 //------------------------------------------------------------------------------
@@ -1823,7 +1821,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

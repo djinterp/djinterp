@@ -114,7 +114,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -197,7 +196,6 @@ bool cm_check_failed(
         D_CM_CHECK((TRAIT<const LEFT&, RIGHT&&>::value)       == (EXPECT));   \
     } while (0)
 
-
 // ===========================================================================
 // II.  ENUM WALKERS
 // ===========================================================================
@@ -270,7 +268,6 @@ bool cm_kind_is(
 {
     return ( std::strcmp(merge_kind_name(_k), _expected) == 0 );
 }
-
 
 // ===========================================================================
 // III. DISCIPLINE FIXTURES
@@ -494,7 +491,6 @@ private:
     using key_type = int;
 };
 
-
 // ===========================================================================
 // IV.  BOUNDEDNESS FIXTURES
 // ===========================================================================
@@ -578,7 +574,6 @@ struct DCmUnbounded
     const int* end() const;
 };
 
-
 // ===========================================================================
 // V.   COPY FIXTURES
 // ===========================================================================
@@ -608,7 +603,6 @@ struct DCmCopyableNotContainer
 {
     int unrelated;
 };
-
 
 // ===========================================================================
 // VI.  ELEMENT-COMPATIBILITY FIXTURES
@@ -668,7 +662,6 @@ struct DCmUnrelatedElem
     const elem* end() const;
 };
 
-
 // ===========================================================================
 // VII. STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -704,8 +697,6 @@ using DCmPairVector = std::vector<std::pair<int, int> >;
 // tests_copy_capability_false_positive.
 using DCmUniqueVector = std::vector<std::unique_ptr<int> >;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VIII. TEST DECLARATIONS
@@ -769,7 +760,6 @@ bool tests_merge_class_provisos();
 bool tests_merge_class_agreement();
 bool tests_merge_class_cv_ref();
 bool tests_traits_metafunction_shape();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1010,9 +1000,7 @@ container_copy_merge_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CONTAINER_COPY_MERGE_TRAITS_

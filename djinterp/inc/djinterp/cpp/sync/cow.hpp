@@ -87,7 +87,6 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 // std
 #include <atomic>   // std::atomic
 #include <cstddef>  // std::size_t
@@ -107,7 +106,6 @@ NS_DJINTERP
 //==============================================================================
 // 1.  THE CONTROL BLOCK
 //==============================================================================
-
 
 // intrusive reference-counted control block. Embedded
 // directly in the cow allocation alongside the managed
@@ -215,7 +213,6 @@ NS_END  // internal
 // 2.  THE COPY-ON-WRITE POINTER
 //==============================================================================
 
-
 // an intrusive copy-on-write smart pointer. Several DCowPtrs can share one
 // control block; on the first write while more than one owns it, the data is
 // cloned into a new allocation and the writer detaches.
@@ -305,7 +302,6 @@ public:
         return *this;
     }
 
-
     /**
      * @brief Takes over another pointer's value.
      *
@@ -338,7 +334,6 @@ public:
 
         return *this;
     }
-
 
     /**
      * @brief Lets go of the value, deleting it with its last owner.
@@ -462,7 +457,6 @@ public:
         return;
     }
 
-
     /**
      * @brief Swaps two pointers' values.
      *
@@ -546,7 +540,6 @@ swap(
 //==============================================================================
 // 3.  THE IMMUTABLE SNAPSHOT
 //==============================================================================
-
 
 // a frozen, read-only view of a container's state.
 // Construction takes a copy under a lock; after that,
@@ -670,7 +663,6 @@ public:
         return m_data.read();
     }
 
-
     /**
      * @brief The version the snapshot was taken at.
      *
@@ -680,7 +672,6 @@ public:
     {
         return m_version;
     }
-
 
     /**
      * @brief The number of owners of the frozen value.
@@ -712,7 +703,6 @@ private:
 //==============================================================================
 // 4.  THE COPY-ON-WRITE STATE
 //==============================================================================
-
 
 // it combines a DCowPtr, a lock policy, and a version stamp
 // into a single building block for copy-on-write
@@ -884,7 +874,6 @@ public:
             m_version.load(std::memory_order_acquire));
     }
 
-
     /**
      * @brief The current version.
      *
@@ -960,10 +949,8 @@ private:
     mutable mutex_type m_mutex;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_COW_HPP

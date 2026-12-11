@@ -25,7 +25,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 namespace dp = ::djinterp::parse;
 
-
 // makes a (char -> code) function; used to build a function-producing parser
 // that also CONSUMES input, so ap_apply's residual threading can be observed.
 struct code_fn_of
@@ -35,7 +34,6 @@ struct code_fn_of
         return std::function<int(char)>([](char _c) { return static_cast<int>(_c); });
     }
 };
-
 
 /*
 tests_ap_pure
@@ -182,7 +180,6 @@ bool tests_ap_map_type_change()
     return (run(mapped, "B").value() == 66);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -217,7 +214,6 @@ dt::DBlockSpec free_applicative_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

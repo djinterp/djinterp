@@ -31,9 +31,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // re_std
 #include "./integral_constant.hpp"
@@ -74,11 +72,8 @@ struct is_copy_constructible
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_COPY_CONSTRUCTIBLE_HPP

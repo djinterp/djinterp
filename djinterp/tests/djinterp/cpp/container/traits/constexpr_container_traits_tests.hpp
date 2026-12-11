@@ -126,7 +126,6 @@ IV.   TEST DECLARATIONS
     #define D_CCT_HAZARD_TESTS  0
 #endif  // D_CCT_HAZARD_TESTS
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -139,7 +138,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // the trait-testing toolkit, by name.  The traits under test need no
 // qualification: djinterp::testing nests inside djinterp, so `is_constexpr_
@@ -154,7 +152,6 @@ using ::djinterp::test::trait_across_cvref;
 using ::djinterp::test::trait_ignores_cvref;
 using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CHECK MACRO                                          ///
@@ -224,7 +221,6 @@ void cct_report_failure(
                                                                               \
         ok = ( ok && (cct_actual == (EXPECTED)) );                            \
     } while (false)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. FIXTURES                                             ///
@@ -302,7 +298,6 @@ struct tag_false_with_extent
     static constexpr std::size_t extent = 4;
 };
 
-
 #if D_CCT_HAZARD_TESTS
 
 // tag_not_a_bool_constant
@@ -329,7 +324,6 @@ struct tag_valueless_base
 };
 
 #endif  // D_CCT_HAZARD_TESTS
-
 
 // ii.  extent shapes
 //////////////////////////////////////////
@@ -417,7 +411,6 @@ struct extent_nonliteral
 
     std::string payload;
 };
-
 
 // iii. size-expression shapes
 //////////////////////////////////////////
@@ -639,7 +632,6 @@ struct DSizeWithStringMember
     }
 };
 
-
 // iv.  tuple_size conformers
 //////////////////////////////////////////
 
@@ -661,7 +653,6 @@ struct tuple_conformer_nonliteral
 {
     std::string payload;
 };
-
 
 // v.   constexpr-iteration shapes
 //////////////////////////////////////////
@@ -715,7 +706,6 @@ struct DIterEndOnly
         return nullptr;
     }
 };
-
 
 // vi.  lifetime_category drivers
 //////////////////////////////////////////
@@ -775,7 +765,6 @@ struct life_compile_unsized
     static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
 };
 
-
 // vii. plain / negative
 //////////////////////////////////////////
 
@@ -797,10 +786,8 @@ struct no_signal_nonliteral
     std::string payload;
 };
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.iv  TUPLE_SIZE SPECIALIZATIONS                        ///
@@ -830,12 +817,9 @@ namespace std
 
 }  // namespace std
 
-
 NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  TEST DECLARATIONS                                    ///
@@ -897,7 +881,6 @@ bool tests_stdlib_tuple_pair();
 // VII. hazards  (the hard-error boundary)
 bool tests_hazard_destructor();
 bool tests_hazard_tag_base();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1123,9 +1106,7 @@ constexpr_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_CONSTEXPR_CONTAINER_TRAITS_TESTS_

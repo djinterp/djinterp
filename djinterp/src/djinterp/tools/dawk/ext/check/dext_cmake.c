@@ -37,7 +37,6 @@ struct dj_internal_build
     size_t                    scratch_capacity;
 };
 
-
 /*
 d_internal_number
   Writes a count as an attribute's text, which the tree keeps as a number.
@@ -57,7 +56,6 @@ void d_internal_number(
 
     return;
 }
-
 
 /*
 d_internal_place
@@ -93,7 +91,6 @@ void d_internal_place(
 
     return;
 }
-
 
 /*
 d_internal_comment
@@ -132,7 +129,6 @@ void d_internal_comment(
     return;
 }
 
-
 /*
 d_internal_value
   The argument's value, in the build's scratch buffer.
@@ -163,7 +159,6 @@ const char* d_internal_value(
 
     return _build->scratch;
 }
-
 
 /*
 d_internal_argument
@@ -218,7 +213,6 @@ void d_internal_argument(
     return;
 }
 
-
 /*
 d_internal_case
   Whether a name is written in lower case, upper case, or both.
@@ -242,7 +236,6 @@ const char* d_internal_case(
          : (upper)                ? "upper"
          :                          "lower";
 }
-
 
 /*
 d_internal_command
@@ -343,7 +336,6 @@ uint32_t d_internal_command(
     return node;
 }
 
-
 /*
 d_internal_block
   Opens a block node for an opener, beneath a parent.
@@ -396,7 +388,6 @@ uint32_t d_internal_block(
 
     return node;
 }
-
 
 /*
 d_internal_tree
@@ -506,7 +497,6 @@ void d_internal_tree(
     return;
 }
 
-
 /*
 d_ext_cmake_accepts
   The base name decides: CMakeLists.txt, *.cmake, *.cmake.in.
@@ -546,7 +536,6 @@ bool d_ext_cmake_accepts(
              ( (span > 9u) &&
                (strcmp(&name[span - 9u], ".cmake.in") == 0) ) );
 }
-
 
 /*
 d_ext_cmake_build
@@ -638,7 +627,6 @@ uint32_t d_ext_cmake_build(
     return file;
 }
 
-
 /*
 d_internal_slurp
   Reads a whole file; the caller frees it.
@@ -689,7 +677,6 @@ char* d_internal_slurp(
 
     return text;
 }
-
 
 /*
 d_ext_cmake_build_path

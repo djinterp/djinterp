@@ -16,6 +16,7 @@
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 ///////////////////////////////////////////////////////////////////////////////
 // pdf_backend.hpp
 //
@@ -76,7 +77,6 @@ enum class DPdfCompression
     none       = 2
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII-b. BACKEND TAXONOMY (env_pdf.h reflection)             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -95,7 +95,6 @@ enum class DPdfBackendKind : unsigned
     podofo    = D_ENV_PDF_BACKEND_PODOFO,
     cairo     = D_ENV_PDF_BACKEND_CAIRO
 };
-
 
 // pdf_env
 //   namespace: a C++ surface over env_pdf.h's compile-time detection,
@@ -133,7 +132,6 @@ namespace pdf_env
         return D_ENV_PDF_PREFERRED_BACKEND_NAME;
     }
 }   // namespace pdf_env
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII. BACKEND PROTOCOL                                     ///
@@ -364,7 +362,6 @@ public:
     }
 };
 
-
 NS_INTERNAL
 
     // The adapter forwards the OPTIONAL backend surface (paths,
@@ -417,7 +414,6 @@ NS_INTERNAL
     >> : std::true_type {};
 
 NS_END  // internal
-
 
 // DBackendAdapter
 //   class: adapts any structurally-conforming backend - one that
@@ -668,7 +664,6 @@ private:
 
     Backend* m_backend;
 };
-
 
 NS_END  // djinterp
 

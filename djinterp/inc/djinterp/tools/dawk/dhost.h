@@ -68,7 +68,6 @@ extern "C" {
 //==============================================================================
 // The callback a host function is, and the descriptor that names it.
 
-
 // 1.1    Hook types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,10 +102,8 @@ struct dj_awk_host_function
     dj_awk_fn_host call;   // the implementation
 };
 
-
 #ifdef __cplusplus
 }
 #endif
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DHOST_H

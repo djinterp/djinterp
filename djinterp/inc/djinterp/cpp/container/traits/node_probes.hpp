@@ -64,6 +64,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  The Tree Methods
 //==============================================================================
@@ -129,9 +130,7 @@ D_TYPE_TRAIT_TRUE(has_version_method,
 D_TYPE_TRAIT_TRUE(has_node_type,
     typename clean_t<Type>::node_type)
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #endif  // DJINTERP_CONTAINER_TRAITS_NODE_PROBES_HPP

@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_view_sorted_default_algorithm
 bool tests_sort_view_sorted_default_algorithm()
 {
@@ -45,7 +44,6 @@ bool tests_sort_view_sorted_default_algorithm()
 
     return result.ok();
 }
-
 
 // tests_sort_view_sorted_explicit_algorithm
 bool tests_sort_view_sorted_explicit_algorithm()
@@ -79,7 +77,6 @@ bool tests_sort_view_sorted_explicit_algorithm()
 
     return result.ok();
 }
-
 
 // tests_sort_view_sorted_by_comparator
 bool tests_sort_view_sorted_by_comparator()
@@ -116,7 +113,6 @@ bool tests_sort_view_sorted_by_comparator()
 
     return result.ok();
 }
-
 
 // tests_sort_view_sorted_by_explicit_algorithm
 bool tests_sort_view_sorted_by_explicit_algorithm()
@@ -159,7 +155,6 @@ bool tests_sort_view_sorted_by_explicit_algorithm()
     return result.ok();
 }
 
-
 // tests_sort_view_pipe_from_container
 bool tests_sort_view_pipe_from_container()
 {
@@ -194,7 +189,6 @@ bool tests_sort_view_pipe_from_container()
 
     return result.ok();
 }
-
 
 // tests_sort_view_pipe_from_adapted_view
 bool tests_sort_view_pipe_from_adapted_view()
@@ -253,7 +247,6 @@ bool tests_sort_view_pipe_from_adapted_view()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

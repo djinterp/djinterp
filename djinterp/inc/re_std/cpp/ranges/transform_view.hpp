@@ -59,7 +59,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   TRANSFORM_VIEW
 // ===========================================================================
@@ -75,11 +74,9 @@ public:
     typedef View   base_view;
     typedef Fn     function_type;
 
-
 private:
     View                       m_base;
     internal::movable_box<Fn>  m_fn;
-
 
 public:
     // =======================================================
@@ -115,11 +112,9 @@ public:
         // prvalue, so there is no meaningful pointer-to-element.
         typedef void                               pointer;
 
-
     private:
         iterator_t<View>          m_it;
         transform_view const*      m_parent;
-
 
     public:
         // default ctor
@@ -139,14 +134,12 @@ public:
               m_parent(_parent)
         {}
 
-
         // base — exposes the underlying iterator.
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_it;
         }
-
 
         // operator*
         //   function: applies the parent's function to the
@@ -156,7 +149,6 @@ public:
         {
             return (*(m_parent->m_fn))(*m_it);
         }
-
 
         // operator++ (pre / post)
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -173,7 +165,6 @@ public:
             ++m_it;
             return tmp;
         }
-
 
         // operator-- (pre / post) - only well-formed when
         // underlying is bidirectional. SFINAE'd via lazy
@@ -192,7 +183,6 @@ public:
             --m_it;
             return tmp;
         }
-
 
         // random-access ops - well-formed when underlying is RA.
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -247,7 +237,6 @@ public:
             return (*(m_parent->m_fn))(m_it[_n]);
         }
 
-
         // comparisons (delegate to underlying iterator)
         RE_STD_CONSTEXPR bool
         operator==(
@@ -298,7 +287,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -310,7 +298,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -325,13 +312,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -370,7 +355,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -391,7 +375,6 @@ public:
           m_fn(static_cast<Fn&&>(_fn))
     {}
 
-
     // base
     //   function: returns a copy of the underlying view.
     RE_STD_CONSTEXPR View
@@ -399,7 +382,6 @@ public:
     {
         return m_base;
     }
-
 
     // begin / end
     RE_STD_CONSTEXPR iterator
@@ -414,7 +396,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 
-
     // size — forwards to the underlying view's size when sized.
     RE_STD_CONSTEXPR
     auto
@@ -424,7 +405,6 @@ public:
         return re_std::size(m_base);
     }
 };
-
 
 // ===========================================================================
 // II.  TRANSFORM_CLOSURE (bound form for pipe syntax)
@@ -471,7 +451,6 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::TRANSFORM
 // ===========================================================================
@@ -512,11 +491,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_TRANSFORM_VIEW_HPP

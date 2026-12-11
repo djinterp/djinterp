@@ -55,7 +55,6 @@ d_tests_html_vocabulary_blocks(
     return;
 }
 
-
 /*
 d_tests_html_all
   Binds the suite, opens the module, then each header's block and its

@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -128,8 +127,6 @@ set_intersection(
     return _d_first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SET_INTERSECTION_HPP

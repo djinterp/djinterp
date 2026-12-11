@@ -20,7 +20,6 @@
 #define D_TEST_TRIPLE_SUM(a, b, c)  ((a) + (b) + (c))
 #define D_TEST_QUAD_SUM(a, b, c, d) ((a) + (b) + (c) + (d))
 
-
 /******************************************************************************
  * BASIC ITERATION TESTS
  *****************************************************************************/
@@ -90,7 +89,6 @@ bool d_tests_dmacro_for_each_basic(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * SEPARATED ITERATION TESTS
@@ -171,7 +169,6 @@ bool d_tests_dmacro_for_each_sep(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_for_each_comma
   Tests D_FOR_EACH_COMMA for comma-separated output.
@@ -238,7 +235,6 @@ bool d_tests_dmacro_for_each_comma(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_for_each_semicolon
   Tests D_FOR_EACH_SEMICOLON concept for statement generation.
@@ -296,7 +292,6 @@ bool d_tests_dmacro_for_each_semicolon(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * DATA-PASSING ITERATION TESTS
@@ -366,7 +361,6 @@ bool d_tests_dmacro_for_each_data(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * FOR_EACH MODULE AGGREGATOR

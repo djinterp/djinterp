@@ -1297,7 +1297,6 @@ private:
     D_DELETED_FN(DSession& operator=(const DSession&))
 };
 
-
 // 3.3    DPack
 //------------------------------------------------------------------------------
 // DPack
@@ -1718,9 +1717,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_SESSION_HPP

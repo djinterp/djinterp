@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // lift_basic
 //   a tuple of options lifts to the corresponding option_set, entries in order.
 bool lift_basic()
@@ -74,7 +73,6 @@ bool lift_with_passthrough()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -96,7 +94,6 @@ bool lift_with_passthrough()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

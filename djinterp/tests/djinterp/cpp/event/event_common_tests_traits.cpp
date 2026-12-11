@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_event_traits_payload_type
 bool tests_event_traits_payload_type()
 {
@@ -46,7 +45,6 @@ bool tests_event_traits_payload_type()
     return ok;
 }
 
-
 // tests_event_traits_args_alias
 bool tests_event_traits_args_alias()
 {
@@ -69,7 +67,6 @@ bool tests_event_traits_args_alias()
     return ok;
 }
 
-
 // tests_event_traits_arity
 bool tests_event_traits_arity()
 {
@@ -86,7 +83,6 @@ bool tests_event_traits_arity()
     return ok;
 }
 
-
 // tests_event_traits_has_name
 bool tests_event_traits_has_name()
 {
@@ -102,7 +98,6 @@ bool tests_event_traits_has_name()
     return ok;
 }
 
-
 // tests_event_traits_has_args
 bool tests_event_traits_has_args()
 {
@@ -115,7 +110,6 @@ bool tests_event_traits_has_args()
 
     return ok;
 }
-
 
 // tests_event_traits_legacy_and_both
 bool tests_event_traits_legacy_and_both()
@@ -145,7 +139,6 @@ bool tests_event_traits_legacy_and_both()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_elements_same_type
 //   the two containers share a value_type.
 bool tests_elements_same_type()
@@ -47,7 +46,6 @@ bool tests_elements_same_type()
 
     return _er_ok;
 }
-
 
 // tests_elements_convertible
 //   the left container's element converts to the right's.
@@ -68,7 +66,6 @@ bool tests_elements_convertible()
     return _er_ok;
 }
 
-
 // tests_elements_mutually_convertible
 //   the element types convert in BOTH directions.
 bool tests_elements_mutually_convertible()
@@ -88,7 +85,6 @@ bool tests_elements_mutually_convertible()
     return _er_ok;
 }
 
-
 // tests_cross_elements_equality_comparable
 //   an element of the left can be == compared with an element of the right.
 bool tests_cross_elements_equality_comparable()
@@ -107,7 +103,6 @@ bool tests_cross_elements_equality_comparable()
     return _er_ok;
 }
 
-
 // tests_cross_elements_ordered
 //   an element of the left can be < compared with an element of the right.
 bool tests_cross_elements_ordered()
@@ -124,7 +119,6 @@ bool tests_cross_elements_ordered()
 
     return _er_ok;
 }
-
 
 // tests_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
@@ -167,7 +161,6 @@ bool tests_variable_templates()
 
     return _er_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

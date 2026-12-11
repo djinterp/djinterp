@@ -58,7 +58,6 @@ NS_TESTING
 //==============================================================================
 #ifndef DTEST_SPEC_MODE
 
-
 // 1.1    Element types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -121,14 +120,12 @@ struct DMemoryTestsCounted
     }
 };
 
-
 #endif  // !DTEST_SPEC_MODE
 
 
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-
 
 // 2.1    Common
 //------------------------------------------------------------------------------
@@ -140,7 +137,6 @@ tests_memory_common_alignment();
 
 bool
 tests_memory_common_traits();
-
 
 // 2.2    Sources
 //------------------------------------------------------------------------------
@@ -155,7 +151,6 @@ tests_memory_source_buffer();
 
 bool
 tests_memory_source_counting();
-
 
 // 2.3    The arena
 //------------------------------------------------------------------------------
@@ -183,7 +178,6 @@ tests_memory_arena_reuse();
 bool
 tests_memory_arena_refused();
 
-
 // 2.4    The pool
 //------------------------------------------------------------------------------
 bool
@@ -210,7 +204,6 @@ tests_memory_pool_release_setting();
 bool
 tests_memory_pool_release_machine();
 
-
 // 2.5    The allocators
 //------------------------------------------------------------------------------
 bool
@@ -227,7 +220,6 @@ tests_memory_allocator_pool_containers();
 
 bool
 tests_memory_allocator_arena();
-
 
 // 2.6    Strategies
 //------------------------------------------------------------------------------
@@ -246,7 +238,6 @@ tests_memory_strategy_buffer();
 bool
 tests_memory_strategy_allocator();
 
-
 // 2.7    The cost law and parity
 //------------------------------------------------------------------------------
 bool
@@ -262,7 +253,6 @@ tests_memory_parity_pool();
 //==============================================================================
 // 3.  SPEC
 //==============================================================================
-
 
 // 3.1    The provider
 //------------------------------------------------------------------------------
@@ -470,9 +460,7 @@ memory_tests_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CPP_MEMORY_MEMORY_TESTS_HPP

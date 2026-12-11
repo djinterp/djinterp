@@ -56,5 +56,4 @@
 
 #endif  // floor, for now
 
-
 #endif  // DJINTERP_META_MEMBER_TRAITS_HPP

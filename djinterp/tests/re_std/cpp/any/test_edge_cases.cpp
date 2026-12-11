@@ -26,7 +26,6 @@
 using re_std::any;
 namespace tests = restd_any_tests;
 
-
 // ===========================================================================
 // ANY OF ANY (NESTED TYPE ERASURE)
 // ===========================================================================
@@ -52,7 +51,6 @@ restd_any_edge_any_of_any()
     return true;
 }
 
-
 static bool
 restd_any_edge_deeply_nested_any()
 {
@@ -76,7 +74,6 @@ restd_any_edge_deeply_nested_any()
 }
 #endif
 
-
 // ===========================================================================
 // TYPE IDENTITY PRESERVATION
 // ===========================================================================
@@ -98,7 +95,6 @@ restd_any_edge_int_vs_long_distinct()
     return true;
 }
 
-
 static bool
 restd_any_edge_signed_vs_unsigned_distinct()
 {
@@ -109,7 +105,6 @@ restd_any_edge_signed_vs_unsigned_distinct()
 
     return true;
 }
-
 
 static bool
 restd_any_edge_float_vs_double_distinct()
@@ -124,7 +119,6 @@ restd_any_edge_float_vs_double_distinct()
 
     return true;
 }
-
 
 static bool
 restd_any_edge_char_vs_signed_char_vs_unsigned_char()
@@ -141,7 +135,6 @@ restd_any_edge_char_vs_signed_char_vs_unsigned_char()
 
     return true;
 }
-
 
 // ===========================================================================
 // POLYMORPHISM AND SLICING
@@ -166,7 +159,6 @@ restd_any_edge_derived_stored_as_base_slices()
     return true;
 }
 
-
 static bool
 restd_any_edge_derived_stored_as_derived_preserves_type()
 {
@@ -182,7 +174,6 @@ restd_any_edge_derived_stored_as_derived_preserves_type()
     return true;
 }
 
-
 static bool
 restd_any_edge_base_pointer_to_derived()
 {
@@ -196,7 +187,6 @@ restd_any_edge_base_pointer_to_derived()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // EXCEPTION SAFETY
@@ -229,7 +219,6 @@ restd_any_edge_heap_ctor_throw_leaves_any_unaffected()
 }
 #endif
 
-
 // ===========================================================================
 // EMPTY ANY OPERATIONS
 // ===========================================================================
@@ -248,7 +237,6 @@ restd_any_edge_empty_assigned_from_empty()
     return true;
 }
 
-
 static bool
 restd_any_edge_empty_swap_with_empty()
 {
@@ -263,7 +251,6 @@ restd_any_edge_empty_swap_with_empty()
     return true;
 }
 
-
 static bool
 restd_any_edge_empty_copy_construct()
 {
@@ -275,7 +262,6 @@ restd_any_edge_empty_copy_construct()
 
     return true;
 }
-
 
 static bool
 restd_any_edge_reset_after_reset()
@@ -289,7 +275,6 @@ restd_any_edge_reset_after_reset()
 
     return true;
 }
-
 
 // ===========================================================================
 // REPEATED ASSIGNMENT - STABILITY
@@ -316,7 +301,6 @@ restd_any_edge_repeated_heap_assignment_no_leak()
     return true;
 }
 
-
 static bool
 restd_any_edge_alternating_sbo_heap_assignment()
 {
@@ -339,7 +323,6 @@ restd_any_edge_alternating_sbo_heap_assignment()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // LARGE NUMBER OF DISTINCT ANYS (stress)
@@ -372,7 +355,6 @@ restd_any_edge_many_anys_no_leak()
 }
 #endif
 
-
 // ===========================================================================
 // CONST CORRECTNESS
 // ===========================================================================
@@ -397,7 +379,6 @@ restd_any_edge_const_any_observers_compile()
     return true;
 }
 
-
 static bool
 restd_any_edge_const_any_get_ref_const()
 {
@@ -409,7 +390,6 @@ restd_any_edge_const_any_get_ref_const()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // FUNCTION POINTERS (ROUTED TO HEAP)
@@ -431,7 +411,6 @@ restd_any_edge_function_pointer_stored()
     return true;
 }
 
-
 static bool
 restd_any_edge_function_pointer_with_args()
 {
@@ -446,7 +425,6 @@ restd_any_edge_function_pointer_with_args()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // MOVE-ONLY TYPES (C++11+)
@@ -475,7 +453,6 @@ struct MoveOnly
 
 }  // namespace
 
-
 static bool
 restd_any_edge_move_into_any_with_copyable_type()
 {
@@ -489,7 +466,6 @@ restd_any_edge_move_into_any_with_copyable_type()
 }
 
 #endif
-
 
 // ===========================================================================
 // PTR-TO-POINTER (TWO-LEVEL INDIRECTION)
@@ -511,7 +487,6 @@ restd_any_edge_pointer_to_pointer()
 
     return true;
 }
-
 
 // ===========================================================================
 // CONTAINER OF ANY
@@ -542,7 +517,6 @@ restd_any_edge_vector_of_any()
     return true;
 }
 #endif
-
 
 // restd_any_edge_rows
 //   constant: the block's rows, under the conditions their tests are;

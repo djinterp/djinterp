@@ -89,7 +89,6 @@ D_EXTERN_C_BEGIN
 // 1.  STRING ARRAYS
 //==============================================================================
 
-
 // 1.1    dj_string_array
 //------------------------------------------------------------------------------
 // dj_string_array
@@ -100,7 +99,6 @@ struct dj_string_array
     size_t capacity;
     char** elements;
 };
-
 
 // 1.2    Making and freeing
 //------------------------------------------------------------------------------
@@ -124,7 +122,6 @@ void
 d_string_array_free(
     struct dj_string_array* _array
 );
-
 
 // 1.3    Growing
 //------------------------------------------------------------------------------
@@ -155,7 +152,6 @@ d_string_array_append(
     struct dj_string_array* _array,
     const char*             _string
 );
-
 
 // 1.4    Numbered series
 //------------------------------------------------------------------------------
@@ -215,7 +211,6 @@ d_string_array_generate_series(
 // 2.  LINEUP
 //==============================================================================
 
-
 // 2.1    Flags
 //------------------------------------------------------------------------------
 // dj_text_lineup_flag
@@ -240,7 +235,6 @@ enum dj_text_lineup_flag
     D_TEXT_LINEUP_FLAG_PAD_AFTER_SEPARATOR        = 0x0400,
     D_TEXT_LINEUP_FLAG_ALIGN_FIRST_ROW_TO_SLOTS   = 0x0800
 };
-
 
 // 2.2    Flag queries
 //------------------------------------------------------------------------------
@@ -296,7 +290,6 @@ enum dj_text_lineup_flag
     D_TEXT_LINEUP_HAS(_v,                                                      \
                       D_TEXT_LINEUP_FLAG_PAD_AFTER_SEPARATOR)
 
-
 // 2.3    dj_text_lineup_template
 //------------------------------------------------------------------------------
 // dj_text_lineup_template
@@ -315,7 +308,6 @@ struct dj_text_lineup_template
     size_t                  min_token_width;  // the least slot width
     uint32_t                flags;            // dj_text_lineup_flag values
 };
-
 
 // 2.4    d_text_lineup
 //------------------------------------------------------------------------------
@@ -351,8 +343,6 @@ d_text_lineup(
     bool                                  _outdent_suffix
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEXT_LINEUP_H

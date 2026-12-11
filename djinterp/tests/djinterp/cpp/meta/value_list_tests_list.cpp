@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_value_list_size_member
   The list reports its own length.
@@ -47,7 +46,6 @@ bool tests_value_list_size_member()
 
     return ok;
 }
-
 
 /*
 tests_value_list_is_empty_object
@@ -83,7 +81,6 @@ bool tests_value_list_is_empty_object()
     return ok;
 }
 
-
 /*
 tests_value_list_heterogeneous
   The pack is auto..., so the elements need not share a type - this is the
@@ -110,7 +107,6 @@ bool tests_value_list_heterogeneous()
 
     return ok;
 }
-
 
 /*
 tests_value_list_size_noexcept
@@ -139,7 +135,6 @@ bool tests_value_list_size_noexcept()
     return ok;
 }
 
-
 /*
 tests_value_list_duplicates
   A list is a sequence, not a set: repeated values are distinct elements, each
@@ -164,7 +159,6 @@ bool tests_value_list_duplicates()
 
     return ok;
 }
-
 
 /*
 tests_value_list_type_identity
@@ -201,7 +195,6 @@ bool tests_value_list_type_identity()
     return ok;
 }
 
-
 /*
 tests_value_list_tier_gate
   The TIER claim: DValueList is an auto-NTTP facility, so the module is gated to
@@ -233,7 +226,6 @@ bool tests_value_list_tier_gate()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

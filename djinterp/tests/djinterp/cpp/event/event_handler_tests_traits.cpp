@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_handler_traits_is_invocable
 bool tests_handler_traits_is_invocable()
 {
@@ -54,7 +53,6 @@ bool tests_handler_traits_is_invocable()
 
     return ok;
 }
-
 
 // tests_handler_traits_return_type
 bool tests_handler_traits_return_type()
@@ -88,7 +86,6 @@ bool tests_handler_traits_return_type()
     return ok;
 }
 
-
 // tests_handler_traits_returns_void_verdict
 bool tests_handler_traits_returns_void_verdict()
 {
@@ -121,7 +118,6 @@ bool tests_handler_traits_returns_void_verdict()
     return ok;
 }
 
-
 // tests_handler_traits_is_compatible
 bool tests_handler_traits_is_compatible()
 {
@@ -151,7 +147,6 @@ bool tests_handler_traits_is_compatible()
     return ok;
 }
 
-
 // tests_handler_traits_is_nothrow
 bool tests_handler_traits_is_nothrow()
 {
@@ -174,7 +169,6 @@ bool tests_handler_traits_is_nothrow()
 
     return ok;
 }
-
 
 // tests_handler_traits_expected_arity
 bool tests_handler_traits_expected_arity()
@@ -201,7 +195,6 @@ bool tests_handler_traits_expected_arity()
     return ok;
 }
 
-
 // tests_handler_traits_cvref
 bool tests_handler_traits_cvref()
 {
@@ -221,7 +214,6 @@ bool tests_handler_traits_cvref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

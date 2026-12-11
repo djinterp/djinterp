@@ -90,7 +90,6 @@ IV.   is_table_metadata (detection trait)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   Default header representation
 // ===========================================================================
@@ -166,7 +165,6 @@ D_NODISCARD DHeaderLevel<Label> make_header_level(
     return _level;
 }
 
-
 // ===========================================================================
 // II.  header_extent (the conformance customization point)
 // ===========================================================================
@@ -234,7 +232,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // ===========================================================================
 // III. table_metadata (class)
@@ -427,7 +424,6 @@ template<typename Key            = std::string,
          typename Store          = std::vector<std::pair<Key, Value>>>
 using table_metadata = DTableMetadata<Key, Value, ColumnHeaders, RowHeaders, Store>;
 
-
 // ===========================================================================
 // IV.  is_table_metadata (detection trait)
 // ===========================================================================
@@ -462,7 +458,6 @@ template<typename Type>
 inline constexpr bool is_table_metadata_v =
     is_table_metadata<Type>::value;
 #endif
-
 
 NS_END  // djinterp
 

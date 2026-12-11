@@ -45,8 +45,6 @@ namespace re_std
 using std::nothrow_t;
 using std::nothrow;
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_NOTHROW_HPP

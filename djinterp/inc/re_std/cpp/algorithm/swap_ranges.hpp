@@ -39,7 +39,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -69,8 +68,6 @@ swap_ranges(
     return _first2;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SWAP_RANGES_HPP

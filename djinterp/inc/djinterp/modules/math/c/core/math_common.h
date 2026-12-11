@@ -179,7 +179,6 @@ TABLE OF CONTENTS
 // spellings come from djinterp.hpp, which the C++ branch above includes; the C
 // ones from djinterp.h.
 
-
 // 1.1    Kernel qualifiers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -260,7 +259,6 @@ TABLE OF CONTENTS
 // intmax_t and its limits only where a 64-bit type exists, so their presence
 // is tested by the limit macro.
 
-
 // 2.1    Types
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -303,7 +301,6 @@ TABLE OF CONTENTS
 // 3.  SHARED VALUE TYPES
 //==============================================================================
 
-
 // 3.1    Ratio
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -328,7 +325,6 @@ struct dj_math_ratio
 // takes to be of its type. A kernel that hands on the C library's result
 // stores it through a volatile where its type is evaluated wider, so that the
 // value is of its type; elsewhere it returns it as it comes.
-
 
 // 4.1    Wider than the type
 //------------------------------------------------------------------------------
@@ -383,7 +379,6 @@ struct dj_math_ratio
 #else
     #define D_MATH_LDBL_EVAL_WIDE   0
 #endif
-
 
 // 4.2    The double family's refusal
 //------------------------------------------------------------------------------
@@ -445,7 +440,6 @@ struct dj_math_ratio
 // product, as an explicit fused multiply-add is no constant expression for
 // every compiler, and a constant evaluation never fuses.
 
-
 // 5.1    Constant evaluation
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -491,7 +485,6 @@ struct dj_math_ratio
         #define D_INTERNAL_MATH_HAS_BIT_CAST 1
     #endif
 #endif
-
 
 // 5.2    Each family's fused multiply-add
 //------------------------------------------------------------------------------
@@ -558,7 +551,6 @@ struct dj_math_ratio
 #else
     #define D_MATH_LDBL_FMA             0
 #endif
-
 
 // 5.3    Telling the compiler not to fuse
 //------------------------------------------------------------------------------
@@ -643,6 +635,5 @@ struct dj_math_ratio
 #else
     #define D_MATH_FN_EITHER            D_MATH_FN_RT
 #endif
-
 
 #endif  // DJINTERP_C_MATH_CORE_MATH_COMMON_H

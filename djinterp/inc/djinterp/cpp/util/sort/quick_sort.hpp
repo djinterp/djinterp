@@ -70,7 +70,6 @@ TABLE OF CONTENTS
 #include "./sort_common.hpp"        // sort_order,
                                     // internal::DOrderComparator
 
-
 NS_DJINTERP
 
 
@@ -221,8 +220,6 @@ void quick_sort_ordered(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_QUICK_SORT_HPP

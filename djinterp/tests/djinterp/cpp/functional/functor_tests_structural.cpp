@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_functor_value_type
   The inner value type T of a functor F - the first of the finer-grained
@@ -63,7 +62,6 @@ bool tests_functor_value_type()
     return ok;
 }
 
-
 /*
 tests_functor_value_type_t_alias
   The _t alias is exactly the trait's type.
@@ -88,7 +86,6 @@ bool tests_functor_value_type_t_alias()
 
     return ok;
 }
-
 
 /*
 tests_functor_value_type_helper_sfinae
@@ -132,7 +129,6 @@ bool tests_functor_value_type_helper_sfinae()
     return ok;
 }
 
-
 /*
 tests_is_fmappable_positive
   The second finer-grained question: is a given (functor, function) PAIR
@@ -159,7 +155,6 @@ bool tests_is_fmappable_positive()
 
     return ok;
 }
-
 
 /*
 tests_is_fmappable_negative
@@ -195,7 +190,6 @@ bool tests_is_fmappable_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_fmappable_does_not_require_the_marker
@@ -238,7 +232,6 @@ bool tests_is_fmappable_does_not_require_the_marker()
     return ok;
 }
 
-
 /*
 tests_is_fmappable_v_agrees
   The _v shorthand is exactly the trait's value.
@@ -265,7 +258,6 @@ bool tests_is_fmappable_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_functor_concept
@@ -306,7 +298,6 @@ bool tests_functor_concept()
     return ok;
 }
 
-
 /*
 tests_fmappable_with_concept
   fmappable_with is the concept face of is_fmappable (mirroring monad's
@@ -342,7 +333,6 @@ bool tests_fmappable_with_concept()
     return ok;
 }
 
-
 /*
 tests_concepts_gating
   The concept faces are gated to C++20, leaving the traits as the always-present
@@ -374,7 +364,6 @@ bool tests_concepts_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

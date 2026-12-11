@@ -37,7 +37,6 @@
 *   This header requires C++17 or later. It does not include <hiredis.h>;
 * the concrete _impl method definitions in redis.cpp include it.
 *
-*
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
 * (trailing sections), folded in from redis_traits.hpp and the matching *_concepts.hpp;
@@ -74,7 +73,6 @@
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t,
                                                    // int64_t
-
 
 NS_DJINTERP
 NS_DB
@@ -790,7 +788,6 @@ public:
         redis_connection&&
     ) noexcept = default;
 
-
     // -----------------------------------------------------------------
     // command dispatch
     // -----------------------------------------------------------------
@@ -833,7 +830,6 @@ public:
     {
         return self().ping_impl();
     }
-
 
     // -----------------------------------------------------------------
     // PUB/SUB
@@ -896,7 +892,6 @@ public:
         return self().get_message_impl();
     }
 
-
     // -----------------------------------------------------------------
     // transactions (MULTI / EXEC / DISCARD / WATCH)
     // -----------------------------------------------------------------
@@ -940,7 +935,6 @@ public:
         self().unwatch_impl();
     }
 
-
     // -----------------------------------------------------------------
     // pipelining
     // -----------------------------------------------------------------
@@ -967,7 +961,6 @@ public:
     {
         self().pipeline_discard_impl();
     }
-
 
     // -----------------------------------------------------------------
     // Lua scripting
@@ -1009,7 +1002,6 @@ public:
 
         return self().script_load_impl(_script);
     }
-
 
     // -----------------------------------------------------------------
     // key-space operations
@@ -1102,7 +1094,6 @@ public:
         return self().scan_impl(_cursor, _pattern);
     }
 
-
     // -----------------------------------------------------------------
     // hash operations
     // -----------------------------------------------------------------
@@ -1159,7 +1150,6 @@ public:
     {
         return self().hkeys_impl(_key);
     }
-
 
     // -----------------------------------------------------------------
     // list operations
@@ -1222,7 +1212,6 @@ public:
         return self().lrange_impl(_key, _start, _stop);
     }
 
-
     // -----------------------------------------------------------------
     // set operations
     // -----------------------------------------------------------------
@@ -1259,7 +1248,6 @@ public:
     {
         return self().smembers_impl(_key);
     }
-
 
     // -----------------------------------------------------------------
     // sorted set operations
@@ -1301,7 +1289,6 @@ public:
         return self().zrange_impl(_key, _start, _stop);
     }
 
-
     // -----------------------------------------------------------------
     // stream operations
     // -----------------------------------------------------------------
@@ -1329,7 +1316,6 @@ public:
     {
         return self().xread_impl(_key, _last_id, _count);
     }
-
 
     // -----------------------------------------------------------------
     // server info and diagnostics
@@ -1366,7 +1352,6 @@ public:
         self().use_database_impl(_index);
     }
 
-
     // -----------------------------------------------------------------
     // cluster operations
     // -----------------------------------------------------------------
@@ -1391,7 +1376,6 @@ public:
     {
         return self().cluster_nodes_impl();
     }
-
 
     // -----------------------------------------------------------------
     // persistence operations
@@ -1428,7 +1412,6 @@ public:
     {
         return self().lastsave_impl();
     }
-
 
     // -----------------------------------------------------------------
     // feature queries (compile-time)
@@ -1500,7 +1483,6 @@ public:
         return feature_support::has_modules;
     }
 
-
     // -----------------------------------------------------------------
     // data type mapping
     // -----------------------------------------------------------------
@@ -1529,7 +1511,6 @@ public:
         return field_type_to_redis_native(_type);
     }
 
-
     // -----------------------------------------------------------------
     // Redis-specific configuration
     // -----------------------------------------------------------------
@@ -1551,7 +1532,6 @@ public:
         m_redis_config = _config;
         this->m_config = _config.base;
     }
-
 
     // -----------------------------------------------------------------
     // _impl methods (defined in redis.cpp)
@@ -1753,7 +1733,6 @@ public:
     void bgrewriteaof_impl();
     re_std::int64_t lastsave_impl() const;
 
-
     // -----------------------------------------------------------------
     // version-gated methods
     // -----------------------------------------------------------------
@@ -1784,7 +1763,6 @@ public:
 
 #endif  // D_ENV_REDIS_DETECTED
 
-
 private:
     redis_connect_config m_redis_config;
 
@@ -1809,13 +1787,13 @@ private:
 // implementation.
 struct redis_result_set_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former redis_traits.hpp / redis_concepts.hpp
 // so detection lives with the connection it describes. Traits build at C++17;
 // concepts appear under C++20.
+
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
@@ -1856,7 +1834,6 @@ using redis_get_reply_t =
 template<typename Type>
 using redis_ping_t =
     decltype(std::declval<const Type&>().ping());
-
 
 // -------------------------------------------------------------------------
 // B.  PUB/SUB messaging
@@ -1910,7 +1887,6 @@ template<typename Type>
 using redis_get_message_t =
     decltype(std::declval<Type&>().get_message());
 
-
 // -------------------------------------------------------------------------
 // C.  transactions (MULTI / EXEC / DISCARD / WATCH)
 // -------------------------------------------------------------------------
@@ -1951,7 +1927,6 @@ template<typename Type>
 using redis_unwatch_t =
     decltype(std::declval<Type&>().unwatch());
 
-
 // -------------------------------------------------------------------------
 // D.  pipelining
 // -------------------------------------------------------------------------
@@ -1976,7 +1951,6 @@ using redis_pipeline_exec_t =
 template<typename Type>
 using redis_pipeline_discard_t =
     decltype(std::declval<Type&>().pipeline_discard());
-
 
 // -------------------------------------------------------------------------
 // E.  Lua scripting
@@ -2009,7 +1983,6 @@ template<typename Type>
 using redis_script_load_t =
     decltype(std::declval<Type&>().script_load(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // F.  key-space operations
@@ -2082,7 +2055,6 @@ using redis_scan_t =
         std::declval<re_std::int64_t>(),
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // G.  hash operations
 // -------------------------------------------------------------------------
@@ -2130,7 +2102,6 @@ template<typename Type>
 using redis_hkeys_t =
     decltype(std::declval<const Type&>().hkeys(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // H.  list operations
@@ -2180,7 +2151,6 @@ using redis_lrange_t =
         std::declval<re_std::int64_t>(),
         std::declval<re_std::int64_t>()));
 
-
 // -------------------------------------------------------------------------
 // I.  set operations
 // -------------------------------------------------------------------------
@@ -2210,7 +2180,6 @@ template<typename Type>
 using redis_smembers_t =
     decltype(std::declval<const Type&>().smembers(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // J.  sorted set operations
@@ -2245,7 +2214,6 @@ using redis_zrange_t =
         std::declval<re_std::int64_t>(),
         std::declval<re_std::int64_t>()));
 
-
 // -------------------------------------------------------------------------
 // K.  stream operations
 // -------------------------------------------------------------------------
@@ -2269,7 +2237,6 @@ using redis_xread_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>(),
         std::declval<re_std::int64_t>()));
-
 
 // -------------------------------------------------------------------------
 // L.  server info and diagnostics
@@ -2304,7 +2271,6 @@ using redis_use_database_t =
     decltype(std::declval<Type&>().use_database(
         std::declval<int>()));
 
-
 // -------------------------------------------------------------------------
 // M.  cluster operations
 // -------------------------------------------------------------------------
@@ -2329,7 +2295,6 @@ using redis_cluster_slots_t =
 template<typename Type>
 using redis_cluster_nodes_t =
     decltype(std::declval<const Type&>().cluster_nodes());
-
 
 // -------------------------------------------------------------------------
 // N.  persistence operations
@@ -2854,7 +2819,6 @@ template<typename Type>
 constexpr bool redis_can_use_database<Type,
     std::void_t<redis_use_database_t<Type>>> = true;
 
-
 // -------------------------------------------------------------------------
 // B.  compound capability tags
 // -------------------------------------------------------------------------
@@ -3111,7 +3075,6 @@ using enable_if_has_redis_cluster_ops =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =============================================================================
 // A.   Core Redis Connection Concepts
 // =============================================================================
@@ -3252,7 +3215,6 @@ concept redis_persistent_connection =
 template<typename Type>
 concept redis_db_selectable_connection =
     has_redis_db_selection<clean_t<Type>>::value;
-
 
 // =============================================================================
 // B.  Redis Capability Concepts
@@ -3458,9 +3420,7 @@ template<typename Type>
 concept redis_full_connection =
     redis_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace redis
 NS_END  // db

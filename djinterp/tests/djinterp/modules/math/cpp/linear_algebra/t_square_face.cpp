@@ -272,7 +272,6 @@ static_assert(djinterp::math::linalg::inverse(
               "constexpr inverse");
 #endif
 
-
 int
 main()
 {

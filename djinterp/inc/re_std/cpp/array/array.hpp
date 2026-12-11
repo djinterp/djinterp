@@ -110,7 +110,6 @@ III.  DEDUCTION GUIDE (C++17+)
     #include <exception>
 #endif
 
-
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
@@ -119,10 +118,8 @@ III.  DEDUCTION GUIDE (C++17+)
 // here, matching the convention currently used across <iterator>,
 // <numeric>, <utility>, and most of <algorithm>.
 
-
 namespace re_std
 {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   STORAGE HELPER (zero-size workaround)               ///
@@ -194,7 +191,6 @@ namespace internal
     };
 
 }  // internal
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  ARRAY CLASS                                         ///
@@ -498,7 +494,6 @@ private:
     _throw_out_of_range();
 };
 
-
 // out-of-line definition for the at() helper.
 // note: split out so the class body stays constexpr-compatible.
 template<typename    Type,
@@ -517,7 +512,6 @@ array<Type, Size>::_throw_out_of_range()
     return;
 #endif
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. DEDUCTION GUIDE (C++17+)                            ///
@@ -549,9 +543,6 @@ array(Type, Rest...)
 
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-
 }  // re_std
-
-
 
 #endif  // RE_STD_ARRAY_ARRAY_HPP

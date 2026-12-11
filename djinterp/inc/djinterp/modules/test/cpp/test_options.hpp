@@ -150,7 +150,6 @@ TABLE OF CONTENTS
     #include "../../../cpp/option/option.hpp"      // option<>
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && ... NONTYPE_TEMPLATE_ARGS
 
-
 NS_DJINTERP
 NS_TEST
 
@@ -159,7 +158,6 @@ NS_TEST
 // 1.  THE RUN-TIME CORE
 //==============================================================================
 //   C++11, ungated: what every other test module compiles against.
-
 
 // 1.1    The value enums
 //------------------------------------------------------------------------------
@@ -998,7 +996,6 @@ NS_END  // internal
 // 2.  THE CONFIGURATION SET
 //==============================================================================
 //   one shape, at every level.
-
 
 // 2.1    DTestOption
 //------------------------------------------------------------------------------
@@ -1876,7 +1873,6 @@ resolve(
 // ride the explicit option<> spelling, not DOptionGenerator's flat stream. The
 // scalar knobs are not written here: they are set on the set (section 2).
 
-
 #if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                        \
       D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_ARGS )
 
@@ -2516,7 +2512,6 @@ make_routes()
 }
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && ... NONTYPE_TEMPLATE_ARGS
-
 
 NS_END  // test
 NS_END  // djinterp

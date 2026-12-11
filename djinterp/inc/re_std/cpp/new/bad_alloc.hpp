@@ -53,8 +53,6 @@ namespace re_std
 // re_std::bad_alloc and vice versa).
 using std::bad_alloc;
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_BAD_ALLOC_HPP

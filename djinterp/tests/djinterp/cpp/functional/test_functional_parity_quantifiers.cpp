@@ -41,6 +41,7 @@ errors. The split here is that defect, made visible rather than worked around.
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
 #include "../../../../inc/djinterp/cpp/functional/accumulator.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/reducer.h"
@@ -49,7 +50,6 @@ extern "C"
 #include <vector>
 #include <cstdio>
 #include <cstdint>
-
 
 extern "C"
 {
@@ -98,7 +98,6 @@ namespace
         }
     }
 }
-
 
 int main(void)
 {

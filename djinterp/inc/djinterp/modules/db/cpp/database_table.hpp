@@ -108,7 +108,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, int32_t,
                                                 // uint8_t, uint64_t
 
-
 NS_DJINTERP
 NS_DB
 
@@ -116,7 +115,6 @@ NS_DB
 //==============================================================================
 // 1.  DESCRIPTIONS
 //==============================================================================
-
 
 // 1.1    Kinds and policies
 //------------------------------------------------------------------------------
@@ -439,7 +437,6 @@ private:
 // switch on the connection's database_type; identifiers are quoted by
 // quote_identifier (database.hpp).
 
-
 NS_INTERNAL
 
     // 2.1    Clauses
@@ -744,7 +741,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  DATABASE TABLE
 //==============================================================================
-
 
 // 3.1    The class
 //------------------------------------------------------------------------------
@@ -4253,7 +4249,6 @@ private:
         return true;
     }
 };
-
 
 NS_END  // db
 NS_END  // djinterp

@@ -261,6 +261,5 @@ bool tests_timed_move_transfers_ownership()
     return free_and_sound;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -67,16 +67,13 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // dt
 //   alias: the namespace under test.  Not a convenience - see the note above on
 // the ambiguity of `internal`.
 namespace dt = ::djinterp::test;
-
 
 // D_RT_CHECK
 //   macro: assert inside a test body; on failure it reports the expression and
@@ -95,9 +92,7 @@ namespace dt = ::djinterp::test;
     }                                                                          \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // fixtures: normal (section-file) mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                FIXTURES                                                  ///
@@ -121,7 +116,6 @@ D_NODISCARD inline const std::vector<dt::DTestStatus>& k_all_statuses()
     return _s;
 }
 
-
 // k_all_verdicts
 //   the four DReportVerdict members.
 D_NODISCARD inline const std::vector<dt::DReportVerdict>& k_all_verdicts()
@@ -136,7 +130,6 @@ D_NODISCARD inline const std::vector<dt::DReportVerdict>& k_all_verdicts()
 
     return _v;
 }
-
 
 // unit_of
 //   a unit carrying exactly the given statuses, built through add_check so the
@@ -158,7 +151,6 @@ D_NODISCARD inline dt::DReportUnit unit_of(
     return _u;
 }
 
-
 // unit_with_verdict
 //   an EMPTY unit whose verdict is pinned explicitly.  Used to drive the
 //   module-
@@ -176,7 +168,6 @@ D_NODISCARD inline dt::DReportUnit unit_with_verdict(
 
     return _u;
 }
-
 
 // module_of
 //   a module carrying the given units.
@@ -197,7 +188,6 @@ D_NODISCARD inline dt::DReportModule module_of(
     return _m;
 }
 
-
 // report_of
 //   a report carrying the given modules.
 D_NODISCARD inline dt::DTestReport report_of(
@@ -217,7 +207,6 @@ D_NODISCARD inline dt::DTestReport report_of(
 
     return _r;
 }
-
 
 // is_digits
 //   whether every character of _s is a decimal digit (and _s is non-empty).
@@ -247,7 +236,6 @@ D_NODISCARD inline bool is_digits(
     return true;
 }
 
-
 // contains
 D_NODISCARD inline bool contains(
     const std::string& _hay,
@@ -257,9 +245,7 @@ D_NODISCARD inline bool contains(
     return _hay.find(_needle) != std::string::npos;
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   REPORT VERDICT  (…_tests_verdict.cpp)                ///
@@ -287,7 +273,6 @@ bool tests_report_counts_helper_all_passed_is_passed();
 
 bool tests_report_counts_helper_skipped_alone_reads_as_passed();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  REPORT CHECK  (…_tests_check.cpp)                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -299,7 +284,6 @@ bool tests_report_check_carries_its_description_and_status();
 bool tests_report_check_passed_is_true_only_for_passed();
 
 bool tests_report_check_is_a_copyable_value();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. REPORT UNIT  (…_tests_unit.cpp)                      ///
@@ -333,7 +317,6 @@ bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally();
 
 bool tests_report_unit_carries_its_elapsed_time_untouched();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  REPORT MODULE  (…_tests_module.cpp)                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -361,7 +344,6 @@ bool tests_report_module_verdict_ignores_empty_units();
 bool tests_report_module_verdict_precedence();
 
 bool tests_report_module_of_no_units_is_empty_and_not_passed();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   TEST REPORT  (…_tests_report.cpp)                    ///
@@ -395,7 +377,6 @@ bool tests_report_report_exit_code_is_zero_only_on_a_clean_pass();
 
 bool tests_report_report_tallies_agree_end_to_end();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.  PASS-RATE HELPERS  (…_tests_rates.cpp)               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -415,7 +396,6 @@ bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input();
 bool tests_report_ratio_formats_the_fraction();
 
 bool tests_report_ratio_survives_the_largest_counts();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VII. FILE-NAME EXPANSION  (…_tests_filename.cpp)          ///
@@ -460,7 +440,6 @@ bool tests_report_expand_dates_from_the_live_clock();
 bool tests_report_expand_repeats_a_placeholder();
 
 bool tests_report_expand_is_vulnerable_to_placeholder_injection();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -809,7 +788,6 @@ dt::DModuleSpec report_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

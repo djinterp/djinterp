@@ -9,8 +9,6 @@
 #include <djinterp/modules/parsegen/cpp/vparse/peg.hpp>
 
 
-
-
 // build_digits_program
 //   function: hand-assemble the PEG program for `S = [0-9]+ ;` (one or more
 // digits, whole input).  Exercises CALL/RETURN, SET, the CHOICE/COMMIT star

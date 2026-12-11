@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_primitive_construct_and_state
   Constructs a pre-built accumulator and inspects its initial state.
@@ -37,7 +36,6 @@ bool test_primitive_construct_and_state()
     return true;
 }
 
-
 /*
 test_primitive_step_chaining
   Drives a sum one value at a time.
@@ -57,7 +55,6 @@ bool test_primitive_step_chaining()
 
     return true;
 }
-
 
 /*
 test_primitive_finalize_is_pure
@@ -83,7 +80,6 @@ bool test_primitive_finalize_is_pure()
     return true;
 }
 
-
 /*
 test_primitive_run_container
   Folds an entire container in one call.
@@ -103,7 +99,6 @@ bool test_primitive_run_container()
 
     return true;
 }
-
 
 /*
 test_primitive_run_iterator_range
@@ -127,7 +122,6 @@ bool test_primitive_run_iterator_range()
     return true;
 }
 
-
 /*
 test_primitive_run_raw_array
   Folds a raw pointer + count buffer.
@@ -144,7 +138,6 @@ bool test_primitive_run_raw_array()
 
     return true;
 }
-
 
 /*
 test_primitive_run_empty_inputs
@@ -167,7 +160,6 @@ bool test_primitive_run_empty_inputs()
     return true;
 }
 
-
 /*
 test_primitive_functor_accessors
   Uses the stored functors directly via the const accessors.
@@ -187,7 +179,6 @@ bool test_primitive_functor_accessors()
 
     return true;
 }
-
 
 /*
 test_primitive_make_accumulator
@@ -213,7 +204,6 @@ bool test_primitive_make_accumulator()
     return true;
 }
 
-
 /*
 test_primitive_copy_independence
   Confirms copies progress independently after construction.
@@ -234,7 +224,6 @@ bool test_primitive_copy_independence()
     return true;
 }
 
-
 /*
 run_primitive_tests
   Aggregates every primitive-section test.
@@ -254,7 +243,6 @@ bool run_primitive_tests()
              test_primitive_make_accumulator()    &&
              test_primitive_copy_independence() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

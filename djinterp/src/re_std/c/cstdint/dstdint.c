@@ -84,7 +84,6 @@
     #define D_INTERNAL_STDINT_VERIFY_WCHAR  1
 #endif
 
-
 /*
 D_INTERNAL_STDINT_VERIFY
   A compile-time assertion at file scope that works in every language mode the
@@ -299,7 +298,6 @@ compiler's own, is a `long`.
     D_INTERNAL_STDINT_VERIFY_OWN(_f##_max_type,                               \
         D_INTERNAL_STDINT_HAS_TYPE(_max, _under))
 
-
 // the backend is one of the two the configuration names; this check also
 // keeps the unit from being empty on a platform with no families at all
 D_INTERNAL_STDINT_VERIFY(backend,
@@ -307,7 +305,6 @@ D_INTERNAL_STDINT_VERIFY(backend,
                           RE_STD_CFG_STDINT_BACKEND_PLATFORM) ||
                          (RE_STD_STDINT_BACKEND ==
                           RE_STD_CFG_STDINT_BACKEND_OWN));
-
 
 /*
 Fast types without formats
@@ -329,7 +326,6 @@ library's row to dstdint.h, 2.4.2; or pin the header's own backend
         ( (defined(INT_FAST64_MAX)) && (!defined(PRIdFAST64)) ) ) )
     #error "dstdint.h: the int_fastN_t types of this <stdint.h> have no formats"
 #endif
-
 
 /*
 Presence
@@ -513,7 +509,6 @@ has their `hh` modifier.
     #error "dstdint.h: the int_fast64_t family is incomplete"
 #endif
 
-
 /*
 Presence, the other way
   And nothing of a family is defined without it: where its limit macro is
@@ -681,7 +676,6 @@ right and one that tests any other name wrong.
     #error "dstdint.h: the intmax_t family is defined in part"
 #endif
 
-
 /*
 Preprocessor arithmetic
   C requires every limit and constant macro to be usable in #if, where it must
@@ -772,7 +766,6 @@ not preprocess at all.
     #endif
 #endif  // INTMAX_MAX
 
-
 /*
 Exact-width families
 */
@@ -799,7 +792,6 @@ Exact-width families
                                     INT64_MIN, INT64_MAX, UINT64_MAX);
     D_INTERNAL_STDINT_VERIFY_EXACT(int64, 64, int64_t, UINT64_MAX);
 #endif  // RE_STD_HAS_INT64
-
 
 /*
 Minimum-width families
@@ -877,7 +869,6 @@ exists, the minimum-width type is its size.
     #endif  // RE_STD_HAS_INT64
 #endif  // INT_LEAST64_MAX
 
-
 /*
 Fastest minimum-width families
   The platform's types, or the header's own where it knows which types the
@@ -913,7 +904,6 @@ the harness's (T_DSTDINT_WITH_SYSTEM).
                                     UINT_FAST64_MAX);
     D_INTERNAL_STDINT_VERIFY_LEAST(fast64, 64, UINT_FAST64_MAX);
 #endif  // INT_FAST64_MAX
-
 
 /*
 Pointer-holding and greatest-width families
@@ -956,7 +946,6 @@ Pointer-holding and greatest-width families
     #endif  // INT_LEAST64_MAX
 #endif  // INTMAX_MAX
 
-
 /*
 Pointer width
   Wherever re_std's config.h states the width of a pointer, it is the width
@@ -968,7 +957,6 @@ the unit, so that where both state it, they agree.
                              RE_STD_POINTER_BITS ==
                              sizeof(void*) * CHAR_BIT);
 #endif
-
 
 /*
 Limits of other integer types
@@ -1033,7 +1021,6 @@ ISO strict C++98 build, having no such type, cannot compile.
         (WINT_MAX == RE_STD_INTERNAL_STDINT_WINT_MAX) &&
         (WINT_MIN == RE_STD_INTERNAL_STDINT_WINT_MIN));
 #endif
-
 
 /*
 Spellings
@@ -1120,7 +1107,6 @@ family it describes would go missing without a word.
         #error "dstdint.h: ptrdiff_t, size_t: a maximum has an unknown spelling"
     #endif
 #endif  // self-defined path with predefined types
-
 
 /*
 Identity
@@ -1545,7 +1531,6 @@ types are Clang's own choice.
 
 #endif  // C++11 and Clang, with the header's own formats
 
-
 /*
 Pointer width, by djinterp's env
   Wherever env states the width of a pointer, it is the width the compiler
@@ -1564,7 +1549,6 @@ that is not the compiler's.
                              D_ENV_ARCH_POINTER_BITS ==
                              sizeof(void*) * CHAR_BIT);
 #endif
-
 
 /*
 The C library's types

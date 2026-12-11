@@ -74,7 +74,6 @@ V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
       --------------------------------------------------------------------
 */
 
-
 #ifndef DJINTERP_TEST_STRUCTURAL_TRAITS_TESTS_
 #define DJINTERP_TEST_STRUCTURAL_TRAITS_TESTS_ 1
 
@@ -92,7 +91,6 @@ V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -104,7 +102,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
@@ -138,7 +135,6 @@ struct DExplicitBool
 {
     explicit operator bool() const { return true; }
 };
-
 
 // - patterns (the scanner protocol) --------------------------------------
 
@@ -252,7 +248,6 @@ struct DMrtData
     int match_result_type;      // a data member, NOT a nested type
 };
 
-
 // - callables, by arity and by qualifier ---------------------------------
 
 // DConstStep:  a const operator()          - accepted (callable on an lvalue).
@@ -328,7 +323,6 @@ struct not_callable
     int x;
 };
 
-
 // - reducers and transducers ---------------------------------------------
 
 // sum_reducer:  a pure binary step (acc, x) -> acc.
@@ -375,7 +369,6 @@ struct DDoublingXform
         return r;
     }
 };
-
 
 // - sources (nullary) and unfold steps (unary, state-threaded) -----------
 
@@ -486,7 +479,6 @@ struct DStepDeref
     DDerefOnly operator()(int) const { return DDerefOnly(); }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPERS  (C++20)                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -564,8 +556,6 @@ int which_unfold(_Type) { return 0; }
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MEMBER DETECTION                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -580,7 +570,6 @@ bool tests_has_find_method_return_conversion();
 bool tests_has_find_method_const_lvalue();
 bool tests_has_find_method_parameter_binding();
 bool tests_has_find_method_cvref();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   ARITY TRILOGY                                         ///
@@ -597,7 +586,6 @@ bool tests_arity_argument_decay();
 bool tests_arity_type_decay();
 bool tests_arity_trilogy_exclusive();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  OPTIONAL-LIKE                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -613,7 +601,6 @@ bool tests_is_unfold_step_requires_both();
 bool tests_is_unfold_step_unfold_protocol();
 bool tests_optional_like_nullary_vs_unary();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   CONVENIENCE ALIASES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -624,7 +611,6 @@ bool tests_arity_v_agree();
 bool tests_optional_like_v_agree();
 bool tests_aliases_are_constant_expressions();
 bool tests_aliases_gating();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    PROTOCOL CONCEPTS                                     ///
@@ -638,7 +624,6 @@ bool tests_concept_unfold_step();
 bool tests_concept_drives_the_protocols();
 bool tests_concept_overload_gating();
 bool tests_concepts_gating();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -877,9 +862,7 @@ structural_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_STRUCTURAL_TRAITS_TESTS_

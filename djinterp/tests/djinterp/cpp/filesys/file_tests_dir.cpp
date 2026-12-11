@@ -81,7 +81,6 @@ DPath make_walk_dir(
 
 } // anonymous namespace
 
-
 void tests_fs_dir(
     suite_type& _suite
 )

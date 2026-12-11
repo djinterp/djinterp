@@ -105,7 +105,6 @@ TABLE OF CONTENTS
 // 1.  C++ KEYWORDS & NAMESPACE MACROS
 //==============================================================================
 
-
 // 1.1    C++ keywords
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -276,7 +275,6 @@ TABLE OF CONTENTS
 // (D_STATIC, D_INLINE, D_STATIC_INLINE) are defined ONCE in djinterp.h for
 // both languages and inherited here - not redefined, so there is no C vs. C++
 // drift. Gates come from cfg_qualifiers.h.
-
 
 // 2.1    Constexpr family
 //------------------------------------------------------------------------------
@@ -680,7 +678,6 @@ TABLE OF CONTENTS
         #define D_OVERRIDE
     #endif
 #endif  // D_OVERRIDE
-
 
 #endif  // D_ENV_LANG_USING_CPP
 

@@ -58,13 +58,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-
 // d_log_module_container, and a code apiece: d_log_code_container_empty,
 // d_log_code_container_index_range, ...
 D_LOG_CODES_DECLARE(container, D_CONTAINER_LOG_CODES)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_LOG_CODES_CONTAINER_CODES_H

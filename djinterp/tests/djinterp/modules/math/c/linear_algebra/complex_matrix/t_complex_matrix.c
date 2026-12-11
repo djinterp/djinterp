@@ -68,7 +68,6 @@
 // tests
 #include "../../math_tests_complex_matrix_refs.h"  // g_cmat_cases, g_cmat_systems
 
-
 #define D_TESTS_COUNT(array)                                                   \
     (sizeof(array) / sizeof((array)[0]))
 
@@ -1590,7 +1589,6 @@ D_TESTS_COMPLEX_MATRIX_CONSTANT(double,      dbl)
 D_TESTS_COMPLEX_MATRIX_CONSTANT(long double, ldbl)
 
 #endif
-
 
 int
 main(void)

@@ -39,7 +39,6 @@ struct tb_shape
 
 }  // namespace
 
-
 /*
 tests_table_metadata_headers
   header_cell, header_level, header_stack and header_extent

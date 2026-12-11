@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_conversion_tier_vocabulary
 //   the enum values, their declared severity order, and the name mapping.
 bool tests_conversion_tier_vocabulary()
@@ -58,7 +57,6 @@ bool tests_conversion_tier_vocabulary()
 
     return _ccv_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

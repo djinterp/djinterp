@@ -27,7 +27,6 @@ namespace
     using DCmap = DPatternCaptureMap<std::string, int>;
 }
 
-
 /*
 tests_base_match
   Verifies the match face forwards to do_match.
@@ -154,7 +153,6 @@ bool tests_base_rewrite_nonmatching()
 
     return (p.rewrite(7, "other", 9) == 7);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

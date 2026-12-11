@@ -141,6 +141,5 @@ bool concepts_tests_tuple()
     return verdict;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

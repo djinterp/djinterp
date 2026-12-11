@@ -21,7 +21,6 @@
 // tests_header_is_idempotent's assertion.
 #include "../../../../inc/djinterp/cpp/sync/reclamation_common.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -176,7 +175,6 @@ bool tests_header_is_gated_to_cpp11()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

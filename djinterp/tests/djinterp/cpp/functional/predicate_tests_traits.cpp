@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // Concrete combinator types reused across the static checks below.
@@ -35,7 +34,6 @@ typedef internal::predicate_xor_combinator<is_positive, is_even>  xor_t;
 typedef internal::predicate_not_combinator<is_positive>           not_t;
 typedef internal::predicate_nand_combinator<is_positive, is_even> nand_t;
 typedef internal::predicate_nor_combinator<is_positive, is_even>  nor_t;
-
 
 // ---- positive structural identification (each trait matches its own) ----
 static_assert(is_predicate_and<and_t>::value,   "and_t is a predicate_and");
@@ -102,7 +100,6 @@ static_assert(!is_predicate_and_v<or_t>,           "and_v rejects or_t");
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 /*
 test_predicate_traits
   Tests the structural detection traits.
@@ -120,7 +117,6 @@ test_predicate_traits
 bool test_predicate_traits()
 {
     bool verdict = true;
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // positive identification
@@ -162,7 +158,6 @@ bool test_predicate_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

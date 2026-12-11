@@ -44,6 +44,7 @@
 // re_std
 #include "../type_traits/type_traits.hpp"
 
+
 namespace re_std
 {
 
@@ -66,6 +67,5 @@ struct iterator
 }
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_ITERATOR_ITERATOR_HPP

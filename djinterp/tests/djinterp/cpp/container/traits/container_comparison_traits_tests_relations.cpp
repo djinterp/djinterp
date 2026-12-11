@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_order_relation_enum
   The order_relation enum itself.
@@ -264,7 +263,6 @@ bool tests_order_relation_meet_laws()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

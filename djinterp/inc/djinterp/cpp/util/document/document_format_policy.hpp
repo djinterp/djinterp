@@ -69,9 +69,7 @@ TABLE OF CONTENTS
                                    // DBoxedPrintPolicy, DXmlPrintPolicy,
                                    // DPrintOptions
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_DJINTERP
 
@@ -120,7 +118,6 @@ D_NODISCARD inline std::optional<DBoxedPrintPolicy> make_print_policy(
     return std::nullopt;
 }
 
-
 // make_boxed_document
 //   function: build a runtime-policy façade for `_format`, ready to build a
 // tree into and serialise.  `std::nullopt` when the format has no print policy
@@ -141,9 +138,7 @@ D_NODISCARD inline std::optional<DDocument<DBoxedPrintPolicy>> make_boxed_docume
         static_cast<DBoxedPrintPolicy&&>(*_policy));
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

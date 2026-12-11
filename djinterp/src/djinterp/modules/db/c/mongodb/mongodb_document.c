@@ -73,8 +73,8 @@ void d_internal_mongodb_no_counts(
     return;
 }
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -3746,6 +3746,7 @@ int d_mongodb_client_bulk_write(
 #endif  // D_ENV_MONGO_HAS_CLIENT_BULK_WRITE
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

@@ -29,7 +29,6 @@ NS_TESTING
 
 using namespace pwp_test_types;
 
-
 // =========================================================================
 // I.   _N == 1  (each slot wrapped singly; immediate completion)
 // =========================================================================
@@ -41,7 +40,6 @@ static_assert(std::is_same<DPartitionGrouped<1, slot<0>, slot<1>, slot<2>>,
                            std::tuple<group<slot<0>>, group<slot<1>>, group<slot<2>>>>::value,
               "N=1: three slots -> three singleton wraps");
 
-
 // =========================================================================
 // II.  _N == 2  (accumulate 1, complete on 2)
 // =========================================================================
@@ -52,7 +50,6 @@ static_assert(std::is_same<DPartitionGrouped<2, slot<0>, slot<1>>,
 static_assert(std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, slot<2>, slot<3>>,
                            std::tuple<group<slot<0>, slot<1>>, group<slot<2>, slot<3>>>>::value,
               "N=2: two chunks");
-
 
 // =========================================================================
 // III. _N == 3  (accumulate 1,2, complete on 3)
@@ -67,7 +64,6 @@ static_assert(std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>,
                                       group<slot<3>, slot<4>, slot<5>>>>::value,
               "N=3: two chunks");
 
-
 // =========================================================================
 // IV.  _N == 4  (accumulate 1,2,3, complete on 4)
 // =========================================================================
@@ -81,7 +77,6 @@ static_assert(std::is_same<DPartitionGrouped<4, slot<0>, slot<1>, slot<2>, slot<
                                       group<slot<4>, slot<5>, slot<6>, slot<7>>>>::value,
               "N=4: two chunks");
 
-
 // =========================================================================
 // V.   MANY CHUNKS
 // =========================================================================
@@ -92,7 +87,6 @@ static_assert(std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, slot<2>, slot<
                                       group<slot<2>, slot<3>>,
                                       group<slot<4>, slot<5>>>>::value,
               "N=2: three chunks");
-
 
 // =========================================================================
 // VI.  ORDER PRESERVATION
@@ -105,7 +99,6 @@ static_assert(std::is_same<DPartitionGrouped<3, slot<5>, slot<3>, slot<9>>,
 static_assert(std::is_same<DPartitionGrouped<2, slot<9>, slot<8>, slot<1>, slot<0>>,
                            std::tuple<group<slot<9>, slot<8>>, group<slot<1>, slot<0>>>>::value,
               "order: preserved across chunks");
-
 
 // =========================================================================
 // VII. RUN-TIME MIRRORS
@@ -170,7 +163,6 @@ bool tests_pwp_chunking_order()
                               std::tuple<group<slot<9>, slot<8>>, group<slot<1>, slot<0>>>>::value;
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

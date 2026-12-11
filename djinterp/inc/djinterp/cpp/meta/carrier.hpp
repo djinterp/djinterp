@@ -79,7 +79,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  type carrier  (type_t / type_c)
 // ================================================================
@@ -100,7 +99,6 @@ struct type_t
 // exposing a nested `type`).  cv-ref on the carrier is ignored.
 template<typename CarrierType>
 using carrier_type_t = typename clean_t<CarrierType>::type;
-
 
 // ================================================================
 //  carrier detection  (is_type_carrier / is_value_carrier / is_carrier)
@@ -169,7 +167,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_type_carrier)
 D_TYPE_TRAIT_VALUE_BOOL(is_value_carrier)
 D_TYPE_TRAIT_VALUE_BOOL(is_carrier)
 
-
 // ================================================================
 //  value carrier  (val_t / val)  +  carrier objects
 // ================================================================
@@ -223,7 +220,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_carrier)
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 // ================================================================
 //  concept faces
 // ================================================================
@@ -252,10 +248,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_carrier)
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_CARRIER_HPP

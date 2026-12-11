@@ -74,7 +74,6 @@ private:
     // size type derived from iterator_traits. Used only when sized.
     typedef typename iterator_traits<Iter>::difference_type difference_type;
 
-
 public:
     // iterator
     //   alias: re-export of the iterator template parameter.
@@ -84,11 +83,9 @@ public:
     //   alias: re-export of the sentinel template parameter.
     typedef Sent   sentinel;
 
-
 private:
     Iter m_begin;
     Sent m_end;
-
 
 public:
     // default ctor
@@ -126,7 +123,6 @@ public:
         : m_begin(static_cast<Iter&&>(_b)),
           m_end(static_cast<Sent&&>(_e))
     {}
-
 
     // begin
     //   function: returns the start iterator.
@@ -244,7 +240,6 @@ private:
     Sent           m_end;
     difference_type m_size;
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -283,7 +278,6 @@ public:
           m_end(static_cast<Sent&&>(_e)),
           m_size(_e - _b)
     {}
-
 
     RE_STD_CONSTEXPR Iter
     begin() const
@@ -369,11 +363,8 @@ struct enable_borrowed_range<subrange<Iter, Sent, Kind> >
     : true_type
 {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_SUBRANGE_HPP

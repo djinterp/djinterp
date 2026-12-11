@@ -175,7 +175,6 @@ D_STATIC_ASSERT((!dm::has_closed_form_length<
                      dm::cubic_bezier<dm::cartesian<2> > >::value),
                 "a Bezier curve has none");
 
-
 int
 main()
 {

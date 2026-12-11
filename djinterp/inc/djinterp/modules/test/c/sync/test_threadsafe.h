@@ -78,5 +78,4 @@ TABLE OF CONTENTS
 #include "./test_stress.h"                         // stress
 #include "./test_thread.h"                         // the thread, the group
 
-
 #endif  // DJINTERP_C_TEST_SYNC_TEST_THREADSAFE_H

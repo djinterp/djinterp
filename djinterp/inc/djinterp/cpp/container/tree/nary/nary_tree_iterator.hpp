@@ -140,6 +140,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 0.  TRAVERSAL ORDER TAGS
 //==============================================================================
@@ -208,7 +209,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DNaryIteratorEndTag
 //   struct: selects the ANCHORED past-the-end constructor of the iterators
 // below. An end that remembers its anchor may be decremented; the
@@ -236,7 +236,6 @@ bool nary_is_leaf(
     return ( (_node != nullptr) &&
              (_node->first_child() == nullptr) );
 }
-
 
 // nary_leftmost_leaf
 //   function: the leaf reached from _node by taking first children while any
@@ -266,7 +265,6 @@ NodeType* nary_leftmost_leaf(
     return n;
 }
 
-
 // nary_rightmost_leaf
 //   function: the mirror of nary_leftmost_leaf - the leaf reached by taking
 // LAST children while any remain. It is the LAST node of a pre-order or
@@ -295,7 +293,6 @@ NodeType* nary_rightmost_leaf(
 
     return n;
 }
-
 
 // nary_level
 //   function: the level (lambda) of _node measured from _anchor, which is at
@@ -327,7 +324,6 @@ std::size_t nary_level(
     return level;
 }
 
-
 // DNaryIdentityLabel
 //   struct: the default labelling - the value IS its own label. Supplied so
 // the descent step below reads the same whether a tree labels its children by
@@ -343,7 +339,6 @@ struct DNaryIdentityLabel
         return _value;
     }
 };
-
 
 // nary_find_child
 //   function: the child of _parent whose label equals _label, or null if none
@@ -396,7 +391,6 @@ nary_find_child
 
     return nullptr;
 }
-
 
 // nary_children_separating
 //   function: true if the children of _parent bear pairwise distinct labels -
@@ -483,7 +477,6 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-
     // -----------------------------------------------------------------
     // constructors
     // -----------------------------------------------------------------
@@ -521,7 +514,6 @@ public:
           m_anchor(_root),
           m_level(0)
     {}
-
 
     // -----------------------------------------------------------------
     // element access
@@ -565,7 +557,6 @@ public:
     {
         return m_level;
     }
-
 
     // -----------------------------------------------------------------
     // traversal
@@ -611,7 +602,6 @@ public:
         return tmp;
     }
 
-
     // -----------------------------------------------------------------
     // comparison
     // -----------------------------------------------------------------
@@ -633,7 +623,6 @@ public:
     {
         return !(_a == _b);
     }
-
 
 private:
     // descend_rightmost
@@ -789,7 +778,6 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-
     // -----------------------------------------------------------------
     // constructors
     // -----------------------------------------------------------------
@@ -834,7 +822,6 @@ public:
           m_level(0)
     {}
 
-
     // -----------------------------------------------------------------
     // element access
     // -----------------------------------------------------------------
@@ -870,7 +857,6 @@ public:
     {
         return m_level;
     }
-
 
     // -----------------------------------------------------------------
     // traversal
@@ -916,7 +902,6 @@ public:
         return tmp;
     }
 
-
     // -----------------------------------------------------------------
     // comparison
     // -----------------------------------------------------------------
@@ -938,7 +923,6 @@ public:
     {
         return !(_a == _b);
     }
-
 
 private:
     // descend_leftmost
@@ -1092,7 +1076,6 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-
     // -----------------------------------------------------------------
     // constructors
     // -----------------------------------------------------------------
@@ -1136,7 +1119,6 @@ public:
           m_level(0)
     {}
 
-
     // -----------------------------------------------------------------
     // element access
     // -----------------------------------------------------------------
@@ -1172,7 +1154,6 @@ public:
     {
         return m_level;
     }
-
 
     // -----------------------------------------------------------------
     // traversal
@@ -1218,7 +1199,6 @@ public:
         return tmp;
     }
 
-
     // -----------------------------------------------------------------
     // comparison
     // -----------------------------------------------------------------
@@ -1240,7 +1220,6 @@ public:
     {
         return !(_a == _b);
     }
-
 
 private:
     // descend_leftmost / descend_rightmost
@@ -1408,7 +1387,6 @@ public:
     using reference         = typename traits_type::reference;
     using pointer           = typename traits_type::pointer;
 
-
     // -----------------------------------------------------------------
     // constructors
     // -----------------------------------------------------------------
@@ -1439,7 +1417,6 @@ public:
             advance();
         }
     }
-
 
     // -----------------------------------------------------------------
     // element access
@@ -1473,7 +1450,6 @@ public:
         return m_level;
     }
 
-
     // -----------------------------------------------------------------
     // traversal
     // -----------------------------------------------------------------
@@ -1496,7 +1472,6 @@ public:
         return tmp;
     }
 
-
     // -----------------------------------------------------------------
     // comparison
     // -----------------------------------------------------------------
@@ -1518,7 +1493,6 @@ public:
     {
         return !(_a == _b);
     }
-
 
 private:
     // advance
@@ -1652,7 +1626,6 @@ public:
     using pointer         = typename traits_type::pointer;
     using size_type       = std::size_t;
 
-
     // -----------------------------------------------------------------
     // constructors
     // -----------------------------------------------------------------
@@ -1670,7 +1643,6 @@ public:
         : m_current(_root),
             m_root(_root)
     {}
-
 
     // -----------------------------------------------------------------
     // state queries
@@ -1739,7 +1711,6 @@ public:
                     (m_current->prev_sibling() != nullptr) );
     }
 
-
     // -----------------------------------------------------------------
     // measurements
     // -----------------------------------------------------------------
@@ -1800,7 +1771,6 @@ public:
         return m_current->child_count();
     }
 
-
     // -----------------------------------------------------------------
     // element access
     // -----------------------------------------------------------------
@@ -1816,7 +1786,6 @@ public:
     {
         return m_current;
     }
-
 
     // -----------------------------------------------------------------
     // navigation
@@ -1972,12 +1941,10 @@ public:
         return !(_a == _b);
     }
 
-
 private:
     node_type* m_current;
     node_type* m_root;
 };
-
 
 NS_END  // djinterp
 

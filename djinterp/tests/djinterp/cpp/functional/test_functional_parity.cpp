@@ -42,6 +42,7 @@ is the layer every other row is specified over.
 #include "../../../../inc/djinterp/cpp/functional/reduce.hpp"
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/monoid.h"
@@ -54,7 +55,6 @@ extern "C"
 #include <cstdio>
 #include <cstring>
 #include <cmath>
-
 
 namespace
 {
@@ -95,7 +95,6 @@ namespace
     {
         return (std::memcmp(&_left, &_right, sizeof(_Type)) == 0);
     }
-
 
     /*
     compare_integer_monoid
@@ -250,7 +249,6 @@ namespace
         record(_tally, exact_bits(cpp_value, c_value), name);
     }
 
-
     /*
     d_parity_fold_add
       The C fold step used to mirror the C++ runtime reducer.
@@ -353,7 +351,6 @@ namespace
         }
     }
 }
-
 
 // C-linkage callbacks, so the C kernel receives function pointers whose
 // linkage matches the typedefs it declares.
@@ -511,7 +508,6 @@ namespace
     }
 
 }
-
 
 int main(void)
 {

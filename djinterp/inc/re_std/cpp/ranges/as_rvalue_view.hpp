@@ -54,7 +54,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   AS_RVALUE_VIEW
 // ===========================================================================
@@ -69,10 +68,8 @@ class as_rvalue_view : public view_interface<as_rvalue_view<View> >
 public:
     typedef View   base_view;
 
-
 private:
     View  m_base;
-
 
     // ---- compute the rvalue reference type ----
     typedef typename iterator_traits<
@@ -87,7 +84,6 @@ private:
     // point of truth for the rvalue projection (the same one used
     // by ranges-aware algorithms).
     typedef iter_rvalue_reference_t<iterator_t<View> >  rvalue_ref_t;
-
 
 public:
     // =======================================================
@@ -116,10 +112,8 @@ public:
 
         typedef void                             pointer;
 
-
     private:
         iterator_t<View>  m_it;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -134,13 +128,11 @@ public:
             : m_it(_it)
         {}
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_it;
         }
-
 
         // operator*
         //   function: routes through re_std::iter_move so user
@@ -150,7 +142,6 @@ public:
         {
             return re_std::iter_move(m_it);
         }
-
 
         // operator++ (pre / post)
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -168,7 +159,6 @@ public:
             return tmp;
         }
 
-
         // operator-- (pre / post) — bidirectional+, SFINAE-lazy
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
         operator--()
@@ -184,7 +174,6 @@ public:
             --m_it;
             return tmp;
         }
-
 
         // random-access ops — SFINAE-lazy
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -239,7 +228,6 @@ public:
             return static_cast<reference>(m_it[_n]);
         }
 
-
         // comparisons (delegate to underlying iterator)
         RE_STD_CONSTEXPR bool
         operator==(
@@ -290,7 +278,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -299,7 +286,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -314,13 +300,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -359,7 +343,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -375,14 +358,12 @@ public:
         : m_base(static_cast<View&&>(_base))
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
     {
         return m_base;
     }
-
 
     // begin / end
     RE_STD_CONSTEXPR_CPP14 iterator
@@ -413,7 +394,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 
-
     // size — forwards to base when sized.
     RE_STD_CONSTEXPR_CPP14
     auto
@@ -432,7 +412,6 @@ public:
     }
 };
 
-
 // ===========================================================================
 // II.  ENABLE_BORROWED_RANGE OPT-IN
 // ===========================================================================
@@ -444,7 +423,6 @@ template<typename View>
 struct enable_borrowed_range<as_rvalue_view<View> >
     : enable_borrowed_range<View>
 {};
-
 
 // ===========================================================================
 // III. VIEWS::AS_RVALUE (pipe-enabled closure-fn)
@@ -479,11 +457,8 @@ namespace views
 #endif
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_AS_RVALUE_VIEW_HPP

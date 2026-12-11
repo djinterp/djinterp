@@ -91,7 +91,6 @@ VII.  concepts                     (C++20 analogs)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   dynamic_extent
 // ===========================================================================
@@ -104,7 +103,6 @@ NS_DJINTERP
 // list), so only the height admits this sentinel. It is re_std's (equal to
 // std::dynamic_extent), the one array.hpp and re_std::span use too.
 using re_std::dynamic_extent;
-
 
 // ===========================================================================
 // II.  pack helpers
@@ -160,7 +158,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // ===========================================================================
 // III. table_shape
@@ -233,7 +230,6 @@ template<std::size_t Height,
          typename... Cols>
 using table_shape = DTableShape<Height, Cols...>;
 
-
 // ===========================================================================
 // IV.  realization_kind
 // ===========================================================================
@@ -260,7 +256,6 @@ enum class DRealizationKind
 
 // old name, until 0.9.0-rc.1
 using realization_kind = DRealizationKind;
-
 
 // ===========================================================================
 // V.   realization_of
@@ -297,7 +292,6 @@ template<typename Shape>
 D_CONSTEXPR DRealizationKind realization_of_v = realization_of<Shape>::value;
 #endif
 
-
 // ===========================================================================
 // VI.  is_table_shape
 // ===========================================================================
@@ -333,7 +327,6 @@ template<typename Type>
 D_CONSTEXPR bool is_table_shape_v = is_table_shape<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VII. concepts   (C++20 analogs)
 // ===========================================================================
@@ -346,7 +339,6 @@ template<typename Type>
 concept TableShape = is_table_shape_v<Type>;
 
 #endif  // D_INTERNAL_TABLE_CONCEPTS
-
 
 NS_END  // djinterp
 

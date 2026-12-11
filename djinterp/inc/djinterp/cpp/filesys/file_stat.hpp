@@ -100,14 +100,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t to uint64_t
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  FILE KIND
 //==============================================================================
-
 
 // DFileKind
 //   class: what a path names, with no width - the vocabulary DFileStatus, a
@@ -206,7 +204,6 @@ public:
 // out - a permission problem, say - sets _ec. The mode has no width, so
 // these answer on every build: a file too large for a 32-bit snapshot still
 // exists, and is still a regular file.
-
 
 // 2.1    Shared query
 //------------------------------------------------------------------------------
@@ -335,7 +332,6 @@ is_directory(
                                 _ec) == DFileKind::type_directory;
 }
 
-
 // DFileStatus and its queries carry a width; where this level has had to
 // narrow it, they are absent rather than a different type (see the banner)
 #if !D_FILE_WIDTH_IS_NARROWED
@@ -344,7 +340,6 @@ is_directory(
 //==============================================================================
 // 3.  FILE STATUS
 //==============================================================================
-
 
 // DFileStatus
 //   class: one filesystem snapshot of one path. A value type - copy it, store
@@ -633,7 +628,6 @@ private:
 // each is one stat. At D_FILE_WIDTH 32 a value the snapshot cannot hold fails
 // the query with EOVERFLOW, as d_file_stat32 does.
 
-
 // 4.1    Shared query
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -797,7 +791,6 @@ file_size(
 }
 
 #endif  // !D_FILE_WIDTH_IS_NARROWED
-
 
 NS_END  // djinterp
 

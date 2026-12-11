@@ -75,5 +75,4 @@
 #include "./file_link.h"    // links: symlink; publishes nothing without them
 #include "./file_pipe.h"    // pipes: popen; publishes nothing without them
 
-
 #endif  // DJINTERP_C_FILESYS_DFILE_H

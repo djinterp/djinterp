@@ -103,13 +103,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
 // the header compiles to nothing (the owner's ruling of 2026.10.03 on round 3's
 // question 1, (a)).
 #if RE_STD_HAS_INT64
-
 
 D_EXTERN_C_BEGIN
 
@@ -120,7 +120,6 @@ D_EXTERN_C_BEGIN
 //   reads only. Every value below is resolved in cfg_event_table.h; this
 // header re-publishes them under the module's own names so that call sites
 // read as intent rather than as plumbing.
-
 
 // D_EVENT_TABLE_DEFAULT_CAPACITY
 //   constant: the entries an allocating table falls back to when given 0.
@@ -152,7 +151,6 @@ D_EXTERN_C_BEGIN
 // 2.  THE ENTRY, ONE LETTER OF A WORD
 //==============================================================================
 
-
 // dj_event_entry
 //   struct: one bound handler. `next` is the index of the following entry in
 // the same bucket chain, or D_EVENT_INDEX_NONE. `state_free` is called on the
@@ -174,7 +172,6 @@ struct dj_event_entry
 //==============================================================================
 // 3.  THE TABLE
 //==============================================================================
-
 
 // D_EVENT_TABLE_FLAG_OWNS_STORAGE
 //   constant: set when the table allocated its own arena and must free it.
@@ -227,14 +224,12 @@ struct dj_event_table_stats
     double load_factor;
 };
 
-
 #endif  // D_INTERNAL_EVENT_TABLE_STATS
 
 
 //==============================================================================
 // 4.  CREATION AND DESTRUCTION
 //==============================================================================
-
 
 /**
  * @brief Initializes a table over caller-provided storage.
@@ -332,7 +327,6 @@ d_event_table_clear_key(
 // 5.  BIND AND UNBIND
 //==============================================================================
 
-
 /**
  * @brief Appends a letter to the word for `_key`.
  *
@@ -382,7 +376,6 @@ d_event_table_unbind(
 // Because skip is the monoid unit, masking cannot change the verdict of a
 // word that would otherwise pass - which is the algebraic content of the
 // mask and the property its conformance test must assert.
-
 
 /**
  * @brief Flips the mask on for `_id`.
@@ -454,7 +447,6 @@ d_event_table_contains(
 // access is by index rather than by pointer so that a bind occurring during
 // iteration cannot invalidate a caller's cursor by reallocating the arena.
 
-
 /**
  * @brief Index of the first entry of the word for `_key`, or
  *        D_EVENT_INDEX_NONE if the word is empty.
@@ -518,7 +510,6 @@ d_event_table_find(
 //==============================================================================
 // 8.  COUNTS AND ORDERED ITERATION
 //==============================================================================
-
 
 /**
  * @brief Total live entries across every word.
@@ -629,7 +620,6 @@ d_event_table_for_each_key(
 // 9.  MERGE
 //==============================================================================
 
-
 #if (D_INTERNAL_EVENT_TABLE_MERGE == 1)
 
 /**
@@ -659,14 +649,12 @@ d_event_table_merge(
     size_t*                      _merged_out
 );
 
-
 #endif  // D_INTERNAL_EVENT_TABLE_MERGE
 
 
 //==============================================================================
 // 10.  STATISTICS AND MAINTENANCE
 //==============================================================================
-
 
 #if (D_INTERNAL_EVENT_TABLE_STATS == 1)
 
@@ -756,7 +744,6 @@ d_event_table_footprint(
 // 11.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
     D_STATIC_ASSERT(sizeof(struct dj_event_entry) == 48,
@@ -787,9 +774,7 @@ D_STATIC_ASSERT(offsetof(struct dj_event_table,
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

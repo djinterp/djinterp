@@ -36,6 +36,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_token.h"  // dj_token_kind_tagged
 
+
 #undef ERROR
 #undef DELETE
 #undef IN
@@ -51,7 +52,6 @@
 #undef KW_DELETE
 
 #include "./syntax_tests.h"  // corresponding header
-
 
 /*
 d_tests_syntax_lex_names

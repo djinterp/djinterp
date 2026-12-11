@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 // 1.  STORAGE STRATEGY
 //==============================================================================
 
-
 // D_CFG_EVENT_TABLE_ALLOC
 //   brief: 1 compiles the allocating table - d_event_table_init, _rehash,
 // _reserve, and the growth path. 0 leaves only the fixed form over
@@ -104,7 +103,6 @@ TABLE OF CONTENTS
 // different moment in C than in C++ changes iteration order - which is
 // observable in a statistics dump, and therefore a parity break.
 
-
 // D_CFG_EVENT_TABLE_LOAD_NUM
 //   brief: the rehash threshold's numerator. The threshold is num/den; the
 // default 3/4 rehashes once live entries reach three quarters of the bucket
@@ -130,7 +128,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  OPTIONAL OPERATIONS
 //==============================================================================
-
 
 // D_CFG_EVENT_TABLE_STATS
 //   brief: 1 compiles struct dj_event_table_stats and d_event_table_get_stats.
@@ -181,7 +178,6 @@ TABLE OF CONTENTS
 // 4.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_ON(D_CFG_EVENT_TABLE_ALLOC) &&                                  \
     !D_CFG_IS_OFF(D_CFG_EVENT_TABLE_ALLOC)
 #   error "D_CFG_EVENT_TABLE_ALLOC must be 0 or 1"
@@ -220,7 +216,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  DERIVED VALUES
 //==============================================================================
-
 
 // D_INTERNAL_EVENT_TABLE_ALLOC
 //   brief: 1 when the allocating table symbols should be declared.
@@ -266,6 +261,5 @@ TABLE OF CONTENTS
 //   brief: the growth factor, an exact integer.
 #define D_INTERNAL_EVENT_TABLE_GROWTH                                         \
     D_CFG_NORM(D_CFG_EVENT_TABLE_GROWTH)
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_TABLE_H

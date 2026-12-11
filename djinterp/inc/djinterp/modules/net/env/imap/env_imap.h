@@ -171,7 +171,6 @@ TABLE OF CONTENTS
 // credentials only over TLS (RFC 8314), so plaintext-only readiness serves
 // loopback and test servers but rarely production.
 
-
 // 2.1    Transport readiness
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -212,7 +211,6 @@ TABLE OF CONTENTS
 // threshold on env_curl.h's D_ENV_CURL_VERSION_NUM, taken from libcurl's
 // symbols-in-versions record, so this section probes nothing itself. An
 // unknown libcurl version (0) reads as absent throughout.
-
 
 // 3.1    IMAP API surface
 //------------------------------------------------------------------------------
@@ -304,7 +302,6 @@ TABLE OF CONTENTS
 // libEtPan! is a C mail library whose mailimap API covers IMAP4rev1 and the
 // widely deployed extensions (IDLE, CONDSTORE, QRESYNC, ...), with its own
 // socket and TLS layer. It publishes major.minor in a standalone header.
-
 
 // 4.1    Headers
 //------------------------------------------------------------------------------
@@ -426,7 +423,6 @@ TABLE OF CONTENTS
 // makes "built with IMAP" a compile-time fact for VMime alone. That header
 // includes <cstdint>, so only a C++ compiler reads it.
 
-
 // 5.1    GNU Mailutils
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -535,7 +531,6 @@ TABLE OF CONTENTS
 // macros in the full API header, so its version is read only when the
 // translation unit has already included that header. GNU SASL publishes a
 // standalone, macro-only version header, probed as libcurl's is.
-
 
 // 6.1    Cyrus SASL
 //------------------------------------------------------------------------------
@@ -694,7 +689,6 @@ TABLE OF CONTENTS
 // has an identifier, so a module or facade can name its backend in one
 // vocabulary. The automatic selection chooses among installed libraries only.
 
-
 // 7.1    Backend identifiers
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -784,7 +778,6 @@ TABLE OF CONTENTS
 // everywhere; it does not key on these. They are for the backend modules and
 // for a facade deciding whether any backend can exist at all.
 
-
 // 8.1    Rolled-up availability
 //------------------------------------------------------------------------------
 // 8.1.1
@@ -815,6 +808,5 @@ TABLE OF CONTENTS
         #define D_ENV_IMAP_AVAILABLE 0
     #endif
 #endif  // D_ENV_IMAP_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_IMAP_ENV_IMAP_H

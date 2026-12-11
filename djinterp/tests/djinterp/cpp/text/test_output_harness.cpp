@@ -36,7 +36,6 @@
 #include <vector>
 // djinterp
 
-
 using djinterp::byte_blob;
 using djinterp::DDocumentBundle;
 using djinterp::output_config;
@@ -51,7 +50,6 @@ using djinterp::test::format_extension;
 using djinterp::test::render_report_bytes;
 using djinterp::test::build_report_bundle;
 using djinterp::test::emit_report_to_buffer;
-
 
 struct rec
 {
@@ -78,7 +76,6 @@ public:
     std::vector<rec> records;
 };
 
-
 static
 bool starts_with(
     const std::string& _s,
@@ -96,7 +93,6 @@ bool contains(
 {
     return _s.find(_p) != std::string::npos;
 }
-
 
 int main()
 {

@@ -166,5 +166,4 @@ TABLE OF CONTENTS
 #include "./matrix_kind_arithmetic.hpp"  // section 3.2
 #include "./matrix_kind_transpose.hpp"   // sections 3.3 and 3.4
 
-
 #endif  // DJINTERP_MATH_EXPR_MATRIX_KIND_HPP

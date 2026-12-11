@@ -74,7 +74,6 @@ IV.   GENERIC MONOID OPERATIONS
       3.    fold_monoid                              (map into M, then mconcat)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_MONOID_HPP
 #define DJINTERP_FUNCTIONAL_MONOID_HPP 1
 
@@ -97,7 +96,6 @@ IV.   GENERIC MONOID OPERATIONS
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MONOID NEWTYPES  (namespace monoids)                  ///
@@ -263,7 +261,6 @@ template<typename Monoid,
          typename Enable = void>
 struct monoid_traits;
 
-
 NS_INTERNAL
 
     // is_monoid_helper
@@ -291,7 +288,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_monoid
 //   trait: true if Type has a specialization of monoid_traits (after cv-ref
 // stripping). A monoid is necessarily a semigroup, so is_semigroup is also
@@ -302,14 +298,12 @@ struct is_monoid
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_monoid_v
 //   value: convenience alias for is_monoid<Type>::value.
 template<typename Type>
 static constexpr bool is_monoid_v = is_monoid<Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -320,7 +314,6 @@ static constexpr bool is_monoid_v = is_monoid<Type>::value;
     concept Monoid = is_monoid<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  INSTANCES  (semigroup + monoid)                       ///
@@ -362,7 +355,6 @@ struct monoid_traits<std::string, void>
     }
 };
 
-
 // - std::vector<T> : concatenation -----------------------------------------
 
 // semigroup_traits<std::vector<Type>>
@@ -402,7 +394,6 @@ struct monoid_traits<std::vector<Type>, void>
     }
 };
 
-
 // - sum<T> : addition ---------------------------------------------
 
 template<typename Type>
@@ -431,7 +422,6 @@ struct monoid_traits<DSum<Type>, void>
         return DSum<Type>();
     }
 };
-
 
 // - product<T> : multiplication -----------------------------------
 
@@ -462,7 +452,6 @@ struct monoid_traits<DProduct<Type>, void>
     }
 };
 
-
 // - all : logical AND ---------------------------------------------
 
 template<>
@@ -491,7 +480,6 @@ struct monoid_traits<DAll, void>
         return DAll();
     }
 };
-
 
 // - any : logical OR ----------------------------------------------
 
@@ -522,7 +510,6 @@ struct monoid_traits<DAny, void>
     }
 };
 
-
 // - min<T> : minimum ----------------------------------------------
 
 template<typename Type>
@@ -551,7 +538,6 @@ struct monoid_traits<DMin<Type>, void>
         return DMin<Type>((std::numeric_limits<Type>::max)());
     }
 };
-
 
 // - max<T> : maximum ----------------------------------------------
 
@@ -582,7 +568,6 @@ struct monoid_traits<DMax<Type>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   GENERIC MONOID OPERATIONS                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -606,7 +591,6 @@ Monoid mempty()
     return monoid_traits<Monoid>::empty();
 }
 
-
 NS_INTERNAL
 
     // DMonoidMappendHelper
@@ -629,7 +613,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // mconcat
 //   function: combines every element of a Foldable whose elements are
 // themselves a monoid, into a single value - folding from mempty with
@@ -650,7 +633,6 @@ foldable_value_type_t<Foldable> mconcat(
         ::djinterp::mempty<monoid_t>(),
         internal::DMonoidMappendHelper<monoid_t>());
 }
-
 
 // fold_monoid
 //   function: maps each element of a Foldable into a monoid via _function,
@@ -685,10 +667,8 @@ fold_monoid
         });
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_MONOID_HPP

@@ -102,7 +102,6 @@ TABLE OF CONTENTS
 // D_ENV_POP_* names, so a POP module reads one family and a later change to
 // what POP requires has one place to land.
 
-
 // 1.1    Plain and secure transports
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -139,7 +138,6 @@ TABLE OF CONTENTS
 // the API present to call?". Whether a particular libcurl binary was built
 // with POP3 enabled is a runtime question: check for "pop3" in
 // curl_version_info()->protocols before relying on it.
-
 
 // 2.1    Version floors
 //------------------------------------------------------------------------------
@@ -190,7 +188,6 @@ TABLE OF CONTENTS
 // do. These detect the general-purpose SASL libraries a derived AUTH module
 // may delegate to. Detection is presence-only: no SASL header is included and
 // no link dependency is added.
-
 
 // 3.1    Library detection
 //------------------------------------------------------------------------------
@@ -309,7 +306,6 @@ TABLE OF CONTENTS
 // common kernel (pop.h), which is pure protocol grammar and builds anywhere;
 // they gate the transport-bound modules derived from it.
 
-
 // 4.1    Rolled-up capabilities
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -350,6 +346,5 @@ TABLE OF CONTENTS
         #define D_ENV_POP_AVAILABLE 0
     #endif
 #endif  // D_ENV_POP_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_POP_ENV_POP_H

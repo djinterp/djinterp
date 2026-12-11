@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_handler_id_relational
 bool tests_handler_id_relational()
 {
@@ -43,7 +42,6 @@ bool tests_handler_id_relational()
     return ok;
 }
 
-
 // tests_handler_id_validity
 bool tests_handler_id_validity()
 {
@@ -62,7 +60,6 @@ bool tests_handler_id_validity()
     return ok;
 }
 
-
 // tests_handler_id_null
 bool tests_handler_id_null()
 {
@@ -79,7 +76,6 @@ bool tests_handler_id_null()
 
     return ok;
 }
-
 
 // tests_handler_id_value_semantics
 bool tests_handler_id_value_semantics()
@@ -102,7 +98,6 @@ bool tests_handler_id_value_semantics()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

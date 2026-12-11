@@ -67,7 +67,6 @@ NS_DJINTERP
 NS_DB
 namespace db2 {
 
-
     // =========================================================================
     // I.   DB2 TABLE
     // =========================================================================
@@ -98,7 +97,6 @@ namespace db2 {
         using type_support    = db2_type_support;
         using feature_support = db2_feature_support;
         using version_info    = db2_version_info;
-
 
         // =================================================================
         //  constructors
@@ -165,7 +163,6 @@ namespace db2 {
         db2_table(db2_table&&) noexcept            = default;
         db2_table& operator=(db2_table&&) noexcept = default;
 
-
         // =================================================================
         //  schema qualification
         // =================================================================
@@ -207,7 +204,6 @@ namespace db2 {
                  + "."
                  + table;
         }
-
 
         // =================================================================
         //  Db2 maintenance operations
@@ -278,7 +274,6 @@ namespace db2 {
             return;
         }
 
-
         // =================================================================
         //  MERGE upsert
         // =================================================================
@@ -299,7 +294,6 @@ namespace db2 {
 
             return this->m_connection->merge(sql);
         }
-
 
         // =================================================================
         //  temporal querying
@@ -325,7 +319,6 @@ namespace db2 {
     #endif  // D_ENV_DB2_HAS_TEMPORAL_TABLES
 #endif  // D_ENV_DB2_DETECTED
 
-
         // =================================================================
         //  compile-time feature queries
         // =================================================================
@@ -349,7 +342,6 @@ namespace db2 {
         {
             return db2_connection::supports_purexml();
         }
-
 
     protected:
 
@@ -381,14 +373,12 @@ namespace db2 {
             return out;
         }
 
-
         // =================================================================
         //  protected members
         // =================================================================
 
         std::string m_schema_name;
     };
-
 
 }  // namespace db2
 NS_END  // db

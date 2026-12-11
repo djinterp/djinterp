@@ -65,9 +65,7 @@
     #define DJINTERP_ACCESS_MUT_CONSTEXPR
 #endif
 
-
 NS_DJINTERP
-
 
 // DWriteOnlyContainer
 //   class: holds a Container privately and forwards only its append surface
@@ -131,7 +129,6 @@ private:
 template<typename Container>
 using write_only_container = DWriteOnlyContainer<Container>;
 
-
 // make_write_only
 //   function: wraps a container value under the write_only capability,
 // deducing the container type from the argument.
@@ -145,9 +142,7 @@ DWriteOnlyContainer<clean_t<Container>> make_write_only(
         static_cast<Container&&>(_c));
 }
 
-
 NS_END  // djinterp
-
 
 #undef DJINTERP_ACCESS_MUT_CONSTEXPR
 

@@ -68,5 +68,4 @@
 #include "./ssh_auth.h"         // d_ssh_authenticate
 #include "./ssh_channel.h"      // dj_ssh_channel
 
-
 #endif  // DJINTERP_C_NET_SSH_H

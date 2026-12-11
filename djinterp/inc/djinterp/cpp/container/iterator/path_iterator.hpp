@@ -101,7 +101,6 @@ III.  Path View and Factories
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    ASCENT PRIMITIVES                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -140,7 +139,6 @@ bool path_reaches(
 
     return false;
 }
-
 
 // path_level
 //   function: the LEVEL (lambda) of _node measured from _anchor, which is at
@@ -184,7 +182,6 @@ std::size_t path_level(
     return 0;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PATH ITERATOR                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -193,7 +190,6 @@ std::size_t path_level(
 //   struct: disambiguates the past-the-end constructor of path_iterator.
 struct path_iterator_end_tag
 {};
-
 
 // DPathIterator
 //   class: a forward iterator over path(n) - the unique chain of components
@@ -496,7 +492,6 @@ template<typename Policy,
          typename Container>
 using path_iterator = DPathIterator<Policy, Container>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  PATH VIEW AND FACTORIES                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -592,7 +587,6 @@ template<typename Policy,
          typename Container>
 using path_view = DPathView<Policy, Container>;
 
-
 // make_path_view
 //   factory: a range over path(_node) anchored at _anchor - the components
 // from _node up to and including _anchor, leaf-first.
@@ -619,7 +613,6 @@ DPathView<Policy, Container> make_path_view(
         _anchor);
 }
 
-
 // make_path_iterator
 //   factory: an iterator at _node, the first component of path(_node).
 template<typename Policy,
@@ -639,7 +632,6 @@ DPathIterator<Policy, Container> make_path_iterator(
         _node,
         _anchor);
 }
-
 
 NS_END  // djinterp
 

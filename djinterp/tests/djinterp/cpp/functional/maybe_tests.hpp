@@ -114,7 +114,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -151,8 +150,6 @@ void run_unit_test(
 //   macro: one check of a converted body, its text the message.
 #define D_MAYBE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED HELPER TYPES & CALLABLES                      ///
@@ -367,8 +364,6 @@ struct tracked
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SECTION FUNCTION DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -401,11 +396,9 @@ bool test_collect();
 
 bool test_parity_c_kernel();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE ENTRY POINTS                                  ///
 ///////////////////////////////////////////////////////////////////////////////
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -535,9 +528,7 @@ maybe_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_MAYBE_

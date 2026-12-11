@@ -151,7 +151,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ===========================================================================
 // II.  Capacity Model Detection
 // ===========================================================================
@@ -409,7 +408,6 @@ struct capacity_model_of
         capacity_model_of<Type>::value;
 #endif
 
-
 // ===========================================================================
 // III. Contiguity Detection
 // ===========================================================================
@@ -455,7 +453,6 @@ struct is_contiguous_array
         is_contiguous_array<Type>::value;
 #endif
 
-
 // ===========================================================================
 // IV.  Circular Buffer Detection
 // ===========================================================================
@@ -495,7 +492,6 @@ public:
     constexpr bool is_circular_buffer_v =
         is_circular_buffer<Type>::value;
 #endif
-
 
 // ===========================================================================
 // V.   Chunked Array Detection
@@ -561,7 +557,6 @@ public:
     constexpr bool is_chunked_array_v =
         is_chunked_array<Type>::value;
 #endif
-
 
 // ===========================================================================
 // VI.  Element Metrics
@@ -708,7 +703,6 @@ public:
         is_trivially_relocatable_array<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VII. Shift and Rotation Detection
 // ===========================================================================
@@ -755,7 +749,6 @@ public:
         is_shiftable_array<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VIII. Growth Policy Detection
 // ===========================================================================
@@ -798,7 +791,6 @@ D_TYPE_TRAIT_DETECTED(has_growth_factor_method,
 D_TYPE_TRAIT_DETECTED(has_resize_method,
     decltype(std::declval<Type&>().resize(
         std::declval<std::size_t>())))
-
 
 // ===========================================================================
 // IX.  Lifetime Classification
@@ -1076,7 +1068,6 @@ struct array_lifetime_of
         array_lifetime_of<Type>::value;
 #endif
 
-
 // ===========================================================================
 // X.   Iterability Classification
 // ===========================================================================
@@ -1183,7 +1174,6 @@ public:
     constexpr bool is_non_iterable_array_v = is_non_iterable_array<Type>::value;
 #endif
 
-
 // ===========================================================================
 // XI.  Strategy Classification
 // ===========================================================================
@@ -1232,7 +1222,6 @@ struct array_strategy
     constexpr DArrayOperationsStrategy array_strategy_v =
         array_strategy<Type>::value;
 #endif
-
 
 // ===========================================================================
 // XII. Combined Classification
@@ -1292,7 +1281,6 @@ struct array_class
     static constexpr DArrayOperationsStrategy strategy =
         array_strategy<Type>::value;
 };
-
 
 NS_END  // djinterp
 

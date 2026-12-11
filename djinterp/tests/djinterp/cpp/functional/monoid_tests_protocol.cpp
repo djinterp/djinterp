@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_monoid_positive
   Confirms is_monoid is true for every standard instance.
@@ -50,7 +49,6 @@ bool tests_is_monoid_positive()
     return ok;
 }
 
-
 /*
 tests_is_monoid_negative
   Confirms is_monoid is false for types with no monoid_traits specialization,
@@ -78,7 +76,6 @@ bool tests_is_monoid_negative()
     return ok;
 }
 
-
 /*
 tests_is_monoid_decay
   Confirms is_monoid strips cv-qualifiers and references before testing.
@@ -101,7 +98,6 @@ bool tests_is_monoid_decay()
 
     return ok;
 }
-
 
 /*
 tests_is_monoid_v
@@ -133,7 +129,6 @@ bool tests_is_monoid_v()
 #endif
 }
 
-
 /*
 tests_monoid_concept
   Confirms the C++20 Monoid concept mirrors is_monoid (skipped, reporting pass,
@@ -157,7 +152,6 @@ bool tests_monoid_concept()
 
     return true;
 }
-
 
 /*
 tests_monoid_implies_semigroup
@@ -189,7 +183,6 @@ bool tests_monoid_implies_semigroup()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -91,6 +91,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -383,7 +384,6 @@ TABLE OF CONTENTS
 // D_JIT_X86_OP_PUSH_IMM8
 //   constant: push imm8 (sign-extended).
 #define D_JIT_X86_OP_PUSH_IMM8      0x6A
-
 
 
 //==============================================================================
@@ -1580,7 +1580,6 @@ d_jit_x86_reg_name(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

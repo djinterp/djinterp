@@ -90,11 +90,9 @@ void uninitialized_default_construct
     #endif
 }
 
-
 }  // re_std
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_DEFAULT_CONSTRUCT_HPP

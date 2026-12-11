@@ -30,7 +30,6 @@ NS_TESTING
 
 namespace tr = ::djinterp::test::traits;
 
-
 bool tests_utraits_namespace_reachable()
 {
     // naming anything in the traits namespace proves it resolved through the
@@ -88,7 +87,6 @@ bool tests_utraits_concepts_reachable()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_END  // testing
 NS_END  // djinterp

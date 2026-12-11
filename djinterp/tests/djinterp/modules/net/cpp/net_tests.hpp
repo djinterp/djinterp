@@ -33,7 +33,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -81,6 +80,5 @@ tests_net_spec();
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_NET_TESTS_HPP

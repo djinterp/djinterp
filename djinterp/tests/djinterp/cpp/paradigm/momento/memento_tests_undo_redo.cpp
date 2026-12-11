@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_undo_redo_checkpoint_undo
   Verifies undo restores the most recent checkpoint.
@@ -283,7 +282,6 @@ bool tests_undo_redo_peek()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

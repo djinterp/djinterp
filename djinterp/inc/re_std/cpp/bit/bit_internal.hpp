@@ -46,7 +46,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -59,7 +58,6 @@
 
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -91,7 +89,6 @@ namespace internal
     {
         static const int value = numeric_limits<T>::digits;
     };
-
 
     // bit_width_rec
     //   function: position of the highest set bit, 0 for zero. This is the
@@ -138,11 +135,8 @@ namespace internal
 
 }  // internal
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BIT_BIT_INTERNAL_HPP

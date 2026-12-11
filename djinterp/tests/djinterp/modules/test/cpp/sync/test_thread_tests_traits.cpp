@@ -28,7 +28,6 @@ NS_TESTING
 
 namespace tr = ::djinterp::test::traits;
 
-
 bool tests_traits_negative_all_false()
 {
     D_HT_CHECK(!tr::has_thread_safety_level<plain_probe>::value);
@@ -260,7 +259,6 @@ bool tests_traits_thread_test_class_flags()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

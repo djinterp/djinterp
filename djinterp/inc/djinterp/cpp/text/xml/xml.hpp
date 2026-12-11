@@ -186,7 +186,6 @@ XIII. CONCEPTS (C++20)
 
 NS_DJINTERP
 
-
 // DXmlString
 //   type: string type used for XML names, attribute values, text
 // content, and CDATA payloads. Defined as std::string by default;
@@ -198,7 +197,6 @@ NS_DJINTERP
     using DXmlString = D_XML_STRING_TYPE;
 #endif
 
-
 // DXmlSize
 //   type: unsigned size type for XML counts (children, attributes,
 // document size). Defined as std::size_t by default.
@@ -208,13 +206,11 @@ NS_DJINTERP
     using DXmlSize = D_XML_SIZE_TYPE;
 #endif
 
-
 // D_XML_DEFAULT_VERSION
 //   constant: default XML version string emitted in the prolog.
 #ifndef D_XML_DEFAULT_VERSION
     #define D_XML_DEFAULT_VERSION       "1.0"
 #endif
-
 
 // D_XML_DEFAULT_ENCODING
 //   constant: default XML encoding string emitted in the prolog.
@@ -222,14 +218,12 @@ NS_DJINTERP
     #define D_XML_DEFAULT_ENCODING      "UTF-8"
 #endif
 
-
 // D_XML_DEFAULT_INDENT
 //   constant: default whitespace string used per indentation level
 // when serialising.
 #ifndef D_XML_DEFAULT_INDENT
     #define D_XML_DEFAULT_INDENT        "  "
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                  II.   CORE ENUMERATIONS                                ///
@@ -256,7 +250,6 @@ enum class DXmlNodeKind : re_std::uint8_t
     unknown                = 0
 };
 
-
 // DXmlEncoding
 //   enum: well-known character encodings used by XML documents.
 // Carry the literal string via `xml_encoding_name`; backends are
@@ -273,7 +266,6 @@ enum class DXmlEncoding : re_std::uint8_t
     custom
 };
 
-
 // DXmlStandalone
 //   enum: tri-state for the XML declaration's `standalone`
 // attribute. `unspecified` means the attribute is omitted entirely
@@ -284,7 +276,6 @@ enum class DXmlStandalone : re_std::uint8_t
     yes,
     no
 };
-
 
 // xml_encoding_name
 //   function: returns the canonical IANA-style string for an
@@ -303,7 +294,6 @@ const char* xml_encoding_name(
          : (_enc == DXmlEncoding::us_ascii)   ? "US-ASCII"
          :                                      "";
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.   BACKEND TAG DISPATCH                              ///
@@ -343,7 +333,6 @@ struct DXmlTinyxml2BackendTag : DXmlBackendTag
 //   struct: tag identifying a RapidXML-based backend.
 struct DXmlRapidxmlBackendTag : DXmlBackendTag
 {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                  IV.   BACKEND TAG DETECTION                            ///
@@ -396,14 +385,12 @@ struct is_xml_backend
         is_xml_backend<Type>::value;
 #endif
 
-
 // Sections V to XIII, the structural traits, their variable templates and
 // concepts, live in djinterp::xml, as each markup module's do in its own
 // namespace: their generic names (has_save_method, has_children_method, ...)
 // then can't collide with another module's probes of the same name. The
 // vocabulary above (sections I to IV) stays in djinterp.
 namespace xml {
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///           V.   ACCESSOR DETECTION (NAME / VALUE / KIND)                 ///
@@ -419,7 +406,6 @@ namespace xml {
 template<typename Type>
 using has_name_method = ::djinterp::has_name_method<const Type>;
 
-
 // has_get_name_method
 //   trait: true if Type exposes a `get_name()` const method (libxml++
 // / getter-form convention).
@@ -434,7 +420,6 @@ struct has_get_name_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_name_access
 //   trait: true if Type exposes a name accessor in either form.
 template<typename Type>
@@ -444,7 +429,6 @@ struct has_name_access
         ( has_name_method<Type>::value ||
           has_get_name_method<Type>::value );
 };
-
 
 // ---------------------------------------------------------------------
 //  value accessor
@@ -463,7 +447,6 @@ struct has_value_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_value_method
 //   trait: true if Type exposes a `get_value()` const method.
 template<typename Type,
@@ -477,7 +460,6 @@ struct has_get_value_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_value_access
 //   trait: true if Type exposes a value accessor in either form.
 template<typename Type>
@@ -487,7 +469,6 @@ struct has_value_access
         ( has_value_method<Type>::value ||
           has_get_value_method<Type>::value );
 };
-
 
 // ---------------------------------------------------------------------
 //  kind accessor
@@ -506,7 +487,6 @@ struct has_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().kind())
 >> : std::true_type
 {};
-
 
 NS_INTERNAL
 
@@ -549,7 +529,6 @@ struct has_get_kind_method
             internal::has_node_type_form_helper<Type>::value )>
 {};
 
-
 // has_kind_access
 //   trait: true if Type exposes a kind accessor in either form.
 template<typename Type>
@@ -559,7 +538,6 @@ struct has_kind_access
         ( has_kind_method<Type>::value ||
           has_get_kind_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.   ATTRIBUTE DETECTION                                ///
@@ -579,7 +557,6 @@ struct has_attributes_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_attributes_method
 //   trait: true if Type exposes `get_attributes()` (libxml++).
 template<typename Type,
@@ -592,7 +569,6 @@ struct has_get_attributes_method<Type, void_t<
     decltype(std::declval<const Type&>().get_attributes())
 >> : std::true_type
 {};
-
 
 // has_find_attribute_method
 //   trait: true if Type exposes `find_attribute(name)` returning
@@ -609,7 +585,6 @@ struct has_find_attribute_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_set_attribute_method
 //   trait: true if Type exposes `set_attribute(name, value)`.
 template<typename Type,
@@ -625,7 +600,6 @@ struct has_set_attribute_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_remove_attribute_method
 //   trait: true if Type exposes `remove_attribute(name)`.
 template<typename Type,
@@ -640,7 +614,6 @@ struct has_remove_attribute_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_attribute_count_method
 //   trait: true if Type exposes `attribute_count()` const.
 template<typename Type,
@@ -654,7 +627,6 @@ struct has_attribute_count_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // is_xml_attribute
 //   trait: minimum protocol - a name accessor and a value accessor.
 // This keeps the bar low so libxml++'s `Attribute`, pugixml's
@@ -667,7 +639,6 @@ struct is_xml_attribute
           has_value_access<Type>::value );
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             VII.   CHILD / TRAVERSAL DETECTION                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -676,7 +647,6 @@ struct is_xml_attribute
 //   trait: true if Type exposes `children()` const returning an
 // iterable: the shared probe, which asks the same.
 using ::djinterp::has_children_method;
-
 
 // has_get_children_method
 //   trait: true if Type exposes `get_children()` (libxml++).
@@ -691,12 +661,10 @@ struct has_get_children_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_first_child_method
 //   trait: true if Type exposes `first_child()` (pugixml /
 // linked-list traversal style): the shared probe, which asks the same.
 using ::djinterp::has_first_child_method;
-
 
 // has_parent_method
 //   trait: true if Type exposes `parent()` const: the shared probe, asked
@@ -705,7 +673,6 @@ using ::djinterp::has_first_child_method;
 template<typename Type>
 using has_parent_method = ::djinterp::has_parent_method<
     typename std::add_lvalue_reference<const Type>::type>;
-
 
 // has_find_child_method
 //   trait: true if Type exposes `find_child(name)`.
@@ -721,14 +688,12 @@ struct has_find_child_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_add_child_method
 //   trait: true if Type exposes `add_child(name)`: the shared probe, with a
 // name's argument.
 template<typename Type>
 using has_add_child_method =
     ::djinterp::has_add_child_method<Type, const std::string&>;
-
 
 // has_remove_child_method
 //   trait: true if Type exposes `remove_child(name)`.
@@ -744,12 +709,10 @@ struct has_remove_child_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_child_count_method
 //   trait: true if Type exposes `child_count()` const: the shared probe,
 // which asks the same.
 using ::djinterp::has_child_count_method;
-
 
 // has_traversal
 //   trait: true if Type exposes ANY child-enumeration accessor
@@ -762,7 +725,6 @@ struct has_traversal
           has_get_children_method<Type>::value ||
           has_first_child_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VIII.   TEXT CONTENT DETECTION                           ///
@@ -782,7 +744,6 @@ struct has_text_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_text_method
 //   trait: true if Type exposes `get_text()`.
 template<typename Type,
@@ -795,7 +756,6 @@ struct has_get_text_method<Type, void_t<
     decltype(std::declval<const Type&>().get_text())
 >> : std::true_type
 {};
-
 
 // has_set_text_method
 //   trait: true if Type exposes `set_text(text)`.
@@ -811,7 +771,6 @@ struct has_set_text_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_text_access
 //   trait: true if Type exposes a text accessor in either form.
 template<typename Type>
@@ -821,7 +780,6 @@ struct has_text_access
         ( has_text_method<Type>::value ||
           has_get_text_method<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IX.   NODE CLASSIFICATION                                ///
@@ -839,7 +797,6 @@ struct is_xml_node
           has_traversal<Type>::value );
 };
 
-
 // is_xml_element
 //   trait: full element-node protocol - node + attributes + text
 // access. An element is the concrete tag type that carries
@@ -852,7 +809,6 @@ struct is_xml_element
           ( has_attributes_method<Type>::value     ||
             has_get_attributes_method<Type>::value ) );
 };
-
 
 // DXmlNodeClass
 //   struct: comprehensive classification of an XML-node-shaped
@@ -909,7 +865,6 @@ struct DXmlNodeClass
           has_set_text_method<Type>::value );
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                X.   DOCUMENT DETECTION                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -927,7 +882,6 @@ struct has_root_element_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_document_element_method
 //   trait: true if Type exposes `document_element()` (DOM-style).
 template<typename Type,
@@ -941,7 +895,6 @@ struct has_document_element_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_root_access
 //   trait: true if Type exposes a root-element accessor in
 // either form.
@@ -953,12 +906,10 @@ struct has_root_access
           has_document_element_method<Type>::value );
 };
 
-
 // has_version_method
 //   trait: true if Type exposes `version()` const: the shared probe, which
 // asks the same.
 using ::djinterp::has_version_method;
-
 
 // has_encoding_method
 //   trait: true if Type exposes `encoding()` const.
@@ -973,7 +924,6 @@ struct has_encoding_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_standalone_method
 //   trait: true if Type exposes `standalone()` const.
 template<typename Type,
@@ -986,7 +936,6 @@ struct has_standalone_method<Type, void_t<
     decltype(std::declval<const Type&>().standalone())
 >> : std::true_type
 {};
-
 
 // has_parse_method
 //   trait: true if Type exposes `parse(const std::string&)`. Used
@@ -1003,7 +952,6 @@ struct has_parse_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_write_method
 //   trait: true if Type exposes `write()` returning a string-
 // convertible serialisation.
@@ -1017,7 +965,6 @@ struct has_write_method<Type, void_t<
     decltype(std::declval<const Type&>().write())
 >> : std::true_type
 {};
-
 
 // has_save_method
 //   trait: true if Type exposes `save(const std::string&)` taking
@@ -1034,7 +981,6 @@ struct has_save_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // is_xml_document
 //   trait: minimum document protocol - exposes a root-element
 // accessor in some form.
@@ -1044,7 +990,6 @@ struct is_xml_document
     D_STATIC_CONSTEXPR bool value =
         has_root_access<Type>::value;
 };
-
 
 // DXmlDocumentClass
 //   struct: comprehensive classification of an XML-document-shaped
@@ -1077,7 +1022,6 @@ struct DXmlDocumentClass
         has_save_method<Type>::value;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XI.   BACKEND PROTOCOL DETECTION                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1089,7 +1033,6 @@ struct DXmlDocumentClass
 // way; nary_tree_traits' probe of this name asks of Type as given.
 template<typename Type>
 using has_node_type_alias = ::djinterp::has_node_type<Type>;
-
 
 // has_attribute_type_alias
 //   trait: true if Type exposes a nested `attribute_type` alias.
@@ -1104,7 +1047,6 @@ struct has_attribute_type_alias<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_document_type_alias
 //   trait: true if Type exposes a nested `document_type` alias.
 template<typename Type,
@@ -1117,7 +1059,6 @@ struct has_document_type_alias<Type, void_t<
     typename clean_t<Type>::document_type
 >> : std::true_type
 {};
-
 
 // has_make_document_method
 //   trait: true if Type exposes a static or member factory
@@ -1133,7 +1074,6 @@ struct has_make_document_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // is_xml_backend_complete
 //   trait: true if Type exposes the full backend protocol -
 // every nested type alias and a make_document factory. Stronger
@@ -1146,7 +1086,6 @@ struct is_xml_backend_complete
           has_attribute_type_alias<Type>::value &&
           has_document_type_alias<Type>::value );
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                XII.  VARIABLE TEMPLATES                                 ///
@@ -1200,7 +1139,6 @@ struct is_xml_backend_complete
 
 #endif  // variable templates
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                XIII.  CONCEPTS (C++20)                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1228,14 +1166,12 @@ template<typename Type>
 concept xml_attribute_type =
     is_xml_attribute<Type>::value;
 
-
 // xml_node_type
 //   concept: constrains types satisfying the minimum XML node
 // protocol - a name accessor and some form of child traversal.
 template<typename Type>
 concept xml_node_type =
     is_xml_node<Type>::value;
-
 
 // xml_element_type
 //   concept: constrains types satisfying the full XML element
@@ -1244,14 +1180,12 @@ template<typename Type>
 concept xml_element_type =
     is_xml_element<Type>::value;
 
-
 // xml_document_type
 //   concept: constrains types satisfying the XML document
 // protocol - a root-element accessor in some form.
 template<typename Type>
 concept xml_document_type =
     is_xml_document<Type>::value;
-
 
 // ---------------------------------------------------------------------
 //  capability concepts
@@ -1267,7 +1201,6 @@ concept mutable_xml_node =
         has_add_child_method<Type>::value     ||
         has_set_text_method<Type>::value ) );
 
-
 // parseable_xml_document
 //   concept: constrains documents that can ingest serialised
 // XML via a parse(string) method.
@@ -1275,7 +1208,6 @@ template<typename Type>
 concept parseable_xml_document =
     ( xml_document_type<Type> &&
       has_parse_method<Type>::value );
-
 
 // writable_xml_document
 //   concept: constrains documents that can serialise to a
@@ -1285,7 +1217,6 @@ concept writable_xml_document =
     ( xml_document_type<Type> &&
       has_write_method<Type>::value );
 
-
 // savable_xml_document
 //   concept: constrains documents that can persist to a file
 // path via save(path).
@@ -1293,7 +1224,6 @@ template<typename Type>
 concept savable_xml_document =
     ( xml_document_type<Type> &&
       has_save_method<Type>::value );
-
 
 // ---------------------------------------------------------------------
 //  composition concepts
@@ -1311,7 +1241,6 @@ concept full_xml_node =
       ( has_attributes_method<Type>::value ||
         has_get_attributes_method<Type>::value ) );
 
-
 // full_xml_document
 //   concept: constrains documents that expose the complete
 // document protocol - root + every prolog accessor + read +
@@ -1323,7 +1252,6 @@ concept full_xml_document =
       has_encoding_method<Type>::value  &&
       has_write_method<Type>::value );
 
-
 // ---------------------------------------------------------------------
 //  backend concepts
 // ---------------------------------------------------------------------
@@ -1334,7 +1262,6 @@ concept full_xml_document =
 template<typename Type>
 concept xml_backend_type =
     is_xml_backend<Type>::value;
-
 
 // complete_xml_backend
 //   concept: constrains backends that expose the full set of
@@ -1350,9 +1277,7 @@ concept complete_xml_backend =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 }  // namespace xml
-
 
 NS_END  // djinterp
 

@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Availability
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -82,7 +81,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_FILE_HAS_STATVFS)
@@ -93,7 +91,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -115,7 +112,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -125,6 +121,5 @@ TABLE OF CONTENTS
 // nothing about the 64-bit floor: d_file_space32 is declared everywhere, and
 // D_FILE_64_IS_AVAILABLE says whether d_file_space64 is. Safe in #if.
 #define D_FILE_SPACE_IS_AVAILABLE D_INTERNAL_FILE_SPACE_AVAILABLE
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_SPACE_H

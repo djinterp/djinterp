@@ -322,8 +322,6 @@ d_test_pipeline_run(
     struct dj_test_concurrent_report*      _report
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_CONCURRENT_H

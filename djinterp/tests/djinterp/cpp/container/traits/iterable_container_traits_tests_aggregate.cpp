@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_iterable_container_class
 //   the assembled snapshot, one representative per shape.
 bool tests_iterable_container_class()
@@ -141,7 +140,6 @@ bool tests_iterable_container_class()
     return _ic_ok;
 }
 
-
 // tests_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated exactly as the
 //   D_TYPE_TRAIT_VALUE_BOOL engine emits them (inline variables OR variable
@@ -193,7 +191,6 @@ bool tests_variable_templates()
 
     return _ic_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

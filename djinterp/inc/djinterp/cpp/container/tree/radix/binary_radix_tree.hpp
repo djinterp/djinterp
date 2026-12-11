@@ -85,7 +85,6 @@
 
 NS_DJINTERP
 
-
 // ==========================================================================
 //  binary_radix_node
 // ==========================================================================
@@ -161,7 +160,6 @@ template<typename Key,
          typename Value,
          typename AliasParam3 = enable_if_binary_key<Key>>
 using binary_radix_node = DBinaryRadixNode<Key, Value, AliasParam3>;
-
 
 // ==========================================================================
 //  binary_radix_tree
@@ -260,7 +258,6 @@ public:
     static D_CONSTEXPR DContainerMultiplicity axis_multiplicity =
         radix_axis_multiplicity;
 
-
     // ------------------------------------------------------------------
     //  bit helpers
     // ------------------------------------------------------------------
@@ -306,7 +303,6 @@ public:
         return static_cast<bits>(
             (~static_cast<bits>(0)) << (k_key_bits - _prefix_len));
     }
-
 
     // ------------------------------------------------------------------
     //  construction
@@ -376,7 +372,6 @@ public:
         return *this;
     }
 
-
     // ------------------------------------------------------------------
     //  capacity
     // ------------------------------------------------------------------
@@ -389,7 +384,6 @@ public:
     template<bool F = k_fixed,
              typename std::enable_if<F, int>::type = 0>
     size_type capacity() const D_NOEXCEPT { return Capacity; }
-
 
     // ------------------------------------------------------------------
     //  lookup
@@ -457,7 +451,6 @@ public:
         return *p;
     }
 
-
     // ------------------------------------------------------------------
     //  insertion  -  SPLIT AT THE MEET
     // ------------------------------------------------------------------
@@ -485,7 +478,6 @@ public:
     {
         return m_insert_impl(_key, _value, false);
     }
-
 
     // ------------------------------------------------------------------
     //  erasure  -  MERGE BACK
@@ -537,9 +529,6 @@ public:
 
         return;
     }
-
-
-
 
     // ------------------------------------------------------------------
     //  AXIS DECLARATIONS  -  what the structural probes cannot see
@@ -738,7 +727,6 @@ public:
     {
         return m_count_nodes(m_root_ptr());
     }
-
 
 private:
     storage_type m_store;
@@ -1314,7 +1302,6 @@ template<typename         Key,
          typename         KeyGuard = enable_if_binary_key<Key>>
 using binary_radix_tree = DBinaryRadixTree<Key, Value, Capacity, Flags, KeyGuard>;
 
-
 // ==========================================================================
 //  named subtypes
 // ==========================================================================
@@ -1356,7 +1343,6 @@ using DIpRadixTree =
 // old name, until 0.9.0-rc.1
 template<typename Value>
 using ip_radix_tree = DIpRadixTree<Value>;
-
 
 NS_END  // djinterp
 

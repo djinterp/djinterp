@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_stimed_run_zero_threads()
 {
     DHsTick sink;
@@ -161,7 +160,6 @@ bool tests_stimed_run_join_grace()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -41,7 +41,6 @@
 * header; the concrete _impl method definitions in db2.cpp include
 * <sqlcli1.h> / <sqlcli.h>.
 *
-*
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
 * (trailing sections), folded in from db2_traits.hpp and the matching *_concepts.hpp;
@@ -77,7 +76,6 @@
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t,
                                                    // int64_t
-
 
 NS_DJINTERP
 NS_DB
@@ -805,7 +803,6 @@ public:
         db2_connection&&
     ) noexcept = default;
 
-
     // -----------------------------------------------------------------
     // parameterized execution
     // -----------------------------------------------------------------
@@ -822,7 +819,6 @@ public:
 
         return self().exec_params_impl(_query, _params);
     }
-
 
     // -----------------------------------------------------------------
     // server-side named statements
@@ -854,7 +850,6 @@ public:
 
         return self().execute_named_impl(_name, _params);
     }
-
 
     // -----------------------------------------------------------------
     // compound SQL
@@ -891,7 +886,6 @@ public:
         return self().end_compound_impl();
     }
 
-
     // -----------------------------------------------------------------
     // catalog / schema introspection
     // -----------------------------------------------------------------
@@ -920,7 +914,6 @@ public:
         return self().list_schemas_impl();
     }
 
-
     // -----------------------------------------------------------------
     // escaping
     // -----------------------------------------------------------------
@@ -944,7 +937,6 @@ public:
     {
         return self().escape_identifier_impl(_input);
     }
-
 
     // -----------------------------------------------------------------
     // diagnostics
@@ -972,7 +964,6 @@ public:
     {
         return self().get_warning_impl();
     }
-
 
     // -----------------------------------------------------------------
     // LOB streaming
@@ -1005,7 +996,6 @@ public:
         return self().lob_write_impl(_locator, _data, _length);
     }
 
-
     // -----------------------------------------------------------------
     // row-set bulk insert
     // -----------------------------------------------------------------
@@ -1022,7 +1012,6 @@ public:
 
         return self().array_insert_impl(_insert_sql, _rows);
     }
-
 
     // -----------------------------------------------------------------
     // native XML
@@ -1051,7 +1040,6 @@ public:
         return self().xquery_impl(_xquery);
     }
 
-
     // -----------------------------------------------------------------
     // MERGE upsert
     // -----------------------------------------------------------------
@@ -1067,7 +1055,6 @@ public:
 
         return self().merge_impl(_merge_sql);
     }
-
 
     // -----------------------------------------------------------------
     // feature queries (compile-time)
@@ -1127,7 +1114,6 @@ public:
         return feature_support::has_ssl;
     }
 
-
     // -----------------------------------------------------------------
     // data type mapping
     // -----------------------------------------------------------------
@@ -1156,7 +1142,6 @@ public:
         return field_type_to_db2_native(_type);
     }
 
-
     // -----------------------------------------------------------------
     // Db2-specific configuration
     // -----------------------------------------------------------------
@@ -1178,7 +1163,6 @@ public:
         m_db2_config   = _config;
         this->m_config = _config.base;
     }
-
 
     // -----------------------------------------------------------------
     // _impl methods (defined in db2.cpp)
@@ -1275,7 +1259,6 @@ public:
         int _level
     );
 
-
     // -----------------------------------------------------------------
     // version-gated methods
     // -----------------------------------------------------------------
@@ -1304,7 +1287,6 @@ public:
     #endif
 
 #endif  // D_ENV_DB2_DETECTED
-
 
 private:
     db2_connect_config m_db2_config;
@@ -1335,13 +1317,13 @@ struct db2_result_set_impl;
 // implementation (wraps an SQLHSTMT handle).
 struct db2_statement_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former db2_traits.hpp / db2_concepts.hpp
 // so detection lives with the connection it describes. Traits build at C++17;
 // concepts appear under C++20.
+
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
@@ -1955,7 +1937,6 @@ using enable_if_has_db2_merge =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =============================================================================
 // A.   Core Db2 Connection Concepts
 // =============================================================================
@@ -2040,7 +2021,6 @@ concept db2_xml_connection =
 template<typename Type>
 concept db2_merge_connection =
     has_db2_merge<clean_t<Type>>::value;
-
 
 // =============================================================================
 // B.  Db2 Capability Concepts
@@ -2160,9 +2140,7 @@ template<typename Type>
 concept db2_full_connection =
     db2_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace db2
 NS_END  // db

@@ -142,7 +142,6 @@ bool d_tests_dmemory_memcpy(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dmemory_memcpy_s
   Tests d_memcpy_s for secure memory copying.
@@ -283,7 +282,6 @@ bool d_tests_dmemory_memcpy_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dmemory_copy_all

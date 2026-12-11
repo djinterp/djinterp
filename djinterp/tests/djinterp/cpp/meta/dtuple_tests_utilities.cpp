@@ -36,7 +36,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   COMPILE-TIME SHAPE SANITY
 // =========================================================================
@@ -67,7 +66,6 @@ namespace
     static_assert(decltype(sfinae_probe<std::tuple<int, char>, void(*)(int, char)>(0))::value,
                   "tuple_to_pack should accept a two-element tuple and a binary callable");
 }
-
 
 // =========================================================================
 // II.  RUNTIME DRIVER
@@ -225,7 +223,6 @@ bool dtuple_tests_utilities_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

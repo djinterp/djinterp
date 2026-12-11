@@ -447,8 +447,6 @@ d_test_thread_group_first_failure(
     const struct dj_test_thread_group* _group
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_THREAD_H

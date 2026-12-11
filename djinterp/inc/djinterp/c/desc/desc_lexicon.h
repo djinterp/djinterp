@@ -831,8 +831,6 @@ d_desc_dimension(
     unsigned                       _dimension
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_LEXICON_H

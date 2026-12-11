@@ -67,7 +67,6 @@ TABLE OF CONTENTS
 // 1.  FLAG MANIPULATION MACRO TESTS
 //==============================================================================
 
-
 // D_TEST_SETTINGS_SHIFT, D_TEST_SETTINGS_TO_FLAGS,
 // D_TEST_FLAGS_TO_SETTINGS, and the round trip through the last two
 bool d_tests_options_settings_shift(struct dj_test_suite* _suite);
@@ -85,7 +84,6 @@ bool d_tests_options_flag_macro_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 2.  MASK DEFINITION TESTS
 //==============================================================================
-
 
 // each D_TEST_MASK_*, and that the message and settings masks do not
 // overlap
@@ -109,7 +107,6 @@ bool d_tests_options_mask_all(struct dj_test_suite* _suite);
 // 3.  ENUM VALUE TESTS
 //==============================================================================
 
-
 // the values of dj_test_message_flag, dj_test_settings_flag,
 // dj_test_config_key, dj_test_metadata_flag and dj_test_lifecycle_event
 bool d_tests_options_enum_message_flag(struct dj_test_suite* _suite);
@@ -130,7 +127,6 @@ bool d_tests_options_enum_all(struct dj_test_suite* _suite);
 // 4.  MESSAGE FLAG COMBINATION TESTS
 //==============================================================================
 
-
 // the D_TEST_MSG_COUNT_*, D_TEST_MSG_PRINT_* and D_TEST_MSG_ALL
 // combinations, and those for asserts, tests, blocks and modules
 bool d_tests_options_msg_count_combinations(struct dj_test_suite* _suite);
@@ -148,7 +144,6 @@ bool d_tests_options_combination_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 5.  MODE DEFINITION AND PRESET TESTS
 //==============================================================================
-
 
 // the D_TEST_MODE_* modes, the D_TEST_OPTIONS_PRESET_* aliases of them,
 // and D_TEST_SETTINGS_STACK_PUSH_ALL
@@ -171,7 +166,6 @@ bool d_tests_options_mode_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 6.  UTILITY MACRO TESTS
 //==============================================================================
-
 
 // D_TEST_HAS_FLAG, _HAS_ANY_FLAG, _GET_MESSAGE_FLAGS,
 // _GET_SETTINGS_FLAGS, _IS_SILENT, _IS_VERBOSE and _IS_MODE
@@ -197,7 +191,6 @@ bool d_tests_options_utility_macro_all(struct dj_test_suite* _suite);
 // 7.  SEMANTIC CHECK MACRO TESTS
 //==============================================================================
 
-
 // the SHOULD_COUNT_*, SHOULD_PRINT_* and SHOULD_PUSH_* checks
 bool d_tests_options_semantic_count(struct dj_test_suite* _suite);
 
@@ -212,7 +205,6 @@ bool d_tests_options_semantic_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 8.  DEFAULT VALUE TESTS
 //==============================================================================
-
 
 // D_TEST_DEFAULT_INDENT, _MAX_INDENT, _MAX_FAILURES and _TIMEOUT
 bool d_tests_options_default_indent(struct dj_test_suite* _suite);
@@ -231,7 +223,6 @@ bool d_tests_options_default_all(struct dj_test_suite* _suite);
 // 9.  CORE STRUCTURE TESTS
 //==============================================================================
 
-
 // dj_test_options' members, its size and its layout
 bool d_tests_options_struct_members(struct dj_test_suite* _suite);
 
@@ -244,7 +235,6 @@ bool d_tests_options_struct_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 10. CONSTRUCTOR AND DESTRUCTOR TESTS
 //==============================================================================
-
 
 // d_test_options_new, _new_preset, _new_copy (of NULL too) and _free
 bool d_tests_options_new(struct dj_test_suite* _suite);
@@ -264,7 +254,6 @@ bool d_tests_options_lifecycle_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 11. GETTER FUNCTION TESTS
 //==============================================================================
-
 
 // each d_test_options_get_* getter, and the getters on a NULL config,
 // which read the schema's defaults
@@ -289,7 +278,6 @@ bool d_tests_options_getter_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 12. SETTER FUNCTION TESTS
 //==============================================================================
-
 
 // each d_test_options_set_* setter, on a NULL config, and with a key
 // of the wrong type
@@ -317,7 +305,6 @@ bool d_tests_options_setter_all(struct dj_test_suite* _suite);
 // 13. KEY LOOKUP TESTS
 //==============================================================================
 
-
 // d_test_options_key_from_string: config keys and their aliases resolve;
 // NULL, unknown, empty and metadata keys do not
 bool d_tests_options_key_from_string_valid(struct dj_test_suite* _suite);
@@ -336,9 +323,7 @@ bool d_tests_options_key_lookup_all(struct dj_test_suite* _suite);
 // 14. MODULE-LEVEL AGGREGATION
 //==============================================================================
 
-
 // every section's aggregate, in order
 bool d_tests_options_run_all(struct dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_C_TEST_OPTIONS_TESTS_H

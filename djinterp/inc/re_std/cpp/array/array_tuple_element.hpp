@@ -71,10 +71,8 @@ struct tuple_element<Index, array<Type, Size> >
     typedef Type type;
 };
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_ARRAY_ARRAY_TUPLE_ELEMENT_HPP

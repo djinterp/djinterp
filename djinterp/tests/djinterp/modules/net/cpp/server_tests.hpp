@@ -42,5 +42,4 @@ tests_server_spec();
 NS_END  // testing
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_NET_SERVER_TESTS_HPP

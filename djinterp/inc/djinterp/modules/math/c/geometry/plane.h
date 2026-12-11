@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../core/math_common.h"  // D_MATH_FN
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -77,7 +78,6 @@ TABLE OF CONTENTS
 // x0 y0 x1 y1 ..., n of them. The formulas are the 2D shape header's own, in
 // their order, one operation per statement; each is a constant expression
 // from C++14.
-
 
 // 1.1    A segment, and the +x ray
 //------------------------------------------------------------------------------
@@ -231,6 +231,7 @@ d_plane_polygon_centroid_f(
     return true;
 }
 
+
 //==============================================================================
 // 2.  THE DOUBLE FAMILY (_d)
 //==============================================================================
@@ -238,7 +239,6 @@ d_plane_polygon_centroid_f(
 // x0 y0 x1 y1 ..., n of them. The formulas are the 2D shape header's own, in
 // their order, one operation per statement; each is a constant expression
 // from C++14.
-
 
 // 2.1    A segment, and the +x ray
 //------------------------------------------------------------------------------
@@ -392,6 +392,7 @@ d_plane_polygon_centroid_dbl(
     return true;
 }
 
+
 //==============================================================================
 // 3.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
@@ -399,7 +400,6 @@ d_plane_polygon_centroid_dbl(
 // x0 y0 x1 y1 ..., n of them. The formulas are the 2D shape header's own, in
 // their order, one operation per statement; each is a constant expression
 // from C++14.
-
 
 // 3.1    A segment, and the +x ray
 //------------------------------------------------------------------------------
@@ -553,8 +553,8 @@ d_plane_polygon_centroid_ldbl(
     return true;
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -562,7 +562,6 @@ d_plane_polygon_centroid_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_plane_cross(

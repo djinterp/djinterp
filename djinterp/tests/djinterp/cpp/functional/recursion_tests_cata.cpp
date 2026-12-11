@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_cata_nat_depth
   Folds a Peano value to its depth.
@@ -46,7 +45,6 @@ bool tests_cata_nat_depth()
     return ok;
 }
 
-
 /*
 tests_cata_list_sum
   Folds a list to the sum of its elements.
@@ -69,7 +67,6 @@ bool tests_cata_list_sum()
 
     return ok;
 }
-
 
 /*
 tests_cata_list_length
@@ -95,7 +92,6 @@ bool tests_cata_list_length()
 
     return ok;
 }
-
 
 /*
 tests_cata_list_to_string
@@ -123,7 +119,6 @@ bool tests_cata_list_to_string()
     return ok;
 }
 
-
 /*
 tests_cata_tree_leaf_sum
   Folds a binary tree to the sum of its leaves - a Branch algebra combines the
@@ -150,7 +145,6 @@ bool tests_cata_tree_leaf_sum()
 
     return ok;
 }
-
 
 /*
 tests_cata_tree_height
@@ -185,7 +179,6 @@ bool tests_cata_tree_height()
     return ok;
 }
 
-
 /*
 tests_cata_native_vector
   Folds a plain std::vector<int> as a list, via its recursive_traits
@@ -219,7 +212,6 @@ bool tests_cata_native_vector()
     return ok;
 }
 
-
 /*
 tests_cata_base_case
   A one-layer value with no recursive holes folds by applying the algebra to
@@ -246,7 +238,6 @@ bool tests_cata_base_case()
 
     return ok;
 }
-
 
 /*
 tests_cata_reflection_law
@@ -278,7 +269,6 @@ bool tests_cata_reflection_law()
     return ok;
 }
 
-
 /*
 tests_cata_algebra_forms
   The algebra may be any callable.
@@ -305,7 +295,6 @@ bool tests_cata_algebra_forms()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -97,7 +97,6 @@ bool d_tests_dmemory_null_params_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * BOUNDARY CONDITION TESTS
  *****************************************************************************/
@@ -227,7 +226,6 @@ bool d_tests_dmemory_boundary_conditions_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * ALIGNMENT TESTS
@@ -374,7 +372,6 @@ bool d_tests_dmemory_alignment_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * OVERLAPPING MEMORY TESTS
  *****************************************************************************/
@@ -484,7 +481,6 @@ bool d_tests_dmemory_overlap_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * PERFORMANCE TESTS (OPTIONAL)

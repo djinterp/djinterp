@@ -70,7 +70,6 @@ TABLE OF CONTENTS
 #include "./array_options.hpp"
 #include "./array_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -381,7 +380,6 @@ struct array_lifetime_of<DAtomicArray<Options...>>
     : std::integral_constant<DArrayLifetime,
                              DAtomicArray<Options...>::lifetime>
 {};
-
 
 NS_END  // djinterp
 

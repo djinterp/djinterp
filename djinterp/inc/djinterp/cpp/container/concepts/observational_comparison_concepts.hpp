@@ -38,7 +38,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/observational_comparison_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -48,25 +47,21 @@ NS_DJINTERP
 //  WHAT CAN BE OBSERVED
 // ==========================================================================
 
-
 // SizeObservable
 //   concept: exposes size() - the weakest observation, and value-free:
 // knowing HOW MANY is not observing any element.
 template<typename Type>
 concept SizeObservable = has_size_member_v<Type>;
 
-
 // MembershipObservable
 //   concept: exposes contains() - membership without extraction.
 template<typename Type>
 concept MembershipObservable = has_contains_member_v<Type>;
 
-
 // CountObservable
 //   concept: exposes count() - multiplicity without extraction.
 template<typename Type>
 concept CountObservable = has_count_member_v<Type>;
-
 
 // IndexObservable
 //   concept: exposes indexed access - the observation that distinguishes a
@@ -75,7 +70,6 @@ template<typename Type>
 concept IndexObservable = has_indexed_access_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

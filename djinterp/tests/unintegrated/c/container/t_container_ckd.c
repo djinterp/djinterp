@@ -90,7 +90,6 @@
 static unsigned long d_tests_ckd_checks = 0;
 static unsigned long d_tests_ckd_failed = 0;
 
-
 /**
  * @brief Counts one check, and prints it where it failed.
  *
@@ -486,6 +485,7 @@ d_tests_ckd_filter(void)
 
     return;
 }
+
 
 //==============================================================================
 // THE SITES
@@ -1401,8 +1401,6 @@ d_tests_ckd_sites_guards(void)
 
     return;
 }
-
-
 
 int
 main(void)

@@ -71,5 +71,4 @@
     #endif
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_COMPILER_H

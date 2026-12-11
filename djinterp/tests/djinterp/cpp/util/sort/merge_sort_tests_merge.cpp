@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ints_from
 //   helper: a vector<int> of the first _count values of _values.
 static
@@ -26,7 +25,6 @@ std::vector<int> ints_from(
 {
     return std::vector<int>(_values, _values + _count);
 }
-
 
 // tests_merge_sort_merge_runs_basic
 bool tests_merge_sort_merge_runs_basic()
@@ -62,7 +60,6 @@ bool tests_merge_sort_merge_runs_basic()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_merge_runs_empty_runs
 bool tests_merge_sort_merge_runs_empty_runs()
@@ -101,7 +98,6 @@ bool tests_merge_sort_merge_runs_empty_runs()
     return result.ok();
 }
 
-
 // tests_merge_sort_merge_runs_exhaustion_tails
 bool tests_merge_sort_merge_runs_exhaustion_tails()
 {
@@ -137,7 +133,6 @@ bool tests_merge_sort_merge_runs_exhaustion_tails()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_merge_runs_stability
 bool tests_merge_sort_merge_runs_stability()
@@ -183,7 +178,6 @@ bool tests_merge_sort_merge_runs_stability()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_merge_runs_ordered_pair_copied
 bool tests_merge_sort_merge_runs_ordered_pair_copied()
@@ -233,7 +227,6 @@ bool tests_merge_sort_merge_runs_ordered_pair_copied()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

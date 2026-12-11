@@ -30,7 +30,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -87,7 +86,6 @@ public:
     insert_iterator& operator++(int)   { return *this; }
 };
 
-
 // ---- inserter factory ----
 
 template<typename Container>
@@ -96,7 +94,6 @@ inserter(Container& _c, typename Container::iterator _i)
 {
     return insert_iterator<Container>(_c, _i);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

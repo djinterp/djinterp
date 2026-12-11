@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_transform_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,13 +46,11 @@ NS_DJINTERP
 //  TRANSFORMABILITY
 // ==========================================================================
 
-
 // TransformableContainer
 //   concept: can be transformed into a container of its own kind - walked AND
 // rebuilt.
 template<typename Type>
 concept TransformableContainer = is_container_transformable_v<Type>;
-
 
 // NativelyTransformableContainer
 //   concept: carries its OWN transform, so it need not go through the generic
@@ -62,14 +59,12 @@ concept TransformableContainer = is_container_transformable_v<Type>;
 template<typename Type>
 concept NativelyTransformableContainer = has_native_transform_v<Type>;
 
-
 // TransformSourceContainer
 //   concept: can be transformed FROM even if not INTO. The same asymmetry
 // filtering has, and for the same reason: a container whose elements do not
 // carry their keys can be read but not rebuilt elementwise.
 template<typename Type>
 concept TransformSourceContainer = is_transform_source_v<Type>;
-
 
 // TransformInputOnlyContainer
 //   concept: the explicit statement of that asymmetry: readable, not
@@ -78,7 +73,6 @@ template<typename Type>
 concept TransformInputOnlyContainer = is_transform_input_only_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -37,9 +37,9 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintptr_t,
                                                      // UINT64_C
 
-
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -380,6 +380,7 @@ d_internal_temp_trim(
 
     return _length;
 }
+
 
 //==============================================================================
 // 1.  TEMPORARY FILES
@@ -923,6 +924,7 @@ d_dir_temp(
     return d_internal_temp_dir_find(_buf,
                                     _bufsize);
 }
+
 
 //==============================================================================
 // 2.  INTERNAL SUPPORT

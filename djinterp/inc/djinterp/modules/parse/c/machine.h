@@ -96,7 +96,6 @@ TABLE OF CONTENTS
 // 1.  THE MACHINE
 //==============================================================================
 
-
 // 1.1    Tracing
 //------------------------------------------------------------------------------
 // dj_parse_machine (forward)
@@ -113,7 +112,6 @@ typedef void (*dj_parse_trace_hook)(void*                         _ctx,
                                    const struct dj_parse_machine* _machine,
                                    int                           _code,
                                    const char*                   _name);
-
 
 // 1.2    Run-state
 //------------------------------------------------------------------------------
@@ -140,7 +138,6 @@ struct dj_parse_machine
     void*               trace_ctx;
 #endif  // D_INTERNAL_PARSE_MACHINE_TRACE
 };
-
 
 // 1.3    Run control
 //------------------------------------------------------------------------------
@@ -279,7 +276,6 @@ D_EXTERN_C_END
 // 2.  THE OPERATOR REGISTRY
 //==============================================================================
 
-
 // 2.1    The operator
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -301,7 +297,6 @@ struct dj_parse_op
     void*              ctx;
     const char*        name;
 };
-
 
 // 2.2    The registry
 //------------------------------------------------------------------------------
@@ -335,7 +330,6 @@ struct dj_parse_op_set
 //   constant: the table was allocated by the registry and is freed by
 // d_parse_op_set_release.
 #define D_PARSE_OP_SET_OWNS_OPS         0x01u
-
 
 // 2.3    Registry lifetime
 //------------------------------------------------------------------------------
@@ -528,7 +522,6 @@ d_parse_op_set_dispatch(
     return (_machine->halted) ? 0 : 1;
 }
 
-
 // 2.5    Coverage
 //------------------------------------------------------------------------------
 /**
@@ -551,6 +544,5 @@ d_parse_op_set_covers(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_MACHINE_H

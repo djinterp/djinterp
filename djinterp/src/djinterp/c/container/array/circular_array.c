@@ -38,6 +38,7 @@ d_circular_array_internal_get_physical_index(
     return (_circular_array->head + _logical_index) % _circular_array->capacity;
 }
 
+
 //==============================================================================
 // 2.  CONSTRUCTOR FUNCTIONS
 //==============================================================================
@@ -493,6 +494,7 @@ d_circular_array_new_fill(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 3.  ELEMENT ACCESS FUNCTIONS
 //==============================================================================
@@ -705,6 +707,7 @@ d_circular_array_peek_back(
     return d_circular_array_back(_circular_array,
                                  _out);
 }
+
 
 //==============================================================================
 // 4.  MODIFICATION FUNCTIONS - PUSH/POP OPERATIONS
@@ -1111,6 +1114,7 @@ d_circular_array_pop_back_to(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 5.  MODIFICATION FUNCTIONS - OVERWRITING OPERATIONS
 //==============================================================================
@@ -1266,6 +1270,7 @@ d_circular_array_push_all_overwrite(
                                  ? D_CONTAINER_STATUS_OVERWRITTEN
                                  : D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 6.  MODIFICATION FUNCTIONS - BULK OPERATIONS
@@ -1546,6 +1551,7 @@ d_circular_array_swap(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 7.  QUERY FUNCTIONS
 //==============================================================================
@@ -1656,6 +1662,7 @@ d_circular_array_element_size(
 
     return _circular_array->element_size;
 }
+
 
 //==============================================================================
 // 8.  SEARCH FUNCTIONS
@@ -1828,6 +1835,7 @@ d_circular_array_count_value(
     return count;
 }
 
+
 //==============================================================================
 // 9.  CONVERSION FUNCTIONS
 //==============================================================================
@@ -1942,6 +1950,7 @@ d_circular_array_copy_to(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 10.  ITERATION HELPERS
 //==============================================================================
@@ -2005,6 +2014,7 @@ d_circular_array_foreach_reverse(
 
     return;
 }
+
 
 //==============================================================================
 // 11.  UTILITY FUNCTIONS
@@ -2114,6 +2124,7 @@ d_circular_array_linearize(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 12.  MEMORY MANAGEMENT

@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_extract_pair
   Tests the following:
@@ -126,7 +125,6 @@ bool tests_extract_result_type()
         int >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -176,7 +174,6 @@ dt::DBlockSpec comonad_extract_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

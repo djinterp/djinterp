@@ -173,7 +173,6 @@ TABLE OF CONTENTS
     #define D_VISITOR_HAS_DEDUCTION_GUIDES 0
 #endif
 
-
 // 1.2    return type configuration
 //------------------------------------------------------------------------------
 
@@ -183,7 +182,6 @@ TABLE OF CONTENTS
 #ifndef D_VISITOR_DEFAULT_RETURN_TYPE
     #define D_VISITOR_DEFAULT_RETURN_TYPE void
 #endif
-
 
 NS_DJINTERP
 
@@ -302,7 +300,6 @@ using visitable_base = DVisitableBase<ReturnType>;
             .visit(*this);                                                   \
     }
 
-
 #if D_VISITOR_HAS_VARIADIC_TEMPLATES
 
 // D_VISITOR_OF_IMPL
@@ -394,7 +391,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // DConcreteVisitor
 //   class: convenience base that composes visitor_base with visit()
@@ -737,7 +733,6 @@ public:
 template<typename Derived>
 using static_visitable = DStaticVisitable<Derived>;
 
-
 #endif  // D_VISITOR_HAS_VARIADIC_TEMPLATES
 
 
@@ -953,7 +948,6 @@ variant_visit_with_index(
                 typename std::remove_reference<Variant>::type>::value>{});
 }
 
-
 #endif  // D_VISITOR_HAS_VARIANT
 
 
@@ -1017,10 +1011,8 @@ constrained_accept(
 
 #endif  // D_VISITOR_HAS_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_VISITOR_HPP

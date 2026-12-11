@@ -495,7 +495,6 @@ D_NODISCARD DConstrainedTable<Type, MaxRows> make_domain_table(
     return DConstrainedTable<Type, MaxRows>(_lo, _hi);
 }
 
-
 // ---------------------------------------------------------------------------
 // axis / overlay conformance - a fixed cap with no growth accessor must read
 // as
@@ -515,7 +514,6 @@ namespace table_axis_conformance
     static_assert(!is_unbounded_container_v<DConstrainedTableProbe>,
                   "constrained_table must not classify as unbounded.");
 }
-
 
 NS_END  // djinterp
 

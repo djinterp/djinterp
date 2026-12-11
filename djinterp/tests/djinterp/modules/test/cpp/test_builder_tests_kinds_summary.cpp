@@ -16,9 +16,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_default_kinds_records
 //   default_kinds seeds exactly three records - module / block / test - with
@@ -145,7 +145,6 @@ bool tests_make_suite_fresh()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

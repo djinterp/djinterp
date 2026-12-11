@@ -195,7 +195,6 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_DEFAULT_MAX_COLLEAGUES 64
 #endif
 
-
 NS_DJINTERP
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1871,13 +1870,10 @@ constrained_connect(
 
 #endif  // D_MEDIATOR_HAS_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_MEDIATOR_HPP

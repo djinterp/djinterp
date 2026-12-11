@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_combine_single
   Combines a single accumulator.
@@ -38,7 +37,6 @@ bool test_combine_single()
 
     return true;
 }
-
 
 /*
 test_combine_pair
@@ -64,7 +62,6 @@ bool test_combine_pair()
     return true;
 }
 
-
 /*
 test_combine_heterogeneous
   Combines accumulators with differing output types.
@@ -88,7 +85,6 @@ bool test_combine_heterogeneous()
 
     return true;
 }
-
 
 /*
 test_combine_run_iterator_range
@@ -115,7 +111,6 @@ bool test_combine_run_iterator_range()
     return true;
 }
 
-
 /*
 test_combine_empty
   Combines over an empty input.
@@ -136,7 +131,6 @@ bool test_combine_empty()
     return true;
 }
 
-
 /*
 run_combine_tests
   Aggregates every combine-section test.
@@ -151,7 +145,6 @@ bool run_combine_tests()
              test_combine_run_iterator_range()  &&
              test_combine_empty() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

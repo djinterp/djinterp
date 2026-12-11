@@ -264,6 +264,5 @@ bool tests_scope_guard_dismiss_is_noexcept()
     return (is_noexcept && (calls == 0));
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

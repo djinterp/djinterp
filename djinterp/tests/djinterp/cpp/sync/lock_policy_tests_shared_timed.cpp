@@ -174,6 +174,5 @@ bool tests_shared_timed_is_the_most_capable()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

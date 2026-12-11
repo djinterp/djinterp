@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 
+
 static int failures = 0;
 static void check(int ok, const char* what)
 { if (!ok) { printf("  FAIL %s\n", what); ++failures; } }

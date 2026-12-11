@@ -116,7 +116,6 @@ D_EXTERN_C_BEGIN
 // 1.  ESCAPING
 //==============================================================================
 
-
 /**
  * @brief Escapes text for a PDF string literal, as the C++ writer does.
  *
@@ -140,7 +139,6 @@ d_pdf_escape_text(
 //==============================================================================
 // 2.  SCALARS
 //==============================================================================
-
 
 /**
  * @brief Writes a number as a PDF operand: "%g"'s bytes in the C locale.
@@ -166,7 +164,6 @@ d_pdf_num(
 // 3.  COLOUR OPERATORS
 //==============================================================================
 
-
 /**
  * @brief Writes the operator that sets a colour, for filling or for stroking.
  *
@@ -190,7 +187,6 @@ d_pdf_set_color(
 //==============================================================================
 // 4.  DATES
 //==============================================================================
-
 
 /**
  * @brief Writes an instant as a PDF date, "D:YYYYMMDDHHmmSS".
@@ -237,7 +233,6 @@ d_pdf_creation_date(
 // 5.  OBJECT MARKERS
 //==============================================================================
 
-
 /**
  * @brief Records an object's byte offset and writes its marker, "N 0 obj\n".
  *
@@ -267,7 +262,6 @@ d_pdf_begin_object(
 // 6.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(D_PDF_DATE_MAX == 16,
                 "a PDF date is D:YYYYMMDDHHmmSS - exactly sixteen bytes");
 
@@ -275,6 +269,5 @@ D_STATIC_ASSERT(D_PDF_ESCAPE_WORST_CASE == 4,
                 "an octal escape is a backslash and three digits");
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_BUILTIN_BACKEND_H

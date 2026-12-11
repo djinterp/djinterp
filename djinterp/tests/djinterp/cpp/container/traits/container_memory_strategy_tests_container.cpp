@@ -42,7 +42,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_container_shape_detection
   the cms_has_* shape detectors (DContainerMemoryStrategy internal I).
@@ -102,7 +101,6 @@ bool tests_container_shape_detection()
     return true;
 }
 
-
 /*
 tests_container_strategy_resolution
   DStrategyResolver / DContainerMemoryStrategy::type / resolved.
@@ -156,7 +154,6 @@ bool tests_container_strategy_resolution()
 
     return true;
 }
-
 
 /*
 tests_container_strategy_precedence
@@ -215,7 +212,6 @@ bool tests_container_strategy_precedence()
 
     return true;
 }
-
 
 /*
 tests_container_kind_inference
@@ -287,7 +283,6 @@ bool tests_container_kind_inference()
     return true;
 }
 
-
 /*
 tests_container_strategy_concepts
   container_uses_*_storage_v and the container concepts.
@@ -338,7 +333,6 @@ bool tests_container_strategy_concepts()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

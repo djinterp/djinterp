@@ -2508,8 +2508,6 @@ d_desc_say_in(
     size_t                      _capacity
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_SRC_DESC_INTERNAL_H

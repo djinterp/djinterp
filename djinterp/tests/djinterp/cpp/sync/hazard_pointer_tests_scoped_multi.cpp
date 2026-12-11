@@ -275,6 +275,5 @@ bool tests_scoped_multi_survives_exhaustion()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

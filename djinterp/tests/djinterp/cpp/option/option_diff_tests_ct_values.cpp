@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // valued fixtures
 using DVAbc  = DOset<opt<diff_key::alpha, 1>,
                     opt<diff_key::beta,  2>,
@@ -52,7 +51,6 @@ using DVEmpty = DOset<>;
 // DKeyList literals
 template<auto... _Keys>
 using kl = ::djinterp::DKeyList<_Keys...>;
-
 
 ::djinterp::test::DBlockSpec option_diff_ct_values_block()
 {
@@ -308,7 +306,6 @@ using kl = ::djinterp::DKeyList<_Keys...>;
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

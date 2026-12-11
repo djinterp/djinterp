@@ -83,7 +83,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Nodes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -152,7 +151,6 @@ struct dj_parse_expr_node
 // parse can keep short of none (D_PARSE_EXPR_DEPTH_UNBOUNDED).
 #define D_PARSE_EXPR_NODE_DEPTH_MAX     0xFFFFu
 
-
 // 1.2    Terms
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -217,7 +215,6 @@ D_STATIC_ASSERT(offsetof(struct dj_parse_expr_term,
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 //   C linkage for everything below, so a C++ translation unit links against
 // the C archive. Both spellings expand to nothing under a C compiler.
@@ -512,6 +509,5 @@ d_parse_expr_term_equal(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_TERM_H

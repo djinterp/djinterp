@@ -79,7 +79,6 @@ std::vector<std::string> tb_names(const Table& _t)
 
 }  // namespace
 
-
 /*
 tests_keyed_table_construction
   construction and the declared positions

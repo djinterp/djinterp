@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // Required by every loop-bodied algorithm in this module. Local
 // redefinition pending a global qualifier-macro-table entry.
 
-
 namespace re_std
 {
 
@@ -73,8 +72,6 @@ all_of(
     return true;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_ALL_OF_HPP

@@ -218,7 +218,6 @@ bool d_tests_dtime_timespec_normalize(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_timespec_is_valid
   Tests d_timespec_is_valid for checking timespec validity.
@@ -417,7 +416,6 @@ bool d_tests_dtime_timespec_is_valid(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_timespec_normalization_all

@@ -32,8 +32,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, SIZE_MAX
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -125,6 +125,7 @@ char* d_internal_sqlite_quote(
 
     return result;
 }
+
 
 //==============================================================================
 // 1.  QUERIES
@@ -582,6 +583,7 @@ char* d_sqlite_quote_literal(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

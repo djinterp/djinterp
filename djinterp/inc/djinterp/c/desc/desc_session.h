@@ -986,8 +986,6 @@ d_desc_tie_find(
     size_t      _size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_SESSION_H

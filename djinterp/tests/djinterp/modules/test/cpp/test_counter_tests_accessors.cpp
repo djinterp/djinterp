@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_counter_value
   Verifies value() reflects the current value.
@@ -33,7 +32,6 @@ bool tests_test_counter_value()
 
     return true;
 }
-
 
 /*
 tests_test_counter_initial
@@ -55,7 +53,6 @@ bool tests_test_counter_initial()
     return true;
 }
 
-
 /*
 tests_test_counter_min
   Verifies min() returns the lower bound.
@@ -71,7 +68,6 @@ bool tests_test_counter_min()
     return true;
 }
 
-
 /*
 tests_test_counter_max
   Verifies max() returns the upper bound.
@@ -86,7 +82,6 @@ bool tests_test_counter_max()
 
     return true;
 }
-
 
 /*
 tests_test_counter_at_min
@@ -107,7 +102,6 @@ bool tests_test_counter_at_min()
     return true;
 }
 
-
 /*
 tests_test_counter_at_max
   Verifies at_max() reflects whether the value is at or above the upper bound.
@@ -126,7 +120,6 @@ bool tests_test_counter_at_max()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

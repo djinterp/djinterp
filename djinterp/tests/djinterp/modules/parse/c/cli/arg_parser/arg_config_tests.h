@@ -33,8 +33,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
 #include "../../tests_section.h"  // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
+
 
 // 1.  VALUES
 bool
@@ -563,6 +563,5 @@ d_tests_arg_config_unbuilt(void);
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_config[];
 extern const size_t                 d_tests_arg_config_count;
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_CONFIG_TESTS_H

@@ -30,7 +30,6 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/geometry/coord.h"
 
-
 static long          g_checks   = 0;
 static long          g_failures = 0;
 static unsigned long g_state    = 8675309u;

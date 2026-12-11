@@ -41,7 +41,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // charset
 //   struct: a set of byte values, as 256 bits.  Adds constructors and named
 // operations to dj_parse_charset and nothing else.
@@ -243,7 +242,6 @@ struct charset : dj_parse_charset
     }
 };
 
-
 //   The claim this header makes is that its type costs nothing over the C one.
 // These assertions are that claim, checked.
 static_assert(sizeof(charset) == sizeof(dj_parse_charset),
@@ -256,11 +254,9 @@ static_assert(std::is_trivially_copyable<charset>::value,
               "parse::charset must remain trivially copyable, since a pool "
               "stores it as its own bytes");
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_CHARSET_HPP

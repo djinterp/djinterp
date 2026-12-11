@@ -107,6 +107,7 @@ D_STATIC_ASSERT(D_TOKEN_C_LAST_ <= D_TOKEN_CPP_FIRST,
                 "the C token list has grown into the C++ range; "
                 "raise D_TOKEN_CPP_FIRST");
 
+
 //==============================================================================
 // 2.  KIND INSPECTION
 //==============================================================================
@@ -198,6 +199,7 @@ d_token_class_label(
 
     return row ? row->label : NULL;
 }
+
 
 //==============================================================================
 // 3.  CLASS PREDICATES

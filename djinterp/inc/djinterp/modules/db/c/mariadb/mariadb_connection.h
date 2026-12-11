@@ -70,14 +70,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  CONNECTIONS
 //==============================================================================
-
 
 // 1.1    Options
 //------------------------------------------------------------------------------
@@ -693,9 +691,7 @@ int d_mariadb_cancel_continue(
     char**                _message
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

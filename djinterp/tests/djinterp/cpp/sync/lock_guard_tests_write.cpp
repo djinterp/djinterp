@@ -248,6 +248,5 @@ bool tests_write_lock_under_the_null_policy_is_a_no_op()
     return mutex.try_lock();
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

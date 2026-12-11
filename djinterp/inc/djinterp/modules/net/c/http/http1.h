@@ -88,7 +88,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The parser
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -170,7 +169,6 @@ struct dj_http1_response
 // 2.  PARSERS
 //==============================================================================
 
-
 // 2.1    Setup
 //------------------------------------------------------------------------------
 // init - cfg_http.h's limits, and nothing scanned; reset - nothing
@@ -200,7 +198,6 @@ d_http1_parser_reset(
 // they answer D_HTTP_ERROR_INCOMPLETE, call again with the same bytes and
 // more after them; the parser resumes where it stopped. Any other answer
 // resets it, ready for the head after this one.
-
 
 // 3.1    Requests
 //------------------------------------------------------------------------------
@@ -260,7 +257,6 @@ d_http1_parse_response(
 // 4.  FIELDS
 //==============================================================================
 
-
 // 4.1    Lookup
 //------------------------------------------------------------------------------
 // d_http1_fields_index - the index of the first field at or after _from
@@ -273,8 +269,6 @@ d_http1_fields_index(
     size_t                        _from
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_HTTP_HTTP1_H

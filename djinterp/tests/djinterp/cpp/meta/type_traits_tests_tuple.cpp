@@ -86,7 +86,6 @@ static_assert(std::is_same<first_arg_t<int, char, float>, int>::value,
 // to_tuple<> specialization (Section IV), which exists precisely to
 // avoid the empty-pack first_arg path.
 
-
 // =========================================================================
 // II.  is_tuple  (compile-time)
 // =========================================================================
@@ -124,7 +123,6 @@ static_assert(is_tuple<int*>::value == false,
               "is_tuple<int*> -> false");
 static_assert(is_tuple<int[5]>::value == false,
               "is_tuple<int[5]> -> false");
-
 
 // =========================================================================
 // III. is_single_tuple_arg  (compile-time)
@@ -164,7 +162,6 @@ static_assert(is_single_tuple_arg<int, char>::value == false,
     static_assert(is_single_tuple_arg_v<> == false,
                   "is_single_tuple_arg_v: false case (empty pack)");
 #endif
-
 
 // =========================================================================
 // IV.  to_tuple  (compile-time)
@@ -216,7 +213,6 @@ static_assert(std::is_same<to_tuple_t<to_tuple_t<int, char>>,
                            to_tuple_t<int, char>>::value,
               "to_tuple is idempotent on a wrapped pack");
 
-
 // =========================================================================
 // V.   Cross-trait coherence  (compile-time)
 // =========================================================================
@@ -245,7 +241,6 @@ static_assert(is_single_tuple_arg<std::tuple<int, char>>::value == true &&
 static_assert(is_single_tuple_arg<int>::value == false &&
               std::is_same<to_tuple_t<int>, std::tuple<int>>::value,
               "single_tuple_arg false (non-tuple) => to_tuple wraps");
-
 
 // =========================================================================
 // VI.  RUNTIME DRIVER
@@ -378,7 +373,6 @@ bool type_traits_tests_tuple()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

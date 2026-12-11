@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_countable_container
 //   a value_type AND a const-callable size(); both halves required.
 bool tests_is_countable_container()
@@ -55,7 +54,6 @@ bool tests_is_countable_container()
     return _cmp_ok;
 }
 
-
 // tests_has_interval_bounds_signal
 //   static lower_bound AND upper_bound (a closed-interval carrier).
 bool tests_has_interval_bounds_signal()
@@ -73,7 +71,6 @@ bool tests_has_interval_bounds_signal()
 
     return _cmp_ok;
 }
-
 
 // tests_has_unique_insert
 //   a single-element insert whose result has a `.second` (unique associative).
@@ -97,7 +94,6 @@ bool tests_has_unique_insert()
     return _cmp_ok;
 }
 
-
 // tests_has_multiplicity_bound
 //   presence of the opt-in static `DMultiplicity` constant.
 bool tests_has_multiplicity_bound()
@@ -117,7 +113,6 @@ bool tests_has_multiplicity_bound()
 
     return _cmp_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -41,7 +41,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TUPLE_SPLIT  (compile-time)
 // =========================================================================
@@ -149,7 +148,6 @@ static_assert(std::is_same<typename tuple_split_t<1, std::tuple<int, char, float
                            std::tuple<char, float>>::value,
               "tuple_split_t::after alias");
 
-
 // =========================================================================
 // II.  TUPLE_SUBSEQUENCE  (compile-time)
 // =========================================================================
@@ -226,7 +224,6 @@ static_assert(std::is_same<tuple_subsequence_t<1, 4, DSubseqFixture>,
 static_assert(std::is_same<tuple_subsequence_t<0, 0, std::tuple<>>,
                            std::tuple<>>::value,
               "tuple_subsequence_t<0, 0, std::tuple<>> should be std::tuple<>");
-
 
 // =========================================================================
 // III. RUNTIME DRIVER
@@ -337,7 +334,6 @@ bool dtuple_tests_splitting_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

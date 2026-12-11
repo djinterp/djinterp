@@ -176,7 +176,6 @@ namespace internal
 
 }  // internal
 
-
 // is_bind_expression<...>
 //   trait: marks both bind result types, so a nested bind is recognised by
 // the resolver rather than being stored and passed through as a functor.
@@ -189,7 +188,6 @@ template<typename Result, typename Func, typename... Bound>
 struct is_bind_expression<internal::bind_expression_r<Result, Func, Bound...> >
     : true_type
 {};
-
 
 // bind
 //   function: partially apply func, deducing the return type at each call.

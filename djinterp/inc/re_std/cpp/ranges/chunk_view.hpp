@@ -57,7 +57,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   CHUNK_VIEW
 // ===========================================================================
@@ -75,11 +74,9 @@ public:
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-
 private:
     View            m_base;
     difference_type  m_n;
-
 
 public:
     // =======================================================
@@ -118,13 +115,11 @@ public:
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-
     private:
         iterator_t<View>   m_start;
         iterator_t<View>   m_chunk_end;
         sentinel_t<View>   m_base_end;
         difference_type     m_n;
-
 
         // compute_chunk_end
         //   function: advances m_chunk_end from m_start by up to
@@ -140,7 +135,6 @@ public:
                 ++m_chunk_end;
             }
         }
-
 
     public:
         // default ctor
@@ -166,13 +160,11 @@ public:
             compute_chunk_end();
         }
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_start;
         }
-
 
         // operator*
         //   function: yields the current chunk as a subrange. O(1)
@@ -182,7 +174,6 @@ public:
         {
             return reference(m_start, m_chunk_end);
         }
-
 
         // operator++ (pre)
         //   function: starts the next chunk at the previous chunk's
@@ -202,7 +193,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: retreats by n positions on the underlying
@@ -232,7 +222,6 @@ public:
             --(*this);
             return tmp;
         }
-
 
         // R29 — random-access ops.
         //   For RA underlyings, advancing K chunks is O(1) via
@@ -329,13 +318,11 @@ public:
             return *(*this + _n);
         }
 
-
         // ordering by m_start.
         RE_STD_CONSTEXPR bool operator<(iterator const& _r)  const { return m_start <  _r.m_start; }
         RE_STD_CONSTEXPR bool operator<=(iterator const& _r) const { return m_start <= _r.m_start; }
         RE_STD_CONSTEXPR bool operator>(iterator const& _r)  const { return m_start >  _r.m_start; }
         RE_STD_CONSTEXPR bool operator>=(iterator const& _r) const { return m_start >= _r.m_start; }
-
 
         // == / !=
         RE_STD_CONSTEXPR bool
@@ -355,7 +342,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -364,7 +350,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -379,13 +364,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -424,7 +407,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -445,7 +427,6 @@ public:
           m_n(_n)
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -461,7 +442,6 @@ public:
         return m_n;
     }
 
-
     // begin / end
     iterator
     begin()
@@ -474,7 +454,6 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
-
 
     // size
     //   function: ceil(size(base) / n). Only well-formed when the
@@ -490,7 +469,6 @@ public:
         return (s + n - 1) / n;
     }
 };
-
 
 // ===========================================================================
 // II.  CHUNK_CLOSURE (bound form for pipe syntax)
@@ -536,7 +514,6 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::CHUNK
 // ===========================================================================
@@ -575,11 +552,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_CHUNK_VIEW_HPP

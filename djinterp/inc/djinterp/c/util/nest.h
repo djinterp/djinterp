@@ -106,9 +106,7 @@
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
-
 
 // I.     link kinds and slots
 
@@ -218,7 +216,6 @@ typedef const void* (*fn_nest_resolve)(
     void*       _context
 );
 
-
 // II.    the link descriptor
 
 // dj_nest_link
@@ -305,7 +302,6 @@ D_NODISCARD D_INLINE bool d_nest_link_is_present(
 
     return !d_kv_field_is_empty(&_link->field);
 }
-
 
 // III.   the node descriptor
 
@@ -429,7 +425,6 @@ D_NODISCARD D_INLINE bool d_nest_desc_has_children_array(
              (_desc->children.stride != 0u) );
 }
 
-
 // IV.    the bound view
 //   The descriptor says what a node looks like. The view says where the nodes
 // are. They are separate because the first is a compile-time constant per node
@@ -527,7 +522,6 @@ D_NODISCARD D_INLINE size_t d_nest_walk_limit(
 
     return _view->arena_count;
 }
-
 
 // V.     link resolution
 
@@ -772,7 +766,6 @@ D_NODISCARD D_INLINE bool d_nest_is_root(
     return (d_nest_parent(_view, _node) == NULL);
 }
 
-
 // VI.    payload access
 
 // d_nest_payload
@@ -852,7 +845,6 @@ D_NODISCARD D_INLINE bool d_nest_payload_read(
                            _out,
                            _out_size);
 }
-
 
 // VII.   children
 //   Both shapes answer the same two questions, so a caller walking a tree need
@@ -1035,7 +1027,6 @@ D_NODISCARD D_INLINE bool d_nest_is_leaf(
     return (d_nest_child_at(_view, _node, 0u) == NULL);
 }
 
-
 // VIII.  iteration
 
 // D_NEST_FOR_EACH_CHILD
@@ -1068,7 +1059,6 @@ D_NODISCARD D_INLINE bool d_nest_is_leaf(
     for ((var) = d_nest_parent((view), (node));                                \
          (var) != NULL;                                                        \
          (var) = d_nest_parent((view), (var)))
-
 
 // IX.    layout assertions
 //   dj_nest_desc IS PURE LAYOUT and holds no pointer or size_t, so its exact
@@ -1130,9 +1120,7 @@ D_STATIC_ASSERT(( D_NEST_FLAG_PAYLOAD_INDIRECT   |
                   D_NEST_FLAG_ARRAY_INDIRECT ) == D_NEST_FLAG_MASK,
                 "dj_nest_desc: a flag has escaped D_NEST_FLAG_MASK");
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

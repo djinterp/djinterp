@@ -433,7 +433,6 @@ auto selective_branch(
     return selective_select(mid, _fr);
 }
 
-
 // selective_if_s
 //   function: ifS — a Boolean-discriminated branch.  Given F<bool>,
 // F<A>, F<A>, return whichever branch the bool selects.  Unlike
@@ -458,7 +457,6 @@ auto selective_if_s(
             return _b ? _then : _else;
         });
 }
-
 
 // selective_when_s
 //   function: whenS — run the effect only when the condition is
@@ -493,10 +491,8 @@ auto selective_when_s(
         });
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_SELECTIVE_HPP

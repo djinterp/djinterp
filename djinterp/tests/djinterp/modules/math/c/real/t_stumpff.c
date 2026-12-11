@@ -54,7 +54,6 @@
 #include "../math_tests_random.h"        // d_tests_seed, d_tests_top ...
 #include "../math_tests_stumpff_refs.h"  // g_ref_stumpff_random ... _edges
 
-
 static long g_checks   = 0;
 static long g_failures = 0;
 
@@ -417,7 +416,6 @@ d_tests_specials(void)
 
     return;
 }
-
 
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )

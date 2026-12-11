@@ -101,5 +101,4 @@ d_tests_arg_common_lists_zeroed(void);
 extern const struct dj_tests_section d_tests_arg_common[];
 extern const size_t                 d_tests_arg_common_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMMON_TESTS_H

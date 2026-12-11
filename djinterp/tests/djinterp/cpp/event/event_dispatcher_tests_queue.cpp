@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_queue_enqueue_pending_empty_clear
 bool tests_queue_enqueue_pending_empty_clear()
 {
@@ -64,7 +63,6 @@ bool tests_queue_enqueue_pending_empty_clear()
     return ok;
 }
 
-
 // tests_queue_process_order_and_count
 bool tests_queue_process_order_and_count()
 {
@@ -86,7 +84,6 @@ bool tests_queue_process_order_and_count()
 
     return ok;
 }
-
 
 // tests_queue_process_partial_and_remainder
 bool tests_queue_process_partial_and_remainder()
@@ -119,7 +116,6 @@ bool tests_queue_process_partial_and_remainder()
     return ok;
 }
 
-
 // tests_queue_process_max_clamped_and_all
 bool tests_queue_process_max_clamped_and_all()
 {
@@ -148,7 +144,6 @@ bool tests_queue_process_max_clamped_and_all()
     return ok;
 }
 
-
 // tests_queue_process_empty
 bool tests_queue_process_empty()
 {
@@ -165,7 +160,6 @@ bool tests_queue_process_empty()
 
     return ok;
 }
-
 
 // tests_queue_delivery_time_binding
 bool tests_queue_delivery_time_binding()
@@ -186,7 +180,6 @@ bool tests_queue_delivery_time_binding()
 
     return ok;
 }
-
 
 // tests_queue_payload_captured_by_value
 bool tests_queue_payload_captured_by_value()
@@ -209,7 +202,6 @@ bool tests_queue_payload_captured_by_value()
 
     return ok;
 }
-
 
 // tests_queue_reentrant_enqueue_deferred
 bool tests_queue_reentrant_enqueue_deferred()
@@ -238,7 +230,6 @@ bool tests_queue_reentrant_enqueue_deferred()
     return ok;
 }
 
-
 // tests_queue_heterogeneous
 bool tests_queue_heterogeneous()
 {
@@ -264,7 +255,6 @@ bool tests_queue_heterogeneous()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -35,6 +35,7 @@ enum dj_test_color_enum_map_entry
     D_TEST_COLOR_ENUM_MAP_ENTRY_PURPLE = 4
 };
 
+
 //==============================================================================
 // 2.  ENTRY CREATION MACRO TESTS
 //==============================================================================
@@ -58,6 +59,7 @@ d_tests_enum_map_entry_creation_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 3.  ENTRY COMPARISON MACRO TESTS
 //==============================================================================
@@ -68,6 +70,7 @@ d_tests_enum_map_entry_comparison_macros(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  SENTINEL MARKER TESTS
 //==============================================================================
@@ -77,6 +80,7 @@ bool
 d_tests_enum_map_entry_sentinel_macros(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 5.  MASTER TEST RUNNER

@@ -31,8 +31,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
 #include "../../../c/tests_section.h"                      // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 // 1.  SHELLS AND SCRIPTS
 bool d_tests_arg_cpp_completion_shells();
@@ -44,6 +44,5 @@ extern const dj_tests_section d_tests_arg_cpp_completion[];
 extern const std::size_t     d_tests_arg_cpp_completion_count;
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMPLETION_TESTS_HPP

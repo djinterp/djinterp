@@ -432,6 +432,5 @@ bool tests_detection_after_decay()
              decay_recovers );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

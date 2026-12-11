@@ -53,6 +53,7 @@ qualifiers are honoured rather than ignored.
 #include "./invoke.hpp"
 #include "./func_storage.hpp"
 
+
 namespace re_std
 {
 
@@ -61,7 +62,6 @@ namespace re_std
 // specialisations are valid, so a non-signature argument is a clear error.
 template<typename Signature>
 class copyable_function;
-
 
 // copyable_function<Result(Args...)>
 //   class: target invoked as the target&.

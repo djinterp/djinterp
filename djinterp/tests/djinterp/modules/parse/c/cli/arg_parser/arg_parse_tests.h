@@ -76,5 +76,4 @@ d_tests_arg_parsing_callbacks(void);
 extern const struct dj_tests_section d_tests_arg_parsing[];
 extern const size_t                 d_tests_arg_parsing_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_PARSE_TESTS_H

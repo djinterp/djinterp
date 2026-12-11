@@ -55,7 +55,6 @@ static_assert(bool_constant<true>::value  == true,
 static_assert(bool_constant<false>::value == false,
               "bool_constant<false>::value == false");
 
-
 // =========================================================================
 // II.  conjunction  (compile-time)
 // =========================================================================
@@ -94,7 +93,6 @@ static_assert(conjunction<std::is_integral<int>,
     static_assert(conjunction_v<std::true_type, std::false_type> == false,
                   "conjunction_v: any false");
 #endif
-
 
 // =========================================================================
 // III. disjunction  (compile-time)
@@ -135,7 +133,6 @@ static_assert(disjunction<std::is_pointer<int>,
                   "disjunction_v: all false");
 #endif
 
-
 // =========================================================================
 // IV.  negation  (compile-time)
 // =========================================================================
@@ -160,7 +157,6 @@ static_assert(negation<negation<std::true_type>>::value == true,
     static_assert(negation_v<std::false_type> == true,
                   "negation_v<false_type> -> true");
 #endif
-
 
 // =========================================================================
 // V.   D_CONJUNCTION / D_DISJUNCTION / D_NEGATION  (compile-time)
@@ -197,7 +193,6 @@ static_assert(D_DISJUNCTION<std::false_type, std::true_type>::value ==
 static_assert(D_NEGATION<std::true_type>::value ==
               negation<std::true_type>::value,
               "D_NEGATION agrees with negation");
-
 
 // =========================================================================
 // VI.  RUNTIME DRIVER
@@ -285,7 +280,6 @@ bool type_traits_tests_logical()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

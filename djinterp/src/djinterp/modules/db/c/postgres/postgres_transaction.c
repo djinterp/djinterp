@@ -29,8 +29,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -75,6 +75,7 @@ int d_internal_postgres_savepoint(
 
     return d_internal_postgres_run(_db, NULL, "%s%I", _words, _name);
 }
+
 
 //==============================================================================
 // 1.  TRANSACTIONS
@@ -235,6 +236,7 @@ d_postgres_transaction_status(
     }
 }
 
+
 //==============================================================================
 // 2.  SAVEPOINTS
 //==============================================================================
@@ -278,6 +280,7 @@ int d_postgres_rollback_to_savepoint(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

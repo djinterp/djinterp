@@ -528,6 +528,5 @@ bool tests_group_acquisition_is_atomic_under_contention()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

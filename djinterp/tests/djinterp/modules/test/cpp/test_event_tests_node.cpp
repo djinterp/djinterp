@@ -56,10 +56,8 @@ static_assert(
         std::tuple<const incomplete_probe*> >::value,
     "D_EVENT must accept an incomplete payload type (pointer payload)");
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_event_basic_test_is_the_default_test_object
 //   the alias spelled in test_event.hpp - DTestObject<std::uint8_t,
@@ -72,7 +70,6 @@ bool tests_event_basic_test_is_the_default_test_object()
 
     return true;
 }
-
 
 // tests_event_basic_test_agrees_with_test_object_realias
 //   test_event.hpp spells the alias EXPLICITLY (it cannot see test_object.hpp's
@@ -87,7 +84,6 @@ bool tests_event_basic_test_agrees_with_test_object_realias()
     return true;
 }
 
-
 // tests_event_basic_test_status_type_is_uint8
 //   the node's status domain is the 8-bit one the alias pins.
 bool tests_event_basic_test_status_type_is_uint8()
@@ -97,7 +93,6 @@ bool tests_event_basic_test_status_type_is_uint8()
 
     return true;
 }
-
 
 // tests_event_basic_test_metadata_type_is_test_metadata
 //   and its metadata CONTAINER is test_common.hpp's DBasicMetadata<> alias -
@@ -114,7 +109,6 @@ bool tests_event_basic_test_metadata_type_is_test_metadata()
 
     return true;
 }
-
 
 // tests_event_node_payload_is_a_pointer_not_a_value
 //   the payload convention: every node-scoped tag carries the node BY POINTER.
@@ -137,7 +131,6 @@ bool tests_event_node_payload_is_a_pointer_not_a_value()
     return true;
 }
 
-
 // tests_event_tags_work_against_an_incomplete_node_type
 //   the structural claim, proven at file scope above against a type that is
 // never defined: D_EVENT accepts an incomplete pointee and still yields a
@@ -156,7 +149,6 @@ bool tests_event_tags_work_against_an_incomplete_node_type()
 
     return true;
 }
-
 
 // tests_event_forward_declaration_accepts_the_option_pack
 //   test_event.hpp forward-declares DTestObject with a trailing option pack
@@ -180,7 +172,6 @@ bool tests_event_forward_declaration_accepts_the_option_pack()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

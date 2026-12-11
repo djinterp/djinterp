@@ -72,7 +72,6 @@ TABLE OF CONTENTS
                                                 // operands
 #include "./matrix_kind_arithmetic.hpp"         // the part before it
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -424,12 +423,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP

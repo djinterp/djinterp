@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // Helper types used in the negative trait checks below.
 
 // step_returning_no_value_type
@@ -64,7 +63,6 @@ struct DNonConstCallProducer
     typedef int value_type;
     DProducerStep<int> operator()() { return no_step<int>(); }
 };
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -154,7 +152,6 @@ std::size_t length_of(
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 /*
 test_producer_traits
   Tests the detection traits and concepts (a runtime mirror of the
@@ -174,7 +171,6 @@ test_producer_traits
 bool test_producer_traits()
 {
     bool verdict = true;
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // is_producer_step
@@ -213,7 +209,6 @@ bool test_producer_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

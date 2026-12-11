@@ -57,7 +57,6 @@ IV.   CONCEPT FACES      (Callable, Predicate)
       ----------------------------------------
 */
 
-
 #ifndef DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_
 #define DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_ 1
 
@@ -86,7 +85,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
@@ -169,7 +167,6 @@ struct not_callable
 inline int  free_fn(int _x)   { return _x + 1; }
 inline bool free_pred(int _x) { return _x > 0; }
 
-
 // - bool-conversion probes (the predicate edge) --------------------------
 
 // DImplicitBool: implicitly convertible to bool.
@@ -184,7 +181,6 @@ struct DExplicitBool
 {
     explicit operator bool() const { return true; }
 };
-
 
 // - predicates -----------------------------------------------------------
 
@@ -233,7 +229,6 @@ struct DStrPred
 {
     bool operator()(const std::string& _s) const { return !_s.empty(); }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPERS  (C++20)                             ///
@@ -294,8 +289,6 @@ int which_callable(_Type) { return 0; }
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    CALL TRAITS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -315,7 +308,6 @@ bool tests_callable_result_preserves_reference();
 bool tests_callable_result_agrees();
 bool tests_reexports_function_traits();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PREDICATE TRAIT                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -331,7 +323,6 @@ bool tests_is_predicate_single_argument();
 bool tests_is_predicate_reuses_invocable_r_with();
 bool tests_is_predicate_integral_constant();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  CONVENIENCE ALIASES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -341,7 +332,6 @@ bool tests_is_predicate_v_agrees();
 bool tests_aliases_are_constant_expressions();
 bool tests_is_callable_v_variadic();
 bool tests_aliases_gating();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   CONCEPT FACES                                         ///
@@ -356,7 +346,6 @@ bool tests_concept_callable_but_not_predicate();
 bool tests_concepts_gating();
 
 bool tests_parity_c_kernel();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -568,9 +557,7 @@ functional_common_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_

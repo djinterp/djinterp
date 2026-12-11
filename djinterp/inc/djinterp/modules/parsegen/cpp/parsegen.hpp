@@ -32,5 +32,4 @@
     #define NS_PARSEGEN                 D_NAMESPACE(D_KEYWORD_PARSEGEN)
 #endif  // NS_PARSEGEN
 
-
 #endif  // DJINTERP_PARSEGEN_HPP

@@ -24,9 +24,9 @@
 // djinterp
 #include "test_context_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_context_default_members
 //   a default-constructed focus has all four parts null and all three indices
@@ -192,7 +192,6 @@ bool tests_context_copy_semantics()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

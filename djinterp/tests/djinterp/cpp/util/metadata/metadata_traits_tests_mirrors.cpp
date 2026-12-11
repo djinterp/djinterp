@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_type_shapes
   The `metadata_type` family, which mirrors section I name for name.
@@ -159,7 +158,6 @@ bool tests_metadata_name_independence()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -77,7 +77,6 @@ NS_MATH
 // 1.  SUBSTITUTION
 //==============================================================================
 
-
 // 1.1    What it asks
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -173,12 +172,9 @@ expr_substitute(
         });
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_SUBSTITUTE_HPP

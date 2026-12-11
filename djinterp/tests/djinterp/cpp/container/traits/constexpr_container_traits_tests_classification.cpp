@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_constexpr_positive
   is_constexpr_container - the types that ARE usable in constant evaluation.
@@ -264,7 +263,6 @@ bool tests_classification_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

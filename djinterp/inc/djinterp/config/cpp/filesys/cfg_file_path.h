@@ -67,7 +67,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // each is #ifndef-guarded, so a value defined earlier wins.
 
-
 // 1.1    Failure reporting
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -105,7 +104,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PATH_THROW)
@@ -121,7 +119,6 @@ TABLE OF CONTENTS
 // 3.  RESOLVED VALUES
 //==============================================================================
 // what file_path.hpp reads. Nothing outside this file resolves them.
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -148,6 +145,5 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_PATH_HAS_SPACESHIP 0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_CPP_FILESYS_CFG_FILE_PATH_H

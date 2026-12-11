@@ -47,7 +47,6 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/number/decimal.h"
 
-
 #define D_TESTS_HUGE_LIMBS  3400L     // 54,400 bits
 #define D_TESTS_HUGE_MASK   0xFFFFUL
 #define D_TESTS_TEXT_SIZE   40000L    // a text, with room for its nudges
@@ -1145,7 +1144,6 @@ d_tests_all(
 // 6.  THE TEXTS
 //==============================================================================
 
-
 // 6.1    The syntax
 //------------------------------------------------------------------------------
 
@@ -2184,7 +2182,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

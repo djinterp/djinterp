@@ -71,6 +71,7 @@
 
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 // below C++17, core/db's floor, the suite compiles to nothing, and the runner
 // says so
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -166,7 +167,6 @@ namespace testing
         }                                                                  \
         while (0)
 
-
     // =======================================================================
     // sentinels (distinct return values used to prove forwarding)
     // =======================================================================
@@ -192,7 +192,6 @@ namespace testing
     inline constexpr re_std::int64_t k_conn_insert_id   = 424242;
     inline constexpr re_std::int64_t k_conn_affected    = 7;
     inline constexpr int          k_conn_error_code  = -55;
-
 
     // =======================================================================
     // result_set fixtures
@@ -439,7 +438,6 @@ namespace testing
         : std::true_type
     {};
 
-
     // =======================================================================
     // statement fixtures
     // =======================================================================
@@ -667,7 +665,6 @@ namespace testing
         : std::true_type
     {};
 
-
     // =======================================================================
     // transaction fixtures
     // =======================================================================
@@ -799,7 +796,6 @@ namespace testing
             std::declval<const std::string&>()))>>
         : std::true_type
     {};
-
 
     // =======================================================================
     // connection fixtures
@@ -1105,7 +1101,6 @@ namespace testing
         : std::true_type
     {};
 
-
     // =======================================================================
     // connection_pool / pooled_connection fixtures
     // =======================================================================
@@ -1221,7 +1216,6 @@ namespace testing
         using connection_pool<_Conn>::validate_connection;
         using connection_pool<_Conn>::cleanup_idle_connections;
     };
-
 
     // =======================================================================
     // test declarations (flat in djinterp::db::testing)

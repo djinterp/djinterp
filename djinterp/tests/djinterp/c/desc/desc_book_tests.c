@@ -199,6 +199,7 @@ static const struct dj_tests_desc_book_part dj_tests_desc_book_excel[] =
 //   macro: how many parts a package has.
 #define D_TESTS_DESC_BOOK_COUNT(_parts) (sizeof(_parts) / sizeof((_parts)[0]))
 
+
 //==============================================================================
 // 2.  ZIPPING AND READING PARTS
 //==============================================================================
@@ -390,6 +391,7 @@ d_tests_desc_book_round(
                                      NULL,
                                      0u) : NULL;
 }
+
 
 //==============================================================================
 // 3.  THE TESTS

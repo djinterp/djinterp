@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_producer_terminals
   Tests the free collect / for_each / fold terminals.
@@ -38,7 +37,6 @@ test_producer_terminals
 bool test_producer_terminals()
 {
     bool verdict = true;
-
 
     // ---- free collect drains a finite producer ----
     {
@@ -120,7 +118,6 @@ bool test_producer_terminals()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -115,7 +115,6 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -131,14 +130,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  STANDARD LIBRARY DELEGATION
 //==============================================================================
-
 
 #if D_HAS_STD_HAZARD_POINTER
 
@@ -159,7 +156,6 @@ NS_DJINTERP
 //==============================================================================
 // 2.  THE HAZARD RECORD
 //==============================================================================
-
 
 // a single hazard pointer slot. Each active thread
 // claims one record from the domain and stores the
@@ -191,7 +187,6 @@ struct DHazardRecord
 //==============================================================================
 // 3.  THE HAZARD DOMAIN
 //==============================================================================
-
 
 // a collection of hazard records and retired-node tracking.
 // One domain per instance (or shared across
@@ -472,7 +467,6 @@ private:
 // 4.  THE SCOPED HAZARD
 //==============================================================================
 
-
 // an RAII hazard pointer protector. Acquires a record from
 // the domain on construction, releases on destruction.
 //
@@ -520,7 +514,6 @@ public:
             m_domain.release(m_record);
         }
     }
-
 
     /**
      * @brief Marks a pointer as protected.
@@ -579,7 +572,6 @@ private:
 // 5.  THE TYPED HAZARD POINTER
 //==============================================================================
 
-
 // a type-safe scoped hazard with built-in re-read
 // validation. Encapsulates the protect-then-verify
 // loop that every hazard pointer user must perform.
@@ -616,7 +608,6 @@ public:
     ) noexcept
         : m_guard(_domain)
     {}
-
 
     /**
      * @brief Loads a pointer from its source, protects it, and re-reads the
@@ -700,7 +691,6 @@ private:
 //==============================================================================
 // 6.  THE RETIRED LIST
 //==============================================================================
-
 
 // a per-thread list of nodes awaiting reclamation. Each
 // entry records the node pointer, the deleter function,
@@ -892,7 +882,6 @@ private:
 //==============================================================================
 // 7.  THE MULTI-SLOT HAZARD DOMAIN
 //==============================================================================
-
 
 // a variant of DHazardDomain where each thread can protect
 // up to SlotsPerThread pointers simultaneously.
@@ -1206,7 +1195,6 @@ private:
 // 8.  THE SCOPED MULTI-HAZARD
 //==============================================================================
 
-
 // an RAII guard for a multi-slot hazard group.
 
 // DScopedMultiHazard
@@ -1249,7 +1237,6 @@ public:
             m_domain.release_slot_group(m_group);
         }
     }
-
 
     /**
      * @brief Marks a pointer as protected in one slot of the group.
@@ -1327,13 +1314,10 @@ private:
     DHazardRecord* m_group;
 };
 
-
 #endif  // D_HAS_STD_HAZARD_POINTER
-
 
 NS_END  // djinterp
 
 #endif  // C++11
-
 
 #endif  // DJINTERP_SYNC_HAZARD_POINTER_HPP

@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_rebind_element
 //   first-argument replacement, rest-preserving; void for non type-pack templates.
 bool tests_rebind_element()
@@ -55,7 +54,6 @@ bool tests_rebind_element()
 
     return _tx_ok;
 }
-
 
 // tests_transform_result_type
 //   cleanly-rebindable sources rebind; other sources fall back to vector<Sigma>;
@@ -83,7 +81,6 @@ bool tests_transform_result_type()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

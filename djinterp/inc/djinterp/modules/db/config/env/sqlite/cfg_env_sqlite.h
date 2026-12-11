@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    Client header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -78,7 +77,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  DETECTION MODE
 //==============================================================================
-
 
 // 2.1    Client detection
 //------------------------------------------------------------------------------
@@ -125,6 +123,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_SQLITE_CUSTOM)
     #error "D_CFG_ENV_SQLITE_CUSTOM must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_DB_SQLITE_CFG_ENV_SQLITE_H

@@ -359,6 +359,5 @@ bool tests_upgrade_holds_the_write_lock_exclusively()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

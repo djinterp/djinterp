@@ -63,7 +63,6 @@ void d_fs_tests_dir_mkdir(
     #endif
 }
 
-
 /******************************************************************************
  * X.b  d_dir_create_parents
  *****************************************************************************/
@@ -116,7 +115,6 @@ void d_fs_tests_dir_mkdir_p(
     #endif
 }
 
-
 /******************************************************************************
  * X.c  d_dir_remove
  *****************************************************************************/
@@ -146,7 +144,6 @@ void d_fs_tests_dir_rmdir(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * X.d  d_dir_open / d_dir_read / d_dir_rewind / d_dir_close
@@ -236,7 +233,6 @@ void d_fs_tests_dir_traversal(
     #endif
 }
 
-
 /******************************************************************************
  * X.e  d_dir_get_current
  *****************************************************************************/
@@ -266,7 +262,6 @@ void d_fs_tests_dir_getcwd(
     D_FS_CHECK(_suite, d_dir_get_current(buf, 0) == NULL);
     D_FS_CHECK(_suite, errno == EINVAL);
 }
-
 
 /******************************************************************************
  * X.f  d_dir_set_current  (saves and restores the working directory)
@@ -319,7 +314,6 @@ void d_fs_tests_dir_chdir(
         D_FS_CHECK(_suite, d_dir_set_current(missing) == -1);
     }
 }
-
 
 /******************************************************************************
  * X.g  d_path_resolve
@@ -375,7 +369,6 @@ void d_fs_tests_dir_realpath(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -493,7 +486,6 @@ bool d_tests_file_mkdir(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_rmdir
   Tests d_dir_remove.
@@ -532,7 +524,6 @@ bool d_tests_file_rmdir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_traversal
@@ -687,7 +678,6 @@ bool d_tests_file_traversal(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_cwd
   Tests d_dir_get_current / d_dir_set_current / d_path_resolve.
@@ -785,7 +775,6 @@ bool d_tests_file_cwd(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_dir_all

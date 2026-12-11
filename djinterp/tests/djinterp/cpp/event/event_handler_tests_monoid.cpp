@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_skip_always_pass
 bool tests_skip_always_pass()
 {
@@ -42,7 +41,6 @@ bool tests_skip_always_pass()
 
     return ok;
 }
-
 
 // tests_seq_pass_pass
 bool tests_seq_pass_pass()
@@ -63,7 +61,6 @@ bool tests_seq_pass_pass()
     return ok;
 }
 
-
 // tests_seq_left_zero
 bool tests_seq_left_zero()
 {
@@ -83,7 +80,6 @@ bool tests_seq_left_zero()
 
     return ok;
 }
-
 
 // tests_seq_void_normalization
 bool tests_seq_void_normalization()
@@ -119,7 +115,6 @@ bool tests_seq_void_normalization()
 
     return ok;
 }
-
 
 // tests_seq_associativity
 bool tests_seq_associativity()
@@ -168,7 +163,6 @@ bool tests_seq_associativity()
     return ok;
 }
 
-
 // tests_seq_lvalue_passthrough
 bool tests_seq_lvalue_passthrough()
 {
@@ -201,7 +195,6 @@ bool tests_seq_lvalue_passthrough()
     return ok;
 }
 
-
 // tests_seq_clean_type
 bool tests_seq_clean_type()
 {
@@ -218,7 +211,6 @@ bool tests_seq_clean_type()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

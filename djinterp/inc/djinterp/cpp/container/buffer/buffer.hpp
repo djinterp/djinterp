@@ -90,7 +90,6 @@ VIII. default policy aliases
 
 NS_DJINTERP
 
-
 // =============================================================================
 // I.   Growth Strategy Enum
 // =============================================================================
@@ -118,7 +117,6 @@ enum class DBufferGrowthStrategy
 // old name, until 0.9.0-rc.1
 using buffer_growth_strategy = DBufferGrowthStrategy;
 
-
 // =============================================================================
 // II.  Cursor Model Enum
 // =============================================================================
@@ -138,7 +136,6 @@ enum class DBufferCursorModel
 
 // old name, until 0.9.0-rc.1
 using buffer_cursor_model = DBufferCursorModel;
-
 
 // =============================================================================
 // III. Growth Policies
@@ -271,7 +268,6 @@ struct DPageGrowthPolicy
             & ~(PageSize - 1);
     }
 };
-
 
 // =============================================================================
 // IV.  Cursor Policies
@@ -488,7 +484,6 @@ struct DDualCursorPolicy
 
 // old name, until 0.9.0-rc.1
 using dual_cursor_policy = DDualCursorPolicy;
-
 
 // =============================================================================
 // V.   DBufferBase (CRTP)
@@ -947,7 +942,6 @@ protected:
     cursor_state m_cursors;
 };
 
-
 // =============================================================================
 // VI.  Growth Policy Selection
 // =============================================================================
@@ -987,7 +981,6 @@ template<DBufferGrowthStrategy Strategy>
 using select_growth_policy_t =
     typename select_growth_policy<Strategy>::type;
 
-
 // =============================================================================
 // VII. Cursor Policy Selection
 // =============================================================================
@@ -1014,7 +1007,6 @@ struct select_cursor_policy<DBufferCursorModel::dual>
 template<DBufferCursorModel Model>
 using select_cursor_policy_t = typename select_cursor_policy<Model>::type;
 
-
 // =============================================================================
 // VIII. Default Policy Aliases
 // =============================================================================
@@ -1027,7 +1019,6 @@ using DDefaultGrowthPolicy = DExponentialGrowthPolicy;
 // old name, until 0.9.0-rc.1
 using default_growth_policy = DDefaultGrowthPolicy;
 using DDefaultCursorPolicy = DDualCursorPolicy;
-
 
 NS_END  // djinterp
 

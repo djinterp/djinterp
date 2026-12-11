@@ -72,5 +72,4 @@ bool tests_box_projection();
 }  // namespace testing
 }  // namespace djinterp
 
-
 #endif  // DJINTERP_TESTS_3D_RENDER3D_TESTS_HPP

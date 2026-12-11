@@ -64,7 +64,6 @@
 //   constant: memory alignment for aligned tests.
 #define D_TESTS_MEMORY_ALIGNMENT         16
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS (IMPLEMENTED)
  *****************************************************************************/
@@ -98,7 +97,6 @@ bool d_tests_dmemory_compare_buffers(
 // - d_tests_dmemory_create_guard_buffer
 // - d_tests_dmemory_check_guards
 
-
 /******************************************************************************
  * MEMORY COPY TESTS
  *****************************************************************************/
@@ -109,7 +107,6 @@ bool d_tests_dmemory_memcpy_s(struct dj_test_suite* _suite);
 
 bool d_tests_dmemory_copy_all(struct dj_test_suite* _suite);
 
-
 /******************************************************************************
  * MEMORY DUPLICATION TESTS
  *****************************************************************************/
@@ -117,7 +114,6 @@ bool d_tests_dmemory_copy_all(struct dj_test_suite* _suite);
 bool d_tests_dmemory_memdup_s(struct dj_test_suite* _suite);
 
 bool d_tests_dmemory_duplication_all(struct dj_test_suite* _suite);
-
 
 /******************************************************************************
  * MEMORY SET TESTS
@@ -128,7 +124,6 @@ bool d_tests_dmemory_memset(struct dj_test_suite* _suite);
 bool d_tests_dmemory_memset_s(struct dj_test_suite* _suite);
 
 bool d_tests_dmemory_set_all(struct dj_test_suite* _suite);
-
 
 /******************************************************************************
  * SPECIAL CONDITION TESTS
@@ -152,6 +147,5 @@ bool d_tests_dmemory_run_all(struct dj_test_suite* _suite);
 
 // the entry points the runner calls
 bool d_tests_dmemory_all(struct dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_C_MEMORY_DMEMORY_TESTS_H

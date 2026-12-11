@@ -65,7 +65,6 @@ TABLE OF CONTENTS
 // 1.  ENUM MAP ENTRY
 //==============================================================================
 
-
 // 1.1
 // dj_enum_map_entry
 //   struct: a single key-value pair mapping an integer (representing an enum)

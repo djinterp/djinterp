@@ -130,7 +130,6 @@ succeed_parser<Result, Element> succeed(
         static_cast<Result&&>(_value));
 }
 
-
 // fail_parser
 //   class: a parser that always fails with a stored message and
 // status code.  alternative_traits::empty is the no-message form;
@@ -235,7 +234,6 @@ eof_parser<Element> eof()
     return eof_parser<Element>();
 }
 
-
 // position_parser
 //   class: succeeds with the current offset, consuming nothing.
 template<typename Element = char>
@@ -269,7 +267,6 @@ position_parser<Element> position()
 {
     return position_parser<Element>();
 }
-
 
 // remaining_parser
 //   class: succeeds with the count of unconsumed elements.
@@ -358,7 +355,6 @@ any_parser<Element> any()
     return any_parser<Element>();
 }
 
-
 // satisfy_parser
 //   class: consumes one element passing a stored predicate; fails
 // otherwise (and on end of input).  The atomic conditional
@@ -435,7 +431,6 @@ satisfy_parser<Predicate, Element> satisfy(
         _label);
 }
 
-
 // one_of_set_parser
 //   class: consumes one element if it appears in a stored set;
 // fails otherwise.  Named with `_set_` to disambiguate from the
@@ -507,7 +502,6 @@ one_of_set_parser<Element> one_of(
     return one_of_set_parser<Element>(
         std::vector<Element>(_set.begin(), _set.end()));
 }
-
 
 // none_of_set_parser
 //   class: consumes one element NOT in a stored set; fails on a
@@ -649,7 +643,6 @@ literal_parser literal(
     return literal_parser(_c);
 }
 
-
 // Text-class shorthands.  Each is a satisfy_parser with a lambda
 // predicate, returned via the appropriate factory.  The auto-
 // returned types differ per call site but all derive from
@@ -749,11 +742,9 @@ satisfy_parser<internal::space_predicate, char> space()
         "space");
 }
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PRIMITIVES_HPP

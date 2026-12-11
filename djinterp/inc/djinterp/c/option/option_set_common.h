@@ -129,6 +129,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -136,13 +137,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  THE SET
 //==============================================================================
-
 
 // dj_option_set
 //   struct: a borrowed view onto a flat option set.
@@ -242,7 +242,6 @@ d_option_set_is_valid(
 //==============================================================================
 // 2.  POPULATION
 //==============================================================================
-
 
 /**
  * @brief Append an option column and pack its slot into the value block.
@@ -357,7 +356,6 @@ d_option_set_remove_at(
 //   "An option is shorthand for (lookup by key) + (set value in its column)."
 // This section is the first half and section IV is the second, which is why
 // they are adjacent and why nothing sits between them.
-
 
 /**
  * @brief A set's count of cells.
@@ -476,7 +474,6 @@ d_option_set_key_type(
 // 4.  ACCESS - THE COLUMN HALF
 //==============================================================================
 
-
 /**
  * @brief Copy the value at `_key` out.
  *
@@ -557,7 +554,6 @@ d_option_set_is_assigned(
 //   Every relation takes the projection pi, because the .tex specifies each of
 // them in terms of option identity and identity is defined through the
 // carrier. Pass NULL for pi = id.
-
 
 /**
  * @brief O1 = O2 - same key set, and identical options at every key.
@@ -676,7 +672,6 @@ d_option_set_conflicts(
 // 6.  UNION AND INTERSECTION
 //==============================================================================
 
-
 /**
  * @brief O1 ^ O2 := { o in O1 | k(o) in K(O2) and O2[k(o)] = o }.
  *
@@ -778,7 +773,6 @@ d_option_set_union(
 // not new machinery. Every projection in the framework - printing a set,
 // encoding it, diffing it, emitting the parity oracle's parseable row - is
 // this fold at a different algebra.
-
 
 // fn_option_visit
 //   function pointer: the per-cell step of a fold over a set. Returning false
@@ -912,7 +906,6 @@ d_option_set_compact(
 // the set carries two pointers and the framework supports 32-bit targets. The
 // four counts are fixed width and their offsets are exact.
 
-
 D_STATIC_ASSERT(offsetof(struct dj_option_set,
                          values) == sizeof(void*),
                 "dj_option_set layout drift: values");
@@ -934,9 +927,7 @@ D_STATIC_ASSERT(offsetof(struct dj_option_set,
 D_STATIC_ASSERT(sizeof(struct dj_option_set) == ((2u * sizeof(void*)) + 16u),
                 "dj_option_set layout drift: trailing padding");
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

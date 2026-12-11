@@ -342,6 +342,5 @@ bool tests_list_entry_exposes_pointer_and_tag()
              (seen_tag == 3) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

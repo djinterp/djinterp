@@ -61,10 +61,8 @@
     }                                                                   \
     while (0)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -----------------------------------------------------------------
 // counter-under-test specialization
@@ -76,7 +74,6 @@ NS_TESTING
 // suite shares a single instantiation and the bound arithmetic stays in a
 // signed 64-bit domain.
 using DCtr = DCounter<int64_t>;
-
 
 // -----------------------------------------------------------------
 // bound sentinels (readability)
@@ -91,7 +88,6 @@ constexpr int64_t k_lowest = std::numeric_limits<int64_t>::lowest();
 //   value: the upper sentinel a default-constructed counter reports from
 // max() (the largest representable value_type).
 constexpr int64_t k_highest = std::numeric_limits<int64_t>::max();
-
 
 // -----------------------------------------------------------------
 // test declarations
@@ -242,9 +238,7 @@ bool tests_counter_event_unbind();
 
 bool tests_counter_event_other_counters();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTILITY_COUNTER_TESTS_

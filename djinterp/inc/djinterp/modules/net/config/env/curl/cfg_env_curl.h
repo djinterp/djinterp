@@ -53,5 +53,4 @@
     #error "D_CFG_ENV_CURL_PROBE_VERSION must be 0 or 1"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_NET_CURL_CFG_ENV_CURL_H

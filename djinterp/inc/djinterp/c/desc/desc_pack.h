@@ -330,8 +330,6 @@ d_desc_check(
     size_t          _why_capacity
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_PACK_H

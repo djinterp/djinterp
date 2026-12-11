@@ -71,6 +71,7 @@ d_test_create_test_data_int(
     size_t _count
 );
 
+
 //==============================================================================
 // 2.  D_ARRAY CREATION FUNCTION TESTS
 //==============================================================================
@@ -146,6 +147,7 @@ d_tests_array_new_slice_through_reverse(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 3.  D_ARRAY_S CREATION FUNCTION TESTS
 //==============================================================================
@@ -220,6 +222,7 @@ bool
 d_tests_array_s_new_slice_through_reverse(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 4.  D_ARRAY MANIPULATION FUNCTION TESTS
@@ -341,6 +344,7 @@ d_tests_array_sort(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 5.  MEMORY MANAGEMENT FUNCTION TESTS
 //==============================================================================
@@ -355,6 +359,7 @@ bool
 d_tests_array_s_free(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 6.  INTEGRATION AND EDGE CASE TESTS
@@ -380,6 +385,7 @@ bool
 d_tests_array_large_data_sets(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 7.  TEST GROUP RUNNERS
@@ -415,6 +421,7 @@ bool
 d_tests_array_run_empty_tests(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 8.  COMPREHENSIVE TEST SUITE RUNNERS

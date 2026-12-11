@@ -63,7 +63,6 @@
     #include <unistd.h>   // sleep
 #endif
 
-
 // D_INTERNAL_TIME_ENOSYS
 //   constant: ENOSYS, POSIX's "not supported", where <errno.h> has it, and
 // EINVAL elsewhere; C itself names neither.

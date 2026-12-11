@@ -60,7 +60,6 @@
 // Same include convention as the example suites (view_tests.hpp, ...); adjust
 // the prefix if this header sits elsewhere relative to the test framework.
 
-
 #ifndef D_KEYWORD_TESTING
 #  define D_KEYWORD_TESTING testing
 #endif  // D_KEYWORD_TESTING
@@ -68,7 +67,6 @@
 #ifndef NS_TESTING
 #  define NS_TESTING D_NAMESPACE(D_KEYWORD_TESTING)
 #endif  // NS_TESTING
-
 
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -128,7 +126,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -166,8 +163,6 @@ void run_unit_test(
 #define D_PRODUCER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   ASSERTION BRIDGE                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -181,7 +176,6 @@ void run_unit_test(
 // template-id passes through as a single expression.
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SHARED HELPER TYPES                                 ///
@@ -330,8 +324,6 @@ struct DUnfoldCountdown
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. PER-SECTION TEST ENTRY POINTS                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -357,12 +349,10 @@ bool test_producer_traits();
 
 bool test_parity_c_kernel();
 
-
 // producer_module_info / producer_module_run_all
 //   The run_session wiring: module_info carries the module identity and
 // producer_module_run_all schedules every section against the shared engine.
 // Both are DEFINED in producer_tests_runner.cpp.
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -438,9 +428,7 @@ producer_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_PRODUCER_TESTS_

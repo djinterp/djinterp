@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_fold()
 {
     bool verdict = true;
@@ -50,7 +49,6 @@ bool test_fold()
 
     return verdict;
 }
-
 
 bool test_count_any()
 {
@@ -82,7 +80,6 @@ bool test_count_any()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

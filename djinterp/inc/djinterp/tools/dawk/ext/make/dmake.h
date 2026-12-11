@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -265,7 +264,6 @@ struct dj_make_problem
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Dialects
 //------------------------------------------------------------------------------
 // d_make_dialect_name names a make: gnu, posix, bsd, nmake; d_make_dialect_of
@@ -379,6 +377,5 @@ size_t d_make_words(
     struct dj_make_span*  _out,
     size_t                _room
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_MAKE_DMAKE_H

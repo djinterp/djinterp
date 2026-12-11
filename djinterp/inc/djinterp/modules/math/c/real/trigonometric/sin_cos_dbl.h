@@ -53,6 +53,7 @@
 #include "./reduction.h"
 #include "./sin_table.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -60,7 +61,6 @@
     #pragma float_control(push)
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
-
 
 // 3.2    The first phase, in pairs of doubles
 //------------------------------------------------------------------------------
@@ -242,7 +242,6 @@ d_internal_math_sincos_first_dbl(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
 // 3.3    The last phase, in fixed point
 //------------------------------------------------------------------------------
 // t = f pi/2 from the reduction's fixed fraction f, or |x| itself up to pi/4,
@@ -348,7 +347,6 @@ d_internal_math_sincos_last_dbl(
                      : v;
     }
 }
-
 
 // 3.4    sin_pure, cos_pure and sincos
 //------------------------------------------------------------------------------
@@ -465,7 +463,6 @@ d_math_sincos_dbl(
 
     return;
 }
-
 
 // 3.5    sin and cos
 //------------------------------------------------------------------------------

@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/threadsafe_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  THE LOCK SURFACE
 // ==========================================================================
 
-
 // ThreadsafeContainer
 //   concept: exposes lock() / unlock(). Named `lockable_`:
 // threadsafe_container is a class in this namespace.
@@ -55,12 +53,10 @@ template<typename Type>
 concept ThreadsafeContainer =
     has_lock_method_v<clean_t<Type>> && has_unlock_method_v<clean_t<Type>>;
 
-
 // SharedLockableContainer
 //   concept: exposes lock_shared() - many readers, one writer.
 template<typename Type>
 concept SharedLockableContainer = has_lock_shared_method_v<Type>;
-
 
 // TryLockableContainer
 //   concept: exposes try_lock() - acquisition that may FAIL rather than
@@ -68,13 +64,11 @@ concept SharedLockableContainer = has_lock_shared_method_v<Type>;
 template<typename Type>
 concept TryLockableContainer = has_try_lock_method_v<Type>;
 
-
 // DeclaresLockPolicy
 //   concept: carries a lock_policy_type - it names HOW it is guarded, rather
 // than leaving the caller to infer it from the surface.
 template<typename Type>
 concept DeclaresLockPolicy = has_lock_policy_type_v<Type>;
-
 
 // VersionedContainer
 //   concept: exposes a version stamp - the basis of optimistic reads, where
@@ -83,7 +77,6 @@ template<typename Type>
 concept VersionedContainer = has_version_method_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

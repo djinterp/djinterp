@@ -77,5 +77,4 @@
     #endif  // D_ENV_DETECTED_BUILD_DEBUG
 #endif  // D_CFG_ENV_BUILD_ENABLED
 
-
 #endif  // DJINTERP_ENV_BUILD_H

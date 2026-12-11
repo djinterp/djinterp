@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_traversable_positive
   Both instances are recognised: the std::vector the header ships, and the maybe
@@ -43,7 +42,6 @@ bool tests_is_traversable_positive()
 
     return ok;
 }
-
 
 /*
 tests_is_traversable_negative
@@ -67,7 +65,6 @@ bool tests_is_traversable_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_traversable_is_a_separate_obligation
@@ -99,7 +96,6 @@ bool tests_is_traversable_is_a_separate_obligation()
     return ok;
 }
 
-
 /*
 tests_is_traversable_decay
   Detection applies std::decay, so cv-qualifiers and references are stripped
@@ -124,7 +120,6 @@ bool tests_is_traversable_decay()
 
     return ok;
 }
-
 
 /*
 tests_is_traversable_requires_marker
@@ -152,7 +147,6 @@ bool tests_is_traversable_requires_marker()
 
     return ok;
 }
-
 
 /*
 tests_traversable_traits_primary_is_undefined
@@ -185,7 +179,6 @@ bool tests_traversable_traits_primary_is_undefined()
 
     return ok;
 }
-
 
 /*
 tests_traversable_traits_surface
@@ -229,7 +222,6 @@ bool tests_traversable_traits_surface()
     return ok;
 }
 
-
 /*
 tests_is_traversable_v_agrees
   The _v shorthand is exactly the trait's value.
@@ -255,7 +247,6 @@ bool tests_is_traversable_v_agrees()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

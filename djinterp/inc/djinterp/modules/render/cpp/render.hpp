@@ -54,8 +54,6 @@
 #include "./mesh.hpp"         // mesh, make_mesh
 #include "./box.hpp"          // project_box, box_edges, box_faces
 
-
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_RENDER_HPP

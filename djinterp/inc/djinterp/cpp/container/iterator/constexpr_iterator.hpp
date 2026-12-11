@@ -93,8 +93,8 @@ TABLE OF CONTENTS
     #define D_INTERNAL_CXIT_CONSTEXPR
 #endif
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  constexpr_iterator
@@ -786,9 +786,7 @@ bool constexpr_equal(
     return true;
 }
 
-
 NS_END  // djinterp
-
 
 #undef D_INTERNAL_CXIT_CONSTEXPR
 

@@ -22,9 +22,9 @@
 // djinterp
 #include "test_container_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_probe_has_value_type
 //   true iff has_value_type detects a nested value_type alias and only that.
@@ -219,7 +219,6 @@ bool tests_probe_v_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -13,7 +13,6 @@
 #ifndef UI_BITWISEDOM_FONTS_FONTS_HPP
 #define UI_BITWISEDOM_FONTS_FONTS_HPP 1
 
-
 namespace bitwisedom
 {
 namespace fonts
@@ -27,6 +26,5 @@ int mono_size();
 
 }  // namespace fonts
 }  // namespace bitwisedom
-
 
 #endif  // UI_BITWISEDOM_FONTS_FONTS_HPP

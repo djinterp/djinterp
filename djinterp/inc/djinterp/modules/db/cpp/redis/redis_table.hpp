@@ -70,7 +70,6 @@ NS_DJINTERP
 NS_DB
 namespace redis {
 
-
     // =========================================================================
     // I.   REDIS KEY-PREFIX UTILITIES
     // =========================================================================
@@ -109,7 +108,6 @@ namespace redis {
         return result;
     }
 
-
     // =========================================================================
     // II.  REDIS TABLE
     // =========================================================================
@@ -143,7 +141,6 @@ namespace redis {
         using type_support    = redis_type_support;
         using feature_support = redis_feature_support;
         using version_info    = redis_version_info;
-
 
         // =================================================================
         //  constructors
@@ -199,7 +196,6 @@ namespace redis {
         redis_table(redis_table&&) noexcept            = default;
         redis_table& operator=(redis_table&&) noexcept = default;
 
-
         // =================================================================
         //  connection access
         // =================================================================
@@ -236,7 +232,6 @@ namespace redis {
             return ( (m_connection != nullptr) &&
                      (m_connection->is_connected()) );
         }
-
 
         // =================================================================
         //  key prefix and layout
@@ -296,7 +291,6 @@ namespace redis {
                                   redis_index_field);
         }
 
-
         // =================================================================
         //  TTL configuration
         // =================================================================
@@ -317,7 +311,6 @@ namespace redis {
         {
             return m_default_ttl;
         }
-
 
         // =================================================================
         //  index set configuration
@@ -340,7 +333,6 @@ namespace redis {
         {
             return m_use_index_set;
         }
-
 
         // =================================================================
         //  row operations
@@ -451,7 +443,6 @@ namespace redis {
             return;
         }
 
-
         // =================================================================
         //  enumeration / scanning
         // =================================================================
@@ -515,7 +506,6 @@ namespace redis {
 
             return result;
         }
-
 
         // =================================================================
         //  bulk operations
@@ -583,7 +573,6 @@ namespace redis {
             return;
         }
 
-
         // =================================================================
         //  in-memory cache access
         // =================================================================
@@ -610,7 +599,6 @@ namespace redis {
         {
             return m_cache.size();
         }
-
 
         // =================================================================
         //  compile-time feature queries
@@ -645,7 +633,6 @@ namespace redis {
         {
             return feature_support::has_modules;
         }
-
 
     protected:
 
@@ -713,7 +700,6 @@ namespace redis {
             return result;
         }
 
-
         // =================================================================
         //  protected members
         // =================================================================
@@ -725,7 +711,6 @@ namespace redis {
         bool                            m_use_index_set;
         std::map<std::string, row_type> m_cache;
     };
-
 
 }  // namespace redis
 NS_END  // db

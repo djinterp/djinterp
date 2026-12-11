@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_comparison_degree_name
 //   the stable spellings.
 bool tests_comparison_degree_name()
@@ -45,7 +44,6 @@ bool tests_comparison_degree_name()
 
     return _er_ok;
 }
-
 
 // tests_comparison_degree_rank_and_weaker
 //   rank is the monotone strength; weaker picks the lower-ranked of two.
@@ -80,7 +78,6 @@ bool tests_comparison_degree_rank_and_weaker()
     return _er_ok;
 }
 
-
 // tests_element_comparison_degree_of
 //   the rung a container's value_type reaches.
 bool tests_element_comparison_degree_of()
@@ -107,7 +104,6 @@ bool tests_element_comparison_degree_of()
 
     return _er_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  The ordering kind
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // the axis needs a third state for everything that is not one.  ordering_kind
 // supplies it, and ordering_kind_of collapses the pair of predicates into a
 // single total classification.
-
 
 /*
 tests_ordering_kind_enum
@@ -396,7 +394,6 @@ bool tests_ordering_kind_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

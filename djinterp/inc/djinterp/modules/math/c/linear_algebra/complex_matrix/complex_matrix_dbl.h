@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 // complex matrices but by rows. The real helpers - the scaled norms and
 // hypot, the scaling by powers of two - are decomp.h's.
 
-
 // 2.1    Products, LU, determinant, inverse and solution
 //------------------------------------------------------------------------------
 // The product's entries are compensated, each part rounded once from Dot2's
@@ -1127,7 +1126,6 @@ d_complex_matrix_solve_dbl(
     return true;
 }
 
-
 // 2.2    Hermitian matrices
 //------------------------------------------------------------------------------
 // A Hermitian matrix's eigenvalues, real, and its eigenvectors, unitary, by
@@ -1146,7 +1144,6 @@ d_complex_matrix_solve_dbl(
     #pragma GCC diagnostic push
     #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
-
 
 // d_internal_complex_matrix_hermitian_eigensystem_pure_dbl
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
@@ -1366,8 +1363,6 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
 
     return;
 }
-
-
 
 // d_internal_complex_matrix_hermitian_eigensystem_lib_dbl
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the

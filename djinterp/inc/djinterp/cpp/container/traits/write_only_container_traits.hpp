@@ -60,7 +60,6 @@
 
 NS_DJINTERP
 
-
 // is_write_only_container
 //   trait: true iff a handle to the type grants mutation only (an append-only
 // sink) - the write_only corner of the access lattice. Delegates to the
@@ -73,7 +72,6 @@ struct is_write_only_container
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_write_only_container)
-
 
 NS_END  // djinterp
 

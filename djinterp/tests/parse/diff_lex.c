@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 #define MAXTOK 400000
 static struct d_token a[MAXTOK], b[MAXTOK];
 

@@ -353,7 +353,6 @@ NS_DJINTERP
              typename... NodeTypes>
     using poly_tree = DPolyTree<ValueType, NodeTypes...>;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

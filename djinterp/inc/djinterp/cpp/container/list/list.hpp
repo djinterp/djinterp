@@ -33,7 +33,6 @@
 * concrete list type because their signatures depend on the iterator
 * type, which in turn depends on the node type.
 *
-*
 *   PORTABILITY:
 *   C++11 baseline.
 *
@@ -268,7 +267,6 @@ public:
 template<typename Derived>
 using list_base = DListBase<Derived>;
 
-
 // ===========================================================================
 // II.  FREE FUNCTIONS
 // ===========================================================================
@@ -340,7 +338,6 @@ bool list_lexicographical_compare(
     return ( (a == a_end) &&
              (b != b_end) );
 }
-
 
 NS_END  // djinterp
 

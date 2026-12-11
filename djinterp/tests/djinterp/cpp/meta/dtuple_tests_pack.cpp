@@ -36,7 +36,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   FIRST_ARG (compile-time)
 // =========================================================================
@@ -88,7 +87,6 @@ static_assert(std::is_same<first_arg_t<int, char, float>,
                            typename first_arg<int, char, float>::type>::value,
               "first_arg_t<int, char, float> should equal first_arg<int, char, float>::type");
 
-
 // =========================================================================
 // II.  IS_TUPLE_SINGLE_ARG (compile-time)
 // =========================================================================
@@ -126,7 +124,6 @@ static_assert(is_tuple_single_arg<std::tuple<int>, std::tuple<char>>::value == f
     static_assert(is_tuple_single_arg_v<int, char> == false,
                   "is_tuple_single_arg_v<int, char> should be false");
 #endif
-
 
 // =========================================================================
 // III. IS_TUPLE (compile-time)
@@ -177,7 +174,6 @@ static_assert(is_tuple<const volatile std::tuple<int>>::value == false,
     static_assert(is_tuple_v<std::tuple<>>    == true,
                   "is_tuple_v<std::tuple<>> should be true");
 #endif
-
 
 // =========================================================================
 // IV.  IS_SINGLE_TUPLE_ARG (compile-time)
@@ -230,7 +226,6 @@ static_assert(is_single_tuple_arg<const std::tuple<int>>::value == false,
     static_assert(is_single_tuple_arg_v<>                     == false,
                   "is_single_tuple_arg_v<> should be false");
 #endif
-
 
 // =========================================================================
 // V.   RUNTIME DRIVER
@@ -346,7 +341,6 @@ bool dtuple_tests_pack_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

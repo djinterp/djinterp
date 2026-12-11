@@ -32,8 +32,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -468,6 +468,7 @@ int64_t d_mongodb_get_max_time_ms(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

@@ -90,7 +90,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_MATH
 
-
 NS_INTERNAL
 
     // plane_kernel
@@ -310,7 +309,6 @@ NS_END  // internal
 // 1.  POLYGONS
 //==============================================================================
 
-
 // 1.1    polygon
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -457,7 +455,6 @@ D_CONSTEXPR_VAR bool polygon<System, N>::is_3d;
 // 2.  PARAMETRIC REGIONS
 //==============================================================================
 
-
 // 2.1    parametric_region
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -535,7 +532,6 @@ D_CONSTEXPR_VAR bool parametric_region<Edge>::is_3d;
 //==============================================================================
 // From C++11: the expression evaluates on a std::tuple.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // 3.1    implicit_region
 //------------------------------------------------------------------------------
@@ -609,7 +605,6 @@ constexpr bool implicit_region<Expr, System>::is_implicit;
 // 4.  SHAPES FROM EDGES
 //==============================================================================
 // From C++11: variadic.
-
 
 // 4.1    shape_from_edges
 //------------------------------------------------------------------------------
@@ -710,9 +705,7 @@ template<typename... Edges>
 constexpr bool shape_from_edges<Edges...>::is_3d;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_SHAPE_2D_HPP

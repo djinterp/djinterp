@@ -38,7 +38,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -52,7 +51,6 @@
 
 namespace re_std
 {
-
 
     namespace internal
     {
@@ -98,7 +96,6 @@ namespace re_std
 
     }  // internal
 
-
     // is_nothrow_swappable_with
     //   trait: true_type if swap(declval<T>(), declval<U>()) and the
     //          reverse call are both well-formed AND both noexcept;
@@ -112,7 +109,6 @@ namespace re_std
               is_swappable_with<T, U>::value >
     {};
 
-
     // is_nothrow_swappable_with_v (C++14+)
     #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
         template<typename T,
@@ -121,9 +117,7 @@ namespace re_std
             = is_nothrow_swappable_with<T, U>::value;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

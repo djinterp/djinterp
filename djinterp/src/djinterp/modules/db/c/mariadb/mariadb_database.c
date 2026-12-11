@@ -28,8 +28,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // 1.  DATABASES
@@ -157,6 +157,7 @@ int d_mariadb_list_databases(
                                    _names);
 }
 
+
 //==============================================================================
 // 2.  THE CURRENT DATABASE
 //==============================================================================
@@ -241,6 +242,7 @@ int d_mariadb_current_database(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

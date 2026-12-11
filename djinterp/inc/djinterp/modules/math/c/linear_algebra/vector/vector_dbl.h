@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // _count components each; _out may be _a or _b.
 
-
 // 3.1    Element-wise arithmetic
 //------------------------------------------------------------------------------
 
@@ -712,7 +711,6 @@ d_internal_vector_in_d2_add_pair_dbl(
     return;
 }
 
-
 #else  // !D_MATH_DBL_EVAL_WIDE
 
 // d_internal_vector_in_ld_reach_dbl
@@ -1063,7 +1061,6 @@ d_internal_vector_in_ld_add_pair_dbl(
 
     return;
 }
-
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 

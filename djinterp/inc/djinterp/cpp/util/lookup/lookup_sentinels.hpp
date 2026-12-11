@@ -32,7 +32,6 @@
 
 NS_DJINTERP
 
-
 // DLookupNotFound
 //   type: sentinel returned by find_*<...>::type (and DBsearchBy) when no
 // entry matches the search.  Inspectable: callers can detect a miss via the
@@ -59,7 +58,6 @@ struct DLookupNotFound
 #else
     static constexpr std::size_t lookup_npos = static_cast<std::size_t>(-1);
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-
 
 NS_END  // djinterp
 

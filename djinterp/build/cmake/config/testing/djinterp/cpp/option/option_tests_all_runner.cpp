@@ -53,6 +53,7 @@
 * ten suites passed - which main hands straight back.  To run one suite alone,
 * use that suite's own runner.
 *
+*
 * path:      /build/cmake/config/testing/djinterp/cpp/option/option_tests_all_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.08
@@ -141,7 +142,6 @@ NS_TESTING
 NS_END  // testing
 NS_END  // djinterp
 
-
 namespace
 {
     using DBlockProvider = ::djinterp::test::DBlockSpec (*)();
@@ -165,7 +165,6 @@ namespace
         return mod;
     }
 }
-
 
 int main()
 {

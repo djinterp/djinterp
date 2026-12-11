@@ -346,6 +346,5 @@ bool tests_published_pairs_with_the_reclaim_list()
     return (every_step_ok && accumulated && freed_in_order);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

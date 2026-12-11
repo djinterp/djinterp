@@ -43,11 +43,8 @@ namespace re_std
 
 RE_STD_CONSTEXPR std::size_t variant_npos = static_cast<std::size_t>(-1);
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_NPOS_HPP

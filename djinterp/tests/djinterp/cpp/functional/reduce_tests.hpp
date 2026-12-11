@@ -76,7 +76,6 @@ IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
       -------------------------------------------------------------
 */
 
-
 #ifndef DJINTERP_TEST_REDUCE_TESTS_
 #define DJINTERP_TEST_REDUCE_TESTS_ 1
 
@@ -97,7 +96,6 @@ IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -110,7 +108,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -120,7 +117,6 @@ namespace dt = ::djinterp::test;
 // header, is precisely the check that the header is inert below its tier.
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // - ONE reducer body, run unchanged by all three drivers -----------------
 
@@ -134,7 +130,6 @@ struct count_all
     template<typename _Element>
     D_CONSTEXPR int operator()(int _acc, _Element) const { return _acc + 1; }
 };
-
 
 // - one reducer body + three LEAVES (only the leaf differs) --------------
 
@@ -189,7 +184,6 @@ struct DSumWith
     }
 };
 
-
 // - non-commutative reducers: they pin the LEFT fold in each domain ------
 
 struct DDigitsRt
@@ -229,7 +223,6 @@ struct digits_type
         return (_acc * 10) + static_cast<int>(sizeof(_Type));
     }
 };
-
 
 // - accumulator-type-EVOLVING reducers (the reduce_ct drivers only) ------
 
@@ -280,7 +273,6 @@ struct DSizesIntoList
     }
 };
 
-
 // - the accumulator type is FIXED in reduce_rt ---------------------------
 
 // widen
@@ -298,7 +290,6 @@ struct widen
         return static_cast<long>(_acc) + _x;
     }
 };
-
 
 // - counting reducers: they make the visit count observable --------------
 
@@ -319,7 +310,6 @@ struct DCountingAny
         return _acc + 1;
     }
 };
-
 
 // - sources for reduce_rt's iterable form --------------------------------
 
@@ -368,7 +358,6 @@ const int* end(
     return _r.data + _r.count;
 }
 
-
 // - a NON-default-constructible element type ----------------------------
 
 // no_default
@@ -384,7 +373,6 @@ struct no_default
 
     no_default() = delete;
 };
-
 
 // - probes ---------------------------------------------------------------
 
@@ -424,7 +412,6 @@ int sum_fn(
     return _acc + _x;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPER  (C++20)                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -449,11 +436,8 @@ reduce_rt_checked(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    reduce_rt  (the runtime driver)                       ///
@@ -472,7 +456,6 @@ bool tests_rt_finds_begin_end_by_adl();
 bool tests_rt_visits_each_element_once();
 bool tests_rt_does_not_consume_its_source();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   reduce_ct  (the value domain)                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -485,7 +468,6 @@ bool tests_ct_value_list_accumulator_may_evolve();
 bool tests_ct_value_list_heterogeneous();
 bool tests_ct_value_list_single_element();
 bool tests_ct_value_list_visits_each_element_once();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  reduce_ct  (the type domain)                          ///
@@ -504,7 +486,6 @@ bool tests_ct_tuple_single_element();
 bool tests_ct_tuple_heterogeneous_sizes();
 bool tests_ct_tuple_visits_each_element_once();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   THE STEP/DRIVER SPLIT                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -515,7 +496,6 @@ bool tests_the_drivers_differ_on_the_accumulator();
 bool tests_the_drivers_agree_on_the_same_data();
 bool tests_the_drivers_are_unconstrained();
 bool tests_module_tier_gate();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -728,9 +708,7 @@ reduce_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_REDUCE_TESTS_

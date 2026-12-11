@@ -18,9 +18,9 @@
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_kinds_constant_values
 //   the six kind ids are 0..5 and the count is 6.
@@ -139,7 +139,6 @@ bool tests_kinds_default_options_null()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

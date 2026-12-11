@@ -50,9 +50,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
-
 D_COLOR_NS_OPEN
-
 
 // dj_color_ycbcr
 //   POD: YCbCr color; Y in [0, 1], Cb and Cr in [-0.5, 0.5].
@@ -126,10 +124,8 @@ d_color_ycbcr_clamp(
                                                   0.5f));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_YCBCR_H

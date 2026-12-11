@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_monoid_semigroup_registration
 bool tests_sort_monoid_semigroup_registration()
 {
@@ -35,7 +34,6 @@ bool tests_sort_monoid_semigroup_registration()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_monoid_registration
 bool tests_sort_monoid_monoid_registration()
@@ -65,7 +63,6 @@ bool tests_sort_monoid_monoid_registration()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_mappend_merges
 bool tests_sort_monoid_mappend_merges()
@@ -117,7 +114,6 @@ bool tests_sort_monoid_mappend_merges()
     return result.ok();
 }
 
-
 // tests_sort_monoid_mempty_is_identity
 bool tests_sort_monoid_mempty_is_identity()
 {
@@ -144,7 +140,6 @@ bool tests_sort_monoid_mempty_is_identity()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_identity_laws
 bool tests_sort_monoid_identity_laws()
@@ -186,7 +181,6 @@ bool tests_sort_monoid_identity_laws()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_associativity
 bool tests_sort_monoid_associativity()
@@ -261,7 +255,6 @@ bool tests_sort_monoid_associativity()
     return result.ok();
 }
 
-
 // tests_sort_monoid_mconcat_is_merge_sort
 bool tests_sort_monoid_mconcat_is_merge_sort()
 {
@@ -326,7 +319,6 @@ bool tests_sort_monoid_mconcat_is_merge_sort()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

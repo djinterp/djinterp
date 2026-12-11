@@ -47,7 +47,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    The reader
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -69,7 +68,6 @@ struct dj_internal_bsd
 // 2.  SCANNING
 //==============================================================================
 
-
 /**
  * @brief Reports whether a byte is a letter, as isalpha reads one in the C
  *        locale.
@@ -87,7 +85,6 @@ bool d_internal_is_alpha(
              ( (_byte >= 'A') &&
                (_byte <= 'Z') ) );
 }
-
 
 /**
  * @brief Reports whether a word begins at a place, as bmake's istoken does:
@@ -115,7 +112,6 @@ bool d_internal_token(
                (!d_internal_is_alpha(_text[_at + length])) ) );
 }
 
-
 /**
  * @brief Reports whether a text begins at a place, as strncmp finds it.
  *
@@ -139,7 +135,6 @@ bool d_internal_prefix(
              (memcmp(_text + _at, _prefix, length) == 0) );
 }
 
-
 /**
  * @brief Reports whether a place holds a blank, a continuation among them,
  *        or is the line's end.
@@ -159,7 +154,6 @@ bool d_internal_blank_or_end(
     return ( (_at >= _end) ||
              (d_make_skip_blanks(_text, _at, _end) > _at) );
 }
-
 
 /**
  * @brief Finds a line's comment as bmake's ParseGetLine does.
@@ -198,7 +192,6 @@ size_t d_internal_comment_at(
     return _end;
 }
 
-
 /**
  * @brief Finds a byte of a set that no backslash escapes, as bmake's
  *        ParseIsEscaped tests one, with nothing stepped over.
@@ -233,7 +226,6 @@ size_t d_internal_raw_find(
 
     return _end;
 }
-
 
 /**
  * @brief Finds an assignment's operator as bmake's Parse_IsVar does.
@@ -342,7 +334,6 @@ bool d_internal_is_var(
 // 3.  RECORDS
 //==============================================================================
 
-
 /**
  * @brief Records a statement over a line with its word and text, and the
  *        line's comment.
@@ -396,7 +387,6 @@ d_internal_record(
 
     return index;
 }
-
 
 /**
  * @brief Records a command's line.
@@ -452,7 +442,6 @@ bool d_internal_command(
 //==============================================================================
 // 4.  CONDITIONALS AND LOOPS
 //==============================================================================
-
 
 /**
  * @brief Finds the word of a conditional as Cond_EvalLine reads one.
@@ -528,7 +517,6 @@ int d_internal_conditional_word(
 
     return which;
 }
-
 
 /**
  * @brief Records a conditional, as Cond_EvalLine counts them.
@@ -618,7 +606,6 @@ bool d_internal_conditional(
     return true;
 }
 
-
 /**
  * @brief Reports whether a line opens or closes a loop, as For_Accum reads
  *        one: `.`, blanks, then `for` and a blank, or `endfor` and a blank
@@ -658,7 +645,6 @@ int d_internal_loop_line(
 
     return 0;
 }
-
 
 /**
  * @brief Counts the conditionals of a loop's body, a scope of its own, as
@@ -760,7 +746,6 @@ bool d_internal_loop_scope(
 
     return true;
 }
-
 
 /**
  * @brief Records a loop, from its `.for` to the `.endfor` that closes it.
@@ -893,7 +878,6 @@ bool d_internal_loop(
 // 5.  LINES
 //==============================================================================
 
-
 /**
  * @brief Tries a `.` line as the other directives Parse_File tries, each a
  *        prefix: the includes, undef, export, unexport, and the messages.
@@ -974,7 +958,6 @@ d_internal_directive_word(
     return true;
 }
 
-
 /**
  * @brief Takes a line led by `.`: a conditional, a loop, or one of the
  *        other directives.
@@ -1041,7 +1024,6 @@ bool d_internal_dot(
     return true;
 }
 
-
 /**
  * @brief Records an assignment found.
  *
@@ -1105,7 +1087,6 @@ bool d_internal_assignment(
 
     return true;
 }
-
 
 /**
  * @brief Records a dependency, or a line with no operator, which only its
@@ -1174,7 +1155,6 @@ bool d_internal_dependency(
 
     return true;
 }
-
 
 /**
  * @brief Takes a line that is not a command's, as Parse_File takes it.
@@ -1264,7 +1244,6 @@ bool d_internal_line(
 
     return d_internal_dependency(_bsd, line, _comment);
 }
-
 
 /*
 d_make_read_bsd

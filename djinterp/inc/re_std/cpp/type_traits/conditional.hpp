@@ -76,8 +76,6 @@ struct conditional<false, IfTrue, IfFalse>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_CONDITIONAL_HPP

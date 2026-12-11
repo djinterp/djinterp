@@ -37,5 +37,4 @@
     #error "D_CFG_ENV_APPLE_UNIVERSAL must be 0 or 1"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_OS_CFG_ENV_APPLE_H

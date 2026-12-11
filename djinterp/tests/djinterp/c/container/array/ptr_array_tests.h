@@ -76,6 +76,7 @@ d_tests_ptr_array_constructor_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  ELEMENT MANIPULATION FUNCTION TESTS
 //==============================================================================
@@ -171,6 +172,7 @@ d_tests_ptr_array_element_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 3.  DESTRUCTOR FUNCTION TESTS
 //==============================================================================
@@ -195,6 +197,7 @@ bool
 d_tests_ptr_array_storage_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 4.  MODULE-LEVEL AGGREGATION

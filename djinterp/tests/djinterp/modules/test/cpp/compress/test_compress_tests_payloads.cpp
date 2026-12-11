@@ -10,9 +10,9 @@
 // djinterp
 #include "./test_compress_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tc_seed_phrase
 //   constant: the prose the module tiles to build a text payload.
@@ -22,7 +22,6 @@ static const char tc_seed_phrase[] =
 // tc_seed_len
 //   constant: the seed's length, excluding its terminator.
 static const std::size_t tc_seed_len = (sizeof(tc_seed_phrase) - 1u);
-
 
 /*
 tests_compress_make_repeated_size_and_content

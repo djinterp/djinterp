@@ -33,7 +33,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_filter_strategy_name
 //   the stable spellings, with a couple of non-collision guards.
 bool tests_filter_strategy_name()
@@ -54,7 +53,6 @@ bool tests_filter_strategy_name()
 
     return _cf_ok;
 }
-
 
 // tests_container_filter_strategy
 //   the realization verdict across every branch.
@@ -113,7 +111,6 @@ bool tests_container_filter_strategy()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

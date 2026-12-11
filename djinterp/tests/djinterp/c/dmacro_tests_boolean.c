@@ -102,7 +102,6 @@ bool d_tests_dmacro_probe_check(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * PARENTHESES DETECTION TESTS
  *****************************************************************************/
@@ -207,7 +206,6 @@ bool d_tests_dmacro_is_paren(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * CONDITIONAL EXPANSION TESTS
  *****************************************************************************/
@@ -287,7 +285,6 @@ bool d_tests_dmacro_if_macros(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_iif_macros
@@ -375,7 +372,6 @@ bool d_tests_dmacro_iif_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * BOOLEAN LOGIC TESTS
@@ -493,7 +489,6 @@ bool d_tests_dmacro_not_compl(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_bool_macro
   Tests D_BOOL macro for normalizing values to 0 or 1.
@@ -591,7 +586,6 @@ bool d_tests_dmacro_bool_macro(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_and_or
@@ -744,7 +738,6 @@ bool d_tests_dmacro_and_or(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * BOOLEAN LOGIC MODULE AGGREGATOR

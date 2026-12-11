@@ -59,7 +59,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 namespace internal
 {
 
@@ -105,11 +104,8 @@ operator<=>(
     return static_cast<_result_t>(std::strong_ordering::equal);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_ARRAY_ARRAY_COMPARE_THREE_WAY_HPP

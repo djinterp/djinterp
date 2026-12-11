@@ -74,7 +74,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_OPTION_HPP
 #define DJINTERP_OPTION_HPP 1
 
-
 //   THE MODULE FLOOR.
 //
 //   C++17 rather than the framework floor of C++11, and it is not a preference.
@@ -101,7 +100,6 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 // std
 #include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple
@@ -117,7 +115,6 @@ NS_DJINTERP
 //==============================================================================
 // 1.  SENTINELS
 //==============================================================================
-
 
 // 1.1    Sentinels
 //------------------------------------------------------------------------------
@@ -140,7 +137,6 @@ D_CONSTEXPR_INLINE_VAR std::size_t arg_npos = static_cast<std::size_t>(-1);
 //==============================================================================
 // 2.  THE OPTION TYPE
 //==============================================================================
-
 
 // 2.1    The option type
 //------------------------------------------------------------------------------
@@ -194,7 +190,6 @@ struct option<Key, First, Rest...>
 // 3.  DETECTION
 //==============================================================================
 
-
 // 3.1    Detection
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -235,7 +230,6 @@ D_CONSTEXPR bool is_option_v = is_option<clean_t<Type>>::value;
 // concepts do NOT depend on the args an option carries - args are opaque
 // to the subframework.
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // 4.1    Concepts
@@ -246,7 +240,6 @@ D_CONSTEXPR bool is_option_v = is_option<clean_t<Type>>::value;
 // Parallels is_option_v<Type>.
 template<typename Type>
 concept Option = is_option_v<Type>;
-
 
 // 4.1.2
 // UnaryOption
@@ -261,7 +254,6 @@ concept UnaryOption =
     {
         requires (Type::has_args == false);
     };
-
 
 // 4.1.3
 // ArgsOption
@@ -278,7 +270,6 @@ concept ArgsOption =
     };
 
 #endif  // C++20 concepts available
-
 
 NS_END  // djinterp
 

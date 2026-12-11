@@ -124,7 +124,6 @@ TABLE OF CONTENTS
 // than 2^-(p + 290) in all, and no product formed falls low enough for its
 // rest to be subnormal. Each part times 2^p is s's.
 
-
 // 2.1    The rest, in fixed point
 //------------------------------------------------------------------------------
 
@@ -259,7 +258,6 @@ d_internal_math_rest_value_dbl(
                     : m;
 }
 
-
 // 2.2    sqrt|z|, exact to 2^-231
 //------------------------------------------------------------------------------
 
@@ -378,7 +376,6 @@ struct dj_internal_math_stumpff_base_dbl
     struct dj_internal_math_big_dbl minus_z;  // -z
     struct dj_internal_math_big_dbl inverse;  // 1 / (-z)
 };
-
 
 // 3.1    The circle: cos s, sin s and sin^2(s/2)
 //------------------------------------------------------------------------------
@@ -526,7 +523,6 @@ d_internal_math_stumpff_circle_dbl(
     return result;
 }
 
-
 // 3.2    The hyperbola: cosh s and sinh s
 //------------------------------------------------------------------------------
 // e^s and e^-s for s in [2, 1100] as exp's last phase forms e^x: s in
@@ -627,7 +623,6 @@ d_internal_math_stumpff_hyperbola_dbl(
 // universal variables, for 0 <= k <= 7. Each is computed in the big float
 // and rounded once.
 
-
 // 4.1    The series, where |z| < 4
 //------------------------------------------------------------------------------
 // The terms from 1/k!, each the last times -z and divided by (k + 2 j + 1)
@@ -686,7 +681,6 @@ d_internal_math_stumpff_series_dbl(
 
     return d_internal_math_big_sub_dbl(plus, minus);
 }
-
 
 // 4.2    The closed forms, where |z| >= 4
 //------------------------------------------------------------------------------
@@ -770,7 +764,6 @@ d_internal_math_stumpff_closed_dbl(
 
     return d;
 }
-
 
 // 4.3    stumpff and stumpff_each
 //------------------------------------------------------------------------------

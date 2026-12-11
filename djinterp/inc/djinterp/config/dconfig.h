@@ -224,5 +224,4 @@ TABLE OF CONTENTS
 //
 //   (none defined yet)
 
-
 #endif  // DJINTERP_CONFIG_DCONFIG_H

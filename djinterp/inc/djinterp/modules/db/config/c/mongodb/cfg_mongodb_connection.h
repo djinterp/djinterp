@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Connection defaults
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -81,7 +80,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 // validation: a timeout is a count of milliseconds, never negative, and one
@@ -96,7 +94,6 @@ TABLE OF CONTENTS
 // 3.  RESOLVED VALUES
 //==============================================================================
 
-
 // 3.1    Effective values
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -110,6 +107,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_MONGODB_APP_NAME
 //   brief: D_CFG_MONGODB_APP_NAME, which the sources read through this name.
 #define D_INTERNAL_MONGODB_APP_NAME D_CFG_MONGODB_APP_NAME
-
 
 #endif  // DJINTERP_CONFIG_C_DB_MONGODB_CFG_MONGODB_CONNECTION_H

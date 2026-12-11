@@ -51,7 +51,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -117,8 +116,6 @@ shift_right(
     return _dst;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SHIFT_RIGHT_HPP

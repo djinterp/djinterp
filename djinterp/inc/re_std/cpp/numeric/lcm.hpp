@@ -25,7 +25,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -58,7 +57,6 @@ lcm(M _a, N _b) RE_STD_NOEXCEPT
     // Divide first to limit overflow of the intermediate product.
     return static_cast<_R>((_au / internal::gcd_kernel(_au, _bu)) * _bu);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

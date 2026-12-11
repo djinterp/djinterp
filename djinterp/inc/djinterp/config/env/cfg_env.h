@@ -67,7 +67,6 @@ TABLE OF CONTENTS
 // cfg_env_<section>.h, resolves its bit into the switch the section's header
 // reads, D_CFG_ENV_<SECTION>_ENABLED.
 
-
 // 1.1    Section bits
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -132,7 +131,6 @@ TABLE OF CONTENTS
 // Each of those detections can still be pre-defined individually, which
 // wins over this knob.
 
-
 // 2.1    Language-level guarantees
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -154,7 +152,6 @@ TABLE OF CONTENTS
 // 3.  WARNINGS
 //==============================================================================
 
-
 // 3.1    Build-time warnings
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -174,6 +171,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_JIT_WARN)
     #error "D_CFG_ENV_JIT_WARN must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_H

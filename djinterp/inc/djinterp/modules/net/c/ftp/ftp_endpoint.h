@@ -72,7 +72,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // 1.1    Buffer sizes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -98,7 +97,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Data connections
 //------------------------------------------------------------------------------
@@ -149,7 +147,6 @@ struct dj_ftp_endpoint
 // Clients should connect to the control connection's peer rather than to a
 // PASV address, which is often private or spoofed; see ignore_pasv_address
 // in dj_ftp_options.
-
 
 // 3.1    Parsing
 //------------------------------------------------------------------------------
@@ -287,8 +284,6 @@ d_ftp_format_epsv(
     struct dj_ftp_buffer*         _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_ENDPOINT_H

@@ -180,7 +180,6 @@ namespace internal
         return _v;
     }
 
-
 // 1.2    The operands' types
 //------------------------------------------------------------------------------
     // lazy_shape
@@ -306,7 +305,6 @@ namespace internal
 
 }  // namespace internal
 
-
 // 1.3    The base
 //------------------------------------------------------------------------------
 // lazy_base
@@ -380,7 +378,6 @@ struct lazy_ref
         return shape::at(*value, _i);
     }
 };
-
 
 // 2.2    Element-wise nodes
 //------------------------------------------------------------------------------
@@ -561,7 +558,6 @@ struct lazy_negated
     }
 };
 
-
 // 2.3    Products and transposes
 //------------------------------------------------------------------------------
 namespace internal
@@ -686,7 +682,6 @@ lazy(
 
 template<typename Value>
 void lazy(const Value&& _value) = delete;
-
 
 // 3.2    Operators
 //------------------------------------------------------------------------------
@@ -815,7 +810,6 @@ transpose(
     return lazy_transpose<Arg>(_a);
 }
 
-
 // 3.3    eval, assign
 //------------------------------------------------------------------------------
 namespace internal
@@ -923,13 +917,10 @@ lazy_base<Derived>::assign_to(
     return;
 }
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_LAZY_HPP

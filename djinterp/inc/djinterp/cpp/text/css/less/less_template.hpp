@@ -78,7 +78,6 @@ TABLE OF CONTENTS
                                      // DLessDialect, DLessString, the
                                      // default backend tag
 
-
 NS_DJINTERP
 
 namespace less {
@@ -103,7 +102,6 @@ public:
     using base_type = ::djinterp::css::DCssRule<Backend>;
     using node_type = typename base_type::node_type;
 
-
     /// constructors
 
     DLessRule()
@@ -123,7 +121,6 @@ public:
     )
     :   base_type(_css)
     {}
-
 
     /// Less kind dispatch
 
@@ -244,7 +241,6 @@ public:
         return ( this->less_rule_kind() == DLessRuleKind::import_with_options );
     }
 
-
     /// variable accessors
 
     // variable_name
@@ -278,7 +274,6 @@ public:
                 ? DLessString("@") + _name
                 : _name;
     }
-
 
     /// mixin accessors
 
@@ -344,7 +339,6 @@ public:
         return this->parameters();
     }
 
-
     /// guard accessor
 
     // guard_clause
@@ -393,7 +387,6 @@ public:
         return ( this->selector().find(" when ") != DLessString::npos );
     }
 
-
     /// extend accessors
 
     // extend_target
@@ -440,7 +433,6 @@ public:
         const DLessString&    sel = this->selector();
         return ( sel.find(" all)") != DLessString::npos );
     }
-
 
     /// import accessors
 
@@ -551,11 +543,9 @@ public:
         return DLessRule(base_type::adopt(std::move(_child)));
     }
 
-
 private:
     // (no extra members)
 };
-
 
 // DLessDetached
 //   type: the handle Less's factories return, owning a rule made outside a
@@ -587,7 +577,6 @@ NS_INTERNAL
         }
     }
 
-
     // less_emit_block_helper
     //   function: a rule's children inside braces, a level deeper.
     void less_emit_rule_helper(
@@ -613,7 +602,6 @@ NS_INTERNAL
         less_emit_indent_helper(_out, _depth);
         _out << "}\n";
     }
-
 
     // less_emit_rule_helper
     //   function: emits a single rule (and its descendants)
@@ -706,7 +694,6 @@ public:
     using rule_node_type  = typename base_type::rule_node_type;
     using rule_facade     = DLessRule<Backend>;
 
-
     /// constructors
 
     DLessStylesheet()
@@ -714,7 +701,6 @@ public:
     {
         this->set_syntax_mode(::djinterp::css::DCssSyntaxMode::css);
     }
-
 
     /// metadata
 
@@ -733,7 +719,6 @@ public:
         return this->less_dialect();
     }
 
-
     /// rule traversal (returns Less facades)
 
     rule_facade less_rule_at(
@@ -743,7 +728,6 @@ public:
         auto    css_r = this->rule_at(_index);
         return rule_facade(css_r.backend_handle());
     }
-
 
     /// Less-specific authoring helpers
 
@@ -854,7 +838,6 @@ public:
         return rule_facade(css_r.backend_handle());
     }
 
-
     // adopt
     //   function: css::DCssStylesheet::adopt, giving the child's Less facade.
     // It takes a CSS rule's handle too.
@@ -868,7 +851,6 @@ public:
     {
         return rule_facade(base_type::adopt(std::move(_child)));
     }
-
 
     /// rendering
 
@@ -967,7 +949,6 @@ DLessStylesheet<Backend> make_less_stylesheet()
     return DLessStylesheet<Backend>();
 }
 
-
 // make_variable
 //   function: returns a new freestanding variable declaration. Like every
 // factory below, it returns the rule in a handle (DLessDetached), which frees
@@ -989,7 +970,6 @@ DLessDetached<Backend> make_variable(
     n->value = _value;
     return made;
 }
-
 
 // make_mixin
 //   function: returns a new freestanding mixin definition.
@@ -1018,7 +998,6 @@ DLessDetached<Backend> make_mixin(
     return made;
 }
 
-
 // make_mixin_call
 //   function: returns a new freestanding mixin call statement.
 template<typename Backend>
@@ -1038,7 +1017,6 @@ DLessDetached<Backend> make_mixin_call(
     n->selector += ')';
     return made;
 }
-
 
 // make_import
 //   function: returns a new freestanding @import rule.
@@ -1081,7 +1059,6 @@ DLessDetached<Backend> make_import(
     return made;
 }
 
-
 // make_plugin
 //   function: returns a new freestanding @plugin rule.
 template<typename Backend>
@@ -1098,7 +1075,6 @@ DLessDetached<Backend> make_plugin(
     n->prelude    = DLessString("'") + _url + DLessString("'");
     return made;
 }
-
 
 }   // namespace less
 NS_END  // djinterp

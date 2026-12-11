@@ -86,14 +86,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  QUERIES
 //==============================================================================
-
 
 // 1.1    Running statements
 //------------------------------------------------------------------------------
@@ -300,9 +298,7 @@ char* d_postgres_quote_literal(
     const char*     _text
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

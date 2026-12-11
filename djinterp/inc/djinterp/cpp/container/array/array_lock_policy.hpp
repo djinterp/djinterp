@@ -66,7 +66,6 @@ NS_DJINTERP
 // 1.  WHETHER OPTIONS NAME A POLICY
 //==============================================================================
 
-
 // has_lock_policy_option
 //   trait: true when the option set Set names a lock policy
 // (DContainerOptLockPolicy<Policy>).
@@ -83,7 +82,6 @@ struct has_lock_policy_option : std::integral_constant<
 //==============================================================================
 // 2.  THE POLICY RESOLVED
 //==============================================================================
-
 
 NS_INTERNAL
 
